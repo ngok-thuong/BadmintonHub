@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/ui/ui.dart';
 import '../../data/approvals_mock.dart';
+import 'wallet_bits.dart';
 
 /// Simulated Face ID step-up: progress ring fills (1.9s) → tick → pops `true` at 2.8s.
 class FaceIdSheet extends StatefulWidget {
@@ -15,8 +16,13 @@ class FaceIdSheet extends StatefulWidget {
   State<FaceIdSheet> createState() => _FaceIdSheetState();
 }
 
-class _FaceIdSheetState extends State<FaceIdSheet> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1900))..forward();
+class _FaceIdSheetState extends State<FaceIdSheet> with TickerProviderStateMixin {
+  // `.prog`: stroke-dashoffset 100 → 0 over 1.8s cubic-bezier(.45,0,.2,1)
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1800))..forward();
+  // `.scanl`: translateY ±26 · 1.1s ease-in-out alternate
+  late final AnimationController _scan = AnimationController(vsync: this, duration: const Duration(milliseconds: 1100))..repeat(reverse: true);
+  // `.is-ok`: glyph opacity .3s / scale .7 (.4s spring), tick draws .5s after .1s, ring turns lime
+  late final AnimationController _okC = AnimationController(vsync: this, duration: const Duration(milliseconds: 600));
   bool _ok = false;
   final _timers = <Timer>[];
 
@@ -24,14 +30,19 @@ class _FaceIdSheetState extends State<FaceIdSheet> with SingleTickerProviderStat
   void initState() {
     super.initState();
     _timers
-      ..add(Timer(const Duration(milliseconds: 1900), () {
-        if (!mounted) return;
-        HapticFeedback.mediumImpact();
-        setState(() => _ok = true);
-      }))
-      ..add(Timer(const Duration(milliseconds: 2800), () {
-        if (mounted) Navigator.pop(context, true);
-      }));
+      ..add(
+        Timer(const Duration(milliseconds: 1900), () {
+          if (!mounted) return;
+          HapticFeedback.mediumImpact();
+          setState(() => _ok = true);
+          _okC.forward();
+        }),
+      )
+      ..add(
+        Timer(const Duration(milliseconds: 2800), () {
+          if (mounted) Navigator.pop(context, true);
+        }),
+      );
   }
 
   @override
@@ -40,39 +51,60 @@ class _FaceIdSheetState extends State<FaceIdSheet> with SingleTickerProviderStat
       t.cancel();
     }
     _c.dispose();
+    _scan.dispose();
+    _okC.dispose();
     super.dispose();
   }
 
   @override
-  Widget build(BuildContext context) => Column(children: [
-        const SizedBox(height: 12),
-        SizedBox(
-          width: 148,
-          height: 148,
-          child: AnimatedBuilder(
-            animation: _c,
-            builder: (_, _) => TweenAnimationBuilder<double>(
-              tween: Tween(begin: 0, end: _ok ? 1 : 0),
-              duration: const Duration(milliseconds: 500),
-              curve: AppMotion.easeOut,
-              builder: (_, okT, _) => CustomPaint(painter: _FaceIdPainter(progress: AppMotion.easeOut.transform(_c.value), scan: _c.value, ok: okT)),
-            ),
-          ),
+  Widget build(BuildContext context) => Column(
+    children: [
+      const SizedBox(height: 12),
+      SizedBox(
+        width: 148,
+        height: 148,
+        child: AnimatedBuilder(
+          animation: Listenable.merge([_c, _scan, _okC]),
+          builder: (_, _) {
+            final ms = _okC.value * 600;
+            return CustomPaint(
+              painter: _FaceIdPainter(
+                progress: const Cubic(.45, 0, .2, 1).transform(_c.value),
+                scan: Curves.easeInOut.transform(_scan.value) * 2 - 1,
+                glyphOpacity: 1 - (ms / 300).clamp(0.0, 1.0),
+                glyphScale: 1 - .3 * AppMotion.spring.transform((ms / 400).clamp(0.0, 1.0)),
+                tick: AppMotion.easeOut.transform(((ms - 100) / 500).clamp(0.0, 1.0)),
+                ok: _ok,
+              ),
+            );
+          },
         ),
-        const SizedBox(height: 12),
-        AnimatedSwitcher(
-          duration: AppMotion.fast,
-          child: Text(_ok ? 'Đã xác thực' : 'Đang quét khuôn mặt…', key: ValueKey(_ok), style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w700)),
+      ),
+      const SizedBox(height: 12),
+      AnimatedSwitcher(
+        duration: AppMotion.fast,
+        child: Text(
+          _ok ? 'Đã xác thực' : 'Đang quét khuôn mặt…',
+          key: ValueKey(_ok),
+          style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w700),
         ),
-        Text('Face ID · iPhone 15 của ${widget.deviceOwner}', style: AppText.small),
-        const SizedBox(height: 16),
-        RallyButton(label: 'Dùng mã PIN', variant: ButtonVariant.ghost, expand: true, onPressed: () => showRallyToast(context, 'Nhập mã PIN 6 số (giả lập)', icon: Symbols.pin_rounded)),
-      ]);
+      ),
+      Text('Face ID · iPhone 15 của ${widget.deviceOwner}', style: AppText.small),
+      const SizedBox(height: 16),
+      RallyButton(
+        label: 'Dùng mã PIN',
+        variant: ButtonVariant.ghost,
+        expand: true,
+        onPressed: () => showRallyToast(context, 'Nhập mã PIN 6 số (giả lập)', icon: Symbols.pin_rounded),
+      ),
+    ],
+  );
 }
 
 class _FaceIdPainter extends CustomPainter {
-  _FaceIdPainter({required this.progress, required this.scan, required this.ok});
-  final double progress, scan, ok;
+  _FaceIdPainter({required this.progress, required this.scan, required this.glyphOpacity, required this.glyphScale, required this.tick, required this.ok});
+  final double progress, scan, glyphOpacity, glyphScale, tick;
+  final bool ok;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -83,21 +115,21 @@ class _FaceIdPainter extends CustomPainter {
       ..strokeWidth = 6 * u
       ..strokeCap = StrokeCap.round;
     canvas.drawCircle(c, 66 * u, ring..color = AppColors.ink100);
-    canvas.drawArc(Rect.fromCircle(center: c, radius: 66 * u), -math.pi / 2, math.pi * 2 * progress, false, ring..color = ok > 0 ? Color.lerp(AppColors.court600, AppColors.lime500, ok)! : AppColors.court600);
+    if (progress > 0) {
+      canvas.drawArc(Rect.fromCircle(center: c, radius: 66 * u), -math.pi / 2, math.pi * 2 * progress, false, ring..color = ok ? AppColors.lime500 : AppColors.court600);
+    }
 
-    // Face glyph fades/shrinks out as the tick draws in.
-    final glyphA = 1 - ok;
-    if (glyphA > 0) {
+    if (glyphOpacity > 0) {
       canvas.save();
       canvas.translate(c.dx, c.dy);
-      canvas.scale(1 - .2 * ok);
+      canvas.scale(glyphScale);
       canvas.translate(-c.dx, -c.dy);
       final g = Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 4 * u
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round
-        ..color = AppColors.ink900.withValues(alpha: glyphA);
+        ..color = AppColors.ink900.withValues(alpha: glyphOpacity);
       final corners = Path()
         ..moveTo(46 * u, 58 * u)
         ..lineTo(46 * u, 52 * u)
@@ -124,23 +156,28 @@ class _FaceIdPainter extends CustomPainter {
         ..lineTo(74 * u, 78 * u)
         ..lineTo(70 * u, 78 * u)
         ..moveTo(64 * u, 88 * u)
-        ..quadraticBezierTo(74 * u, 96 * u, 84 * u, 88 * u);
+        ..cubicTo(70 * u, 93 * u, 78 * u, 93 * u, 84 * u, 88 * u);
       canvas.drawPath(corners, g);
       canvas.drawPath(face, g);
-      final y = (50 + 48 * (.5 - .5 * math.cos(scan * math.pi * 4))) * u;
-      canvas.drawLine(Offset(48 * u, y), Offset(100 * u, y), Paint()
-        ..strokeWidth = 2.5 * u
-        ..color = AppColors.court600.withValues(alpha: .8 * glyphA));
+      final y = (74 + 26 * scan) * u;
+      canvas.drawLine(
+        Offset(48 * u, y),
+        Offset(100 * u, y),
+        Paint()
+          ..strokeWidth = 2.5 * u
+          ..strokeCap = StrokeCap.round
+          ..color = AppColors.court600.withValues(alpha: .8 * glyphOpacity),
+      );
       canvas.restore();
     }
-    if (ok > 0) {
-      final tick = Path()
+    if (tick > 0) {
+      final path = Path()
         ..moveTo(56 * u, 75 * u)
         ..lineTo(68 * u, 87 * u)
         ..lineTo(93 * u, 61 * u);
-      final m = tick.computeMetrics().first;
+      final m = path.computeMetrics().first;
       canvas.drawPath(
-        m.extractPath(0, m.length * ok),
+        m.extractPath(0, m.length * tick),
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 7 * u
@@ -152,7 +189,7 @@ class _FaceIdPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_FaceIdPainter old) => old.progress != progress || old.ok != ok || old.scan != scan;
+  bool shouldRepaint(_FaceIdPainter old) => old.progress != progress || old.scan != scan || old.glyphOpacity != glyphOpacity || old.glyphScale != glyphScale || old.tick != tick || old.ok != ok;
 }
 
 /// Reject sheet body: reason chips + note, pops `true` on confirm.
@@ -165,21 +202,38 @@ class RejectSheet extends StatefulWidget {
 class _RejectSheetState extends State<RejectSheet> {
   int _reason = 0;
   @override
-  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('Lý do', style: AppText.label),
-        const SizedBox(height: 8),
-        Wrap(spacing: 8, runSpacing: 8, children: [
-          for (final (i, r) in ApprovalsMock.rejectReasons.indexed) RallyChoiceChip(label: r, selected: _reason == i, onTap: () => setState(() => _reason = i)),
-        ]),
-        const SizedBox(height: 16),
-        Text('Ghi chú cho người tạo', style: AppText.label),
-        const SizedBox(height: 6),
-        const TextField(minLines: 2, maxLines: 4, decoration: InputDecoration(hintText: 'Ví dụ: bổ sung ảnh hoá đơn rồi gửi lại')),
-        const SizedBox(height: 16),
-        Row(children: [
-          Expanded(child: RallyButton(label: 'Huỷ', variant: ButtonVariant.ghost, onPressed: () => Navigator.pop(context, false))),
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text('Lý do', style: AppText.label.copyWith(fontSize: 12.5)),
+      const SizedBox(height: 8),
+      Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [for (final (i, r) in ApprovalsMock.rejectReasons.indexed) RallyChoiceChip(label: r, selected: _reason == i, onTap: () => setState(() => _reason = i))],
+      ),
+      const SizedBox(height: 16),
+      const FieldLabel('Ghi chú cho người tạo'),
+      FocusRing(
+        child: TextField(
+          minLines: 3,
+          maxLines: 5,
+          style: WalletInput.text,
+          decoration: WalletInput.area(hint: 'Ví dụ: bổ sung ảnh hoá đơn rồi gửi lại'),
+        ),
+      ),
+      const SizedBox(height: 16),
+      Row(
+        children: [
+          Expanded(
+            child: RallyButton(label: 'Huỷ', variant: ButtonVariant.ghost, onPressed: () => Navigator.pop(context, false)),
+          ),
           const SizedBox(width: 8),
-          Expanded(child: RallyButton(label: 'Xác nhận từ chối', icon: Symbols.block_rounded, variant: ButtonVariant.danger, onPressed: () => Navigator.pop(context, true))),
-        ]),
-      ]);
+          Expanded(
+            child: RallyButton(label: 'Xác nhận từ chối', icon: Symbols.block_rounded, variant: ButtonVariant.danger, onPressed: () => Navigator.pop(context, true)),
+          ),
+        ],
+      ),
+    ],
+  );
 }

@@ -10,6 +10,7 @@ import '../../../core/mock/canon.dart';
 import '../../../core/mock/providers.dart';
 import '../../../core/ui/ui.dart';
 import '../data/fund_mock.dart';
+import 'widgets/wallet_bits.dart';
 
 class DebtGraceScreen extends ConsumerStatefulWidget {
   const DebtGraceScreen({super.key, required this.id, required this.mid});
@@ -22,6 +23,12 @@ class DebtGraceScreen extends ConsumerStatefulWidget {
 
 class _DebtGraceScreenState extends ConsumerState<DebtGraceScreen> {
   bool _agree = false; // guarantee is NOT pre-ticked
+  int _agreeTick = 0;
+
+  void _toggle() => setState(() {
+    _agree = !_agree;
+    if (_agree) _agreeTick++;
+  });
   bool _sending = false;
   final _note = TextEditingController(text: 'Quốc Anh báo có việc gia đình, hẹn chuyển khoản trước 26/11.');
   Timer? _clock;
@@ -51,6 +58,7 @@ class _DebtGraceScreenState extends ConsumerState<DebtGraceScreen> {
   Future<void> _confirm(Player debtor) async {
     setState(() => _sending = true);
     HapticFeedback.mediumImpact();
+    showConfetti(context, count: 40);
     showRallyToast(context, 'Đã gia hạn cho ${debtor.name} đến 23:59 · 26/11/2026', icon: Symbols.verified_user_rounded);
     await Future<void>.delayed(const Duration(milliseconds: 1300));
     if (mounted) context.go('/clubs/${widget.id}/members');
@@ -68,80 +76,102 @@ class _DebtGraceScreenState extends ConsumerState<DebtGraceScreen> {
       _debtCard(debtor, items, total),
       _timeline(),
       _privileges(total),
-      Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Padding(
-          padding: const EdgeInsets.only(bottom: 6),
-          child: Row(children: [Expanded(child: Text('Lý do gia hạn', style: AppText.label)), Text('chỉ Ban chủ nhiệm thấy', style: AppText.small)]),
-        ),
-        TextField(controller: _note, minLines: 2, maxLines: 4, style: AppText.body),
-      ]),
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const FieldLabel('Lý do gia hạn', hint: Text('chỉ Ban chủ nhiệm thấy')),
+          FocusRing(
+            child: TextField(controller: _note, minLines: 3, maxLines: 6, style: WalletInput.text, decoration: WalletInput.area()),
+          ),
+        ],
+      ),
       _commit(chairman, debtor, total),
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 4),
-        child: Row(children: [
-          const Icon(Symbols.history_edu_rounded, size: 15, color: AppColors.muted),
-          const SizedBox(width: 6),
-          Expanded(child: Text('Thao tác được ghi vào nhật ký kiểm toán của CLB và gửi thông báo cho ${debtor.name}.', style: AppText.small)),
-        ]),
+        child: Row(
+          children: [
+            const Icon(Symbols.history_edu_rounded, size: 15, color: AppColors.muted),
+            const SizedBox(width: 6),
+            Expanded(child: Text('Thao tác được ghi vào nhật ký kiểm toán của CLB và gửi thông báo cho ${debtor.name}.', style: AppText.small)),
+          ],
+        ),
       ),
     ];
     return RallyPage(
       appBar: const RallyAppBar(kicker: 'Công nợ thành viên', title: 'Gia hạn nợ 7 ngày', showBack: true),
-      bottomBar: ActionBar(children: [
-        RallyButton(label: 'Huỷ', variant: ButtonVariant.ghost, onPressed: () => context.canPop() ? context.pop() : context.go('/clubs/${widget.id}/members')),
-        Expanded(
-          child: RallyButton(
-            label: 'Xác nhận gia hạn',
-            icon: Symbols.shield_with_heart_rounded,
-            size: ButtonSize.lg,
-            loading: _sending,
-            onPressed: _agree ? () => _confirm(debtor) : null,
-          ).animate(key: ValueKey(_agree)).scaleXY(begin: _agree ? .94 : 1, end: 1, duration: 350.ms, curve: AppMotion.spring),
-        ),
-      ]),
-      children: [
-        for (var i = 0; i < sections.length; i++)
-          sections[i].animate(delay: AppMotion.stagger * i).fadeIn(duration: 500.ms, curve: AppMotion.easeOut).slideY(begin: .08, end: 0, duration: 600.ms, curve: AppMotion.easeOut),
-      ],
+      bottomBar: ActionBar(
+        children: [
+          RallyButton(label: 'Huỷ', variant: ButtonVariant.ghost, onPressed: () => context.canPop() ? context.pop() : context.go('/clubs/${widget.id}/members')),
+          Expanded(
+            child: PopOnChange(
+              trigger: _agree ? _agreeTick : 0,
+              peak: 1.06,
+              child: RallyButton(label: 'Xác nhận gia hạn', icon: Symbols.shield_with_heart_rounded, size: ButtonSize.lg, loading: _sending, onPressed: _agree ? () => _confirm(debtor) : null),
+            ),
+          ),
+        ],
+      ),
+      children: [for (var i = 0; i < sections.length; i++) Reveal(index: i, child: sections[i])],
     );
   }
 
   Widget _roleBar(Player chairman) => RallyCard(
-        tone: CardTone.soft,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        child: Row(children: [
-          RallyAvatar(initials: chairman.initials, tint: chairman.tint, size: AvatarSize.sm),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    tone: CardTone.soft,
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+    child: Row(
+      children: [
+        RallyAvatar(initials: chairman.initials, tint: chairman.tint, size: AvatarSize.sm),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
               Text('Đang thao tác (bản demo)', style: AppText.small.copyWith(fontSize: 11, fontWeight: FontWeight.w600)),
               Text('${chairman.name} · ${chairman.role.label}', style: AppText.label.copyWith(fontSize: 13.5)),
-            ]),
+            ],
           ),
-          const RallyChip(label: 'Người bảo lãnh', icon: Symbols.shield_person_rounded, tone: ChipTone.gold),
-        ]),
-      );
+        ),
+        const RallyChip(label: 'Người bảo lãnh', icon: Symbols.shield_person_rounded, tone: ChipTone.gold),
+      ],
+    ),
+  );
 
   Widget _debtCard(Player debtor, List<(String, int, bool)> items, int total) => RallyCard(
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
             RallyAvatar(initials: debtor.initials, tint: 2, size: AvatarSize.lg),
             const SizedBox(width: 12),
             Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(debtor.name, style: AppText.h3),
-                Text('Thành viên từ 05/2024', style: AppText.small),
-              ]),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(debtor.name, style: AppText.h3),
+                  Text('Thành viên từ 05/2024', style: AppText.small),
+                ],
+              ),
             ),
             const RallyChip(label: 'Hạn chế quyền', icon: Symbols.lock_rounded, tone: ChipTone.coral),
-          ]),
-          const SizedBox(height: 16),
-          Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+          ],
+        ),
+        const SizedBox(height: 16),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
             Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('TỔNG NỢ HIỆN TẠI', style: AppText.micro.copyWith(color: AppColors.court600, letterSpacing: .8)),
-                CountUpText(value: total, money: true, style: AppText.money.copyWith(color: AppColors.coral600)),
-              ]),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('TỔNG NỢ HIỆN TẠI', style: AppText.micro.copyWith(letterSpacing: .84)),
+                  CountUpText(
+                    value: total,
+                    money: true,
+                    style: AppText.money.copyWith(color: AppColors.coral600),
+                  ),
+                ],
+              ),
             ),
             RallyButton(
               label: 'Nhắc trả',
@@ -150,191 +180,322 @@ class _DebtGraceScreenState extends ConsumerState<DebtGraceScreen> {
               variant: ButtonVariant.ghost,
               onPressed: () => showRallyToast(context, 'Đã nhắc ${debtor.name} trả nợ qua thông báo trong app', icon: Symbols.send_rounded),
             ),
-          ]),
-          const SizedBox(height: 8),
-          for (final (i, it) in items.indexed)
-            Container(
-              padding: const EdgeInsets.symmetric(vertical: 10),
-              decoration: BoxDecoration(border: i == 0 ? null : const Border(top: BorderSide(color: AppColors.ink100))),
-              child: Row(children: [
+          ],
+        ),
+        const SizedBox(height: 8),
+        for (final (i, it) in items.indexed)
+          Container(
+            padding: const EdgeInsets.symmetric(vertical: 10),
+            decoration: BoxDecoration(
+              border: i == 0 ? null : const Border(top: BorderSide(color: AppColors.ink100)),
+            ),
+            child: Row(
+              children: [
                 Icon(it.$3 ? Symbols.calendar_month_rounded : Symbols.sports_rounded, size: 18, color: AppColors.muted),
                 const SizedBox(width: 10),
-                Expanded(child: Text(it.$1, style: AppText.label.copyWith(fontWeight: FontWeight.w600))),
-                it.$3 ? const RallyChip(label: 'Quá hạn', tone: ChipTone.coral) : const RallyChip(label: 'Chưa trả'),
-                SizedBox(width: 92, child: Text(fmtMoney(it.$2), textAlign: TextAlign.right, style: AppText.num(13))),
-              ]),
+                Expanded(
+                  child: Text(it.$1, style: AppText.label.copyWith(fontWeight: FontWeight.w600)),
+                ),
+                const SizedBox(width: 10),
+                it.$3 ? const MiniChip(label: 'Quá hạn', tone: ChipTone.coral) : const MiniChip(label: 'Chưa trả'),
+                const SizedBox(width: 10),
+                SizedBox(
+                  width: 84,
+                  child: Text(fmtMoney(it.$2), textAlign: TextAlign.right, style: AppText.num(13)),
+                ),
+              ],
             ),
-        ]),
-      );
+          ),
+      ],
+    ),
+  );
 
   Widget _timeline() {
     final white60 = Colors.white.withValues(alpha: .6);
     return RallyHeroCard(
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          const RallyChip(label: 'ÂN HẠN 7 NGÀY', icon: Symbols.hourglass_top_rounded, tone: ChipTone.stripe),
-          const Spacer(),
-          RallyChip(label: _remaining(), icon: Symbols.schedule_rounded, tone: ChipTone.glass),
-        ]),
-        const SizedBox(height: 16),
-        const _GraceDays(),
-        const SizedBox(height: 16),
-        Row(children: [
-          Expanded(
-            child: GlassPanel(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('Bắt đầu', style: AppText.small.copyWith(fontSize: 11, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: .55))),
-                Text('Hôm nay · 19/11', style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w700, color: Colors.white)),
-                Text('Thứ Năm, khi bạn xác nhận', style: AppText.small.copyWith(fontSize: 11.5, color: white60)),
-              ]),
-            ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const RallyChip(label: 'ÂN HẠN 7 NGÀY', icon: Symbols.hourglass_top_rounded, tone: ChipTone.stripe),
+              const Spacer(),
+              RallyChip(label: _remaining(), icon: Symbols.schedule_rounded, tone: ChipTone.glass),
+            ],
           ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: .08),
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: AppColors.gold400.withValues(alpha: .35)),
+          const SizedBox(height: 16),
+          const _GraceDays(),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                child: GlassPanel(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Bắt đầu',
+                        style: AppText.small.copyWith(fontSize: 11, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: .55)),
+                      ),
+                      Text(
+                        'Hôm nay · 19/11',
+                        style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w700, color: Colors.white),
+                      ),
+                      Text('Thứ Năm, khi bạn xác nhận', style: AppText.small.copyWith(fontSize: 11.5, color: white60)),
+                    ],
+                  ),
+                ),
               ),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('Hạn chót', style: AppText.small.copyWith(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.gold400)),
-                Text('23:59 · 26/11/2026', style: AppText.num(14, color: Colors.white)),
-                Text('Thứ Năm tuần sau', style: AppText.small.copyWith(fontSize: 11.5, color: white60)),
-              ]),
-            ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: .08),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: AppColors.gold400.withValues(alpha: .35)),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Hạn chót',
+                        style: AppText.small.copyWith(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.gold400),
+                      ),
+                      Text('23:59 · 26/11/2026', style: AppText.num(14, color: Colors.white)),
+                      Text('Thứ Năm tuần sau', style: AppText.small.copyWith(fontSize: 11.5, color: white60)),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ),
-        ]),
-      ]),
+        ],
+      ),
     );
   }
 
   Widget _privileges(int total) {
     Widget row(IconData ic, bool open, String t, String s, {bool divider = true}) => RallyListRow(
-          divider: divider,
-          leading: IconTile(icon: ic, bg: open ? AppColors.lime100 : AppColors.coral100, fg: open ? AppColors.limeText : AppColors.coral600),
-          title: t,
-          subtitle: s,
-          trailing: RallyChip(label: open ? 'Mở' : 'Khoá', tone: open ? ChipTone.limeSoft : ChipTone.coral),
-        );
+      divider: divider,
+      leading: IconTile(icon: ic, bg: open ? AppColors.lime100 : AppColors.coral100, fg: open ? AppColors.limeText : AppColors.coral600),
+      title: t,
+      subtitle: s,
+      trailing: RallyChip(label: open ? 'Mở' : 'Khoá', tone: open ? ChipTone.limeSoft : ChipTone.coral),
+    );
     return RallyCard(
-      child: Column(children: [
-        const SectionHeader(title: 'Quyền trong thời gian ân hạn', icon: Symbols.rule_rounded),
-        row(Symbols.event_available_rounded, true, 'Đăng ký buổi giao lưu', 'Tối đa 2 buổi/tuần. Phí buổi mới tính riêng, không nằm trong bảo lãnh.', divider: false),
-        row(Symbols.forum_rounded, true, 'Bảng tin CLB', 'Đăng bài, bình luận, tìm kèo.'),
-        row(Symbols.emoji_events_rounded, false, 'Đăng ký giải nội bộ tháng 12', 'Mở lại khi đã trả đủ ${fmtMoney(total)}.'),
-      ]),
+      child: Column(
+        children: [
+          const SectionHeader(title: 'Quyền trong thời gian ân hạn', icon: Symbols.rule_rounded),
+          row(Symbols.event_available_rounded, true, 'Đăng ký buổi giao lưu', 'Tối đa 2 buổi/tuần. Phí buổi mới tính riêng, không nằm trong bảo lãnh.', divider: false),
+          row(Symbols.forum_rounded, true, 'Bảng tin CLB', 'Đăng bài, bình luận, tìm kèo.'),
+          row(Symbols.emoji_events_rounded, false, 'Đăng ký giải nội bộ tháng 12', 'Mở lại khi đã trả đủ ${fmtMoney(total)}.'),
+        ],
+      ),
     );
   }
 
+  // `.commit`: white card; `.is-on` → court50 fill + inset 2px court ring (.25s).
   Widget _commit(Player chairman, Player debtor, int total) => AnimatedContainer(
-        duration: AppMotion.fast,
-        decoration: BoxDecoration(
-          color: _agree ? AppColors.court50 : AppColors.surface,
-          borderRadius: BorderRadius.circular(AppRadius.card),
-          border: Border.all(color: _agree ? AppColors.court600 : Colors.transparent, width: 1.5),
-          boxShadow: AppShadows.card,
-        ),
-        child: Material(
-          type: MaterialType.transparency,
-          child: InkWell(
-            borderRadius: BorderRadius.circular(AppRadius.card),
-            onTap: () => setState(() => _agree = !_agree),
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                SizedBox(
-                  width: 24,
-                  height: 24,
-                  child: Checkbox(
-                    value: _agree,
-                    onChanged: (v) => setState(() => _agree = v ?? false),
-                    activeColor: AppColors.court600,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(7)),
-                    side: const BorderSide(color: AppColors.ink300, width: 1.5),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    duration: const Duration(milliseconds: 250),
+    foregroundDecoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(AppRadius.card),
+      border: Border.all(color: _agree ? AppColors.court600 : Colors.transparent, width: 2),
+    ),
+    decoration: BoxDecoration(color: _agree ? AppColors.court50 : AppColors.surface, borderRadius: BorderRadius.circular(AppRadius.card), boxShadow: AppShadows.card),
+    child: Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        onTap: _toggle,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: _Check(checked: _agree),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
                     Text('Tôi, ${chairman.name} (${chairman.role.label}), bảo lãnh khoản nợ ${fmtMoney(total)}', style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w800)),
                     const SizedBox(height: 4),
-                    Text.rich(TextSpan(style: AppText.small.copyWith(height: 1.5), children: [
-                      const TextSpan(text: 'Nếu đến '),
-                      TextSpan(text: '23:59 ngày 26/11/2026', style: AppText.smallStrong),
-                      TextSpan(text: ' ${debtor.name} chưa trả đủ, tôi sẽ tự chuyển ${fmtMoney(total)} vào tài khoản CLB (VietinBank '),
-                      TextSpan(text: '•••• 8012', style: AppText.num(12, color: AppColors.muted, weight: FontWeight.w500)),
-                      const TextSpan(text: '). Khoản này sau đó ghi là Quốc Anh nợ tôi. App không tự trừ tiền của ai.'),
-                    ])),
-                  ]),
+                    Text.rich(
+                      TextSpan(
+                        style: AppText.small.copyWith(height: 18 / 12),
+                        children: [
+                          const TextSpan(text: 'Nếu đến '),
+                          TextSpan(
+                            text: '23:59 ngày 26/11/2026',
+                            style: AppText.smallStrong.copyWith(height: 18 / 12),
+                          ),
+                          TextSpan(text: ' ${debtor.name} chưa trả đủ, tôi sẽ tự chuyển ${fmtMoney(total)} vào tài khoản CLB (VietinBank '),
+                          TextSpan(
+                            text: '•••• 8012',
+                            style: AppText.num(12, color: AppColors.muted, weight: FontWeight.w500, height: 18 / 12),
+                          ),
+                          const TextSpan(text: '). Khoản này sau đó ghi là Quốc Anh nợ tôi. App không tự trừ tiền của ai.'),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-              ]),
-            ),
+              ),
+            ],
           ),
         ),
-      );
+      ),
+    ),
+  );
 }
 
-/// 8 day nodes (19/11 → 26/11) on a rail; the lime fill and the dots light up one by one.
-class _GraceDays extends StatelessWidget {
+/// `.check`: 22px, radius 7, 2px ink300 border → court fill with a white tick (.2s).
+class _Check extends StatelessWidget {
+  const _Check({required this.checked});
+  final bool checked;
+  @override
+  Widget build(BuildContext context) => Semantics(
+    checked: checked,
+    child: AnimatedContainer(
+      duration: AppMotion.fast,
+      width: 22,
+      height: 22,
+      decoration: BoxDecoration(
+        color: checked ? AppColors.court600 : Colors.white,
+        borderRadius: BorderRadius.circular(7),
+        border: Border.all(color: checked ? AppColors.court600 : AppColors.ink300, width: 2),
+      ),
+      child: checked ? const Icon(Symbols.check_rounded, size: 16, weight: 700, color: Colors.white) : null,
+    ),
+  );
+}
+
+/// `.days`: 8 nodes (19/11 → 26/11) on a 4px rail. 150ms after entering, the lime→gold fill grows to the last
+/// node (1.6s ease-out, +.3s) while each dot springs from scale .4 / opacity .4 (delay 300 + i·170ms, .45s).
+class _GraceDays extends StatefulWidget {
   const _GraceDays();
+  @override
+  State<_GraceDays> createState() => _GraceDaysState();
+}
+
+class _GraceDaysState extends State<_GraceDays> with SingleTickerProviderStateMixin {
   static const _wd = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+  static const _total = 2100.0;
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 2100));
+  bool _on = false;
+
+  @override
+  void initState() {
+    super.initState();
+    Future.delayed(const Duration(milliseconds: 150), () {
+      if (!mounted) return;
+      setState(() => _on = true);
+      _c.forward();
+    });
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final reduced = MediaQuery.disableAnimationsOf(context);
-    const total = 300 + 7 * 170 + 400;
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0, end: 1),
-      duration: reduced ? Duration.zero : const Duration(milliseconds: total),
-      builder: (_, t, _) {
-        final ms = t * total;
-        return LayoutBuilder(builder: (_, c) {
-          final step = (c.maxWidth - 28) / 7;
-          final fill = ((ms - 300) / (7 * 170)).clamp(0.0, 1.0);
-          return SizedBox(
-            height: 58,
-            child: Stack(children: [
-              Positioned(left: 14, right: 14, top: 9, child: Container(height: 3, decoration: BoxDecoration(color: Colors.white.withValues(alpha: .12), borderRadius: BorderRadius.circular(99)))),
-              Positioned(left: 14, top: 9, child: Container(width: (c.maxWidth - 28) * fill, height: 3, decoration: BoxDecoration(color: AppColors.lime400, borderRadius: BorderRadius.circular(99)))),
-              for (var i = 0; i < 8; i++)
-                Positioned(
-                  left: 14 + i * step - 14,
-                  top: 0,
-                  width: 28,
-                  child: Builder(builder: (_) {
-                    final d = DateTime(2026, 11, 19 + i);
-                    final on = ms >= 300 + i * 170;
-                    final last = i == 7;
-                    final color = last ? AppColors.gold400 : AppColors.lime400;
-                    return Column(children: [
-                      AnimatedScale(
-                        duration: const Duration(milliseconds: 400),
-                        curve: AppMotion.spring,
-                        scale: on ? 1 : .6,
-                        child: AnimatedContainer(
-                          duration: AppMotion.fast,
-                          width: i == 0 || last ? 21 : 15,
-                          height: i == 0 || last ? 21 : 15,
-                          margin: EdgeInsets.only(top: i == 0 || last ? 0 : 3, bottom: i == 0 || last ? 0 : 3),
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: on ? color : AppColors.ink700,
-                            border: Border.all(color: AppColors.ink900, width: 3),
-                          ),
-                        ),
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _on = true;
+      _c.value = 1;
+    }
+    return AnimatedBuilder(
+      animation: _c,
+      builder: (_, _) {
+        final ms = _c.value * _total;
+        double seg(double start, double dur) => ((ms - start) / dur).clamp(0.0, 1.0);
+        return LayoutBuilder(
+          builder: (_, c) {
+            final w = c.maxWidth;
+            final col = w / 8;
+            final fill = AppMotion.easeOut.transform(seg(300, 1600));
+            return SizedBox(
+              height: 4 + 26 + 6 + 14 + 6 + 18,
+              child: Stack(
+                children: [
+                  Positioned(
+                    left: col / 2,
+                    right: col / 2,
+                    top: 17,
+                    height: 4,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(color: Colors.white.withValues(alpha: .12), borderRadius: BorderRadius.circular(9)),
+                    ),
+                  ),
+                  Positioned(
+                    left: col / 2,
+                    top: 17,
+                    height: 4,
+                    width: w * .875 * fill,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(9),
+                        gradient: const LinearGradient(colors: [AppColors.lime400, AppColors.gold400]),
                       ),
-                      const SizedBox(height: 4),
-                      Text(i == 0 ? 'Nay' : _wd[d.weekday - 1], style: AppText.small.copyWith(fontSize: 10, fontWeight: FontWeight.w700, color: on ? Colors.white70 : Colors.white38)),
-                      Text('${d.day}', style: AppText.num(12, color: on ? (last ? AppColors.gold400 : Colors.white) : Colors.white38)),
-                    ]);
-                  }),
-                ),
-            ]),
-          );
-        });
+                    ),
+                  ),
+                  for (var i = 0; i < 8; i++) Positioned(left: i * col, width: col, top: 4, child: _day(i, seg(300 + i * 170.0, 450))),
+                ],
+              ),
+            );
+          },
+        );
       },
+    );
+  }
+
+  Widget _day(int i, double k) {
+    final d = DateTime(2026, 11, 19 + i);
+    final first = i == 0, last = i == 7;
+    final big = _on && (first || last);
+    final scale = _on ? .4 + .6 * AppMotion.spring.transform(k) : .4;
+    final opacity = _on ? .4 + .6 * (k / .67).clamp(0.0, 1.0) : .4;
+    final onColor = first ? AppColors.lime400 : (last ? AppColors.gold400 : AppColors.ink600);
+    final bg = Color.lerp(AppColors.ink700, onColor, _on ? (k / .67).clamp(0.0, 1.0) : 0)!;
+    final size = big ? 18.0 : 14.0;
+    return Column(
+      children: [
+        SizedBox(height: big ? 6 : 8),
+        Opacity(
+          opacity: opacity,
+          child: Transform.scale(
+            scale: scale,
+            child: Container(
+              width: size,
+              height: size,
+              decoration: BoxDecoration(
+                color: bg,
+                shape: BoxShape.circle,
+                boxShadow: [
+                  const BoxShadow(color: AppColors.ink900, spreadRadius: 3),
+                  if (last && _on) BoxShadow(color: AppColors.gold400.withValues(alpha: .7 * k), blurRadius: 16),
+                ],
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          first ? 'Nay' : _wd[d.weekday - 1],
+          style: AppText.small.copyWith(fontSize: 10, height: 14 / 10, fontWeight: FontWeight.w700, color: Colors.white.withValues(alpha: .5)),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          '${d.day}',
+          style: AppText.num(13, height: 18 / 13, color: first ? AppColors.lime400 : (last ? AppColors.gold400 : Colors.white.withValues(alpha: .85))),
+        ),
+      ],
     );
   }
 }
