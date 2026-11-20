@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#F5F6FA">
+<title>Nạp quỹ QR · SmashClub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="../../assets/js/theme.js"></script>
+<link rel="stylesheet" href="../../assets/css/app.css">
+<script src="../../assets/js/app.js" defer></script>
+<style>
+  .amt-chip { flex: 1; border-radius: 16px; padding: 10px 8px; text-align: center; background: #fff; box-shadow: inset 0 0 0 1.5px var(--line); transition: background .2s, box-shadow .2s, transform .25s var(--ease-spring), color .2s; }
+  .amt-chip.is-active { background: var(--ink); color: #fff; box-shadow: 0 10px 24px -12px rgba(11,16,38,.6); }
+  .amt-chip.is-active .sub { color: var(--lime); }
+  .amt-chip .sub { font-size: 10.5px; font-weight: 600; color: var(--muted); display: block; margin-top: 1px; }
+  .qr-wrap { position: relative; width: 224px; height: 224px; margin: 0 auto; padding: 12px; background: #fff; border-radius: 22px; box-shadow: 0 0 0 1px var(--line), 0 18px 40px -18px rgba(11,16,38,.35); overflow: hidden; }
+  .qr-wrap svg { width: 100%; height: 100%; display: block; transition: opacity .3s, filter .3s; }
+  .qr-scan { position: absolute; left: 6px; right: 6px; height: 46px; top: 0; pointer-events: none;
+    background: linear-gradient(to bottom, rgba(30,91,255,0), rgba(30,91,255,.18) 75%, rgba(30,91,255,.0)); border-bottom: 2px solid #1E5BFF; box-shadow: 0 6px 16px -4px rgba(30,91,255,.6);
+    animation: scan 2.4s cubic-bezier(.45,0,.55,1) infinite alternate; }
+  @keyframes scan { from { transform: translateY(-30px); } to { transform: translateY(206px); } }
+  .qr-corner { position: absolute; width: 22px; height: 22px; border: 3px solid var(--court); }
+  .ring circle.fg { transition: stroke-dashoffset 1s linear; }
+  .copy-row { display: flex; align-items: center; gap: 12px; padding: 11px 0; }
+  .copy-row + .copy-row { border-top: 1px solid #EEF0F6; }
+  .ok-check path { stroke-dasharray: 60; stroke-dashoffset: 60; }
+  .ok-check circle { stroke-dasharray: 190; stroke-dashoffset: 190; }
+  .is-done .ok-check circle { transition: stroke-dashoffset .7s var(--ease-out); stroke-dashoffset: 0; }
+  .is-done .ok-check path { transition: stroke-dashoffset .5s .55s var(--ease-out); stroke-dashoffset: 0; }
+  #pay-card .state-ok { display: none; }
+  #pay-card.is-done .state-wait { display: none; }
+  #pay-card.is-done .state-ok { display: block; animation: okin .6s var(--ease-spring) both; }
+  @keyframes okin { from { opacity: 0; transform: scale(.92); } }
+  #custom-wrap { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .4s var(--ease-out); }
+  #custom-wrap.is-open { grid-template-rows: 1fr; }
+  #custom-wrap > div { overflow: hidden; }
+</style>
+</head>
+<body>
+<header data-app-header data-kicker="CLB Smashers Q7" data-title="Nạp quỹ QR" data-back="wallet" data-actions="more"></header>
+
+<main class="app-main">
+
+  <!-- 1 · Amount -->
+  <section>
+    <div class="section-head"><h2>Bạn nạp cho khoản nào?</h2><span class="text-small text-muted">Tuấn Kiệt</span></div>
+    <div class="flex gap-2" id="amt-chips">
+      <button class="amt-chip is-active" data-amt="150000" data-purpose="Quỹ tháng 11"><span class="money text-[16px]">150.000</span><span class="sub">Quỹ tháng 11</span></button>
+      <button class="amt-chip" data-amt="65000" data-purpose="Buổi tối nay 19/11"><span class="money text-[16px]">65.000</span><span class="sub">Buổi tối nay</span></button>
+      <button class="amt-chip" data-amt="custom" data-purpose="Khoản tuỳ chọn"><span class="text-[14px] font-bold flex items-center justify-center gap-1 h-5"><span class="ms ms-sm">edit</span>Tuỳ chọn</span><span class="sub">Nhập số tiền</span></button>
+    </div>
+    <div id="custom-wrap"><div>
+      <div class="pt-3">
+        <div class="input-icon"><span class="ms">payments</span><input class="input num !text-[18px] font-bold" id="custom-input" inputmode="numeric" placeholder="Nhập số tiền, ví dụ 200.000" value=""></div>
+        <p class="mt-1.5 text-small text-muted">Tối thiểu 10.000 ₫. Số tiền được tự định dạng.</p>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- 2 · QR card -->
+  <section class="card !pt-4 !pb-5" id="pay-card">
+    <div class="state-wait">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-1.5">
+          <span class="chip chip-ink !h-6 tracking-wide">VietQR</span>
+          <span class="chip chip-court">napas 247</span>
+        </div>
+        <span class="chip chip-gold"><span class="live-dot" style="background:#C98A00"></span>Chờ chuyển khoản</span>
+      </div>
+
+      <div class="mt-4 qr-wrap" id="qr-wrap">
+        <svg id="qr" viewBox="0 0 33 33" shape-rendering="crispEdges" aria-label="Mã VietQR nạp quỹ"></svg>
+        <div class="absolute inset-0 grid place-items-center pointer-events-none">
+          <div class="brand-mark !w-11 !h-11 !rounded-[13px]" style="box-shadow:0 0 0 5px #fff"><svg viewBox="0 0 24 24" fill="none"><path d="M12 21.2c1.6 0 2.7-1.2 2.7-2.6S13.6 16 12 16s-2.7 1.2-2.7 2.6 1.1 2.6 2.7 2.6Z" fill="#D4FF3A"/><path d="M9.6 16.4 5 4.2l3.4 1.2L12 3l3.6 2.4L19 4.2l-4.6 12.2" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/><path d="M6.6 8.6c3.4 1 7.4 1 10.8 0" stroke="#1E5BFF" stroke-width="1.6" stroke-linecap="round"/></svg></div>
+        </div>
+        <i class="qr-scan"></i>
+      </div>
+
+      <div class="mt-4 flex items-center justify-center gap-3">
+        <div class="relative w-[60px] h-[60px]">
+          <svg class="ring w-full h-full -rotate-90" viewBox="0 0 60 60">
+            <circle cx="30" cy="30" r="26" fill="none" stroke="#EEF0F6" stroke-width="5"/>
+            <circle class="fg" id="ring-fg" cx="30" cy="30" r="26" fill="none" stroke="#1E5BFF" stroke-width="5" stroke-linecap="round" pathLength="900" stroke-dasharray="900" stroke-dashoffset="0"/>
+          </svg>
+          <div class="absolute inset-0 grid place-items-center"><span class="ms ms-sm text-court-600">timer</span></div>
+        </div>
+        <div>
+          <p class="text-small text-muted font-semibold">Mã hết hạn sau</p>
+          <p class="num text-[26px] leading-7 font-bold" id="timer">15:00</p>
+        </div>
+        <div class="ml-2 pl-4 border-l border-line">
+          <p class="text-small text-muted font-semibold">Số tiền</p>
+          <p class="money text-[20px] leading-7 text-court-600" id="amt-big">150.000 ₫</p>
+        </div>
+      </div>
+      <p class="mt-3 text-center text-small text-muted">Mở app ngân hàng bất kỳ, chọn <b class="text-ink-900">Quét mã QR</b>. Thông tin bên dưới sẽ tự điền.</p>
+    </div>
+
+    <!-- success -->
+    <div class="state-ok text-center py-2">
+      <svg class="ok-check w-[92px] h-[92px] mx-auto" viewBox="0 0 64 64" fill="none">
+        <circle cx="32" cy="32" r="29" stroke="#B8E62E" stroke-width="5" transform="rotate(-90 32 32)"/>
+        <path d="M19 33.5 28 42 45 23" stroke="#0B1026" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <p class="mt-3 kicker !text-lime-600">VietinBank đã báo có</p>
+      <h2 class="mt-1 text-h1">Đã nhận <span class="money" id="ok-amt">150.000 ₫</span></h2>
+      <p class="mt-1 text-small text-muted" id="ok-desc">Quỹ tháng 11 · Tuấn Kiệt · khớp nội dung SMQ7 K7P2QX</p>
+      <div class="mt-4 card-soft text-left text-[12.5px] space-y-1.5">
+        <p class="flex justify-between"><span class="text-muted">Thời điểm</span><b class="num" id="ok-time">—</b></p>
+        <p class="flex justify-between"><span class="text-muted">Vào tài khoản</span><b>VietinBank <span class="num">•••• 8012</span></b></p>
+        <p class="flex justify-between"><span class="text-muted">Ghi sổ quỹ</span><b class="text-court-600">Đã đối soát tự động</b></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 · Manual transfer details -->
+  <section class="card !py-2">
+    <div class="copy-row">
+      <div class="row-icon" style="background:#E6EDFF;color:#1E5BFF"><span class="ms">account_balance</span></div>
+      <div class="flex-1 min-w-0"><p class="text-small text-muted">Ngân hàng</p><p class="text-[14px] font-bold">VietinBank</p></div>
+      <span class="chip">Tài khoản thật của CLB</span>
+    </div>
+    <div class="copy-row">
+      <div class="flex-1 min-w-0"><p class="text-small text-muted">Số tài khoản</p><p class="num text-[18px] font-bold tracking-wide">1088 2246 8012</p></div>
+      <button class="btn btn-ghost btn-sm" data-copy="108822468012" data-msg="Đã sao chép số tài khoản •••• 8012"><span class="ms ms-sm">content_copy</span>Chép</button>
+    </div>
+    <div class="copy-row">
+      <div class="flex-1 min-w-0"><p class="text-small text-muted">Chủ tài khoản</p><p class="text-[14px] font-bold">CLB SMASHERS Q7</p></div>
+      <span class="ms ms-fill text-court-600">verified</span>
+    </div>
+    <div class="copy-row">
+      <div class="flex-1 min-w-0"><p class="text-small text-muted">Số tiền</p><p class="money text-[17px]" id="amt-row">150.000 ₫</p></div>
+      <button class="btn btn-ghost btn-sm" id="copy-amt" data-copy="150000" data-msg="Đã sao chép số tiền"><span class="ms ms-sm">content_copy</span>Chép</button>
+    </div>
+    <div class="copy-row !items-start">
+      <div class="flex-1 min-w-0">
+        <p class="text-small text-muted">Nội dung chuyển khoản <b class="text-coral-600">(bắt buộc)</b></p>
+        <p class="num text-[22px] leading-7 font-bold tracking-[.06em]">SMQ7 <span class="text-court-600">K7P2QX</span></p>
+      </div>
+      <button class="btn btn-ink btn-sm" data-copy="SMQ7 K7P2QX" data-msg="Đã sao chép nội dung SMQ7 K7P2QX"><span class="ms ms-sm text-lime-400">content_copy</span>Chép</button>
+    </div>
+    <div class="mb-2 rounded-[14px] bg-gold-100 text-[12.5px] leading-[18px] p-3 flex gap-2">
+      <span class="ms ms-sm text-gold-600">info</span>
+      <p>Mã <b>K7P2QX</b> chỉ dùng cho <b>lần nạp này</b> và hết hạn sau 15 phút. Giữ nguyên nội dung để hệ thống khớp biến động với khoản nạp của bạn.</p>
+    </div>
+  </section>
+
+  <section class="flex items-start gap-3 px-1">
+    <span class="ms ms-sm text-muted mt-0.5">shield</span>
+    <p class="text-small text-muted leading-[18px]">Tiền chuyển thẳng vào tài khoản VietinBank của CLB. SmashClub chỉ đọc biến động để ghi sổ, không giữ tiền hộ. Chuyển sai nội dung? <a href="#" class="font-bold text-court-600" data-toast="Đã nhắn Thủ quỹ Lan Ngọc để đối soát thủ công" data-toast-icon="support_agent">Báo Thủ quỹ</a>.</p>
+  </section>
+</main>
+
+<div class="action-bar" id="bar">
+  <button class="btn btn-ghost w-14 !px-0" data-toast="Đã lưu ảnh mã QR vào thư viện" data-toast-icon="download" aria-label="Lưu ảnh QR"><span class="ms">download</span></button>
+  <button class="btn btn-primary btn-lg flex-1" id="sim-btn"><span class="ms">notifications_active</span>Giả lập: ngân hàng báo có</button>
+</div>
+
+<script>
+(function () {
+  const nf = new Intl.NumberFormat('vi-VN');
+  const $ = (id) => document.getElementById(id);
+  let amount = 150000, purpose = 'Quỹ tháng 11';
+
+  /* Deterministic fake VietQR: seeded PRNG modules + 3 finder patterns */
+  function drawQR(seed) {
+    let s = seed >>> 0;
+    const rnd = () => { s |= 0; s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    const N = 33, svg = $('qr'); let out = '';
+    const inFinder = (x, y) => (x < 8 && y < 8) || (x > N - 9 && y < 8) || (x < 8 && y > N - 9);
+    const inLogo = (x, y) => x >= 12 && x <= 20 && y >= 12 && y <= 20;
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      if (inFinder(x, y) || inLogo(x, y)) continue;
+      const timing = (y === 6 || x === 6) ? (x + y) % 2 === 0 : rnd() < 0.5;
+      if (timing) out += `<rect x="${x}" y="${y}" width="1.02" height="1.02" rx=".18" fill="#0B1026"/>`;
+    }
+    [[0, 0], [N - 7, 0], [0, N - 7]].forEach(([x, y]) => {
+      out += `<rect x="${x + .5}" y="${y + .5}" width="6" height="6" rx="1.6" fill="none" stroke="#0B1026" stroke-width="1"/><rect x="${x + 2}" y="${y + 2}" width="3" height="3" rx=".8" fill="#1E5BFF"/>`;
+    });
+    svg.innerHTML = out;
+    svg.animate([{ opacity: .2, filter: 'blur(2px)' }, { opacity: 1, filter: 'blur(0)' }], { duration: 450, easing: 'ease-out' });
+  }
+
+  function setAmount(v) {
+    amount = v;
+    const t = nf.format(v) + ' ₫';
+    ['amt-big', 'amt-row', 'ok-amt'].forEach((id) => ($(id).textContent = t));
+    $('copy-amt').dataset.copy = String(v);
+    drawQR(v * 7 + 8012);
+  }
+
+  /* Amount chips */
+  const chips = [...document.querySelectorAll('.amt-chip')];
+  chips.forEach((c) => c.addEventListener('click', () => {
+    chips.forEach((x) => x.classList.toggle('is-active', x === c));
+    c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop');
+    purpose = c.dataset.purpose;
+    const custom = c.dataset.amt === 'custom';
+    $('custom-wrap').classList.toggle('is-open', custom);
+    if (custom) { setTimeout(() => $('custom-input').focus(), 250); const v = parseInt($('custom-input').value.replace(/\D/g, ''), 10); if (v) setAmount(v); }
+    else setAmount(+c.dataset.amt);
+  }));
+  $('custom-input').addEventListener('input', (e) => {
+    const digits = e.target.value.replace(/\D/g, '').slice(0, 9);
+    e.target.value = digits ? nf.format(+digits) : '';
+    if (+digits >= 10000) setAmount(+digits);
+  });
+
+  /* Copy buttons */
+  document.querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('click', () => {
+    navigator.clipboard?.writeText(b.dataset.copy).catch(() => {});
+    SC.toast(b.dataset.msg, 'content_copy');
+    b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
+  }));
+
+  /* 15:00 countdown ring */
+  const total = 900; let left = total;
+  const tick = () => {
+    $('timer').textContent = `${String(Math.floor(left / 60)).padStart(2, '0')}:${String(left % 60).padStart(2, '0')}`;
+    $('ring-fg').setAttribute('stroke-dashoffset', total - left);
+    if (left <= 60) $('ring-fg').setAttribute('stroke', '#FF5A4E');
+  };
+  tick();
+  const timerId = setInterval(() => { if (left > 0) { left--; tick(); } else { clearInterval(timerId); $('qr').style.opacity = .15; SC.toast('Mã đã hết hạn, đang tạo mã mới', 'refresh'); } }, 1000);
+
+  /* Simulated bank credit → success */
+  let done = false;
+  $('sim-btn').addEventListener('click', () => {
+    if (done) return;
+    done = true;
+    const btn = $('sim-btn');
+    btn.innerHTML = '<span class="ms spin">progress_activity</span>Đang chờ VietinBank báo có…';
+    btn.classList.add('is-disabled');
+    setTimeout(() => {
+      clearInterval(timerId);
+      const now = new Date();
+      $('ok-time').textContent = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} · 19/11/2026`;
+      $('ok-desc').textContent = `${purpose} · Tuấn Kiệt · khớp nội dung SMQ7 K7P2QX`;
+      $('pay-card').classList.add('is-done');
+      $('pay-card').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      SC.confetti();
+      SC.toast(`Đã nhận ${nf.format(amount)} ₫ vào quỹ CLB`, 'savings');
+      $('bar').innerHTML = '<a href="wallet.html" data-back class="btn btn-lime btn-lg flex-1"><span class="ms">account_balance_wallet</span>Về Quỹ CLB</a>';
+    }, 1400);
+  });
+
+  setAmount(150000);
+  addEventListener('DOMContentLoaded', () => { if (SC.param('done')) $('sim-btn').click(); });
+})();
+</script>
+</body>
+</html>

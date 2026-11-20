@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#F5F6FA">
+<title>Xác thực OTP · SmashClub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="../../assets/js/theme.js"></script>
+<link rel="stylesheet" href="../../assets/css/app.css">
+<script src="../../assets/js/app.js" defer></script>
+<style>
+  .app-main { gap: 16px; padding-bottom: calc(var(--safe-b) + 20px) !important; }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .steps i { height: 5px; border-radius: 9px; background: #E4E7F0; overflow: hidden; position: relative; }
+  .steps i::after { content: ""; position: absolute; inset: 0; background: var(--court); border-radius: inherit; transform: scaleX(0); transform-origin: left; transition: transform .9s var(--ease-out); }
+  .steps i.is-on::after { transform: scaleX(1); }
+  .otp { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+  .otp input { width: 100%; height: 60px; border-radius: 16px; border: 1.5px solid transparent; background: #fff; text-align: center; outline: none; caret-color: var(--court);
+    font-family: "Space Grotesk", monospace; font-size: 26px; font-weight: 700; color: var(--ink);
+    box-shadow: 0 1px 2px rgba(11,16,38,.04), 0 8px 20px -12px rgba(11,16,38,.18); transition: border-color .2s, box-shadow .2s, transform .25s var(--ease-spring), background .2s; }
+  .otp input:focus { border-color: var(--court); box-shadow: 0 0 0 4px rgba(30,91,255,.14); transform: translateY(-2px); }
+  .otp input.filled { background: #F2F6FF; }
+  .otp input.bump { animation: bump .32s var(--ease-spring); }
+  @keyframes bump { 0% { transform: scale(.82); } 60% { transform: scale(1.1); } 100% { transform: scale(1); } }
+  .otp.is-error input { border-color: var(--coral); background: #FFE9E6; color: #E0392D; }
+  .otp.is-ok input { border-color: #22C55E; background: #E9FBEF; color: #15803D; }
+  .cd-ring { width: 22px; height: 22px; transform: rotate(-90deg); }
+  .cd-ring circle { fill: none; stroke-width: 3; }
+  .cd-ring .bar { stroke: var(--court); stroke-linecap: round; transition: stroke-dashoffset 1s linear; }
+  .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .key { height: 52px; border-radius: 14px; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 1px 2px rgba(11,16,38,.06);
+    transition: transform .15s var(--ease-spring), background .15s; }
+  .key:active { transform: scale(.92); background: #EEF0F6; }
+  .key b { font-family: "Space Grotesk", monospace; font-size: 21px; line-height: 22px; }
+  .key small { font-size: 8.5px; font-weight: 700; letter-spacing: .14em; color: var(--muted); line-height: 10px; height: 10px; }
+  .key.plain { background: transparent; box-shadow: none; color: var(--muted); }
+  .done { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; background: rgba(245,246,250,.86); backdrop-filter: blur(6px); opacity: 0; pointer-events: none; transition: opacity .3s; }
+  .done.is-on { opacity: 1; pointer-events: auto; }
+  .done .disc { width: 112px; height: 112px; border-radius: 99px; background: var(--court); display: grid; place-items: center; box-shadow: 0 20px 50px -14px rgba(30,91,255,.7); transform: scale(.4); transition: transform .5s var(--ease-spring); }
+  .done.is-on .disc { transform: none; }
+  .done path { stroke-dasharray: 60; stroke-dashoffset: 60; }
+  .done.is-on path { animation: draw .55s .3s var(--ease-out) forwards; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+</style>
+</head>
+<body>
+<header data-app-header data-kicker="Bước 1/3 · Xác thực" data-title="Nhập mã OTP" data-back="login"></header>
+
+<main class="app-main">
+  <div class="steps" aria-label="Bước 1 trên 3"><i class="is-on"></i><i></i><i></i></div>
+
+  <section class="text-center pt-1">
+    <span class="chip chip-court chip-lg"><span class="ms ms-fill">sms</span>Mã gồm 6 số</span>
+    <h1 class="mt-3 text-h1">Nhập mã xác thực</h1>
+    <p class="mt-1.5 text-[13.5px] text-muted">Đã gửi tới <b class="num text-ink-900" id="phone">+84 912 ••• 386</b>
+      · <a href="login.html" data-back class="font-bold text-court-600 inline-flex items-center">Đổi số<span class="ms ms-xs">chevron_right</span></a></p>
+  </section>
+
+  <section>
+    <div class="otp" id="otp">
+      <input inputmode="none" maxlength="1" autocomplete="one-time-code" aria-label="Số 1">
+      <input inputmode="none" maxlength="1" aria-label="Số 2">
+      <input inputmode="none" maxlength="1" aria-label="Số 3">
+      <input inputmode="none" maxlength="1" aria-label="Số 4">
+      <input inputmode="none" maxlength="1" aria-label="Số 5">
+      <input inputmode="none" maxlength="1" aria-label="Số 6">
+    </div>
+    <p id="err" class="mt-2 text-center text-small font-semibold text-coral-600 h-4"></p>
+  </section>
+
+  <section class="flex flex-col items-center gap-2.5">
+    <div class="card !py-2 !px-3 !rounded-full flex items-center gap-2" id="timerBox">
+      <svg class="cd-ring" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" stroke="#E4E7F0"/><circle class="bar" id="ringBar" cx="12" cy="12" r="9.5" stroke-dasharray="59.7" stroke-dashoffset="0"/></svg>
+      <span class="text-[13px] text-muted">Gửi lại mã sau <b class="num text-ink-900" id="clock">01:00</b></span>
+    </div>
+    <div class="flex items-center gap-2">
+      <button class="btn btn-sm btn-ghost" id="resend" disabled><span class="ms ms-sm">refresh</span>Gửi lại</button>
+      <button class="btn btn-sm btn-outline" id="zalo" disabled>
+        <span class="w-[18px] h-[18px] rounded-[6px] bg-court-600 text-white text-[10px] font-extrabold grid place-items-center">Z</span>Gửi lại qua Zalo
+      </button>
+    </div>
+    <button class="chip chip-gold" id="demo" title="Bấm để điền nhanh"><span class="ms">lightbulb</span>Demo: mã <b class="num">482916</b></button>
+  </section>
+
+  <section class="card-soft flex items-start gap-3 !p-3.5" style="background:#F2F6FF">
+    <div class="row-icon !w-9 !h-9" style="background:#E6EDFF;color:#1E5BFF"><span class="ms ms-fill ms-sm">verified_user</span></div>
+    <div>
+      <p class="text-[13px] font-bold">Bảo mật tài khoản SmashClub</p>
+      <p class="text-small text-muted mt-0.5">Mã có hiệu lực trong 5 phút. Không chia sẻ mã cho bất kỳ ai, kể cả Ban quản trị CLB.</p>
+    </div>
+  </section>
+
+  <div><button class="btn btn-primary btn-lg btn-block" id="confirm" disabled>Xác nhận<span class="ms">arrow_forward</span></button></div>
+
+  <section class="card !p-2.5 !rounded-[24px]" data-no-reveal>
+    <div class="keypad" id="keypad">
+      <button class="key" data-k="1"><b>1</b><small></small></button>
+      <button class="key" data-k="2"><b>2</b><small>ABC</small></button>
+      <button class="key" data-k="3"><b>3</b><small>DEF</small></button>
+      <button class="key" data-k="4"><b>4</b><small>GHI</small></button>
+      <button class="key" data-k="5"><b>5</b><small>JKL</small></button>
+      <button class="key" data-k="6"><b>6</b><small>MNO</small></button>
+      <button class="key" data-k="7"><b>7</b><small>PQRS</small></button>
+      <button class="key" data-k="8"><b>8</b><small>TUV</small></button>
+      <button class="key" data-k="9"><b>9</b><small>WXYZ</small></button>
+      <button class="key plain" data-k="paste" aria-label="Dán mã"><span class="ms">content_paste</span><small>DÁN</small></button>
+      <button class="key" data-k="0"><b>0</b><small>+</small></button>
+      <button class="key plain" data-k="del" aria-label="Xoá"><span class="ms">backspace</span><small></small></button>
+    </div>
+  </section>
+</main>
+
+<div class="done" id="done">
+  <div class="text-center">
+    <div class="disc mx-auto"><svg width="58" height="58" viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.2 4.2L19 7" stroke="#D4FF3A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <p class="mt-5 text-h2">Đã xác thực</p>
+    <p class="mt-1 text-small text-muted">Tiếp tục bước 2/3 · Hồ sơ chơi cầu</p>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const CODE = '482916', WAIT = 60;
+    const boxes = [...document.querySelectorAll('#otp input')];
+    const wrap = document.getElementById('otp');
+    const confirmBtn = document.getElementById('confirm');
+    const err = document.getElementById('err');
+    let busy = false;
+
+    const p = (new URLSearchParams(location.search).get('phone') || '912345386').replace(/\D/g, '');
+    if (p.length >= 6) document.getElementById('phone').textContent = `+84 ${p.slice(0, 3)} ••• ${p.slice(-3)}`;
+
+    const value = () => boxes.map((b) => b.value).join('');
+    let cur = 0;
+    function focusBox(i) { cur = Math.min(Math.max(i, 0), 5); boxes[cur].focus({ preventScroll: true }); }
+    function setBox(i, v) {
+      const b = boxes[i]; b.value = v; b.classList.toggle('filled', !!v);
+      if (v) { b.classList.remove('bump'); b.offsetWidth; b.classList.add('bump'); }
+    }
+    function changed() {
+      wrap.classList.remove('is-error'); err.textContent = '';
+      const v = value(); confirmBtn.disabled = v.length !== 6;
+      if (v.length === 6) setTimeout(verify, 220);
+    }
+    function typeDigit(d) {
+      if (busy) return;
+      let i = boxes.findIndex((b) => !b.value); if (i === -1) return;
+      setBox(i, d); focusBox(i + 1); changed();
+    }
+    function backspace() {
+      if (busy) return;
+      let i = boxes.map((b) => !!b.value).lastIndexOf(true); if (i === -1) return;
+      setBox(i, ''); focusBox(i); changed();
+    }
+    function fill(str) {
+      const d = (str || '').replace(/\D/g, '').slice(0, 6); if (!d) return false;
+      boxes.forEach((b, i) => setBox(i, ''));
+      [...d].forEach((c, i) => setTimeout(() => { setBox(i, c); if (i === d.length - 1) { focusBox(Math.min(i + 1, 5)); changed(); } }, i * 70));
+      return true;
+    }
+    function verify() {
+      if (busy || value().length !== 6) return;
+      if (value() === CODE) {
+        busy = true; wrap.classList.add('is-ok');
+        setTimeout(() => document.getElementById('done').classList.add('is-on'), 250);
+        setTimeout(() => (location.href = '../onboarding/profile-setup.html'), 1700);
+      } else {
+        wrap.classList.add('is-error'); wrap.classList.remove('shake'); wrap.offsetWidth; wrap.classList.add('shake');
+        err.textContent = 'Mã không đúng, vui lòng thử lại'; navigator.vibrate?.([30, 40, 30]);
+        busy = true;
+        setTimeout(() => { boxes.forEach((b, i) => setBox(i, '')); wrap.classList.remove('shake'); busy = false; focusBox(0); confirmBtn.disabled = true; }, 900);
+      }
+    }
+
+    boxes.forEach((b, i) => {
+      b.addEventListener('focus', () => (cur = i));
+      b.addEventListener('input', () => {
+        const d = b.value.replace(/\D/g, '');
+        if (d.length > 1) { fill(d); return; }
+        setBox(i, d); if (d) focusBox(i + 1); changed();
+      });
+      b.addEventListener('keydown', (e) => {
+        if (e.key === 'Backspace' && !b.value && i > 0) { e.preventDefault(); setBox(i - 1, ''); focusBox(i - 1); changed(); }
+        if (e.key === 'ArrowLeft') focusBox(i - 1);
+        if (e.key === 'ArrowRight') focusBox(i + 1);
+      });
+      b.addEventListener('paste', (e) => { e.preventDefault(); fill(e.clipboardData.getData('text')); });
+    });
+
+    document.getElementById('keypad').addEventListener('click', async (e) => {
+      const k = e.target.closest('[data-k]')?.dataset.k; if (!k) return;
+      navigator.vibrate?.(8);
+      if (k === 'del') return backspace();
+      if (k === 'paste') {
+        try { const t = await navigator.clipboard.readText(); if (!fill(t)) SC.toast('Bộ nhớ tạm không có mã 6 số', 'content_paste_off'); }
+        catch (_) { SC.toast('Không đọc được bộ nhớ tạm, hãy dán vào ô mã', 'content_paste_off'); }
+        return;
+      }
+      typeDigit(k);
+    });
+    document.getElementById('demo').addEventListener('click', () => fill(CODE));
+    confirmBtn.addEventListener('click', verify);
+
+    // Countdown 60s with ring
+    const bar = document.getElementById('ringBar'), clock = document.getElementById('clock');
+    const resend = document.getElementById('resend'), zalo = document.getElementById('zalo');
+    let left, timer;
+    function start() {
+      left = WAIT; resend.disabled = zalo.disabled = true; render(); clearInterval(timer);
+      timer = setInterval(() => { left--; render(); if (left <= 0) { clearInterval(timer); resend.disabled = zalo.disabled = false; clock.parentElement.innerHTML = 'Bạn có thể <b class="text-ink-900">gửi lại mã</b> ngay'; } }, 1000);
+    }
+    function render() {
+      if (!document.getElementById('clock')) return;
+      const s = Math.max(0, left);
+      document.getElementById('clock').textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+      bar.style.strokeDashoffset = (59.7 * (1 - left / WAIT)).toFixed(2);
+    }
+    function restart(msg, icon) {
+      SC.toast(msg, icon);
+      document.getElementById('timerBox').querySelector('span').innerHTML = 'Gửi lại mã sau <b class="num text-ink-900" id="clock">01:00</b>';
+      start();
+    }
+    resend.addEventListener('click', () => restart('Đã gửi lại mã qua SMS', 'sms'));
+    zalo.addEventListener('click', () => restart('Đã gửi mã qua Zalo OTP', 'chat'));
+    start();
+    setTimeout(() => focusBox(0), 400);
+  })();
+</script>
+</body>
+</html>

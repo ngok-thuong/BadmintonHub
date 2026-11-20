@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+
+<html lang="vi"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_stack" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Plus+Jakarta+Sans:wght@100..900&display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100vw;margin:0;padding:0;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "secondary-fixed-dim": "#aec6ff", "surface-container-high": "#e6e8ea", "inverse-primary": "#bfc5e4", "error-container": "#ffdad6", "on-secondary": "#ffffff", "tertiary-fixed-dim": "#4ae176", "on-surface-variant": "#46464d", "on-secondary-fixed-variant": "#004395", "on-background": "#191c1e", "surface-tint": "#575d78", "surface-container": "#eceef0", "tertiary": "#000000", "primary": "#000000", "surface": "#f7f9fb", "outline": "#76767e", "on-secondary-fixed": "#001a42", "secondary": "#0058be", "on-surface": "#191c1e", "on-tertiary-fixed-variant": "#005321", "on-tertiary-container": "#009844", "tertiary-container": "#002109", "on-primary-fixed-variant": "#3f465f", "primary-fixed": "#dce1ff", "surface-container-low": "#f2f4f6", "tertiary-fixed": "#6bff8f", "surface-dim": "#d8dadc", "surface-bright": "#f7f9fb", "error": "#ba1a1a", "primary-container": "#141a32", "on-tertiary-fixed": "#002109", "surface-container-lowest": "#ffffff", "on-secondary-container": "#fefcff", "background": "#f7f9fb", "secondary-fixed": "#d8e2ff", "outline-variant": "#c6c6ce", "inverse-on-surface": "#eff1f3", "on-error": "#ffffff", "on-tertiary": "#ffffff", "surface-variant": "#e0e3e5", "on-primary": "#ffffff", "on-error-container": "#93000a", "surface-container-highest": "#e0e3e5", "on-primary-container": "#7c839f", "on-primary-fixed": "#141a32", "secondary-container": "#006fee", "inverse-surface": "#2d3133", "primary-fixed-dim": "#bfc5e4" }, borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, spacing: { "gutter": "1rem", "gutter-tablet": "1.5rem", "margin": "1rem", "margin-tablet": "2rem", "space-md": "1rem", "space-xl": "2rem", "space-xs": "0.25rem", "space-lg": "1.5rem", "space-sm": "0.5rem" }, fontFamily: { "display-currency-mobile": ["Plus Jakarta Sans"], "body-lg": ["Inter"], "body-sm": ["Inter"], "headline-md": ["Plus Jakarta Sans"], "headline-lg-mobile": ["Plus Jakarta Sans"], "body-md": ["Inter"], "label-lg": ["Inter"], "label-sm": ["Inter"], "display-currency": ["Plus Jakarta Sans"], "headline-lg": ["Plus Jakarta Sans"], "numeric-score": ["Plus Jakarta Sans"], "headline-sm": ["Plus Jakarta Sans"], "label-md": ["Inter"] }, fontSize: { "display-currency-mobile": ["30px", { lineHeight: "38px", letterSpacing: "-0.02em", fontWeight: "800" }], "body-lg": ["16px", { lineHeight: "24px", fontWeight: "400" }], "body-sm": ["12px", { lineHeight: "16px", fontWeight: "400" }], "headline-md": ["22px", { lineHeight: "28px", letterSpacing: "-0.01em", fontWeight: "700" }], "headline-lg-mobile": ["26px", { lineHeight: "34px", letterSpacing: "-0.01em", fontWeight: "700" }], "body-md": ["14px", { lineHeight: "20px", fontWeight: "400" }], "label-lg": ["14px", { lineHeight: "20px", letterSpacing: "0.01em", fontWeight: "600" }], "label-sm": ["10px", { lineHeight: "14px", letterSpacing: "0.04em", fontWeight: "700" }], "display-currency": ["36px", { lineHeight: "44px", letterSpacing: "-0.03em", fontWeight: "800" }], "headline-lg": ["32px", { lineHeight: "40px", letterSpacing: "-0.02em", fontWeight: "700" }], "numeric-score": ["28px", { lineHeight: "32px", letterSpacing: "-0.01em", fontWeight: "800" }], "headline-sm": ["18px", { lineHeight: "24px", fontWeight: "600" }], "label-md": ["12px", { lineHeight: "16px", letterSpacing: "0.02em", fontWeight: "600" }] } } } };</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface font-body-md text-body-md text-on-surface flex flex-col min-h-screen"><header class="fixed top-0 w-full z-50 bg-surface/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] pt-safe"><div class="h-16 px-gutter flex items-center justify-between gap-space-sm"><div class="flex items-center gap-space-sm min-w-0 flex-1"><button aria-label="Quay lại" class="w-11 h-11 flex items-center justify-center rounded-full text-on-surface hover:bg-surface-container transition-colors shrink-0" onclick="history.back()"><span class="material-symbols-outlined text-[24px]">arrow_back</span></button><img alt="SmashClub Logo" class="h-8 w-auto object-contain shrink-0" src="https://lh3.googleusercontent.com/aida/ALJJyrCouOWFEFEXlkp8YJd27nQ5KB8b6HOYZlTYGNj7F7iUfrhJXbR8rV8iJxG3PkReiKWaFJ4gRcF6d_T6XUXQhXy-dDNRki77NOeTvrs3It_wT7Ak7mVVaNxukLtW2N3oiMazvg6RD9-UWMzR73IoLlP2zOIy8MkzqyXw4wvNZW2KX830Ga8FRM9_k5OBHfqEcCczpbcQAOv5v0ig1Ib7UxKVWM5xmB3jwgZmQfIBN-NA"/><h1 class="text-headline-sm font-headline-sm text-on-surface truncate leading-tight">Ghi Điểm Trận Đấu Trực Tiếp</h1></div><div class="flex items-center gap-space-xs shrink-0"><button aria-label="Tùy chọn" class="w-11 h-11 flex items-center justify-center rounded-full text-on-surface-variant hover:text-on-surface transition-colors"><span class="material-symbols-outlined text-[22px]">more_vert</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex flex-col relative w-full pt-16 pb-safe bg-surface min-h-screen"><div class="flex flex-col w-full px-gutter space-y-space-md pb-space-xl">
+<!-- Sub-header & Match Metadata -->
+<section class="flex flex-col bg-surface-container-lowest rounded-xl p-space-md shadow-sm space-y-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs min-w-0">
+<span class="w-2.5 h-2.5 rounded-full bg-error animate-ping"></span>
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-error">Trực tiếp</span>
+<span class="text-on-surface-variant font-body-sm text-body-sm truncate">• Giao lưu Thứ 4 - Sân 3</span>
+</div>
+<div class="flex items-center gap-1 bg-surface-container-high px-2 py-0.5 rounded-full">
+<span class="material-symbols-outlined text-on-surface-variant text-[16px]">timer</span>
+<span class="font-label-md text-label-md text-on-surface font-semibold" id="match-timer">32:15</span>
+</div>
+</div>
+<div class="flex flex-wrap items-center justify-between gap-y-1">
+<div class="flex items-center gap-space-xs">
+<span class="bg-primary-container text-on-primary-container px-2 py-0.5 rounded text-[11px] font-semibold tracking-wide uppercase">Đôi Nam</span>
+<span class="bg-secondary-container/10 text-secondary px-2 py-0.5 rounded text-[11px] font-semibold">Chạm 21 • Set 3 (Quyết định)</span>
+</div>
+<span class="text-on-surface-variant font-label-sm text-label-sm">BXH SmashRank</span>
+</div>
+<!-- Prior Sets Strip -->
+<div class="grid grid-cols-2 gap-space-sm pt-space-xs bg-surface-container-low p-2 rounded-lg">
+<div class="flex items-center justify-between px-2">
+<span class="font-body-sm text-body-sm text-on-surface-variant">Set 1</span>
+<div class="flex items-center gap-1">
+<span class="font-label-md text-label-md font-bold text-secondary">21</span>
+<span class="text-outline text-xs">-</span>
+<span class="font-label-md text-label-md text-on-surface-variant">18</span>
+<span class="material-symbols-outlined text-secondary text-[14px]">check_circle</span>
+</div>
+</div>
+<div class="flex items-center justify-between px-2">
+<span class="font-body-sm text-body-sm text-on-surface-variant">Set 2</span>
+<div class="flex items-center gap-1">
+<span class="font-label-md text-label-md text-on-surface-variant">19</span>
+<span class="text-outline text-xs">-</span>
+<span class="font-label-md text-label-md font-bold text-error">21</span>
+<span class="material-symbols-outlined text-error text-[14px]">check_circle</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Live Scoreboard Hero Panel -->
+<section class="grid grid-cols-2 gap-space-sm">
+<!-- Team A Card -->
+<div class="relative flex flex-col justify-between bg-primary-container text-on-primary rounded-xl p-space-md shadow-md overflow-hidden">
+<!-- Ambient Glow decoration -->
+<div class="absolute -top-12 -left-12 w-28 h-28 bg-secondary-container/20 rounded-full blur-xl pointer-events-none"></div>
+<!-- Serve Status Pill -->
+<div class="flex items-center justify-between mb-space-xs z-10">
+<div class="inline-flex items-center gap-1 bg-secondary text-on-secondary px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider animate-pulse shadow-sm">
+<span class="material-symbols-outlined text-[13px]" style="font-variation-settings: 'FILL' 1;">sports_tennis</span>
+<span>Giao cầu • Phải</span>
+</div>
+<span class="font-label-sm text-label-sm font-bold text-secondary-fixed-dim">ĐỘI A</span>
+</div>
+<!-- Player List & Rank Badges -->
+<div class="space-y-1 my-space-xs z-10">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md font-semibold text-on-primary truncate max-w-[85px]">Tuấn Kiệt</span>
+<span class="bg-amber-400/20 text-amber-300 font-label-sm text-[10px] px-1.5 py-0.2 rounded font-bold">1,420</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md font-normal text-on-primary-container truncate max-w-[85px]">Minh Quân</span>
+<span class="bg-surface-variant/30 text-surface-bright font-label-sm text-[10px] px-1.5 py-0.2 rounded">1,250</span>
+</div>
+</div>
+<!-- Score Display -->
+<div class="flex flex-col items-center my-space-sm z-10">
+<span class="font-display-currency text-display-currency font-extrabold tracking-tight text-white drop-shadow" id="score-a">18</span>
+<span class="text-[11px] font-label-sm text-secondary-fixed-dim uppercase tracking-wide">Điểm Set 3</span>
+</div>
+<!-- Action Touch Targets -->
+<div class="flex items-center gap-space-xs pt-space-xs z-10">
+<button aria-label="Hoàn tác điểm đội A" class="w-10 h-12 flex items-center justify-center bg-surface-variant/20 hover:bg-surface-variant/40 active:scale-95 text-white rounded-lg transition-transform shrink-0" id="btn-undo-a">
+<span class="material-symbols-outlined text-[18px]">undo</span>
+</button>
+<button class="flex-1 h-12 flex items-center justify-center gap-1 bg-secondary-container hover:bg-secondary active:scale-95 text-on-secondary rounded-lg font-headline-sm text-headline-sm font-bold shadow transition-transform" id="btn-add-a">
+<span class="material-symbols-outlined text-[20px]">add</span>
+<span>1</span>
+</button>
+</div>
+</div>
+<!-- Team B Card -->
+<div class="relative flex flex-col justify-between bg-surface-container-lowest rounded-xl p-space-md shadow-sm overflow-hidden">
+<!-- Ambient Accent decoration -->
+<div class="absolute -top-12 -right-12 w-28 h-28 bg-error/10 rounded-full blur-xl pointer-events-none"></div>
+<!-- Serve Status Pill (Inactive) -->
+<div class="flex items-center justify-between mb-space-xs z-10">
+<span class="font-label-sm text-label-sm font-bold text-on-surface-variant">ĐỘI B</span>
+<div class="inline-flex items-center gap-1 bg-surface-container-high text-on-surface-variant px-2 py-0.5 rounded-full text-[10px] font-semibold">
+<span>Đỡ cầu</span>
+</div>
+</div>
+<!-- Player List & Rank Badges -->
+<div class="space-y-1 my-space-xs z-10">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md font-semibold text-on-surface truncate max-w-[85px]">Văn Đức</span>
+<span class="bg-amber-100 text-amber-800 font-label-sm text-[10px] px-1.5 py-0.2 rounded font-bold">1,380</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md font-normal text-on-surface-variant truncate max-w-[85px]">Hoàng Nam</span>
+<span class="bg-cyan-100 text-cyan-800 font-label-sm text-[10px] px-1.5 py-0.2 rounded font-bold">1,610</span>
+</div>
+</div>
+<!-- Score Display -->
+<div class="flex flex-col items-center my-space-sm z-10">
+<span class="font-display-currency text-display-currency font-extrabold tracking-tight text-on-surface" id="score-b">16</span>
+<span class="text-[11px] font-label-sm text-on-surface-variant uppercase tracking-wide">Điểm Set 3</span>
+</div>
+<!-- Action Touch Targets -->
+<div class="flex items-center gap-space-xs pt-space-xs z-10">
+<button aria-label="Hoàn tác điểm đội B" class="w-10 h-12 flex items-center justify-center bg-surface-container-high hover:bg-surface-container-highest active:scale-95 text-on-surface-variant rounded-lg transition-transform shrink-0" id="btn-undo-b">
+<span class="material-symbols-outlined text-[18px]">undo</span>
+</button>
+<button class="flex-1 h-12 flex items-center justify-center gap-1 bg-primary hover:bg-primary-container active:scale-95 text-on-primary rounded-lg font-headline-sm text-headline-sm font-bold shadow transition-transform" id="btn-add-b">
+<span class="material-symbols-outlined text-[20px]">add</span>
+<span>1</span>
+</button>
+</div>
+</div>
+</section>
+<!-- Interactive Court Positions & Tactical Grid -->
+<section class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm space-y-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-secondary text-[20px]">grid_view</span>
+<h2 class="font-label-lg text-label-lg text-on-surface font-semibold">Sơ đồ vị trí giao nhận cầu</h2>
+</div>
+<span class="bg-surface-container-high text-on-surface-variant text-[11px] px-2 py-0.5 rounded-full font-medium">Ô chẵn (18đ)</span>
+</div>
+<!-- Mini Court Diagram -->
+<div class="relative w-full h-32 bg-primary-container rounded-lg p-2 flex flex-col justify-between overflow-hidden shadow-inner">
+<!-- Net Line Divider -->
+<div class="absolute inset-y-0 left-1/2 w-0.5 bg-white/40 -translate-x-1/2 z-10 flex flex-col justify-center items-center">
+<span class="bg-white/80 text-primary text-[8px] font-bold px-1 rounded transform -rotate-90">LƯỚI</span>
+</div>
+<!-- Court Inner Boundary Guides -->
+<div class="grid grid-cols-2 h-full gap-1">
+<!-- Team A Half (Left) -->
+<div class="grid grid-rows-2 gap-1 pr-1 border-r border-dashed border-white/20">
+<!-- Top Left Box (Left Court / Odd) -->
+<div class="bg-white/5 rounded flex items-center justify-between px-2 text-[11px] text-white/60">
+<span>Minh Quân</span>
+<span class="text-[9px] text-white/40">Ô lẻ</span>
+</div>
+<!-- Bottom Left Box (Right Court / Even - Serving) -->
+<div class="bg-secondary/40 rounded flex items-center justify-between px-2 text-[11px] text-white font-semibold shadow-sm">
+<span class="flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary-fixed-dim"></span>
+<span>Tuấn Kiệt</span>
+</span>
+<span class="text-[9px] bg-secondary px-1 rounded text-white font-bold">GIAO</span>
+</div>
+</div>
+<!-- Team B Half (Right) -->
+<div class="grid grid-rows-2 gap-1 pl-1">
+<!-- Top Right Box (Right Court / Even - Receiving) -->
+<div class="bg-amber-500/20 rounded flex items-center justify-between px-2 text-[11px] text-white font-medium">
+<span class="text-[9px] bg-amber-600/80 px-1 rounded text-white">NHẬN</span>
+<span>Văn Đức</span>
+</div>
+<!-- Bottom Right Box (Left Court / Odd) -->
+<div class="bg-white/5 rounded flex items-center justify-between px-2 text-[11px] text-white/60">
+<span class="text-[9px] text-white/40">Ô lẻ</span>
+<span>Hoàng Nam</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Quick Match Operations Toolbar -->
+<div class="grid grid-cols-3 gap-space-xs pt-space-xs">
+<button class="flex flex-col items-center justify-center p-2 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface active:scale-95 transition-all text-center" id="btn-switch-court">
+<span class="material-symbols-outlined text-secondary text-[20px]">swap_horiz</span>
+<span class="font-label-sm text-label-sm mt-0.5 font-medium">Đổi sân</span>
+</button>
+<button class="flex flex-col items-center justify-center p-2 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface active:scale-95 transition-all text-center" id="btn-switch-server">
+<span class="material-symbols-outlined text-secondary text-[20px]">swap_vert</span>
+<span class="font-label-sm text-label-sm mt-0.5 font-medium">Đổi tay giao</span>
+</button>
+<button class="flex flex-col items-center justify-center p-2 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface active:scale-95 transition-all text-center" id="btn-timeout">
+<span class="material-symbols-outlined text-amber-600 text-[20px]">hourglass_top</span>
+<span class="font-label-sm text-label-sm mt-0.5 font-medium">Nghỉ 60s</span>
+</button>
+</div>
+</section>
+<!-- Live Elo Calculation Impact Panel -->
+<section class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm space-y-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-tertiary-fixed-dim text-[20px]">trending_up</span>
+<h3 class="font-label-lg text-label-lg text-on-surface font-semibold">Dự kiến biến động Elo SmashRank</h3>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Hệ số K=24</span>
+</div>
+<div class="grid grid-cols-2 gap-space-sm">
+<!-- Team A Potential -->
+<div class="bg-surface-container-low p-space-sm rounded-lg space-y-1">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-secondary font-bold">Nếu Đội A Thắng</span>
+<span class="material-symbols-outlined text-secondary text-[16px]">military_tech</span>
+</div>
+<div class="flex justify-between items-center text-[12px] pt-1">
+<span class="text-on-surface-variant truncate">Tuấn Kiệt:</span>
+<span class="font-bold text-tertiary-fixed-dim">+16 Elo</span>
+</div>
+<div class="flex justify-between items-center text-[12px]">
+<span class="text-on-surface-variant truncate">Minh Quân:</span>
+<span class="font-bold text-tertiary-fixed-dim">+19 Elo</span>
+</div>
+</div>
+<!-- Team B Potential -->
+<div class="bg-surface-container-low p-space-sm rounded-lg space-y-1">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface font-bold">Nếu Đội B Thắng</span>
+<span class="material-symbols-outlined text-on-surface text-[16px]">military_tech</span>
+</div>
+<div class="flex justify-between items-center text-[12px] pt-1">
+<span class="text-on-surface-variant truncate">Văn Đức:</span>
+<span class="font-bold text-tertiary-fixed-dim">+14 Elo</span>
+</div>
+<div class="flex justify-between items-center text-[12px]">
+<span class="text-on-surface-variant truncate">Hoàng Nam:</span>
+<span class="font-bold text-tertiary-fixed-dim">+11 Elo</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-2 p-2 bg-secondary/5 rounded-lg text-on-surface-variant">
+<span class="material-symbols-outlined text-secondary text-[18px] shrink-0">verified_user</span>
+<p class="text-[11px] leading-tight">Kết quả cần 2 đội trưởng nhấn duyệt hoặc quét mã QR sau trận để tự động ghi điểm.</p>
+</div>
+</section>
+<!-- Final Confirmation & End Match Trigger -->
+<section class="pt-space-xs space-y-space-sm">
+<button class="w-full h-14 bg-primary text-on-primary rounded-xl font-headline-sm text-headline-sm font-bold flex items-center justify-center gap-2 shadow-lg active:scale-[0.99] transition-transform" id="btn-finish-match">
+<span class="material-symbols-outlined text-[24px]">flag</span>
+<span>Kết thúc & Xác nhận kết quả</span>
+</button>
+<div class="flex items-center justify-center gap-4 text-on-surface-variant">
+<button class="flex items-center gap-1 text-[12px] hover:text-on-surface transition-colors py-1">
+<span class="material-symbols-outlined text-[16px]">qr_code_scanner</span>
+<span>Quét mã xác nhận</span>
+</button>
+<span class="text-outline-variant">•</span>
+<button class="flex items-center gap-1 text-[12px] hover:text-on-surface transition-colors py-1">
+<span class="material-symbols-outlined text-[16px]">share</span>
+<span>Chia sẻ livescore</span>
+</button>
+</div>
+</section>
+</div>
+<script>
+  (function() {
+    let scoreA = 18;
+    let scoreB = 16;
+    const elA = document.getElementById('score-a');
+    const elB = document.getElementById('score-b');
+
+    document.getElementById('btn-add-a')?.addEventListener('click', () => {
+      scoreA++;
+      elA.textContent = scoreA;
+      triggerHaptic();
+    });
+
+    document.getElementById('btn-undo-a')?.addEventListener('click', () => {
+      if (scoreA > 0) {
+        scoreA--;
+        elA.textContent = scoreA;
+        triggerHaptic();
+      }
+    });
+
+    document.getElementById('btn-add-b')?.addEventListener('click', () => {
+      scoreB++;
+      elB.textContent = scoreB;
+      triggerHaptic();
+    });
+
+    document.getElementById('btn-undo-b')?.addEventListener('click', () => {
+      if (scoreB > 0) {
+        scoreB--;
+        elB.textContent = scoreB;
+        triggerHaptic();
+      }
+    });
+
+    document.getElementById('btn-finish-match')?.addEventListener('click', () => {
+      alert(`Xác nhận hoàn tất Set 3 với tỷ số ${scoreA} - ${scoreB}. Đang gửi bản ghi lên hệ thống SmashRank CLB...`);
+    });
+
+    function triggerHaptic() {
+      if (navigator.vibrate) {
+        navigator.vibrate(30);
+      }
+    }
+  })();
+</script></main></body></html>

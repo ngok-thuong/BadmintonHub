@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#F5F6FA">
+<title>Sửa hồ sơ · SmashClub</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="../../assets/js/theme.js"></script>
+<link rel="stylesheet" href="../../assets/css/app.css">
+<script src="../../assets/js/app.js" defer></script>
+<style>
+  .av-edit { position: relative; width: 112px; height: 112px; }
+  .av-edit::before { content: ""; position: absolute; inset: -6px; border-radius: 99px; background: conic-gradient(from 200deg, rgba(30,91,255,.35), rgba(212,255,58,.45), rgba(30,91,255,.1), rgba(30,91,255,.35)); filter: blur(8px); opacity: .8; }
+  .av-edit .avatar { position: relative; width: 112px; height: 112px; font-size: 38px; box-shadow: 0 16px 30px -14px rgba(11,16,38,.6); }
+  .card-h { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
+  .card-h .ic { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; }
+  .card-h h2 { font-size: 14px; font-weight: 800; text-transform: uppercase; letter-spacing: .02em; }
+  .cnt.is-near { color: #E0392D; }
+  .chip-select.chip-lg { background: #EEF0F6; }
+  .chip-select.chip-lg.is-active { background: #1E5BFF; color: #fff; }
+  .chip-select .ck { display: none; } .chip-select.is-active .ck { display: inline-block; }
+  .ro { height: 50px; border-radius: 14px; background: #F5F6FA; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+</style>
+</head>
+<body>
+<header data-app-header data-kicker="Cá nhân" data-title="Sửa hồ sơ" data-back="auto">
+  <a href="profile.html" class="btn btn-sm !h-9 !px-3 text-court-600 font-extrabold" data-success="Đã lưu hồ sơ" data-toast-icon="save">Lưu</a>
+</header>
+
+<main class="app-main">
+
+  <!-- Avatar -->
+  <section class="flex flex-col items-center pt-2">
+    <div class="av-edit">
+      <span class="avatar av-ink num">TK</span>
+      <button class="absolute bottom-0 right-0 w-9 h-9 rounded-full bg-court-600 text-white grid place-items-center shadow-court ring-[3px] ring-paper" data-toast="Chọn ảnh từ thư viện hoặc chụp mới" data-toast-icon="photo_camera" aria-label="Đổi ảnh đại diện"><span class="ms ms-sm">photo_camera</span></button>
+    </div>
+    <button class="mt-3 text-[13.5px] font-bold text-court-600 flex items-center gap-1" data-toast="Chọn ảnh từ thư viện hoặc chụp mới" data-toast-icon="photo_camera"><span class="ms ms-sm">cached</span>Đổi ảnh đại diện</button>
+  </section>
+
+  <!-- Personal -->
+  <section class="card">
+    <div class="card-h">
+      <span class="ic" style="background:#E6EDFF;color:#1E5BFF"><span class="ms ms-sm">badge</span></span>
+      <h2 class="flex-1">Thông tin cá nhân</h2>
+      <span class="chip">Bắt buộc *</span>
+    </div>
+    <div class="flex flex-col gap-4">
+      <div class="field">
+        <label class="field-label" for="fullname">Họ và tên *</label>
+        <div class="input-icon"><span class="ms ms-sm ms-fill !left-auto !right-3.5" style="color:#22C55E" id="name-ok">check_circle</span><input class="input !pl-3.5 !pr-11 font-semibold" id="fullname" value="Tuấn Kiệt" maxlength="40"></div>
+      </div>
+      <div class="field">
+        <label class="field-label" for="nick"><span>Tên hiển thị</span><span class="hint num cnt" data-for="nick">10/20</span></label>
+        <input class="input font-semibold" id="nick" value="Kiệt Smash" maxlength="20">
+      </div>
+      <div class="field">
+        <label class="field-label" for="bio"><span>Giới thiệu ngắn</span><span class="hint num cnt" data-for="bio">0/150</span></label>
+        <textarea class="input" id="bio" rows="3" maxlength="150">Đánh đôi nam, thích lên lưới. Tối T3 và T5 ở Sân Tân Phong, Q7.</textarea>
+      </div>
+      <div class="field">
+        <label class="field-label" for="dob">Ngày sinh</label>
+        <div class="input-icon"><span class="ms ms-sm !text-court-600">calendar_today</span><input class="input num font-semibold" id="dob" value="12/04/1996" inputmode="numeric"></div>
+      </div>
+      <div class="field">
+        <span class="field-label">Giới tính</span>
+        <div class="seg"><button class="is-active">Nam</button><button>Nữ</button><button>Khác</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Playing profile -->
+  <section class="card">
+    <div class="card-h">
+      <span class="ic" style="background:#F4FFD1;color:#5E7A00"><span class="ms ms-sm">sports_tennis</span></span>
+      <h2>Hồ sơ chơi cầu</h2>
+    </div>
+
+    <div class="card-soft !p-3.5 flex items-center gap-3" aria-label="Elo chỉ đọc">
+      <span class="w-11 h-11 rounded-xl grid place-items-center shrink-0 bg-white text-ink-700"><span class="ms ms-fill">lock</span></span>
+      <div class="flex-1 min-w-0">
+        <p class="kicker">Elo xếp hạng · chỉ đọc</p>
+        <p class="flex items-baseline gap-2"><span class="num text-[24px] leading-7 font-bold">1.420</span><span class="chip chip-gold"><span class="ms ms-fill">military_tech</span>Vàng II</span><span class="chip chip-lime-soft num">+18 hôm qua</span></p>
+        <p class="text-[11.5px] text-muted mt-0.5">Elo chỉ tự cập nhật sau trận xếp hạng, không sửa tay được.</p>
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-4 mt-4">
+      <div class="field">
+        <span class="field-label">Tay thuận</span>
+        <div class="seg"><button class="is-active"><span class="ms ms-sm">front_hand</span>Tay phải</button><button><span class="ms ms-sm">back_hand</span>Tay trái</button></div>
+      </div>
+      <div class="field">
+        <span class="field-label"><span>Nội dung thi đấu</span><span class="hint">chọn nhiều</span></span>
+        <div class="flex flex-wrap gap-2" data-chip-group="multi">
+          <button class="chip chip-select chip-lg"><span class="ms ck">check</span>Đơn nam</button>
+          <button class="chip chip-select chip-lg is-active"><span class="ms ck">check</span>Đôi nam</button>
+          <button class="chip chip-select chip-lg"><span class="ms ck">check</span>Đơn nữ</button>
+          <button class="chip chip-select chip-lg"><span class="ms ck">check</span>Đôi nữ</button>
+          <button class="chip chip-select chip-lg is-active"><span class="ms ck">check</span>Đôi nam nữ</button>
+        </div>
+      </div>
+      <div class="field">
+        <span class="field-label"><span>Khu vực chơi thường xuyên</span><span class="hint">chọn nhiều</span></span>
+        <div class="flex flex-wrap gap-2" data-chip-group="multi">
+          <button class="chip chip-select chip-lg is-active"><span class="ms ck">location_on</span>Quận 7</button>
+          <button class="chip chip-select chip-lg"><span class="ms ck">location_on</span>Tân Bình</button>
+          <button class="chip chip-select chip-lg"><span class="ms ck">location_on</span>Phú Nhuận</button>
+          <button class="chip chip-select chip-lg"><span class="ms ck">location_on</span>Quận 10</button>
+          <button class="chip chip-select chip-lg"><span class="ms ck">location_on</span>TP. Thủ Đức</button>
+        </div>
+      </div>
+      <div class="field">
+        <label class="field-label" for="racket"><span>Vợt chính đang dùng</span><span class="hint num cnt" data-for="racket">0/40</span></label>
+        <div class="input-icon"><span class="ms ms-sm !text-court-600">sports_tennis</span><input class="input font-semibold" id="racket" value="Yonex Astrox 88D Pro" maxlength="40"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact & privacy -->
+  <section class="card">
+    <div class="card-h">
+      <span class="ic" style="background:#EEF0F6;color:#232B52"><span class="ms ms-sm">shield_person</span></span>
+      <h2>Liên hệ & quyền riêng tư</h2>
+    </div>
+    <div class="flex flex-col gap-4">
+      <div class="field">
+        <span class="field-label">Số điện thoại</span>
+        <div class="ro"><span class="flex items-center gap-2"><span class="ms ms-sm text-muted">smartphone</span><span class="num font-semibold">+84 912 ••• 386</span></span><span class="chip" style="background:#E0F7F1;color:#0E8C6B"><span class="ms ms-fill">verified</span>Đã xác thực</span></div>
+      </div>
+      <div class="field">
+        <span class="field-label">Email liên lạc</span>
+        <div class="ro"><span class="flex items-center gap-2 min-w-0"><span class="ms ms-sm text-muted">mail</span><span class="font-semibold truncate">kiet•••@gmail.com</span></span><button class="text-[13px] font-bold text-court-600" data-toast="Đã gửi email xác minh tới kiet•••@gmail.com" data-toast-icon="mail">Xác minh</button></div>
+      </div>
+      <label class="card-soft !p-3.5 flex items-start gap-3 cursor-pointer">
+        <div class="flex-1"><p class="text-[13.5px] font-bold">Hiện SĐT cho thành viên CLB</p><p class="text-small text-muted mt-0.5" id="phone-sub">Đang tắt: chỉ ban quản trị CLB Smashers Q7 thấy số của bạn.</p></div>
+        <input type="checkbox" class="toggle mt-0.5" id="phone-vis">
+      </label>
+    </div>
+  </section>
+</main>
+
+<div class="action-bar">
+  <a href="profile.html" class="btn btn-primary btn-lg btn-block" data-success="Đã lưu hồ sơ" data-toast-icon="save"><span class="ms">save</span>Lưu thay đổi</a>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('.cnt').forEach((c) => {
+    const el = document.getElementById(c.dataset.for), max = +el.maxLength;
+    const upd = () => { c.textContent = `${[...el.value].length}/${max}`; c.classList.toggle('is-near', el.value.length >= max * .9); };
+    el.addEventListener('input', upd); upd();
+  });
+  const name = document.getElementById('fullname'), ok = document.getElementById('name-ok');
+  name.addEventListener('input', () => { const v = name.value.trim().length >= 2; ok.textContent = v ? 'check_circle' : 'error'; ok.style.color = v ? '#22C55E' : '#FF5A4E'; });
+  document.getElementById('phone-vis').addEventListener('change', (e) => {
+    document.getElementById('phone-sub').textContent = e.target.checked ? 'Đang bật: thành viên CLB Smashers Q7 thấy số của bạn.' : 'Đang tắt: chỉ ban quản trị CLB Smashers Q7 thấy số của bạn.';
+  });
+});
+</script>
+</body>
+</html>

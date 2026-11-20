@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#F5F6FA">
+<title>Bảng tin CLB · SmashClub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="../../assets/js/theme.js"></script>
+<link rel="stylesheet" href="../../assets/css/app.css">
+<script src="../../assets/js/app.js" defer></script>
+<style>
+  .chip.rally-stripe { background: repeating-linear-gradient(-45deg, var(--lime) 0 8px, #C2EE22 8px 16px); color: var(--ink); }
+  .row-scroll { display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px; padding: 0 16px 2px; scrollbar-width: none; }
+  .row-scroll > * { flex-shrink: 0; }
+
+  /* Stories (coming soon) */
+  .story { width: 64px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .story__ring { width: 60px; height: 60px; border-radius: 99px; padding: 2.5px; background: conic-gradient(from 200deg, #D4FF3A, #1E5BFF, #D4FF3A); display: grid; place-items: center; }
+  .story__ring > .avatar { width: 100%; height: 100%; box-shadow: 0 0 0 2.5px var(--paper); font-size: 15px; }
+  .story__ring.is-seen { background: #D6DAE6; }
+  .story span.lbl { font-size: 11px; font-weight: 600; max-width: 64px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .story-soon { filter: saturate(.75); opacity: .9; }
+
+  /* Post */
+  .post-head { display: flex; align-items: center; gap: 10px; }
+  .role { height: 20px; padding: 0 7px; font-size: 10.5px; }
+  .post-body { font-size: 14px; line-height: 21px; margin-top: 10px; }
+  .post-foot { display: flex; align-items: center; gap: 6px; margin-top: 12px; padding-top: 10px; border-top: 1px solid #EEF0F6; }
+  .pill-btn { height: 36px; padding: 0 12px; border-radius: 12px; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--ink-700, #232B52); transition: background .2s, transform .2s var(--ease-spring); }
+  .pill-btn:hover { background: #EEF0F6; }
+  .pill-btn:active { transform: scale(.94); }
+  .react-sum { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--muted); font-weight: 600; }
+  .react-sum .em { display: inline-flex; }
+  .react-sum .em span { width: 20px; height: 20px; border-radius: 99px; background: #fff; box-shadow: 0 0 0 2px #fff; display: grid; place-items: center; font-size: 12px; margin-left: -5px; }
+  .react-sum .em span:first-child { margin-left: 0; }
+
+  /* Reaction picker */
+  .react-wrap { position: relative; }
+  .react-btn { user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+  .react-btn .em-cur { font-size: 17px; line-height: 1; transition: transform .3s var(--ease-spring); }
+  .react-btn.is-on { background: #E6EDFF; color: #0F3FCC; }
+  .picker { position: absolute; left: -4px; bottom: calc(100% + 8px); z-index: 20; display: flex; gap: 2px; padding: 6px; border-radius: 999px; background: var(--ink); box-shadow: 0 16px 34px -12px rgba(11,16,38,.7);
+    transform-origin: 24px 100%; transform: scale(.4) translateY(10px); opacity: 0; pointer-events: none; transition: transform .35s var(--ease-spring), opacity .2s; }
+  .picker.is-open { transform: none; opacity: 1; pointer-events: auto; }
+  .picker button { width: 44px; height: 44px; border-radius: 99px; font-size: 26px; display: grid; place-items: center; transition: transform .25s var(--ease-spring), background .2s; position: relative; }
+  .picker button:hover, .picker button.is-hot { transform: translateY(-6px) scale(1.25); background: rgba(255,255,255,.08); }
+  .picker button small { position: absolute; top: -22px; left: 50%; transform: translateX(-50%); font-size: 10px; font-weight: 700; color: #fff; background: rgba(11,16,38,.9); padding: 1px 6px; border-radius: 6px; opacity: 0; white-space: nowrap; transition: opacity .2s; }
+  .picker button:hover small, .picker button.is-hot small { opacity: 1; }
+  .picker.is-open button { animation: em-in .4s var(--ease-spring) both; }
+  .picker.is-open button:nth-child(2) { animation-delay: .04s; } .picker.is-open button:nth-child(3) { animation-delay: .08s; } .picker.is-open button:nth-child(4) { animation-delay: .12s; }
+  @keyframes em-in { from { transform: translateY(14px) scale(.3); opacity: 0; } }
+  .fly { position: fixed; z-index: 140; font-size: 30px; pointer-events: none; }
+
+  /* Video frame */
+  .video { position: relative; aspect-ratio: 16 / 10; border-radius: 18px; overflow: hidden; isolation: isolate; margin-top: 12px; background: linear-gradient(160deg, #1E5BFF 0%, #141B3A 55%, #070A1A 100%); }
+  .video svg.scene { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .video .play { position: absolute; left: 50%; top: 50%; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 99px; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.3); backdrop-filter: blur(10px); color: #fff; display: grid; place-items: center; transition: transform .3s var(--ease-spring), opacity .3s; }
+  .video .play::before { content: ""; position: absolute; inset: -8px; border-radius: inherit; border: 2px solid rgba(212,255,58,.55); animation: ring 2s infinite; }
+  @keyframes ring { 0% { transform: scale(.85); opacity: 1; } 100% { transform: scale(1.35); opacity: 0; } }
+  .video.is-playing .play { opacity: 0; transform: scale(.6); pointer-events: none; }
+  .video .bar { position: absolute; left: 12px; right: 12px; bottom: 10px; height: 4px; border-radius: 9px; background: rgba(255,255,255,.22); overflow: hidden; }
+  .video .bar i { display: block; height: 100%; width: 0; background: var(--lime); border-radius: inherit; }
+  .video .remain { position: absolute; right: 12px; top: 12px; opacity: 0; transform: scale(.6); transition: opacity .3s, transform .4s var(--ease-spring); font: 700 30px/1 "Space Grotesk", sans-serif; color: #fff; text-shadow: 0 4px 18px rgba(0,0,0,.5); }
+  .video.is-playing .remain { opacity: 1; transform: none; }
+  .video .shuttle { offset-path: path("M40 150 C 120 30, 210 20, 300 120"); offset-rotate: auto; offset-distance: 0%; }
+  .video.is-playing .shuttle { animation: fly-shuttle 1.5s cubic-bezier(.3,.1,.3,1) infinite; }
+  @keyframes fly-shuttle { to { offset-distance: 100%; } }
+
+  .pinned { box-shadow: 0 0 0 1.5px #FFE08A, 0 8px 24px -12px rgba(201,138,0,.35); }
+</style>
+</head>
+<body>
+<header data-app-header data-kicker="CLB Smashers Q7" data-title="Bảng tin" data-back="club" data-actions="search,bell"></header>
+
+<main class="app-main">
+  <div data-club-tabs data-active="feed"></div>
+
+  <!-- Stories: coming soon -->
+  <section>
+    <div class="section-head"><h2 class="!text-[15px]">Story 24h <span class="chip chip-gold">Sắp có</span></h2><span class="text-small text-muted">Bản sau</span></div>
+    <div class="row-scroll story-soon" data-toast="Story 24 giờ sẽ có ở bản sau" data-toast-icon="auto_awesome">
+      <button class="story"><span class="story__ring is-seen" style="position:relative"><span class="avatar av-ink">TK</span><i class="absolute -right-0.5 -bottom-0.5 w-5 h-5 rounded-full bg-court-600 text-white grid place-items-center" style="box-shadow:0 0 0 2px var(--paper)"><span class="ms ms-xs">add</span></i></span><span class="lbl">Tin của bạn</span></button>
+      <button class="story"><span class="story__ring"><span class="avatar av-3">BP</span></span><span class="lbl">Bích Phương</span></button>
+      <button class="story"><span class="story__ring"><span class="avatar av-1">MH</span></span><span class="lbl">Minh Hoàng</span></button>
+      <button class="story"><span class="story__ring"><span class="avatar av-2">HN</span></span><span class="lbl">Hải Nam</span></button>
+      <button class="story"><span class="story__ring is-seen"><span class="avatar av-5">MQ</span></span><span class="lbl">Minh Quân</span></button>
+      <button class="story"><span class="story__ring is-seen"><span class="avatar av-6">VĐ</span></span><span class="lbl">Văn Đức</span></button>
+    </div>
+  </section>
+
+  <!-- Composer -->
+  <section class="card !p-3">
+    <a href="post-create.html" class="flex items-center gap-3">
+      <span class="avatar av-ink">TK</span>
+      <span class="flex-1 h-11 rounded-[14px] bg-ink-100 px-4 flex items-center text-muted text-[13.5px]">Chia sẻ khoảnh khắc, tìm kèo…</span>
+    </a>
+    <div class="mt-2 grid grid-cols-3 gap-1">
+      <a href="post-create.html?type=moment&video=1" class="pill-btn justify-center"><span class="ms ms-sm text-court-600">videocam</span>Video</a>
+      <a href="post-create.html?sheet=matchSheet" class="pill-btn justify-center"><span class="ms ms-sm text-gold-600">scoreboard</span>Gắn trận</a>
+      <a href="post-create.html?type=find" class="pill-btn justify-center"><span class="ms ms-sm text-lime-600">person_search</span>Tìm kèo</a>
+    </div>
+  </section>
+
+  <!-- Type filter -->
+  <div class="row-scroll" data-chip-group id="filter">
+    <button class="chip chip-lg chip-select is-active" data-f="all">Tất cả</button>
+    <button class="chip chip-lg chip-select" data-f="moment"><span class="ms">photo_camera</span>Khoảnh khắc</button>
+    <button class="chip chip-lg chip-select" data-f="notice"><span class="ms">campaign</span>Thông báo</button>
+    <button class="chip chip-lg chip-select" data-f="find"><span class="ms">person_search</span>Tìm kèo</button>
+    <button class="chip chip-lg chip-select" data-f="qa"><span class="ms">help</span>Hỏi đáp</button>
+  </div>
+
+  <!-- 1 · Pinned announcement -->
+  <article class="card pinned" data-type="notice">
+    <div class="flex items-center gap-1.5 text-[11.5px] font-bold text-gold-600 mb-3"><span class="ms ms-fill ms-xs">push_pin</span>Bài ghim · Thông báo</div>
+    <div class="post-head">
+      <span class="avatar av-1">MH</span>
+      <div class="flex-1 min-w-0">
+        <div class="flex items-center gap-1.5"><b class="text-[14px]">Minh Hoàng</b><span class="chip chip-gold role"><span class="ms ms-fill">shield_person</span>Chủ nhiệm</span></div>
+        <p class="text-[11.5px] text-muted">Hôm qua 21:40 · Bạch Kim II</p>
+      </div>
+      <button class="icon-btn !w-9 !h-9" data-toast="Lưu · Bỏ ghim · Báo cáo" data-toast-icon="more_horiz" aria-label="Thêm"><span class="ms">more_horiz</span></button>
+    </div>
+    <p class="post-body"><b>Giải nội bộ tháng 12: đăng ký trước 30/11.</b> Thi đấu đôi nam và đôi nam nữ, xếp nhánh theo Elo. Mỗi người đăng ký tối đa 2 nội dung. Kết quả tính Elo như trận xếp hạng.</p>
+    <div class="mt-3 card-soft flex items-center gap-3">
+      <div class="w-12 h-12 rounded-[14px] bg-ink-900 text-white grid place-items-center text-center leading-none shrink-0"><span><span class="block text-[10px] font-bold text-lime-400">HẠN</span><span class="num text-[17px] font-bold">30/11</span></span></div>
+      <div class="flex-1 min-w-0"><p class="text-[13px] font-bold">Còn 11 ngày · 14/24 đã đăng ký</p><div class="progress mt-1.5"><i data-progress="58"></i></div></div>
+      <button class="btn btn-primary btn-sm" data-success="Đã đăng ký Giải nội bộ tháng 12" data-confetti>Đăng ký</button>
+    </div>
+    <div class="post-foot">
+      <div class="react-wrap" data-react data-n="18" data-mix="👍,🔥"></div>
+      <a href="post-detail.html" class="pill-btn"><span class="ms ms-sm">chat_bubble</span>9</a>
+      <span class="ml-auto react-sum" data-sum></span>
+    </div>
+  </article>
+
+  <!-- 2 · Video moment (Bích Phương) -->
+  <article class="card" data-type="moment">
+    <div class="post-head">
+      <a href="post-detail.html" class="avatar av-3">BP</a>
+      <div class="flex-1 min-w-0">
+        <div class="flex items-center gap-1.5 flex-wrap"><b class="text-[14px]">Bích Phương</b><span class="chip chip-court role">Ban chuyên môn</span><span class="chip chip-gold role">Vàng I</span></div>
+        <p class="text-[11.5px] text-muted">45 phút trước · Khoảnh khắc</p>
+      </div>
+      <button class="icon-btn !w-9 !h-9" data-toast="Lưu · Ẩn · Báo cáo" data-toast-icon="more_horiz" aria-label="Thêm"><span class="ms">more_horiz</span></button>
+    </div>
+    <a href="post-detail.html" class="post-body block">Pha smash khép lại game 3 của <b>@Tuấn Kiệt</b> tối qua ở Thần Sơn. 9 giây mà xem đi xem lại chục lần 🔥🏸</a>
+
+    <div class="video" data-video data-len="9">
+      <svg class="scene" viewBox="0 0 340 212" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs><linearGradient id="floor1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E8C6B" stop-opacity=".0"/><stop offset="1" stop-color="#0E8C6B" stop-opacity=".55"/></linearGradient></defs>
+        <polygon points="70,212 270,212 222,96 118,96" fill="url(#floor1)"/>
+        <g fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.4">
+          <polygon points="70,212 270,212 222,96 118,96"/>
+          <line x1="170" y1="96" x2="170" y2="212"/>
+          <line x1="96" y1="150" x2="244" y2="150"/>
+          <line x1="84" y1="180" x2="256" y2="180"/>
+        </g>
+        <rect x="108" y="74" width="124" height="24" fill="rgba(255,255,255,.08)" stroke="#fff" stroke-opacity=".7"/>
+        <path d="M40 150 C 120 30, 210 20, 300 120" fill="none" stroke="#D4FF3A" stroke-opacity=".5" stroke-width="2" stroke-dasharray="3 6"/>
+        <g class="shuttle"><circle r="5" fill="#D4FF3A"/><path d="M-4 -2 L-16 -8 L-16 8 L-4 2Z" fill="#fff"/></g>
+      </svg>
+      <span class="chip chip-glass absolute left-3 top-3"><span class="ms">sports_tennis</span>Thần Sơn · 18/11</span>
+      <span class="chip absolute left-3 bottom-6 !bg-[rgba(11,16,38,.6)] text-white num" data-dur>0:09</span>
+      <span class="remain" data-remain>9s</span>
+      <button class="play" aria-label="Phát video"><span class="ms ms-fill ms-lg">play_arrow</span></button>
+      <div class="bar"><i></i></div>
+    </div>
+
+    <!-- attached match -->
+    <a href="leaderboard.html" class="mt-3 card-soft block">
+      <div class="flex items-center gap-2"><span class="chip chip-court">Đôi nam · Xếp hạng</span><span class="text-[11.5px] text-muted">18/11 · Thần Sơn</span><span class="chip chip-lime-soft ml-auto"><span class="ms">arrow_upward</span>+18 Elo</span></div>
+      <div class="mt-2 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+        <div><p class="text-[13px] font-extrabold">Tuấn Kiệt</p><p class="text-small text-muted">Minh Quân</p></div>
+        <p class="num text-[26px] leading-7 font-bold">2<span class="text-muted mx-1">–</span>1</p>
+        <div class="text-right"><p class="text-[13px] font-bold text-muted">Văn Đức</p><p class="text-small text-muted">Hải Nam</p></div>
+      </div>
+      <p class="mt-1 text-[11.5px] text-muted num flex justify-between">21–18 · 19–21 · 21–15<span class="text-court-600 font-bold font-body">Xem BXH ›</span></p>
+    </a>
+
+    <div class="post-foot">
+      <div class="react-wrap" data-react data-n="24" data-mix="👍,🔥,🏸"></div>
+      <a href="post-detail.html" class="pill-btn"><span class="ms ms-sm">chat_bubble</span>6</a>
+      <button class="pill-btn" data-toast="Đã sao chép liên kết bài viết" data-toast-icon="link"><span class="ms ms-sm">ios_share</span></button>
+      <span class="ml-auto react-sum" data-sum></span>
+    </div>
+  </article>
+
+  <!-- 3 · Find players (Tuấn Kiệt) -->
+  <article class="card" data-type="find">
+    <div class="post-head">
+      <span class="avatar av-ink">TK</span>
+      <div class="flex-1 min-w-0">
+        <div class="flex items-center gap-1.5 flex-wrap"><b class="text-[14px]">Tuấn Kiệt</b><span class="chip role">Bạn</span><span class="chip chip-court role">Ban chuyên môn</span></div>
+        <p class="text-[11.5px] text-muted">2 giờ trước · Tìm kèo</p>
+      </div>
+      <button class="icon-btn !w-9 !h-9" data-toast="Sửa · Xoá bài" data-toast-icon="edit" aria-label="Thêm"><span class="ms">more_horiz</span></button>
+    </div>
+    <p class="post-body">Tối nay còn đúng 1 slot! Ai trong khoảng Elo 1.250 – 1.650 vào gánh cùng anh em nhé. Hủy trước 4 tiếng không tính phí.</p>
+    <a href="../sessions/session-detail.html" class="mt-3 card-dark block !p-4">
+      <div class="flex items-center gap-2"><span class="chip rally-stripe"><span class="live-dot" style="background:#0B1026"></span>TỐI NAY</span><span class="chip chip-glass num">19:30 – 21:30</span></div>
+      <p class="mt-2 text-h3">Giao lưu thường kỳ Thứ 5</p>
+      <p class="text-small text-white/65">Sân Tân Phong · sân 3 & 4 · Q7</p>
+      <div class="mt-3 flex items-center gap-3">
+        <div class="progress progress-dark progress-lime flex-1"><i data-progress="87.5"></i></div><span class="num text-small font-bold">7/8</span>
+        <span class="money text-lime-400 text-[16px]">65.000 ₫</span>
+      </div>
+    </a>
+    <div class="post-foot">
+      <div class="react-wrap" data-react data-n="11" data-mix="🔥,👍"></div>
+      <a href="post-detail.html" class="pill-btn"><span class="ms ms-sm">chat_bubble</span>3</a>
+      <span class="ml-auto react-sum" data-sum></span>
+    </div>
+  </article>
+
+  <!-- 4 · Q&A (Văn Đức) -->
+  <article class="card" data-type="qa">
+    <div class="post-head">
+      <span class="avatar av-6">VĐ</span>
+      <div class="flex-1 min-w-0">
+        <div class="flex items-center gap-1.5"><b class="text-[14px]">Văn Đức</b><span class="chip chip-gold role">Vàng III</span></div>
+        <p class="text-[11.5px] text-muted">5 giờ trước · Hỏi đáp</p>
+      </div>
+      <button class="icon-btn !w-9 !h-9" data-toast="Lưu · Ẩn · Báo cáo" data-toast-icon="more_horiz" aria-label="Thêm"><span class="ms">more_horiz</span></button>
+    </div>
+    <p class="post-body">Vợt nặng đầu nên đan BG80 hay Nanogy 98? Đang căng 10,5 kg, đập thì sướng nhưng phòng thủ hơi đuối. Anh em tư vấn giúp 🙏</p>
+    <div class="mt-3 grid grid-cols-2 gap-2">
+      <button class="card-soft text-left" data-toast="Đã bình chọn BG80 · 10,5 kg" data-toast-icon="how_to_vote"><p class="text-[13px] font-bold">BG80 · 10,5 kg</p><div class="progress !h-1.5 mt-2"><i data-progress="62"></i></div><p class="text-[11px] text-muted mt-1">62% · 8 phiếu</p></button>
+      <button class="card-soft text-left" data-toast="Đã bình chọn Nanogy 98 · 10 kg" data-toast-icon="how_to_vote"><p class="text-[13px] font-bold">Nanogy 98 · 10 kg</p><div class="progress !h-1.5 mt-2"><i data-progress="38"></i></div><p class="text-[11px] text-muted mt-1">38% · 5 phiếu</p></button>
+    </div>
+    <div class="mt-3 flex items-start gap-2 rounded-[14px] bg-ink-50 p-2.5">
+      <span class="avatar avatar-sm av-2">HN</span>
+      <p class="text-[12.5px]"><b>Hải Nam</b> BG80 căng 10 kg thôi, phòng thủ dễ thở hơn hẳn. Tối nay mang vợt ra mình cho thử.</p>
+    </div>
+    <div class="post-foot">
+      <div class="react-wrap" data-react data-n="7" data-mix="👍,😂"></div>
+      <a href="post-detail.html" class="pill-btn"><span class="ms ms-sm">chat_bubble</span>4</a>
+      <span class="ml-auto react-sum" data-sum></span>
+    </div>
+  </article>
+
+  <div class="text-center text-small text-muted py-2 flex items-center justify-center gap-2" id="endNote"><span class="ms ms-sm text-lime-600">done_all</span>Bạn đã xem hết bài trong tuần</div>
+  <div class="card-flat text-center hidden" id="emptyNote"><span class="ms ms-lg text-muted">inbox</span><p class="text-[13px] font-bold mt-1">Chưa có bài ở mục này</p><a href="post-create.html" class="link text-court-600 text-small font-bold">Viết bài đầu tiên ›</a></div>
+</main>
+
+<a href="post-create.html" class="fab" aria-label="Viết bài"><span class="ms">edit_square</span>Viết bài</a>
+
+<nav data-app-nav data-active="club"></nav>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const REACTS = [['👍', 'Thích'], ['🔥', 'Cháy'], ['🏸', 'Đỉnh'], ['😂', 'Haha']];
+
+  /* ── Reaction button: tap = 👍 toggle, long-press = picker ── */
+  document.querySelectorAll('[data-react]').forEach((wrap) => {
+    let count = +wrap.dataset.n, mine = null;
+    const mix = wrap.dataset.mix.split(',');
+    const sum = wrap.closest('.post-foot').querySelector('[data-sum]');
+    wrap.innerHTML = `<button class="pill-btn react-btn"><span class="em-cur">👍</span><span class="lbl">Thích</span></button>
+      <div class="picker" role="menu">${REACTS.map(([e, l]) => `<button data-e="${e}" aria-label="${l}">${e}<small>${l}</small></button>`).join('')}</div>`;
+    const btn = wrap.querySelector('.react-btn'), picker = wrap.querySelector('.picker');
+    const paint = () => {
+      const set = mine && !mix.includes(mine) ? [mine, ...mix] : mix;
+      sum.innerHTML = `<span class="em">${set.slice(0, 3).map((e) => `<span>${e}</span>`).join('')}</span><span class="num">${count + (mine ? 1 : 0)}</span>`;
+      const r = REACTS.find(([e]) => e === (mine || '👍'));
+      btn.querySelector('.em-cur').textContent = r[0];
+      btn.querySelector('.lbl').textContent = r[1];
+      btn.classList.toggle('is-on', !!mine);
+    };
+    const choose = (e) => {
+      const was = mine; mine = was === e ? null : e; paint(); picker.classList.remove('is-open');
+      if (mine) fly(mine, btn);
+      const cur = btn.querySelector('.em-cur'); cur.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.6) rotate(-12deg)' }, { transform: 'scale(1)' }], { duration: 450, easing: 'cubic-bezier(.34,1.56,.64,1)' });
+    };
+    let timer, longed = false;
+    btn.addEventListener('pointerdown', () => { longed = false; timer = setTimeout(() => { longed = true; picker.classList.add('is-open'); navigator.vibrate?.(12); }, 380); });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => btn.addEventListener(ev, () => clearTimeout(timer)));
+    btn.addEventListener('click', (e) => { if (longed) { e.preventDefault(); return; } choose(mine ? mine : '👍'); });
+    btn.addEventListener('contextmenu', (e) => e.preventDefault());
+    picker.addEventListener('click', (e) => { const b = e.target.closest('[data-e]'); if (b) choose(b.dataset.e); });
+    document.addEventListener('pointerdown', (e) => { if (!wrap.contains(e.target)) picker.classList.remove('is-open'); });
+    paint();
+  });
+
+  function fly(emoji, from) {
+    if (SC.reduced) return;
+    const r = from.getBoundingClientRect();
+    for (let k = 0; k < 4; k++) {
+      const s = document.createElement('span'); s.className = 'fly'; s.textContent = emoji;
+      s.style.left = r.left + 14 + 'px'; s.style.top = r.top - 6 + 'px';
+      document.body.appendChild(s);
+      const dx = (Math.random() - .5) * 70;
+      s.animate([
+        { transform: 'translate(0,0) scale(.6)', opacity: 0 },
+        { transform: `translate(${dx * .4}px,-40px) scale(1.4)`, opacity: 1, offset: .25 },
+        { transform: `translate(${dx}px,-150px) scale(1)`, opacity: 0 },
+      ], { duration: 900 + k * 120, delay: k * 70, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'both' }).onfinish = () => s.remove();
+    }
+  }
+
+  /* ── Video: play 9s with progress + remaining overlay ── */
+  document.querySelectorAll('[data-video]').forEach((v) => {
+    const len = +v.dataset.len, bar = v.querySelector('.bar i'), rem = v.querySelector('[data-remain]'), dur = v.querySelector('[data-dur]');
+    let raf, t0;
+    const stop = () => { cancelAnimationFrame(raf); v.classList.remove('is-playing'); bar.style.width = '0'; rem.textContent = len + 's'; dur.textContent = '0:0' + len; };
+    v.querySelector('.play').addEventListener('click', (e) => {
+      e.preventDefault(); v.classList.add('is-playing'); t0 = performance.now();
+      const tick = (t) => {
+        const k = Math.min(1, (t - t0) / (len * 1000));
+        bar.style.width = k * 100 + '%';
+        const left = Math.ceil(len * (1 - k)); rem.textContent = left + 's'; dur.textContent = '0:0' + Math.floor(len * k);
+        if (k < 1) raf = requestAnimationFrame(tick); else { setTimeout(stop, 400); SC.toast('Hết video · chạm để xem lại', 'replay'); }
+      };
+      raf = requestAnimationFrame(tick);
+    });
+    v.addEventListener('click', (e) => { if (v.classList.contains('is-playing') && !e.target.closest('.play')) stop(); });
+  });
+
+  /* ── Type filter ── */
+  const posts = [...document.querySelectorAll('article[data-type]')];
+  document.getElementById('filter').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-f]'); if (!b) return;
+    let n = 0;
+    posts.forEach((p) => {
+      const show = b.dataset.f === 'all' || p.dataset.type === b.dataset.f;
+      if (show) { n++; if (p.hidden) { p.hidden = false; p.animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 400, easing: 'cubic-bezier(.16,1,.3,1)' }); } }
+      else p.hidden = true;
+    });
+    document.getElementById('emptyNote').classList.toggle('hidden', n > 0);
+    document.getElementById('endNote').classList.toggle('hidden', n === 0);
+  });
+});
+</script>
+</body>
+</html>

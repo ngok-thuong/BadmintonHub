@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#F5F6FA">
+<title>Sân Tân Phong · SmashClub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="../../assets/js/theme.js"></script>
+<link rel="stylesheet" href="../../assets/css/app.css">
+<script src="../../assets/js/app.js" defer></script>
+<style>
+  /* ── Hero: 3D court ── */
+  .hero { height: 248px; padding: 0; }
+  .stage { position: absolute; inset: 0; perspective: 720px; perspective-origin: 50% 20%; display: grid; place-items: center; }
+  .court3d { position: relative; width: 132px; aspect-ratio: 61 / 134; transform-style: preserve-3d;
+    transform: translateY(18px) rotateX(62deg) rotateZ(-28deg); animation: court-in 1.4s var(--ease-out) both; }
+  @keyframes court-in { from { transform: translateY(40px) rotateX(75deg) rotateZ(-60deg) scale(.8); opacity: 0; } }
+  .court3d__floor { position: absolute; inset: -10px; border-radius: 4px; background: linear-gradient(160deg, #1B7A55, #0F5A3E); box-shadow: 0 40px 60px -10px rgba(0,0,0,.7), 0 0 0 1px rgba(255,255,255,.05); }
+  .court3d svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .court3d svg .ln { fill: none; stroke: #fff; stroke-width: .9; stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.1s var(--ease-out) forwards; animation-delay: var(--d); }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  .net { position: absolute; left: -6px; right: -6px; top: 50%; height: 22px; transform-origin: 50% 0; transform: rotateX(-90deg);
+    background: repeating-linear-gradient(90deg, rgba(255,255,255,.55) 0 1px, transparent 1px 5px), repeating-linear-gradient(0deg, rgba(255,255,255,.4) 0 1px, transparent 1px 5px);
+    border-top: 2px solid #fff; opacity: 0; animation: net-up .6s 1.2s var(--ease-spring) forwards; }
+  @keyframes net-up { from { opacity: 0; transform: rotateX(0deg); } to { opacity: .9; transform: rotateX(-90deg); } }
+  .hero__shuttle { position: absolute; right: 22%; top: 26%; width: 44px; height: 44px; }
+
+  /* ── Date strip ── */
+  .dates { display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px; padding: 2px 16px 6px; scrollbar-width: none; }
+  .date { flex: 0 0 64px; height: 76px; border-radius: 16px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--line); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; transition: background .25s, color .25s, transform .3s var(--ease-spring); }
+  .date b { font: 700 20px/24px "Space Grotesk", sans-serif; letter-spacing: -.03em; }
+  .date small { font-size: 10.5px; font-weight: 700; color: var(--muted); }
+  .date .free { font-size: 10px; font-weight: 700; color: #5E7A00; }
+  .date.is-active { background: var(--ink); color: #fff; box-shadow: 0 10px 22px -10px rgba(11,16,38,.6); transform: translateY(-2px); }
+  .date.is-active small { color: rgba(255,255,255,.6); } .date.is-active .free { color: var(--lime); }
+
+  /* ── Timeline grid: courts × half-hours ── */
+  .tl-wrap { overflow-x: auto; margin: 0 -16px; padding: 0 16px 6px; scrollbar-width: none; }
+  .tl { display: grid; grid-template-columns: 58px repeat(14, 42px); gap: 4px; width: max-content; }
+  .tl__h { height: 22px; font: 600 10.5px "Space Grotesk", sans-serif; color: var(--muted); display: flex; align-items: flex-end; padding-left: 2px; }
+  .tl__h.is-peak { color: #9A6A00; }
+  .tl__corner { position: sticky; left: 0; z-index: 2; background: var(--paper); box-shadow: 6px 0 8px -4px var(--paper); }
+  .chip.rally-stripe { background: repeating-linear-gradient(-45deg, var(--lime) 0 8px, #C2EE22 8px 16px); color: var(--ink); }
+  .tl__court { position: sticky; left: 0; z-index: 2; height: 40px; display: flex; flex-direction: column; justify-content: center; background: var(--paper); box-shadow: 6px 0 8px -4px var(--paper); font-size: 12.5px; font-weight: 800; line-height: 15px; }
+  .tl__court small { font-size: 10px; font-weight: 600; color: var(--muted); }
+  .cell { height: 40px; border-radius: 10px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--line); position: relative; transition: background .2s, box-shadow .2s, transform .3s var(--ease-spring); }
+  .cell.is-peak { background: #FFF8E1; box-shadow: inset 0 0 0 1.5px #FFE08A; }
+  .cell.is-booked { background: repeating-linear-gradient(-45deg, #E9ECF3 0 5px, #F3F4F8 5px 10px); box-shadow: none; cursor: not-allowed; }
+  .cell.is-past { background: #EEF0F6; box-shadow: none; opacity: .5; cursor: not-allowed; }
+  .cell.is-held { background: var(--court); box-shadow: none; color: #fff; font-size: 10.5px; font-weight: 700; display: flex; align-items: center; gap: 4px; padding: 0 8px; white-space: nowrap; overflow: hidden; cursor: not-allowed; }
+  .cell.is-sel { background: var(--ink); box-shadow: 0 6px 14px -6px rgba(11,16,38,.7); }
+  .cell.is-sel::after { content: ""; position: absolute; inset: 13px; border-radius: 9px; background: var(--lime); }
+  .cell.pop-in { animation: cell-pop .45s var(--ease-spring); }
+  @keyframes cell-pop { 0% { transform: scale(.7); } 60% { transform: scale(1.14); } 100% { transform: scale(1); } }
+  .legend { display: flex; flex-wrap: wrap; gap: 10px 14px; font-size: 11.5px; color: var(--muted); font-weight: 600; }
+  .legend i { display: inline-block; width: 14px; height: 14px; border-radius: 5px; vertical-align: -3px; margin-right: 5px; }
+
+  .bar5 { display: grid; grid-template-columns: 14px 1fr 28px; gap: 8px; align-items: center; font-size: 11.5px; font-weight: 600; color: var(--muted); }
+</style>
+</head>
+<body>
+<header data-app-header data-kicker="Chi tiết sân · Q7" data-title="Sân Cầu Lông Tân Phong" data-back="explore" data-actions="share">
+  <button class="icon-btn" id="saveBtn" aria-label="Lưu sân"><span class="ms">bookmark</span></button>
+</header>
+
+<main class="app-main">
+
+  <!-- Hero -->
+  <section class="card-dark hero">
+    <div class="stage" aria-hidden="true">
+      <div class="court3d">
+        <div class="court3d__floor"></div>
+        <svg viewBox="0 0 61 134" preserveAspectRatio="none">
+          <rect class="ln" pathLength="1" x="0" y="0" width="61" height="134" style="--d:.2s"/>
+          <line class="ln" pathLength="1" x1="4.6" y1="0" x2="4.6" y2="134" style="--d:.45s"/>
+          <line class="ln" pathLength="1" x1="56.4" y1="0" x2="56.4" y2="134" style="--d:.45s"/>
+          <line class="ln" pathLength="1" x1="0" y1="7.6" x2="61" y2="7.6" style="--d:.65s"/>
+          <line class="ln" pathLength="1" x1="0" y1="126.4" x2="61" y2="126.4" style="--d:.65s"/>
+          <line class="ln" pathLength="1" x1="0" y1="47.2" x2="61" y2="47.2" style="--d:.8s"/>
+          <line class="ln" pathLength="1" x1="0" y1="86.8" x2="61" y2="86.8" style="--d:.8s"/>
+          <line class="ln" pathLength="1" x1="30.5" y1="0" x2="30.5" y2="47.2" style="--d:.95s"/>
+          <line class="ln" pathLength="1" x1="30.5" y1="86.8" x2="30.5" y2="134" style="--d:.95s"/>
+          <line class="ln" pathLength="1" x1="-4" y1="67" x2="65" y2="67" style="--d:1.05s;stroke:#D4FF3A;stroke-width:1.4"/>
+        </svg>
+        <div class="net"></div>
+      </div>
+      <svg class="hero__shuttle float" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <circle cx="16" cy="34" r="7" fill="#D4FF3A"/>
+        <path d="M20 29 36 9l4 4-16 20" fill="#fff" fill-opacity=".9"/>
+        <path d="M24 31 38 12M21 30 33 8M25 33 41 16" stroke="#0B1026" stroke-opacity=".25"/>
+      </svg>
+    </div>
+    <div class="absolute left-4 right-4 top-4 flex items-center gap-2">
+      <span class="chip chip-lime"><span class="live-dot" style="background:#0B1026"></span>Đang mở · 05:00 – 23:00</span>
+      <span class="chip chip-glass ml-auto"><span class="ms ms-fill text-gold-400">star</span>4,7 · 312 đánh giá</span>
+    </div>
+    <div class="absolute left-4 right-4 bottom-4 flex items-end justify-between">
+      <div><p class="kicker !text-white/60">Thảm PVC · trần 10 m</p><p class="text-h2 font-extrabold">6 sân thi đấu</p></div>
+      <button class="btn btn-glass btn-sm" data-toast="Thư viện ảnh của sân sẽ có ở bản sau" data-toast-icon="photo_library"><span class="ms ms-sm">photo_library</span>Xem ảnh</button>
+    </div>
+  </section>
+
+  <!-- Venue info -->
+  <section class="card">
+    <h1 class="text-h1">Sân Cầu Lông Tân Phong</h1>
+    <p class="mt-1 text-small text-muted flex items-center gap-1"><span class="ms ms-xs text-court-600">location_on</span>12 Nguyễn Thị Thập, Q7, TP.HCM · <b class="text-ink-900 num">1,2 km</b> · ~4 phút xe máy</p>
+    <div class="mt-3 grid grid-cols-2 gap-2">
+      <button class="btn btn-ghost btn-sm" data-toast="Mở chỉ đường tới 12 Nguyễn Thị Thập" data-toast-icon="directions"><span class="ms ms-sm">directions</span>Chỉ đường</button>
+      <button class="btn btn-ghost btn-sm" data-toast="Gọi quản lý sân Tân Phong" data-toast-icon="call"><span class="ms ms-sm">call</span>Gọi sân</button>
+    </div>
+    <div class="mt-3 grid grid-cols-2 gap-2">
+      <div class="card-soft"><p class="kicker">Giờ thường</p><p class="money text-[18px] leading-6">90.000 ₫<span class="text-small text-muted font-semibold">/h</span></p><p class="text-[11px] text-muted">05:00–17:00 · 22:00–23:00</p></div>
+      <div class="card-soft !bg-gold-100"><p class="kicker !text-gold-600">Cao điểm</p><p class="money text-[18px] leading-6">120.000 ₫<span class="text-small text-muted font-semibold">/h</span></p><p class="text-[11px] text-gold-600 font-semibold">17:00 – 22:00</p></div>
+    </div>
+    <div class="mt-3 flex items-start gap-2.5 rounded-[14px] bg-lime-100 p-3">
+      <span class="ms ms-fill text-lime-600">sell</span>
+      <p class="text-small"><b>CLB giữ sân cố định giảm 10%.</b> CLB Smashers Q7 đang giữ sân 3 & 4, 19:30–21:30 các tối T3 · T5 · T7 · CN.</p>
+    </div>
+  </section>
+
+  <!-- Amenities -->
+  <section>
+    <div class="section-head"><h2><span class="ms text-court-600">verified</span>Tiện ích</h2><span class="text-small text-muted">6 tiện ích</span></div>
+    <div class="grid grid-cols-3 gap-2" data-reveal-children>
+      <div class="card !p-3 text-center"><span class="ms text-court-600">grid_on</span><p class="text-[12px] font-bold mt-1 leading-4">Thảm PVC 4,5 mm</p></div>
+      <div class="card !p-3 text-center"><span class="ms text-court-600">light_mode</span><p class="text-[12px] font-bold mt-1 leading-4">Đèn LED chống lóa</p></div>
+      <div class="card !p-3 text-center"><span class="ms text-court-600">local_parking</span><p class="text-[12px] font-bold mt-1 leading-4">Đỗ ô tô & xe máy</p></div>
+      <div class="card !p-3 text-center"><span class="ms text-court-600">handyman</span><p class="text-[12px] font-bold mt-1 leading-4">Căng vợt lấy liền</p></div>
+      <div class="card !p-3 text-center"><span class="ms text-court-600">shower</span><p class="text-[12px] font-bold mt-1 leading-4">Tắm nóng lạnh</p></div>
+      <div class="card !p-3 text-center"><span class="ms text-court-600">local_cafe</span><p class="text-[12px] font-bold mt-1 leading-4">Căng tin, nước</p></div>
+    </div>
+  </section>
+
+  <!-- Booking timeline -->
+  <section>
+    <div class="section-head"><h2><span class="ms text-court-600">calendar_month</span>Chọn khung giờ</h2><span class="text-small text-muted">mỗi ô 30 phút</span></div>
+    <div class="dates" id="dates"></div>
+    <div class="tl-wrap mt-3" id="tlWrap"><div class="tl" id="tl"></div></div>
+    <div class="legend mt-3">
+      <span><i style="box-shadow:inset 0 0 0 1.5px #E4E7F0;background:#fff"></i>Trống</span>
+      <span><i style="background:#FFF8E1;box-shadow:inset 0 0 0 1.5px #FFE08A"></i>Cao điểm</span>
+      <span><i style="background:repeating-linear-gradient(-45deg,#E2E5EE 0 3px,#F3F4F8 3px 6px)"></i>Đã đặt</span>
+      <span><i style="background:#1E5BFF"></i>CLB giữ</span>
+      <span><i style="background:#0B1026;box-shadow:inset 0 0 0 4px #0B1026, inset 0 0 0 7px #D4FF3A"></i>Đang chọn</span>
+    </div>
+    <p class="mt-3 text-small text-muted flex gap-1.5"><span class="ms ms-xs mt-[1px]">info</span>SmashClub không thu tiền sân. Bạn tạo buổi, CLB thanh toán trực tiếp cho sân và ghi sổ vào quỹ.</p>
+  </section>
+
+  <!-- Open session at this venue -->
+  <section>
+    <div class="section-head"><h2><span class="ms text-court-600">bolt</span>Kèo tại sân này</h2><a class="link" href="explore.html?ex=open" data-back>Tất cả<span class="ms ms-sm">chevron_right</span></a></div>
+    <a href="../sessions/session-detail.html" class="card block">
+      <div class="flex items-center gap-2"><span class="chip rally-stripe">TỐI NAY</span><span class="chip chip-court">Smashers Q7</span><span class="chip chip-coral ml-auto">Còn 1 slot</span></div>
+      <p class="mt-2 text-h3">Giao lưu thường kỳ Thứ 5</p>
+      <p class="text-small text-muted">19:30 – 21:30 · sân 3 & 4 · Elo 1.250 – 1.650</p>
+      <div class="mt-3 flex items-center gap-3">
+        <div class="avatar-stack"><span class="avatar avatar-sm av-1">MH</span><span class="avatar avatar-sm av-2">HN</span><span class="avatar avatar-sm av-3">BP</span><span class="avatar avatar-sm av-ink">TK</span><span class="avatar avatar-sm av-4">+3</span></div>
+        <div class="flex-1"><div class="progress"><i data-progress="87.5"></i></div><p class="text-[11px] text-muted mt-1"><b class="text-ink-900">7/8</b> người</p></div>
+        <div class="text-right"><p class="money text-[16px]">65.000 ₫</p><p class="text-[10.5px] text-muted">mỗi người</p></div>
+      </div>
+    </a>
+  </section>
+
+  <!-- Reviews -->
+  <section class="card">
+    <div class="section-head"><h2><span class="ms text-court-600">reviews</span>Đánh giá</h2><button class="link" data-toast="Chỉ người đã check-in tại sân mới viết được đánh giá" data-toast-icon="rate_review">Viết đánh giá</button></div>
+    <div class="flex items-center gap-4">
+      <div class="text-center shrink-0">
+        <p class="num text-[44px] leading-[44px] font-bold" data-count="4.7" data-format="dec">4,7</p>
+        <p class="text-gold-500 leading-none mt-1"><span class="ms ms-fill ms-xs">star</span><span class="ms ms-fill ms-xs">star</span><span class="ms ms-fill ms-xs">star</span><span class="ms ms-fill ms-xs">star</span><span class="ms ms-fill ms-xs">star_half</span></p>
+        <p class="text-[11px] text-muted mt-1">312 lượt</p>
+      </div>
+      <div class="flex-1 flex flex-col gap-1.5">
+        <div class="bar5"><span>5</span><div class="progress !h-1.5"><i data-progress="74" style="background:#FFB800"></i></div><span class="num">231</span></div>
+        <div class="bar5"><span>4</span><div class="progress !h-1.5"><i data-progress="20" style="background:#FFB800"></i></div><span class="num">62</span></div>
+        <div class="bar5"><span>3</span><div class="progress !h-1.5"><i data-progress="4" style="background:#FFB800"></i></div><span class="num">12</span></div>
+        <div class="bar5"><span>2</span><div class="progress !h-1.5"><i data-progress="1.5" style="background:#FFB800"></i></div><span class="num">5</span></div>
+        <div class="bar5"><span>1</span><div class="progress !h-1.5"><i data-progress="0.6" style="background:#FFB800"></i></div><span class="num">2</span></div>
+      </div>
+    </div>
+    <div class="flex gap-2 mt-4 overflow-x-auto -mx-4 px-4 pb-1" style="scrollbar-width:none">
+      <span class="chip chip-lg shrink-0">Thảm êm · 86</span><span class="chip chip-lg shrink-0">Đèn không chói · 64</span><span class="chip chip-lg shrink-0">Chủ sân nhiệt tình · 41</span><span class="chip chip-lg shrink-0">Hơi nóng giờ trưa · 9</span>
+    </div>
+    <div class="list mt-2">
+      <div class="list-row !items-start">
+        <span class="avatar avatar-sm av-3">BP</span>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center gap-1.5"><b class="text-[13px]">Bích Phương</b><span class="chip chip-gold !h-5">Vàng I</span><span class="text-[11px] text-muted ml-auto">2 ngày trước</span></div>
+          <p class="text-gold-500 leading-none mt-0.5"><span class="ms ms-fill ms-xs">star</span><span class="ms ms-fill ms-xs">star</span><span class="ms ms-fill ms-xs">star</span><span class="ms ms-fill ms-xs">star</span><span class="ms ms-fill ms-xs">star</span></p>
+          <p class="text-[13px] mt-1.5">Thảm êm, bám tốt, bật nhảy đập cầu không đau gót. Đèn chiếu gián tiếp nên ngửa đầu đón cầu cao không bị chói.</p>
+          <p class="text-[11px] text-muted mt-1">Đã check-in 46 buổi tại đây</p>
+        </div>
+      </div>
+      <div class="list-row !items-start">
+        <span class="avatar avatar-sm av-6">TH</span>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center gap-1.5"><b class="text-[13px]">Thu Hà</b><span class="chip !h-5">Bạc II</span><span class="text-[11px] text-muted ml-auto">1 tuần trước</span></div>
+          <p class="text-gold-500 leading-none mt-0.5"><span class="ms ms-fill ms-xs">star</span><span class="ms ms-fill ms-xs">star</span><span class="ms ms-fill ms-xs">star</span><span class="ms ms-fill ms-xs">star</span><span class="ms ms-xs">star</span></p>
+          <p class="text-[13px] mt-1.5">Bãi xe rộng, có chỗ cho ô tô. Giờ cao điểm hơi đông, nên giữ sân cố định theo tuần cho chắc.</p>
+          <p class="text-[11px] text-muted mt-1">Đã check-in 8 buổi tại đây</p>
+        </div>
+      </div>
+    </div>
+    <button class="btn btn-outline btn-block btn-sm mt-2" data-toast="Danh sách 312 đánh giá sẽ có ở bản sau" data-toast-icon="reviews">Xem tất cả 312 đánh giá</button>
+  </section>
+
+</main>
+
+<!-- Sticky CTA -->
+<div class="action-bar flex-col !gap-2">
+  <div class="card !p-3 !rounded-[16px] flex items-center gap-3" id="summary">
+    <span class="row-icon !w-9 !h-9" style="background:#0B1026;color:#D4FF3A"><span class="ms ms-sm">schedule</span></span>
+    <div class="flex-1 min-w-0">
+      <p class="text-[13px] font-bold truncate" id="selLabel">Chưa chọn khung giờ</p>
+      <p class="text-[11px] text-muted truncate" id="selSub">Chạm ô trống, chạm ô liền kề để kéo dài</p>
+    </div>
+    <div class="text-right shrink-0"><p class="money text-[18px] leading-6" id="total">0 ₫</p><p class="text-[10.5px] text-muted">tạm tính</p></div>
+  </div>
+  <a href="../sessions/session-create.html" class="btn btn-primary btn-lg btn-block is-disabled" id="cta"><span class="ms">add_circle</span>Tạo buổi tại khung giờ này</a>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const COURTS = 6, START = 16 * 60, SLOTS = 14; // 16:00 → 23:00, 30-min slots
+  const PEAK = [17 * 60, 22 * 60], P_PEAK = 60000, P_NORM = 45000;
+  const fmtT = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+  const isPeak = (i) => { const m = START + i * 30; return m >= PEAK[0] && m < PEAK[1]; };
+  const price = (i) => (isPeak(i) ? P_PEAK : P_NORM);
+
+  // Dates: today = Thu 19/11/2026
+  const DOW = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+  const base = new Date(2026, 10, 19);
+  const days = [...Array(7)].map((_, k) => { const d = new Date(base); d.setDate(19 + k); return d; });
+  const clubDay = (d) => [0, 2, 4, 6].includes(d.getDay()); // T3, T5, T7, CN
+
+  function rng(seed) { return () => (seed = (seed * 9301 + 49297) % 233280) / 233280; }
+  function buildDay(k) {
+    const r = rng(17 + k * 31), grid = [];
+    for (let c = 0; c < COURTS; c++) {
+      const row = [];
+      for (let i = 0; i < SLOTS; i++) row.push(r() < (isPeak(i) ? .4 : .18) ? 'booked' : 'free');
+      // bookings come in 1h blocks
+      for (let i = 0; i < SLOTS - 1; i += 2) { if (row[i] === 'booked' || row[i + 1] === 'booked') row[i] = row[i + 1] = 'booked'; }
+      grid.push(row);
+    }
+    if (clubDay(days[k])) [2, 3].forEach((c) => { for (let i = 7; i <= 10; i++) grid[c][i] = 'held'; });
+    if (k === 0) { // keep a nice free window on Sân 2 and Sân 5 today
+      for (let i = 6; i <= 11; i++) grid[1][i] = 'free';
+      for (let i = 8; i <= 11; i++) grid[4][i] = 'free';
+    }
+    return grid;
+  }
+
+  const datesEl = document.getElementById('dates');
+  let dayIdx = 0, grid, sel = null; // sel = { c, a, b }
+  datesEl.innerHTML = days.map((d, k) => {
+    const free = buildDay(k).flat().filter((s) => s === 'free').length;
+    return `<button class="date${k === 0 ? ' is-active' : ''}" data-day="${k}"><small>${k === 0 ? 'Hôm nay' : DOW[d.getDay()]}</small><b>${d.getDate()}</b><span class="free">${free} ô trống</span></button>`;
+  }).join('');
+  datesEl.addEventListener('click', (e) => {
+    const b = e.target.closest('.date'); if (!b) return;
+    datesEl.querySelectorAll('.date').forEach((x) => x.classList.toggle('is-active', x === b));
+    dayIdx = +b.dataset.day; sel = null; render(true); update();
+  });
+
+  const tl = document.getElementById('tl');
+  function render(animate) {
+    grid = buildDay(dayIdx);
+    const now = new Date(), isToday = dayIdx === 0 && now.getDate() === 19 && now.getMonth() === 10;
+    const nowMin = now.getHours() * 60 + now.getMinutes();
+    let html = '<div class="tl__h tl__corner"></div>';
+    for (let i = 0; i < SLOTS; i++) html += `<div class="tl__h${isPeak(i) ? ' is-peak' : ''}">${i % 2 === 0 ? fmtT(START + i * 30) : ''}</div>`;
+    for (let c = 0; c < COURTS; c++) {
+      html += `<div class="tl__court">Sân ${c + 1}<small>${c < 4 ? 'PVC' : 'Gần quạt'}</small></div>`;
+      for (let i = 0; i < SLOTS; i++) {
+        const st = grid[c][i];
+        if (st === 'held') {
+          if (i === 7) html += `<div class="cell is-held" style="grid-column: span 4"><span class="ms ms-xs">groups</span>Smashers Q7 · giữ cố định</div>`;
+          continue;
+        }
+        const past = isToday && START + i * 30 + 30 <= nowMin;
+        const cls = ['cell', isPeak(i) ? 'is-peak' : '', st === 'booked' ? 'is-booked' : '', past && st !== 'booked' ? 'is-past' : ''].join(' ');
+        html += `<button class="${cls}" data-c="${c}" data-i="${i}" ${st !== 'free' || past ? 'disabled' : ''} aria-label="Sân ${c + 1} ${fmtT(START + i * 30)}"></button>`;
+      }
+    }
+    tl.innerHTML = html;
+    if (animate) tl.animate([{ opacity: .2, transform: 'translateX(12px)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.16,1,.3,1)' });
+  }
+
+  tl.addEventListener('click', (e) => {
+    const cell = e.target.closest('.cell[data-c]:not([disabled])'); if (!cell) return;
+    const c = +cell.dataset.c, i = +cell.dataset.i;
+    if (sel && sel.c === c && i === sel.b + 1 && sel.b - sel.a < 5) sel.b = i;
+    else if (sel && sel.c === c && i === sel.a - 1 && sel.b - sel.a < 5) sel.a = i;
+    else if (sel && sel.c === c && i >= sel.a && i <= sel.b && sel.a !== sel.b) { if (i === sel.b) sel.b--; else if (i === sel.a) sel.a++; else sel = { c, a: i, b: i }; }
+    else if (sel && sel.c === c && sel.a === i && sel.b === i) sel = null;
+    else sel = { c, a: i, b: i };
+    if (sel && sel.b - sel.a >= 5 && i > sel.b) SC.toast('Tối đa 3 giờ cho một lần chọn', 'info');
+    paint(cell); update();
+  });
+
+  function paint(pop) {
+    tl.querySelectorAll('.cell[data-c]').forEach((x) => {
+      const on = sel && +x.dataset.c === sel.c && +x.dataset.i >= sel.a && +x.dataset.i <= sel.b;
+      x.classList.toggle('is-sel', !!on);
+    });
+    if (pop && pop.classList.contains('is-sel')) { pop.classList.remove('pop-in'); pop.offsetWidth; pop.classList.add('pop-in'); }
+  }
+
+  // Animated total
+  const totalEl = document.getElementById('total');
+  let shown = 0, anim;
+  function tweenTo(v) {
+    cancelAnimationFrame(anim);
+    const from = shown, t0 = performance.now(), dur = SC.reduced ? 0 : 600;
+    const step = (t) => { const k = dur ? Math.min(1, (t - t0) / dur) : 1; shown = from + (v - from) * (1 - Math.pow(1 - k, 3)); totalEl.textContent = SC.fmt.money(shown); if (k < 1) anim = requestAnimationFrame(step); };
+    anim = requestAnimationFrame(step);
+    totalEl.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.12)' }, { transform: 'scale(1)' }], { duration: 400, easing: 'cubic-bezier(.34,1.56,.64,1)' });
+  }
+
+  const cta = document.getElementById('cta'), lab = document.getElementById('selLabel'), sub = document.getElementById('selSub');
+  function update() {
+    if (!sel) {
+      lab.textContent = 'Chưa chọn khung giờ'; sub.textContent = 'Chạm ô trống, chạm ô liền kề để kéo dài';
+      cta.classList.add('is-disabled'); cta.href = '../sessions/session-create.html'; tweenTo(0); return;
+    }
+    const from = START + sel.a * 30, to = START + (sel.b + 1) * 30, hrs = (to - from) / 60;
+    let sum = 0, peak = 0; for (let i = sel.a; i <= sel.b; i++) { sum += price(i); if (isPeak(i)) peak++; }
+    const d = days[dayIdx];
+    lab.textContent = `Sân ${sel.c + 1} · ${fmtT(from)} – ${fmtT(to)}`;
+    sub.textContent = `${dayIdx === 0 ? 'Hôm nay' : DOW[d.getDay()]} ${d.getDate()}/11 · ${String(hrs).replace('.', ',')} giờ${peak ? ` · ${peak * 30} phút cao điểm` : ''}`;
+    cta.classList.remove('is-disabled');
+    const date = `2026-11-${String(d.getDate()).padStart(2, '0')}`;
+    cta.href = `../sessions/session-create.html?venue=tan-phong&court=${sel.c + 1}&date=${date}&from=${fmtT(from)}&to=${fmtT(to)}`;
+    tweenTo(sum);
+  }
+
+  document.getElementById('saveBtn').addEventListener('click', (e) => {
+    const ic = e.currentTarget.querySelector('.ms'); const on = !ic.classList.contains('ms-fill');
+    ic.classList.toggle('ms-fill', on); ic.classList.remove('pop'); ic.offsetWidth; ic.classList.add('pop');
+    SC.toast(on ? 'Đã lưu Sân Tân Phong' : 'Đã bỏ lưu', 'bookmark');
+  });
+
+  // decimal count for rating
+  SC.fmt.dec = (n) => n.toFixed(1).replace('.', ',');
+
+  render(false);
+  // Pre-select Sân 2 · 20:00–21:00 to show the state, then scroll the timeline to evening
+  setTimeout(() => { sel = { c: 1, a: 8, b: 9 }; paint(tl.querySelector('.cell[data-c="1"][data-i="9"]')); update(); }, 700);
+  requestAnimationFrame(() => { document.getElementById('tlWrap').scrollLeft = 2 * 46; });
+});
+</script>
+</body>
+</html>

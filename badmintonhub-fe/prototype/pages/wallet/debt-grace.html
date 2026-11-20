@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#F5F6FA">
+<title>Gia hạn nợ · SmashClub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="../../assets/js/theme.js"></script>
+<link rel="stylesheet" href="../../assets/css/app.css">
+<script src="../../assets/js/app.js" defer></script>
+<style>
+  .days { position: relative; display: grid; grid-template-columns: repeat(8, 1fr); padding-top: 4px; }
+  .days .rail, .days .fill { position: absolute; top: 17px; left: 6.25%; right: 6.25%; height: 4px; border-radius: 9px; }
+  .days .rail { background: rgba(255,255,255,.12); }
+  .days .fill { right: auto; width: 0; background: linear-gradient(90deg, #D4FF3A, #FFC83D); transition: width 1.6s var(--ease-out) .3s; }
+  .days.is-on .fill { width: 87.5%; }
+  .day { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .day .dot { width: 14px; height: 14px; margin-top: 8px; border-radius: 99px; background: #232B52; box-shadow: 0 0 0 3px #0B1026; transform: scale(.4); opacity: .4; transition: transform .45s var(--ease-spring), opacity .3s, background .3s; transition-delay: var(--d); }
+  .days.is-on .day .dot { transform: scale(1); opacity: 1; background: #3A4370; }
+  .days.is-on .day.first .dot { background: var(--lime); width: 18px; height: 18px; margin-top: 6px; }
+  .days.is-on .day.last .dot { background: var(--gold); width: 18px; height: 18px; margin-top: 6px; box-shadow: 0 0 0 3px #0B1026, 0 0 16px rgba(255,200,61,.7); }
+  .day .wd { font-size: 10px; font-weight: 700; color: rgba(255,255,255,.5); }
+  .day .dn { font-family: "Space Grotesk", monospace; font-size: 13px; font-weight: 700; color: rgba(255,255,255,.85); }
+  .day.first .dn { color: var(--lime); } .day.last .dn { color: var(--gold); }
+  .commit { transition: box-shadow .25s, background .25s; }
+  .commit.is-on { background: #F2F6FF; box-shadow: inset 0 0 0 2px var(--court); }
+</style>
+</head>
+<body>
+<header data-app-header data-kicker="Công nợ thành viên" data-title="Gia hạn nợ 7 ngày" data-back="auto"></header>
+
+<main class="app-main">
+
+  <!-- Role (prototype) -->
+  <section class="card-soft flex items-center gap-3 !py-2.5">
+    <div class="avatar avatar-sm av-1">MH</div>
+    <div class="flex-1"><p class="text-[11px] text-muted font-semibold">Đang thao tác (bản demo)</p><p class="text-[13.5px] font-bold">Minh Hoàng · Chủ nhiệm</p></div>
+    <span class="chip chip-gold"><span class="ms">shield_person</span>Người bảo lãnh</span>
+  </section>
+
+  <!-- 1 · Member debt -->
+  <section class="card">
+    <div class="flex items-center gap-3">
+      <div class="avatar avatar-lg av-3">QA</div>
+      <div class="flex-1 min-w-0">
+        <p class="text-h3">Lê Quốc Anh</p>
+        <p class="text-small text-muted">Thành viên từ 05/2024</p>
+      </div>
+      <span class="chip chip-coral"><span class="ms">lock</span>Hạn chế quyền</span>
+    </div>
+    <div class="mt-4 flex items-end justify-between">
+      <div><p class="kicker">Tổng nợ hiện tại</p><p class="money text-money text-coral-600" data-count="350000" data-format="money">350.000 ₫</p></div>
+      <button class="btn btn-ghost btn-sm" data-toast="Đã nhắc Lê Quốc Anh trả nợ qua thông báo trong app" data-toast-icon="send"><span class="ms ms-sm">notifications</span>Nhắc trả</button>
+    </div>
+    <div class="mt-3 list text-[13px]">
+      <div class="list-row !py-2.5"><span class="ms ms-sm text-muted">calendar_month</span><span class="flex-1 font-semibold">Quỹ tháng 10</span><span class="chip chip-coral !h-5 !text-[10.5px]">Quá hạn</span><b class="money w-[84px] text-right">150.000 ₫</b></div>
+      <div class="list-row !py-2.5"><span class="ms ms-sm text-muted">calendar_month</span><span class="flex-1 font-semibold">Quỹ tháng 11</span><span class="chip chip-coral !h-5 !text-[10.5px]">Quá hạn</span><b class="money w-[84px] text-right">150.000 ₫</b></div>
+      <div class="list-row !py-2.5"><span class="ms ms-sm text-muted">sports</span><span class="flex-1 font-semibold">Buổi giao lưu 12/11</span><span class="chip !h-5 !text-[10.5px]">Chưa trả</span><b class="money w-[84px] text-right">50.000 ₫</b></div>
+    </div>
+  </section>
+
+  <!-- 2 · 7-day timeline -->
+  <section class="card-dark">
+    <div class="flex items-center justify-between">
+      <span class="chip rally-stripe"><span class="ms">hourglass_top</span>ÂN HẠN 7 NGÀY</span>
+      <span class="chip chip-glass num" id="left">còn 7 ngày</span>
+    </div>
+    <div class="mt-4 days" id="days">
+      <i class="rail"></i><i class="fill"></i>
+    </div>
+    <div class="mt-4 grid grid-cols-2 gap-2">
+      <div class="glass p-3"><p class="text-[11px] text-white/55 font-semibold">Bắt đầu</p><p class="text-[14px] font-bold">Hôm nay · 19/11</p><p class="text-[11.5px] text-white/60">Thứ Năm, khi bạn xác nhận</p></div>
+      <div class="glass p-3" style="border-color:rgba(255,200,61,.35)"><p class="text-[11px] text-gold-400 font-semibold">Hạn chót</p><p class="text-[14px] font-bold num">23:59 · 26/11/2026</p><p class="text-[11.5px] text-white/60">Thứ Năm tuần sau</p></div>
+    </div>
+  </section>
+
+  <!-- 3 · Privileges -->
+  <section class="card">
+    <div class="section-head"><h2><span class="ms text-court-600">rule</span>Quyền trong thời gian ân hạn</h2></div>
+    <div class="list">
+      <div class="list-row">
+        <div class="row-icon" style="background:#F4FFD1;color:#5E7A00"><span class="ms">event_available</span></div>
+        <div class="flex-1"><p class="text-[13.5px] font-bold">Đăng ký buổi giao lưu</p><p class="text-small text-muted">Tối đa 2 buổi/tuần. Phí buổi mới tính riêng, không nằm trong bảo lãnh.</p></div>
+        <span class="chip chip-lime-soft">Mở</span>
+      </div>
+      <div class="list-row">
+        <div class="row-icon" style="background:#F4FFD1;color:#5E7A00"><span class="ms">forum</span></div>
+        <div class="flex-1"><p class="text-[13.5px] font-bold">Bảng tin CLB</p><p class="text-small text-muted">Đăng bài, bình luận, tìm kèo.</p></div>
+        <span class="chip chip-lime-soft">Mở</span>
+      </div>
+      <div class="list-row">
+        <div class="row-icon" style="background:#FFE9E6;color:#E0392D"><span class="ms">emoji_events</span></div>
+        <div class="flex-1"><p class="text-[13.5px] font-bold">Đăng ký giải nội bộ tháng 12</p><p class="text-small text-muted">Mở lại khi đã trả đủ 350.000 ₫.</p></div>
+        <span class="chip chip-coral">Khoá</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 · Note -->
+  <label class="field">
+    <span class="field-label">Lý do gia hạn<span class="hint">chỉ Ban chủ nhiệm thấy</span></span>
+    <textarea class="input" id="note">Quốc Anh báo có việc gia đình, hẹn chuyển khoản trước 26/11.</textarea>
+  </label>
+
+  <!-- 5 · Guarantee commitment (NOT pre-checked) -->
+  <label class="card commit flex items-start gap-3 cursor-pointer" id="commit">
+    <input type="checkbox" class="check mt-0.5" id="agree">
+    <div class="flex-1">
+      <p class="text-[14px] font-extrabold">Tôi, Minh Hoàng (Chủ nhiệm), bảo lãnh khoản nợ 350.000 ₫</p>
+      <p class="mt-1 text-small text-muted leading-[18px]">Nếu đến <b class="text-ink-900">23:59 ngày 26/11/2026</b> Lê Quốc Anh chưa trả đủ, tôi sẽ tự chuyển 350.000 ₫ vào tài khoản CLB (VietinBank <span class="num">•••• 8012</span>). Khoản này sau đó ghi là Quốc Anh nợ tôi. App không tự trừ tiền của ai.</p>
+    </div>
+  </label>
+
+  <p class="text-small text-muted flex items-center gap-1.5 px-1"><span class="ms ms-xs">history_edu</span>Thao tác được ghi vào nhật ký kiểm toán của CLB và gửi thông báo cho Lê Quốc Anh.</p>
+</main>
+
+<div class="action-bar">
+  <a href="#" class="btn btn-ghost" id="cancel">Huỷ</a>
+  <button class="btn btn-primary btn-lg flex-1 is-disabled" id="confirm" data-success="Đã gia hạn cho Lê Quốc Anh đến 23:59 · 26/11/2026" data-toast-icon="verified_user" data-href="../club/members.html" data-delay="1300">
+    <span class="ms">shield_with_heart</span>Xác nhận gia hạn
+  </button>
+</div>
+
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  /* Day nodes 19/11 (Thứ Năm) → 26/11 */
+  const wd = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+  const days = $('days');
+  for (let i = 0; i < 8; i++) {
+    const d = new Date(2026, 10, 19 + i);
+    days.insertAdjacentHTML('beforeend', `<div class="day${i === 0 ? ' first' : ''}${i === 7 ? ' last' : ''}" style="--d:${300 + i * 170}ms"><i class="dot"></i><span class="wd">${i === 0 ? 'Nay' : wd[d.getDay()]}</span><span class="dn">${d.getDate()}</span></div>`);
+  }
+  new IntersectionObserver(([e], o) => { if (e.isIntersecting) { setTimeout(() => days.classList.add('is-on'), 150); o.disconnect(); } }).observe(days);
+
+  /* Live remaining time to 23:59 26/11/2026 */
+  const end = new Date(2026, 10, 26, 23, 59, 0);
+  const upd = () => {
+    const ms = end - new Date();
+    if (ms <= 0 || ms > 8 * 864e5) { $('left').textContent = 'còn 7 ngày'; return; }
+    const d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4);
+    $('left').innerHTML = `<span class="ms">schedule</span>còn ${d} ngày ${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+  };
+  upd(); setInterval(upd, 30000);
+
+  /* Confirm enabled only when the guarantor ticks */
+  $('agree').addEventListener('change', (e) => {
+    const on = e.target.checked;
+    $('confirm').classList.toggle('is-disabled', !on);
+    $('commit').classList.toggle('is-on', on);
+    if (on) { $('confirm').classList.remove('pop'); void $('confirm').offsetWidth; $('confirm').classList.add('pop'); }
+  });
+  $('confirm').addEventListener('click', () => { if ($('agree').checked) SC.confetti(40); }, true);
+  $('cancel').addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); SC.goBack('members'); }, true);
+})();
+</script>
+</body>
+</html>

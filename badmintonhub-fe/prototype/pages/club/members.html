@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#F5F6FA">
+<title>Thành viên · SmashClub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="../../assets/js/theme.js"></script>
+<link rel="stylesheet" href="../../assets/css/app.css">
+<script src="../../assets/js/app.js" defer></script>
+<style>
+  .role-bar { display: flex; height: 10px; border-radius: 99px; overflow: hidden; gap: 2px; }
+  .role-bar > i { display: block; height: 100%; transform-origin: left; animation: grow .9s var(--ease-out) both; }
+  @keyframes grow { from { transform: scaleX(0); } }
+  .m-row { transition: opacity .3s, transform .35s var(--ease-out); }
+  .m-row[hidden] { display: none; }
+  .collapse-out { overflow: hidden; transition: height .45s var(--ease-out) .25s, opacity .3s, transform .45s var(--ease-out), margin .45s var(--ease-out) .25s, padding .45s var(--ease-out) .25s; }
+  .req-approved { background: #F4FFD1 !important; box-shadow: inset 0 0 0 1.5px #B8E62E; }
+  .req-rejected { transform: translateX(-110%) rotate(-4deg); opacity: 0; }
+  .req-stamp { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; opacity: 0; transform: scale(1.6) rotate(-10deg); transition: opacity .25s, transform .45s var(--ease-spring); }
+  .req-approved .req-stamp { opacity: 1; transform: scale(1) rotate(-6deg); }
+  .new-row { animation: newrow 1.8s var(--ease-out); }
+  @keyframes newrow { 0% { background: #F4FFD1; transform: translateY(-8px); opacity: 0; } 30% { opacity: 1; transform: none; } 100% { background: transparent; } }
+  .debt-badge { animation: debt-pulse 2.4s ease-in-out infinite; }
+  @keyframes debt-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,90,78,.0); } 50% { box-shadow: 0 0 0 4px rgba(255,90,78,.16); } }
+</style>
+</head>
+<body>
+<header data-app-header data-kicker="CLB Smashers Q7" data-title="Thành viên" data-actions="more">
+  <button class="icon-btn" data-toast="Đã sao chép link mời vào CLB Smashers Q7" data-toast-icon="link" aria-label="Mời thành viên"><span class="ms">person_add</span></button>
+</header>
+
+<main class="app-main">
+  <div data-club-tabs data-active="members"></div>
+
+  <!-- 1 · Summary -->
+  <section class="card">
+    <div class="flex items-end justify-between">
+      <div>
+        <p class="kicker">Tổng số</p>
+        <p class="mt-0.5"><span class="num text-h1" data-count="24">24</span> <span class="text-small font-bold text-muted">thành viên</span></p>
+      </div>
+      <div class="flex flex-col items-end gap-1.5">
+        <span class="chip chip-court"><span class="ms">hourglass_top</span>1 chờ duyệt</span>
+        <a href="club-invite.html" class="btn btn-ink btn-sm"><span class="ms ms-sm text-lime-400">qr_code_2</span>Mời bằng QR</a>
+      </div>
+    </div>
+    <div class="role-bar mt-3" aria-hidden="true">
+      <i style="flex:1;background:#FFC83D"></i><i style="flex:1;background:#1E5BFF;animation-delay:.08s"></i><i style="flex:2;background:#0B1026;animation-delay:.16s"></i><i style="flex:20;background:#E4E7F0;animation-delay:.24s"></i>
+    </div>
+    <div class="mt-2.5 grid grid-cols-4 gap-1 text-center">
+      <div><p class="num text-[17px] font-bold">1</p><p class="text-[10.5px] font-semibold text-muted leading-3">Chủ nhiệm</p></div>
+      <div><p class="num text-[17px] font-bold text-court-600">1</p><p class="text-[10.5px] font-semibold text-muted leading-3">Thủ quỹ</p></div>
+      <div><p class="num text-[17px] font-bold">2</p><p class="text-[10.5px] font-semibold text-muted leading-3">Ban chuyên môn</p></div>
+      <div><p class="num text-[17px] font-bold text-muted">20</p><p class="text-[10.5px] font-semibold text-muted leading-3">Thành viên</p></div>
+    </div>
+  </section>
+
+  <!-- Plan banner -->
+  <a href="../billing/paywall.html" class="card-flat !p-3 flex items-center gap-3" style="border-color:#FFC2BC;background:#FFF8F7">
+    <div class="flex-1 min-w-0"><p class="text-[13px] font-bold whitespace-nowrap flex items-center gap-1"><span class="ms ms-fill ms-xs text-coral-500">group_off</span>Gói Miễn phí · <span class="num text-coral-600">24/20</span> thành viên</p><p class="text-[11.5px] text-muted">Đã vượt mức 20 người</p></div>
+    <span class="btn btn-primary btn-sm shrink-0"><span class="ms ms-sm">workspace_premium</span>Nâng cấp Pro</span>
+  </a>
+
+  <!-- 2 · Search + filter -->
+  <section class="flex flex-col gap-3">
+    <label class="input-icon">
+      <span class="ms">search</span>
+      <input id="q" class="input" type="search" placeholder="Tìm theo tên, vai trò, Elo…" autocomplete="off">
+    </label>
+    <div class="seg" data-seg-for="f">
+      <button data-seg="all">Tất cả</button>
+      <button data-seg="admin">Quản trị</button>
+      <button data-seg="debt">Đang nợ</button>
+      <button data-seg="pending">Chờ duyệt</button>
+    </div>
+  </section>
+
+  <!-- 3 · Join request -->
+  <section id="req-wrap" data-filter="pending all">
+    <div class="section-head"><h2><span class="ms text-court-600">how_to_reg</span>Yêu cầu tham gia</h2><span class="chip chip-court" id="req-count">1</span></div>
+    <article id="req" class="card relative overflow-hidden">
+      <div class="flex items-center gap-3">
+        <span class="avatar avatar-lg av-6">MT</span>
+        <div class="flex-1 min-w-0">
+          <p class="text-h3">Lê Mai Trang</p>
+          <p class="text-small text-muted">Gửi hôm nay 08:40 · qua link mời của Bích Phương</p>
+          <div class="mt-1.5 flex flex-wrap gap-1.5">
+            <span class="chip chip-lime-soft"><span class="ms">verified</span>SĐT đã xác minh</span>
+            <span class="chip">Chưa có Elo</span>
+          </div>
+        </div>
+      </div>
+      <p class="mt-3 card-soft text-[13px] text-ink-700">“Em chơi ở Q7 được 1 năm, muốn tham gia lịch T5 và CN ạ.”</p>
+      <div class="mt-3 flex gap-2" id="req-actions">
+        <button class="btn btn-ghost flex-1" id="req-reject"><span class="ms">close</span>Từ chối</button>
+        <button class="btn btn-primary flex-[1.6]" id="req-approve"><span class="ms">check</span>Duyệt vào CLB</button>
+      </div>
+      <div class="req-stamp"><span class="chip chip-lime chip-lg shadow-glow"><span class="ms ms-fill">check_circle</span>ĐÃ DUYỆT</span></div>
+    </article>
+  </section>
+  <p id="pending-empty" class="card-flat text-center text-muted text-small" hidden><span class="ms block mx-auto mb-1 text-ink-300">inbox</span>Không còn yêu cầu nào chờ duyệt</p>
+
+  <!-- 4 · Member list -->
+  <section id="list-wrap">
+    <div class="section-head"><h2><span class="ms text-court-600">group</span>Danh sách</h2><span class="text-small text-muted" id="list-count">10 / 24</span></div>
+    <div class="card !py-1">
+      <div class="list" id="list">
+        <div class="list-row m-row" data-href="../admin/member-access.html?tab=role&m=mh" data-tags="admin" data-name="minh hoàng chủ nhiệm 1612">
+          <span data-href="../profile/player.html?p=MH" class="cursor-pointer avatar av-1">MH</span>
+          <div class="flex-1 min-w-0"><p data-href="../profile/player.html?p=MH" class="text-[14px] font-bold truncate cursor-pointer hover:text-court-600">Minh Hoàng</p><p class="text-small text-muted">Bạch Kim II · <span class="num font-bold text-ink-900">1.612</span></p></div>
+          <span class="chip chip-gold"><span class="ms ms-fill">workspace_premium</span>Chủ nhiệm</span><span class="ms ms-sm text-ink-300">chevron_right</span>
+        </div>
+        <div class="list-row m-row" data-href="../admin/member-access.html?tab=role&m=hn" data-tags="" data-name="hải nam thành viên 1548">
+          <span data-href="../profile/player.html?p=HN" class="cursor-pointer avatar av-2">HN</span>
+          <div class="flex-1 min-w-0"><p data-href="../profile/player.html?p=HN" class="text-[14px] font-bold truncate cursor-pointer hover:text-court-600">Hải Nam</p><p class="text-small text-muted">Bạch Kim III · <span class="num font-bold text-ink-900">1.548</span></p></div>
+          <span class="chip">Thành viên</span><span class="ms ms-sm text-ink-300">chevron_right</span>
+        </div>
+        <div class="list-row m-row" data-href="../admin/member-access.html?tab=pro&m=bp" data-tags="admin" data-name="bích phương ban chuyên môn 1486">
+          <span data-href="../profile/player.html?p=BP" class="cursor-pointer avatar av-3">BP</span>
+          <div class="flex-1 min-w-0"><p data-href="../profile/player.html?p=BP" class="text-[14px] font-bold truncate cursor-pointer hover:text-court-600">Bích Phương</p><p class="text-small text-muted">Vàng I · <span class="num font-bold text-ink-900">1.486</span></p></div>
+          <span class="chip chip-ink"><span class="ms">sports</span>Chuyên môn</span><span class="ms ms-sm text-ink-300">chevron_right</span>
+        </div>
+        <div class="list-row m-row" data-href="../admin/member-access.html?tab=pro&m=tk" data-tags="admin" data-name="tuấn kiệt ban chuyên môn 1420 bạn">
+          <span data-href="../profile/profile.html" class="cursor-pointer avatar av-ink is-online">TK</span>
+          <div class="flex-1 min-w-0"><p data-href="../profile/profile.html" class="text-[14px] font-bold truncate cursor-pointer hover:text-court-600">Tuấn Kiệt <span class="text-muted font-semibold">(bạn)</span></p><p class="text-small text-muted">Vàng II · <span class="num font-bold text-ink-900">1.420</span></p></div>
+          <span class="chip chip-ink"><span class="ms">sports</span>Chuyên môn</span><span class="ms ms-sm text-ink-300">chevron_right</span>
+        </div>
+        <div class="list-row m-row" data-href="../admin/member-access.html?tab=finance&m=ln" data-tags="admin" data-name="lan ngọc thủ quỹ 1395">
+          <span data-href="../profile/player.html?p=LN" class="cursor-pointer avatar av-5">LN</span>
+          <div class="flex-1 min-w-0"><p data-href="../profile/player.html?p=LN" class="text-[14px] font-bold truncate cursor-pointer hover:text-court-600">Lan Ngọc</p><p class="text-small text-muted">Vàng II · <span class="num font-bold text-ink-900">1.395</span> · duyệt ≤ 2tr</p></div>
+          <span class="chip chip-court"><span class="ms">account_balance_wallet</span>Thủ quỹ</span><span class="ms ms-sm text-ink-300">chevron_right</span>
+        </div>
+        <div class="list-row m-row" data-href="../admin/member-access.html?tab=role&m=mq" data-tags="" data-name="minh quân thành viên 1372">
+          <span data-href="../profile/player.html?p=MQ" class="cursor-pointer avatar av-4">MQ</span>
+          <div class="flex-1 min-w-0"><p data-href="../profile/player.html?p=MQ" class="text-[14px] font-bold truncate cursor-pointer hover:text-court-600">Minh Quân</p><p class="text-small text-muted">Vàng II · <span class="num font-bold text-ink-900">1.372</span></p></div>
+          <span class="chip">Thành viên</span><span class="ms ms-sm text-ink-300">chevron_right</span>
+        </div>
+        <div class="list-row m-row" data-href="../admin/member-access.html?tab=role&m=vd" data-tags="" data-name="văn đức thành viên 1338">
+          <span data-href="../profile/player.html?p=V%C4%90" class="cursor-pointer avatar av-6">VĐ</span>
+          <div class="flex-1 min-w-0"><p data-href="../profile/player.html?p=V%C4%90" class="text-[14px] font-bold truncate cursor-pointer hover:text-court-600">Văn Đức</p><p class="text-small text-muted">Vàng III · <span class="num font-bold text-ink-900">1.338</span></p></div>
+          <span class="chip">Thành viên</span><span class="ms ms-sm text-ink-300">chevron_right</span>
+        </div>
+        <div class="list-row m-row" data-href="../admin/member-access.html?tab=role&m=hon" data-tags="" data-name="hoàng nam thành viên 1305">
+          <span data-href="../profile/player.html?p=HoN" class="cursor-pointer avatar av-1">HoN</span>
+          <div class="flex-1 min-w-0"><p data-href="../profile/player.html?p=HoN" class="text-[14px] font-bold truncate cursor-pointer hover:text-court-600">Hoàng Nam</p><p class="text-small text-muted">Vàng III · <span class="num font-bold text-ink-900">1.305</span></p></div>
+          <span class="chip">Thành viên</span><span class="ms ms-sm text-ink-300">chevron_right</span>
+        </div>
+        <div class="list-row m-row" data-href="../admin/member-access.html?tab=role&m=hd" data-tags="" data-name="hồng đào thành viên 1262">
+          <span data-href="../profile/player.html?p=H%C4%90" class="cursor-pointer avatar av-3">HĐ</span>
+          <div class="flex-1 min-w-0"><p data-href="../profile/player.html?p=H%C4%90" class="text-[14px] font-bold truncate cursor-pointer hover:text-court-600">Hồng Đào</p><p class="text-small text-muted">Bạc I · <span class="num font-bold text-ink-900">1.262</span></p></div>
+          <span class="chip">Thành viên</span><span class="ms ms-sm text-ink-300">chevron_right</span>
+        </div>
+        <div class="list-row m-row" data-href="../admin/member-access.html?tab=role&m=qa" data-tags="debt" data-name="lê quốc anh thành viên nợ 1240">
+          <span data-href="../profile/player.html?p=QA" class="cursor-pointer avatar av-4">QA</span>
+          <div class="flex-1 min-w-0"><p data-href="../profile/player.html?p=QA" class="text-[14px] font-bold truncate cursor-pointer hover:text-court-600">Lê Quốc Anh</p><p class="text-small text-muted">Bạc I · <span class="num font-bold text-ink-900">1.240</span> · <span class="text-coral-600 font-semibold">bị hạn chế</span></p></div>
+          <button class="chip chip-coral debt-badge" data-href="../admin/member-access.html?tab=finance&m=qa" aria-label="Xem công nợ Lê Quốc Anh"><span class="ms ms-fill">error</span>Nợ 350.000 ₫</button><span class="ms ms-sm text-ink-300">chevron_right</span>
+        </div>
+      </div>
+      <button class="w-full py-3 text-[13px] font-bold text-court-600 border-t border-ink-100" id="more-btn" data-toast="Thu Hà, Đức Thịnh, Gia Bảo, Khánh Linh, Phúc An… — tải thêm ở bản sau" data-toast-icon="group">Xem thêm 14 thành viên</button>
+    </div>
+    <p id="list-empty" class="card-flat mt-3 text-center text-muted text-small" hidden>Không có thành viên khớp bộ lọc</p>
+  </section>
+
+  <!-- 5 · Rules -->
+  <section class="card-soft flex gap-3">
+    <span class="ms text-court-600">info</span>
+    <p class="text-[12.5px] text-ink-700 leading-5">CLB chỉ có <b>1 Chủ nhiệm</b>. Người đang nợ quỹ không được giao vai trò quản trị. Mọi thay đổi quyền đều cần xác thực lại và được ghi vào <a href="../admin/security-log.html" class="font-bold text-court-600">Nhật ký bảo mật</a>.</p>
+  </section>
+</main>
+
+<nav data-app-nav data-active="club"></nav>
+
+<script>
+(function () {
+  const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+  let filter = 'all', pendingLeft = 1;
+  const rows = () => $$('.m-row');
+
+  function apply() {
+    const q = $('#q').value.trim().toLowerCase();
+    let shown = 0;
+    rows().forEach((r) => {
+      const tagOk = filter === 'all' || (filter !== 'pending' && r.dataset.tags.split(' ').includes(filter));
+      const qOk = !q || r.dataset.name.includes(q);
+      r.hidden = !(tagOk && qOk); if (!r.hidden) shown++;
+    });
+    const pendingView = filter === 'pending';
+    $('#list-wrap').hidden = pendingView;
+    $('#req-wrap').hidden = !(filter === 'all' || pendingView) || !pendingLeft || (q && !'lê mai trang'.includes(q));
+    $('#pending-empty').hidden = !(pendingView && !pendingLeft);
+    $('#list-empty').hidden = shown > 0 || pendingView;
+    $('#more-btn').hidden = filter !== 'all' || !!q;
+    $('#list-count').textContent = filter === 'all' && !q ? `${shown} / ${23 + (pendingLeft ? 1 : 2)}` : `${shown} kết quả`;
+  }
+  $('#list-count').textContent = '10 / 24';
+  document.querySelector('.seg[data-seg-for="f"]').addEventListener('seg:change', (e) => { filter = e.detail; apply(); });
+  $('#q').addEventListener('input', apply);
+
+  function collapse(el, after) {
+    el.classList.add('collapse-out');
+    el.style.height = el.offsetHeight + 'px';
+    requestAnimationFrame(() => { el.style.height = '0px'; el.style.paddingTop = el.style.paddingBottom = '0px'; el.style.marginTop = '0px'; el.style.opacity = '0'; });
+    setTimeout(after, 750);
+  }
+  function done() {
+    pendingLeft = 0; $('#req-wrap').hidden = true; apply();
+    $('.chip.chip-court').innerHTML = '<span class="ms">done_all</span>Không còn chờ';
+  }
+
+  $('#req-approve').addEventListener('click', () => {
+    const card = $('#req'); card.classList.add('req-approved');
+    $('#req-actions').style.opacity = '.0';
+    SC.confetti(40);
+    SC.toast('Đã duyệt Lê Mai Trang vào CLB · ghi nhật ký', 'how_to_reg');
+    setTimeout(() => collapse(card, () => {
+      done();
+      const row = document.createElement('div');
+      row.className = 'list-row m-row new-row'; row.dataset.tags = ''; row.dataset.name = 'lê mai trang thành viên mới';
+      row.dataset.href = '../admin/member-access.html?tab=role&m=mt';
+      row.innerHTML = '<span class="avatar av-6">MT</span><div class="flex-1 min-w-0"><p class="text-[14px] font-bold truncate">Lê Mai Trang</p><p class="text-small text-muted">Chưa có hạng · vừa tham gia</p></div><span class="chip chip-lime-soft"><span class="ms">fiber_new</span>Mới</span><span class="ms ms-sm text-ink-300">chevron_right</span>';
+      $('#list').appendChild(row);
+      document.querySelector('.num.text-h1').textContent = '25';
+      apply();
+      $('#list-count').textContent = '11 / 25';
+    }), 900);
+  });
+  $('#req-reject').addEventListener('click', () => {
+    const card = $('#req');
+    card.classList.add('shake');
+    setTimeout(() => { card.classList.remove('shake'); card.style.transition = 'transform .45s cubic-bezier(.16,1,.3,1), opacity .35s'; card.classList.add('req-rejected'); }, 380);
+    SC.toast('Đã từ chối yêu cầu của Lê Mai Trang', 'person_remove');
+    setTimeout(() => collapse(card, done), 650);
+  });
+})();
+</script>
+</body>
+</html>

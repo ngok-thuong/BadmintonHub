@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#F5F6FA">
+<title>Thông báo · SmashClub</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="../../assets/js/theme.js"></script>
+<link rel="stylesheet" href="../../assets/css/app.css">
+<script src="../../assets/js/app.js" defer></script>
+<style>
+  .nf-group { display: flex; flex-direction: column; gap: 10px; }
+  .nf-group__head { display: flex; align-items: center; justify-content: space-between; padding: 0 4px; }
+  .nf-wrap { position: relative; border-radius: 20px; overflow: hidden; transition: height .35s cubic-bezier(.16,1,.3,1), opacity .3s, margin .35s; }
+  .nf-wrap.is-hidden { display: none; }
+  .nf-del { position: absolute; inset: 0; background: #FF5A4E; color: #fff; display: flex; align-items: center; justify-content: flex-end; padding-right: 22px; gap: 6px; font-weight: 800; font-size: 13px; border-radius: 20px; opacity: 0; transition: opacity .15s; }
+  .nf-wrap.is-swiping .nf-del { opacity: 1; }
+  .nf { position: relative; background: #fff; border-radius: 20px; padding: 14px; box-shadow: 0 1px 2px rgba(11,16,38,.04), 0 8px 24px -12px rgba(11,16,38,.14); touch-action: pan-y; transition: transform .35s cubic-bezier(.16,1,.3,1), background .4s, box-shadow .4s; }
+  .nf.is-dragging { transition: none; }
+  .nf.is-unread { box-shadow: inset 3px 0 0 #1E5BFF, 0 1px 2px rgba(11,16,38,.04), 0 8px 24px -12px rgba(11,16,38,.14); }
+  .nf.is-urgent.is-unread { box-shadow: inset 3px 0 0 #B8E62E, 0 1px 2px rgba(11,16,38,.04), 0 8px 24px -12px rgba(11,16,38,.14); }
+  .nf.is-warn.is-unread { box-shadow: inset 3px 0 0 #FF5A4E, 0 1px 2px rgba(11,16,38,.04), 0 8px 24px -12px rgba(11,16,38,.14); }
+  .nf-ic { position: relative; width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; flex-shrink: 0; }
+  .udot { position: absolute; top: -3px; right: -3px; width: 11px; height: 11px; border-radius: 99px; background: #1E5BFF; box-shadow: 0 0 0 2.5px #fff; transition: opacity .6s, transform .6s cubic-bezier(.16,1,.3,1); }
+  .nf.is-read .udot { opacity: 0; transform: scale(.2); }
+  .nf.is-read { box-shadow: 0 1px 2px rgba(11,16,38,.04), 0 8px 24px -12px rgba(11,16,38,.14); }
+  .nf-actions { margin-top: 12px; padding-top: 12px; border-top: 1px solid #EEF0F6; display: flex; align-items: center; gap: 8px; }
+  .nf.is-approved { background: #FBFFEC; }
+  .nf.is-rejected { opacity: .55; }
+  .nf-quote { margin-top: 8px; border-radius: 12px; background: #F5F6FA; padding: 9px 11px; font-size: 12.5px; line-height: 18px; color: #232B52; }
+  .seg button .cnt { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 99px; background: #1E5BFF; color: #fff; font-size: 10.5px; display: inline-grid; place-items: center; font-family: "Space Grotesk", monospace; transition: transform .3s, opacity .3s; }
+  .seg button .cnt.is-zero { opacity: 0; transform: scale(.4); width: 0; min-width: 0; padding: 0; }
+  @keyframes flash-ok { 0% { box-shadow: 0 0 0 0 rgba(184,230,46,.7); } 100% { box-shadow: 0 0 0 14px rgba(184,230,46,0); } }
+  .flash-ok { animation: flash-ok .8s ease-out; }
+</style>
+</head>
+<body>
+<header data-app-header data-kicker="Trung tâm" data-title="Thông báo" data-back="home">
+  <button class="btn btn-sm !h-9 !px-3 !rounded-full chip-court" id="read-all" style="background:#E6EDFF;color:#0F3FCC"><span class="ms ms-sm">done_all</span><span id="read-all-lbl">Đánh dấu đã đọc</span></button>
+</header>
+
+<main class="app-main">
+
+  <!-- Summary -->
+  <section class="card flex items-center gap-3 !py-3.5">
+    <span class="nf-ic" style="background:#E6EDFF;color:#1E5BFF"><span class="ms ms-fill">notifications_active</span><span class="udot !w-[18px] !h-[18px] grid place-items-center text-[10px] font-bold num text-white" id="sum-dot">4</span></span>
+    <div class="flex-1 min-w-0">
+      <p class="kicker !text-court-600">Hộp thư · CLB Smashers Q7</p>
+      <p class="text-[13.5px] font-semibold" id="sum-text">Bạn có <b class="text-court-600" id="sum-n">4 thông báo mới</b> hôm nay</p>
+    </div>
+    <span class="chip chip-lime-soft"><span class="ms">swipe_left</span>Vuốt để xoá</span>
+  </section>
+
+  <!-- Filter -->
+  <section>
+    <div class="seg" data-seg-for="nf" id="nf-seg">
+      <button data-seg="all" class="is-active">Tất cả <span class="cnt" data-cnt="all">4</span></button>
+      <button data-seg="match">Buổi & trận <span class="cnt" data-cnt="match">2</span></button>
+      <button data-seg="fund">Quỹ <span class="cnt" data-cnt="fund">1</span></button>
+      <button data-seg="club">CLB <span class="cnt" data-cnt="club">1</span></button>
+    </div>
+  </section>
+
+  <div id="nf-list" class="flex flex-col gap-6" data-no-reveal>
+
+    <!-- HÔM NAY -->
+    <section class="nf-group" data-group>
+      <div class="nf-group__head">
+        <h2 class="kicker flex items-center gap-1.5"><span class="live-dot"></span>Hôm nay</h2>
+        <span class="num text-[11px] font-bold text-court-600">Thứ Năm · 19/11/2026</span>
+      </div>
+
+      <div class="nf-wrap" data-cat="match">
+        <div class="nf-del"><span class="ms">delete</span>Xoá</div>
+        <article class="nf is-unread is-urgent">
+          <div class="flex items-start gap-3">
+            <span class="nf-ic" style="background:#F4FFD1;color:#5E7A00"><span class="ms ms-fill">sports</span><i class="udot" style="background:#B8E62E"></i></span>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <span class="chip chip-ink !h-[22px] !text-[10.5px]"><span class="live-dot !w-1.5 !h-1.5"></span>TỐI NAY 19:30</span>
+                <span class="num text-[11px] text-muted shrink-0">17:40</span>
+              </div>
+              <h3 class="mt-1.5 text-[14px] font-extrabold leading-5">Giao lưu thường kỳ Thứ 5 còn 1 slot cuối</h3>
+              <p class="mt-0.5 text-small text-muted">Sân Tân Phong · sân 3 & 4 · Q7 · <b class="money text-ink-900">65.000 ₫</b>/người</p>
+            </div>
+          </div>
+          <div class="nf-actions">
+            <div class="avatar-stack">
+              <span class="avatar avatar-sm av-1">MH</span><span class="avatar avatar-sm av-2">HN</span><span class="avatar avatar-sm av-ink">TK</span><span class="avatar avatar-sm av-4">VĐ</span>
+            </div>
+            <span class="text-small text-muted font-semibold"><b class="num text-ink-900">7/8</b> đã đăng ký</span>
+            <a href="../sessions/session-detail.html" class="btn btn-ink btn-sm ml-auto">Xem buổi<span class="ms ms-sm text-lime-400">arrow_forward</span></a>
+          </div>
+        </article>
+      </div>
+
+      <div class="nf-wrap" data-cat="fund">
+        <div class="nf-del"><span class="ms">delete</span>Xoá</div>
+        <article class="nf is-unread">
+          <div class="flex items-start gap-3">
+            <span class="nf-ic" style="background:#E6EDFF;color:#1E5BFF"><span class="ms ms-fill">receipt_long</span><i class="udot"></i></span>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-small font-bold text-court-600">Thủ quỹ đã duyệt chi</span>
+                <span class="num text-[11px] text-muted shrink-0">16:52</span>
+              </div>
+              <h3 class="mt-1 text-[14px] font-bold leading-5">Lan Ngọc đã duyệt phiếu <a href="../wallet/wallet.html" class="num font-extrabold text-court-600 underline decoration-court-200 underline-offset-2">#EXP-1041</a></h3>
+              <p class="mt-0.5 text-small text-muted">Tiền nước buổi 18/11 · <b class="money text-ink-900">120.000 ₫</b></p>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <div class="nf-wrap" data-cat="match">
+        <div class="nf-del"><span class="ms">delete</span>Xoá</div>
+        <article class="nf is-unread">
+          <div class="flex items-start gap-3">
+            <span class="nf-ic" style="background:#EEF0F6;color:#232B52"><span class="ms">qr_code_scanner</span><i class="udot"></i></span>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-small font-semibold text-muted">Mã mời buổi 8QXK2M</span>
+                <span class="num text-[11px] text-muted shrink-0">14:05</span>
+              </div>
+              <h3 class="mt-1 text-[14px] font-medium leading-5"><b>Văn Đức</b> đã đăng ký slot #7 qua QR</h3>
+              <p class="mt-0.5 text-small text-muted">3 lượt quét · 1 lượt đăng ký · đóng lúc 18:30</p>
+            </div>
+            <a href="../sessions/session-invite.html" class="icon-btn !w-9 !h-9 bg-paper self-center" aria-label="Xem mã mời buổi"><span class="ms ms-sm text-court-600">chevron_right</span></a>
+          </div>
+        </article>
+      </div>
+      <div class="nf-wrap" data-cat="club">
+        <div class="nf-del"><span class="ms">delete</span>Xoá</div>
+        <article class="nf is-unread" id="nf-join">
+          <div class="flex items-start gap-3">
+            <span class="nf-ic" style="background:#FFF4D1;color:#9A6A00"><span class="ms ms-fill">person_add</span><i class="udot"></i></span>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <span class="chip chip-gold !h-[22px] !text-[10.5px]">YÊU CẦU GIA NHẬP</span>
+                <span class="num text-[11px] text-muted shrink-0">08:40</span>
+              </div>
+              <h3 class="mt-1.5 text-[14px] font-bold leading-5">Lê Mai Trang xin vào CLB Smashers Q7</h3>
+              <div class="mt-1 flex items-center gap-1.5 flex-wrap">
+                <span class="chip">Chưa có Elo</span>
+                <span class="chip chip-court"><span class="ms">link</span>link mời của Bích Phương</span>
+              </div>
+            </div>
+          </div>
+          <div class="nf-actions" id="join-actions">
+            <button class="btn btn-ghost btn-sm flex-1" id="join-reject">Từ chối</button>
+            <button class="btn btn-primary btn-sm flex-1" id="join-approve"><span class="ms ms-sm">check</span>Duyệt vào CLB</button>
+          </div>
+        </article>
+      </div>
+
+    </section>
+
+    <!-- HÔM QUA -->
+    <section class="nf-group" data-group>
+      <div class="nf-group__head">
+        <h2 class="kicker flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-ink-300"></span>Hôm qua</h2>
+        <span class="num text-[11px] font-semibold text-muted">18/11</span>
+      </div>
+
+      <div class="nf-wrap" data-cat="match">
+        <div class="nf-del"><span class="ms">delete</span>Xoá</div>
+        <a href="../club/leaderboard.html" class="nf block">
+          <div class="flex items-start gap-3">
+            <span class="nf-ic" style="background:#0B1026;color:#D4FF3A"><span class="ms">trending_up</span></span>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <span class="flex items-center gap-1.5"><span class="chip chip-lime-soft num">+18 Elo</span><span class="text-[11px] font-extrabold uppercase">Thắng 2–1</span></span>
+                <span class="num text-[11px] text-muted shrink-0">21:15</span>
+              </div>
+              <p class="mt-1.5 text-[13px] font-medium leading-5">Cùng <b>Minh Quân</b> thắng <b>Văn Đức & Hải Nam</b> · 21–18, 19–21, 21–15 · Sân Thần Sơn</p>
+              <p class="mt-1.5 flex items-center gap-1.5 text-small text-muted">Elo mới <span class="chip chip-court num">1.420 · Vàng II</span><span class="ms ms-sm text-court-600 ml-auto">leaderboard</span></p>
+            </div>
+          </div>
+        </a>
+      </div>
+
+      <div class="nf-wrap" data-cat="club">
+        <div class="nf-del"><span class="ms">delete</span>Xoá</div>
+        <a href="../club/post-detail.html" class="nf block">
+          <div class="flex items-start gap-3">
+            <span class="nf-ic" style="background:#E6EDFF;color:#1E5BFF"><span class="ms">alternate_email</span></span>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-small font-semibold text-muted">Bảng tin Smashers Q7</span>
+                <span class="num text-[11px] text-muted shrink-0">16:40</span>
+              </div>
+              <h3 class="mt-1 text-[14px] font-semibold leading-5"><b>Bích Phương</b> đã nhắc đến bạn trong một bài viết</h3>
+              <div class="nf-quote flex items-center gap-2.5">
+                <span class="w-10 h-10 rounded-lg grid place-items-center shrink-0" style="background:linear-gradient(135deg,#1E5BFF,#0B1026);color:#D4FF3A"><span class="ms ms-fill ms-sm">play_arrow</span></span>
+                <span>“Pha smash set 3 trận 18/11 của <b class="text-court-600">@Tuấn Kiệt</b> 🔥” · video 9 giây</span>
+              </div>
+            </div>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <!-- TUẦN NÀY -->
+    <section class="nf-group" data-group>
+      <div class="nf-group__head">
+        <h2 class="kicker flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-coral-500"></span>Tuần này</h2>
+      </div>
+
+      <div class="nf-wrap" data-cat="fund">
+        <div class="nf-del"><span class="ms">delete</span>Xoá</div>
+        <article class="nf is-warn">
+          <div class="flex items-start gap-3">
+            <span class="nf-ic" style="background:#FFE9E6;color:#E0392D"><span class="ms ms-fill">payments</span></span>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <span class="chip chip-coral !h-[22px] !text-[10.5px]">NHẮC ĐÓNG QUỸ</span>
+                <span class="text-[11px] text-muted shrink-0">Thứ Ba</span>
+              </div>
+              <h3 class="mt-1.5 text-[14px] font-extrabold leading-5">Quỹ tháng 11 · <span class="money text-coral-600">150.000 ₫</span></h3>
+              <p class="mt-0.5 text-small text-muted">Hạn chót 25/11. Chuyển khoản vào VietinBank •••• 8012 (CLB SMASHERS Q7), app tự đối soát.</p>
+            </div>
+          </div>
+          <div class="nf-actions">
+            <span class="text-small text-muted">Còn <b class="num text-ink-900">6 ngày</b></span>
+            <a href="../wallet/topup.html" class="btn btn-danger btn-sm ml-auto"><span class="ms ms-sm">qr_code_2</span>Đóng ngay</a>
+          </div>
+        </article>
+      </div>
+
+      <div class="nf-wrap" data-cat="club">
+        <div class="nf-del"><span class="ms">delete</span>Xoá</div>
+        <article class="nf" id="nf-invite">
+          <div class="flex items-start gap-3">
+            <span class="nf-ic" style="background:#EEF0F6;color:#1E5BFF"><span class="ms">groups_2</span></span>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-small font-semibold text-muted">Lời mời vào CLB</span>
+                <span class="text-[11px] text-muted shrink-0">18/11</span>
+              </div>
+              <h3 class="mt-1 text-[14px] font-bold leading-5">Khánh Linh mời bạn vào CLB Smash Đêm Bình Thạnh</h3>
+              <p class="mt-0.5 text-small text-muted">15 thành viên · CLB cộng đồng ở Bình Thạnh</p>
+            </div>
+          </div>
+          <div class="nf-actions justify-end" id="inv-actions">
+            <button class="btn btn-ghost btn-sm" id="inv-skip">Bỏ qua</button>
+            <button class="btn btn-primary btn-sm" id="inv-accept"><span class="ms ms-sm">group_add</span>Chấp nhận</button>
+          </div>
+        </article>
+      </div>
+    </section>
+  </div>
+
+  <!-- Empty state (filter / all deleted) -->
+  <section class="card text-center !py-8" id="nf-empty" hidden data-no-reveal>
+    <span class="mx-auto w-14 h-14 rounded-2xl grid place-items-center" style="background:#E6EDFF;color:#1E5BFF"><span class="ms ms-lg">notifications_off</span></span>
+    <p class="mt-3 text-h3">Không có thông báo nào</p>
+    <p class="text-small text-muted">Mục này đã trống. Thông báo mới sẽ hiện ở đây.</p>
+  </section>
+
+  <div class="flex flex-col items-center gap-1.5 text-center text-muted pb-2">
+    <span class="w-8 h-8 rounded-full grid place-items-center bg-ink-100"><span class="ms ms-sm">verified</span></span>
+    <p class="text-small font-medium">Bạn đã xem hết thông báo 7 ngày qua</p>
+  </div>
+</main>
+
+<nav data-app-nav data-active="home"></nav>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const list = document.getElementById('nf-list');
+  let filter = 'all';
+
+  function refresh() {
+    // unread counters
+    const unread = (cat) => $$('.nf-wrap', list).filter((w) => w.isConnected && (cat === 'all' || w.dataset.cat === cat) && w.querySelector('.nf.is-unread')).length;
+    $$('[data-cnt]').forEach((c) => { const n = unread(c.dataset.cnt); c.textContent = n; c.classList.toggle('is-zero', n === 0); });
+    const n = unread('all');
+    document.getElementById('sum-dot').textContent = n;
+    document.getElementById('sum-dot').style.opacity = n ? 1 : 0;
+    document.getElementById('sum-text').innerHTML = n ? `Bạn có <b class="text-court-600">${n} thông báo mới</b> hôm nay` : 'Bạn đã đọc hết thông báo 🎉';
+    // filter + group visibility
+    $$('.nf-wrap', list).forEach((w) => w.classList.toggle('is-hidden', !(filter === 'all' || w.dataset.cat === filter)));
+    $$('[data-group]', list).forEach((g) => (g.hidden = !$$('.nf-wrap:not(.is-hidden)', g).length));
+    document.getElementById('nf-empty').hidden = !!$$('.nf-wrap:not(.is-hidden)', list).length;
+  }
+  document.getElementById('nf-seg').addEventListener('seg:change', (e) => { filter = e.detail; refresh(); });
+
+  // Mark all read → dots fade out
+  document.getElementById('read-all').addEventListener('click', (e) => {
+    const items = $$('.nf.is-unread', list);
+    if (!items.length) return SC.toast('Không còn thông báo chưa đọc', 'done_all');
+    items.forEach((it, i) => setTimeout(() => { it.classList.add('is-read'); it.classList.remove('is-unread'); if (i === items.length - 1) refresh(); }, i * 120));
+    document.getElementById('read-all-lbl').textContent = 'Đã đọc hết';
+    e.currentTarget.style.opacity = .6;
+    SC.toast('Đã đánh dấu ' + items.length + ' thông báo là đã đọc', 'done_all');
+  });
+  // Tapping an unread item marks it read
+  list.addEventListener('click', (e) => { const n = e.target.closest('.nf.is-unread'); if (n) { n.classList.add('is-read'); n.classList.remove('is-unread'); refresh(); } });
+
+  // Join request: approve / reject
+  const join = document.getElementById('nf-join'), ja = document.getElementById('join-actions');
+  document.getElementById('join-approve').addEventListener('click', () => {
+    join.classList.add('is-approved', 'flash-ok');
+    ja.innerHTML = '<span class="chip chip-lime-soft chip-lg pop"><span class="ms ms-fill">check_circle</span>Đã duyệt · CLB có 25 thành viên</span><a href="../club/members.html" class="btn btn-ghost btn-sm ml-auto">Thành viên</a>';
+    SC.toast('Đã duyệt Lê Mai Trang vào CLB Smashers Q7', 'how_to_reg');
+  });
+  document.getElementById('join-reject').addEventListener('click', () => {
+    join.classList.add('is-rejected', 'shake');
+    ja.innerHTML = '<span class="chip chip-lg pop"><span class="ms">block</span>Đã từ chối yêu cầu</span><button class="btn btn-ghost btn-sm ml-auto" id="join-undo">Hoàn tác</button>';
+    SC.toast('Đã từ chối yêu cầu của Lê Mai Trang', 'person_remove');
+    document.getElementById('join-undo').addEventListener('click', () => location.reload());
+  });
+
+  // Club invite
+  const inv = document.getElementById('inv-actions');
+  document.getElementById('inv-accept').addEventListener('click', () => {
+    SC.confetti();
+    inv.innerHTML = '<span class="chip chip-lime-soft chip-lg pop"><span class="ms ms-fill">celebration</span>Đã vào Smash Đêm Bình Thạnh</span><a href="../club/clubs.html" class="btn btn-ghost btn-sm ml-auto">CLB của tôi</a>';
+    SC.toast('Chào mừng bạn đến Smash Đêm Bình Thạnh!', 'celebration');
+  });
+  document.getElementById('inv-skip').addEventListener('click', () => {
+    inv.innerHTML = '<span class="chip chip-lg pop">Đã bỏ qua lời mời</span>';
+    document.getElementById('nf-invite').style.opacity = .55;
+  });
+
+  // Swipe left to delete
+  $$('.nf-wrap', list).forEach((w) => {
+    const card = w.querySelector('.nf'); let x0 = null, y0 = 0, dx = 0, drag = false;
+    card.addEventListener('click', (ev) => { if (w._suppress) { ev.preventDefault(); ev.stopPropagation(); } }, true);
+    card.addEventListener('pointerdown', (e) => { if (e.button) return; x0 = e.clientX; y0 = e.clientY; dx = 0; drag = false; });
+    card.addEventListener('pointermove', (e) => {
+      if (x0 == null) return;
+      const mx = e.clientX - x0, my = e.clientY - y0;
+      if (!drag && Math.abs(mx) > 10 && Math.abs(mx) > Math.abs(my)) { drag = true; w.classList.add('is-swiping'); card.classList.add('is-dragging'); card.setPointerCapture(e.pointerId); }
+      if (drag) { dx = Math.min(0, mx); card.style.transform = `translateX(${dx}px)`; }
+    });
+    const end = () => {
+      if (x0 == null) return; x0 = null; card.classList.remove('is-dragging');
+      if (!drag) return;
+      w._suppress = true; setTimeout(() => (w._suppress = false), 60);
+      if (dx < -110) {
+        card.style.transform = 'translateX(-110%)';
+        w.style.height = w.offsetHeight + 'px';
+        requestAnimationFrame(() => { w.style.height = '0px'; w.style.opacity = 0; w.style.marginTop = '-10px'; });
+        setTimeout(() => { w.remove(); refresh(); }, 380);
+        SC.toast('Đã xoá thông báo', 'delete');
+      } else { card.style.transform = ''; setTimeout(() => w.classList.remove('is-swiping'), 350); }
+      drag = false;
+    };
+    card.addEventListener('pointerup', end); card.addEventListener('pointercancel', end);
+  });
+
+  refresh();
+});
+</script>
+</body>
+</html>

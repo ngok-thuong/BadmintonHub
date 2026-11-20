@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+
+<html lang="vi"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>Trạng thái hệ thống — SmashClub</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap" rel="stylesheet"/>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          primary: "#1E5BFF",
+          ink: "#0B1026",
+          muted: "#6B7290",
+        },
+        fontFamily: {
+          sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          mono: ['"JetBrains Mono"', 'monospace'],
+        },
+      },
+    },
+  }
+</script>
+<style>
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #F5F6FA;
+      color: #0B1026;
+      -webkit-font-smoothing: antialiased;
+    }
+    .card-shadow {
+      box-shadow: 0 4px 20px rgba(11, 16, 38, 0.05);
+    }
+    .shimmer-anim {
+      background: linear-gradient(90deg, #EEF0F6 0%, #F7F8FC 50%, #EEF0F6 100%);
+      background-size: 200% 100%;
+      animation: shimmer 1.8s infinite;
+    }
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#F5F6FA] text-[#0B1026] pb-12 selection:bg-[#1E5BFF] selection:text-white">
+<div class="max-w-[390px] mx-auto min-h-screen relative flex flex-col">
+<!-- Top App Bar / Header (Light Theme, No bottom nav) -->
+<header class="sticky top-0 z-30 backdrop-blur-md bg-[#F5F6FA]/90 border-b border-[#E4E7F0] px-4 pt-3 pb-3 flex items-center justify-between">
+<div class="flex items-center gap-3">
+<button class="w-9 h-9 rounded-full bg-white border border-[#E4E7F0] shadow-sm flex items-center justify-center text-[#0B1026] hover:bg-[#EEF0F6] active:scale-95 transition-all">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M15 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</button>
+<div><span class="text-[10px] font-bold tracking-wider text-[#1E5BFF] uppercase block leading-none">MẪU HIỂN THỊ</span><h1 class="text-base font-extrabold text-[#0B1026] tracking-tight mt-0.5">Mẫu trạng thái lỗi &amp; rỗng</h1></div>
+</div>
+<div class="flex items-center gap-2">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-600 border border-emerald-200"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>v2.4</span>
+</div>
+</header>
+<!-- Subtitle description banner -->
+<div class="px-4 pt-3 pb-2">
+<p class="text-xs text-[#6B7290] leading-relaxed">
+        Bộ sưu tập các mẫu thông báo trạng thái ngoại lệ, lỗi kết nối và bộ khung tải dữ liệu (Skeleton) chuẩn thiết kế <span class="text-[#1E5BFF] font-semibold">SmashClub Rally</span>.
+      </p>
+</div>
+<!-- Stacked State Cards Container -->
+<main class="px-4 space-y-4 pt-1 flex-1">
+<!-- CARD 1: Mất kết nối mạng (Offline) -->
+<section class="bg-white rounded-[20px] border border-[#E4E7F0] card-shadow overflow-hidden relative">
+<!-- Slim offline banner style example in soft coral at top of card -->
+<div class="bg-[#FFE9E6] border-b border-[#F8C8C3] px-3 py-1.5 flex items-center justify-between text-[#E0392D] text-[11px] font-medium">
+<div class="flex items-center gap-1.5">
+<svg class="w-3.5 h-3.5 animate-pulse text-[#E0392D]" fill="none" stroke="currentColor" stroke-width="2.2" viewbox="0 0 24 24">
+<path d="M18.364 5.636a9 9 0 010 12.728m0 0l-2.829-2.829m2.829 2.829L21 21M15.536 8.464a5 5 0 010 7.072m0 0l-2.829-2.829m-4.243 4.243a5 5 0 01-1.414-3.536m0 0a5 5 0 011.414-3.536M3 3l18 18" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span class="font-bold">Đang ngoại tuyến</span>
+<span class="opacity-80">• Chế độ cục bộ an toàn</span>
+</div>
+<span class="text-[10px] bg-[#E0392D]/10 px-2 py-0.5 rounded-full font-mono font-bold tracking-tight text-[#E0392D]">Offline Mode</span>
+</div>
+<div class="p-5 flex flex-col items-center text-center">
+<!-- Shuttlecock themed line illustration in soft coral circle -->
+<div class="w-16 h-16 rounded-full bg-[#FFE9E6] border border-[#F8C8C3] flex items-center justify-center mb-3 relative group">
+<div class="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-[#FFF4D1] border border-[#FFE699] flex items-center justify-center text-[#8A6400]">
+<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24">
+<path d="M12 9v2m0 4h.01" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+<!-- Badminton Shuttlecock with disconnect slash icon -->
+<svg class="w-9 h-9 text-[#E0392D]" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 48 48">
+<!-- Shuttlecock cork base -->
+<path d="M20 38C20 40.2091 21.7909 42 24 42C26.2091 42 28 40.2091 28 38V34H20V38Z" fill="currentColor" fill-opacity="0.15"></path>
+<!-- Feathers radiating up -->
+<path d="M15 14L20 34M24 12V34M33 14L28 34" stroke-dasharray="1 1"></path>
+<!-- Feather crowns -->
+<path d="M12 16C16 13 32 13 36 16"></path>
+<path d="M15 22C18 20 30 20 33 22"></path>
+<path d="M18 28C20 27 28 27 30 28"></path>
+<!-- Diagonal disconnect lightning slash -->
+<line stroke="#E0392D" stroke-linecap="round" stroke-width="2.5" x1="8" x2="40" y1="8" y2="40"></line>
+</svg>
+</div>
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wide uppercase bg-[#FFE9E6] text-[#E0392D] border border-[#F8C8C3] mb-1.5">
+            Mất kết nối mạng
+          </span>
+<h2 class="text-base font-bold text-[#0B1026] mb-1.5">Không có kết nối Internet</h2>
+<p class="text-xs text-[#6B7290] leading-relaxed mb-4 max-w-[290px]">
+            Kiểm tra Wi-Fi hoặc 4G. Điểm số trận đang ghi vẫn được lưu trên máy và sẽ đồng bộ khi có mạng.
+          </p>
+<!-- Chip "3 thay đổi chờ đồng bộ" -->
+<div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#FFF4D1] border border-[#FFE699] text-[#8A6400] text-xs font-medium mb-4">
+<span class="w-2 h-2 rounded-full bg-[#E5A000] animate-ping"></span>
+<span><strong class="font-bold text-[#6B4E00]">3 thay đổi</strong> chờ đồng bộ lên máy chủ</span>
+</div>
+<!-- Buttons -->
+<div class="w-full flex gap-2.5">
+<button class="flex-1 py-2.5 px-4 rounded-xl bg-[#1E5BFF] hover:bg-blue-600 active:scale-[0.98] text-white font-semibold text-xs flex items-center justify-center gap-1.5 shadow-sm transition-all">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewbox="0 0 24 24">
+<path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+              Thử lại
+            </button>
+<button class="py-2.5 px-4 rounded-xl bg-[#EEF0F6] hover:bg-[#E4E7F0] active:scale-[0.98] text-[#0B1026] border border-[#E4E7F0] font-semibold text-xs transition-all">
+              Ghi điểm offline
+            </button>
+</div>
+</div>
+</section>
+<!-- CARD 2: Không tìm thấy (404) -->
+<section class="bg-white rounded-[20px] border border-[#E4E7F0] card-shadow p-5 flex flex-col items-center text-center relative overflow-hidden">
+<!-- Soft tinted circle with Shuttlecock out-of-bounds illustration -->
+<div class="w-16 h-16 rounded-full bg-[#E6EDFF] border border-[#C5D7FE] flex items-center justify-center mb-3">
+<svg class="w-9 h-9 text-[#1E5BFF]" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 48 48">
+<!-- Court border lines -->
+<rect height="18" rx="2" stroke="#1E5BFF" stroke-dasharray="3 2" stroke-opacity="0.5" width="32" x="8" y="24"></rect>
+<line stroke="#1E5BFF" stroke-dasharray="2 2" stroke-opacity="0.35" x1="24" x2="24" y1="24" y2="42"></line>
+<!-- Shuttlecock falling outside lines (Out-of-bounds 404) -->
+<path d="M28 8L34 16M38 12L31 20M35 15C36 17 35 19 33 20C31 21 29 20 28 18L35 15Z" fill="#1E5BFF" fill-opacity="0.2"></path>
+<path d="M22 18L14 26" stroke="#E0392D" stroke-dasharray="2 2" stroke-width="2"></path>
+<!-- 404 badge -->
+<circle cx="16" cy="14" fill="#E6EDFF" r="7" stroke="#1E5BFF" stroke-width="1.5"></circle>
+<text fill="#1E5BFF" font-family="'JetBrains Mono', monospace" font-size="7" font-weight="bold" text-anchor="middle" x="16" y="16.5">404</text>
+</svg>
+</div>
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wide uppercase bg-[#E6EDFF] text-[#1E5BFF] border border-[#C5D7FE] mb-1.5 font-mono">
+          LỖI 404 • KHÔNG TÌM THẤY
+        </span>
+<h2 class="text-base font-bold text-[#0B1026] mb-1.5">Không tìm thấy nội dung</h2>
+<p class="text-xs text-[#6B7290] leading-relaxed mb-4 max-w-[290px]">
+          Buổi hoặc CLB này đã bị xoá hoặc mã mời hết hạn.
+        </p>
+<!-- Button -->
+<div class="w-full">
+<button class="w-full py-2.5 px-4 rounded-xl bg-[#1E5BFF] hover:bg-blue-600 active:scale-[0.98] text-white font-semibold text-xs flex items-center justify-center gap-1.5 shadow-sm transition-all">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+            Về Trang chủ
+          </button>
+</div>
+</section>
+<!-- CARD 3: Có lỗi xảy ra (500) -->
+<section class="bg-white rounded-[20px] border border-[#E4E7F0] card-shadow p-5 flex flex-col items-center text-center relative overflow-hidden">
+<!-- Shuttlecock broken/cracked racket line illustration in soft coral circle -->
+<div class="w-16 h-16 rounded-full bg-[#FFE9E6] border border-[#F8C8C3] flex items-center justify-center mb-3">
+<svg class="w-9 h-9 text-[#E0392D]" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 48 48">
+<!-- Racket rim -->
+<ellipse cx="24" cy="20" rx="14" ry="12" stroke="#E0392D" stroke-opacity="0.8"></ellipse>
+<!-- Broken string crack line -->
+<path d="M16 16L22 21L20 26L28 22L32 25" stroke="#E0392D" stroke-width="2.2"></path>
+<!-- Racket shaft & grip -->
+<line stroke="#E0392D" stroke-width="2.5" x1="24" x2="24" y1="32" y2="42"></line>
+<!-- Shuttlecock stuck in strings -->
+<path d="M22 10C22 8 26 8 26 10L24 14Z" fill="#E0392D" fill-opacity="0.25"></path>
+</svg>
+</div>
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wide uppercase bg-[#FFE9E6] text-[#D9381E] border border-[#F8C8C3] mb-1.5 font-mono">
+          LỖI 500 • MÁY CHỦ
+        </span>
+<h2 class="text-base font-bold text-[#0B1026] mb-1.5">Có lỗi xảy ra</h2>
+<p class="text-xs text-[#6B7290] leading-relaxed mb-3 max-w-[290px]">
+          SmashClub đang gặp sự cố, chúng tôi đã ghi nhận.
+        </p>
+<!-- Error code chip -->
+<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#EEF0F6] border border-[#E4E7F0] font-mono text-[11px] text-[#0B1026] mb-4 select-all">
+<span class="text-[#6B7290]">Mã lỗi:</span>
+<span class="text-[#1E5BFF] font-bold tracking-wider">SC-500-8QXK</span>
+<button class="ml-1 text-[#6B7290] hover:text-[#0B1026]" title="Sao chép">
+<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</button>
+</div>
+<!-- Buttons: Thử lại / Báo lỗi -->
+<div class="w-full flex gap-2.5">
+<button class="flex-1 py-2.5 px-4 rounded-xl bg-[#1E5BFF] hover:bg-blue-600 active:scale-[0.98] text-white font-semibold text-xs flex items-center justify-center gap-1.5 shadow-sm transition-all">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewbox="0 0 24 24">
+<path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+            Thử lại
+          </button>
+<button class="flex-1 py-2.5 px-4 rounded-xl bg-[#EEF0F6] hover:bg-[#E4E7F0] active:scale-[0.98] text-[#0B1026] border border-[#E4E7F0] font-semibold text-xs flex items-center justify-center gap-1.5 transition-all">
+<svg class="w-4 h-4 text-[#E0392D]" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+            Báo lỗi
+          </button>
+</div>
+</section>
+<!-- CARD 4: Chưa có dữ liệu (Empty State) -->
+<section class="bg-white rounded-[20px] border border-[#E4E7F0] card-shadow p-5 flex flex-col items-center text-center relative overflow-hidden">
+<!-- Shuttlecock waiting / clean court net illustration in soft lime circle -->
+<div class="w-16 h-16 rounded-full bg-[#F4FFD1] border border-[#E0F5A8] flex items-center justify-center mb-3">
+<svg class="w-9 h-9 text-[#3D7A00]" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 48 48">
+<!-- Calendar background wireframe -->
+<rect height="28" rx="3" stroke="#A6BD78" stroke-dasharray="2 2" stroke-opacity="0.8" width="32" x="8" y="10"></rect>
+<line stroke="#A6BD78" stroke-opacity="0.6" x1="8" x2="40" y1="18" y2="18"></line>
+<!-- Plus floating badge -->
+<circle cx="36" cy="12" fill="#1E5BFF" r="5" stroke="#1E5BFF" stroke-width="1.5"></circle>
+<path d="M36 10V14M34 12H38" stroke="white" stroke-width="1.5"></path>
+<!-- Friendly smiling shuttlecock ready to play -->
+<path d="M21 34C21 35.6569 22.3431 37 24 37C25.6569 37 27 35.6569 27 34V30H21V34Z" fill="#3D7A00" fill-opacity="0.25"></path>
+<path d="M17 22L21 30M24 20V30M31 22L27 30"></path>
+<path d="M16 23C19 21 29 21 32 23"></path>
+<circle cx="24" cy="33.5" fill="#3D7A00" r="0.75"></circle>
+</svg>
+</div>
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wide uppercase bg-[#F4FFD1] text-[#2D6A00] border border-[#D5EFA0] mb-1.5">
+          CHƯA CÓ DỮ LIỆU
+        </span>
+<h2 class="text-base font-bold text-[#0B1026] mb-1.5">Lịch đấu trống tuần này</h2>
+<p class="text-xs text-[#6B7290] leading-relaxed mb-4 max-w-[290px]">
+          Bạn chưa có buổi giao lưu nào tuần này. Khởi tạo một buổi mới cho CLB hoặc tham gia kèo đang mở!
+        </p>
+<!-- Buttons: "Tạo buổi" (accent lime) and secondary "Tìm kèo mở" -->
+<div class="w-full flex gap-2.5">
+<button class="flex-1 py-2.5 px-4 rounded-xl bg-[#D4FF3A] hover:bg-[#c4f228] active:scale-[0.98] text-[#0B1026] font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-sm transition-all border border-[#bee824]">
+<svg class="w-4 h-4 text-[#0B1026]" fill="none" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24">
+<path d="M12 4v16m8-8H4" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+            Tạo buổi
+          </button>
+<button class="flex-1 py-2.5 px-4 rounded-xl bg-[#EEF0F6] hover:bg-[#E4E7F0] active:scale-[0.98] text-[#0B1026] border border-[#E4E7F0] font-semibold text-xs flex items-center justify-center gap-1.5 transition-all">
+<svg class="w-4 h-4 text-[#1E5BFF]" fill="none" stroke="currentColor" stroke-width="2.2" viewbox="0 0 24 24">
+<path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+            Tìm kèo mở
+          </button>
+</div>
+</section>
+<!-- SKELETON LOADING CARD EXAMPLE (Clean light card with subtle shimmer) -->
+<section class="bg-white rounded-[20px] border border-[#E4E7F0] card-shadow p-4">
+<div class="flex items-center justify-between mb-3 pb-2 border-b border-[#E4E7F0]">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-[#1E5BFF] animate-pulse"></span>
+<span class="text-[11px] font-bold text-[#0B1026] uppercase tracking-wider">MẪU SKELETON LOADING (SHIMMER)</span>
+</div>
+<span class="text-[10px] text-[#6B7290] font-mono">Đang tải thẻ buổi đấu...</span>
+</div>
+<!-- Skeleton Session Card -->
+<div class="bg-[#F8F9FC] rounded-xl p-3.5 border border-[#E4E7F0] space-y-3 relative overflow-hidden">
+<!-- Top Row: Date badge + court status shimmer -->
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<div class="w-12 h-5 rounded-md shimmer-anim"></div>
+<div class="w-24 h-4 rounded-md shimmer-anim"></div>
+</div>
+<div class="w-16 h-5 rounded-full shimmer-anim"></div>
+</div>
+<!-- Title placeholder -->
+<div class="space-y-1.5">
+<div class="w-3/4 h-5 rounded-md shimmer-anim"></div>
+<div class="w-1/2 h-3.5 rounded-md shimmer-anim"></div>
+</div>
+<!-- Court & Slot information row -->
+<div class="grid grid-cols-2 gap-2 pt-1">
+<div class="flex items-center gap-2 p-2 rounded-lg bg-white border border-[#E4E7F0]">
+<div class="w-7 h-7 rounded-md shimmer-anim shrink-0"></div>
+<div class="space-y-1 w-full">
+<div class="w-12 h-3 rounded shimmer-anim"></div>
+<div class="w-16 h-3 rounded shimmer-anim"></div>
+</div>
+</div>
+<div class="flex items-center gap-2 p-2 rounded-lg bg-white border border-[#E4E7F0]">
+<div class="w-7 h-7 rounded-md shimmer-anim shrink-0"></div>
+<div class="space-y-1 w-full">
+<div class="w-10 h-3 rounded shimmer-anim"></div>
+<div class="w-14 h-3 rounded shimmer-anim"></div>
+</div>
+</div>
+</div>
+<!-- Avatars and CTA shimmer -->
+<div class="flex items-center justify-between pt-2 border-t border-[#E4E7F0]">
+<div class="flex items-center -space-x-2">
+<div class="w-7 h-7 rounded-full shimmer-anim border-2 border-white"></div>
+<div class="w-7 h-7 rounded-full shimmer-anim border-2 border-white"></div>
+<div class="w-7 h-7 rounded-full shimmer-anim border-2 border-white"></div>
+<div class="w-7 h-7 rounded-full shimmer-anim border-2 border-white"></div>
+</div>
+<div class="w-24 h-8 rounded-lg shimmer-anim"></div>
+</div>
+</div>
+</section>
+<!-- System status bottom micro note -->
+<footer class="text-center pt-2 pb-4 text-[11px] text-[#8E95AB]">
+<p>SmashClub Resilience UI Kit • Tự động xử lý trạng thái rớt mạng</p>
+</footer>
+</main>
+</div>
+</body></html>

@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+
+<html lang="vi"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_stack" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Plus+Jakarta+Sans:wght@100..900&display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100vw;margin:0;padding:0;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "secondary-fixed-dim": "#aec6ff", "surface-container-high": "#e6e8ea", "inverse-primary": "#bfc5e4", "error-container": "#ffdad6", "on-secondary": "#ffffff", "tertiary-fixed-dim": "#4ae176", "on-surface-variant": "#46464d", "on-secondary-fixed-variant": "#004395", "on-background": "#191c1e", "surface-tint": "#575d78", "surface-container": "#eceef0", "tertiary": "#000000", "primary": "#000000", "surface": "#f7f9fb", "outline": "#76767e", "on-secondary-fixed": "#001a42", "secondary": "#0058be", "on-surface": "#191c1e", "on-tertiary-fixed-variant": "#005321", "on-tertiary-container": "#009844", "tertiary-container": "#002109", "on-primary-fixed-variant": "#3f465f", "primary-fixed": "#dce1ff", "surface-container-low": "#f2f4f6", "tertiary-fixed": "#6bff8f", "surface-dim": "#d8dadc", "surface-bright": "#f7f9fb", "error": "#ba1a1a", "primary-container": "#141a32", "on-tertiary-fixed": "#002109", "surface-container-lowest": "#ffffff", "on-secondary-container": "#fefcff", "background": "#f7f9fb", "secondary-fixed": "#d8e2ff", "outline-variant": "#c6c6ce", "inverse-on-surface": "#eff1f3", "on-error": "#ffffff", "on-tertiary": "#ffffff", "surface-variant": "#e0e3e5", "on-primary": "#ffffff", "on-error-container": "#93000a", "surface-container-highest": "#e0e3e5", "on-primary-container": "#7c839f", "on-primary-fixed": "#141a32", "secondary-container": "#006fee", "inverse-surface": "#2d3133", "primary-fixed-dim": "#bfc5e4" }, borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, spacing: { "gutter": "1rem", "gutter-tablet": "1.5rem", "margin": "1rem", "margin-tablet": "2rem", "space-md": "1rem", "space-xl": "2rem", "space-xs": "0.25rem", "space-lg": "1.5rem", "space-sm": "0.5rem" }, fontFamily: { "display-currency-mobile": ["Plus Jakarta Sans"], "body-lg": ["Inter"], "body-sm": ["Inter"], "headline-md": ["Plus Jakarta Sans"], "headline-lg-mobile": ["Plus Jakarta Sans"], "body-md": ["Inter"], "label-lg": ["Inter"], "label-sm": ["Inter"], "display-currency": ["Plus Jakarta Sans"], "headline-lg": ["Plus Jakarta Sans"], "numeric-score": ["Plus Jakarta Sans"], "headline-sm": ["Plus Jakarta Sans"], "label-md": ["Inter"] }, fontSize: { "display-currency-mobile": ["30px", { lineHeight: "38px", letterSpacing: "-0.02em", fontWeight: "800" }], "body-lg": ["16px", { lineHeight: "24px", fontWeight: "400" }], "body-sm": ["12px", { lineHeight: "16px", fontWeight: "400" }], "headline-md": ["22px", { lineHeight: "28px", letterSpacing: "-0.01em", fontWeight: "700" }], "headline-lg-mobile": ["26px", { lineHeight: "34px", letterSpacing: "-0.01em", fontWeight: "700" }], "body-md": ["14px", { lineHeight: "20px", fontWeight: "400" }], "label-lg": ["14px", { lineHeight: "20px", letterSpacing: "0.01em", fontWeight: "600" }], "label-sm": ["10px", { lineHeight: "14px", letterSpacing: "0.04em", fontWeight: "700" }], "display-currency": ["36px", { lineHeight: "44px", letterSpacing: "-0.03em", fontWeight: "800" }], "headline-lg": ["32px", { lineHeight: "40px", letterSpacing: "-0.02em", fontWeight: "700" }], "numeric-score": ["28px", { lineHeight: "32px", letterSpacing: "-0.01em", fontWeight: "800" }], "headline-sm": ["18px", { lineHeight: "24px", fontWeight: "600" }], "label-md": ["12px", { lineHeight: "16px", letterSpacing: "0.02em", fontWeight: "600" }] } } } };</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface font-body-md text-body-md text-on-surface flex flex-col min-h-screen"><header class="fixed top-0 w-full z-50 bg-surface/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] pt-safe"><div class="h-16 px-gutter flex items-center justify-between gap-space-sm"><div class="flex items-center gap-space-sm min-w-0 flex-1"><button aria-label="Quay lại" class="w-11 h-11 flex items-center justify-center rounded-full text-on-surface hover:bg-surface-container transition-colors shrink-0" onclick="history.back()"><span class="material-symbols-outlined text-[24px]">arrow_back</span></button><h1 class="text-headline-sm font-headline-sm text-on-surface truncate leading-tight">Chi Tiết Sân Cầu & Đặt Lịch</h1></div><div class="flex items-center gap-space-xs shrink-0"><button aria-label="Lưu địa điểm" class="w-11 h-11 flex items-center justify-center rounded-full text-on-surface-variant hover:text-on-surface transition-colors"><span class="material-symbols-outlined text-[22px]">bookmark_border</span></button><button aria-label="Chia sẻ" class="w-11 h-11 flex items-center justify-center rounded-full text-on-surface-variant hover:text-on-surface transition-colors"><span class="material-symbols-outlined text-[22px]">share</span></button><button aria-label="Tùy chọn khác" class="w-11 h-11 flex items-center justify-center rounded-full text-on-surface-variant hover:text-on-surface transition-colors"><span class="material-symbols-outlined text-[22px]">more_vert</span></button></div></div></header><main class="flex flex-col relative w-full pt-16 pb-safe bg-surface min-h-screen"><div class="flex flex-col w-full pb-32">
+<!-- Hero Gallery Section with Badges -->
+<section class="relative w-full overflow-hidden bg-surface-container-highest">
+<div class="relative w-full h-72">
+<img class="w-full h-full object-cover" data-alt="A vibrant wide-angle interior view of Tan Phong Badminton Court in District 7, showcasing 8 pristine emerald-green BWF Grade 1 tournament mats, professional anti-glare overhead LED lighting casting bright daylight radiance, spacious high industrial ceilings, crisp white boundary lines, and shuttlecock players warming up in modern sports attire." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBww7oqfds8fE_oxek6quu9gLF9MTOPDNMO1erlWjwdDbHfhpMQWoV95lt4pf3V-Z-4T2RQOqu0H3XQQE9l2QngJa_tbp3h83PFYAGjJB5GYmUfXnf-ux0aucywrqh2VQnQ-_4k7ZMevvZp2ZrtYhcu6M7Kdr3rCG_47swqFTkpEFsA8Rdy1WOvQYWKQaRv2mZoccfladDxIg4-MaHBLKbnPYWDowSzAls6nJGc7pA"/>
+<div class="absolute inset-0 bg-gradient-to-t from-primary-container/90 via-primary-container/25 to-transparent"></div>
+<!-- Live Court Indicators Floating on Hero -->
+<div class="absolute top-4 left-4 right-4 flex items-center justify-between pointer-events-none">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary-container/80 backdrop-blur-md text-tertiary-fixed text-label-md font-label-md shadow-sm">
+<span class="w-2 h-2 rounded-full bg-tertiary-fixed animate-pulse"></span>
+          Đang hoạt động (6/8 sân)
+        </span>
+<div class="flex items-center gap-1.5">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-secondary-container/90 backdrop-blur-md text-on-secondary-container text-label-sm font-label-sm shadow-sm">
+<span class="material-symbols-outlined text-[14px]">verified</span>
+            BWF Grade 1
+          </span>
+</div>
+</div>
+<!-- Hero Bottom Badges & Quick Rating Preview -->
+<div class="absolute bottom-3 left-4 right-4 flex items-end justify-between">
+<div class="flex flex-wrap items-center gap-1.5">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary text-tertiary-fixed text-label-sm font-label-sm">
+<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">bolt</span>
+            Đối tác SmashPay Instant
+          </span>
+<span class="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-surface-container-lowest/80 backdrop-blur-md text-on-surface text-label-sm font-label-sm">
+<span class="material-symbols-outlined text-[14px] text-amber-500" style="font-variation-settings: 'FILL' 1;">star</span>
+            4.8 (142 lượt)
+          </span>
+</div>
+<div class="px-2 py-0.5 rounded-full bg-surface-container-lowest/90 backdrop-blur-md text-on-surface text-label-sm font-label-sm">
+          1/5 ảnh
+        </div>
+</div>
+</div>
+</section>
+<!-- Venue Core Profile Card -->
+<section class="px-gutter -mt-3 relative z-10">
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-md flex flex-col gap-space-sm">
+<div class="flex items-start justify-between gap-2">
+<div class="flex-1 min-w-0">
+<h2 class="text-headline-md font-headline-md text-on-surface tracking-tight">Sân Cầu Lông Tân Phong</h2>
+<div class="flex items-center gap-1.5 mt-1 text-on-surface-variant text-body-sm font-body-sm">
+<span class="material-symbols-outlined text-[18px] text-secondary shrink-0">near_me</span>
+<span class="truncate">Số 12 Tân Phú, P. Tân Phú, Quận 7, TP. HCM</span>
+</div>
+<p class="text-body-sm font-body-sm text-on-surface-variant/80 mt-0.5 pl-6">
+            Cách bạn <strong class="text-on-surface font-semibold">2.4 km</strong> • ~8 phút di chuyển bằng xe máy
+          </p>
+</div>
+</div>
+<!-- Map & Call Action Buttons -->
+<div class="grid grid-cols-2 gap-space-sm pt-1">
+<button class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-lg bg-surface-container-low text-secondary font-label-md text-label-md active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-[18px]">directions</span>
+<span>Chỉ đường Maps</span>
+</button>
+<button class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-lg bg-surface-container-low text-on-surface font-label-md text-label-md active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">phone</span>
+<span>Gọi quản lý sân</span>
+</button>
+</div>
+<!-- Price Banner & SmashPay Auto-Cashback Incentive -->
+<div class="flex items-center justify-between p-3 rounded-lg bg-surface-container-high/60 mt-1">
+<div class="flex flex-col">
+<span class="text-label-sm font-label-sm text-on-surface-variant">GIÁ THUÊ NIÊM YẾT</span>
+<div class="flex items-baseline gap-1">
+<span class="text-headline-sm font-headline-sm text-on-surface">80.000₫ - 120.000₫</span>
+<span class="text-body-sm font-body-sm text-on-surface-variant">/giờ</span>
+</div>
+</div>
+<div class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-secondary text-on-secondary text-label-sm font-label-sm">
+<span class="material-symbols-outlined text-[14px]">savings</span>
+<span>Hoàn 5k/h vào ví</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Facilities / Amenities Bento Grid -->
+<section class="px-gutter mt-space-lg flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<h3 class="text-headline-sm font-headline-sm text-on-surface">Tiện ích tiêu chuẩn thi đấu</h3>
+<span class="text-label-sm font-label-sm text-secondary">8 dịch vụ</span>
+</div>
+<div class="grid grid-cols-2 gap-2.5">
+<div class="flex items-center gap-2.5 p-2.5 rounded-lg bg-surface-container-lowest shadow-sm">
+<div class="w-9 h-9 rounded-full bg-surface-container flex items-center justify-center text-secondary shrink-0">
+<span class="material-symbols-outlined text-[20px]">sports_tennis</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="text-label-md font-label-md text-on-surface truncate">8 Sân PVC 4.5mm</span>
+<span class="text-body-sm font-body-sm text-on-surface-variant truncate">Đệm đàn hồi êm chân</span>
+</div>
+</div>
+<div class="flex items-center gap-2.5 p-2.5 rounded-lg bg-surface-container-lowest shadow-sm">
+<div class="w-9 h-9 rounded-full bg-surface-container flex items-center justify-center text-secondary shrink-0">
+<span class="material-symbols-outlined text-[20px]">height</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="text-label-md font-label-md text-on-surface truncate">Trần cao 10m</span>
+<span class="text-body-sm font-body-sm text-on-surface-variant truncate">Không gian mở chuẩn BWF</span>
+</div>
+</div>
+<div class="flex items-center gap-2.5 p-2.5 rounded-lg bg-surface-container-lowest shadow-sm">
+<div class="w-9 h-9 rounded-full bg-surface-container flex items-center justify-center text-secondary shrink-0">
+<span class="material-symbols-outlined text-[20px]">light_mode</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="text-label-md font-label-md text-on-surface truncate">Đèn LED chống lóa</span>
+<span class="text-body-sm font-body-sm text-on-surface-variant truncate">Góc chiếu gián tiếp</span>
+</div>
+</div>
+<div class="flex items-center gap-2.5 p-2.5 rounded-lg bg-surface-container-lowest shadow-sm">
+<div class="w-9 h-9 rounded-full bg-surface-container flex items-center justify-center text-secondary shrink-0">
+<span class="material-symbols-outlined text-[20px]">local_parking</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="text-label-md font-label-md text-on-surface truncate">Đỗ ô tô & xe máy</span>
+<span class="text-body-sm font-body-sm text-on-surface-variant truncate">Miễn phí, có bảo vệ</span>
+</div>
+</div>
+<div class="flex items-center gap-2.5 p-2.5 rounded-lg bg-surface-container-lowest shadow-sm">
+<div class="w-9 h-9 rounded-full bg-surface-container flex items-center justify-center text-secondary shrink-0">
+<span class="material-symbols-outlined text-[20px]">handyman</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="text-label-md font-label-md text-on-surface truncate">Căng vợt Yonex</span>
+<span class="text-body-sm font-body-sm text-on-surface-variant truncate">Máy điện tử lấy liền 15p</span>
+</div>
+</div>
+<div class="flex items-center gap-2.5 p-2.5 rounded-lg bg-surface-container-lowest shadow-sm">
+<div class="w-9 h-9 rounded-full bg-surface-container flex items-center justify-center text-secondary shrink-0">
+<span class="material-symbols-outlined text-[20px]">shower</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="text-label-md font-label-md text-on-surface truncate">Tắm nóng lạnh</span>
+<span class="text-body-sm font-body-sm text-on-surface-variant truncate">Phòng thay đồ sạch sẽ</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Interactive Court Booking Matrix -->
+<section class="mt-space-lg flex flex-col gap-space-sm">
+<div class="px-gutter flex items-center justify-between">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-secondary text-[22px]">calendar_month</span>
+<h3 class="text-headline-sm font-headline-sm text-on-surface">Lưới đặt sân trực tiếp</h3>
+</div>
+<span class="text-label-sm font-label-sm text-on-surface-variant flex items-center gap-1">
+<span class="w-2 h-2 rounded-full bg-tertiary-fixed-dim"></span>
+        Cập nhật tức thì
+      </span>
+</div>
+<!-- Date Strip Picker -->
+<div class="flex items-center gap-2 px-gutter overflow-x-auto py-1 no-scrollbar">
+<button class="flex flex-col items-center justify-center min-w-[76px] py-2 px-3 rounded-xl bg-primary text-on-primary shadow-sm">
+<span class="text-label-sm font-label-sm text-tertiary-fixed">Hôm nay</span>
+<span class="text-headline-sm font-headline-sm">T4, 25</span>
+<span class="text-[10px] font-medium opacity-80">Còn 4 slot</span>
+</button>
+<button class="flex flex-col items-center justify-center min-w-[76px] py-2 px-3 rounded-xl bg-surface-container-lowest text-on-surface shadow-sm">
+<span class="text-label-sm font-label-sm text-on-surface-variant">Ngày mai</span>
+<span class="text-headline-sm font-headline-sm">T5, 26</span>
+<span class="text-[10px] font-medium text-secondary">Còn 12 slot</span>
+</button>
+<button class="flex flex-col items-center justify-center min-w-[76px] py-2 px-3 rounded-xl bg-surface-container-lowest text-on-surface shadow-sm">
+<span class="text-label-sm font-label-sm text-on-surface-variant">Thứ 6</span>
+<span class="text-headline-sm font-headline-sm">27/10</span>
+<span class="text-[10px] font-medium text-secondary">Còn 9 slot</span>
+</button>
+<button class="flex flex-col items-center justify-center min-w-[76px] py-2 px-3 rounded-xl bg-surface-container-lowest text-on-surface shadow-sm">
+<span class="text-label-sm font-label-sm text-on-surface-variant">Thứ 7</span>
+<span class="text-headline-sm font-headline-sm">28/10</span>
+<span class="text-[10px] font-medium text-error">Hết giờ vàng</span>
+</button>
+<button class="flex flex-col items-center justify-center min-w-[76px] py-2 px-3 rounded-xl bg-surface-container-lowest text-on-surface shadow-sm">
+<span class="text-label-sm font-label-sm text-on-surface-variant">Chủ nhật</span>
+<span class="text-headline-sm font-headline-sm">29/10</span>
+<span class="text-[10px] font-medium text-secondary">Còn 15 slot</span>
+</button>
+</div>
+<!-- Court Selection Tabs -->
+<div class="px-gutter mt-1">
+<div class="flex items-center gap-1.5 p-1 rounded-xl bg-surface-container-high">
+<button class="flex-1 py-1.5 rounded-lg text-body-sm font-label-md text-on-surface-variant">Sân 1</button>
+<button class="flex-1 py-1.5 rounded-lg text-body-sm font-label-md text-on-surface-variant">Sân 2</button>
+<button class="flex-1 py-1.5 rounded-lg bg-surface-container-lowest text-on-surface font-label-md shadow-sm flex items-center justify-center gap-1">
+<span>Sân 3</span>
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+</button>
+<button class="flex-1 py-1.5 rounded-lg text-body-sm font-label-md text-on-surface-variant">Sân 4</button>
+<button class="flex-1 py-1.5 rounded-lg text-body-sm font-label-md text-on-surface-variant">Sân 5-8</button>
+</div>
+<p class="text-body-sm font-body-sm text-on-surface-variant/90 mt-1.5 px-1 flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-secondary">groups</span>
+<span>Sân 3 là sân yêu thích của CLB Smashers Q7 (Ánh sáng thuận tay)</span>
+</p>
+</div>
+<!-- Slots Schedule Grid -->
+<div class="px-gutter flex flex-col gap-2 mt-1">
+<!-- Slot 1: Booked -->
+<div class="flex items-center justify-between p-3 rounded-xl bg-surface-container-high/70 opacity-80">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-error-container flex items-center justify-center text-on-error-container">
+<span class="material-symbols-outlined text-[18px]">lock</span>
+</div>
+<div>
+<div class="text-label-lg font-label-lg text-on-surface line-through">17:00 - 18:00 (1h)</div>
+<div class="text-body-sm font-body-sm text-error font-medium">Đã có người đặt</div>
+</div>
+</div>
+<span class="px-2.5 py-1 rounded-full bg-surface-container-highest text-on-surface-variant text-label-sm font-label-sm">
+          Khóa slot
+        </span>
+</div>
+<!-- Slot 2: Booked -->
+<div class="flex items-center justify-between p-3 rounded-xl bg-surface-container-high/70 opacity-80">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-error-container flex items-center justify-center text-on-error-container">
+<span class="material-symbols-outlined text-[18px]">lock</span>
+</div>
+<div>
+<div class="text-label-lg font-label-lg text-on-surface line-through">18:00 - 19:30 (1.5h)</div>
+<div class="text-body-sm font-body-sm text-error font-medium">Đã có người đặt</div>
+</div>
+</div>
+<span class="px-2.5 py-1 rounded-full bg-surface-container-highest text-on-surface-variant text-label-sm font-label-sm">
+          Khóa slot
+        </span>
+</div>
+<!-- Slot 3: Group Hold (Social Club Playing) -->
+<div class="flex items-center justify-between p-3 rounded-xl bg-amber-500/10 shadow-sm">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-amber-500/20 flex items-center justify-center text-amber-700">
+<span class="material-symbols-outlined text-[18px]">group_work</span>
+</div>
+<div>
+<div class="text-label-lg font-label-lg text-on-surface">19:30 - 21:30 (2h)</div>
+<div class="text-body-sm font-body-sm text-amber-700 font-medium">CLB Smashers Q7 đang giữ chỗ</div>
+</div>
+</div>
+<button class="px-3 py-1 rounded-full bg-amber-500/20 text-amber-800 text-label-sm font-label-sm font-semibold active:scale-95 transition-transform">
+          Ghé giao lưu
+        </button>
+</div>
+<!-- Slot 4: Available & Selected State -->
+<div class="flex items-center justify-between p-3.5 rounded-xl bg-primary text-on-primary shadow-md relative overflow-hidden">
+<div class="absolute right-0 top-0 bottom-0 w-24 bg-gradient-to-l from-tertiary-fixed/10 to-transparent pointer-events-none"></div>
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-tertiary-fixed flex items-center justify-center text-on-tertiary-fixed font-bold shadow-sm">
+<span class="material-symbols-outlined text-[20px]">check</span>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<span class="text-label-lg font-label-lg text-on-primary">21:30 - 23:00 (1.5h)</span>
+<span class="px-2 py-0.2 rounded bg-tertiary-fixed text-on-tertiary-fixed text-label-sm font-label-sm font-bold">ĐANG CHỌN</span>
+</div>
+<div class="text-body-sm font-body-sm text-tertiary-fixed font-medium mt-0.5">
+              Khung giờ vàng muộn • 80.000₫/h (Tổng: 120.000₫)
+            </div>
+</div>
+</div>
+<div class="text-right">
+<span class="text-headline-sm font-headline-sm text-tertiary-fixed">120k</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Open Community Match Section (Giao lưu mở) -->
+<section class="px-gutter mt-space-lg flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-secondary text-[22px]">diversity_3</span>
+<h3 class="text-headline-sm font-headline-sm text-on-surface">Kèo giao lưu tại sân này</h3>
+</div>
+<span class="text-label-sm font-label-sm text-secondary font-medium">Xem tất cả</span>
+</div>
+<!-- Match Card Bento -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col gap-3">
+<div class="flex items-start justify-between gap-2">
+<div class="flex items-center gap-2.5">
+<div class="w-11 h-11 rounded-full overflow-hidden bg-surface-container shrink-0">
+<img class="w-full h-full object-cover" data-alt="Profile avatar photo of a cheerful athletic Vietnamese badminton club leader in a sporty jersey, smiling warmly at the indoor court." src="https://lh3.googleusercontent.com/aida-public/AB6AXuADLF9KfShkQMBiNU8YIYUahH8WknvUeygZKPZlhLGuzgY33xur5eqQuhydmxn-yeM_CoyNcoNcPI8cBT8abKMBMJLUMRbHXw7fsdkw-ZtPM5HFgOKdg6I28WzC12p6VebiGjltcrWfJqFf5-8axITaZr6skvlfUFKfYn2TZ0zXvikKrD2texSJAgJ7y1sM03VJOCWAGboG7_Vlq6bW01OeW3LheAwmmrhE5vUUWLM"/>
+</div>
+<div>
+<div class="flex items-center gap-1.5">
+<h4 class="text-label-lg font-label-lg text-on-surface">Kèo Giao Lưu Smashers Q7</h4>
+<span class="px-1.5 py-0.5 rounded bg-surface-container text-on-surface-variant text-[10px] font-bold">Trình độ B- / C</span>
+</div>
+<p class="text-body-sm font-body-sm text-on-surface-variant">Sân 3 • Hôm nay, 19:30 - 21:30</p>
+</div>
+</div>
+<span class="px-2 py-1 rounded-full bg-error-container text-on-error-container text-label-sm font-label-sm font-semibold shrink-0">
+          Chỉ còn 1 slot
+        </span>
+</div>
+<!-- Player Avatar Pile & Cost Split -->
+<div class="flex items-center justify-between pt-2">
+<div class="flex items-center">
+<div class="flex -space-x-2 overflow-hidden">
+<img class="inline-block h-7 w-7 rounded-full object-cover ring-2 ring-surface-container-lowest" data-alt="Avatar photo of male badminton player with athletic headband and focused energetic expression." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDEiWCBOEsuADUyI6M1ezOU9LUOFaRzRxcNb-9Kx3tNerN-WPfwJ52TmqeDdfOd5rJJWldZyBF0436xRbp_8BkVPZzcr1yxijSaK-hqeDMYeMMtmQckjRbUGXRs7wzGQnJ8HhT8DfRSyUdCNFs2lPWTUJhehZ91nwoLkC45F7-Nwa_6cROpbpJXeLLZT-Z1VQJCm99WDez1Ytn-Luy7JSN0lEvz6uoJyG6_Lumz3Q4"/>
+<img class="inline-block h-7 w-7 rounded-full object-cover ring-2 ring-surface-container-lowest" data-alt="Avatar photo of smiling young female badminton player wearing red athletic polo shirt." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCz0TZOjPEg_GOiuKw3Hc7-WZc9DV4R-d6g4BeY4RPwHdyLpGevjxpTy_JF9OhG-O6jKzEsQVPidcDcBOdM-m6uF9YYHpJ1dcxks-cXjFdkVHayMjWWVnOz0-K6Ko7drSxQ0HYIrvxPzvYXa2XxOJimm-KEuunAOHFxbgm7S0v8Et6i9ZjiuwYgzRjXpVx6CA6v-3P6cOMN8fa9sRrvJDKfVHauvyEdDYF7b4NhfPw"/>
+<img class="inline-block h-7 w-7 rounded-full object-cover ring-2 ring-surface-container-lowest" data-alt="Avatar photo of Vietnamese badminton player holding a Victor racquet on indoor wooden bleachers." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB0V12xya5HEekWQLrF4SWpKq31NJ09QNKBxTgjLVO6cgm9Eiw2AUGW-4mpp926bW6AHlVOduGnXsPiK1aiaCjUZ3Rrqhg67q6wbRV6ZX3oJbtMJT2bfAXzS_n8IZd0ycn7I4UlJRB3CZu0_qZ0oTS9S4IFf86DzMp3YpD1cIALQt1WabhQunsZ_TrLHOyR-JcAf-jHlvE9li-qPd9WS0sP2i9r0pg8MjXiSht4B00"/>
+<div class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-surface-container text-on-surface-variant text-[10px] font-bold ring-2 ring-surface-container-lowest">
+              +4
+            </div>
+</div>
+<span class="text-body-sm font-body-sm text-on-surface-variant ml-2.5">7/8 tay vợt</span>
+</div>
+<div class="text-right">
+<span class="text-label-sm font-label-sm text-on-surface-variant block">Ước tính phí chia:</span>
+<span class="text-label-lg font-label-lg text-secondary font-bold">~45.000₫ / người</span>
+</div>
+</div>
+<!-- Join Match CTA Button -->
+<button class="w-full py-2.5 rounded-lg bg-secondary text-on-secondary font-label-md text-label-md flex items-center justify-center gap-1.5 active:scale-98 transition-transform">
+<span class="material-symbols-outlined text-[18px]">person_add</span>
+<span>Tham gia giao lưu ngay (Ví SmashPay giữ chỗ)</span>
+</button>
+</div>
+</section>
+<!-- Player Reviews Section -->
+<section class="px-gutter mt-space-lg flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-secondary text-[22px]">reviews</span>
+<h3 class="text-headline-sm font-headline-sm text-on-surface">Đánh giá từ cộng đồng cầu thủ</h3>
+</div>
+<span class="text-label-sm font-label-sm text-on-surface-variant">4.8 / 5.0</span>
+</div>
+<!-- Review 1 -->
+<div class="bg-surface-container-lowest rounded-xl p-3.5 shadow-sm flex flex-col gap-2">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<div class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-on-surface font-semibold text-body-sm">
+            TH
+          </div>
+<div>
+<div class="text-label-md font-label-md text-on-surface">Trần Tuấn Hải (IT Badminton Club)</div>
+<div class="text-body-sm font-body-sm text-on-surface-variant">Đã chơi 14 trận tại đây</div>
+</div>
+</div>
+<div class="flex text-amber-500">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span>
+</div>
+</div>
+<p class="text-body-md font-body-md text-on-surface">
+        "Thảm PVC êm và độ bám cực tốt, đập cầu bật nhảy thoải mái không bị thốn gót chân. Hệ thống đèn gắn gián tiếp không chói mắt khi ngửa đầu đón cầu bổng. Quản lý sân hỗ trợ nhiệt tình, máy căng Yonex ở đây đan cước rất đều tay."
+      </p>
+</div>
+<!-- Review 2 -->
+<div class="bg-surface-container-lowest rounded-xl p-3.5 shadow-sm flex flex-col gap-2">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<div class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-on-surface font-semibold text-body-sm">
+            MN
+          </div>
+<div>
+<div class="text-label-md font-label-md text-on-surface">Mai Như (Smashers Q7)</div>
+<div class="text-body-sm font-body-sm text-on-surface-variant">Thành viên năng nổ</div>
+</div>
+</div>
+<div class="flex text-amber-500">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[16px]">star_half</span>
+</div>
+</div>
+<p class="text-body-md font-body-md text-on-surface">
+        "Bãi xe máy rộng rãi miễn phí, có chỗ đậu xe hơi thoải mái. Thanh toán bằng ví SmashPay được tự động trích hoàn 5k/tiếng siêu tiện, không phải mang theo tiền mặt lẻ lúc đánh xong."
+      </p>
+</div>
+</section>
+<!-- Sticky Bottom Booking & Split Settlement Bar -->
+<aside class="fixed bottom-0 left-0 right-0 z-40 bg-surface-container-lowest/95 backdrop-blur-xl shadow-[0_-8px_24px_rgba(10,17,40,0.08)] pb-safe">
+<div class="p-gutter flex flex-col gap-2.5">
+<!-- Live Selected Summary Strip -->
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-tertiary-fixed-dim"></span>
+<div class="truncate">
+<span class="text-label-md font-label-md text-on-surface font-semibold">Sân 3</span>
+<span class="text-body-sm font-body-sm text-on-surface-variant">• 21:30 - 23:00 (1.5h)</span>
+</div>
+</div>
+<div class="flex items-baseline gap-1 shrink-0">
+<span class="text-label-sm font-label-sm text-on-surface-variant line-through">120.000₫</span>
+<span class="text-headline-sm font-headline-sm text-secondary font-extrabold">108.000₫</span>
+</div>
+</div>
+<!-- Action Buttons Pair -->
+<div class="grid grid-cols-12 gap-2">
+<!-- Secondary Option: Host Open Match -->
+<button class="col-span-4 h-12 rounded-lg bg-surface-container text-on-surface font-label-md text-label-md flex flex-col items-center justify-center active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-[18px]">group_add</span>
+<span class="text-[11px] leading-tight">Tạo giao lưu</span>
+</button>
+<!-- Primary CTA: Instant Booking with SmashPay Discount -->
+<button class="col-span-8 h-12 rounded-lg bg-primary text-on-primary font-label-lg text-label-lg flex items-center justify-center gap-2 shadow-md active:scale-98 transition-transform">
+<span class="material-symbols-outlined text-[20px] text-tertiary-fixed">account_balance_wallet</span>
+<span>Đặt sân & SmashPay (-10%)</span>
+</button>
+</div>
+</div>
+</aside>
+</div></main></body></html>

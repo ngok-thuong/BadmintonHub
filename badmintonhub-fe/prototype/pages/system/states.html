@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#F5F6FA">
+<title>Trạng thái hệ thống · SmashClub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="../../assets/js/theme.js"></script>
+<link rel="stylesheet" href="../../assets/css/app.css">
+<script src="../../assets/js/app.js" defer></script>
+<style>
+  body.no-nav .app-main { padding-bottom: calc(var(--safe-b) + 32px); }
+  .state { text-align: center; display: flex; flex-direction: column; align-items: center; overflow: hidden; }
+  .state .disc { width: 72px; height: 72px; border-radius: 99px; display: grid; place-items: center; position: relative; margin-bottom: 12px; }
+  .state .disc::after { content: ""; position: absolute; inset: -6px; border-radius: inherit; border: 2px solid currentColor; opacity: .18; animation: halo 2.6s var(--ease-out) infinite; }
+  @keyframes halo { from { transform: scale(.85); opacity: .35; } to { transform: scale(1.25); opacity: 0; } }
+  .state h2 { font-size: 16px; line-height: 22px; font-weight: 800; margin-top: 6px; }
+  .state p.desc { font-size: 12.5px; line-height: 18px; color: var(--muted); margin-top: 4px; max-width: 290px; }
+  .strip { margin: -16px -16px 14px; align-self: stretch; padding: 7px 14px; background: #FFE9E6; color: #E0392D; font-size: 11.5px; display: flex; align-items: center; gap: 6px; }
+  .strip .live-dot { background: currentColor; }
+</style>
+</head>
+<body>
+<header data-app-header data-kicker="Mẫu hiển thị" data-title="Trạng thái lỗi & rỗng" data-back="auto"></header>
+
+<main class="app-main">
+  <p class="text-small text-muted -mt-1">Bộ mẫu cho các trạng thái mất mạng, lỗi, chưa có dữ liệu và khung tải (skeleton) dùng chung trong SmashClub.</p>
+
+  <!-- Offline -->
+  <section class="card state">
+    <div class="strip"><span class="live-dot"></span><b>Đang ngoại tuyến</b><span class="opacity-80">· dữ liệu lưu trên máy</span><span class="ms ms-xs ml-auto">wifi_off</span></div>
+    <div class="disc" style="background:#FFE9E6;color:#E0392D">
+      <svg width="40" height="40" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 14l5 20M24 12v22M33 14l-5 20"/><path d="M12 16c4-3 20-3 24 0M15 22c3-2 15-2 18 0"/><path d="M20 34h8v4a4 4 0 0 1-8 0v-4Z" fill="currentColor" fill-opacity=".15"/><path d="M8 8l32 32" stroke-width="2.6"/></svg>
+    </div>
+    <span class="chip chip-coral">MẤT KẾT NỐI MẠNG</span>
+    <h2>Không có kết nối Internet</h2>
+    <p class="desc">Kiểm tra Wi-Fi hoặc 4G. Điểm số trận đang ghi vẫn được lưu và sẽ đồng bộ khi có mạng.</p>
+    <span class="chip chip-gold mt-3"><span class="live-dot" style="background:#C98A00"></span><b class="num">3</b> thay đổi chờ đồng bộ</span>
+    <div class="mt-4 w-full flex gap-2">
+      <a href="offline.html" class="btn btn-primary btn-sm flex-1 !h-10"><span class="ms ms-sm">refresh</span>Thử lại</a>
+      <a href="../matches/match-live.html" class="btn btn-ghost btn-sm flex-1 !h-10"><span class="ms ms-sm">scoreboard</span>Ghi điểm offline</a>
+    </div>
+  </section>
+
+  <!-- 404 -->
+  <section class="card state">
+    <div class="disc" style="background:#E6EDFF;color:#1E5BFF">
+      <svg width="42" height="42" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="8" y="26" width="32" height="16" rx="2" stroke-dasharray="3 2" stroke-opacity=".5"/><path d="M24 26v16" stroke-dasharray="2 2" stroke-opacity=".4"/><path d="M30 6l6 8M39 10l-7 7" /><path d="M36 13c1 2 0 4-2 5s-4 0-5-2l7-3Z" fill="currentColor" fill-opacity=".2"/><path d="M26 20l-8 6" stroke="#E0392D" stroke-dasharray="2 2"/></svg>
+    </div>
+    <span class="chip chip-court num">LỖI 404 · KHÔNG TÌM THẤY</span>
+    <h2>Không tìm thấy nội dung</h2>
+    <p class="desc">Buổi hoặc CLB này đã bị xoá, hoặc mã mời đã hết hạn.</p>
+    <a href="../home/home.html" class="mt-4 btn btn-primary btn-sm btn-block !h-10"><span class="ms ms-sm">home</span>Về Trang chủ</a>
+  </section>
+
+  <!-- 500 -->
+  <section class="card state">
+    <div class="disc" style="background:#FFE9E6;color:#E0392D">
+      <svg width="40" height="40" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="24" cy="19" rx="13" ry="12"/><path d="M16 15l6 5-2 5 8-4 4 3" stroke-width="2.3"/><path d="M24 31v11" stroke-width="2.6"/></svg>
+    </div>
+    <span class="chip chip-coral num">LỖI 500 · MÁY CHỦ</span>
+    <h2>Có lỗi xảy ra</h2>
+    <p class="desc">SmashClub đang gặp sự cố, chúng tôi đã ghi nhận và đang xử lý.</p>
+    <button class="mt-3 inline-flex items-center gap-1.5 h-8 px-3 rounded-[10px] bg-paper num text-[12px]" data-copy="SC-500-8QXK">
+      <span class="text-muted">Mã lỗi</span><b class="text-court-600 tracking-wide">SC-500-8QXK</b><span class="ms ms-xs text-muted">content_copy</span>
+    </button>
+    <div class="mt-4 w-full flex gap-2">
+      <button class="btn btn-primary btn-sm flex-1 !h-10" data-toast="Máy chủ vẫn đang bận, thử lại sau ít phút" data-toast-icon="hourglass_top"><span class="ms ms-sm">refresh</span>Thử lại</button>
+      <button class="btn btn-ghost btn-sm flex-1 !h-10" data-toast="Đã gửi báo lỗi SC-500-8QXK" data-toast-icon="flag"><span class="ms ms-sm text-coral-500">flag</span>Báo lỗi</button>
+    </div>
+  </section>
+
+  <!-- Empty -->
+  <section class="card state">
+    <div class="disc" style="background:#F4FFD1;color:#5E7A00">
+      <svg width="42" height="42" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="8" y="10" width="32" height="28" rx="3" stroke-dasharray="2 2" stroke-opacity=".6"/><path d="M8 18h32" stroke-opacity=".5"/><path d="M19 22l3 8M24 21v9M29 22l-3 8"/><path d="M21 30h6v3a3 3 0 0 1-6 0v-3Z" fill="currentColor" fill-opacity=".2"/><circle cx="37" cy="11" r="5" fill="#1E5BFF" stroke="#1E5BFF"/><path d="M37 9v4M35 11h4" stroke="#fff" stroke-width="1.6"/></svg>
+    </div>
+    <span class="chip chip-lime-soft">CHƯA CÓ DỮ LIỆU</span>
+    <h2>Lịch đấu trống tuần này</h2>
+    <p class="desc">Bạn chưa có buổi giao lưu nào tuần này. Tạo buổi mới cho CLB hoặc tham gia kèo đang mở.</p>
+    <div class="mt-4 w-full flex gap-2">
+      <a href="../sessions/session-create.html" class="btn btn-lime btn-sm flex-1 !h-10"><span class="ms ms-sm">add</span>Tạo buổi</a>
+      <a href="../explore/explore.html?ex=open" class="btn btn-ghost btn-sm flex-1 !h-10"><span class="ms ms-sm text-court-600">search</span>Tìm kèo mở</a>
+    </div>
+  </section>
+
+  <!-- Skeleton -->
+  <section class="card">
+    <div class="section-head">
+      <h2 class="!text-[13px] uppercase tracking-wider"><span class="live-dot" style="background:#1E5BFF"></span>Skeleton (shimmer)</h2>
+      <button class="btn btn-sm btn-ghost !h-8" id="reload"><span class="ms ms-sm">replay</span>Tải lại</button>
+    </div>
+    <div id="skel" class="card-flat !p-3.5 space-y-3">
+      <div class="flex items-center justify-between"><div class="flex gap-2"><div class="skeleton w-12 h-5"></div><div class="skeleton w-24 h-5"></div></div><div class="skeleton w-16 h-5 !rounded-full"></div></div>
+      <div class="space-y-1.5"><div class="skeleton w-3/4 h-5"></div><div class="skeleton w-1/2 h-3.5"></div></div>
+      <div class="grid grid-cols-2 gap-2">
+        <div class="flex items-center gap-2 p-2 rounded-xl bg-paper"><div class="skeleton w-8 h-8 shrink-0"></div><div class="space-y-1 flex-1"><div class="skeleton w-12 h-3"></div><div class="skeleton w-16 h-3"></div></div></div>
+        <div class="flex items-center gap-2 p-2 rounded-xl bg-paper"><div class="skeleton w-8 h-8 shrink-0"></div><div class="space-y-1 flex-1"><div class="skeleton w-10 h-3"></div><div class="skeleton w-14 h-3"></div></div></div>
+      </div>
+      <div class="flex items-center justify-between pt-1"><div class="flex -space-x-2"><div class="skeleton w-7 h-7 !rounded-full ring-2 ring-white"></div><div class="skeleton w-7 h-7 !rounded-full ring-2 ring-white"></div><div class="skeleton w-7 h-7 !rounded-full ring-2 ring-white"></div><div class="skeleton w-7 h-7 !rounded-full ring-2 ring-white"></div></div><div class="skeleton w-24 h-8"></div></div>
+    </div>
+    <a href="../sessions/session-detail.html" id="loaded" class="card-flat !p-3.5 hidden">
+      <div class="flex items-center justify-between"><div class="flex items-center gap-2"><span class="chip chip-court">HÔM NAY</span><span class="text-small text-muted num">19:30 – 21:30</span></div><span class="chip chip-lime-soft">Còn 1 slot</span></div>
+      <p class="mt-2 text-h3">Giao lưu thường kỳ Thứ 5</p>
+      <p class="text-small text-muted">CLB Smashers Q7</p>
+      <div class="mt-2.5 grid grid-cols-2 gap-2">
+        <div class="flex items-center gap-2 p-2 rounded-xl bg-paper"><span class="row-icon !w-8 !h-8" style="background:#E6EDFF;color:#1E5BFF"><span class="ms ms-sm">location_on</span></span><div><p class="text-[11px] text-muted leading-3">Sân</p><p class="text-[12px] font-bold">Tân Phong 3 & 4</p></div></div>
+        <div class="flex items-center gap-2 p-2 rounded-xl bg-paper"><span class="row-icon !w-8 !h-8" style="background:#FFF4D1;color:#9A6A00"><span class="ms ms-sm">payments</span></span><div><p class="text-[11px] text-muted leading-3">Mỗi người</p><p class="text-[12px] font-bold money">65.000 ₫</p></div></div>
+      </div>
+      <div class="mt-2.5 flex items-center justify-between">
+        <div class="avatar-stack"><span class="avatar avatar-sm av-1">MH</span><span class="avatar avatar-sm av-2">HN</span><span class="avatar avatar-sm av-3">BP</span><span class="avatar avatar-sm av-ink">TK</span></div>
+        <span class="num text-small font-bold">7/8 đã đăng ký</span>
+      </div>
+    </a>
+    <p class="mt-2 text-[11px] text-muted text-center">Dùng class <code class="num text-ink-900">.skeleton</code> · tự thay bằng nội dung thật khi tải xong</p>
+  </section>
+</main>
+
+<script>
+  (function () {
+    document.querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('click', () => {
+      navigator.clipboard?.writeText(b.dataset.copy).catch(() => {});
+      SC.toast('Đã sao chép mã lỗi ' + b.dataset.copy, 'content_copy');
+      b.classList.remove('pop'); b.offsetWidth; b.classList.add('pop');
+    }));
+    const skel = document.getElementById('skel'), loaded = document.getElementById('loaded');
+    let t;
+    function cycle() {
+      clearTimeout(t); skel.classList.remove('hidden'); loaded.classList.add('hidden');
+      t = setTimeout(() => { skel.classList.add('hidden'); loaded.classList.remove('hidden'); loaded.classList.remove('pop'); loaded.offsetWidth; loaded.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.16,1,.3,1)' }); }, 2600);
+    }
+    document.getElementById('reload').addEventListener('click', cycle);
+  })();
+</script>
+</body>
+</html>

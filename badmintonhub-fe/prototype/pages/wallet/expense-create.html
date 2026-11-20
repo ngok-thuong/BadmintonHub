@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#F5F6FA">
+<title>Tạo yêu cầu chi · SmashClub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="../../assets/js/theme.js"></script>
+<link rel="stylesheet" href="../../assets/css/app.css">
+<script src="../../assets/js/app.js" defer></script>
+<style>
+  .amt-display { cursor: pointer; border-radius: 18px; transition: background .2s; }
+  .amt-display:active { background: #F5F6FA; }
+  .caret { display: inline-block; width: 2px; height: 34px; background: var(--court); margin-left: 3px; vertical-align: -4px; animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .dual { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .45s var(--ease-out), margin .45s var(--ease-out); }
+  .dual > div { overflow: hidden; }
+  .dual.is-on { grid-template-rows: 1fr; }
+  .dual .inner { transform: translateX(-24px); opacity: 0; transition: transform .5s var(--ease-spring), opacity .35s; }
+  .dual.is-on .inner { transform: none; opacity: 1; }
+  .cat { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 4px 10px; border-radius: 16px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--line); font-size: 12.5px; font-weight: 700; transition: background .2s, color .2s, box-shadow .2s, transform .25s var(--ease-spring); }
+  .cat .ic { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: #EEF0F6; color: var(--ink); transition: background .2s, color .2s; }
+  .cat.is-active { background: var(--ink); color: #fff; box-shadow: 0 10px 22px -12px rgba(11,16,38,.6); }
+  .cat.is-active .ic { background: var(--lime); color: var(--ink); }
+  .key { height: 54px; border-radius: 14px; background: #F5F6FA; font-family: "Space Grotesk", monospace; font-size: 22px; font-weight: 600; display: grid; place-items: center; transition: background .15s, transform .2s var(--ease-spring); }
+  .key:active { background: #E4E7F0; transform: scale(.94); }
+  .receipt-thumb { width: 52px; height: 64px; border-radius: 10px; background: linear-gradient(160deg, #fff 0%, #EEF0F6 100%); box-shadow: inset 0 0 0 1px var(--line); position: relative; overflow: hidden; flex-shrink: 0; }
+  .receipt-thumb::before { content: ""; position: absolute; left: 8px; right: 8px; top: 10px; height: 34px; background: repeating-linear-gradient(to bottom, #C5C9D8 0 2px, transparent 2px 7px); }
+  .receipt-thumb::after { content: ""; position: absolute; right: 6px; bottom: 6px; width: 18px; height: 18px; border-radius: 99px; border: 2px solid #FF5A4E; opacity: .7; }
+</style>
+</head>
+<body>
+<header data-app-header data-kicker="Quỹ CLB Smashers Q7" data-title="Tạo yêu cầu chi" data-back="wallet"></header>
+
+<main class="app-main">
+
+  <!-- 1 · Fund mini -->
+  <section class="card-dark !p-4 flex items-center gap-3">
+    <div class="row-icon" style="background:rgba(212,255,58,.14);color:#D4FF3A"><span class="ms ms-fill">account_balance</span></div>
+    <div class="flex-1 min-w-0">
+      <p class="text-[11px] text-white/60 font-semibold">Khả dụng · VietinBank •••• 8012</p>
+      <p class="money text-[20px] leading-6 text-lime-400" data-count="2780000" data-format="money">2.780.000 ₫</p>
+    </div>
+    <span class="chip chip-glass">Tạm giữ 670.000</span>
+  </section>
+
+  <!-- 2 · Amount -->
+  <section class="card !pb-3">
+    <p class="kicker text-center">Số tiền cần chi</p>
+    <div class="amt-display mt-1 py-2 text-center" data-sheet-open="keypad" id="amt-open">
+      <span class="money text-[40px] leading-[44px]" id="amt">1.240.000</span><span class="money text-[24px] text-muted ml-1">₫</span>
+    </div>
+    <p class="text-center text-small text-court-600 font-semibold flex items-center justify-center gap-1"><span class="ms ms-xs">record_voice_over</span><span id="amt-words">Một triệu hai trăm bốn mươi nghìn đồng</span></p>
+    <div class="mt-3 grid grid-cols-4 gap-2">
+      <button class="btn btn-ghost btn-sm !px-0 num" data-add="50000">+50k</button>
+      <button class="btn btn-ghost btn-sm !px-0 num" data-add="100000">+100k</button>
+      <button class="btn btn-ghost btn-sm !px-0 num" data-add="500000">+500k</button>
+      <button class="btn btn-ghost btn-sm !px-0 num" data-add="1000000">+1tr</button>
+    </div>
+
+    <!-- dual-approval banner -->
+    <div class="dual" id="dual"><div><div class="inner pt-3">
+      <div class="rounded-[16px] p-3 flex gap-3 items-start" style="background:#FFF4D1">
+        <span class="row-icon !w-9 !h-9" style="background:#FFC83D;color:#0B1026"><span class="ms ms-fill">group</span></span>
+        <div class="flex-1">
+          <p class="text-[13.5px] font-extrabold">Cần 2 người duyệt</p>
+          <p class="text-small text-ink-700 leading-[17px]">Khoản từ 2.000.000 ₫ trở lên phải được <b>Lan Ngọc (Thủ quỹ)</b> và <b>Minh Hoàng (Chủ nhiệm)</b> cùng duyệt.</p>
+        </div>
+      </div>
+    </div></div></div>
+    <p class="mt-2 hidden text-small font-semibold text-coral-600 flex items-center gap-1" id="over"><span class="ms ms-xs">warning</span>Vượt số dư khả dụng. Thủ quỹ chỉ chi được khi quỹ đủ tiền.</p>
+  </section>
+
+  <!-- 3 · Category -->
+  <section>
+    <div class="section-head"><h2>Hạng mục</h2><span class="text-small text-muted">Khớp cơ cấu chi của quỹ</span></div>
+    <div class="grid grid-cols-4 gap-2" id="cats">
+      <button class="cat" data-cat="Sân"><span class="ic"><span class="ms">stadium</span></span>Sân</button>
+      <button class="cat is-active" data-cat="Cầu"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M9.4 15.6 5.5 4l3.2 1.1L12 3l3.3 2.1L18.5 4l-3.9 11.6"/><path d="M12 3v12.6M8.7 5.1l1.6 10.4M15.3 5.1l-1.6 10.4"/><circle cx="12" cy="18.6" r="2.8" fill="currentColor"/></svg></span>Cầu</button>
+      <button class="cat" data-cat="Nước"><span class="ic"><span class="ms">water_full</span></span>Nước</button>
+      <button class="cat" data-cat="Khác"><span class="ic"><span class="ms">more_horiz</span></span>Khác</button>
+    </div>
+  </section>
+
+  <!-- 4 · Details -->
+  <section class="card space-y-4">
+    <label class="field">
+      <span class="field-label">Tiêu đề<span class="hint">hiển thị trong sổ quỹ</span></span>
+      <input class="input" id="title" value="Mua 2 hộp cầu Yonex AS40" maxlength="60">
+    </label>
+    <label class="field">
+      <span class="field-label">Lý do / ghi chú<span class="hint num" id="note-count">0/200</span></span>
+      <textarea class="input" id="note" maxlength="200">Cầu dùng cho các buổi giao lưu cuối tháng 11 và đầu tháng 12. Giá 620.000 ₫/hộp tại VNB Sports Q7.</textarea>
+    </label>
+    <div class="field">
+      <span class="field-label">Gắn với buổi<span class="hint">không bắt buộc</span></span>
+      <div class="flex gap-2 flex-wrap" data-chip-group>
+        <button class="chip chip-lg chip-select is-active">Không gắn</button>
+        <button class="chip chip-lg chip-select"><span class="ms">event</span>Giao lưu Thứ 5 · 19/11</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 · Payee -->
+  <section class="card">
+    <div class="section-head"><h2><span class="ms text-court-600">payments</span>Người nhận tiền</h2></div>
+    <div class="seg" data-seg-for="payee">
+      <button data-seg="shop" class="is-active">Chuyển cho bên bán</button>
+      <button data-seg="me">Hoàn ứng cho tôi</button>
+    </div>
+    <div class="mt-3 card-soft flex items-center gap-3" data-seg-panel="payee:shop">
+      <div class="row-icon bg-white" style="color:#0E8C6B"><span class="ms">storefront</span></div>
+      <div class="flex-1 min-w-0"><p class="text-[14px] font-bold">VNB Sports Q7</p><p class="text-small text-muted">Vietcombank <span class="num">•••• 3391</span> · đã xác minh tên</p></div>
+      <span class="ms ms-fill text-court-600">verified</span>
+    </div>
+    <div class="mt-3 card-soft flex items-center gap-3" data-seg-panel="payee:me" hidden>
+      <div class="avatar av-ink">TK</div>
+      <div class="flex-1 min-w-0"><p class="text-[14px] font-bold">Tuấn Kiệt (bạn)</p><p class="text-small text-muted">Techcombank <span class="num">•••• 5520</span> · đã trả trước</p></div>
+      <span class="ms ms-fill text-court-600">verified</span>
+    </div>
+  </section>
+
+  <!-- 6 · Receipt -->
+  <section class="card">
+    <div class="section-head"><h2><span class="ms text-court-600">receipt_long</span>Hoá đơn / chứng từ</h2><span class="chip chip-court">Công khai trong CLB</span></div>
+    <button class="w-full rounded-[16px] border-2 border-dashed border-line p-4 flex items-center justify-center gap-2 text-[13.5px] font-bold text-court-600" id="attach-btn">
+      <span class="ms">add_a_photo</span>Chụp hoặc chọn ảnh hoá đơn
+    </button>
+    <div class="hidden items-center gap-3" id="attach-row">
+      <div class="receipt-thumb"></div>
+      <div class="flex-1 min-w-0">
+        <p class="text-[13.5px] font-bold truncate">hoadon_vnb_q7_1911.jpg</p>
+        <p class="text-small text-muted" id="attach-meta">Đang tải lên…</p>
+        <div class="mt-1.5 progress !h-1.5"><i id="attach-bar"></i></div>
+      </div>
+      <button class="icon-btn" id="attach-del" aria-label="Xoá ảnh"><span class="ms ms-sm text-muted">delete</span></button>
+    </div>
+  </section>
+
+  <!-- 7 · Approval route -->
+  <section class="card-flat">
+    <p class="kicker mb-2">Luồng duyệt</p>
+    <div class="flex items-center gap-2 flex-wrap whitespace-nowrap">
+      <div class="avatar avatar-sm av-ink">TK</div>
+      <span class="text-[12.5px] font-semibold">Bạn gửi</span>
+      <span class="ms ms-sm text-muted">arrow_forward</span>
+      <div class="avatar avatar-sm av-4">LN</div>
+      <span class="text-[12.5px] font-semibold">Lan Ngọc</span>
+      <span class="flex items-center gap-2.5 transition-all duration-500" id="route-2" style="opacity:0;transform:translateX(-8px);gap:8px">
+        <span class="ms ms-sm text-muted">add</span><span class="avatar avatar-sm av-1">MH</span><span class="text-[12.5px] font-semibold">Minh Hoàng</span>
+      </span>
+    </div>
+    <p class="mt-2.5 text-small text-muted leading-[17px]">Bạn không thể tự duyệt yêu cầu do mình tạo. Sau khi được duyệt, Thủ quỹ chuyển khoản thật từ VietinBank <span class="num">•••• 8012</span> và đính kèm biên lai vào sổ.</p>
+  </section>
+</main>
+
+<div class="action-bar">
+  <button class="btn btn-ghost" data-toast="Đã lưu bản nháp" data-toast-icon="bookmark">Lưu nháp</button>
+  <button class="btn btn-primary btn-lg flex-1" id="submit"><span class="ms">send</span><span id="submit-tx">Gửi · 1.240.000 ₫</span></button>
+</div>
+
+<!-- Keypad sheet -->
+<div class="sheet" id="keypad">
+  <div class="flex items-center justify-between">
+    <h3 class="sheet__title">Nhập số tiền</h3>
+    <span class="text-small text-muted">Khả dụng 2.780.000 ₫</span>
+  </div>
+  <p class="mt-3 text-center"><span class="money text-[38px] leading-[42px]" id="kp-val">1.240.000</span><i class="caret"></i><span class="money text-[22px] text-muted ml-1">₫</span></p>
+  <p class="text-center text-small font-semibold mt-1 h-4" id="kp-hint"></p>
+  <div class="mt-4 grid grid-cols-3 gap-2" id="keys">
+    <button class="key">1</button><button class="key">2</button><button class="key">3</button>
+    <button class="key">4</button><button class="key">5</button><button class="key">6</button>
+    <button class="key">7</button><button class="key">8</button><button class="key">9</button>
+    <button class="key !text-[17px]" data-k="000">000</button><button class="key">0</button>
+    <button class="key" data-k="del" aria-label="Xoá"><span class="ms">backspace</span></button>
+  </div>
+  <button class="btn btn-ink btn-lg btn-block mt-3" data-sheet-close>Xong</button>
+</div>
+
+<script>
+(function () {
+  const nf = new Intl.NumberFormat('vi-VN');
+  const $ = (id) => document.getElementById(id);
+  const LIMIT = 2000000, AVAIL = 2780000;
+  let amount = 1240000;
+
+  /* Vietnamese amount in words */
+  const D = ['không', 'một', 'hai', 'ba', 'bốn', 'năm', 'sáu', 'bảy', 'tám', 'chín'];
+  function read3(n, full) {
+    const h = Math.floor(n / 100), t = Math.floor(n % 100 / 10), u = n % 10, out = [];
+    if (full || h) out.push(D[h] + ' trăm');
+    if (t > 1) out.push(D[t] + ' mươi');
+    else if (t === 1) out.push('mười');
+    else if (u && (full || h)) out.push('lẻ');
+    if (u) out.push(u === 1 && t > 1 ? 'mốt' : u === 5 && t ? 'lăm' : u === 4 && t > 1 ? 'tư' : D[u]);
+    return out.join(' ');
+  }
+  function words(n) {
+    if (!n) return 'Không đồng';
+    const units = ['', ' nghìn', ' triệu', ' tỷ']; const parts = []; let i = 0, first = true;
+    const groups = []; while (n > 0) { groups.push(n % 1000); n = Math.floor(n / 1000); }
+    for (let g = groups.length - 1; g >= 0; g--) {
+      if (groups[g]) { parts.push(read3(groups[g], !first) + units[g]); first = false; }
+    }
+    const s = parts.join(' ') + ' đồng';
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  }
+
+  function render() {
+    const t = nf.format(amount);
+    $('amt').textContent = t; $('kp-val').textContent = t;
+    $('amt-words').textContent = words(amount);
+    $('submit-tx').textContent = 'Gửi · ' + t + ' ₫';
+    const dual = amount >= LIMIT;
+    $('dual').classList.toggle('is-on', dual);
+    $('route-2').style.opacity = dual ? 1 : 0; $('route-2').style.transform = dual ? 'none' : 'translateX(-8px)';
+    $('over').classList.toggle('hidden', amount <= AVAIL);
+    $('kp-hint').textContent = dual ? 'Cần 2 người duyệt' : amount ? '1 người duyệt · Lan Ngọc' : '';
+    $('kp-hint').style.color = dual ? '#C98A00' : '#6B7290';
+    $('submit').classList.toggle('is-disabled', !amount);
+  }
+
+  document.querySelectorAll('[data-add]').forEach((b) => b.addEventListener('click', () => {
+    amount = Math.min(amount + +b.dataset.add, 999999999); render();
+    $('amt').classList.remove('pop'); void $('amt').offsetWidth; $('amt').classList.add('pop');
+  }));
+  document.querySelectorAll('#keys .key').forEach((k) => k.addEventListener('click', () => {
+    const v = k.dataset.k || k.textContent.trim();
+    let s = String(amount === 0 ? '' : amount);
+    if (v === 'del') s = s.slice(0, -1); else s = (s + v).slice(0, 9);
+    amount = parseInt(s || '0', 10); render();
+    navigator.vibrate?.(4);
+  }));
+
+  /* Category */
+  const cats = [...document.querySelectorAll('.cat')];
+  cats.forEach((c) => c.addEventListener('click', () => {
+    cats.forEach((x) => x.classList.toggle('is-active', x === c));
+    c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop');
+  }));
+
+  /* Note counter (real length) */
+  const note = $('note');
+  const count = () => ($('note-count').textContent = note.value.length + '/200');
+  note.addEventListener('input', count); count();
+
+  /* Receipt attach (simulated upload) */
+  $('attach-btn').addEventListener('click', () => {
+    $('attach-btn').classList.add('hidden'); $('attach-row').classList.remove('hidden'); $('attach-row').classList.add('flex');
+    const bar = $('attach-bar'); bar.style.width = '0'; let p = 0;
+    const id = setInterval(() => {
+      p = Math.min(100, p + 9 + Math.random() * 14); bar.style.width = p + '%';
+      if (p >= 100) { clearInterval(id); $('attach-meta').innerHTML = '<span class="text-lime-600 font-bold">Đã đính kèm</span> · 1,2 MB'; bar.parentElement.classList.add('progress-lime'); bar.style.background = '#B8E62E'; }
+    }, 140);
+  });
+  $('attach-del').addEventListener('click', () => {
+    $('attach-row').classList.add('hidden'); $('attach-row').classList.remove('flex'); $('attach-btn').classList.remove('hidden');
+  });
+
+  /* Submit → approvals */
+  $('submit').addEventListener('click', () => {
+    if (!$('title').value.trim()) { $('title').classList.add('shake'); setTimeout(() => $('title').classList.remove('shake'), 500); return SC.toast('Nhập tiêu đề cho khoản chi', 'edit'); }
+    const btn = $('submit');
+    btn.innerHTML = '<span class="ms spin">progress_activity</span>Đang gửi…'; btn.classList.add('is-disabled');
+    setTimeout(() => {
+      SC.toast(amount >= LIMIT ? 'Đã gửi · chờ Lan Ngọc và Minh Hoàng duyệt' : 'Đã gửi #EXP-1042 · chờ Lan Ngọc duyệt', 'send');
+      setTimeout(() => (location.href = 'approvals.html'), 1100);
+    }, 600);
+  });
+
+  const qa = parseInt(new URLSearchParams(location.search).get('amount'), 10); if (qa > 0) amount = qa;
+  render();
+})();
+</script>
+</body>
+</html>

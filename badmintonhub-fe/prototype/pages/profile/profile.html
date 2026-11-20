@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#F5F6FA">
+<title>Cá nhân · SmashClub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="../../assets/js/theme.js"></script>
+<link rel="stylesheet" href="../../assets/css/app.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+<script src="../../assets/js/shuttle3d.js" defer></script>
+<script src="../../assets/js/app.js" defer></script>
+<style>
+  .ring-wrap { position: relative; width: 112px; height: 112px; flex-shrink: 0; }
+  .ring-wrap svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+  .ring-wrap .avatar { position: absolute; inset: 14px; width: auto; height: auto; font-size: 28px; box-shadow: inset 0 0 0 2px rgba(212,255,58,.25); }
+  .ring-fg { transition: stroke-dashoffset 1.8s cubic-bezier(.16,1,.3,1) .35s; filter: drop-shadow(0 0 6px rgba(212,255,58,.6)); }
+  .ring-tip { position: absolute; right: -4px; bottom: 6px; }
+  /* Flip badges */
+  .badge-card { perspective: 700px; height: 132px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .badge-inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .7s cubic-bezier(.34,1.3,.64,1); }
+  .badge-card.is-flipped .badge-inner { transform: rotateY(180deg); }
+  .badge-face { position: absolute; inset: 0; border-radius: 18px; backface-visibility: hidden; -webkit-backface-visibility: hidden; padding: 10px 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .badge-front { background: #fff; box-shadow: 0 1px 2px rgba(11,16,38,.04), 0 8px 24px -12px rgba(11,16,38,.14); }
+  .badge-back { background: var(--ink); color: #fff; transform: rotateY(180deg); font-size: 11.5px; line-height: 15px; }
+  .medal { width: 52px; height: 52px; border-radius: 99px; display: grid; place-items: center; position: relative; box-shadow: inset 0 -4px 0 rgba(0,0,0,.12), 0 8px 16px -8px rgba(11,16,38,.5); }
+  .medal .ms { font-size: 28px; font-variation-settings: "FILL" 1, "wght" 600; }
+  .medal::after { content: ""; position: absolute; inset: 4px; border-radius: inherit; border: 1.5px dashed rgba(255,255,255,.45); }
+  .badge-card.locked .badge-front { background: #EEF0F6; box-shadow: none; }
+  .badge-card.locked .medal { background: #D6DAE6 !important; color: #9AA0B8 !important; box-shadow: none; }
+  .badge-card:not(.is-flipped):hover .badge-inner { transform: rotateY(-8deg) rotateX(4deg); }
+  .row-link { display: flex; align-items: center; gap: 12px; padding: 12px 0; }
+  .row-link + .row-link { border-top: 1px solid #EEF0F6; }
+</style>
+</head>
+<body>
+<header data-app-header data-kicker="Cá nhân" data-title="Tuấn Kiệt" data-actions="share">
+  <a class="icon-btn" href="settings.html" aria-label="Cài đặt"><span class="ms">settings</span></a>
+</header>
+
+<main class="app-main">
+
+  <!-- 1 · Profile hero -->
+  <section style="perspective:900px">
+    <article class="card-dark !pb-4" data-tilt="4">
+      <div class="absolute -right-4 -top-6 w-32 h-32 depth-2" data-shuttle3d data-variant="mini" data-interactive id="shuttle"></div>
+      <div class="flex items-center gap-4">
+        <div class="ring-wrap" aria-label="Tiến độ lên Vàng I: 79%">
+          <svg viewBox="0 0 112 112">
+            <circle cx="56" cy="56" r="50" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="8"/>
+            <circle class="ring-fg" id="ring" cx="56" cy="56" r="50" fill="none" stroke="#D4FF3A" stroke-width="8" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16"/>
+          </svg>
+          <span class="avatar av-ink">TK</span>
+          <span class="ring-tip chip chip-lime num !h-6">79%</span>
+        </div>
+        <div class="min-w-0 pr-16">
+          <span class="chip chip-gold"><span class="ms ms-fill">workspace_premium</span>Vàng II</span>
+          <p class="mt-1.5 flex items-baseline gap-1"><span class="num text-[34px] leading-9 font-bold" data-count="1420">1.420</span><span class="text-small font-bold text-white/60">Elo</span></p>
+          <p class="text-[12.5px] text-white/70">Còn <b class="text-lime-400">14 Elo</b> lên Vàng I</p>
+        </div>
+      </div>
+      <div class="mt-3 flex items-center gap-1.5 flex-wrap">
+        <span class="chip chip-glass"><span class="ms">sports</span>Ban chuyên môn · Smashers Q7</span>
+        <span class="chip chip-glass"><span class="ms">calendar_today</span>Tham gia 03/2024</span>
+        <a href="profile-edit.html" class="chip chip-glass ml-auto !h-8 !px-3 relative z-[3]"><span class="ms">edit</span>Sửa hồ sơ</a>
+      </div>
+      <div class="mt-4 grid grid-cols-3 gap-2 text-center">
+        <div class="glass py-2.5"><p class="num text-[22px] leading-7 font-bold" data-count="16">16</p><p class="text-[10.5px] text-white/60 font-semibold">Trận T11</p></div>
+        <div class="glass py-2.5"><p class="num text-[22px] leading-7 font-bold text-lime-400" data-count="69" data-format="percent">69%</p><p class="text-[10.5px] text-white/60 font-semibold">Tỷ lệ thắng</p></div>
+        <div class="glass py-2.5"><p class="num text-[22px] leading-7 font-bold flex items-center justify-center gap-0.5"><span class="ms ms-fill text-coral-500 ms-sm">local_fire_department</span><span data-count="4">4</span></p><p class="text-[10.5px] text-white/60 font-semibold">Chuỗi thắng</p></div>
+      </div>
+    </article>
+  </section>
+
+  <!-- 2 · Elo chart -->
+  <section class="card">
+    <div class="section-head"><h2><span class="ms text-court-600">show_chart</span>Elo 30 ngày</h2><a class="link" href="../club/leaderboard.html">BXH CLB<span class="ms ms-sm">chevron_right</span></a></div>
+    <div class="flex items-baseline gap-2">
+      <span class="num text-h1">1.420</span><span class="chip chip-lime-soft"><span class="ms">trending_up</span>+82 Elo</span>
+      <span class="ml-auto text-small text-muted">từ 1.338</span>
+    </div>
+    <svg class="mt-3 w-full h-36" viewBox="0 0 320 140" preserveAspectRatio="none" aria-label="Biểu đồ Elo 30 ngày: từ 1.338 lên 1.420">
+      <defs><linearGradient id="pf-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1E5BFF" stop-opacity=".22"/><stop offset="1" stop-color="#1E5BFF" stop-opacity="0"/></linearGradient></defs>
+      <g stroke="#EEF0F6" stroke-width="1"><line x1="0" y1="35" x2="320" y2="35"/><line x1="0" y1="70" x2="320" y2="70"/><line x1="0" y1="105" x2="320" y2="105"/></g>
+      <line x1="0" y1="14" x2="320" y2="14" stroke="#FFC83D" stroke-width="1.5" stroke-dasharray="4 4"/>
+      <text x="4" y="10" font-size="9" font-weight="700" fill="#9A6A00" font-family="Be Vietnam Pro">Vàng I · 1.434</text>
+      <path d="M0 118 L32 110 L64 122 L96 98 L128 102 L160 86 L192 94 L224 66 L256 74 L288 46 L320 30 L320 140 L0 140Z" fill="url(#pf-fill)"/>
+      <path id="pf-line" d="M0 118 L32 110 L64 122 L96 98 L128 102 L160 86 L192 94 L224 66 L256 74 L288 46 L320 30" fill="none" stroke="#1E5BFF" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="320" cy="30" r="5" fill="#D4FF3A" stroke="#0B1026" stroke-width="2"/>
+    </svg>
+    <div class="flex justify-between text-[10.5px] text-muted font-semibold"><span>20/10</span><span>03/11</span><span>Hôm nay</span></div>
+  </section>
+
+  <!-- 3 · Stats -->
+  <section>
+    <div class="section-head"><h2><span class="ms text-court-600">insights</span>Thống kê tháng 11</h2></div>
+    <div class="grid grid-cols-2 gap-2.5">
+      <div class="card !p-3.5">
+        <p class="text-small text-muted font-semibold">Thắng / Thua</p>
+        <p class="mt-1 num text-[22px] font-bold"><span class="text-court-600" data-count="11">11</span><span class="text-muted mx-1">/</span><span data-count="5">5</span></p>
+        <div class="mt-2 flex h-2 rounded-full overflow-hidden"><i class="bg-court-600" style="width:69%"></i><i class="bg-ink-200 flex-1"></i></div>
+      </div>
+      <div class="card !p-3.5">
+        <p class="text-small text-muted font-semibold">Elo đổi / trận</p>
+        <p class="mt-1 num text-[22px] font-bold text-lime-600">+5,1</p>
+        <p class="text-[11px] text-muted">cao nhất +18 (18/11)</p>
+      </div>
+      <div class="card !p-3.5">
+        <p class="text-small text-muted font-semibold">Đồng đội ăn ý</p>
+        <div class="mt-1.5 flex items-center gap-2"><span class="avatar avatar-sm av-4">MQ</span><div><p class="text-[13px] font-bold">Minh Quân</p><p class="text-[11px] text-muted">thắng 5/6 trận</p></div></div>
+      </div>
+      <div class="card !p-3.5">
+        <p class="text-small text-muted font-semibold">Sân hay chơi</p>
+        <div class="mt-1.5 flex items-center gap-2"><span class="row-icon !w-8 !h-8" style="background:#E6EDFF;color:#1E5BFF"><span class="ms ms-sm">location_on</span></span><div><p class="text-[13px] font-bold">Tân Phong</p><p class="text-[11px] text-muted">12 buổi · Q7</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 · Badges -->
+  <section>
+    <div class="section-head"><h2><span class="ms ms-fill text-gold-500">military_tech</span>Huy hiệu</h2><span class="text-small text-muted">Chạm để lật · 5/6</span></div>
+    <div class="grid grid-cols-3 gap-2.5" data-reveal-children>
+      <div class="badge-card" role="button" tabindex="0" aria-label="Huy hiệu Chuỗi 4 trận">
+        <div class="badge-inner">
+          <div class="badge-face badge-front"><span class="medal" style="background:linear-gradient(145deg,#FF7A6E,#FF5A4E);color:#fff"><span class="ms">local_fire_department</span></span><p class="mt-2 text-[12px] font-extrabold leading-4">Chuỗi 4 trận</p><p class="text-[10.5px] text-muted">đang giữ</p></div>
+          <div class="badge-face badge-back"><span class="ms ms-fill text-coral-500 mb-1">local_fire_department</span><p>Thắng <b class="text-lime-400">4 trận xếp hạng</b> liên tiếp. Thắng thêm 1 trận để lên “Chuỗi 5”.</p></div>
+        </div>
+      </div>
+      <div class="badge-card" role="button" tabindex="0" aria-label="Huy hiệu 16 trận/tháng">
+        <div class="badge-inner">
+          <div class="badge-face badge-front"><span class="medal" style="background:linear-gradient(145deg,#4D7DFF,#1E5BFF);color:#fff"><span class="ms">calendar_month</span></span><p class="mt-2 text-[12px] font-extrabold leading-4">16 trận/tháng</p><p class="text-[10.5px] text-muted">tháng 11</p></div>
+          <div class="badge-face badge-back"><span class="ms ms-fill text-court-400 mb-1">calendar_month</span><p>Chơi <b class="text-lime-400">16 trận</b> trong tháng 11. Chăm nhất nhì CLB!</p></div>
+        </div>
+      </div>
+      <div class="badge-card" role="button" tabindex="0" aria-label="Huy hiệu Smash đầu tiên">
+        <div class="badge-inner">
+          <div class="badge-face badge-front"><span class="medal" style="background:linear-gradient(145deg,#E6FF7A,#B8E62E);color:#0B1026"><span class="ms">bolt</span></span><p class="mt-2 text-[12px] font-extrabold leading-4">Smash đầu tiên</p><p class="text-[10.5px] text-muted">03/2024</p></div>
+          <div class="badge-face badge-back"><span class="ms ms-fill text-lime-400 mb-1">bolt</span><p>Ghi điểm đầu tiên bằng cú <b class="text-lime-400">smash</b> trong trận xếp hạng tại Smashers Q7.</p></div>
+        </div>
+      </div>
+      <div class="badge-card" role="button" tabindex="0" aria-label="Huy hiệu Lên hạng Vàng">
+        <div class="badge-inner">
+          <div class="badge-face badge-front"><span class="medal" style="background:linear-gradient(145deg,#FFD66B,#FFB800);color:#5C3D00"><span class="ms">workspace_premium</span></span><p class="mt-2 text-[12px] font-extrabold leading-4">Lên hạng Vàng</p><p class="text-[10.5px] text-muted">08/2026</p></div>
+          <div class="badge-face badge-back"><span class="ms ms-fill text-gold-400 mb-1">workspace_premium</span><p>Vượt mốc <b class="text-lime-400">1.300 Elo</b> và vào hạng Vàng III.</p></div>
+        </div>
+      </div>
+      <div class="badge-card" role="button" tabindex="0" aria-label="Huy hiệu Trọng tài CLB">
+        <div class="badge-inner">
+          <div class="badge-face badge-front"><span class="medal" style="background:linear-gradient(145deg,#232B52,#0B1026);color:#D4FF3A"><span class="ms">sports</span></span><p class="mt-2 text-[12px] font-extrabold leading-4">Trọng tài CLB</p><p class="text-[10.5px] text-muted">Ban chuyên môn</p></div>
+          <div class="badge-face badge-back"><span class="ms ms-fill text-lime-400 mb-1">sports</span><p>Được giao quyền <b class="text-lime-400">ghép cặp & ghi tỉ số</b> cho các buổi của Smashers Q7.</p></div>
+        </div>
+      </div>
+      <div class="badge-card locked" role="button" tabindex="0" aria-label="Huy hiệu Bạch Kim (chưa mở)">
+        <div class="badge-inner">
+          <div class="badge-face badge-front"><span class="medal"><span class="ms">lock</span></span><p class="mt-2 text-[12px] font-extrabold leading-4 text-muted">Bạch Kim</p><p class="text-[10.5px] text-muted">còn 80 Elo</p></div>
+          <div class="badge-face badge-back"><span class="ms text-white/50 mb-1">lock</span><p>Đạt <b class="text-lime-400">1.500 Elo</b> để mở khoá. Bạn còn 80 Elo nữa.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 · My clubs -->
+  <section>
+    <div class="section-head"><h2><span class="ms text-court-600">groups_3</span>CLB của tôi</h2><a class="link" href="../club/clubs.html">Tất cả<span class="ms ms-sm">chevron_right</span></a></div>
+    <div class="card !py-1">
+      <a href="../club/club.html" class="row-link">
+        <span class="w-11 h-11 rounded-2xl grid place-items-center font-num font-bold text-[13px]" style="background:#D4FF3A;color:#0B1026">SQ7</span>
+        <div class="flex-1 min-w-0"><p class="text-[14px] font-bold">CLB Smashers Q7</p><p class="text-small text-muted">24 thành viên · T3 · T5 · T7 · CN</p></div>
+        <span class="chip chip-court">CLB chính</span><span class="ms ms-sm text-ink-300">chevron_right</span>
+      </a>
+      <a href="#" class="row-link" data-toast="Hội Cầu Lông IT SG — chuyển CLB ở bản sau" data-toast-icon="swap_horiz">
+        <span class="w-11 h-11 rounded-2xl grid place-items-center font-num font-bold text-[13px] bg-ink-900 text-white">IT</span>
+        <div class="flex-1 min-w-0"><p class="text-[14px] font-bold">Hội Cầu Lông IT SG</p><p class="text-small text-muted">18 thành viên · Thứ 7 · 08:00</p></div>
+        <span class="ms ms-sm text-ink-300">chevron_right</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- 6 · Club admin -->
+  <section>
+    <div class="section-head"><h2><span class="ms text-gold-600">shield_person</span>Quản trị CLB</h2><span class="chip chip-gold"><span class="ms ms-fill">workspace_premium</span>Ban chuyên môn</span></div>
+    <div class="card !py-1">
+      <a href="../club/members.html" class="row-link">
+        <span class="row-icon" style="background:#0B1026;color:#D4FF3A"><span class="ms">manage_accounts</span></span>
+        <div class="flex-1 min-w-0"><p class="text-[14px] font-bold">Thành viên & phân quyền</p><p class="text-small text-muted">1 yêu cầu tham gia đang chờ</p></div>
+        <span class="chip chip-court">1</span><span class="ms ms-sm text-ink-300">chevron_right</span>
+      </a>
+      <a href="../admin/security-log.html" class="row-link">
+        <span class="row-icon" style="background:#EEF0F6;color:#232B52"><span class="ms">shield_lock</span></span>
+        <div class="flex-1 min-w-0"><p class="text-[14px] font-bold">Nhật ký bảo mật</p><p class="text-small text-muted">Phần chuyên môn & giải đấu</p></div>
+        <span class="ms ms-sm text-ink-300">chevron_right</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- 7 · Settings -->
+  <section>
+    <div class="section-head"><h2><span class="ms text-court-600">settings</span>Cài đặt</h2><a class="link" href="settings.html">Tất cả cài đặt<span class="ms ms-sm">chevron_right</span></a></div>
+    <div class="card !py-1">
+      <label class="row-link cursor-pointer">
+        <span class="row-icon" style="background:#E6EDFF;color:#1E5BFF"><span class="ms">notifications</span></span>
+        <div class="flex-1 min-w-0"><p class="text-[14px] font-bold">Thông báo</p><p class="text-small text-muted" id="noti-sub">Buổi mới, nhắc phí, kết quả trận</p></div>
+        <input type="checkbox" class="toggle" id="noti" checked>
+      </label>
+      <button class="row-link w-full text-left" data-sheet-open="lang">
+        <span class="row-icon" style="background:#F4FFD1;color:#5E7A00"><span class="ms">translate</span></span>
+        <div class="flex-1 min-w-0"><p class="text-[14px] font-bold">Ngôn ngữ</p><p class="text-small text-muted" id="lang-sub">Tiếng Việt</p></div>
+        <span class="ms ms-sm text-ink-300">chevron_right</span>
+      </button>
+      <a href="settings.html" class="row-link">
+        <span class="row-icon" style="background:#EEF0F6;color:#232B52"><span class="ms">lock</span></span>
+        <div class="flex-1 min-w-0"><p class="text-[14px] font-bold">Quyền riêng tư</p><p class="text-small text-muted">Hồ sơ: chỉ thành viên CLB</p></div>
+        <span class="ms ms-sm text-ink-300">chevron_right</span>
+      </a>
+      <button class="row-link w-full text-left" data-sheet-open="logout">
+        <span class="row-icon" style="background:#FFE9E6;color:#E0392D"><span class="ms">logout</span></span>
+        <div class="flex-1 min-w-0"><p class="text-[14px] font-bold text-coral-600">Đăng xuất</p></div>
+      </button>
+    </div>
+    <p class="mt-3 text-center text-[11px] text-muted">SmashClub · bản prototype 0.1</p>
+  </section>
+</main>
+
+<nav data-app-nav data-active="profile"></nav>
+
+<!-- Language sheet -->
+<div class="sheet" id="lang">
+  <h3 class="sheet__title">Ngôn ngữ</h3>
+  <p class="text-small text-muted mb-3">Áp dụng cho toàn bộ app</p>
+  <div class="flex flex-col gap-2" id="lang-list">
+    <button class="card-flat flex items-center gap-3 !p-3.5 text-left" data-lang="Tiếng Việt"><span class="text-[20px]">🇻🇳</span><span class="flex-1 font-bold">Tiếng Việt</span><span class="ms ms-fill text-court-600">check_circle</span></button>
+    <button class="card-flat flex items-center gap-3 !p-3.5 text-left" data-lang="English"><span class="text-[20px]">🇬🇧</span><span class="flex-1 font-bold">English</span><span class="ms text-ink-300">radio_button_unchecked</span></button>
+  </div>
+</div>
+
+<!-- Logout sheet -->
+<div class="sheet" id="logout">
+  <div class="text-center">
+    <span class="mx-auto w-14 h-14 rounded-2xl grid place-items-center" style="background:#FFE9E6;color:#E0392D"><span class="ms ms-lg">logout</span></span>
+    <h3 class="sheet__title mt-3">Đăng xuất khỏi SmashClub?</h3>
+    <p class="text-small text-muted">Lịch đăng ký buổi tối nay của bạn vẫn được giữ.</p>
+  </div>
+  <div class="mt-5 flex gap-2">
+    <button class="btn btn-ghost flex-1" data-sheet-close>Ở lại</button>
+    <a href="../auth/login.html" class="btn btn-danger flex-1" data-success="Đã đăng xuất" data-toast-icon="logout" data-delay="700">Đăng xuất</a>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  // Elo ring → 79% toward Vàng I
+  const ring = document.getElementById('ring'), C = 2 * Math.PI * 50;
+  const go = () => (ring.style.strokeDashoffset = C * (1 - 0.79));
+  if (SC.reduced) { ring.style.transition = 'none'; go(); } else new IntersectionObserver(([e], o) => { if (e.isIntersecting) { requestAnimationFrame(go); o.disconnect(); } }).observe(ring);
+
+  // Elo line draw
+  const line = document.getElementById('pf-line');
+  if (!SC.reduced) {
+    const L = line.getTotalLength(); line.style.strokeDasharray = L; line.style.strokeDashoffset = L;
+    new IntersectionObserver(([e], o) => { if (e.isIntersecting) { line.style.transition = 'stroke-dashoffset 1.6s cubic-bezier(.16,1,.3,1) .2s'; line.style.strokeDashoffset = 0; o.disconnect(); } }).observe(line);
+  }
+
+  // Badge flip
+  document.querySelectorAll('.badge-card').forEach((c) => {
+    const flip = () => { c.classList.toggle('is-flipped'); navigator.vibrate?.(8); };
+    c.addEventListener('click', flip);
+    c.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); } });
+  });
+
+  // Tap the hero shuttle → smash
+  document.getElementById('shuttle').addEventListener('click', (e) => { e.currentTarget._shuttle?.smash?.(); });
+
+  // Notifications toggle
+  document.getElementById('noti').addEventListener('change', (e) => {
+    document.getElementById('noti-sub').textContent = e.target.checked ? 'Buổi mới, nhắc phí, kết quả trận' : 'Đã tắt · vẫn nhận thông báo bảo mật';
+    SC.toast(e.target.checked ? 'Đã bật thông báo' : 'Đã tắt thông báo', e.target.checked ? 'notifications_active' : 'notifications_off');
+  });
+
+  // Language
+  document.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', () => {
+    document.querySelectorAll('[data-lang] .ms').forEach((i) => { i.textContent = 'radio_button_unchecked'; i.className = 'ms text-ink-300'; });
+    const ic = b.querySelector('.ms'); ic.textContent = 'check_circle'; ic.className = 'ms ms-fill text-court-600';
+    document.getElementById('lang-sub').textContent = b.dataset.lang;
+    SC.closeSheet('lang');
+    SC.toast(b.dataset.lang === 'English' ? 'Bản tiếng Anh sẽ có ở bản sau' : 'Đã chọn Tiếng Việt', 'translate');
+  }));
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#F5F6FA">
+<title>CLB Smashers Q7 · SmashClub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="../../assets/js/theme.js"></script>
+<link rel="stylesheet" href="../../assets/css/app.css">
+<script src="../../assets/js/app.js" defer></script>
+<style>
+  .club-logo { width: 64px; height: 64px; border-radius: 20px; flex-shrink: 0; position: relative;
+    background: linear-gradient(145deg, #D4FF3A 0%, #B8E62E 100%); box-shadow: 0 10px 24px -8px rgba(212,255,58,.55), inset 0 -3px 0 rgba(11,16,38,.12);
+    display: grid; place-items: center; transform: translateZ(30px); }
+  .club-logo svg { width: 44px; height: 44px; }
+  .day-pill { flex: 1; height: 44px; border-radius: 13px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; background: rgba(255,255,255,.07); color: rgba(255,255,255,.5); }
+  .day-pill small { font-size: 9.5px; font-weight: 600; opacity: .8; }
+  .day-pill.on { background: rgba(255,255,255,.14); color: #fff; }
+  .day-pill.today { background: var(--lime); color: var(--ink); box-shadow: 0 6px 18px -6px rgba(212,255,58,.7); }
+  .podium { display: grid; grid-template-columns: 1fr 1.15fr 1fr; align-items: end; gap: 8px; }
+  .podium .step { border-radius: 14px 14px 6px 6px; display: grid; place-items: center; font-family: "Space Grotesk"; font-weight: 700; color: var(--ink); }
+</style>
+</head>
+<body>
+<header data-app-header data-kicker="CLB · Lập 03/2024" data-title="CLB Smashers Q7" data-back="clubs" data-actions="share,bell"></header>
+
+<main class="app-main">
+  <div data-club-tabs data-active="overview"></div>
+
+  <!-- 1 · Club hero -->
+  <section style="perspective:900px">
+    <article class="card-dark" data-tilt="5">
+      <div class="flex items-center gap-3">
+        <div class="club-logo" aria-label="Logo CLB Smashers Q7">
+          <svg viewBox="0 0 44 44" fill="none">
+            <path d="M22 3 38 9v12c0 10-7 17-16 20C13 38 6 31 6 21V9l16-6Z" fill="#0B1026"/>
+            <path d="M22 7.5 34.5 12v9c0 7.8-5.3 13.4-12.5 15.9C14.8 34.4 9.5 28.8 9.5 21v-9L22 7.5Z" stroke="#D4FF3A" stroke-opacity=".35" stroke-width="1"/>
+            <text x="22" y="25.5" text-anchor="middle" font-family="Space Grotesk" font-weight="700" font-size="11" fill="#D4FF3A" letter-spacing="-.5">SQ7</text>
+            <path d="M15 30.5c4.5 1.6 9.5 1.6 14 0" stroke="#1E5BFF" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-1.5">
+            <span class="chip chip-glass"><span class="ms ms-fill text-lime-400">verified</span>CLB chính</span>
+            <span class="chip chip-glass">Bạn: Ban chuyên môn</span>
+          </div>
+          <h2 class="mt-1.5 text-h2 font-extrabold">Smashers Q7</h2>
+          <p class="text-[12.5px] text-white/65 flex items-center gap-1"><span class="ms ms-xs text-lime-400">location_on</span>Sân Tân Phong · 12 Nguyễn Thị Thập, Q7</p>
+        </div>
+      </div>
+
+      <div class="mt-4 grid grid-cols-2 gap-2">
+        <div class="glass p-3">
+          <p class="text-[11px] text-white/60 font-semibold flex items-center gap-1"><span class="ms ms-xs">groups</span>Thành viên</p>
+          <p class="num text-[24px] leading-7 font-bold" data-count="24">24</p>
+        </div>
+        <a href="../wallet/wallet.html" class="glass p-3 block">
+          <p class="text-[11px] text-white/60 font-semibold flex items-center gap-1"><span class="ms ms-xs">account_balance_wallet</span>Quỹ CLB</p>
+          <p class="money text-[20px] leading-7 text-lime-400" data-count="3450000" data-format="money">3.450.000 ₫</p>
+        </a>
+        <div class="glass p-3">
+          <p class="text-[11px] text-white/60 font-semibold flex items-center gap-1"><span class="ms ms-xs">event_repeat</span>Lịch chơi</p>
+          <p class="num text-[24px] leading-7 font-bold"><span data-count="4">4</span><span class="text-[13px] text-white/60 font-semibold ml-1">buổi/tuần</span></p>
+        </div>
+        <div class="glass p-3">
+          <p class="text-[11px] text-white/60 font-semibold flex items-center gap-1"><span class="ms ms-xs">equalizer</span>Elo trung bình</p>
+          <p class="num text-[24px] leading-7 font-bold"><span data-count="1398">1.398</span><span class="chip chip-gold ml-1.5 align-middle">Vàng II</span></p>
+        </div>
+      </div>
+
+      <div class="mt-3 flex gap-1.5" aria-label="Lịch cố định">
+        <div class="day-pill">T2</div>
+        <div class="day-pill on">T3<small>19:30</small></div>
+        <div class="day-pill">T4</div>
+        <div class="day-pill today">T5<small>Hôm nay</small></div>
+        <div class="day-pill">T6</div>
+        <div class="day-pill on">T7<small>19:30</small></div>
+        <div class="day-pill on">CN<small>08:00</small></div>
+      </div>
+    </article>
+  </section>
+
+  <!-- Plan: CLB Pro upsell (or Pro chip when ?pro=1) -->
+  <a href="../billing/paywall.html" class="card flex items-center gap-3" id="pro-card">
+    <span class="row-icon" style="background:#FFF4D1;color:#9A6A00"><span class="ms ms-fill">workspace_premium</span></span>
+    <div class="flex-1 min-w-0">
+      <p class="text-[14px] font-bold flex items-center gap-1.5">CLB Pro <span class="chip chip-coral num">24/20 thành viên</span></p>
+      <p class="text-small text-muted truncate">Không giới hạn thành viên · dùng thử 30 ngày</p>
+    </div>
+    <span class="btn btn-primary btn-sm shrink-0">Nâng cấp</span>
+  </a>
+  <div class="items-center gap-2 hidden" id="pro-chip">
+    <span class="chip chip-lg rally-stripe pop"><span class="ms ms-fill">workspace_premium</span>Pro · dùng thử 30 ngày</span>
+    <span class="text-small text-muted">đến 19/12/2026</span>
+  </div>
+  <script>if (new URLSearchParams(location.search).get('pro') === '1') { document.getElementById('pro-card').remove(); document.getElementById("pro-chip").classList.replace("hidden", "flex"); }</script>
+
+  <!-- 2 · Tonight -->
+  <section>
+    <div class="section-head"><h2><span class="ms text-court-600">sports_tennis</span>Buổi tối nay</h2><a class="link" href="../sessions/calendar.html">Lịch<span class="ms ms-sm">chevron_right</span></a></div>
+    <a href="../sessions/session-detail.html" class="card block">
+      <div class="flex items-center gap-2">
+        <span class="chip rally-stripe"><span class="live-dot" style="background:#0B1026"></span>TỐI NAY</span>
+        <span class="chip chip-court"><span class="ms">alarm</span>19:30 – 21:30</span>
+        <span class="ml-auto text-small text-muted">sân 3 & 4</span>
+      </div>
+      <h3 class="mt-2.5 text-h3">Giao lưu thường kỳ Thứ 5</h3>
+      <div class="mt-3 flex items-center justify-between">
+        <div class="avatar-stack">
+          <span class="avatar avatar-sm av-1">MH</span><span class="avatar avatar-sm av-2">HN</span><span class="avatar avatar-sm av-3">BP</span><span class="avatar avatar-sm av-ink">TK</span><span class="avatar avatar-sm av-5">LN</span><span class="avatar avatar-sm av-4">+2</span>
+        </div>
+        <div class="text-right">
+          <p class="money text-[18px] leading-6 text-court-600">65.000 ₫</p>
+          <p class="text-[11px] text-muted">mỗi người · tất toán sau buổi</p>
+        </div>
+      </div>
+      <div class="mt-3 flex items-center gap-2">
+        <div class="progress flex-1"><i data-progress="87.5"></i></div>
+        <span class="num text-small font-bold">7/8</span>
+        <span class="chip chip-lime-soft">Còn 1 slot</span>
+      </div>
+    </a>
+  </section>
+
+  <!-- 3 · Shortcuts -->
+  <section>
+    <div class="grid grid-cols-4 gap-2.5" data-reveal-children>
+      <a href="feed.html" class="card !p-3 flex flex-col items-center gap-2 text-center active:scale-95 transition-transform">
+        <span class="row-icon relative" style="background:#E6EDFF;color:#1E5BFF"><span class="ms">forum</span><i class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-coral-500 text-white text-[9px] font-bold grid place-items-center">3</i></span><span class="text-[12px] font-bold leading-4">Bảng tin</span>
+      </a>
+      <a href="../wallet/wallet.html" class="card !p-3 flex flex-col items-center gap-2 text-center active:scale-95 transition-transform">
+        <span class="row-icon" style="background:#FFF4D1;color:#9A6A00"><span class="ms">account_balance_wallet</span></span><span class="text-[12px] font-bold leading-4">Quỹ</span>
+      </a>
+      <a href="leaderboard.html" class="card !p-3 flex flex-col items-center gap-2 text-center active:scale-95 transition-transform">
+        <span class="row-icon" style="background:#F4FFD1;color:#5E7A00"><span class="ms">leaderboard</span></span><span class="text-[12px] font-bold leading-4">Xếp hạng</span>
+      </a>
+      <a href="members.html" class="card !p-3 flex flex-col items-center gap-2 text-center active:scale-95 transition-transform">
+        <span class="row-icon" style="background:#0B1026;color:#D4FF3A"><span class="ms">group</span></span><span class="text-[12px] font-bold leading-4">Thành viên</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- 4 · Pinned post -->
+  <section>
+    <div class="section-head"><h2><span class="ms ms-fill text-coral-500">push_pin</span>Bài ghim</h2><a class="link" href="feed.html">Bảng tin<span class="ms ms-sm">chevron_right</span></a></div>
+    <a href="post-detail.html" class="card block">
+      <div class="flex items-center gap-2.5">
+        <span class="avatar av-1">MH</span>
+        <div class="min-w-0 flex-1">
+          <p class="text-[13.5px] font-bold">Minh Hoàng <span class="chip chip-gold ml-1">Chủ nhiệm</span></p>
+          <p class="text-small text-muted">Thông báo · 2 ngày trước</p>
+        </div>
+      </div>
+      <div class="mt-3 rounded-2xl p-3.5 relative overflow-hidden" style="background:linear-gradient(120deg,#0B1026 0%,#1E2C66 100%)">
+        <span class="chip rally-stripe">GIẢI NỘI BỘ</span>
+        <p class="mt-2 text-white font-extrabold text-[17px] leading-6">Giải nội bộ tháng 12: đăng ký trước 30/11</p>
+        <p class="text-white/65 text-small mt-0.5">Đôi nam · Đôi nữ · Đôi nam nữ · chia bảng theo Elo</p>
+        <svg class="absolute right-2 top-2 w-14 h-14 opacity-25" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21.2c1.6 0 2.7-1.2 2.7-2.6S13.6 16 12 16s-2.7 1.2-2.7 2.6 1.1 2.6 2.7 2.6Z" fill="#D4FF3A"/><path d="M9.6 16.4 5 4.2l3.4 1.2L12 3l3.6 2.4L19 4.2l-4.6 12.2" stroke="#fff" stroke-width="1.2"/></svg>
+      </div>
+      <div class="mt-3 flex items-center gap-3 text-small text-muted font-semibold">
+        <span>👍 🔥 🏸 18</span><span>9 bình luận</span>
+        <span class="btn btn-primary btn-sm ml-auto" data-success="Đã đăng ký Giải nội bộ tháng 12" data-toast-icon="emoji_events"><span class="ms ms-sm">how_to_reg</span>Đăng ký</span>
+      </div>
+    </a>
+  </section>
+
+  <!-- 5 · Top Elo -->
+  <section class="card">
+    <div class="section-head"><h2><span class="ms text-court-600">military_tech</span>Top Elo CLB</h2><a class="link" href="leaderboard.html">BXH<span class="ms ms-sm">chevron_right</span></a></div>
+    <div class="podium">
+      <div class="text-center">
+        <span class="avatar av-2 mx-auto">HN</span>
+        <p class="mt-1 text-[12px] font-bold">Hải Nam</p><p class="num text-[12px] text-muted">1.548</p>
+        <div class="step mt-1.5 h-12" style="background:#E4E7F0">2</div>
+      </div>
+      <div class="text-center">
+        <span class="ms ms-fill text-gold-500">workspace_premium</span>
+        <span class="avatar avatar-lg av-1 mx-auto">MH</span>
+        <p class="mt-1 text-[12.5px] font-extrabold">Minh Hoàng</p><p class="num text-[12px] text-muted">1.612 · Bạch Kim II</p>
+        <div class="step mt-1.5 h-16" style="background:#D4FF3A">1</div>
+      </div>
+      <div class="text-center">
+        <span class="avatar av-3 mx-auto">BP</span>
+        <p class="mt-1 text-[12px] font-bold">Bích Phương</p><p class="num text-[12px] text-muted">1.486</p>
+        <div class="step mt-1.5 h-9" style="background:#FFF4D1">3</div>
+      </div>
+    </div>
+    <p class="mt-3 text-small text-muted text-center">Bạn đang hạng <b class="text-ink-900">4</b> · Tuấn Kiệt <span class="num font-bold text-ink-900">1.420</span></p>
+  </section>
+
+  <!-- 6 · Admin -->
+  <section>
+    <div class="section-head"><h2><span class="ms text-gold-600">shield_person</span>Quản trị</h2><span class="chip chip-gold"><span class="ms ms-fill">workspace_premium</span>Ban chuyên môn</span></div>
+    <div class="card !py-1">
+      <div class="list">
+        <a href="../wallet/approvals.html" class="list-row">
+          <span class="row-icon" style="background:#FFF4D1;color:#9A6A00"><span class="ms">fact_check</span></span>
+          <div class="flex-1 min-w-0">
+            <p class="text-[14px] font-bold">Phê duyệt chi</p>
+            <p class="text-small text-muted truncate">#EXP-1042 · #EXP-1043 đang chờ</p>
+          </div>
+          <span class="chip chip-coral">2 chờ</span><span class="ms ms-sm text-ink-400">chevron_right</span>
+        </a>
+        <a href="members.html?f=pending" class="list-row">
+          <span class="row-icon" style="background:#E6EDFF;color:#1E5BFF"><span class="ms">person_add</span></span>
+          <div class="flex-1 min-w-0">
+            <p class="text-[14px] font-bold">Yêu cầu tham gia</p>
+            <p class="text-small text-muted truncate">Lê Mai Trang · gửi sáng nay</p>
+          </div>
+          <span class="avatar avatar-sm av-6">MT</span><span class="ms ms-sm text-ink-400">chevron_right</span>
+        </a>
+        <a href="club-invite.html" class="list-row">
+          <span class="row-icon" style="background:#F4FFD1;color:#5E7A00"><span class="ms">qr_code_2</span></span>
+          <div class="flex-1 min-w-0">
+            <p class="text-[14px] font-bold">Mời thành viên</p>
+            <p class="text-small text-muted truncate">QR · link · đã dùng 5 lần</p>
+          </div>
+          <span class="chip chip-lime-soft num">Q7SMSH</span><span class="ms ms-sm text-ink-400">chevron_right</span>
+        </a>
+        <a href="../admin/security-log.html" class="list-row">
+          <span class="row-icon" style="background:#0B1026;color:#D4FF3A"><span class="ms">shield_lock</span></span>
+          <div class="flex-1 min-w-0">
+            <p class="text-[14px] font-bold">Nhật ký bảo mật</p>
+            <p class="text-small text-muted truncate">Mới nhất: #AUD-88219 · 10:24 hôm nay</p>
+          </div>
+          <span class="ms ms-sm text-ink-400">chevron_right</span>
+        </a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<nav data-app-nav data-active="club"></nav>
+</body>
+</html>

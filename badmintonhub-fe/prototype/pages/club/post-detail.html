@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#F5F6FA">
+<title>Bài viết · SmashClub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="../../assets/js/theme.js"></script>
+<link rel="stylesheet" href="../../assets/css/app.css">
+<script src="../../assets/js/app.js" defer></script>
+<style>
+  body.no-nav .app-main { padding-bottom: calc(var(--safe-b) + 104px); }
+  .role { height: 20px; padding: 0 7px; font-size: 10.5px; }
+  /* video */
+  .video { position: relative; aspect-ratio: 16 / 10; border-radius: 18px; overflow: hidden; isolation: isolate; background: linear-gradient(160deg, #1E5BFF 0%, #141B3A 55%, #070A1A 100%); }
+  .video svg.scene { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .video .play { position: absolute; left: 50%; top: 50%; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 99px; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.3); backdrop-filter: blur(10px); color: #fff; display: grid; place-items: center; transition: transform .3s var(--ease-spring), opacity .3s; }
+  .video .play::before { content: ""; position: absolute; inset: -8px; border-radius: inherit; border: 2px solid rgba(212,255,58,.55); animation: ring 2s infinite; }
+  @keyframes ring { 0% { transform: scale(.85); opacity: 1; } 100% { transform: scale(1.35); opacity: 0; } }
+  .video.is-playing .play { opacity: 0; transform: scale(.6); pointer-events: none; }
+  .video .bar { position: absolute; left: 12px; right: 12px; bottom: 10px; height: 4px; border-radius: 9px; background: rgba(255,255,255,.22); overflow: hidden; }
+  .video .bar i { display: block; height: 100%; width: 0; background: var(--lime); }
+  .video .remain { position: absolute; right: 12px; top: 12px; opacity: 0; transform: scale(.6); transition: opacity .3s, transform .4s var(--ease-spring); font: 700 30px/1 "Space Grotesk", sans-serif; color: #fff; text-shadow: 0 4px 18px rgba(0,0,0,.5); }
+  .video.is-playing .remain { opacity: 1; transform: none; }
+  .video .shuttle { offset-path: path("M40 150 C 120 30, 210 20, 300 120"); offset-rotate: auto; offset-distance: 0%; }
+  .video.is-playing .shuttle { animation: fly-shuttle 1.5s cubic-bezier(.3,.1,.3,1) infinite; }
+  @keyframes fly-shuttle { to { offset-distance: 100%; } }
+
+  /* reactions */
+  .rx { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .rx button { height: 48px; border-radius: 14px; background: #EEF0F6; display: flex; align-items: center; justify-content: center; gap: 6px; font-weight: 700; font-size: 13px; transition: background .2s, transform .3s var(--ease-spring), box-shadow .2s; }
+  .rx button .e { font-size: 20px; transition: transform .35s var(--ease-spring); }
+  .rx button.is-on { background: #E6EDFF; color: #0F3FCC; box-shadow: inset 0 0 0 1.5px var(--court); }
+  .rx button.is-on .e { transform: scale(1.2) rotate(-8deg); }
+  .rx button:active { transform: scale(.92); }
+  .fly { position: fixed; z-index: 140; font-size: 30px; pointer-events: none; }
+
+  /* comments */
+  .cmt { display: flex; gap: 10px; }
+  .cmt__bubble { background: #F1F3F8; border-radius: 4px 16px 16px 16px; padding: 9px 12px; }
+  .cmt__bubble.is-author { background: #E6EDFF; }
+  .cmt__meta { display: flex; align-items: center; gap: 14px; margin: 4px 0 0 10px; font-size: 11.5px; font-weight: 700; color: var(--muted); }
+  .cmt__meta button:hover { color: var(--court); }
+  .cmt__meta .liked { color: var(--court); }
+  .replies { margin: 10px 0 0 0; padding-left: 12px; border-left: 2px solid #E4E7F0; display: flex; flex-direction: column; gap: 12px; }
+  .cmt.is-new { animation: slide-in .6s var(--ease-spring) both; }
+  .cmt.is-new .cmt__bubble { animation: flash 1.8s ease-out; }
+  @keyframes slide-in { from { opacity: 0; transform: translateX(28px) scale(.96); } }
+  @keyframes flash { 0% { box-shadow: 0 0 0 2px var(--lime); } 100% { box-shadow: 0 0 0 2px transparent; } }
+
+  /* sticky composer */
+  .composer { position: fixed; left: 0; right: 0; bottom: 0; margin: 0 auto; max-width: var(--app-w); z-index: 40; background: rgba(255,255,255,.94); backdrop-filter: blur(16px);
+    border-top: 1px solid var(--line); padding: 8px 12px calc(10px + var(--safe-b)); }
+  .replying { display: none; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); padding: 0 4px 6px; }
+  .replying.is-on { display: flex; animation: slide-up .3s var(--ease-out); }
+  @keyframes slide-up { from { opacity: 0; transform: translateY(6px); } }
+  .composer input { flex: 1; min-width: 0; height: 44px; border-radius: 99px; border: 1.5px solid var(--line); background: #F5F6FA; padding: 0 14px; font-size: 14px; outline: none; transition: border-color .2s, background .2s; }
+  .composer input:focus { border-color: var(--court); background: #fff; }
+  .send { width: 44px; height: 44px; border-radius: 99px; background: var(--court); color: #fff; display: grid; place-items: center; flex-shrink: 0; transition: transform .3s var(--ease-spring), opacity .2s; box-shadow: 0 8px 18px -8px rgba(30,91,255,.8); }
+  .send:disabled { opacity: .35; box-shadow: none; }
+  .send:not(:disabled):active { transform: scale(.88) rotate(-12deg); }
+</style>
+</head>
+<body>
+<header data-app-header data-kicker="Bảng tin · Smashers Q7" data-title="Bài viết" data-back="feed" data-actions="share,more"></header>
+
+<main class="app-main">
+
+  <!-- Post -->
+  <article class="card">
+    <div class="flex items-center gap-3">
+      <span class="avatar av-3">BP</span>
+      <div class="flex-1 min-w-0">
+        <div class="flex items-center gap-1.5 flex-wrap"><b class="text-[14.5px]">Bích Phương</b><span class="chip chip-court role">Ban chuyên môn</span><span class="chip chip-gold role">Vàng I · 1.486</span></div>
+        <p class="text-[11.5px] text-muted">Hôm nay 18:52 · Khoảnh khắc · Thành viên CLB</p>
+      </div>
+    </div>
+    <p class="mt-3 text-[15px] leading-[23px]">Pha smash khép lại game 3 của <b class="text-court-600">@Tuấn Kiệt</b> tối qua ở Thần Sơn. 9 giây mà xem đi xem lại chục lần 🔥🏸</p>
+
+    <div class="video mt-3" id="video" data-len="9">
+      <svg class="scene" viewBox="0 0 340 212" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs><linearGradient id="floor2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E8C6B" stop-opacity="0"/><stop offset="1" stop-color="#0E8C6B" stop-opacity=".55"/></linearGradient></defs>
+        <polygon points="70,212 270,212 222,96 118,96" fill="url(#floor2)"/>
+        <g fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.4"><polygon points="70,212 270,212 222,96 118,96"/><line x1="170" y1="96" x2="170" y2="212"/><line x1="96" y1="150" x2="244" y2="150"/><line x1="84" y1="180" x2="256" y2="180"/></g>
+        <rect x="108" y="74" width="124" height="24" fill="rgba(255,255,255,.08)" stroke="#fff" stroke-opacity=".7"/>
+        <path d="M40 150 C 120 30, 210 20, 300 120" fill="none" stroke="#D4FF3A" stroke-opacity=".5" stroke-width="2" stroke-dasharray="3 6"/>
+        <g class="shuttle"><circle r="5" fill="#D4FF3A"/><path d="M-4 -2 L-16 -8 L-16 8 L-4 2Z" fill="#fff"/></g>
+      </svg>
+      <span class="chip chip-glass absolute left-3 top-3"><span class="ms">sports_tennis</span>Thần Sơn · 18/11 · game 3</span>
+      <span class="chip absolute left-3 bottom-6 !bg-[rgba(11,16,38,.6)] text-white num" id="dur">0:09</span>
+      <span class="remain" id="remain">9s</span>
+      <button class="play" aria-label="Phát video"><span class="ms ms-fill ms-lg">play_arrow</span></button>
+      <div class="bar"><i></i></div>
+    </div>
+
+    <a href="leaderboard.html" class="mt-3 card-dark block !p-4">
+      <div class="flex items-center gap-2"><span class="chip chip-glass">Đôi nam · Xếp hạng</span><span class="text-[11.5px] text-white/60">18/11 · Sân Thần Sơn</span><span class="chip chip-lime ml-auto"><span class="ms">arrow_upward</span>+18 Elo</span></div>
+      <div class="mt-3 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+        <div><p class="text-[13.5px] font-extrabold flex items-center gap-1"><i class="w-2 h-2 rounded-full bg-lime-400"></i>Tuấn Kiệt</p><p class="text-small text-white/60 pl-3">Minh Quân</p><p class="text-micro text-lime-400 pl-3 mt-0.5">THẮNG</p></div>
+        <p class="num text-[34px] leading-9 font-bold">2<span class="text-white/40 mx-1">–</span>1</p>
+        <div class="text-right"><p class="text-[13.5px] font-bold text-white/75">Văn Đức</p><p class="text-small text-white/60">Hải Nam</p><p class="text-micro text-white/40 mt-0.5">THUA</p></div>
+      </div>
+      <div class="mt-3 glass px-3 py-2 flex justify-between text-small num"><span>G1 <b>21–18</b></span><span class="text-white/60">G2 <b>19–21</b></span><span>G3 <b class="text-lime-400">21–15</b></span></div>
+      <p class="mt-2 text-[12px] text-white/70 flex items-center justify-between">Kỳ vọng thắng 43% · K = 32<span class="font-bold text-lime-400">Xem bảng xếp hạng ›</span></p>
+    </a>
+
+    <div class="mt-4 flex items-center justify-between text-small text-muted">
+      <span class="flex items-center gap-1.5"><span class="text-[15px]">👍🔥🏸</span><b class="text-ink-900 num" id="rxTotal">24</b> lượt thích</span>
+      <span><b class="text-ink-900 num" id="cmtTotal">6</b> bình luận</span>
+    </div>
+    <div class="rx mt-3" id="rx">
+      <button data-e="👍" data-n="12" aria-label="Thích"><span class="e">👍</span><span class="num">12</span></button>
+      <button data-e="🔥" data-n="7" aria-label="Cháy"><span class="e">🔥</span><span class="num">7</span></button>
+      <button data-e="🏸" data-n="4" aria-label="Đỉnh"><span class="e">🏸</span><span class="num">4</span></button>
+      <button data-e="😂" data-n="1" aria-label="Haha"><span class="e">😂</span><span class="num">1</span></button>
+    </div>
+  </article>
+
+  <!-- Comments -->
+  <section class="card">
+    <div class="section-head">
+      <h2>Bình luận <span class="chip num" id="cmtChip">6</span></h2>
+      <div class="seg !p-[3px]" style="width:168px" data-seg-for="sort"><button data-seg="top" class="!h-[30px] !text-[12px] is-active">Nổi bật</button><button data-seg="new" class="!h-[30px] !text-[12px]">Mới nhất</button></div>
+    </div>
+
+    <div class="flex flex-col gap-4" id="thread">
+      <!-- 1 -->
+      <div class="cmt" data-id="c1" data-name="Tuấn Kiệt">
+        <span class="avatar avatar-sm av-ink">TK</span>
+        <div class="flex-1 min-w-0">
+          <div class="cmt__bubble">
+            <div class="flex items-center gap-1.5 flex-wrap"><b class="text-[13px]">Tuấn Kiệt</b><span class="chip chip-gold role">Vàng II</span><span class="text-[11px] text-muted">35 phút</span></div>
+            <p class="text-[13.5px] mt-0.5">Cảm ơn chị quay lại! Cú này em chờ cả game 3 mới có một quả lưới cao vừa tay 😂</p>
+          </div>
+          <div class="cmt__meta"><button data-like="5">Thích · 5</button><button data-reply>Trả lời</button></div>
+          <div class="replies">
+            <div class="cmt" data-name="Bích Phương">
+              <span class="avatar avatar-sm av-3">BP</span>
+              <div class="flex-1 min-w-0">
+                <div class="cmt__bubble is-author">
+                  <div class="flex items-center gap-1.5 flex-wrap"><b class="text-[13px]">Bích Phương</b><span class="chip chip-ink role"><span class="ms">edit</span>Tác giả</span><span class="text-[11px] text-muted">28 phút</span></div>
+                  <p class="text-[13.5px] mt-0.5">Quay chậm mới thấy em bật nhảy sớm hơn hẳn mọi khi. Tối nay nhớ giữ phong độ nha.</p>
+                </div>
+                <div class="cmt__meta"><button data-like="3">Thích · 3</button><button data-reply>Trả lời</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- 2 -->
+      <div class="cmt" data-id="c2" data-name="Văn Đức">
+        <span class="avatar avatar-sm av-6">VĐ</span>
+        <div class="flex-1 min-w-0">
+          <div class="cmt__bubble">
+            <div class="flex items-center gap-1.5 flex-wrap"><b class="text-[13px]">Văn Đức</b><span class="chip chip-gold role">Vàng III</span><span class="text-[11px] text-muted">25 phút</span></div>
+            <p class="text-[13.5px] mt-0.5">Đứng ngay đường cầu mà không kịp giơ vợt. Game 3 thua 21–15 tâm phục 😤</p>
+          </div>
+          <div class="cmt__meta"><button data-like="8">Thích · 8</button><button data-reply>Trả lời</button></div>
+          <div class="replies">
+            <div class="cmt" data-name="Minh Hoàng">
+              <span class="avatar avatar-sm av-1">MH</span>
+              <div class="flex-1 min-w-0">
+                <div class="cmt__bubble">
+                  <div class="flex items-center gap-1.5 flex-wrap"><b class="text-[13px]">Minh Hoàng</b><span class="chip chip-gold role"><span class="ms ms-fill">shield_person</span>Chủ nhiệm</span><span class="text-[11px] text-muted">20 phút</span></div>
+                  <p class="text-[13.5px] mt-0.5">Clip này đưa vào tổng kết tháng 11. Giải nội bộ tháng 12 anh em nhớ đăng ký trước 30/11 nhé.</p>
+                </div>
+                <div class="cmt__meta"><button data-like="6">Thích · 6</button><button data-reply>Trả lời</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- 3 -->
+      <div class="cmt" data-id="c3" data-name="Hải Nam">
+        <span class="avatar avatar-sm av-2">HN</span>
+        <div class="flex-1 min-w-0">
+          <div class="cmt__bubble">
+            <div class="flex items-center gap-1.5 flex-wrap"><b class="text-[13px]">Hải Nam</b><span class="chip chip-court role">Bạch Kim III</span><span class="text-[11px] text-muted">12 phút</span></div>
+            <p class="text-[13.5px] mt-0.5">Tối nay sân 3 & 4 tái đấu đúng cặp này. Lần này không dễ đâu 😏</p>
+          </div>
+          <div class="cmt__meta"><button data-like="4">Thích · 4</button><button data-reply>Trả lời</button></div>
+          <div class="replies">
+            <div class="cmt" data-name="Minh Quân">
+              <span class="avatar avatar-sm av-5">MQ</span>
+              <div class="flex-1 min-w-0">
+                <div class="cmt__bubble">
+                  <div class="flex items-center gap-1.5 flex-wrap"><b class="text-[13px]">Minh Quân</b><span class="chip chip-gold role">Vàng II</span><span class="text-[11px] text-muted">8 phút</span></div>
+                  <p class="text-[13.5px] mt-0.5">App tính bọn mình 43% thắng thôi anh. Hôm qua cũng 43% đấy 😂</p>
+                </div>
+                <div class="cmt__meta"><button data-like="2">Thích · 2</button><button data-reply>Trả lời</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Single sticky comment box -->
+<form class="composer" id="composer" autocomplete="off">
+  <div class="replying" id="replying"><span class="ms ms-xs">reply</span>Đang trả lời <b class="text-ink-900" id="replyName"></b><button type="button" class="ml-auto w-6 h-6 grid place-items-center rounded-full hover:bg-ink-100" id="replyCancel" aria-label="Huỷ trả lời"><span class="ms ms-xs">close</span></button></div>
+  <div class="flex items-center gap-2">
+    <span class="avatar avatar-sm av-ink">TK</span>
+    <input id="cmtInput" placeholder="Viết bình luận…" maxlength="500" aria-label="Viết bình luận">
+    <button type="submit" class="send" id="sendBtn" disabled aria-label="Gửi"><span class="ms ms-fill ms-sm">send</span></button>
+  </div>
+</form>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const $ = (s, el = document) => el.querySelector(s);
+
+  // Video
+  const v = $('#video'), bar = $('.bar i', v), rem = $('#remain'), dur = $('#dur'), len = 9;
+  let raf;
+  const stop = () => { cancelAnimationFrame(raf); v.classList.remove('is-playing'); bar.style.width = '0'; rem.textContent = '9s'; dur.textContent = '0:09'; };
+  $('.play', v).addEventListener('click', () => {
+    v.classList.add('is-playing'); const t0 = performance.now();
+    const tick = (t) => { const k = Math.min(1, (t - t0) / (len * 1000)); bar.style.width = k * 100 + '%'; rem.textContent = Math.ceil(len * (1 - k)) + 's'; dur.textContent = '0:0' + Math.floor(len * k); if (k < 1) raf = requestAnimationFrame(tick); else setTimeout(stop, 400); };
+    raf = requestAnimationFrame(tick);
+  });
+  v.addEventListener('click', (e) => { if (v.classList.contains('is-playing') && !e.target.closest('.play')) stop(); });
+
+  // Reactions — one per user
+  const rx = $('#rx'), total = $('#rxTotal');
+  let mine = null;
+  rx.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-e]'); if (!b) return;
+    const prev = mine; mine = prev === b.dataset.e ? null : b.dataset.e;
+    [...rx.children].forEach((x) => { const on = x.dataset.e === mine; x.classList.toggle('is-on', on); $('.num', x).textContent = +x.dataset.n + (on ? 1 : 0); });
+    total.textContent = 24 + (mine ? 1 : 0);
+    if (mine) fly(mine, b);
+  });
+  function fly(emoji, from) {
+    if (SC.reduced) return;
+    const r = from.getBoundingClientRect();
+    for (let k = 0; k < 5; k++) {
+      const s = document.createElement('span'); s.className = 'fly'; s.textContent = emoji;
+      s.style.left = r.left + r.width / 2 - 15 + 'px'; s.style.top = r.top - 4 + 'px'; document.body.appendChild(s);
+      const dx = (Math.random() - .5) * 80;
+      s.animate([{ transform: 'translate(0,0) scale(.5)', opacity: 0 }, { transform: `translate(${dx * .4}px,-40px) scale(1.4)`, opacity: 1, offset: .25 }, { transform: `translate(${dx}px,-160px) scale(1)`, opacity: 0 }],
+        { duration: 900 + k * 110, delay: k * 60, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'both' }).onfinish = () => s.remove();
+    }
+  }
+
+  // Comment likes
+  const thread = $('#thread');
+  thread.addEventListener('click', (e) => {
+    const lk = e.target.closest('[data-like]');
+    if (lk) { const on = !lk.classList.contains('liked'); lk.classList.toggle('liked', on); lk.textContent = `${on ? 'Đã thích' : 'Thích'} · ${+lk.dataset.like + (on ? 1 : 0)}`; lk.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.2)' }, { transform: 'scale(1)' }], { duration: 300 }); return; }
+    const rp = e.target.closest('[data-reply]');
+    if (rp) {
+      const top = rp.closest('#thread > .cmt'), who = rp.closest('.cmt').dataset.name;
+      replyTo = top; $('#replyName').textContent = who; $('#replying').classList.add('is-on');
+      input.value = who !== 'Tuấn Kiệt' ? `@${who} ` : ''; input.focus(); toggleSend();
+    }
+  });
+
+  // Composer
+  const form = $('#composer'), input = $('#cmtInput'), send = $('#sendBtn');
+  let replyTo = null, count = 6;
+  const toggleSend = () => (send.disabled = !input.value.trim());
+  input.addEventListener('input', toggleSend);
+  $('#replyCancel').addEventListener('click', () => { replyTo = null; $('#replying').classList.remove('is-on'); });
+  const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const txt = input.value.trim(); if (!txt) return;
+    const html = `<div class="cmt is-new" data-name="Tuấn Kiệt">
+      <span class="avatar avatar-sm av-ink">TK</span>
+      <div class="flex-1 min-w-0">
+        <div class="cmt__bubble">
+          <div class="flex items-center gap-1.5 flex-wrap"><b class="text-[13px]">Tuấn Kiệt</b><span class="chip chip-gold role">Vàng II</span><span class="text-[11px] text-muted">Vừa xong</span></div>
+          <p class="text-[13.5px] mt-0.5">${esc(txt).replace(/^(@[^\s]+(?:\s[A-ZÀ-Ỹ][^\s]*)?)/u, '<b class="text-court-600">$1</b>')}</p>
+        </div>
+        <div class="cmt__meta"><button data-like="0">Thích · 0</button>${replyTo ? '' : '<button data-reply>Trả lời</button>'}</div>
+        ${replyTo ? '' : '<div class="replies" style="display:none"></div>'}
+      </div>
+    </div>`;
+    let el;
+    if (replyTo) {
+      let box = $(':scope > div > .replies', replyTo);
+      if (!box) { replyTo.lastElementChild.insertAdjacentHTML('beforeend', '<div class="replies"></div>'); box = $(':scope > div > .replies', replyTo); }
+      box.style.display = ''; box.insertAdjacentHTML('beforeend', html); el = box.lastElementChild;
+    } else { thread.insertAdjacentHTML('beforeend', html); el = thread.lastElementChild; }
+    count++; ['#cmtTotal', '#cmtChip'].forEach((s) => { const n = $(s); n.textContent = count; n.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.35)' }, { transform: 'scale(1)' }], { duration: 400, easing: 'cubic-bezier(.34,1.56,.64,1)' }); });
+    input.value = ''; toggleSend(); replyTo = null; $('#replying').classList.remove('is-on');
+    send.animate([{ transform: 'translateX(0)' }, { transform: 'translate(14px,-14px) scale(.7)', opacity: 0, offset: .5 }, { transform: 'translateX(0)', opacity: 1 }], { duration: 500 });
+    setTimeout(() => el.scrollIntoView({ behavior: SC.reduced ? 'auto' : 'smooth', block: 'center' }), 60);
+  });
+
+  if (SC.param('reply')) { input.focus(); }
+});
+</script>
+</body>
+</html>

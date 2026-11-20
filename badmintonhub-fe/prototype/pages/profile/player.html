@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#F5F6FA">
+<title>Hồ sơ người chơi · SmashClub</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="../../assets/js/theme.js"></script>
+<link rel="stylesheet" href="../../assets/css/app.css">
+<script src="../../assets/js/app.js" defer></script>
+<style>
+  .ring-wrap { position: relative; width: 96px; height: 96px; flex-shrink: 0; }
+  .ring-wrap svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+  .ring-wrap .avatar { position: absolute; inset: 12px; width: auto; height: auto; font-size: 24px; }
+  .ring-fg { transition: stroke-dashoffset 1.8s cubic-bezier(.16,1,.3,1) .35s; filter: drop-shadow(0 0 6px rgba(212,255,58,.6)); }
+  .prob { display: flex; height: 12px; border-radius: 99px; overflow: hidden; background: #EEF0F6; }
+  .prob i { display: block; height: 100%; width: 50%; transition: width 1.3s cubic-bezier(.16,1,.3,1) .3s; }
+  .m-row { display: flex; gap: 12px; padding: 12px 0; }
+  .m-row + .m-row { border-top: 1px solid #EEF0F6; }
+  .res { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-weight: 800; font-size: 13px; flex-shrink: 0; font-family: "Space Grotesk", monospace; }
+  .opt { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 16px; width: 100%; text-align: left; background: #F5F6FA; }
+  #elo-line { transition: stroke-dashoffset 1.8s cubic-bezier(.16,1,.3,1) .2s; }
+  #elo-area { transition: opacity 1s .9s; }
+</style>
+</head>
+<body>
+<header data-app-header data-kicker="Hồ sơ" data-title="Người chơi" data-back="auto" data-actions="share">
+  <button class="icon-btn" data-sheet-open="more" aria-label="Tuỳ chọn khác"><span class="ms">more_horiz</span></button>
+</header>
+
+<main class="app-main" id="main">
+  <!-- Hero -->
+  <section style="perspective:900px">
+    <article class="card-dark" data-tilt="4">
+      <div class="flex items-center gap-4">
+        <div class="ring-wrap" id="ring-wrap">
+          <svg viewBox="0 0 96 96"><circle cx="48" cy="48" r="43" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="7"/><circle class="ring-fg" id="ring" cx="48" cy="48" r="43" fill="none" stroke="#D4FF3A" stroke-width="7" stroke-linecap="round" stroke-dasharray="270.18" stroke-dashoffset="270.18"/></svg>
+          <span class="avatar av-ink" id="p-av">HN</span>
+        </div>
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-1.5"><h1 class="text-h2 font-extrabold truncate" id="p-name">Hải Nam</h1><span class="ms ms-fill ms-sm text-court-400">verified</span></div>
+          <div class="mt-1 flex items-center gap-1.5 flex-wrap"><span class="chip chip-glass"><span class="ms ms-fill text-lime-400">military_tech</span><span id="p-tier">Bạch Kim III</span></span><span class="chip chip-lime num" id="p-rank">#2 CLB</span></div>
+          <p class="mt-1.5 flex items-baseline gap-1"><span class="num text-[30px] leading-8 font-bold" id="p-elo">1.548</span><span class="text-small font-bold text-white/60">Elo</span></p>
+          <p class="text-[12px] text-white/65" id="p-next">72% đường lên Bạch Kim II</p>
+        </div>
+      </div>
+      <p class="mt-3 flex items-center gap-1.5 text-[12.5px] text-white/75"><span class="ms ms-sm text-lime-400">location_on</span><span id="p-meta">CLB Smashers Q7 · Thành viên · Tân Bình</span></p>
+      <div class="mt-2 flex flex-wrap gap-1.5" id="p-tags"></div>
+      <div class="mt-4 grid grid-cols-2 gap-2">
+        <a href="../sessions/session-invite.html" class="btn btn-lime"><span class="ms">bolt</span>Mời vào kèo</a>
+        <button class="btn btn-glass" id="msg-btn"><span class="ms">chat_bubble</span>Nhắn tin</button>
+      </div>
+    </article>
+  </section>
+
+  <!-- Stats -->
+  <section class="grid grid-cols-3 gap-2.5">
+    <div class="card !p-3"><p class="text-[11px] font-semibold text-muted">Trận 2026</p><p class="num text-[24px] leading-8 font-bold" id="s-matches">142</p><p class="text-[10.5px] text-muted" id="s-wl">87 thắng · 55 thua</p></div>
+    <div class="card !p-3"><p class="text-[11px] font-semibold text-muted">Tỉ lệ thắng</p><p class="num text-[24px] leading-8 font-bold text-court-600" id="s-rate">61%</p><div class="progress !h-1.5 mt-1"><i id="s-rate-bar" data-progress="61"></i></div></div>
+    <div class="card !p-3"><p class="text-[11px] font-semibold text-muted">Elo cao nhất</p><p class="num text-[24px] leading-8 font-bold" id="s-peak">1.571</p><p class="text-[10.5px] text-gold-600 font-semibold" id="s-peak-tier">Bạch Kim II</p></div>
+  </section>
+
+  <!-- Head to head -->
+  <section class="card">
+    <div class="section-head"><h2 class="!text-[15px]"><span class="ms text-court-600">swords</span>Đối đầu với bạn</h2><span class="chip num" id="h-total">8 lần chạm trán</span></div>
+    <div class="card-soft flex items-center justify-between !p-3">
+      <div class="flex items-center gap-2"><span class="avatar avatar-sm av-ink">TK</span><div><p class="text-[13px] font-bold">Tuấn Kiệt</p><p class="text-[10.5px] text-muted num">1.420 · bạn</p></div></div>
+      <div class="bg-white rounded-xl px-3 py-1 shadow-card num text-[20px] font-bold"><span id="h-me">3</span><span class="text-muted mx-1">:</span><span class="text-court-600" id="h-them">5</span></div>
+      <div class="flex items-center gap-2 flex-row-reverse text-right"><span class="avatar avatar-sm av-1" id="h-av">HN</span><div><p class="text-[13px] font-bold" id="h-name">Hải Nam</p><p class="text-[10.5px] text-muted num" id="h-elo">1.548</p></div></div>
+    </div>
+    <div class="mt-3">
+      <div class="flex justify-between text-[11.5px] font-bold num"><span>Bạn <span id="pr-me">32%</span></span><span class="text-court-600"><span id="pr-them-name">Hải Nam</span> <span id="pr-them">68%</span></span></div>
+      <div class="prob mt-1.5"><i class="bg-ink-900" id="bar-me"></i><i class="bg-court-600 flex-1"></i></div>
+      <p class="mt-1.5 text-[11px] text-muted">Xác suất thắng trận đơn theo Elo: <span class="num" id="pr-formula">1 / (1 + 10^((1.548 − 1.420)/400))</span></p>
+    </div>
+    <p class="mt-3 flex items-start gap-2 text-[12px] text-muted"><span class="ms ms-sm text-court-600">history</span><span id="h-last"></span></p>
+  </section>
+
+  <!-- Elo chart -->
+  <section class="card">
+    <div class="section-head"><div><h2 class="!text-[15px]"><span class="ms text-court-600">show_chart</span>Biến động Elo · 90 ngày</h2><p class="text-small text-muted mt-0.5" id="c-sub">Từ 1.480 lên 1.548</p></div><span class="chip chip-lime-soft num" id="c-delta">+68 Elo</span></div>
+    <svg class="w-full h-36" viewBox="0 0 320 130" preserveAspectRatio="none" id="chart" aria-label="Biểu đồ Elo 90 ngày">
+      <defs><linearGradient id="pl-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1E5BFF" stop-opacity=".24"/><stop offset="1" stop-color="#1E5BFF" stop-opacity="0"/></linearGradient></defs>
+      <g stroke="#EEF0F6" stroke-width="1" stroke-dasharray="3 3"><line x1="0" y1="25" x2="320" y2="25"/><line x1="0" y1="65" x2="320" y2="65"/><line x1="0" y1="105" x2="320" y2="105"/></g>
+      <path id="elo-area" fill="url(#pl-fill)" opacity="0"/>
+      <path id="elo-line" fill="none" stroke="#1E5BFF" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle id="elo-dot" r="5" fill="#D4FF3A" stroke="#0B1026" stroke-width="2" opacity="0" style="transition:opacity .4s 1.8s"/>
+    </svg>
+    <div class="flex justify-between text-[10.5px] text-muted font-semibold"><span>21/08</span><span>Tháng 10</span><span>Hôm nay</span></div>
+  </section>
+
+  <!-- Recent matches -->
+  <section class="card">
+    <div class="section-head"><h2 class="!text-[15px]"><span class="ms text-court-600">scoreboard</span>Trận gần đây</h2><a class="link" href="../club/leaderboard.html">BXH<span class="ms ms-sm">chevron_right</span></a></div>
+    <div id="m-list"></div>
+  </section>
+
+  <!-- Badges -->
+  <section class="card">
+    <div class="section-head"><h2 class="!text-[15px]"><span class="ms ms-fill text-gold-500">military_tech</span>Huy hiệu</h2><span class="text-small text-muted" id="b-count">4 huy hiệu</span></div>
+    <div class="grid grid-cols-4 gap-2 text-center" id="b-list"></div>
+  </section>
+
+  <button class="mx-auto flex items-center gap-1 text-small font-semibold text-muted" data-sheet-open="more"><span class="ms ms-sm">flag</span>Báo cáo hoặc chặn người chơi này</button>
+</main>
+
+<!-- More menu -->
+<div class="sheet" id="more">
+  <h3 class="sheet__title" id="more-title">Hải Nam</h3>
+  <p class="text-small text-muted mb-3">Tuỳ chọn với người chơi này</p>
+  <div class="flex flex-col gap-2">
+    <button class="opt" data-toast="Đã sao chép liên kết hồ sơ" data-toast-icon="link" data-sheet-close><span class="ms text-court-600">link</span><span class="flex-1 font-bold">Sao chép liên kết hồ sơ</span></button>
+    <button class="opt" id="open-block"><span class="ms text-ink-700">block</span><span class="flex-1"><b>Chặn</b><span class="block text-small text-muted">Không thấy nhau trong tìm kiếm & kèo</span></span></button>
+    <button class="opt" id="open-report"><span class="ms text-coral-500">flag</span><span class="flex-1"><b class="text-coral-600">Báo cáo</b><span class="block text-small text-muted">Gửi ban quản trị CLB và SmashClub</span></span></button>
+  </div>
+</div>
+
+<!-- Block confirm -->
+<div class="sheet" id="block">
+  <div class="text-center">
+    <span class="mx-auto w-14 h-14 rounded-2xl grid place-items-center bg-ink-100 text-ink-700"><span class="ms ms-lg">block</span></span>
+    <h3 class="sheet__title mt-3">Chặn <span class="p-name-slot">Hải Nam</span>?</h3>
+    <p class="text-small text-muted">Hai bạn vẫn ở chung CLB, nhưng sẽ không được ghép cặp chung và không thấy tin nhắn của nhau.</p>
+  </div>
+  <div class="mt-5 flex gap-2">
+    <button class="btn btn-ghost flex-1" data-sheet-close>Huỷ</button>
+    <button class="btn btn-ink flex-1" id="do-block">Chặn</button>
+  </div>
+</div>
+
+<!-- Report -->
+<div class="sheet" id="report">
+  <h3 class="sheet__title">Báo cáo <span class="p-name-slot">Hải Nam</span></h3>
+  <p class="text-small text-muted mb-3">Chọn lý do. Báo cáo được giữ kín danh tính.</p>
+  <div class="flex flex-wrap gap-2" data-chip-group="multi" id="reasons">
+    <button class="chip chip-select chip-lg">Gian lận tỉ số</button>
+    <button class="chip chip-select chip-lg">Hành vi thiếu fair-play</button>
+    <button class="chip chip-select chip-lg">Ngôn từ xúc phạm</button>
+    <button class="chip chip-select chip-lg">Bỏ kèo không báo</button>
+    <button class="chip chip-select chip-lg">Tài khoản giả</button>
+    <button class="chip chip-select chip-lg">Khác</button>
+  </div>
+  <textarea class="input mt-3" rows="3" placeholder="Mô tả thêm (không bắt buộc)"></textarea>
+  <div class="mt-4 flex gap-2">
+    <button class="btn btn-ghost flex-1" data-sheet-close>Huỷ</button>
+    <button class="btn btn-danger flex-1 is-disabled" id="do-report"><span class="ms ms-sm">send</span>Gửi báo cáo</button>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const ME = 1420;
+  // Players of CLB Smashers Q7 (docs/design/CANON.md). HN is the canon sample profile.
+  const P = {
+    HN: { name: 'Hải Nam', av: 'av-2', elo: 1548, rank: 2, role: 'Thành viên', area: 'Tân Bình', tags: ['Tay phải', 'Đôi nam', 'Thích đập'], m: 142, w: 87, peak: 1571, h2h: [3, 5],
+      last: 'Gần nhất 18/11 (Sân Thần Sơn): Hải Nam cặp Văn Đức thua 1–2 trước Tuấn Kiệt & Minh Quân (18–21, 21–19, 15–21).',
+      series: [1480, 1486, 1479, 1494, 1502, 1497, 1511, 1520, 1514, 1533, 1541, 1571, 1556, 1566, 1548],
+      recent: [['L', '1–2', -18, '18/11', 'Cùng Văn Đức vs Tuấn Kiệt & Minh Quân', '18–21, 21–19, 15–21', 'Sân Thần Sơn'],
+               ['W', '2–0', 9, '15/11', 'Cùng Minh Quân vs Hoàng Nam & Hồng Đào', '21–15, 21–17', 'Sân Tân Phong'],
+               ['W', '2–1', 20, '12/11', 'Cùng Bích Phương vs Minh Hoàng & Lan Ngọc', '18–21, 21–16, 21–14', 'Sân Tân Phong'],
+               ['L', '0–2', -11, '08/11', 'Cùng Hồng Đào vs Minh Hoàng & Bích Phương', '17–21, 19–21', 'Sân Tân Phong']],
+      badges: [['local_fire_department', 'Chuỗi 7 trận', 'kỷ lục 2026', '#FFE9E6', '#E0392D'], ['workspace_premium', 'Bạch Kim', '09/2026', '#E6EDFF', '#1E5BFF'], ['calendar_month', '100 trận', 'năm 2026', '#F4FFD1', '#5E7A00'], ['shield', 'Cột trụ CLB', 'từ 03/2024', '#FFF4D1', '#9A6A00']] },
+    MH: { name: 'Minh Hoàng', av: 'av-1', elo: 1612, rank: 1, role: 'Chủ nhiệm', area: 'Q7', tags: ['Tay phải', 'Đôi nam', 'Điều cầu'], m: 128, w: 84, peak: 1630, h2h: [2, 6],
+      last: 'Gần nhất 12/11 (Sân Tân Phong): Minh Hoàng cặp Lan Ngọc thua 1–2 trước Hải Nam & Bích Phương.',
+      series: [1560, 1566, 1574, 1570, 1581, 1589, 1585, 1596, 1602, 1598, 1607, 1630, 1618, 1624, 1612],
+      recent: [['L', '1–2', -14, '12/11', 'Cùng Lan Ngọc vs Hải Nam & Bích Phương', '21–18, 16–21, 14–21', 'Sân Tân Phong'], ['W', '2–0', 11, '08/11', 'Cùng Bích Phương vs Hải Nam & Hồng Đào', '21–17, 21–19', 'Sân Tân Phong'], ['W', '2–0', 8, '05/11', 'Cùng Minh Quân vs Văn Đức & Hoàng Nam', '21–12, 21–16', 'Sân Tân Phong']],
+      badges: [['workspace_premium', 'Bạch Kim', '04/2026', '#E6EDFF', '#1E5BFF'], ['groups', 'Sáng lập', 'CLB 03/2024', '#FFF4D1', '#9A6A00'], ['calendar_month', '100 trận', 'năm 2026', '#F4FFD1', '#5E7A00']] },
+    BP: { name: 'Bích Phương', av: 'av-3', elo: 1486, rank: 3, role: 'Ban chuyên môn', area: 'Q7', tags: ['Tay phải', 'Đôi nam nữ', 'Lên lưới'], m: 118, w: 68, peak: 1502, h2h: [4, 4],
+      last: 'Gần nhất 12/11 (Sân Tân Phong): Bích Phương cặp Hải Nam thắng 2–1 trước Minh Hoàng & Lan Ngọc.',
+      series: [1452, 1458, 1449, 1463, 1470, 1466, 1478, 1502, 1490, 1481, 1489, 1494, 1479, 1483, 1486],
+      recent: [['W', '2–1', 14, '12/11', 'Cùng Hải Nam vs Minh Hoàng & Lan Ngọc', '18–21, 21–16, 21–14', 'Sân Tân Phong'], ['L', '0–2', -9, '08/11', 'Cùng Minh Hoàng vs Hải Nam & Hồng Đào', '17–21, 19–21', 'Sân Tân Phong'], ['W', '2–0', 10, '05/11', 'Cùng Lan Ngọc vs Văn Đức & Lê Quốc Anh', '21–14, 21–18', 'Sân Tân Phong']],
+      badges: [['videocam', 'Khoảnh khắc', '24 lượt thích', '#FFE9E6', '#E0392D'], ['sports', 'Trọng tài CLB', 'Ban chuyên môn', '#EEF0F6', '#232B52'], ['workspace_premium', 'Vàng I', '10/2026', '#FFF4D1', '#9A6A00']] },
+    LN: { name: 'Lan Ngọc', av: 'av-5', elo: 1395, rank: 5, role: 'Thủ quỹ', area: 'Q7', tags: ['Tay phải', 'Đôi nam nữ'], m: 96, w: 50, peak: 1412, h2h: [5, 3],
+      last: 'Gần nhất 12/11 (Sân Tân Phong): Lan Ngọc cặp Minh Hoàng thua 1–2 trước Hải Nam & Bích Phương.',
+      series: [1370, 1376, 1368, 1381, 1388, 1379, 1392, 1412, 1401, 1394, 1386, 1399, 1404, 1390, 1395],
+      recent: [['L', '1–2', -12, '12/11', 'Cùng Minh Hoàng vs Hải Nam & Bích Phương', '21–18, 16–21, 14–21', 'Sân Tân Phong'], ['W', '2–0', 13, '10/11', 'Cùng Minh Quân vs Hoàng Nam & Hồng Đào', '21–16, 21–19', 'Sân Tân Phong']],
+      badges: [['account_balance_wallet', 'Thủ quỹ', 'Smashers Q7', '#FFF4D1', '#9A6A00'], ['workspace_premium', 'Vàng II', '09/2026', '#FFF4D1', '#9A6A00']] },
+    MQ: { name: 'Minh Quân', av: 'av-4', elo: 1372, rank: 6, role: 'Thành viên', area: 'Q7', tags: ['Tay trái', 'Đôi nam', 'Phòng thủ'], m: 88, w: 47, peak: 1390, h2h: [3, 2],
+      last: 'Gần nhất 18/11 (Sân Thần Sơn): Minh Quân đánh cặp với bạn, thắng 2–1 trước Văn Đức & Hải Nam.',
+      series: [1330, 1338, 1333, 1345, 1352, 1347, 1360, 1356, 1368, 1390, 1376, 1363, 1358, 1361, 1372],
+      recent: [['W', '2–1', 18, '18/11', 'Cùng Tuấn Kiệt vs Văn Đức & Hải Nam', '21–18, 19–21, 21–15', 'Sân Thần Sơn'], ['L', '0–2', -9, '15/11', 'Cùng Hải Nam vs Hoàng Nam & Hồng Đào', '15–21, 17–21', 'Sân Tân Phong']],
+      badges: [['handshake', 'Đồng đội ăn ý', 'cùng Tuấn Kiệt 5/6', '#E6EDFF', '#1E5BFF'], ['workspace_premium', 'Vàng II', '11/2026', '#FFF4D1', '#9A6A00']] },
+    'VĐ': { name: 'Văn Đức', av: 'av-6', elo: 1338, rank: 7, role: 'Thành viên', area: 'Q7', tags: ['Tay phải', 'Đôi nam', 'Thích đập'], m: 74, w: 36, peak: 1356, h2h: [6, 2],
+      last: 'Gần nhất 18/11 (Sân Thần Sơn): Văn Đức cặp Hải Nam thua 1–2 trước bạn & Minh Quân.',
+      series: [1318, 1322, 1315, 1326, 1331, 1325, 1338, 1344, 1339, 1356, 1349, 1352, 1344, 1356, 1338],
+      recent: [['L', '1–2', -18, '18/11', 'Cùng Hải Nam vs Tuấn Kiệt & Minh Quân', '18–21, 21–19, 15–21', 'Sân Thần Sơn'], ['W', '2–1', 15, '13/11', 'Cùng Lê Quốc Anh vs Hoàng Nam & Hồng Đào', '21–19, 18–21, 21–17', 'Sân Tân Phong']],
+      badges: [['qr_code_scanner', 'Đăng ký nhanh', 'slot #7 tối nay', '#E6EDFF', '#1E5BFF'], ['workspace_premium', 'Vàng III', '10/2026', '#FFF4D1', '#9A6A00']] },
+    HON: { name: 'Hoàng Nam', ab: 'HoN', av: 'av-1', elo: 1305, rank: 8, role: 'Thành viên', area: 'Q7', tags: ['Tay phải', 'Đôi nam'], m: 64, w: 31, peak: 1322, h2h: [3, 1],
+      last: 'Gần nhất 15/11 (Sân Tân Phong): Hoàng Nam cặp Hồng Đào thua 0–2 trước Hải Nam & Minh Quân.',
+      series: [1290, 1296, 1288, 1301, 1309, 1302, 1314, 1322, 1311, 1304, 1298, 1309, 1313, 1300, 1305],
+      recent: [['L', '0–2', -9, '15/11', 'Cùng Hồng Đào vs Hải Nam & Minh Quân', '15–21, 17–21', 'Sân Tân Phong'], ['L', '1–2', -15, '13/11', 'Cùng Hồng Đào vs Văn Đức & Lê Quốc Anh', '19–21, 21–18, 17–21', 'Sân Tân Phong']],
+      badges: [['workspace_premium', 'Vàng III', '10/2026', '#FFF4D1', '#9A6A00'], ['calendar_month', '50 trận', 'năm 2026', '#F4FFD1', '#5E7A00']] },
+    'HĐ': { name: 'Hồng Đào', ab: 'HĐ', av: 'av-3', elo: 1262, rank: 9, role: 'Thành viên', area: 'Q7', tags: ['Tay phải', 'Đôi nam nữ'], m: 58, w: 27, peak: 1284, h2h: [3, 2],
+      last: 'Gần nhất 15/11 (Sân Tân Phong): Hồng Đào cặp Hoàng Nam thua 0–2 trước Hải Nam & Minh Quân.',
+      series: [1250, 1256, 1249, 1262, 1270, 1263, 1276, 1284, 1271, 1266, 1259, 1268, 1272, 1258, 1262],
+      recent: [['L', '0–2', -9, '15/11', 'Cùng Hoàng Nam vs Hải Nam & Minh Quân', '15–21, 17–21', 'Sân Tân Phong'], ['W', '2–0', 12, '08/11', 'Cùng Hải Nam vs Minh Hoàng & Bích Phương', '21–17, 21–19', 'Sân Tân Phong']],
+      badges: [['workspace_premium', 'Bạc I', '09/2026', '#EEF0F6', '#232B52'], ['favorite', 'Fair-play', 'tháng 10', '#FFE9E6', '#E0392D']] },
+    QA: { name: 'Lê Quốc Anh', av: 'av-1', elo: 1240, rank: 10, role: 'Thành viên', area: 'Q7', tags: ['Tay phải', 'Đơn nam'], m: 52, w: 23, peak: 1268, h2h: [4, 1],
+      last: 'Gần nhất 05/11 (Sân Tân Phong): Lê Quốc Anh cặp Văn Đức thua 0–2 trước Bích Phương & Lan Ngọc.',
+      series: [1236, 1244, 1252, 1248, 1261, 1268, 1259, 1253, 1262, 1250, 1246, 1255, 1243, 1238, 1240],
+      recent: [['L', '0–2', -10, '05/11', 'Cùng Văn Đức vs Bích Phương & Lan Ngọc', '14–21, 18–21', 'Sân Tân Phong'], ['W', '2–1', 16, '01/11', 'Cùng Hồng Đào vs Hoàng Nam & Minh Quân', '21–18, 17–21, 21–19', 'Sân Tân Phong']],
+      badges: [['workspace_premium', 'Bạc I', '08/2026', '#EEF0F6', '#232B52'], ['calendar_month', '50 trận', 'năm 2026', '#F4FFD1', '#5E7A00']] },
+  };
+  const key = (SC.param('p') || 'HN').toUpperCase().replace('VD', 'VĐ');
+  const id = P[key] ? key : 'HN', p = P[id], abbr = p.ab || id;
+  const nf = SC.fmt.int;
+
+  // Tier bands (CANON)
+  const BANDS = [['Đồng', 0, 1099], ['Bạc III', 1100, 1166], ['Bạc II', 1167, 1233], ['Bạc I', 1234, 1299], ['Vàng III', 1300, 1366], ['Vàng II', 1367, 1433], ['Vàng I', 1434, 1499], ['Bạch Kim III', 1500, 1566], ['Bạch Kim II', 1567, 1633], ['Bạch Kim I', 1634, 1699], ['Kim Cương', 1700, 9999]];
+  const tierOf = (e) => BANDS.findIndex((b) => e >= b[1] && e <= b[2]);
+  const ti = tierOf(p.elo), band = BANDS[ti], next = BANDS[ti + 1];
+  const pct = Math.round(((p.elo - band[1]) / (band[2] + 1 - band[1])) * 100);
+
+  const set = (i, v) => (document.getElementById(i).textContent = v);
+  document.title = p.name + ' · SmashClub';
+  set('p-av', abbr); set('p-name', p.name); set('p-tier', band[0]); set('p-rank', '#' + p.rank + ' CLB'); set('p-elo', nf(p.elo));
+  set('p-next', next ? `${pct}% đường lên ${next[0]} (${nf(next[1])})` : 'Hạng cao nhất');
+  set('p-meta', `CLB Smashers Q7 · ${p.role} · ${p.area}`);
+  document.getElementById('p-tags').innerHTML = p.tags.map((t) => `<span class="chip chip-glass">${t}</span>`).join('');
+  const rate = Math.round((p.w / p.m) * 100);
+  set('s-matches', p.m); set('s-wl', `${p.w} thắng · ${p.m - p.w} thua`); set('s-rate', rate + '%'); const rb = document.getElementById('s-rate-bar'); rb.dataset.progress = rate; setTimeout(() => (rb.style.width = rate + '%'), 400);
+  set('s-peak', nf(p.peak)); set('s-peak-tier', BANDS[tierOf(p.peak)][0]);
+  ['more-title'].forEach((x) => set(x, p.name));
+  document.querySelectorAll('.p-name-slot').forEach((s) => (s.textContent = p.name));
+
+  // Head-to-head + real Elo expected score
+  set('h-total', `${p.h2h[0] + p.h2h[1]} lần chạm trán`); set('h-me', p.h2h[0]); set('h-them', p.h2h[1]);
+  const hav = document.getElementById('h-av'); hav.textContent = abbr; hav.className = 'avatar avatar-sm ' + p.av;
+  set('h-name', p.name); set('h-elo', nf(p.elo)); set('h-last', p.last); set('pr-them-name', p.name);
+  const pMe = 1 / (1 + Math.pow(10, (p.elo - ME) / 400));
+  set('pr-me', Math.round(pMe * 100) + '%'); set('pr-them', 100 - Math.round(pMe * 100) + '%');
+  set('pr-formula', `1 / (1 + 10^((${nf(p.elo)} − ${nf(ME)})/400)) ≈ ${Math.round(pMe * 100)}%`);
+  const barMe = document.getElementById('bar-me');
+  new IntersectionObserver(([e], o) => { if (e.isIntersecting) { barMe.style.width = pMe * 100 + '%'; o.disconnect(); } }).observe(barMe);
+
+  // Elo ring
+  const ring = document.getElementById('ring'), C = 2 * Math.PI * 43;
+  requestAnimationFrame(() => requestAnimationFrame(() => (ring.style.strokeDashoffset = C * (1 - pct / 100))));
+
+  // Elo chart
+  const s = p.series, lo = Math.min(...s) - 10, hi = Math.max(...s) + 10;
+  const pts = s.map((v, i) => [i * (320 / (s.length - 1)), 120 - ((v - lo) / (hi - lo)) * 110]);
+  const d = pts.map((q, i) => (i ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join(' ');
+  const line = document.getElementById('elo-line'), area = document.getElementById('elo-area'), dot = document.getElementById('elo-dot');
+  line.setAttribute('d', d); area.setAttribute('d', d + ' L320 130 L0 130Z');
+  const last = pts[pts.length - 1]; dot.setAttribute('cx', last[0]); dot.setAttribute('cy', last[1]);
+  const delta = s[s.length - 1] - s[0];
+  set('c-sub', `Từ ${nf(s[0])} ${delta >= 0 ? 'lên' : 'xuống'} ${nf(s[s.length - 1])} · đỉnh ${nf(p.peak)}`);
+  const cd = document.getElementById('c-delta'); cd.textContent = SC.fmt.signed(delta) + ' Elo'; cd.className = 'chip num ' + (delta >= 0 ? 'chip-lime-soft' : 'chip-coral');
+  const L = line.getTotalLength(); line.style.strokeDasharray = L; line.style.strokeDashoffset = L;
+  new IntersectionObserver(([e], o) => { if (e.isIntersecting) { line.style.strokeDashoffset = 0; area.setAttribute('opacity', 1); dot.setAttribute('opacity', 1); o.disconnect(); } }).observe(document.getElementById('chart'));
+
+  // Recent matches
+  document.getElementById('m-list').innerHTML = p.recent.map(([r, sc, de, dt, who, sets, venue]) => `
+    <div class="m-row">
+      <span class="res" style="${r === 'W' ? 'background:#F4FFD1;color:#5E7A00' : 'background:#FFE9E6;color:#E0392D'}">${r === 'W' ? 'T' : 'B'}</span>
+      <div class="flex-1 min-w-0">
+        <div class="flex items-center justify-between gap-2"><p class="text-[13px] font-bold">${r === 'W' ? 'Thắng' : 'Thua'} ${sc} · Đôi nam</p><span class="num text-[12px] font-bold ${de > 0 ? 'text-lime-600' : 'text-coral-600'}">${SC.fmt.signed(de)} Elo</span></div>
+        <p class="text-[12px] text-ink-700">${who}</p>
+        <p class="text-[11px] text-muted num">${sets} · ${venue} · ${dt}</p>
+      </div>
+    </div>`).join('');
+
+  // Badges
+  set('b-count', p.badges.length + ' huy hiệu');
+  document.getElementById('b-list').innerHTML = p.badges.map(([ic, t, sub, bg, fg]) => `
+    <div class="flex flex-col items-center gap-1"><span class="w-12 h-12 rounded-2xl grid place-items-center" style="background:${bg};color:${fg}"><span class="ms ms-fill">${ic}</span></span><p class="text-[11px] font-extrabold leading-tight">${t}</p><p class="text-[10px] text-muted leading-tight">${sub}</p></div>`).join('');
+
+  document.getElementById('msg-btn').addEventListener('click', () => SC.toast(`Tin nhắn với ${p.name} sẽ có ở bản sau`, 'chat_bubble'));
+  document.getElementById('open-block').addEventListener('click', () => { SC.closeSheet('more'); setTimeout(() => SC.openSheet('block'), 250); });
+  document.getElementById('open-report').addEventListener('click', () => { SC.closeSheet('more'); setTimeout(() => SC.openSheet('report'), 250); });
+  document.getElementById('do-block').addEventListener('click', () => { SC.closeSheet('block'); SC.toast(`Đã chặn ${p.name}`, 'block'); });
+  const reasons = document.getElementById('reasons'), rep = document.getElementById('do-report');
+  reasons.addEventListener('click', () => setTimeout(() => rep.classList.toggle('is-disabled', !reasons.querySelector('.is-active')), 0));
+  rep.addEventListener('click', () => { SC.closeSheet('report'); SC.toast('Đã gửi báo cáo. Cảm ơn bạn!', 'flag'); });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#F5F6FA">
+<title>Phân quyền thành viên · SmashClub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="../../assets/js/theme.js"></script>
+<link rel="stylesheet" href="../../assets/css/app.css">
+<script src="../../assets/js/app.js" defer></script>
+<style>
+  /* Role tiles */
+  .role-tile { display: flex; gap: 12px; align-items: flex-start; padding: 12px; border-radius: 16px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--line); text-align: left; width: 100%; transition: background .25s, box-shadow .25s, transform .2s var(--ease-spring), color .25s; }
+  .role-tile:active { transform: scale(.985); }
+  .role-tile .ri { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; background: #EEF0F6; flex-shrink: 0; transition: background .25s, color .25s; }
+  .role-tile .radio { width: 22px; height: 22px; border-radius: 99px; box-shadow: inset 0 0 0 2px #C5C9D8; flex-shrink: 0; display: grid; place-items: center; margin-top: 7px; transition: all .3s var(--ease-spring); }
+  .role-tile.is-on { background: var(--ink); color: #fff; box-shadow: 0 14px 30px -16px rgba(11,16,38,.7); }
+  .role-tile.is-on .ri { background: var(--lime); color: var(--ink); }
+  .role-tile.is-on .radio { box-shadow: inset 0 0 0 7px var(--lime); }
+  .role-tile.is-on .desc { color: rgba(255,255,255,.65); }
+  .role-tile.is-locked { background: #F5F6FA; box-shadow: inset 0 0 0 1.5px #EEF0F6; cursor: not-allowed; }
+  .role-tile.is-locked .ttl, .role-tile.is-locked .desc { opacity: .55; }
+  .lock-reason { margin-top: 6px; display: inline-flex; align-items: flex-start; gap: 4px; font-size: 11.5px; line-height: 15px; font-weight: 600; color: #9A6A00; background: #FFF4D1; padding: 4px 8px; border-radius: 9px; }
+  .lock-reason.is-debt { color: #E0392D; background: #FFE9E6; }
+  .role-tile.is-on .lock-reason { background: rgba(255,255,255,.1); color: #FFC83D; }
+  /* Permission rows */
+  .perm { display: flex; align-items: center; gap: 10px; padding: 9px 0; font-size: 13.5px; transition: opacity .3s; }
+  .perm + .perm { border-top: 1px solid #EEF0F6; }
+  .perm .ms.lk { width: 22px; text-align: center; color: #C5C9D8; font-size: 18px; }
+  .perm.off { color: var(--muted); }
+  .perm.flash { animation: permflash .7s var(--ease-out); }
+  @keyframes permflash { 0% { background: #F4FFD1; } 100% { background: transparent; } }
+  /* Money display */
+  .big-money { font-family: "Space Grotesk"; font-weight: 700; font-size: 34px; line-height: 38px; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+  .ticks { display: flex; justify-content: space-between; font-size: 10.5px; font-weight: 700; color: var(--muted); margin-top: 6px; }
+  .ticks span.on { color: var(--court); }
+  .toggle-row { display: flex; align-items: center; gap: 12px; padding: 11px 0; }
+  .toggle-row + .toggle-row { border-top: 1px solid #EEF0F6; }
+  .toggle:disabled { opacity: .45; cursor: not-allowed; }
+  .diff-line { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; font-size: 12.5px; padding: 8px 10px; border-radius: 12px; background: #F5F6FA; animation: diffin .4s var(--ease-out) both; }
+  @keyframes diffin { from { opacity: 0; transform: translateY(6px); } }
+  .diff-line .old { color: #E0392D; text-decoration: line-through; text-decoration-thickness: 1.5px; font-weight: 600; }
+  .diff-line .new { color: #5E7A00; font-weight: 800; text-align: right; }
+  .save-count { min-width: 22px; height: 22px; border-radius: 99px; background: var(--lime); color: var(--ink); font-size: 12px; font-weight: 800; display: inline-grid; place-items: center; padding: 0 6px; transition: transform .3s var(--ease-spring); }
+  .save-count.bump { transform: scale(1.35); }
+  /* Step-up sheet */
+  .fid { width: 120px; height: 120px; margin: 0 auto; position: relative; border-radius: 32px; background: var(--ink); display: grid; place-items: center; overflow: hidden; transition: background .4s, transform .5s var(--ease-spring); box-shadow: 0 18px 40px -18px rgba(11,16,38,.8); }
+  .fid svg { width: 76px; height: 76px; }
+  .fid svg * { transition: stroke .4s; }
+  .fid .scan { position: absolute; left: 14px; right: 14px; height: 3px; border-radius: 3px; background: linear-gradient(90deg, transparent, #D4FF3A, transparent); box-shadow: 0 0 16px 3px rgba(212,255,58,.55); animation: scan 1.1s ease-in-out infinite alternate; }
+  @keyframes scan { from { top: 18%; } to { top: 80%; } }
+  .fid.ok { background: var(--lime); transform: scale(1.04); }
+  .fid.ok .scan { display: none; }
+  .fid.ok svg * { stroke: var(--ink); }
+  .fid .tick { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; transform: scale(.4); transition: all .45s var(--ease-spring); }
+  .fid.ok .tick { opacity: 1; transform: scale(1); }
+  .fid.ok svg { opacity: 0; transition: opacity .2s; }
+  .step { transition: opacity .35s, transform .45s var(--ease-out); }
+  .step.is-wait { opacity: .35; transform: translateY(6px); pointer-events: none; filter: grayscale(1); }
+  .otp-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+  .otp { width: 100%; height: 56px; border-radius: 14px; border: 1.5px solid var(--line); background: #fff; text-align: center; font-family: "Space Grotesk"; font-weight: 700; font-size: 24px; outline: none; transition: border-color .2s, box-shadow .2s, background .2s, transform .25s var(--ease-spring); caret-color: var(--court); }
+  .otp:focus { border-color: var(--court); box-shadow: 0 0 0 4px rgba(30,91,255,.12); }
+  .otp.filled { border-color: var(--ink); background: #F5F6FA; transform: translateY(-2px); }
+  .otp.ok { border-color: #B8E62E; background: #F4FFD1; color: #5E7A00; }
+  .otp.err { border-color: var(--coral); background: #FFE9E6; }
+  .step-dot { width: 22px; height: 22px; border-radius: 99px; display: grid; place-items: center; font-size: 11px; font-weight: 800; background: #EEF0F6; color: var(--muted); transition: all .3s; }
+  .step-dot.on { background: var(--ink); color: var(--lime); }
+  .step-dot.done { background: var(--lime); color: var(--ink); }
+</style>
+</head>
+<body>
+<header data-app-header data-kicker="CLB Smashers Q7 · Phân quyền" data-title="Quyền của thành viên" data-back="members">
+  <button class="icon-btn" data-toast="Chỉ Chủ nhiệm được gán vai trò. Người đang nợ không nhận vai trò quản trị." data-toast-icon="help" aria-label="Trợ giúp"><span class="ms">help</span></button>
+</header>
+
+<main class="app-main" style="gap:16px">
+
+  <!-- 1 · Member snapshot (rendered from ?m=) -->
+  <section class="card" id="snap"></section>
+
+  <!-- 2 · Tabs -->
+  <div class="seg" data-seg-for="tab" id="tabs">
+    <button data-seg="role"><span class="ms ms-sm">badge</span>Vai trò</button>
+    <button data-seg="finance"><span class="ms ms-sm">payments</span>Tài chính</button>
+    <button data-seg="pro"><span class="ms ms-sm">sports</span>Chuyên môn</button>
+  </div>
+
+  <!-- 3a · Role -->
+  <section data-seg-panel="tab:role" class="flex flex-col gap-4">
+    <div>
+      <div class="section-head"><h2>Chọn vai trò</h2><span class="text-small text-muted">1 vai trò / người</span></div>
+      <div class="flex flex-col gap-2" id="roles"></div>
+    </div>
+    <div class="card">
+      <div class="section-head !mb-1"><h2 class="!text-[15px]">Quyền đi kèm vai trò</h2><span class="chip chip-court" id="perm-count">0 quyền</span></div>
+      <div id="perms"></div>
+    </div>
+  </section>
+
+  <!-- 3b · Finance -->
+  <section data-seg-panel="tab:finance" class="flex flex-col gap-4" hidden>
+    <div id="debt-box"></div>
+    <div id="limit-box"></div>
+  </section>
+
+  <!-- 3c · Pro -->
+  <section data-seg-panel="tab:pro" class="flex flex-col gap-4" hidden>
+    <div id="pro-box"></div>
+  </section>
+
+  <!-- 4 · Diff -->
+  <section class="card" id="diff-card">
+    <div class="section-head !mb-2"><h2 class="!text-[15px]"><span class="ms text-court-600">difference</span>Thay đổi chưa lưu</h2><span class="text-small text-muted" id="diff-meta"></span></div>
+    <div class="flex flex-col gap-1.5" id="diff"></div>
+  </section>
+
+  <section class="card-soft flex gap-3">
+    <span class="ms text-court-600">shield_lock</span>
+    <p class="text-[12.5px] text-ink-700 leading-5">Bấm Lưu sẽ yêu cầu <b>FaceID + mã OTP</b>. Thay đổi được ghi vào <a href="security-log.html" class="font-bold text-court-600">Nhật ký bảo mật</a>, nối hash với bản ghi trước; không ai sửa hay xoá được.</p>
+  </section>
+</main>
+
+<div class="action-bar">
+  <a href="../club/members.html" data-back class="btn btn-ghost flex-1">Huỷ</a>
+  <button class="btn btn-ink flex-[2]" id="save"><span class="ms">verified_user</span>Lưu thay đổi <span class="save-count" id="save-count">0</span></button>
+</div>
+
+<!-- Step-up re-auth sheet -->
+<div class="sheet" id="stepup" aria-labelledby="su-title">
+  <div class="flex items-center justify-between">
+    <div>
+      <p class="kicker !text-court-600">Bảo mật</p>
+      <h3 class="sheet__title" id="su-title">Xác thực lại để lưu</h3>
+    </div>
+    <button class="icon-btn" data-sheet-close aria-label="Đóng"><span class="ms">close</span></button>
+  </div>
+  <p class="text-small text-muted">Thay đổi quyền của <b class="text-ink-900" id="su-name">—</b> là thao tác nhạy cảm. Cần xác nhận đúng là bạn.</p>
+  <div class="mt-3 flex items-center gap-2 text-[12px] font-bold">
+    <span class="step-dot on" id="sd1">1</span><span>FaceID</span><i class="flex-1 h-0.5 rounded bg-ink-100"></i>
+    <span class="step-dot" id="sd2">2</span><span>Mã OTP</span><i class="flex-1 h-0.5 rounded bg-ink-100"></i>
+    <span class="step-dot" id="sd3">3</span><span>Ghi nhật ký</span>
+  </div>
+
+  <div class="step mt-5 text-center" id="step1">
+    <div class="fid" id="fid">
+      <svg viewBox="0 0 76 76" fill="none" stroke="#D4FF3A" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 20V12a8 8 0 0 1 8-8h8M56 4h8a8 8 0 0 1 8 8v8M72 56v8a8 8 0 0 1-8 8h-8M20 72h-8a8 8 0 0 1-8-8v-8"/>
+        <path d="M26 28v5M50 28v5M38 30v12l-3 2M29 52c5 4 13 4 18 0" stroke="#fff"/>
+      </svg>
+      <i class="scan"></i>
+      <div class="tick"><span class="ms ms-fill" style="font-size:56px;color:#0B1026">check_circle</span></div>
+    </div>
+    <p class="mt-3 text-[14px] font-bold" id="fid-msg">Đang quét khuôn mặt…</p>
+    <p class="text-small text-muted">iPhone 15 · thiết bị tin cậy</p>
+  </div>
+
+  <div class="step is-wait mt-5" id="step2">
+    <div class="flex items-center justify-between mb-2">
+      <p class="text-[13.5px] font-bold">Nhập mã 6 số đã gửi qua Zalo</p>
+      <button class="text-[12px] font-bold text-court-600" id="otp-demo">Điền mã demo</button>
+    </div>
+    <div class="otp-row" id="otp">
+      <input class="otp" inputmode="numeric" maxlength="1" aria-label="Số 1"><input class="otp" inputmode="numeric" maxlength="1" aria-label="Số 2"><input class="otp" inputmode="numeric" maxlength="1" aria-label="Số 3"><input class="otp" inputmode="numeric" maxlength="1" aria-label="Số 4"><input class="otp" inputmode="numeric" maxlength="1" aria-label="Số 5"><input class="otp" inputmode="numeric" maxlength="1" aria-label="Số 6">
+    </div>
+    <p class="mt-2 text-small text-muted flex items-center gap-1"><span class="ms ms-xs">timer</span>Mã hết hạn sau <b class="num text-ink-900" id="otp-timer">04:59</b> · <button class="font-bold text-court-600" data-toast="Đã gửi lại mã OTP qua Zalo" data-toast-icon="sms">Gửi lại</button></p>
+  </div>
+
+  <div class="mt-4 card-soft">
+    <p class="kicker mb-1.5">Sẽ ghi vào nhật ký</p>
+    <div class="flex flex-col gap-1.5" id="su-diff"></div>
+  </div>
+  <button class="btn btn-ghost btn-block mt-3" data-sheet-close>Để sau</button>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const money = (n) => new Intl.NumberFormat('vi-VN').format(n) + ' ₫';
+  const elo = (n) => new Intl.NumberFormat('vi-VN').format(n);
+
+  /* ── Data (CANON) ── */
+  const M = {
+    mh:  { n: 'Minh Hoàng',  i: 'MH',  av: 'av-1',   role: 'admin',     elo: 1612, tier: 'Bạch Kim II' },
+    hn:  { n: 'Hải Nam',     i: 'HN',  av: 'av-2',   role: 'member',    elo: 1548, tier: 'Bạch Kim III' },
+    bp:  { n: 'Bích Phương', i: 'BP',  av: 'av-3',   role: 'referee',   elo: 1486, tier: 'Vàng I', scale: 2, eloAdj: true, draw: true },
+    tk:  { n: 'Tuấn Kiệt',   i: 'TK',  av: 'av-ink', role: 'referee',   elo: 1420, tier: 'Vàng II', scale: 1, eloAdj: false, draw: true, me: true },
+    ln:  { n: 'Lan Ngọc',    i: 'LN',  av: 'av-5',   role: 'treasurer', elo: 1395, tier: 'Vàng II', limit: 2000000 },
+    mq:  { n: 'Minh Quân',   i: 'MQ',  av: 'av-4',   role: 'member',    elo: 1372, tier: 'Vàng II' },
+    vd:  { n: 'Văn Đức',     i: 'VĐ',  av: 'av-6',   role: 'member',    elo: 1338, tier: 'Vàng III' },
+    hon: { n: 'Hoàng Nam',   i: 'HoN', av: 'av-1',   role: 'member',    elo: 1305, tier: 'Vàng III' },
+    hd:  { n: 'Hồng Đào',    i: 'HĐ',  av: 'av-3',   role: 'member',    elo: 1262, tier: 'Bạc I' },
+    qa:  { n: 'Lê Quốc Anh', i: 'QA',  av: 'av-4',   role: 'member',    elo: 1240, tier: 'Bạc I', debt: 350000 },
+    mt:  { n: 'Lê Mai Trang', i: 'MT', av: 'av-6',   role: 'member',    elo: null, tier: 'Chưa có hạng', isNew: true },
+  };
+  const ROLES = [
+    { k: 'admin',     n: 'Chủ nhiệm',      ic: 'workspace_premium',      d: 'Toàn quyền CLB: cấu hình quỹ, gán vai trò, người duyệt thứ hai cho khoản lớn.' },
+    { k: 'treasurer', n: 'Thủ quỹ',        ic: 'account_balance_wallet', d: 'Duyệt chi trong hạn mức, gạch nợ, nhắc phí, xuất sao kê.' },
+    { k: 'referee',   n: 'Ban chuyên môn', ic: 'sports',                 d: 'Ghép cặp theo Elo, ghi tỉ số, điều hành giải nội bộ.' },
+    { k: 'member',    n: 'Thành viên',     ic: 'person',                 d: 'Đăng ký buổi, nạp quỹ, xem sao kê công khai.' },
+  ];
+  const RN = Object.fromEntries(ROLES.map((r) => [r.k, r.n]));
+  const ALL = ['admin', 'treasurer', 'referee', 'member'];
+  const PERMS = [
+    { n: 'Xem sao kê quỹ công khai',        r: ALL },
+    { n: 'Đăng ký buổi giao lưu',           r: ALL },
+    { n: 'Ghép cặp & ghi tỉ số trận',       r: ['admin', 'referee'] },
+    { n: 'Điều hành giải nội bộ',           r: ['admin', 'referee'] },
+    { n: 'Duyệt chi trong hạn mức',         r: ['admin', 'treasurer'] },
+    { n: 'Gạch nợ & nhắc phí thành viên',   r: ['admin', 'treasurer'] },
+    { n: 'Duyệt thành viên mới',            r: ['admin', 'treasurer'] },
+    { n: 'Gán vai trò & cấp hạn mức',       r: ['admin'] },
+    { n: 'Đổi tài khoản nhận tiền CLB',     r: [], note: 'Cần biểu quyết của CLB' },
+  ];
+  const SCALES = [
+    { n: 'Nội bộ', s: '8 cặp' }, { n: 'Mini Cup', s: '16 cặp' }, { n: 'Mở rộng', s: '32 cặp' }, { n: 'Giải lớn', s: '64 cặp' },
+  ];
+  const EXP = [
+    { id: '#EXP-1042', t: 'Mua 2 hộp cầu Yonex AS40', a: 1240000, by: 'Tuấn Kiệt' },
+    { id: '#EXP-1043', t: 'Thuê sân giải nội bộ tháng 12', a: 2400000, by: 'Bích Phương' },
+  ];
+
+  /* ── Which member ── */
+  const tab = SC.param('tab') || 'role';
+  const key = M[SC.param('m')] ? SC.param('m') : ({ finance: 'qa', pro: 'tk', role: 'ln' }[tab] || 'ln');
+  const m = M[key];
+  const init = {
+    role: m.role, limit: m.limit ?? 1000000, scale: m.scale ?? 0, eloAdj: !!m.eloAdj, draw: m.draw ?? true,
+    reg: !m.debt, ranked: true, feed: true,
+  };
+  const st = { ...init };
+
+  /* ── Snapshot ── */
+  const roleChip = (k) => ({
+    admin: '<span class="chip chip-gold"><span class="ms ms-fill">workspace_premium</span>Chủ nhiệm</span>',
+    treasurer: '<span class="chip chip-court"><span class="ms">account_balance_wallet</span>Thủ quỹ</span>',
+    referee: '<span class="chip chip-ink"><span class="ms">sports</span>Ban chuyên môn</span>',
+    member: '<span class="chip">Thành viên</span>',
+  }[k]);
+  $('#snap').innerHTML = `
+    <div class="flex items-center gap-3">
+      <div class="relative"><span class="avatar avatar-lg ${m.av}">${m.i}</span>${m.debt ? '<span class="absolute -right-1 -bottom-1 w-6 h-6 rounded-full bg-coral-500 text-white grid place-items-center shadow-card" style="box-shadow:0 0 0 2.5px #fff"><span class="ms ms-fill ms-xs">priority_high</span></span>' : ''}</div>
+      <div class="flex-1 min-w-0">
+        <p class="text-h3 truncate">${m.n}${m.me ? ' <span class="text-muted font-semibold">(bạn)</span>' : ''}</p>
+        <p class="text-small text-muted">${m.tier}${m.elo ? ` · <b class="num text-ink-900">${elo(m.elo)}</b> Elo` : ''}</p>
+        <div class="mt-1.5 flex flex-wrap gap-1.5">${roleChip(m.role)}${m.debt ? '<span class="chip chip-coral"><span class="ms">block</span>Bị hạn chế · nợ ' + money(m.debt) + '</span>' : m.isNew ? '<span class="chip chip-lime-soft"><span class="ms">fiber_new</span>Vừa tham gia</span>' : '<span class="chip chip-lime-soft"><span class="ms">check_circle</span>Không nợ</span>'}</div>
+      </div>
+    </div>`;
+  $('#su-name').textContent = m.n;
+
+  /* ── Lock rules ── */
+  function lockOf(k) {
+    if (m.role === 'admin' && k !== 'admin') return { t: 'Chủ nhiệm phải chuyển giao cho người khác trước khi đổi vai trò', c: '' };
+    if (k === 'admin' && m.role !== 'admin') return { t: 'CLB chỉ có 1 Chủ nhiệm (Minh Hoàng). Muốn đổi phải qua luồng chuyển giao.', c: '', transfer: true };
+    if (k === 'admin' && m.role === 'admin') return { t: 'Chủ nhiệm hiện tại · đổi qua luồng chuyển giao', c: '', transfer: true, current: true };
+    if (m.debt && (k === 'treasurer' || k === 'referee')) return { t: `Đang nợ ${money(m.debt)} — tất toán trước khi nhận vai trò quản trị`, c: 'is-debt' };
+    return null;
+  }
+
+  /* ── Role tiles ── */
+  function renderRoles() {
+    $('#roles').innerHTML = ROLES.map((r) => {
+      const L = lockOf(r.k), on = st.role === r.k;
+      return `<button type="button" class="role-tile ${on ? 'is-on' : ''} ${L && !on ? 'is-locked' : ''}" data-role="${r.k}" ${L ? 'data-locked="1"' : ''}>
+        <span class="ri"><span class="ms ${on ? 'ms-fill' : ''}">${r.ic}</span></span>
+        <span class="flex-1 min-w-0">
+          <span class="ttl flex items-center gap-1.5 text-[14.5px] font-extrabold">${r.n}${r.k === init.role ? `<span class="chip ${on ? 'chip-glass' : 'chip-outline'} !h-5 !text-[10.5px]">Hiện tại</span>` : ''}</span>
+          <span class="desc block text-small text-muted mt-0.5">${r.d}</span>
+          ${L ? `<span class="lock-reason ${L.c}"><span class="ms ms-xs">${L.c ? 'money_off' : 'lock'}</span><span>${L.t}</span></span>` : ''}
+          ${L && L.transfer ? `<span class="mt-2 block"><span class="btn btn-sm ${on ? 'btn-lime' : 'btn-outline'}" data-toast="Chuyển giao Chủ nhiệm: người nhận phải đồng ý và cả hai cùng xác thực lại" data-toast-icon="swap_horiz"><span class="ms ms-sm">swap_horiz</span>Bắt đầu chuyển giao</span></span>` : ''}
+        </span>
+        ${L && !on ? '<span class="ms text-ink-300 mt-1.5">lock</span>' : '<span class="radio"></span>'}
+      </button>`;
+    }).join('');
+    $$('#roles .role-tile').forEach((b) => b.addEventListener('click', (e) => {
+      if (e.target.closest('[data-toast]')) return;
+      if (b.dataset.locked) { b.classList.remove('shake'); b.offsetWidth; b.classList.add('shake'); navigator.vibrate?.(20); return; }
+      st.role = b.dataset.role; renderRoles(); renderPerms(true); renderFinance(); renderPro(); renderDiff();
+    }));
+  }
+
+  function renderPerms(flash) {
+    let n = 0;
+    $('#perms').innerHTML = PERMS.map((p) => {
+      const has = p.r.includes(st.role); if (has) n++;
+      const was = p.r.includes(init.role);
+      const restricted = m.debt && p.n.startsWith('Đăng ký buổi') && !st.reg;
+      return `<div class="perm ${has && !restricted ? '' : 'off'} ${flash && has !== was ? 'flash' : ''}">
+        ${has && !restricted ? '<input type="checkbox" class="check" checked disabled style="opacity:1;cursor:default">' : `<span class="ms lk">${restricted ? 'block' : 'lock'}</span>`}
+        <span class="flex-1">${p.n}${restricted ? ' <span class="text-coral-600 text-[11.5px] font-semibold">· đang hạn chế do nợ</span>' : ''}${p.note ? ` <span class="text-[11.5px] font-semibold">· ${p.note}</span>` : ''}</span>
+        ${flash && has && !was ? '<span class="chip chip-lime-soft !h-5">+ mới</span>' : ''}${flash && !has && was ? '<span class="chip chip-coral !h-5">− bỏ</span>' : ''}
+      </div>`;
+    }).join('');
+    $('#perm-count').textContent = n + ' quyền';
+  }
+
+  /* ── Finance tab ── */
+  function renderFinance() {
+    $('#debt-box').innerHTML = m.debt ? `
+      <div class="card" style="background:linear-gradient(180deg,#FFF4F2 0%,#fff 60%)">
+        <div class="flex items-start justify-between">
+          <div>
+            <p class="kicker !text-coral-600">Công nợ quỹ</p>
+            <p class="money text-[30px] leading-9 text-coral-600" data-count="${m.debt}" data-format="money">${money(m.debt)}</p>
+            <p class="text-small text-muted">Bị hạn chế quyền từ 13/11 · tự gỡ khi tất toán</p>
+          </div>
+          <span class="row-icon" style="background:#FFE9E6;color:#E0392D"><span class="ms ms-fill">account_balance_wallet</span></span>
+        </div>
+        <div class="mt-3 card-soft !p-0 overflow-hidden">
+          <div class="flex justify-between px-3 py-2.5 text-[13px]"><span>Quỹ tháng 10</span><b class="num">150.000 ₫</b></div>
+          <div class="flex justify-between px-3 py-2.5 text-[13px] border-t border-white"><span>Quỹ tháng 11</span><b class="num">150.000 ₫</b></div>
+          <div class="flex justify-between px-3 py-2.5 text-[13px] border-t border-white"><span>Buổi giao lưu 12/11</span><b class="num">50.000 ₫</b></div>
+        </div>
+        <div class="mt-3 grid grid-cols-2 gap-2">
+          <button class="btn btn-outline btn-sm" data-toast="Đã gửi VietQR nhắc nợ 350.000 ₫ cho Lê Quốc Anh (nội dung SMQ7 Q4N7XB)" data-toast-icon="qr_code_2"><span class="ms ms-sm">qr_code_2</span>Nhắc qua VietQR</button>
+          <a href="../wallet/debt-grace.html" class="btn btn-primary btn-sm"><span class="ms ms-sm">event_upcoming</span>Gia hạn nợ 7 ngày</a>
+        </div>
+      </div>
+      <div class="card mt-4">
+        <div class="section-head !mb-0"><h2 class="!text-[15px]">Hạn chế khi đang nợ</h2><span class="chip chip-coral">tạm thời</span></div>
+        <label class="toggle-row"><span class="ms text-muted">event_available</span><span class="flex-1"><b class="block text-[13.5px]">Đăng ký buổi giao lưu</b><span class="text-small text-muted">Tắt: không giữ slot của người đã đóng quỹ</span></span><input type="checkbox" class="toggle" data-st="reg" ${st.reg ? 'checked' : ''}></label>
+        <label class="toggle-row"><span class="ms text-muted">stars</span><span class="flex-1"><b class="block text-[13.5px]">Trận xếp hạng Elo</b><span class="text-small text-muted">Vẫn được ghép khi có người mời</span></span><input type="checkbox" class="toggle" data-st="ranked" ${st.ranked ? 'checked' : ''}></label>
+        <label class="toggle-row"><span class="ms text-muted">forum</span><span class="flex-1"><b class="block text-[13.5px]">Đăng bài & bình luận</b><span class="text-small text-muted">Trên Bảng tin CLB</span></span><input type="checkbox" class="toggle" data-st="feed" ${st.feed ? 'checked' : ''}></label>
+        <div class="toggle-row"><span class="ms text-muted">lock_clock</span><span class="flex-1"><b class="block text-[13.5px] text-muted">Giữ sân giờ cao điểm</b><span class="text-small text-coral-600 font-semibold">Tự khoá khi nợ trên 300.000 ₫</span></span><input type="checkbox" class="toggle" disabled></div>
+      </div>` : `
+      <div class="card flex items-center gap-3">
+        <span class="row-icon" style="background:#F4FFD1;color:#5E7A00"><span class="ms ms-fill">task_alt</span></span>
+        <div class="flex-1"><p class="text-[14px] font-bold">Không có công nợ</p><p class="text-small text-muted">Đã đóng quỹ tháng 11 · 150.000 ₫</p></div>
+      </div>`;
+
+    const isT = st.role === 'treasurer';
+    if (!isT) {
+      const why = st.role === 'admin'
+        ? 'Chủ nhiệm không có hạn mức riêng: là người duyệt thứ hai cho mọi khoản từ 2.000.000 ₫.'
+        : m.debt ? `Hạn mức chỉ dành cho Thủ quỹ. ${m.n} đang nợ nên không thể nhận vai trò này.` : 'Hạn mức duyệt chi chỉ áp dụng cho Thủ quỹ. Đổi vai trò ở tab Vai trò để cấp hạn mức.';
+      $('#limit-box').innerHTML = `
+        <div class="card-flat">
+          <div class="flex items-center gap-2"><span class="ms text-ink-400">lock</span><p class="text-[14px] font-bold">Hạn mức duyệt chi</p></div>
+          <p class="mt-1 text-small text-muted">${why}</p>
+          ${st.role !== 'admin' && !m.debt ? '<button class="btn btn-outline btn-sm mt-3" data-goto="role"><span class="ms ms-sm">badge</span>Sang tab Vai trò</button>' : ''}
+        </div>`;
+    } else {
+      $('#limit-box').innerHTML = `
+        <div class="card">
+          <div class="flex items-start justify-between">
+            <div><p class="kicker">Hạn mức tự duyệt / khoản</p>
+              <p class="mt-1"><span class="big-money text-court-600" id="lim-val">${money(st.limit)}</span></p>
+              <p class="text-small text-muted" id="lim-was">${st.limit !== init.limit ? 'Trước: ' + money(init.limit) : 'Đang áp dụng'}</p></div>
+            <span class="chip chip-court"><span class="ms">account_balance_wallet</span>Thủ quỹ</span>
+          </div>
+          <input type="range" class="range mt-4" id="lim" min="0" max="5000000" step="250000" value="${st.limit}" aria-label="Hạn mức duyệt chi">
+          <div class="ticks"><span>0</span><span>1tr</span><span>2tr</span><span>3tr</span><span>4tr</span><span>5tr</span></div>
+          <div class="mt-3 flex gap-1.5">
+            ${[1000000, 2000000, 3000000].map((v) => `<button class="chip chip-lg chip-select ${v === st.limit ? 'is-active' : ''}" data-preset="${v}">${money(v)}</button>`).join('')}
+          </div>
+          <div class="mt-3 card-soft flex gap-2 text-[12.5px] leading-5"><span class="ms ms-sm text-gold-600">rule</span><span>Khoản từ <b>2.000.000 ₫</b> luôn cần <b>2 người duyệt</b> (Thủ quỹ + Chủ nhiệm). Người tạo yêu cầu không được tự duyệt.</span></div>
+          <p class="kicker mt-4 mb-1.5">Áp vào yêu cầu đang chờ</p>
+          <div class="flex flex-col gap-1.5" id="lim-preview"></div>
+        </div>`;
+      const r = $('#lim');
+      const upd = () => {
+        st.limit = +r.value; r.style.setProperty('--p', (st.limit / 5000000) * 100 + '%');
+        $('#lim-val').textContent = money(st.limit);
+        $('#lim-was').textContent = st.limit !== init.limit ? 'Trước: ' + money(init.limit) : 'Đang áp dụng';
+        $$('[data-preset]').forEach((c) => c.classList.toggle('is-active', +c.dataset.preset === st.limit));
+        $('#lim-preview').innerHTML = EXP.map((e) => {
+          let t, c;
+          if (e.a >= 2000000) { t = 'Cần 2 người duyệt: Thủ quỹ + Chủ nhiệm'; c = 'chip-gold'; }
+          else if (e.a <= st.limit) { t = `${m.n} tự duyệt được`; c = 'chip-lime-soft'; }
+          else { t = 'Vượt hạn mức → chuyển Chủ nhiệm'; c = 'chip-coral'; }
+          return `<div class="flex items-center gap-2 text-[12.5px]"><span class="num font-bold w-[84px] shrink-0">${e.id}</span><span class="num text-muted w-[86px] shrink-0">${money(e.a)}</span><span class="chip ${c} !whitespace-normal !h-auto py-0.5 leading-4">${t}</span></div>`;
+        }).join('');
+        renderDiff();
+      };
+      r.addEventListener('input', upd);
+      $$('[data-preset]').forEach((c) => c.addEventListener('click', () => { r.value = c.dataset.preset; r.dispatchEvent(new Event('input')); }));
+      r.style.setProperty('--p', (st.limit / 5000000) * 100 + '%');
+      upd();
+    }
+    $$('#debt-box [data-st]').forEach((t) => t.addEventListener('change', () => { st[t.dataset.st] = t.checked; renderPerms(); renderDiff(); }));
+    $$('[data-goto]').forEach((b) => b.addEventListener('click', () => $(`#tabs [data-seg="${b.dataset.goto}"]`).click()));
+    $$('#debt-box [data-count]').forEach((el) => SC.countUp(el));
+  }
+
+  /* ── Pro tab ── */
+  function renderPro() {
+    const ok = st.role === 'referee' || st.role === 'admin';
+    if (!ok) {
+      $('#pro-box').innerHTML = `
+        <div class="card-flat">
+          <div class="flex items-center gap-2"><span class="ms text-ink-400">lock</span><p class="text-[14px] font-bold">Thẩm quyền chuyên môn</p></div>
+          <p class="mt-1 text-small text-muted">${m.debt ? `${m.n} đang nợ ${money(m.debt)} nên không thể nhận vai trò Ban chuyên môn.` : 'Chỉ Ban chuyên môn và Chủ nhiệm có quyền điều hành giải và chỉnh Elo.'}</p>
+          ${m.debt ? '<a href="../wallet/debt-grace.html" class="btn btn-outline btn-sm mt-3"><span class="ms ms-sm">event_upcoming</span>Gia hạn nợ 7 ngày</a>' : '<button class="btn btn-outline btn-sm mt-3" data-goto="role"><span class="ms ms-sm">badge</span>Sang tab Vai trò</button>'}
+        </div>`;
+      $$('#pro-box [data-goto]').forEach((b) => b.addEventListener('click', () => $(`#tabs [data-seg="${b.dataset.goto}"]`).click()));
+      return;
+    }
+    $('#pro-box').innerHTML = `
+      <div class="card-dark">
+        <div class="flex items-center justify-between">
+          <p class="kicker !text-lime-400">Quy mô giải tối đa được điều hành</p>
+          <span class="chip chip-glass"><span class="ms">emoji_events</span>Giải T12</span>
+        </div>
+        <p class="mt-2 text-[28px] leading-8 font-extrabold" id="sc-name">${SCALES[st.scale].n}</p>
+        <p class="text-white/65 text-small" id="sc-sub">tối đa ${SCALES[st.scale].s} · ${SCALES[st.scale].s.replace(' cặp', '') * 2} VĐV</p>
+        <input type="range" class="range mt-4" id="sc" min="0" max="3" step="1" value="${st.scale}" aria-label="Quy mô giải" style="background:linear-gradient(to right,#D4FF3A var(--p,50%),rgba(255,255,255,.14) var(--p,50%))">
+        <div class="ticks !text-white/50" id="sc-ticks">${SCALES.map((s, i) => `<span class="${i <= st.scale ? '!text-lime-400' : ''}">${s.s.replace(' cặp', '')}</span>`).join('')}</div>
+      </div>
+      <div class="card mt-4">
+        <div class="section-head !mb-0"><h2 class="!text-[15px]">Quyền chuyên môn</h2></div>
+        <label class="toggle-row"><span class="ms text-court-600">tune</span><span class="flex-1"><b class="block text-[13.5px]">Chỉnh Elo sau trận</b><span class="text-small text-muted">Cần biên bản xác nhận của cả 2 đội · K = 32</span></span><input type="checkbox" class="toggle" data-pst="eloAdj" ${st.eloAdj ? 'checked' : ''}></label>
+        <label class="toggle-row"><span class="ms text-court-600">shuffle</span><span class="flex-1"><b class="block text-[13.5px]">Bốc thăm & xếp lịch giải</b><span class="text-small text-muted">Chia bảng cân bằng theo Elo</span></span><input type="checkbox" class="toggle" data-pst="draw" ${st.draw ? 'checked' : ''}></label>
+        <div class="toggle-row"><span class="ms text-court-600">groups</span><span class="flex-1"><b class="block text-[13.5px]">Ghép cặp buổi giao lưu</b><span class="text-small text-muted">Luôn bật với Ban chuyên môn</span></span><input type="checkbox" class="toggle" checked disabled></div>
+      </div>`;
+    const r = $('#sc');
+    const upd = () => {
+      st.scale = +r.value; const S = SCALES[st.scale];
+      $('#sc-name').textContent = S.n; $('#sc-sub').textContent = `tối đa ${S.s} · ${parseInt(S.s) * 2} VĐV`;
+      $$('#sc-ticks span').forEach((t, i) => t.classList.toggle('!text-lime-400', i <= st.scale));
+      renderDiff();
+    };
+    r.addEventListener('input', upd);
+    r.style.setProperty('--p', (st.scale / 3) * 100 + '%');
+    r.addEventListener('input', () => r.style.setProperty('--p', (r.value / 3) * 100 + '%'));
+    $$('[data-pst]').forEach((t) => t.addEventListener('change', () => { st[t.dataset.pst] = t.checked; renderDiff(); }));
+  }
+
+  /* ── Diff ── */
+  function changes() {
+    const c = [];
+    const onOff = (b) => (b ? 'Bật' : 'Tắt');
+    if (st.role !== init.role) c.push(['Vai trò', RN[init.role], RN[st.role]]);
+    if (st.role === 'treasurer' && st.limit !== (init.role === 'treasurer' ? init.limit : -1)) c.push(['Hạn mức duyệt chi', init.role === 'treasurer' ? money(init.limit) : 'Không có', money(st.limit)]);
+    if ((st.role === 'referee' || st.role === 'admin') && (st.scale !== init.scale || st.role !== init.role)) if (st.scale !== init.scale) c.push(['Quy mô giải', SCALES[init.scale].n, SCALES[st.scale].n]);
+    if ((st.role === 'referee' || st.role === 'admin') && st.eloAdj !== init.eloAdj) c.push(['Chỉnh Elo sau trận', onOff(init.eloAdj), onOff(st.eloAdj)]);
+    if ((st.role === 'referee' || st.role === 'admin') && st.draw !== init.draw) c.push(['Bốc thăm & xếp lịch', onOff(init.draw), onOff(st.draw)]);
+    if (m.debt) {
+      if (st.reg !== init.reg) c.push(['Đăng ký buổi', onOff(init.reg), onOff(st.reg)]);
+      if (st.ranked !== init.ranked) c.push(['Trận xếp hạng', onOff(init.ranked), onOff(st.ranked)]);
+      if (st.feed !== init.feed) c.push(['Đăng bài & bình luận', onOff(init.feed), onOff(st.feed)]);
+    }
+    return c;
+  }
+  const line = ([k, a, b]) => `<div class="diff-line"><span class="font-semibold text-ink-700">${k}</span><span class="old">${a}</span><span class="new">→ ${b}</span></div>`;
+  let lastN = 0;
+  function renderDiff() {
+    const c = changes();
+    $('#diff').innerHTML = c.length ? c.map(line).join('') : '<p class="text-small text-muted">Chưa có thay đổi. Chọn vai trò, kéo hạn mức hoặc bật tắt quyền để bắt đầu.</p>';
+    $('#diff-meta').textContent = c.length ? c.length + ' mục' : '';
+    $('#su-diff').innerHTML = c.length ? c.map(line).join('') : '<p class="text-small text-muted">Không có thay đổi</p>';
+    const sc = $('#save-count'); sc.textContent = c.length;
+    if (c.length !== lastN) { sc.classList.add('bump'); setTimeout(() => sc.classList.remove('bump'), 250); lastN = c.length; }
+  }
+
+  renderRoles(); renderPerms(); renderFinance(); renderPro(); renderDiff();
+
+  /* ── Save → step-up ── */
+  $('#save').addEventListener('click', () => {
+    if (!changes().length) {
+      const d = $('#diff-card'); d.classList.remove('shake'); d.offsetWidth; d.classList.add('shake');
+      d.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      SC.toast('Chưa có thay đổi nào để lưu', 'info'); return;
+    }
+    SC.openSheet('stepup');
+  });
+
+  const otp = $$('.otp'); let timer, scanT;
+  function resetStepUp() {
+    clearTimeout(scanT); clearInterval(timer);
+    $('#fid').classList.remove('ok'); $('#fid-msg').textContent = 'Đang quét khuôn mặt…';
+    $('#step2').classList.add('is-wait'); otp.forEach((i) => { i.value = ''; i.className = 'otp'; i.disabled = false; });
+    $('#sd1').className = 'step-dot on'; $('#sd2').className = 'step-dot'; $('#sd3').className = 'step-dot';
+  }
+  $('#stepup').addEventListener('sheet:open', () => {
+    resetStepUp();
+    scanT = setTimeout(() => {
+      $('#fid').classList.add('ok'); $('#fid-msg').textContent = 'FaceID khớp';
+      navigator.vibrate?.(12);
+      $('#sd1').className = 'step-dot done'; $('#sd1').innerHTML = '✓'; $('#sd2').className = 'step-dot on';
+      setTimeout(() => { $('#step2').classList.remove('is-wait'); otp[0].focus({ preventScroll: true }); startTimer(); }, 450);
+    }, 1700);
+  });
+  $('#stepup').addEventListener('sheet:close', () => { clearTimeout(scanT); clearInterval(timer); });
+  function startTimer() {
+    let s = 299; clearInterval(timer);
+    timer = setInterval(() => { s--; $('#otp-timer').textContent = `0${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; if (s <= 0) clearInterval(timer); }, 1000);
+  }
+  function check() {
+    otp.forEach((i) => i.classList.toggle('filled', !!i.value));
+    const code = otp.map((i) => i.value).join('');
+    if (code.length < 6) return;
+    otp.forEach((i, k) => { i.disabled = true; setTimeout(() => i.classList.add('ok'), k * 70); });
+    $('#sd2').className = 'step-dot done'; $('#sd2').innerHTML = '✓'; $('#sd3').className = 'step-dot on';
+    setTimeout(() => {
+      $('#sd3').className = 'step-dot done'; $('#sd3').innerHTML = '✓';
+      SC.toast('Đã lưu · ghi nhật ký #AUD-88220', 'verified_user');
+      setTimeout(() => { location.href = 'security-log.html'; }, 1200);
+    }, 900);
+  }
+  otp.forEach((inp, k) => {
+    inp.addEventListener('input', () => {
+      inp.value = inp.value.replace(/\D/g, '').slice(-1);
+      if (inp.value && otp[k + 1]) otp[k + 1].focus();
+      check();
+    });
+    inp.addEventListener('keydown', (e) => { if (e.key === 'Backspace' && !inp.value && otp[k - 1]) { otp[k - 1].focus(); otp[k - 1].value = ''; check(); } });
+    inp.addEventListener('paste', (e) => {
+      const d = (e.clipboardData.getData('text') || '').replace(/\D/g, '').slice(0, 6); if (!d) return;
+      e.preventDefault(); d.split('').forEach((ch, j) => { if (otp[j]) otp[j].value = ch; }); otp[Math.min(d.length, 5)].focus(); check();
+    });
+  });
+  $('#otp-demo').addEventListener('click', () => {
+    if ($('#step2').classList.contains('is-wait')) return;
+    '482913'.split('').forEach((ch, j) => setTimeout(() => { otp[j].value = ch; otp[j].focus(); check(); }, j * 120));
+  });
+});
+</script>
+</body>
+</html>

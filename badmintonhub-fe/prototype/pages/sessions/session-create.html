@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#F5F6FA">
+<title>Tạo buổi giao lưu · SmashClub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="../../assets/js/theme.js"></script>
+<link rel="stylesheet" href="../../assets/css/app.css">
+<script src="../../assets/js/app.js" defer></script>
+<style>
+  .step-title { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .step-title .n { width: 26px; height: 26px; border-radius: 9px; background: var(--ink); color: var(--lime); display: grid; place-items: center; font: 700 13px/1 "Space Grotesk", monospace; flex-shrink: 0; }
+  .step-title h2 { font-size: 16px; font-weight: 800; letter-spacing: -.01em; margin: 0; flex: 1; }
+  .stepper { display: flex; align-items: center; gap: 4px; background: #EEF0F6; border-radius: 14px; padding: 4px; }
+  .stepper button { width: 34px; height: 34px; border-radius: 10px; background: #fff; display: grid; place-items: center; box-shadow: 0 1px 2px rgba(11,16,38,.08); transition: transform .2s var(--ease-spring); }
+  .stepper button:active { transform: scale(.85); }
+  .stepper output { min-width: 34px; text-align: center; font: 700 18px/1 "Space Grotesk", monospace; }
+  .lvl { text-align: left; padding: 10px 12px; border-radius: 14px; background: #EEF0F6; transition: background .25s, color .25s, transform .2s var(--ease-spring); display: flex; flex-direction: column; gap: 2px; }
+  .lvl b { font-size: 13px; font-weight: 800; }
+  .lvl span { font-size: 11.5px; color: var(--muted); font-family: "Space Grotesk", monospace; }
+  .lvl.is-active { background: var(--ink); color: #fff; }
+  .lvl.is-active span { color: var(--lime); }
+  .court-chip { height: 40px; border-radius: 12px; background: #EEF0F6; font-weight: 800; font-size: 13px; transition: background .25s, color .25s, transform .2s var(--ease-spring); }
+  .court-chip.is-active { background: var(--court); color: #fff; box-shadow: 0 8px 18px -10px rgba(30,91,255,.8); }
+  .court-chip.is-busy { opacity: .45; text-decoration: line-through; pointer-events: none; }
+  .bump { animation: bump .45s var(--ease-spring); }
+  @keyframes bump { 40% { transform: scale(1.15); } }
+  .venue-art { width: 76px; height: 76px; border-radius: 16px; flex-shrink: 0; background: linear-gradient(135deg, #1E5BFF, #0B1026); display: grid; place-items: center; position: relative; overflow: hidden; }
+</style>
+</head>
+<body>
+<header data-app-header data-kicker="CLB Smashers Q7" data-title="Tạo buổi giao lưu" data-back="calendar">
+  <button class="btn btn-ghost btn-sm" data-toast="Đã lưu nháp · tiếp tục bất cứ lúc nào từ Lịch đấu" data-toast-icon="save"><span class="ms ms-sm">save</span>Lưu nháp</button>
+</header>
+
+<main class="app-main">
+
+  <!-- 1 · Host -->
+  <section>
+    <div class="step-title"><span class="n">1</span><h2>Đơn vị tổ chức</h2><span class="text-small text-muted">Bắt buộc</span></div>
+    <div class="card-dark !p-4" id="host-card">
+      <div class="flex items-center gap-3">
+        <div class="row-icon !w-12 !h-12" style="background:#D4FF3A;color:#0B1026"><span class="ms ms-fill">sports_tennis</span></div>
+        <div class="flex-1 min-w-0">
+          <p class="text-h3 font-extrabold flex items-center gap-1" id="host-name">CLB Smashers Q7 <span class="ms ms-sm ms-fill text-lime-400">verified</span></p>
+          <p class="text-[12px] text-white/65" id="host-meta">24 thành viên · T3 T5 T7 CN</p>
+        </div>
+        <button class="btn btn-glass btn-sm" data-sheet-open="club-pick"><span class="ms ms-sm">swap_horiz</span>Đổi</button>
+      </div>
+      <div class="mt-3 glass p-3 flex items-center justify-between">
+        <span class="text-[12px] text-white/70 flex items-center gap-1.5"><span class="ms ms-sm text-lime-400">account_balance_wallet</span>Quỹ khả dụng</span>
+        <span class="money text-[17px]" id="host-fund">2.780.000 ₫</span>
+      </div>
+    </div>
+    <label class="mt-2 card-flat !py-3 flex items-center gap-3 cursor-pointer">
+      <span class="row-icon" style="background:#FFF4D1;color:#9A6A00"><span class="ms">public</span></span>
+      <span class="flex-1 min-w-0"><span class="block text-[13.5px] font-bold">Mở cho người ngoài CLB</span><span class="block text-[11.5px] text-muted">Hiện ở Khám phá · giới hạn Elo <b class="num text-ink-900">1.250 – 1.650</b></span></span>
+      <input type="checkbox" class="toggle" checked>
+    </label>
+  </section>
+
+  <!-- 2 · Info -->
+  <section class="card">
+    <div class="step-title"><span class="n">2</span><h2>Thông tin buổi</h2></div>
+    <div class="field">
+      <label class="field-label" for="title">Tên buổi giao lưu <span class="hint" id="title-len">26/60</span></label>
+      <div class="input-icon"><span class="ms">edit_note</span><input id="title" class="input" maxlength="60" value="Giao lưu thường kỳ Thứ 5"></div>
+    </div>
+    <div class="field mt-4">
+      <span class="field-label">Hạng khuyến nghị <span class="hint">theo Elo CLB</span></span>
+      <div class="grid grid-cols-2 gap-2" id="levels">
+        <button class="lvl"><b>Mọi hạng</b><span>Không giới hạn</span></button>
+        <button class="lvl"><b>Bạc – Vàng</b><span>1.100 – 1.499</span></button>
+        <button class="lvl is-active"><b>Vàng – Bạch Kim</b><span>1.300 – 1.699</span></button>
+        <button class="lvl"><b>Bạch Kim trở lên</b><span>≥ 1.500</span></button>
+      </div>
+    </div>
+    <label class="mt-4 flex items-center gap-3">
+      <span class="row-icon" style="background:#F4FFD1;color:#5E7A00"><span class="ms">military_tech</span></span>
+      <span class="flex-1"><span class="block text-[13.5px] font-bold">Tính Elo cho các trận</span><span class="block text-[11.5px] text-muted">Trận xếp hạng · hệ số K = 32 · ghép cặp cân bằng</span></span>
+      <input type="checkbox" class="toggle" checked>
+    </label>
+  </section>
+
+  <!-- 3 · Time & venue -->
+  <section class="card">
+    <div class="step-title"><span class="n">3</span><h2>Thời gian & địa điểm</h2></div>
+    <div class="grid grid-cols-2 gap-2">
+      <button class="card-soft text-left flex items-center gap-2" data-sheet-open="date-pick">
+        <span class="ms text-court-600">event</span>
+        <span class="min-w-0"><span class="block text-[11px] text-muted font-semibold">Ngày</span><span class="block text-[13.5px] font-extrabold truncate" id="date-label">Thứ Năm, 19/11</span></span>
+      </button>
+      <button class="card-soft text-left flex items-center gap-2" data-sheet-open="time-pick">
+        <span class="ms text-court-600">schedule</span>
+        <span class="min-w-0"><span class="block text-[11px] text-muted font-semibold">Khung giờ</span><span class="block text-[13.5px] font-extrabold num" id="time-label">19:30 – 21:30</span></span>
+      </button>
+    </div>
+    <label class="mt-2 flex items-center gap-3 px-1">
+      <span class="ms text-muted">repeat</span>
+      <span class="flex-1 text-[13px] font-semibold">Lặp lại hằng tuần vào <b id="repeat-dow">Thứ Năm</b></span>
+      <input type="checkbox" class="toggle" checked>
+    </label>
+
+    <div class="mt-4 card-soft !p-3">
+      <div class="flex gap-3">
+        <div class="venue-art">
+          <svg viewBox="0 0 60 60" class="w-14 h-14" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.4"><rect x="8" y="14" width="44" height="32" rx="1"/><line x1="30" y1="14" x2="30" y2="46" stroke="#D4FF3A" stroke-width="2"/><line x1="22" y1="14" x2="22" y2="46"/><line x1="38" y1="14" x2="38" y2="46"/><line x1="8" y1="30" x2="22" y2="30"/><line x1="38" y1="30" x2="52" y2="30"/></svg>
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center justify-between gap-2"><span class="chip chip-lime-soft"><span class="ms ms-fill">favorite</span>Sân quen</span><a href="../explore/explore.html" class="text-[12.5px] font-bold text-court-600 flex items-center">Đổi sân<span class="ms ms-sm">chevron_right</span></a></div>
+          <p class="mt-1 text-[14.5px] font-extrabold truncate">Sân Cầu Lông Tân Phong</p>
+          <p class="text-[12px] text-muted truncate">12 Nguyễn Thị Thập, Q7 · 1,2 km</p>
+          <p class="text-[11.5px] text-muted mt-0.5"><span class="ms ms-xs ms-fill text-gold-500 align-[-2px]">star</span> 4,7 (312) · <b class="text-ink-900 num">120.000 ₫/h</b> giờ cao điểm</p>
+        </div>
+      </div>
+      <div class="mt-3">
+        <div class="flex items-center justify-between mb-2"><span class="text-[12.5px] font-bold">Chọn sân <span class="text-muted font-semibold" id="court-count">(2 sân)</span></span><span class="text-[11px] text-muted">Sân 1 đã có người đặt</span></div>
+        <div class="grid grid-cols-6 gap-1.5" id="courts">
+          <button class="court-chip is-busy">1</button><button class="court-chip">2</button><button class="court-chip is-active">3</button><button class="court-chip is-active">4</button><button class="court-chip">5</button><button class="court-chip">6</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 · Players -->
+  <section class="card">
+    <div class="step-title"><span class="n">4</span><h2>Người chơi & đăng ký</h2></div>
+    <div class="flex items-center justify-between gap-3">
+      <div><p class="text-[13.5px] font-bold">Số slot</p><p class="text-[11.5px] text-muted" id="slot-hint">4 người/sân · nên 5–6 để luân phiên</p></div>
+      <div class="stepper"><button id="slot-dec" aria-label="Giảm"><span class="ms ms-sm">remove</span></button><output id="slots">8</output><button id="slot-inc" aria-label="Tăng"><span class="ms ms-sm">add</span></button></div>
+    </div>
+    <div class="h-px bg-line my-3"></div>
+    <label class="flex items-center gap-3">
+      <span class="flex-1"><span class="block text-[13.5px] font-bold">Mở hàng chờ</span><span class="block text-[11.5px] text-muted">Tối đa 4 người · tự động lên theo thứ tự khi có người hủy</span></span>
+      <input type="checkbox" class="toggle" checked>
+    </label>
+    <div class="h-px bg-line my-3"></div>
+    <p class="text-[13.5px] font-bold mb-2">Hủy miễn phí trước giờ chơi</p>
+    <div class="flex gap-2" data-chip-group>
+      <button class="chip chip-lg chip-select">2 tiếng</button><button class="chip chip-lg chip-select is-active">4 tiếng</button><button class="chip chip-lg chip-select">12 tiếng</button><button class="chip chip-lg chip-select">24 tiếng</button>
+    </div>
+  </section>
+
+  <!-- 5 · Cost -->
+  <section class="card">
+    <div class="step-title"><span class="n">5</span><h2>Dự toán chi phí</h2><span class="chip chip-court"><span class="ms">bolt</span>Tự tính</span></div>
+    <div class="flex flex-col gap-2.5 text-[13px]">
+      <div class="flex justify-between gap-2"><span class="text-muted">Tiền sân · <span class="num" id="court-formula">2 sân × 2 giờ × 120.000</span></span><b class="num" id="c-court">480.000 ₫</b></div>
+      <div class="flex justify-between gap-2"><span class="text-muted">Cầu Yonex AS40</span><b class="num">150.000 ₫</b></div>
+      <div class="flex justify-between gap-2"><span class="text-muted">Nước uống</span><b class="num">40.000 ₫</b></div>
+      <div class="h-px bg-line"></div>
+      <div class="flex justify-between items-baseline"><span class="font-bold">Tổng chi phí</span><b class="money text-[18px]" id="c-total">670.000 ₫</b></div>
+    </div>
+    <div class="mt-4">
+      <div class="flex justify-between text-[13px] mb-2"><span class="font-bold">Quỹ CLB bù</span><b class="num text-court-600" id="sub-label">150.000 ₫</b></div>
+      <input type="range" class="range" id="subsidy" min="0" max="300000" step="10000" value="150000">
+      <p class="mt-1 text-[11px] text-muted">Quỹ khả dụng 2.780.000 ₫ · tạm giữ khi buổi được tạo</p>
+    </div>
+    <div class="mt-4 card-dark !p-4 !rounded-[18px]">
+      <div class="flex items-end justify-between gap-3">
+        <div><p class="kicker !text-lime-400">Mỗi người trả</p><p class="money text-money leading-9 text-lime-400" id="per-head">65.000 ₫</p></div>
+        <div class="text-right text-[11.5px] text-white/65 leading-4"><span id="formula" class="num">(670.000 − 150.000) / 8</span><br>Không bù: <b class="text-white num" id="no-sub">83.750 ₫</b></div>
+      </div>
+    </div>
+    <div class="mt-3 flex gap-2.5 items-start text-[12px] text-muted">
+      <span class="ms ms-sm text-court-600">receipt_long</span>
+      <p><b class="text-ink-900">Tất toán sau buổi</b> theo số người đã check-in: trừ vào số dư cá nhân trong quỹ hoặc trả qua VietQR. App chỉ ghi sổ, tiền nằm ở tài khoản VietinBank của CLB.</p>
+    </div>
+  </section>
+
+  <!-- 6 · Notes -->
+  <section class="card">
+    <div class="step-title"><span class="n">6</span><h2>Quy định & lưu ý</h2><span class="text-small text-muted">Không bắt buộc</span></div>
+    <textarea class="input" id="notes" rows="3">Khởi động 19:20, bốc thăm cặp đấu đầu tiên. Bắt buộc giày đế kếp (non-marking).</textarea>
+    <div class="mt-2 flex flex-wrap gap-1.5" id="note-tags">
+      <button class="chip chip-outline">+ Có máy bắn cầu</button><button class="chip chip-outline">+ Ăn tối sau buổi</button><button class="chip chip-outline">+ Tự túc vợt</button><button class="chip chip-outline">+ Khởi động kỹ</button>
+    </div>
+  </section>
+
+  <p class="text-center text-small text-muted flex items-center justify-center gap-1.5"><span class="ms ms-sm text-court-600">notifications_active</span>Thông báo sẽ gửi tới <b class="text-ink-900">24 thành viên</b> CLB</p>
+</main>
+
+<div class="action-bar">
+  <button class="btn btn-outline btn-lg" data-toast="Xem trước: thẻ buổi hiển thị như trong Lịch đấu" data-toast-icon="visibility"><span class="ms">visibility</span></button>
+  <a href="session-invite.html?new=1" class="btn btn-primary btn-lg flex-1" data-success="Đã tạo buổi · đã gửi thông báo tới 24 thành viên" data-confetti data-delay="1300"><span class="ms">bolt</span>Tạo buổi giao lưu</a>
+</div>
+
+<!-- Sheets -->
+<div class="sheet" id="club-pick">
+  <h3 class="sheet__title">Chọn đơn vị tổ chức</h3>
+  <p class="text-small text-muted mb-3">Bạn có quyền tạo buổi ở các CLB sau</p>
+  <div class="list">
+    <button class="list-row w-full text-left" data-club="0" data-sheet-close><span class="avatar av-ink">SQ</span><span class="flex-1"><b class="block">CLB Smashers Q7</b><span class="text-small text-muted">Ban chuyên môn · quỹ 2.780.000 ₫ khả dụng</span></span><span class="ms text-court-600 ms-fill">radio_button_checked</span></button>
+    <button class="list-row w-full text-left" data-club="1" data-sheet-close><span class="avatar av-5">IT</span><span class="flex-1"><b class="block">Hội Cầu Lông IT SG</b><span class="text-small text-muted">Thành viên · quỹ 1.200.000 ₫</span></span><span class="ms text-muted">radio_button_unchecked</span></button>
+  </div>
+</div>
+<div class="sheet" id="date-pick">
+  <h3 class="sheet__title">Chọn ngày</h3>
+  <p class="text-small text-muted mb-3">Ngày CLB thường chơi được đánh dấu</p>
+  <div class="grid grid-cols-4 gap-2" id="dates"></div>
+</div>
+<div class="sheet" id="time-pick">
+  <h3 class="sheet__title">Khung giờ</h3>
+  <p class="text-small text-muted mb-3">Giờ cao điểm 17:00 – 21:00 · 120.000 ₫/h, giờ thường 90.000 ₫/h</p>
+  <div class="grid grid-cols-2 gap-2" id="times"></div>
+</div>
+
+<script>
+(function () {
+  const $ = (s) => document.querySelector(s);
+  const nf = new Intl.NumberFormat('vi-VN'), money = (n) => nf.format(Math.round(n)) + ' ₫';
+  let courts = 2, slots = 8, hours = 2, rate = 120000;
+  const SHUTTLE = 150000, WATER = 40000;
+
+  function bump(el) { el.classList.remove('bump'); el.offsetWidth; el.classList.add('bump'); }
+  function recalc() {
+    const courtCost = courts * hours * rate, total = courtCost + SHUTTLE + WATER;
+    const sub = Math.min(+$('#subsidy').value, total);
+    const per = Math.ceil((total - sub) / slots / 1000) * 1000;
+    $('#court-formula').textContent = `${courts} sân × ${hours} giờ × ${nf.format(rate)}`;
+    $('#c-court').textContent = money(courtCost);
+    $('#c-total').textContent = money(total);
+    $('#sub-label').textContent = money(sub);
+    $('#formula').textContent = `(${nf.format(total)} − ${nf.format(sub)}) / ${slots}`;
+    $('#no-sub').textContent = money(total / slots);
+    $('#court-count').textContent = `(${courts} sân)`;
+    $('#slots').textContent = slots;
+    $('#slot-hint').textContent = `${(slots / courts).toFixed(1).replace('.0', '').replace('.', ',')} người/sân · nên 5–6 để luân phiên`;
+    const el = $('#per-head'); if (el.textContent !== money(per)) { el.textContent = money(per); bump(el); }
+  }
+
+  // Courts multi-select
+  document.querySelectorAll('#courts .court-chip').forEach((c) => c.addEventListener('click', () => {
+    if (c.classList.contains('is-active') && courts === 1) return SC.toast('Cần chọn ít nhất 1 sân', 'info');
+    c.classList.toggle('is-active'); bump(c);
+    courts = document.querySelectorAll('#courts .is-active').length;
+    if (slots < courts * 4) slots = courts * 4;
+    recalc();
+  }));
+  $('#slot-inc').onclick = () => { if (slots < 24) { slots++; recalc(); bump($('#slots')); } };
+  $('#slot-dec').onclick = () => { if (slots > courts * 2) { slots--; recalc(); bump($('#slots')); } else SC.toast(`Tối thiểu ${courts * 2} người cho ${courts} sân`, 'info'); };
+  $('#subsidy').addEventListener('input', recalc);
+
+  // Level chips (single)
+  document.querySelectorAll('#levels .lvl').forEach((b) => b.addEventListener('click', () => {
+    document.querySelectorAll('#levels .lvl').forEach((x) => x.classList.toggle('is-active', x === b)); bump(b);
+  }));
+  // Title counter
+  $('#title').addEventListener('input', (e) => ($('#title-len').textContent = `${e.target.value.length}/60`));
+  // Note tags append
+  document.querySelectorAll('#note-tags .chip').forEach((t) => t.addEventListener('click', () => {
+    const n = $('#notes'); n.value = (n.value.trim() + ' ' + t.textContent.replace('+ ', '') + '.').trim(); t.classList.add('chip-lime-soft'); bump(t);
+  }));
+  // Club switch
+  const CLUBS = [
+    { name: 'CLB Smashers Q7', meta: '24 thành viên · T3 T5 T7 CN', fund: '2.780.000 ₫' },
+    { name: 'Hội Cầu Lông IT SG', meta: '18 thành viên · T7 08:00', fund: '1.200.000 ₫' },
+  ];
+  document.querySelectorAll('[data-club]').forEach((b) => b.addEventListener('click', () => {
+    const c = CLUBS[+b.dataset.club];
+    $('#host-name').innerHTML = `${c.name} <span class="ms ms-sm ms-fill text-lime-400">verified</span>`;
+    $('#host-meta').textContent = c.meta; $('#host-fund').textContent = c.fund;
+    document.querySelectorAll('[data-club] .ms').forEach((m) => { m.textContent = 'radio_button_unchecked'; m.className = 'ms text-muted'; });
+    b.querySelector('.ms').textContent = 'radio_button_checked'; b.querySelector('.ms').className = 'ms ms-fill text-court-600';
+    document.querySelector('header .app-header__kicker').textContent = c.name;
+    bump($('#host-card')); SC.toast(`Tổ chức bởi ${c.name}`, 'groups');
+  }));
+  // Dates (2 tuần tới)
+  const DOW = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'], SHORT = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+  const pre = parseInt(new URLSearchParams(location.search).get('date'), 10);
+  let html = '';
+  for (let i = 0; i < 12; i++) {
+    const d = new Date(2026, 10, 19 + i), club = [0, 2, 4, 6].includes(d.getDay());
+    html += `<button class="card-soft !p-2 text-center ${i === 0 ? 'ring-2 ring-court-600' : ''}" data-d="${d.getDate()}/${d.getMonth() + 1}" data-dow="${d.getDay()}" data-sheet-close>
+      <span class="block text-[10.5px] font-bold ${d.getDay() === 0 ? 'text-coral-500' : 'text-muted'}">${SHORT[d.getDay()]}</span>
+      <span class="block num text-[18px] font-bold">${String(d.getDate()).padStart(2, '0')}/${d.getMonth() + 1}</span>
+      ${club ? '<i class="block mx-auto mt-1 w-1.5 h-1.5 rounded-full bg-court-600"></i>' : '<i class="block mt-1 h-1.5"></i>'}</button>`;
+  }
+  $('#dates').innerHTML = html;
+  function pickDate(b) {
+    document.querySelectorAll('#dates button').forEach((x) => x.classList.toggle('ring-2', x === b));
+    document.querySelectorAll('#dates button').forEach((x) => x.classList.toggle('ring-court-600', x === b));
+    const dow = +b.dataset.dow; $('#date-label').textContent = `${DOW[dow]}, ${b.dataset.d.split('/')[0].padStart(2, '0')}/11`;
+    $('#repeat-dow').textContent = DOW[dow];
+  }
+  document.querySelectorAll('#dates button').forEach((b) => b.addEventListener('click', () => pickDate(b)));
+  if (pre >= 19 && pre <= 30) { const b = document.querySelector(`#dates [data-d="${pre}/11"]`); if (b) pickDate(b); }
+  // Times
+  const TIMES = [['06:00 – 08:00', 90000], ['17:30 – 19:30', 120000], ['19:30 – 21:30', 120000], ['20:00 – 22:00', 120000], ['19:30 – 22:30', 120000], ['21:00 – 23:00', 90000]];
+  $('#times').innerHTML = TIMES.map(([t, r], i) => `<button class="card-soft text-left ${i === 2 ? 'ring-2 ring-court-600' : ''}" data-t="${i}" data-sheet-close><span class="block num font-bold text-[15px]">${t}</span><span class="text-[11px] text-muted">${r === 120000 ? 'Cao điểm' : 'Giờ thường'} · ${nf.format(r)} ₫/h</span></button>`).join('');
+  document.querySelectorAll('#times button').forEach((b) => b.addEventListener('click', () => {
+    const [t, r] = TIMES[+b.dataset.t];
+    document.querySelectorAll('#times button').forEach((x) => { x.classList.toggle('ring-2', x === b); x.classList.toggle('ring-court-600', x === b); });
+    const [s, e] = t.split(' – ').map((x) => parseInt(x, 10)); hours = e - s; rate = r;
+    $('#time-label').textContent = t; recalc();
+  }));
+  recalc();
+})();
+</script>
+</body>
+</html>

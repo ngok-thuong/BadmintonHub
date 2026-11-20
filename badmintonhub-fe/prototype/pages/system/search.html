@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#F5F6FA">
+<title>Tìm kiếm · SmashClub</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="../../assets/js/theme.js"></script>
+<link rel="stylesheet" href="../../assets/css/app.css">
+<script src="../../assets/js/app.js" defer></script>
+<style>
+  .s-head { position: sticky; top: 0; z-index: 50; padding: calc(var(--safe-t) + 10px) 16px 10px; background: rgba(245,246,250,.88); backdrop-filter: saturate(1.6) blur(18px); -webkit-backdrop-filter: saturate(1.6) blur(18px); transition: box-shadow .25s; }
+  .s-head.is-scrolled { box-shadow: 0 1px 0 var(--line), 0 8px 24px -18px rgba(11,16,38,.25); }
+  body.no-header .app-main { padding-top: 8px; }
+  .s-box { flex: 1; min-width: 0; height: 46px; display: flex; align-items: center; gap: 6px; padding: 0 6px 0 14px; border-radius: 999px; background: #fff; box-shadow: 0 2px 12px rgba(11,16,38,.07), inset 0 0 0 1.5px transparent; transition: box-shadow .2s; }
+  .s-box:focus-within { box-shadow: 0 2px 12px rgba(11,16,38,.07), inset 0 0 0 1.5px #1E5BFF, 0 0 0 4px rgba(30,91,255,.12); }
+  .s-box input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; font-weight: 600; font-size: 15px; }
+  .s-box input::placeholder { color: #9AA0B8; font-weight: 500; }
+  .s-clear { width: 26px; height: 26px; border-radius: 99px; background: #EEF0F6; color: #6B7290; display: grid; place-items: center; transition: transform .2s var(--ease-spring), opacity .2s; }
+  .s-clear[hidden] { display: none; }
+  mark.hl { background: #E6EDFF; color: #1E5BFF; border-radius: 4px; padding: 0 1px; font-weight: 800; }
+  .res-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; }
+  .res-row + .res-row { border-top: 1px solid #EEF0F6; }
+  .thumb { width: 52px; height: 52px; border-radius: 14px; flex-shrink: 0; display: grid; place-items: center; position: relative; overflow: hidden; }
+  .chips-scroll { display: flex; gap: 8px; overflow-x: auto; margin: 10px -16px 0; padding: 0 16px 2px; scrollbar-width: none; }
+  .chips-scroll .chip-select { height: 34px; padding: 0 12px; font-size: 12.5px; background: #fff; box-shadow: 0 1px 2px rgba(11,16,38,.05); }
+  .chips-scroll .chip-select.is-active { background: var(--ink); color: #fff; }
+  .chips-scroll .chip-select .n { font-family: "Space Grotesk", monospace; font-size: 11px; padding: 0 6px; border-radius: 99px; background: #EEF0F6; color: #6B7290; }
+  .chips-scroll .chip-select.is-active .n { background: var(--lime); color: var(--ink); }
+  .rec { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 6px 0 12px; border-radius: 99px; background: #fff; box-shadow: 0 1px 2px rgba(11,16,38,.05); font-size: 12.5px; font-weight: 600; transition: transform .3s var(--ease-spring), opacity .3s; }
+  .rec.is-out { transform: scale(.6); opacity: 0; }
+  .rec button.x { width: 22px; height: 22px; border-radius: 99px; display: grid; place-items: center; color: #9AA0B8; }
+  .fade-in { animation: fi .35s var(--ease-out) both; }
+  @keyframes fi { from { opacity: 0; transform: translateY(6px); } }
+</style>
+</head>
+<body>
+
+<div class="s-head" id="s-head">
+  <div class="flex items-center gap-2">
+    <label class="s-box">
+      <span class="ms text-court-600">search</span>
+      <input id="q" type="search" value="tân" placeholder="Sân, người chơi, CLB, kèo…" autocomplete="off" enterkeyhint="search" aria-label="Tìm kiếm">
+      <button class="s-clear" id="clear" type="button" aria-label="Xoá nội dung"><span class="ms ms-xs">close</span></button>
+      <span class="w-px h-5 bg-line mx-0.5"></span>
+      <a href="../invite/scan.html" class="icon-btn !w-9 !h-9" aria-label="Quét mã QR"><span class="ms ms-sm text-court-600">qr_code_scanner</span></a>
+    </label>
+    <button class="px-1.5 text-[14px] font-bold text-court-600" id="cancel" type="button">Huỷ</button>
+  </div>
+  <div class="chips-scroll" data-chip-group id="types">
+    <button class="chip chip-select is-active" data-type="all"><span class="ms text-lime-400">filter_list</span>Tất cả <span class="n" data-n="all">0</span></button>
+    <button class="chip chip-select" data-type="venue"><span class="ms text-court-600">stadium</span>Sân <span class="n" data-n="venue">0</span></button>
+    <button class="chip chip-select" data-type="session"><span class="ms text-coral-500">local_fire_department</span>Kèo mở <span class="n" data-n="session">0</span></button>
+    <button class="chip chip-select" data-type="player"><span class="ms text-court-600">person</span>Người chơi <span class="n" data-n="player">0</span></button>
+    <button class="chip chip-select" data-type="club"><span class="ms text-court-600">groups</span>CLB <span class="n" data-n="club">0</span></button>
+  </div>
+</div>
+
+<main class="app-main" data-no-reveal>
+  <div id="results" class="flex flex-col gap-5"></div>
+
+  <section class="card text-center !py-8" id="empty" hidden>
+    <span class="mx-auto w-14 h-14 rounded-2xl grid place-items-center" style="background:#E6EDFF;color:#1E5BFF"><span class="ms ms-lg">search_off</span></span>
+    <p class="mt-3 text-h3">Không tìm thấy “<span id="empty-q"></span>”</p>
+    <p class="text-small text-muted mt-1">Thử tên sân, tên thành viên, mã CLB (ví dụ <b class="num">Q7SMSH</b>) hoặc quét mã QR.</p>
+    <div class="mt-4 flex justify-center gap-2">
+      <a href="../explore/explore.html" class="btn btn-ghost btn-sm"><span class="ms ms-sm">map</span>Khám phá sân</a>
+      <a href="../invite/scan.html" class="btn btn-primary btn-sm"><span class="ms ms-sm">qr_code_scanner</span>Quét QR</a>
+    </div>
+  </section>
+
+  <section id="recent-sec">
+    <div class="section-head">
+      <h2 class="kicker !text-[11px] flex items-center gap-1.5"><span class="ms ms-sm">history</span>Tìm kiếm gần đây</h2>
+      <button class="text-small font-bold text-muted hover:text-coral-500" id="recent-clear">Xoá</button>
+    </div>
+    <div class="flex flex-wrap gap-2" id="recent"></div>
+    <p class="text-small text-muted" id="recent-empty" hidden>Chưa có tìm kiếm gần đây.</p>
+  </section>
+</main>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  // ── Data (docs/design/CANON.md) ──
+  const DATA = [
+    { type: 'venue', name: 'Sân Cầu Lông Tân Phong', sub: '12 Nguyễn Thị Thập, Q7', km: '1,2 km', courts: 6, price: 90000, rating: '4,7', reviews: 312, free: true, href: '../explore/venue-detail.html' },
+    { type: 'venue', name: 'Sân Thần Sơn', sub: '5 Trường Sơn, Tân Bình', km: '9,8 km', courts: 8, price: 100000, rating: '4,5', reviews: 540, href: '../explore/venue-detail.html' },
+    { type: 'venue', name: 'Nhà thi đấu Rạch Miễu', sub: '1 Hoa Phượng, Phú Nhuận', km: '7,1 km', courts: 10, price: 110000, rating: '4,6', reviews: 288, href: '../explore/venue-detail.html' },
+    { type: 'venue', name: 'Sân Kỳ Hòa', sub: '824 Sư Vạn Hạnh, Q10', km: '6,4 km', courts: 5, price: 80000, rating: '4,3', reviews: 190, href: '../explore/venue-detail.html' },
+
+    { type: 'session', name: 'Giao lưu thường kỳ Thứ 5', sub: 'Sân Tân Phong · sân 3 & 4 · Q7', when: 'Tối nay · 19:30 – 21:30', slots: '7/8', left: 1, fee: '65.000 ₫', elo: 'Elo 1.250 – 1.650', av: ['MH', 'HN', 'BP'], href: '../sessions/session-join.html' },
+    { type: 'session', name: 'Buổi sáng Thứ 7', sub: 'Sân Tân Phong · sân 1 & 2 · Q7', when: 'Thứ 7 22/11 · 07:00 – 09:00', slots: '3/8', left: 5, fee: 'chia theo check-in', elo: 'Mã R4TW7N', av: ['TK', 'MQ', 'LN'], href: '../sessions/session-join.html' },
+
+    { type: 'player', name: 'Hải Nam', ab: 'HN', av: 'av-2', elo: '1.548', tier: 'Bạch Kim III', sub: 'Smashers Q7 · Tân Bình', online: true },
+    { type: 'player', name: 'Minh Hoàng', ab: 'MH', av: 'av-1', elo: '1.612', tier: 'Bạch Kim II', sub: 'Chủ nhiệm · sân Tân Phong' },
+    { type: 'player', name: 'Bích Phương', ab: 'BP', av: 'av-3', elo: '1.486', tier: 'Vàng I', sub: 'Ban chuyên môn · Smashers Q7' },
+    { type: 'player', name: 'Tuấn Kiệt', ab: 'TK', av: 'av-ink', elo: '1.420', tier: 'Vàng II', sub: 'Bạn · Ban chuyên môn', me: true },
+    { type: 'player', name: 'Lan Ngọc', ab: 'LN', av: 'av-5', elo: '1.395', tier: 'Vàng II', sub: 'Thủ quỹ · Smashers Q7' },
+    { type: 'player', name: 'Minh Quân', ab: 'MQ', av: 'av-4', elo: '1.372', tier: 'Vàng II', sub: 'Thành viên · Smashers Q7' },
+    { type: 'player', name: 'Văn Đức', ab: 'VĐ', av: 'av-6', elo: '1.338', tier: 'Vàng III', sub: 'Thành viên · Smashers Q7' },
+    { type: 'player', name: 'Lê Quốc Anh', ab: 'QA', av: 'av-1', elo: '1.240', tier: 'Bạc I', sub: 'Thành viên · Smashers Q7' },
+
+    { type: 'club', name: 'CLB Smashers Q7', ab: 'SQ7', sub: '24 thành viên · T3 · T5 · T7 · CN · Sân Tân Phong', tag: 'CLB của bạn', mine: true, href: '../club/club.html' },
+    { type: 'club', name: 'Cầu Lông Sáng Phú Mỹ Hưng', ab: 'PMH', sub: '12 thành viên · T2 · T4 · T6 06:00 · Sân Kỳ Hòa', tag: 'Chủ nhiệm', code: 'PMH6AM' },
+    { type: 'club', name: 'Hội Cầu Lông IT SG', ab: 'IT', sub: '18 thành viên · Thứ 7 08:00 · Chủ nhiệm Đức Thịnh', tag: 'Đã tham gia', href: '../club/clubs.html' },
+    { type: 'club', name: 'CLB Rạch Miễu Weekend', ab: 'RM', sub: '36 thành viên · chế độ Duyệt', tag: 'Chờ duyệt', code: 'RMWKND' },
+    { type: 'club', name: 'Badminton Thủ Đức Club', ab: 'TĐ', sub: '42 thành viên · chế độ Mở', tag: 'Mở', code: 'TDCLUB' },
+    { type: 'club', name: 'Cầu Lông Nữ Q3', ab: 'NQ3', sub: '20 thành viên · chế độ Duyệt', tag: 'Duyệt', code: 'NUQ3HK' },
+    { type: 'club', name: 'Kèo Trưa Văn Phòng Q1', ab: 'VP', sub: '28 thành viên · chế độ Mở', tag: 'Mở', code: 'VPTRUA' },
+  ];
+  const GROUPS = [
+    { type: 'venue', title: 'Sân cầu lông', icon: 'stadium', link: ['Khám phá', '../explore/explore.html'] },
+    { type: 'session', title: 'Kèo giao lưu đang mở', icon: 'local_fire_department', link: ['Lịch đấu', '../sessions/calendar.html'] },
+    { type: 'player', title: 'Người chơi', icon: 'group', link: ['BXH', '../club/leaderboard.html'] },
+    { type: 'club', title: 'Câu lạc bộ', icon: 'diversity_3', link: ['Tìm CLB', '../club/club-discover.html'] },
+  ];
+
+  // ── Matching: case/diacritic-insensitive, index-preserving ──
+  const fold1 = (c) => c.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace('đ', 'd');
+  const fold = (s) => [...s].map(fold1).join('');
+  const hasMarks = (s) => fold(s) !== s.toLowerCase();
+  const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  function find(text, q) {
+    if (!q) return -1;
+    const strict = hasMarks(q);
+    const hay = strict ? [...text].map((c) => c.toLowerCase()).join('') : fold(text);
+    const needle = strict ? q.toLowerCase() : fold(q);
+    return hay.indexOf(needle);
+  }
+  function hl(text, q) {
+    const i = find(text, q); if (i < 0) return esc(text);
+    const chars = [...text], n = [...q].length;
+    return esc(chars.slice(0, i).join('')) + '<mark class="hl">' + esc(chars.slice(i, i + n).join('')) + '</mark>' + esc(chars.slice(i + n).join(''));
+  }
+  const matches = (d, q) => [d.name, d.sub, d.ab || '', d.code || '', d.tier || ''].some((f) => find(f, q) >= 0);
+
+  // ── Renderers ──
+  const R = {
+    venue: (d, q) => `<a href="${d.href}" class="res-row">
+        <span class="thumb" style="background:linear-gradient(135deg,#1E5BFF,#0B1026);color:#D4FF3A"><span class="ms ms-fill">stadium</span><span class="absolute bottom-1 right-1 num text-[9px] font-bold text-white/90">${d.courts} SÂN</span></span>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center gap-1.5">${d.free ? '<span class="chip chip-lime-soft !h-5 !text-[10px]"><span class="live-dot !w-1.5 !h-1.5" style="background:#7FA300"></span>Còn sân tối nay</span>' : ''}<span class="chip !h-5 !text-[10px] ml-auto"><span class="ms ms-fill text-gold-500 !text-[12px]">star</span>${d.rating} (${d.reviews})</span></div>
+          <p class="mt-1 text-[14.5px] font-extrabold leading-5 truncate">${hl(d.name, q)}</p>
+          <p class="text-small text-muted truncate">${hl(d.sub, q)} · <b class="num text-ink-900">${d.km}</b></p>
+        </div>
+        <div class="text-right shrink-0"><p class="text-[10.5px] text-muted">từ</p><p class="money text-[13px] text-court-600">${SC.fmt.money(d.price)}</p><p class="text-[10.5px] text-muted">/giờ</p></div>
+      </a>`,
+    session: (d, q) => `<a href="${d.href}" class="res-row">
+        <span class="thumb" style="background:#F4FFD1;color:#5E7A00"><span class="ms ms-fill">sports_tennis</span></span>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center gap-1.5"><span class="chip ${d.left === 1 ? 'chip-coral' : 'chip-lime-soft'} !h-5 !text-[10px]"><span class="ms !text-[12px]">bolt</span>Còn ${d.left} slot</span><span class="text-[11px] font-semibold text-muted truncate">${d.when}</span></div>
+          <p class="mt-1 text-[14.5px] font-extrabold leading-5 truncate">${hl(d.name, q)}</p>
+          <p class="text-small text-muted truncate">${hl(d.sub, q)}</p>
+          <div class="mt-1.5 flex items-center gap-2"><div class="progress flex-1 !h-1.5"><i style="width:${parseInt(d.slots) / 8 * 100}%"></i></div><span class="num text-[11px] font-bold">${d.slots}</span><span class="text-[11px] text-muted">· ${d.elo}</span></div>
+        </div>
+        <span class="ms ms-sm text-ink-300">chevron_right</span>
+      </a>`,
+    player: (d, q) => `<a href="${d.me ? '../profile/profile.html' : '../profile/player.html?p=' + encodeURIComponent(d.ab)}" class="res-row">
+        <span class="avatar ${d.av}${d.online ? ' is-online' : ''}" style="width:46px;height:46px">${d.ab}</span>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center gap-1.5"><p class="text-[14.5px] font-extrabold truncate">${hl(d.name, q)}</p><span class="chip ${d.tier.startsWith('Bạch') ? 'chip-court' : d.tier.startsWith('Vàng') ? 'chip-gold' : ''} !h-5 !text-[10px]">${d.tier}</span></div>
+          <p class="text-small text-muted truncate"><b class="num text-ink-900">Elo ${d.elo}</b> · ${hl(d.sub, q)}</p>
+        </div>
+        <span class="btn btn-ghost btn-sm !h-8 !rounded-full">${d.me ? 'Của bạn' : 'Hồ sơ'}</span>
+      </a>`,
+    club: (d, q) => `<a href="${d.href || '../club/club-join.html?code=' + d.code}" class="res-row">
+        <span class="thumb num font-bold text-[13px]" style="${d.mine ? 'background:#D4FF3A;color:#0B1026' : 'background:#0B1026;color:#D4FF3A'}">${d.ab}</span>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center gap-1.5"><p class="text-[14.5px] font-extrabold truncate">${hl(d.name, q)}</p></div>
+          <p class="text-small text-muted truncate">${hl(d.sub, q)}</p>
+          <span class="mt-1 chip ${d.mine ? 'chip-court' : d.tag === 'Mở' ? 'chip-lime-soft' : ''} !h-5 !text-[10px]">${d.tag}${d.code && !d.mine ? ' · <span class="num">' + hl(d.code, q) + '</span>' : ''}</span>
+        </div>
+        <span class="btn ${d.mine ? 'btn-primary' : 'btn-ghost'} btn-sm !h-8 !rounded-full">${d.mine ? 'Vào CLB' : 'Xem'}</span>
+      </a>`,
+  };
+
+  const input = document.getElementById('q'), out = document.getElementById('results');
+  let type = 'all';
+
+  function render() {
+    const q = input.value.trim();
+    document.getElementById('clear').hidden = !input.value;
+    const hits = q ? DATA.filter((d) => matches(d, q)) : [];
+    document.querySelectorAll('[data-n]').forEach((n) => { const t = n.dataset.n; n.textContent = t === 'all' ? hits.length : hits.filter((h) => h.type === t).length; });
+    document.getElementById('types').style.display = q ? '' : 'none';
+    const shown = GROUPS.filter((g) => type === 'all' || g.type === type).map((g) => ({ g, items: hits.filter((h) => h.type === g.type) })).filter((x) => x.items.length);
+    out.innerHTML = shown.map(({ g, items }) => `<section class="fade-in">
+        <div class="section-head"><h2 class="!text-[15px]"><span class="ms ms-sm text-court-600">${g.icon}</span>${g.title} <span class="num text-muted font-bold">(${items.length})</span></h2><a class="link" href="${g.link[1]}">${g.link[0]}<span class="ms ms-sm">chevron_right</span></a></div>
+        <div class="card !py-1">${items.map((d) => R[d.type](d, q)).join('')}</div>
+      </section>`).join('');
+    SC.bind(out);
+    document.getElementById('empty').hidden = !(q && !shown.length);
+    document.getElementById('empty-q').textContent = q;
+  }
+  input.addEventListener('input', render);
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && input.value.trim()) { addRecent(input.value.trim()); input.blur(); } });
+  document.getElementById('clear').addEventListener('click', (e) => { e.preventDefault(); input.value = ''; render(); input.focus(); });
+  document.getElementById('cancel').addEventListener('click', () => SC.goBack());
+  document.querySelectorAll('#types [data-type]').forEach((b) => b.addEventListener('click', () => { type = b.dataset.type; render(); }));
+  out.addEventListener('click', (e) => { if (e.target.closest('a') && input.value.trim()) addRecent(input.value.trim()); });
+
+  // ── Recent searches ──
+  let recent = ['Sân Kỳ Hòa', 'Hải Nam', 'Smashers Q7', 'Q7SMSH'];
+  const recWrap = document.getElementById('recent');
+  function drawRecent() {
+    recWrap.innerHTML = recent.map((r, i) => `<span class="rec"><button class="flex items-center gap-1.5" data-r="${i}"><span class="ms ms-xs text-muted">schedule</span>${esc(r)}</button><button class="x" data-x="${i}" aria-label="Xoá mục ${esc(r)}"><span class="ms ms-xs">close</span></button></span>`).join('');
+    document.getElementById('recent-empty').hidden = !!recent.length;
+    document.getElementById('recent-clear').hidden = !recent.length;
+  }
+  function addRecent(v) { recent = [v, ...recent.filter((r) => r.toLowerCase() !== v.toLowerCase())].slice(0, 6); drawRecent(); }
+  recWrap.addEventListener('click', (e) => {
+    const r = e.target.closest('[data-r]'), x = e.target.closest('[data-x]');
+    if (r) { input.value = recent[+r.dataset.r]; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    if (x) { const chip = x.closest('.rec'); chip.classList.add('is-out'); setTimeout(() => { recent.splice(+x.dataset.x, 1); drawRecent(); }, 250); }
+  });
+  document.getElementById('recent-clear').addEventListener('click', () => {
+    recWrap.querySelectorAll('.rec').forEach((c, i) => setTimeout(() => c.classList.add('is-out'), i * 50));
+    setTimeout(() => { recent = []; drawRecent(); SC.toast('Đã xoá lịch sử tìm kiếm', 'history'); }, 320);
+  });
+
+  const head = document.getElementById('s-head');
+  addEventListener('scroll', () => head.classList.toggle('is-scrolled', scrollY > 4), { passive: true });
+
+  drawRecent(); render();
+});
+</script>
+</body>
+</html>

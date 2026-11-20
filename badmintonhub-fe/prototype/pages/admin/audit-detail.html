@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#F5F6FA">
+<title>Bản ghi #AUD-88219 · SmashClub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="../../assets/js/theme.js"></script>
+<link rel="stylesheet" href="../../assets/css/app.css">
+<script src="../../assets/js/app.js" defer></script>
+<style>
+  .diff-col { border-radius: 16px; padding: 12px; position: relative; overflow: hidden; }
+  .diff-old { background: #FFE9E6; color: #B42318; }
+  .diff-new { background: #F4FFD1; color: #3F5600; box-shadow: inset 0 0 0 1.5px #B8E62E; }
+  .diff-old .v { text-decoration: line-through; text-decoration-thickness: 2px; text-decoration-color: rgba(224,57,45,.55); }
+  .diff-code { font-family: "Space Grotesk", monospace; font-size: 12px; line-height: 20px; border-radius: 12px; overflow: hidden; }
+  .diff-code div { padding: 2px 10px; display: flex; gap: 8px; }
+  .diff-code .rm { background: #FFE9E6; color: #B42318; }
+  .diff-code .ad { background: #F4FFD1; color: #3F5600; }
+  .diff-code .ctx { background: #F5F6FA; color: var(--muted); }
+  .meta-row { display: flex; align-items: center; gap: 12px; padding: 11px 0; }
+  .meta-row + .meta-row { border-top: 1px solid #EEF0F6; }
+
+  /* Hash chain — light 3D perspective */
+  .chain-stage { perspective: 900px; perspective-origin: 50% 0%; margin: 6px -6px 0; }
+  .chain { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; padding: 22px 6px 30px; transform: rotateX(28deg) rotateZ(-6deg); transform-style: preserve-3d; }
+  .chain svg.links { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; transform: translateZ(30px); }
+  .blk { position: relative; height: 92px; border-radius: 14px; padding: 9px 8px; background: linear-gradient(160deg, #232B52, #141B3A); color: #fff;
+    box-shadow: 0 1px 0 rgba(255,255,255,.08) inset, 0 7px 0 #070A1A, 0 20px 26px -10px rgba(0,0,0,.7); transform: translateZ(0); transition: transform .5s var(--ease-spring), box-shadow .4s, background .4s; opacity: 0; animation: blk-in .7s var(--ease-out) forwards; }
+  .blk:nth-child(2) { animation-delay: .15s } .blk:nth-child(3) { animation-delay: .3s } .blk:nth-child(4) { animation-delay: .45s } .blk:nth-child(5) { animation-delay: .6s }
+  @keyframes blk-in { from { opacity: 0; translate: 0 -16px; scale: 1.08; } to { opacity: 1; translate: 0 0; scale: 1; } }
+  .blk .id { font-family: "Space Grotesk"; font-weight: 700; font-size: 11.5px; letter-spacing: -.01em; }
+  .blk .h { font-family: "Space Grotesk"; font-size: 9.5px; line-height: 12px; color: rgba(255,255,255,.55); margin-top: 4px; word-break: break-all; }
+  .blk .lbl { position: absolute; left: 8px; bottom: 8px; font-size: 9px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: rgba(255,255,255,.45); }
+  .blk.cur { background: linear-gradient(160deg, #E6FF7A, #D4FF3A); color: var(--ink); box-shadow: 0 1px 0 rgba(255,255,255,.6) inset, 0 7px 0 #8DB300, 0 0 0 1px rgba(212,255,58,.5), 0 18px 40px -8px rgba(212,255,58,.55); transform: translateZ(16px); }
+  .blk.cur .h, .blk.cur .lbl { color: rgba(11,16,38,.6); }
+  .blk.next { background: rgba(255,255,255,.03); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.22); border: 0; }
+  .blk.next .id { color: rgba(255,255,255,.4); }
+  .blk .badge { position: absolute; top: -9px; right: -7px; width: 22px; height: 22px; border-radius: 99px; display: grid; place-items: center; background: #22C55E; color: #fff; transform: scale(0); transition: transform .45s var(--ease-spring); box-shadow: 0 0 0 3px #0B1026; }
+  .blk .badge .ms { font-size: 15px; font-variation-settings: "FILL" 1, "wght" 700; }
+  .blk.ok .badge { transform: scale(1); }
+  .blk.checking { transform: translateZ(26px); }
+  .blk.checking::after { content: ""; position: absolute; inset: -3px; border-radius: 16px; border: 2px solid #D4FF3A; animation: ring .7s ease-out infinite; }
+  @keyframes ring { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(1.12); } }
+  .blk + .blk::before { content: ""; position: absolute; left: -20px; top: 50%; width: 20px; height: 3px; margin-top: -1.5px; border-radius: 3px; background: #D4FF3A; box-shadow: 0 0 10px rgba(212,255,58,.7); transform-origin: left; transform: scaleX(0); animation: link-draw .6s var(--ease-out) forwards; }
+  .blk:nth-child(3)::before { animation-delay: .8s } .blk:nth-child(4)::before { animation-delay: 1.15s }
+  .blk.next::before { background: repeating-linear-gradient(90deg, rgba(255,255,255,.4) 0 3px, transparent 3px 6px); box-shadow: none; animation-delay: 1.5s; }
+  @keyframes link-draw { to { transform: scaleX(1); } }
+  .links path { fill: none; stroke: rgba(212,255,58,.9); stroke-width: 2.5; stroke-linecap: round; }
+  .links path.dash { stroke: rgba(255,255,255,.25); stroke-dasharray: 3 5; }
+  .links circle { fill: #D4FF3A; }
+  .verify-state { transition: all .4s var(--ease-out); }
+</style>
+</head>
+<body>
+<header data-app-header data-kicker="Nhật ký bảo mật" data-title="Bản ghi #AUD-88219" data-back="security-log" data-actions="share"></header>
+
+<main class="app-main" style="gap:16px">
+
+  <!-- 1 · Summary -->
+  <section class="card">
+    <div class="flex items-center gap-2 flex-wrap">
+      <span class="chip chip-ink"><span class="ms">admin_panel_settings</span>Đổi hạn mức</span>
+      <span class="chip chip-lime-soft"><span class="ms ms-fill">lock</span>Đã ghi · không thể sửa</span>
+    </div>
+    <h2 class="mt-2.5 text-h2 font-extrabold">Nâng hạn mức duyệt chi của Lan Ngọc</h2>
+    <p class="mt-1 text-small text-muted flex items-center gap-1"><span class="ms ms-xs text-court-600">schedule</span><span class="num">10:24:18</span> · Thứ Năm, 19/11/2026 (GMT+7)</p>
+
+    <div class="mt-4 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+      <div class="card-soft !p-2.5 flex items-center gap-2 min-w-0">
+        <span class="avatar avatar-sm av-1">MH</span>
+        <div class="min-w-0"><p class="text-[13px] font-bold truncate">Minh Hoàng</p><p class="text-[11px] text-muted">Chủ nhiệm</p></div>
+      </div>
+      <span class="w-8 h-8 rounded-full grid place-items-center bg-court-100 text-court-600"><span class="ms ms-sm">arrow_forward</span></span>
+      <div class="card-soft !p-2.5 flex items-center gap-2 min-w-0">
+        <span class="avatar avatar-sm av-5">LN</span>
+        <div class="min-w-0"><p class="text-[13px] font-bold truncate">Lan Ngọc</p><p class="text-[11px] text-muted">Thủ quỹ</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 · Diff -->
+  <section class="card">
+    <div class="section-head"><h2 class="!text-[15px]"><span class="ms text-court-600">difference</span>Trước và sau</h2><span class="chip chip-lime-soft num">+1.000.000 ₫</span></div>
+    <div class="grid grid-cols-2 gap-2">
+      <div class="diff-col diff-old">
+        <p class="text-[10.5px] font-bold tracking-wider uppercase flex items-center gap-1"><span class="ms ms-xs">remove_circle</span>Trước</p>
+        <p class="v money text-[22px] leading-7 mt-1">1.000.000 ₫</p>
+        <p class="text-[11px] opacity-75 mt-0.5">hạn mức tự duyệt / khoản</p>
+      </div>
+      <div class="diff-col diff-new">
+        <p class="text-[10.5px] font-bold tracking-wider uppercase flex items-center gap-1"><span class="ms ms-xs">add_circle</span>Sau</p>
+        <p class="money text-[22px] leading-7 mt-1" data-count="2000000" data-from="1000000" data-format="money" data-duration="1400">2.000.000 ₫</p>
+        <p class="text-[11px] opacity-75 mt-0.5">áp dụng ngay lúc 10:24</p>
+      </div>
+    </div>
+    <div class="diff-code mt-3" aria-label="Chi tiết thay đổi">
+      <div class="ctx"><span>&nbsp;</span>member: lan_ngoc · role: thu_quy</div>
+      <div class="rm"><span>−</span>approval_limit: 1.000.000</div>
+      <div class="ad"><span>+</span>approval_limit: 2.000.000</div>
+      <div class="ctx"><span>&nbsp;</span>co_sign_from: 2.000.000 (không đổi)</div>
+    </div>
+    <p class="mt-3 text-[12.5px] text-ink-700 leading-5">Lan Ngọc tự duyệt được khoản dưới 2.000.000 ₫. Khoản từ 2.000.000 ₫ vẫn cần thêm Chủ nhiệm duyệt.</p>
+  </section>
+
+  <!-- 3 · Auth & device -->
+  <section class="card !py-1">
+    <div class="meta-row">
+      <span class="row-icon" style="background:#F4FFD1;color:#5E7A00"><span class="ms">face</span></span>
+      <div class="flex-1"><p class="text-small text-muted">Phương thức xác thực</p><p class="text-[14px] font-bold">FaceID + OTP qua Zalo</p></div>
+      <span class="chip chip-lime-soft"><span class="ms ms-fill">check_circle</span>Hợp lệ</span>
+    </div>
+    <div class="meta-row">
+      <span class="row-icon" style="background:#E6EDFF;color:#1E5BFF"><span class="ms">phone_iphone</span></span>
+      <div class="flex-1"><p class="text-small text-muted">Thiết bị</p><p class="text-[14px] font-bold">iPhone 15 · SmashClub iOS</p></div>
+      <span class="chip">Tin cậy</span>
+    </div>
+    <div class="meta-row">
+      <span class="row-icon" style="background:#EEF0F6;color:#232B52"><span class="ms">lan</span></span>
+      <div class="flex-1"><p class="text-small text-muted">Địa chỉ IP</p><p class="text-[14px] font-bold num">113.161.xx.xx</p></div>
+      <span class="text-small text-muted">đã che</span>
+    </div>
+  </section>
+
+  <!-- 4 · Hash chain -->
+  <section class="card-dark">
+    <div class="flex items-center justify-between">
+      <div>
+        <p class="kicker !text-lime-400">Chuỗi hash</p>
+        <p class="text-h3">Bản ghi nối với bản ghi trước</p>
+      </div>
+      <span class="chip chip-glass verify-state" id="v-chip"><span class="ms">hourglass_empty</span>Chưa kiểm tra</span>
+    </div>
+
+    <div class="chain-stage">
+      <div class="chain" id="chain">
+                <div class="blk" data-b><span class="badge"><span class="ms">check</span></span><p class="id">#88217</p><p class="h">c71a…03bd</p><span class="lbl">17/11</span></div>
+        <div class="blk" data-b><span class="badge"><span class="ms">check</span></span><p class="id">#88218</p><p class="h">4be0…19c2</p><span class="lbl">Trước</span></div>
+        <div class="blk cur" data-b><span class="badge"><span class="ms">check</span></span><p class="id">#88219</p><p class="h">9f2c…a71e</p><span class="lbl">Bản này</span></div>
+        <div class="blk next"><p class="id">#88220</p><p class="h">đang chờ…</p><span class="lbl">Tiếp</span></div>
+      </div>
+    </div>
+
+    <div class="mt-1 glass p-3 flex flex-col gap-2">
+      <div class="flex items-center justify-between text-[12px]"><span class="text-white/60">Hash bản ghi</span><button class="num font-bold text-lime-400 flex items-center gap-1" data-toast="Đã sao chép hash 9f2c…a71e" data-toast-icon="content_copy">9f2c…a71e<span class="ms ms-xs">content_copy</span></button></div>
+      <div class="flex items-center justify-between text-[12px]"><span class="text-white/60">Hash bản ghi trước</span><span class="num font-bold">4be0…19c2</span></div>
+      <div class="flex items-center justify-between text-[12px]"><span class="text-white/60">Thuật toán</span><span class="num font-bold">SHA-256</span></div>
+    </div>
+    <p class="mt-3 text-small text-white/60" id="v-msg">Sửa bất kỳ bản ghi nào cũng làm hash không khớp với khối sau và bị phát hiện.</p>
+  </section>
+
+  <section class="card-soft flex gap-3">
+    <span class="ms text-court-600">privacy_tip</span>
+    <p class="text-[12.5px] text-ink-700 leading-5">Nhật ký chỉ lưu thiết bị và IP đã che, <b>không lưu vị trí GPS</b>. Thành viên thường xem được bản rút gọn, không thấy IP.</p>
+  </section>
+</main>
+
+<div class="action-bar">
+  <button class="btn btn-ghost flex-1" data-toast="Đang tạo PDF bản ghi #AUD-88219 có chữ ký của server" data-toast-icon="picture_as_pdf"><span class="ms">picture_as_pdf</span>Tải PDF</button>
+  <button class="btn btn-ink flex-[2]" id="verify"><span class="ms text-lime-400">verified</span><span>Xác minh toàn vẹn</span></button>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const chain = document.getElementById('chain');
+  const blks = [...chain.querySelectorAll('.blk')];
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  setTimeout(() => { const n = chain.querySelector('.blk.next'); n.style.opacity = '1'; }, 900);
+
+  // Verify animation
+  const btn = document.getElementById('verify'), chip = document.getElementById('v-chip'), msg = document.getElementById('v-msg');
+  const targets = blks.filter((b) => b.hasAttribute('data-b'));
+  let busy = false;
+  btn.addEventListener('click', () => {
+    if (busy) return; busy = true;
+    targets.forEach((b) => b.classList.remove('ok', 'checking'));
+    btn.innerHTML = '<span class="ms spin">progress_activity</span><span>Đang kiểm tra…</span>';
+    chip.innerHTML = '<span class="ms spin">progress_activity</span>Đang kiểm tra';
+    chain.closest('section').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    targets.forEach((b, i) => {
+      setTimeout(() => { b.classList.add('checking'); msg.textContent = `Tính lại hash khối #${b.querySelector('.id').textContent.slice(1)} và so với khối sau…`; }, 400 + i * 750);
+      setTimeout(() => { b.classList.remove('checking'); b.classList.add('ok'); navigator.vibrate?.(8); }, 400 + i * 750 + 600);
+    });
+    setTimeout(() => {
+      chip.className = 'chip chip-lime verify-state'; chip.innerHTML = '<span class="ms ms-fill">verified</span>Toàn vẹn';
+      msg.innerHTML = '<b class="text-lime-400">3/3 khối khớp hash.</b> Bản ghi #AUD-88219 chưa từng bị sửa.';
+      btn.innerHTML = '<span class="ms ms-fill text-lime-400">check_circle</span><span>Đã xác minh</span>';
+      SC.toast('Chuỗi nhật ký toàn vẹn · 3/3 khối khớp', 'verified');
+      busy = false;
+    }, 400 + targets.length * 750 + 300);
+  });
+});
+</script>
+</body>
+</html>

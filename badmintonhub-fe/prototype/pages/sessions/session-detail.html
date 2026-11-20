@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#F5F6FA">
+<title>Chi tiết buổi · SmashClub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="../../assets/js/theme.js"></script>
+<link rel="stylesheet" href="../../assets/css/app.css">
+<script src="../../assets/js/app.js" defer></script>
+<style>
+  .slots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .slot { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 4px 10px; border-radius: 18px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.08); transition: transform .3s var(--ease-spring), background .3s; }
+  .slot:active { transform: scale(.94); }
+  .slot .nm { font-size: 11.5px; font-weight: 700; line-height: 14px; text-align: center; white-space: nowrap; }
+  .slot .elo { font-family: "Space Grotesk", monospace; font-size: 10.5px; color: rgba(255,255,255,.55); line-height: 12px; }
+  .slot .no { position: absolute; top: 6px; left: 8px; font: 700 9.5px/1 "Space Grotesk", monospace; color: rgba(255,255,255,.35); }
+  .slot .ck { position: absolute; top: 6px; right: 6px; width: 16px; height: 16px; border-radius: 99px; background: var(--lime); color: var(--ink); display: grid; place-items: center; transform: scale(0); transition: transform .45s var(--ease-spring); }
+  .slot .ck .ms { font-size: 12px; font-variation-settings: "FILL" 1, "wght" 800; }
+  .slot.is-in .ck { transform: scale(1); }
+  .slot.is-me { background: rgba(212,255,58,.1); border-color: rgba(212,255,58,.35); }
+  .slot-empty { border: 1.5px dashed rgba(212,255,58,.75); background: transparent; animation: slot-blink 1.6s ease-in-out infinite; color: var(--lime); }
+  @keyframes slot-blink { 0%, 100% { border-color: rgba(212,255,58,.85); box-shadow: 0 0 0 0 rgba(212,255,58,0), inset 0 0 0 0 rgba(212,255,58,0); } 50% { border-color: rgba(212,255,58,.25); box-shadow: 0 0 18px -2px rgba(212,255,58,.45), inset 0 0 12px rgba(212,255,58,.12); } }
+  .slot-empty .plus { width: 40px; height: 40px; border-radius: 99px; display: grid; place-items: center; background: rgba(212,255,58,.12); }
+
+  .cost-bar { display: flex; height: 14px; border-radius: 99px; overflow: hidden; background: #E9ECF3; gap: 2px; }
+  .cost-bar i { display: block; height: 100%; width: 0; transition: width 1.2s var(--ease-out); }
+  .row-bar { height: 6px; border-radius: 9px; background: #EEF0F6; overflow: hidden; }
+  .row-bar i { display: block; height: 100%; width: 0; border-radius: inherit; transition: width 1.1s var(--ease-out); }
+
+  .qr-cta { box-shadow: inset 0 0 0 1.5px rgba(30,91,255,.18), 0 8px 24px -12px rgba(11,16,38,.14); }
+  .qr-cta__ic { position: relative; width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; background: var(--ink); color: var(--lime); flex-shrink: 0; overflow: hidden; }
+  .qr-cta__ic::after { content: ""; position: absolute; left: 6px; right: 6px; height: 2px; top: 8px; border-radius: 2px; background: var(--lime); box-shadow: 0 0 8px 2px rgba(212,255,58,.6); animation: qr-cta-scan 2.4s ease-in-out infinite; }
+  @keyframes qr-cta-scan { 50% { transform: translateY(30px); } }
+  .dock { position: sticky; bottom: calc(var(--nav-h) + var(--safe-b) + 8px); z-index: 30; }
+  .dock .card { box-shadow: 0 2px 4px rgba(11,16,38,.06), 0 18px 40px -16px rgba(11,16,38,.4); }
+  .map { position: relative; height: 128px; border-radius: 16px; overflow: hidden; background: #E8EEF9; }
+  .pin { animation: pin-drop .9s .4s var(--ease-spring) both; transform-origin: 50% 100%; }
+  @keyframes pin-drop { from { transform: translateY(-40px) scale(.6); opacity: 0; } }
+  .pulse-ring { transform-origin: center; transform-box: fill-box; animation: ring 2s ease-out infinite; }
+  @keyframes ring { from { transform: scale(.4); opacity: .8; } to { transform: scale(2.2); opacity: 0; } }
+</style>
+</head>
+<body>
+<header data-app-header data-kicker="CLB Smashers Q7" data-title="Chi tiết buổi giao lưu" data-back="calendar" data-actions="share,more"></header>
+
+<main class="app-main">
+
+  <!-- Hero -->
+  <section style="perspective:900px">
+    <article class="card-dark" data-tilt="4">
+      <div class="flex items-center gap-2">
+        <span class="chip rally-stripe"><span class="live-dot" style="background:#0B1026"></span>ĐANG MỞ ĐĂNG KÝ</span>
+        <span class="chip chip-glass num" id="countdown"><span class="ms">schedule</span>--:--</span>
+      </div>
+      <h2 class="mt-3 text-h1 font-extrabold leading-8">Giao lưu thường kỳ Thứ 5</h2>
+      <div class="mt-2 flex items-center gap-2 text-[12.5px] text-white/70">
+        <span class="avatar avatar-sm av-1" style="width:24px;height:24px;font-size:9.5px">MH</span>
+        Tạo bởi <b class="text-white">Minh Hoàng</b> · Chủ nhiệm
+      </div>
+      <div class="mt-4 grid grid-cols-2 gap-2">
+        <div class="glass p-3"><p class="text-[11px] text-white/55 font-semibold">Thời gian</p><p class="text-[13.5px] font-bold">Thứ Năm, 19/11</p><p class="num text-lime-400 font-bold">19:30 – 21:30</p></div>
+        <div class="glass p-3"><p class="text-[11px] text-white/55 font-semibold">Sân</p><p class="text-[13.5px] font-bold">Sân 3 & 4</p><p class="text-[12px] text-white/70">Cầu Yonex AS40</p></div>
+        <div class="glass p-3"><p class="text-[11px] text-white/55 font-semibold">Trận</p><p class="text-[13.5px] font-bold">Xếp hạng</p><p class="text-[12px] text-white/70 num">K = 32</p></div>
+        <div class="glass p-3"><p class="text-[11px] text-white/55 font-semibold">Người ngoài CLB</p><p class="text-[13.5px] font-bold num">Elo 1.250 – 1.650</p><p class="text-[12px] text-white/70">Mở đăng ký</p></div>
+      </div>
+    </article>
+  </section>
+
+  <!-- Slot grid -->
+  <section class="card-dark !p-4">
+    <div class="flex items-center justify-between mb-3">
+      <h2 class="text-[16px] font-extrabold flex items-center gap-1.5"><span class="ms text-lime-400">grid_view</span>Slot</h2>
+      <span class="chip chip-glass num"><b id="slot-count">7</b>/8 · <span id="in-count">1</span> đã check-in</span>
+    </div>
+    <div class="slots" id="slots"></div>
+    <div class="mt-3 flex items-center gap-3 text-[11px] text-white/55">
+      <span class="flex items-center gap-1"><i class="w-3 h-3 rounded-full bg-lime-400 grid place-items-center"></i>Đã check-in</span>
+      <span class="flex items-center gap-1"><span class="ms ms-xs text-gold-400 ms-fill">star</span>Chủ nhiệm</span>
+      <span class="flex items-center gap-1"><i class="w-3 h-3 rounded-full border border-dashed border-lime-400"></i>Slot trống</span>
+    </div>
+  </section>
+
+  <!-- QR invite -->
+  <a href="session-invite.html" class="card qr-cta flex items-center gap-3">
+    <span class="qr-cta__ic"><span class="ms ms-lg">qr_code_2</span></span>
+    <div class="flex-1 min-w-0">
+      <p class="font-extrabold flex items-center gap-1.5">Mời bằng QR <span class="chip chip-lime-soft num">Còn 1 slot</span></p>
+      <p class="text-small text-muted">Mã <b class="num text-ink-900">8QXK2M</b> · người chơi quét và tự giữ slot</p>
+    </div>
+    <span class="ms text-court-600">chevron_right</span>
+  </a>
+
+  <!-- Roster & waitlist -->
+  <section class="card">
+    <div class="seg mb-3" data-seg-for="roster">
+      <button data-seg="reg" class="is-active">Đã đăng ký <span class="chip chip-court !h-5 !px-1.5 num">7/8</span></button>
+      <button data-seg="wait">Hàng chờ <span class="chip !h-5 !px-1.5 num">0</span></button>
+    </div>
+    <div data-seg-panel="roster:reg" class="list" id="roster"></div>
+    <div data-seg-panel="roster:wait" hidden class="text-center py-4 flex flex-col items-center gap-2">
+      <span class="row-icon !w-14 !h-14 !rounded-2xl" style="background:#F4FFD1;color:#5E7A00"><span class="ms ms-lg">hourglass_empty</span></span>
+      <p class="font-bold">Chưa ai trong hàng chờ</p>
+      <p class="text-small text-muted max-w-[280px]">Khi đủ 8 slot, người đăng ký sau sẽ vào hàng chờ (tối đa 4) và tự động lên theo thứ tự khi có người hủy.</p>
+      <button class="btn btn-ghost btn-sm mt-1" data-toast="Đã bật thông báo khi có người vào hàng chờ" data-toast-icon="notifications_active"><span class="ms ms-sm">notifications</span>Báo cho tôi</button>
+    </div>
+  </section>
+
+  <!-- Venue -->
+  <a href="../explore/venue-detail.html" class="card block">
+    <div class="flex items-start gap-3">
+      <span class="row-icon" style="background:#E6EDFF;color:#1E5BFF"><span class="ms ms-fill">location_on</span></span>
+      <div class="flex-1 min-w-0">
+        <p class="text-h3 font-bold">Sân Cầu Lông Tân Phong</p>
+        <p class="text-small text-muted">12 Nguyễn Thị Thập, Q7, TP.HCM</p>
+        <p class="text-[11.5px] text-muted mt-0.5"><span class="ms ms-xs ms-fill text-gold-500 align-[-2px]">star</span> 4,7 (312) · 6 sân</p>
+      </div>
+      <span class="chip chip-court num">1,2 km</span>
+    </div>
+    <div class="map mt-3">
+      <svg class="absolute inset-0 w-full h-full" viewBox="0 0 360 128" preserveAspectRatio="xMidYMid slice">
+        <rect width="360" height="128" fill="#E8EEF9"/>
+        <path d="M-10 92 C 80 80, 140 110, 220 86 S 330 60, 380 70" stroke="#fff" stroke-width="14" fill="none"/>
+        <path d="M120 -10 L 150 140" stroke="#fff" stroke-width="10"/>
+        <path d="M250 -10 L 230 140" stroke="#fff" stroke-width="8"/>
+        <rect x="20" y="14" width="80" height="44" rx="8" fill="#DCE6F7"/><rect x="170" y="10" width="50" height="50" rx="8" fill="#D6F0DD"/><rect x="270" y="96" width="70" height="30" rx="8" fill="#DCE6F7"/>
+        <path d="M60 110 C 110 100, 150 70, 196 58" stroke="#1E5BFF" stroke-width="3.5" stroke-dasharray="2 7" stroke-linecap="round" fill="none"/>
+        <circle cx="60" cy="110" r="6" fill="#1E5BFF" stroke="#fff" stroke-width="3"/>
+        <circle class="pulse-ring" cx="196" cy="56" r="10" fill="#D4FF3A" opacity=".6"/>
+        <g class="pin"><path d="M196 58 c-10-12-14-18-14-24 a14 14 0 1 1 28 0 c0 6-4 12-14 24Z" fill="#0B1026"/><circle cx="196" cy="34" r="5.5" fill="#D4FF3A"/></g>
+      </svg>
+      <div class="absolute left-3 bottom-3 chip bg-white shadow-card"><span class="ms text-court-600">two_wheeler</span>Khoảng 4 phút</div>
+      <span class="absolute right-3 bottom-3 btn btn-ink btn-sm" data-toast="Mở Google Maps chỉ đường tới Sân Tân Phong" data-toast-icon="near_me"><span class="ms ms-sm">near_me</span>Chỉ đường</span>
+    </div>
+  </a>
+
+  <!-- Cost -->
+  <section class="card">
+    <div class="section-head"><h2><span class="ms text-court-600">receipt_long</span>Minh bạch chi phí</h2><span class="chip chip-lime-soft">Tất toán sau buổi</span></div>
+    <div class="cost-bar" id="cost-bar"><i style="background:#1E5BFF" data-w="71.6"></i><i style="background:#D4FF3A" data-w="22.4"></i><i style="background:#FFC83D" data-w="6"></i></div>
+    <div class="mt-3 flex flex-col gap-3 text-[13px]">
+      <div><div class="flex justify-between"><span class="flex items-center gap-2"><i class="w-2.5 h-2.5 rounded-full bg-court-600"></i>Tiền sân <span class="text-muted num">2 sân × 2 giờ × 120.000</span></span><b class="num">480.000 ₫</b></div><div class="row-bar mt-1.5"><i style="background:#1E5BFF" data-w="100"></i></div></div>
+      <div><div class="flex justify-between"><span class="flex items-center gap-2"><i class="w-2.5 h-2.5 rounded-full bg-lime-400 ring-1 ring-lime-600"></i>Cầu Yonex AS40</span><b class="num">150.000 ₫</b></div><div class="row-bar mt-1.5"><i style="background:#B8E62E" data-w="31.3"></i></div></div>
+      <div><div class="flex justify-between"><span class="flex items-center gap-2"><i class="w-2.5 h-2.5 rounded-full bg-gold-400"></i>Nước uống</span><b class="num">40.000 ₫</b></div><div class="row-bar mt-1.5"><i style="background:#FFC83D" data-w="8.3"></i></div></div>
+    </div>
+    <div class="mt-4 card-soft flex flex-col gap-1.5 text-[13px]">
+      <div class="flex justify-between"><span class="text-muted">Tổng chi phí</span><b class="num">670.000 ₫</b></div>
+      <div class="flex justify-between"><span class="text-muted">Quỹ CLB bù</span><b class="num text-lime-600">− 150.000 ₫</b></div>
+      <div class="h-px bg-line my-1"></div>
+      <div class="flex justify-between items-end"><span><b>Mỗi người</b><br><span class="text-[11px] text-muted num">520.000 / 8 slot</span></span><b class="money text-[24px] text-court-600" data-count="65000" data-format="money">65.000 ₫</b></div>
+    </div>
+    <p class="mt-3 text-[12px] text-muted">Chia theo số người đã check-in, trừ vào số dư của bạn trong quỹ hoặc trả qua VietQR. Hủy trước <b class="text-ink-900">15:30 hôm nay</b> (4 tiếng) không mất phí.</p>
+    <a href="../wallet/topup.html" class="btn btn-outline btn-block mt-3"><span class="ms">qr_code_2</span>Nạp quỹ / Thanh toán VietQR</a>
+  </section>
+
+  <!-- Organizer -->
+  <a href="../matches/match-setup.html" class="card flex items-center gap-3">
+    <span class="row-icon" style="background:#0B1026;color:#D4FF3A"><span class="ms">shuffle</span></span>
+    <div class="flex-1 min-w-0"><p class="font-extrabold">Ghép cặp & tạo trận</p><p class="text-small text-muted">Ban chuyên môn · chọn 4 người đã check-in, cân Elo</p></div>
+    <span class="ms text-court-600">chevron_right</span>
+  </a>
+
+  <!-- Rules -->
+  <section class="card-flat">
+    <div class="section-head"><h2><span class="ms text-court-600">rule</span>Lưu ý & quy định</h2></div>
+    <ul class="flex flex-col gap-2 text-[13px] text-ink-700">
+      <li class="flex gap-2"><span class="ms ms-sm text-court-600">sports</span><span>Khởi động lúc <b>19:20</b>, bốc thăm cặp đấu đầu tiên.</span></li>
+      <li class="flex gap-2"><span class="ms ms-sm text-court-600">sports_tennis</span><span>Dùng quả cầu <b>Yonex AS40</b>, CLB mua sẵn (đã tính trong chi phí).</span></li>
+      <li class="flex gap-2"><span class="ms ms-sm text-court-600">steps</span><span>Bắt buộc giày đế kếp <b>non-marking</b> để bảo vệ thảm.</span></li>
+    </ul>
+  </section>
+
+  <!-- Status dock -->
+  <div class="dock" data-no-reveal>
+    <div class="card !p-3 flex items-center gap-3">
+      <div class="flex-1 min-w-0">
+        <p class="kicker">Trạng thái của bạn</p>
+        <p class="text-[13.5px] font-extrabold flex items-center gap-1.5" id="my-status"><i class="w-2 h-2 rounded-full bg-court-600"></i>Đã giữ slot #4</p>
+      </div>
+      <button class="btn btn-ghost btn-sm" data-sheet-open="cancel">Hủy vé</button>
+      <button class="btn btn-primary btn-sm" id="checkin"><span class="ms ms-sm">near_me</span>Check-in</button>
+    </div>
+  </div>
+</main>
+
+<div class="sheet" id="cancel">
+  <div class="flex flex-col items-center text-center gap-2 pt-1">
+    <span class="row-icon !w-14 !h-14 !rounded-2xl" style="background:#FFE9E6;color:#E0392D"><span class="ms ms-lg">event_busy</span></span>
+    <h3 class="sheet__title">Hủy giữ slot #4?</h3>
+    <p class="text-small text-muted max-w-[300px]">Bạn đang hủy trước 15:30 nên <b class="text-ink-900">không mất phí</b>. Slot sẽ mở lại cho người khác đăng ký (hàng chờ hiện trống).</p>
+  </div>
+  <div class="mt-5 flex gap-2">
+    <button class="btn btn-ghost flex-1" data-sheet-close>Giữ chỗ</button>
+    <a href="calendar.html" class="btn btn-danger flex-1" data-success="Đã hủy vé · slot #4 đã mở lại" data-toast-icon="event_busy" data-back>Xác nhận hủy</a>
+  </div>
+</div>
+
+<nav data-app-nav data-active="sessions"></nav>
+
+<script>
+(function () {
+  const P = [
+    { i: 'MH', n: 'Minh Hoàng', e: 1612, t: 'Bạch Kim II', av: 'av-1', role: 'Chủ nhiệm', inn: true, star: true },
+    { i: 'HN', n: 'Hải Nam', e: 1548, t: 'Bạch Kim III', av: 'av-2' },
+    { i: 'BP', n: 'Bích Phương', e: 1486, t: 'Vàng I', av: 'av-3', role: 'Ban chuyên môn' },
+    { i: 'TK', n: 'Tuấn Kiệt', e: 1420, t: 'Vàng II', av: 'av-ink', me: true, role: 'Ban chuyên môn' },
+    { i: 'LN', n: 'Lan Ngọc', e: 1395, t: 'Vàng II', av: 'av-4', role: 'Thủ quỹ' },
+    { i: 'MQ', n: 'Minh Quân', e: 1372, t: 'Vàng II', av: 'av-5' },
+    { i: 'VĐ', n: 'Văn Đức', e: 1338, t: 'Vàng III', av: 'av-6' },
+  ];
+  const nf = new Intl.NumberFormat('vi-VN');
+  const short = (n) => n.split(' ').slice(-1)[0];
+  const slots = document.getElementById('slots');
+  slots.innerHTML = P.map((p, k) => `
+    <button class="slot${p.me ? ' is-me' : ''}${p.inn ? ' is-in' : ''}" data-i="${k}" style="animation:s-pop .5s ${k * 60}ms var(--ease-spring) both">
+      <span class="no">${k + 1}</span><span class="ck"><span class="ms">check</span></span>
+      <span class="avatar ${p.av}">${p.i}</span>
+      <span class="nm">${p.me ? 'Bạn' : short(p.n)}${p.star ? ' <span class="ms ms-xs ms-fill text-gold-400 align-[-2px]">star</span>' : ''}</span><span class="elo">${nf.format(p.e)}</span>
+    </button>`).join('') + `
+    <button class="slot slot-empty" data-toast="Đã sao chép link mời vào slot #8" data-toast-icon="person_add" style="animation:s-pop .5s 420ms var(--ease-spring) both">
+      <span class="no" style="color:rgba(212,255,58,.6)">8</span><span class="plus"><span class="ms">add</span></span><span class="nm">Mời bạn</span><span class="elo" style="color:rgba(212,255,58,.7)">còn trống</span>
+    </button>`;
+  const st = document.createElement('style'); st.textContent = '@keyframes s-pop{from{opacity:0;transform:scale(.6) translateY(10px)}}'; document.head.appendChild(st);
+  slots.querySelectorAll('.slot[data-i]').forEach((b) => b.addEventListener('click', () => { const p = P[+b.dataset.i]; SC.toast(`${p.n} · ${p.t} · ${nf.format(p.e)} Elo${p.inn ? ' · đã check-in' : ''}`, 'person'); }));
+
+  const roster = document.getElementById('roster');
+  const renderRoster = () => roster.innerHTML = P.map((p) => `
+    <div class="list-row">
+      <span class="avatar ${p.av}${p.inn ? ' is-online' : ''}">${p.i}</span>
+      <div class="flex-1 min-w-0">
+        <p class="font-bold text-[14px] flex items-center gap-1.5">${p.n}${p.me ? '<span class="chip chip-court !h-5">Bạn</span>' : ''}${p.role ? `<span class="text-[11px] text-muted font-semibold truncate">· ${p.role}</span>` : ''}</p>
+        <p class="text-[12px] text-muted"><span class="font-semibold text-ink-700">${p.t}</span> · <span class="num">${nf.format(p.e)}</span></p>
+      </div>
+      ${p.inn ? '<span class="chip chip-lime-soft"><span class="ms ms-fill">where_to_vote</span>Đã check-in</span>' : '<span class="chip">Đã đăng ký</span>'}
+    </div>`).join('');
+  renderRoster();
+
+  // Cost bars animate on view
+  const io = new IntersectionObserver((es) => es.forEach((en) => { if (!en.isIntersecting) return; io.unobserve(en.target); en.target.querySelectorAll('[data-w]').forEach((b, k) => setTimeout(() => (b.style.width = b.dataset.w + '%'), 150 + k * 120)); }), { threshold: .3 });
+  io.observe(document.getElementById('cost-bar').closest('.card'));
+
+  // Check-in
+  const btn = document.getElementById('checkin');
+  btn.addEventListener('click', () => {
+    if (btn.dataset.done) return SC.toast('Bạn đã check-in lúc này rồi', 'where_to_vote');
+    btn.innerHTML = '<span class="ms ms-sm spin">progress_activity</span>Đang định vị…';
+    setTimeout(() => {
+      btn.dataset.done = 1;
+      btn.className = 'btn btn-lime btn-sm';
+      btn.innerHTML = '<span class="ms ms-sm ms-fill">where_to_vote</span>Đã check-in';
+      document.getElementById('my-status').innerHTML = '<i class="w-2 h-2 rounded-full bg-lime-500"></i>Có mặt tại sân · slot #4';
+      P[3].inn = true; renderRoster();
+      const me = slots.querySelector('[data-i="3"]'); me.classList.add('is-in'); me.classList.remove('pop'); me.offsetWidth; me.classList.add('pop');
+      document.getElementById('in-count').textContent = P.filter((p) => p.inn).length;
+      SC.confetti(70); SC.toast('Check-in thành công · cách sân 18 m', 'where_to_vote');
+    }, 1100);
+  });
+
+  // Countdown
+  const cd = document.getElementById('countdown');
+  function tick() {
+    const now = new Date(), s = new Date(now); s.setHours(19, 30, 0, 0); const e = new Date(now); e.setHours(21, 30, 0, 0);
+    let l; if (now < s) { const x = Math.floor((s - now) / 1000); l = `Còn ${String(Math.floor(x / 3600)).padStart(2, '0')}:${String(Math.floor(x % 3600 / 60)).padStart(2, '0')}:${String(x % 60).padStart(2, '0')}`; }
+    else if (now < e) l = 'Đang diễn ra'; else l = 'Đã kết thúc';
+    cd.innerHTML = `<span class="ms">schedule</span>${l}`;
+  }
+  tick(); setInterval(tick, 1000);
+})();
+</script>
+</body>
+</html>

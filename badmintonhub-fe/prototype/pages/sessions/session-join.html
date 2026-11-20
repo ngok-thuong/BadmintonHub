@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#F5F6FA">
+<title>Đăng ký buổi · SmashClub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="../../assets/js/theme.js"></script>
+<link rel="stylesheet" href="../../assets/css/app.css">
+<script src="../../assets/js/app.js" defer></script>
+<style>
+  .inviter { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 16px; background: #fff; box-shadow: inset 0 0 0 1px var(--line); }
+  /* Slots (same language as session-detail) */
+  .slots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .slot { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 4px 10px; border-radius: 18px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.08); animation: s-pop .5s var(--d, 0ms) var(--ease-spring) both; }
+  @keyframes s-pop { from { opacity: 0; transform: scale(.6) translateY(10px); } }
+  .slot .nm { font-size: 11.5px; font-weight: 700; line-height: 14px; white-space: nowrap; }
+  .slot .elo { font-family: "Space Grotesk", monospace; font-size: 10.5px; color: rgba(255,255,255,.55); line-height: 12px; }
+  .slot .no { position: absolute; top: 6px; left: 8px; font: 700 9.5px/1 "Space Grotesk", monospace; color: rgba(255,255,255,.35); }
+  .slot.is-me { background: rgba(212,255,58,.12); border-color: rgba(212,255,58,.45); }
+  .slot.is-me .no { color: var(--lime); }
+  .slot-empty { border: 1.5px dashed rgba(212,255,58,.75); background: transparent; color: var(--lime); animation: s-pop .5s var(--d, 0ms) var(--ease-spring) both, slot-blink 1.6s 1s ease-in-out infinite; }
+  @keyframes slot-blink { 0%, 100% { border-color: rgba(212,255,58,.85); box-shadow: 0 0 0 0 rgba(212,255,58,0); } 50% { border-color: rgba(212,255,58,.25); box-shadow: 0 0 18px -2px rgba(212,255,58,.45), inset 0 0 12px rgba(212,255,58,.12); } }
+  .slot-empty .plus { width: 40px; height: 40px; border-radius: 99px; display: grid; place-items: center; background: rgba(212,255,58,.12); }
+  .slot-wait { border: 1.5px dashed rgba(255,200,61,.6); background: transparent; color: var(--gold); }
+  .slot.is-claim { animation: claim .8s var(--ease-spring) both; }
+  @keyframes claim { 0% { transform: scale(.7); } 55% { transform: scale(1.12); } 100% { transform: none; } }
+  .slot .burst { position: absolute; inset: -2px; border-radius: inherit; border: 2px solid var(--lime); animation: burst .9s var(--ease-out) forwards; pointer-events: none; }
+  @keyframes burst { to { transform: scale(1.5); opacity: 0; } }
+
+  .map { position: relative; height: 120px; border-radius: 16px; overflow: hidden; background: #E8EEF9; }
+  .pin { animation: pin-drop .9s .4s var(--ease-spring) both; transform-origin: 50% 100%; }
+  @keyframes pin-drop { from { transform: translateY(-40px) scale(.6); opacity: 0; } }
+  .pulse-ring { transform-origin: center; transform-box: fill-box; animation: ring 2s ease-out infinite; }
+  @keyframes ring { from { transform: scale(.4); opacity: .8; } to { transform: scale(2.2); opacity: 0; } }
+
+  .dates { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .date-opt { text-align: left; border-radius: 16px; padding: 10px 12px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--line); transition: background .3s, color .3s, transform .25s var(--ease-spring); }
+  .date-opt:active { transform: scale(.96); }
+  .date-opt .d-k { font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .date-opt.is-active { background: var(--ink); color: #fff; }
+  .date-opt.is-active .d-k { color: var(--lime); }
+  .date-opt.is-active .d-s { color: rgba(255,255,255,.65); }
+  .date-opt .d-s { font-size: 12px; color: var(--muted); }
+
+  .cond { display: flex; align-items: center; gap: 10px; padding: 10px 0; }
+  .cond + .cond { border-top: 1px solid #EEF0F6; }
+  .cond .ci { width: 28px; height: 28px; border-radius: 99px; display: grid; place-items: center; flex-shrink: 0; }
+  .cond .ci .ms { font-size: 17px; font-variation-settings: "FILL" 1, "wght" 700; }
+  .ok .ci { background: #F4FFD1; color: #5E7A00; } .bad .ci { background: #FFE9E6; color: #E0392D; } .warn .ci { background: #FFF4D1; color: #9A6A00; }
+  .cond.bad { animation: shake .5s .6s; }
+
+  .ticket { position: relative; border-radius: 22px; background: var(--ink); color: #fff; padding: 16px; overflow: hidden; animation: ticket-in .7s var(--ease-spring) both; }
+  .ticket::before { content: ""; position: absolute; inset: 0; background: radial-gradient(260px 160px at 100% 0%, rgba(212,255,58,.28), transparent 70%); pointer-events: none; }
+  .ticket .perf { position: relative; margin: 14px -16px; border-top: 2px dashed rgba(255,255,255,.18); }
+  .ticket .perf::before, .ticket .perf::after { content: ""; position: absolute; top: -11px; width: 20px; height: 20px; border-radius: 99px; background: var(--paper); }
+  .ticket .perf::before { left: -10px; } .ticket .perf::after { right: -10px; }
+  @keyframes ticket-in { from { opacity: 0; transform: translateY(24px) scale(.94) rotate(-1.5deg); } }
+
+  .band { position: relative; height: 40px; }
+  .band .track { position: absolute; left: 0; right: 0; top: 18px; height: 8px; border-radius: 9px; background: #EEF0F6; }
+  .band .fill { position: absolute; top: 18px; height: 8px; border-radius: 9px; background: var(--court); }
+  .band .mk { position: absolute; top: 6px; width: 3px; height: 32px; border-radius: 3px; background: var(--coral); animation: mk-in .9s .3s var(--ease-spring) both; }
+  @keyframes mk-in { from { transform: translateY(-14px); opacity: 0; } }
+  .band .mk span { position: absolute; top: -16px; left: 50%; transform: translateX(-50%); white-space: nowrap; font: 700 10.5px/1 "Space Grotesk", monospace; color: #E0392D; }
+
+  .err-art { position: relative; width: 132px; height: 132px; margin: 4px auto 0; }
+  .err-art .clock { position: absolute; right: -6px; bottom: -6px; width: 52px; height: 52px; border-radius: 99px; background: var(--coral); color: #fff; display: grid; place-items: center; box-shadow: 0 0 0 5px var(--paper); animation: pop .6s .4s var(--ease-spring) both; }
+
+  .demo { border-radius: 18px; border: 1.5px dashed #C5C9D8; background: #fff; overflow: hidden; }
+  .demo__head { width: 100%; display: flex; align-items: center; gap: 8px; padding: 12px 14px; font-weight: 800; font-size: 13.5px; }
+  .demo__head .chev { margin-left: auto; transition: transform .35s var(--ease-spring); }
+  .demo.is-collapsed .demo__head .chev { transform: rotate(180deg); }
+  .demo__body { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .4s var(--ease-out); }
+  .demo.is-collapsed .demo__body { grid-template-rows: 0fr; }
+  .demo__body > div { overflow: hidden; }
+  .demo a.chip.is-active { background: var(--ink); color: #fff; }
+
+  .action-bar.is-col { flex-direction: column; gap: 8px; }
+  .ab-swap { animation: ab-in .45s var(--ease-spring) both; }
+  @keyframes ab-in { from { opacity: 0; transform: translateY(12px); } }
+</style>
+</head>
+<body>
+<header data-app-header data-kicker="Lời mời qua QR" data-title="Đăng ký buổi giao lưu" data-back="home" data-actions="share"></header>
+
+<main class="app-main" id="main">
+
+  <!-- Inviter -->
+  <div class="inviter">
+    <span class="avatar avatar-sm av-1">MH</span>
+    <p class="flex-1 min-w-0 text-[12.5px] leading-4"><b>Minh Hoàng</b> <span class="text-muted">· Chủ nhiệm mời bạn đăng ký</span></p>
+    <span class="chip chip-court num"><span class="ms">qr_code_2</span><span id="code-chip">8QXK2M</span></span>
+  </div>
+
+  <!-- Expired screen -->
+  <section class="card text-center !py-6" id="expired" hidden>
+    <div class="err-art">
+      <svg viewBox="0 0 132 132" width="132" height="132" aria-hidden="true">
+        <rect x="4" y="4" width="124" height="124" rx="28" fill="#EEF0F6"/>
+        <g fill="#C5C9D8">
+          <rect x="22" y="22" width="30" height="30" rx="7"/><rect x="80" y="22" width="30" height="30" rx="7"/><rect x="22" y="80" width="30" height="30" rx="7"/>
+          <rect x="62" y="24" width="10" height="10" rx="3"/><rect x="62" y="44" width="10" height="10" rx="3"/><rect x="62" y="64" width="10" height="10" rx="3"/><rect x="82" y="64" width="10" height="10" rx="3"/><rect x="62" y="84" width="10" height="10" rx="3"/><rect x="82" y="100" width="10" height="10" rx="3"/><rect x="24" y="62" width="10" height="10" rx="3"/><rect x="42" y="62" width="10" height="10" rx="3"/>
+        </g>
+        <g fill="#fff"><rect x="30" y="30" width="14" height="14" rx="3"/><rect x="88" y="30" width="14" height="14" rx="3"/><rect x="30" y="88" width="14" height="14" rx="3"/></g>
+        <path d="M14 118 L118 14" stroke="#FF5A4E" stroke-width="6" stroke-linecap="round" opacity=".85"/>
+      </svg>
+      <span class="clock"><span class="ms ms-lg">timer_off</span></span>
+    </div>
+    <h2 class="mt-5 text-h2 font-extrabold">Mã <span class="num" id="exp-code">8QXK2M</span> đã hết hạn</h2>
+    <p class="mt-1.5 text-small text-muted max-w-[310px] mx-auto">Buổi <b class="text-ink-900">Giao lưu thường kỳ Thứ 5</b> đã đóng đăng ký lúc 18:30, hoặc chủ nhiệm đã tạo mã mới nên mã cũ không còn dùng được.</p>
+    <div class="mt-4 card-soft text-left flex items-center gap-3">
+      <span class="row-icon" style="background:#0B1026;color:#D4FF3A"><span class="ms">lightbulb</span></span>
+      <p class="text-[12.5px] flex-1">Nhắn chủ nhiệm <b>Minh Hoàng</b> để xin mã mới, hoặc nhờ Ban chuyên môn thêm bạn vào buổi.</p>
+    </div>
+  </section>
+
+  <!-- Hero -->
+  <section class="card-dark" id="hero">
+    <div class="flex items-center gap-2 flex-wrap">
+      <span class="chip chip-glass"><span class="ms">groups</span>CLB Smashers Q7</span>
+      <span class="chip" id="hero-status"></span>
+    </div>
+    <h2 class="mt-3 text-h1 font-extrabold leading-8" id="h-title">Giao lưu thường kỳ Thứ 5</h2>
+    <div class="mt-4 grid grid-cols-2 gap-2">
+      <div class="glass p-3"><p class="text-[11px] text-white/55 font-semibold">Thời gian</p><p class="text-[13.5px] font-bold" id="h-day">Thứ Năm, 19/11</p><p class="num text-lime-400 font-bold" id="h-time">19:30 – 21:30</p></div>
+      <div class="glass p-3"><p class="text-[11px] text-white/55 font-semibold">Sân</p><p class="text-[13.5px] font-bold" id="h-court">Sân 3 & 4</p><p class="text-[12px] text-white/70">Tân Phong · Q7</p></div>
+    </div>
+  </section>
+
+  <!-- Date picker -->
+  <section id="date-sec">
+    <div class="section-head"><h2><span class="ms text-court-600">event_repeat</span>Chọn ngày đăng ký</h2><span class="chip chip-court">Hằng tuần</span></div>
+    <div class="dates">
+      <button class="date-opt is-active" data-date="tonight"><p class="d-k">Tối nay</p><p class="font-extrabold">Thứ 5 · 19/11</p><p class="d-s num" id="ds-tonight">19:30 · còn 1/8</p></button>
+      <button class="date-opt" data-date="sat"><p class="d-k">Buổi sau</p><p class="font-extrabold">Thứ 7 · 22/11</p><p class="d-s num">07:00 · còn 5/8</p></button>
+    </div>
+  </section>
+
+  <!-- State notice / ticket -->
+  <div id="notice" data-no-reveal></div>
+
+  <!-- Slots -->
+  <section class="card-dark !p-4" id="slot-sec">
+    <div class="flex items-center justify-between mb-3">
+      <h2 class="text-[16px] font-extrabold flex items-center gap-1.5"><span class="ms text-lime-400">grid_view</span>Slot</h2>
+      <span class="chip chip-glass num" id="slot-chip">7/8</span>
+    </div>
+    <div class="slots" id="slots"></div>
+    <div class="mt-3 progress progress-dark progress-lime"><i id="slot-bar" style="width:0"></i></div>
+  </section>
+
+  <!-- Conditions -->
+  <section class="card" id="cond-sec">
+    <div class="section-head"><h2><span class="ms text-court-600">verified_user</span>Điều kiện đăng ký</h2><span class="chip" id="cond-chip"></span></div>
+    <div id="conds"></div>
+  </section>
+
+  <!-- Cost -->
+  <section class="card" id="cost-sec">
+    <div class="section-head"><h2><span class="ms text-court-600">receipt_long</span>Chi phí dự kiến</h2><span class="chip chip-lime-soft">Tất toán sau buổi</span></div>
+    <div class="flex items-end justify-between">
+      <div><p class="money text-[32px] leading-9 text-court-600" data-count="65000" data-format="money">65.000 ₫</p><p class="text-[12px] text-muted">mỗi người · <span id="cost-note">đã trừ quỹ CLB bù</span></p></div>
+      <span class="row-icon !w-12 !h-12" style="background:#F4FFD1;color:#5E7A00"><span class="ms ms-lg">savings</span></span>
+    </div>
+    <div class="mt-3 card-soft flex flex-col gap-1.5 text-[12.5px]">
+      <div class="flex justify-between"><span class="text-muted">Sân <span class="num">2 sân × 2 giờ × 120.000</span></span><b class="num">480.000 ₫</b></div>
+      <div class="flex justify-between"><span class="text-muted">Cầu Yonex AS40 · nước</span><b class="num">190.000 ₫</b></div>
+      <div class="flex justify-between"><span class="text-muted">Quỹ CLB bù</span><b class="num text-lime-600">− 150.000 ₫</b></div>
+      <div class="h-px bg-line my-0.5"></div>
+      <div class="flex justify-between"><span class="font-bold">Chia 8 slot</span><b class="num">520.000 / 8</b></div>
+    </div>
+    <ul class="mt-3 flex flex-col gap-1.5 text-[12.5px] text-ink-700">
+      <li class="flex gap-2"><span class="ms ms-sm text-court-600">how_to_reg</span><span><b>Chưa trừ tiền khi giữ slot.</b> Sau buổi, chi phí chia theo người đã check-in.</span></li>
+      <li class="flex gap-2"><span class="ms ms-sm text-court-600">account_balance_wallet</span><span>Trừ vào số dư của bạn trong quỹ, hoặc trả qua VietQR.</span></li>
+      <li class="flex gap-2"><span class="ms ms-sm text-court-600">event_busy</span><span>Huỷ trước <b>4 tiếng</b> (trước <span id="free-until">15:30 hôm nay</span>) thì không mất phí.</span></li>
+    </ul>
+  </section>
+
+  <!-- Venue -->
+  <a href="../explore/venue-detail.html" class="card block" id="venue-sec">
+    <div class="flex items-start gap-3">
+      <span class="row-icon" style="background:#E6EDFF;color:#1E5BFF"><span class="ms ms-fill">location_on</span></span>
+      <div class="flex-1 min-w-0"><p class="text-h3 font-bold">Sân Cầu Lông Tân Phong</p><p class="text-small text-muted">12 Nguyễn Thị Thập, Q7, TP.HCM</p></div>
+      <span class="chip chip-court num">1,2 km</span>
+    </div>
+    <div class="map mt-3">
+      <svg class="absolute inset-0 w-full h-full" viewBox="0 0 360 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <rect width="360" height="120" fill="#E8EEF9"/>
+        <path d="M-10 88 C 80 76, 140 106, 220 82 S 330 56, 380 66" stroke="#fff" stroke-width="14" fill="none"/>
+        <path d="M120 -10 L 150 140" stroke="#fff" stroke-width="10"/><path d="M250 -10 L 230 140" stroke="#fff" stroke-width="8"/>
+        <rect x="20" y="12" width="80" height="42" rx="8" fill="#DCE6F7"/><rect x="170" y="8" width="50" height="46" rx="8" fill="#D6F0DD"/><rect x="270" y="92" width="70" height="28" rx="8" fill="#DCE6F7"/>
+        <path d="M60 104 C 110 94, 150 66, 196 54" stroke="#1E5BFF" stroke-width="3.5" stroke-dasharray="2 7" stroke-linecap="round" fill="none"/>
+        <circle cx="60" cy="104" r="6" fill="#1E5BFF" stroke="#fff" stroke-width="3"/>
+        <circle class="pulse-ring" cx="196" cy="52" r="10" fill="#D4FF3A" opacity=".6"/>
+        <g class="pin"><path d="M196 54 c-10-12-14-18-14-24 a14 14 0 1 1 28 0 c0 6-4 12-14 24Z" fill="#0B1026"/><circle cx="196" cy="30" r="5.5" fill="#D4FF3A"/></g>
+      </svg>
+      <div class="absolute left-3 bottom-3 chip bg-white shadow-card"><span class="ms text-court-600">two_wheeler</span>Khoảng 4 phút</div>
+    </div>
+  </a>
+
+  <!-- Demo state switcher -->
+  <section class="demo" id="demo" data-no-reveal>
+    <button class="demo__head" id="demo-toggle"><span class="ms ms-sm text-court-600">science</span>Xem trạng thái khác <span class="chip">demo</span><span class="ms chev">expand_less</span></button>
+    <div class="demo__body"><div>
+      <div class="px-3.5 pb-3.5 flex flex-wrap gap-2" id="demo-links"></div>
+      <p class="px-3.5 pb-3.5 -mt-1.5 text-[11px] text-muted" id="demo-persona"></p>
+    </div></div>
+  </section>
+</main>
+
+<div class="action-bar" id="ab"></div>
+
+<!-- Cancel sheet (registered) -->
+<div class="sheet" id="cancel">
+  <div class="flex flex-col items-center text-center gap-2 pt-1">
+    <span class="row-icon !w-14 !h-14 !rounded-2xl" style="background:#FFE9E6;color:#E0392D"><span class="ms ms-lg">event_busy</span></span>
+    <h3 class="sheet__title">Huỷ slot #4?</h3>
+    <p class="text-small text-muted max-w-[300px]">Còn hơn 4 giờ trước giờ đấu nên <b class="text-ink-900">huỷ miễn phí</b>. Slot #4 sẽ mở lại; nếu có người trong hàng chờ, họ được tự đôn lên.</p>
+  </div>
+  <div class="mt-5 flex gap-2">
+    <button class="btn btn-ghost flex-1" data-sheet-close>Giữ slot</button>
+    <a href="calendar.html" class="btn btn-danger flex-1" data-success="Đã huỷ slot #4 · không mất phí" data-toast-icon="event_busy" data-back>Xác nhận huỷ</a>
+  </div>
+</div>
+
+<!-- Guest request sheet (nonmember) -->
+<div class="sheet" id="guest">
+  <h3 class="sheet__title">Đăng ký vãng lai</h3>
+  <p class="text-small text-muted mb-3">Chủ nhiệm duyệt khách trước khi giữ slot. Bạn sẽ nhận thông báo khi được duyệt.</p>
+  <div class="card-soft flex items-center gap-3">
+    <span class="avatar av-5">KH</span>
+    <div class="flex-1"><p class="font-bold text-[14px]">Bạn · khách</p><p class="text-[12px] text-muted">Vàng II · <span class="num">Elo 1.380</span> · trong khoảng 1.250 – 1.650</p></div>
+    <span class="ms ms-fill text-lime-600">check_circle</span>
+  </div>
+  <label class="field mt-3"><span class="field-label">Lời nhắn cho chủ nhiệm <span class="hint">tuỳ chọn</span></span><textarea class="input" placeholder="Ví dụ: Mình chơi đôi nam, hay đánh ở sân Tân Phong…">Chào anh Hoàng, mình xin đánh giao lưu tối nay nhé!</textarea></label>
+  <div class="mt-4 flex gap-2">
+    <button class="btn btn-ghost flex-1" data-sheet-close>Để sau</button>
+    <button class="btn btn-primary flex-1" id="guest-send"><span class="ms ms-sm">send</span>Gửi yêu cầu</button>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const $ = (s) => document.querySelector(s);
+  const nf = new Intl.NumberFormat('vi-VN');
+  const short = (n) => n.split(' ').slice(-1)[0];
+
+  /* ── Params ── */
+  const KNOWN = { '8QXK2M': 'tonight', 'R4TW7N': 'sat' };
+  const code = (SC.param('code') || '8QXK2M').toUpperCase().slice(0, 6);
+  let state = SC.param('state') || 'default';
+  const STATES = ['default', 'full', 'nonmember', 'elo', 'debt', 'registered', 'expired'];
+  if (!STATES.includes(state)) state = 'default';
+  if (!KNOWN[code]) state = 'expired';
+  let date = SC.param('date') === 'sat' || KNOWN[code] === 'sat' ? 'sat' : 'tonight';
+  $('#code-chip').textContent = code; $('#exp-code').textContent = code;
+
+  /* ── Data (CANON) ── */
+  const ROSTER = [
+    { i: 'MH', n: 'Minh Hoàng', e: 1612, av: 'av-1' }, { i: 'HN', n: 'Hải Nam', e: 1548, av: 'av-2' }, { i: 'BP', n: 'Bích Phương', e: 1486, av: 'av-3' },
+    { i: 'TK', n: 'Tuấn Kiệt', e: 1420, av: 'av-ink' }, { i: 'LN', n: 'Lan Ngọc', e: 1395, av: 'av-4' }, { i: 'MQ', n: 'Minh Quân', e: 1372, av: 'av-5' },
+    { i: 'VĐ', n: 'Văn Đức', e: 1338, av: 'av-6' },
+  ];
+  const SAT = [ROSTER[0], ROSTER[2], ROSTER[4]];
+  const DATES = {
+    tonight: { title: 'Giao lưu thường kỳ Thứ 5', day: 'Thứ Năm, 19/11', time: '19:30 – 21:30', court: 'Sân 3 & 4', free: '15:30 hôm nay', note: 'đã trừ quỹ CLB bù' },
+    sat: { title: 'Giao lưu thường kỳ Thứ 7', day: 'Thứ Bảy, 22/11', time: '07:00 – 09:00', court: 'Sân 1 & 2', free: '03:00 Thứ 7 22/11', note: 'ước tính, chốt sau buổi' },
+  };
+  const PERSONA = {
+    default: { label: 'Gia Bảo · Thành viên CLB · Elo 1.380 · chưa đăng ký buổi', e: 1380, t: 'Vàng II', member: true },
+    full: { label: 'Gia Bảo · Thành viên CLB · Elo 1.380 · buổi đã đủ 8/8', e: 1380, t: 'Vàng II', member: true },
+    nonmember: { label: 'Phúc An · khách chưa vào CLB · Elo 1.385', e: 1385, t: 'Vàng II', member: false },
+    elo: { label: 'Khách chưa vào CLB · Elo 1.180 (Bạc III)', e: 1180, t: 'Bạc III', member: false },
+    debt: { label: 'Lê Quốc Anh · Thành viên · đang nợ 350.000 ₫', e: 1240, t: 'Bạc I', member: true, debt: true },
+    registered: { label: 'Tuấn Kiệt · đã giữ slot #4', e: 1420, t: 'Vàng II', member: true },
+    expired: { label: 'Mã đã hết hạn hoặc bị huỷ', e: 1420, t: 'Vàng II', member: true },
+  };
+  const P = PERSONA[state];
+  let claimed = false;
+
+  /* ── Slots ── */
+  function people() {
+    let list = date === 'sat' ? SAT.slice() : ROSTER.slice();
+    if (state === 'full' && date === 'tonight') list.push({ i: 'HoN', n: 'Hoàng Nam', e: 1305, av: 'av-4' });
+    return list;
+  }
+  function renderSlots() {
+    const list = people(), cap = 8, myIdx = state === 'registered' && date === 'tonight' ? 3 : -1;
+    let html = list.map((p, k) => `<div class="slot${k === myIdx ? ' is-me' : ''}" style="--d:${k * 55}ms"><span class="no">${k + 1}</span><span class="avatar ${p.av}">${p.i}</span><span class="nm">${k === myIdx ? 'Bạn' : short(p.n)}</span><span class="elo">${nf.format(p.e)}</span></div>`).join('');
+    for (let k = list.length; k < cap; k++) {
+      const first = k === list.length;
+      html += `<div class="slot slot-empty" data-empty="${k + 1}" style="--d:${k * 55}ms${first ? '' : ';animation:s-pop .5s ' + k * 55 + 'ms var(--ease-spring) both;opacity:.55'}"><span class="no" style="color:rgba(212,255,58,.6)">${k + 1}</span><span class="plus"><span class="ms">add</span></span><span class="nm">${first && state === 'default' ? 'Slot của bạn' : 'Trống'}</span><span class="elo" style="color:rgba(212,255,58,.7)">còn trống</span></div>`;
+    }
+    if (list.length >= cap) html += `<div class="slot slot-wait" style="grid-column:span 4;flex-direction:row;justify-content:center;padding:10px;--d:480ms"><span class="ms ms-sm">hourglass_top</span><span class="nm">Hàng chờ 0/4 · bạn sẽ ở vị trí #1</span></div>`;
+    $('#slots').innerHTML = html;
+    paintSlotCount(list.length);
+  }
+  function paintSlotCount(n) {
+    $('#slot-chip').textContent = `${n}/8${n >= 8 ? ' · hàng chờ 0' : ''}`;
+    requestAnimationFrame(() => ($('#slot-bar').style.width = Math.min(100, n / 8 * 100) + '%'));
+    const left = 8 - n;
+    if (date === 'tonight') $('#ds-tonight').textContent = `19:30 · ${left <= 0 ? 'đủ 8/8' : `còn ${left}/8`}`;
+    const hs = $('#hero-status');
+    if (state === 'registered' && date === 'tonight') { hs.className = 'chip rally-stripe'; hs.innerHTML = '<span class="ms ms-fill">check_circle</span>Bạn đã có slot #4'; }
+    else if (left <= 0) { hs.className = 'chip'; hs.style.cssText = 'background:rgba(255,90,78,.2);color:#FFB4AD'; hs.innerHTML = '<span class="ms">block</span>Hết slot · mở hàng chờ'; }
+    else { hs.className = 'chip rally-stripe'; hs.style.cssText = ''; hs.innerHTML = `<span class="live-dot" style="background:#0B1026"></span>CÒN ${left}/8 SLOT`; }
+  }
+
+  /* ── Hero ── */
+  function paintHero() {
+    const d = DATES[date];
+    $('#h-title').textContent = d.title; $('#h-day').textContent = d.day; $('#h-time').textContent = d.time; $('#h-court').textContent = d.court;
+    $('#free-until').textContent = d.free; $('#cost-note').textContent = d.note;
+    document.querySelectorAll('.date-opt').forEach((b) => b.classList.toggle('is-active', b.dataset.date === date));
+  }
+
+  /* ── Conditions ── */
+  function renderConds() {
+    const n = people().length, full = n >= 8;
+    const C = [];
+    C.push(P.member ? ['ok', 'Thành viên CLB Smashers Q7', 'Được đăng ký trực tiếp'] : ['warn', 'Bạn chưa thuộc CLB Smashers Q7', 'Buổi ưu tiên thành viên · khách cần chủ nhiệm duyệt']);
+    if (state === 'elo') C.push(['bad', `Elo của bạn ${nf.format(P.e)} · ${P.t}`, 'Thấp hơn mức tối thiểu 1.250 là 70 điểm']);
+    else C.push(['ok', `Elo của bạn ${nf.format(P.e)} · ${P.t}`, P.member ? 'Thành viên không giới hạn Elo' : 'Trong khoảng mở cho khách 1.250 – 1.650']);
+    C.push(P.debt ? ['bad', 'Đang nợ quỹ 350.000 ₫ quá hạn', 'Thanh toán để mở lại quyền đăng ký'] : ['ok', 'Không nợ quỹ', 'Đã thanh toán đủ đến hôm nay']);
+    if (state === 'registered' && date === 'tonight') C.push(['ok', 'Bạn đã có slot #4', 'Đăng ký lúc 08:12 ngày 17/11']);
+    else C.push(full ? ['warn', 'Hết slot (8/8)', 'Có thể vào hàng chờ, tối đa 4 người'] : ['ok', `Còn ${8 - n}/8 slot`, 'Đăng ký xong là giữ slot ngay']);
+    const icon = { ok: 'check', bad: 'close', warn: 'priority_high' };
+    $('#conds').innerHTML = C.map(([k, a, b]) => `<div class="cond ${k}"><span class="ci"><span class="ms">${icon[k]}</span></span><div class="min-w-0"><p class="font-bold text-[13.5px]${k === 'ok' && a.startsWith('Elo') ? ' num-mix' : ''}">${a}${k === 'ok' && a.startsWith('Elo') ? ' <span class="text-lime-600">✓</span>' : ''}</p><p class="text-[12px] text-muted">${b}</p></div></div>`).join('');
+    const bad = C.some((c) => c[0] === 'bad'), warn = C.some((c) => c[0] === 'warn');
+    const ch = $('#cond-chip');
+    ch.className = 'chip ' + (bad ? 'chip-coral' : warn ? 'chip-gold' : 'chip-lime-soft');
+    ch.innerHTML = bad ? '<span class="ms">block</span>Chưa đủ điều kiện' : warn ? '<span class="ms">info</span>Cần lưu ý' : '<span class="ms">check</span>Đủ điều kiện';
+  }
+
+  /* ── Notice per state ── */
+  const ticket = (no, sub) => `
+    <article class="ticket" id="ticket">
+      <div class="flex items-start gap-3 relative">
+        <div class="flex-1 min-w-0">
+          <p class="kicker" style="color:#D4FF3A">Đã giữ chỗ</p>
+          <p class="text-h2 font-extrabold mt-0.5">Bạn đã có slot #${no}</p>
+          <p class="text-[12.5px] text-white/70 mt-0.5">${sub}</p>
+        </div>
+        <div class="text-center"><p class="num text-[44px] leading-[44px] font-bold text-lime-400">#${no}</p><p class="text-[10.5px] text-white/55 font-semibold">SLOT</p></div>
+      </div>
+      <div class="perf"></div>
+      <div class="relative grid grid-cols-3 gap-2 text-[11.5px]">
+        <div><p class="text-white/50">Ngày</p><p class="font-bold">${DATES[date].day.split(', ')[1]}</p></div>
+        <div><p class="text-white/50">Giờ</p><p class="font-bold num">${DATES[date].time.split(' ')[0]}</p></div>
+        <div><p class="text-white/50">Dự kiến</p><p class="font-bold num text-lime-400">65.000 ₫</p></div>
+      </div>
+      <div class="relative mt-3 flex gap-2">
+        <button class="btn btn-lime btn-sm flex-1" data-toast="Đã thêm ‘${DATES[date].title}’ vào Lịch Google · nhắc trước 1 giờ" data-toast-icon="event_available"><span class="ms ms-sm">calendar_add_on</span>Thêm vào lịch</button>
+        <button class="btn btn-glass btn-sm" data-toast="Mở Google Maps: Sân Tân Phong · khoảng 4 phút" data-toast-icon="near_me"><span class="ms ms-sm">near_me</span>Chỉ đường</button>
+      </div>
+    </article>`;
+  function renderNotice() {
+    const N = $('#notice');
+    const map = {
+      full: `
+        <section class="card">
+          <div class="flex items-start gap-3">
+            <span class="row-icon" style="background:#FFF4D1;color:#9A6A00"><span class="ms">hourglass_top</span></span>
+            <div class="flex-1"><p class="font-extrabold">Buổi đã đủ 8/8 slot</p><p class="text-[12.5px] text-muted">Hàng chờ đang trống, bạn sẽ đứng <b class="text-ink-900">vị trí #1</b>.</p></div>
+          </div>
+          <ol class="mt-3 flex flex-col gap-2 text-[12.5px]">
+            <li class="flex gap-2"><span class="chip chip-court num !h-5">1</span><span>Có người huỷ slot → bạn <b>tự được đôn lên</b>, không cần thao tác.</span></li>
+            <li class="flex gap-2"><span class="chip chip-court num !h-5">2</span><span>App gửi thông báo ngay khi bạn có slot.</span></li>
+            <li class="flex gap-2"><span class="chip chip-court num !h-5">3</span><span>Không được vào thì <b>không mất phí</b>. Rời hàng chờ bất cứ lúc nào.</span></li>
+          </ol>
+        </section>`,
+      nonmember: `
+        <section class="card">
+          <div class="flex items-start gap-3">
+            <span class="row-icon" style="background:#E6EDFF;color:#1E5BFF"><span class="ms">lock_person</span></span>
+            <div class="flex-1"><p class="font-extrabold">Buổi dành cho thành viên CLB</p><p class="text-[12.5px] text-muted">Tham gia CLB Smashers Q7 để đăng ký mọi buổi T3 · T5 · T7 · CN. Buổi này cũng nhận <b class="text-ink-900">khách vãng lai</b> có Elo 1.250 – 1.650, cần chủ nhiệm duyệt.</p></div>
+          </div>
+          <a href="../club/club-join.html?code=Q7SMSH" class="mt-3 card-soft flex items-center gap-3">
+            <span class="row-icon" style="background:#0B1026;color:#D4FF3A"><span class="ms">groups</span></span>
+            <div class="flex-1 min-w-0"><p class="font-bold text-[13.5px]">CLB Smashers Q7</p><p class="text-[11.5px] text-muted">24 thành viên · chế độ Duyệt · mã <span class="num">Q7SMSH</span></p></div>
+            <span class="ms text-court-600">chevron_right</span>
+          </a>
+        </section>`,
+      elo: `
+        <section class="card">
+          <div class="flex items-start gap-3">
+            <span class="row-icon" style="background:#FFE9E6;color:#E0392D"><span class="ms">trending_down</span></span>
+            <div class="flex-1"><p class="font-extrabold">Ngoài khoảng Elo của buổi</p><p class="text-[12.5px] text-muted">Buổi mở cho khách có Elo <b class="text-ink-900 num">1.250 – 1.650</b> để các trận cân sức. Elo của bạn là <b class="text-ink-900 num">1.180</b>, thấp hơn mức tối thiểu <b class="text-coral-500 num">70</b> điểm.</p></div>
+          </div>
+          <div class="band mt-4"><i class="track"></i><i class="fill" style="left:31.8%;width:36.4%"></i><i class="mk" style="left:25.4%"><span>Bạn 1.180</span></i></div>
+          <div class="flex justify-between text-[10.5px] text-muted num font-semibold"><span>900</span><span>1.250</span><span>1.650</span><span>2.000</span></div>
+          <p class="mt-3 text-[12px] text-muted flex gap-1.5"><span class="ms ms-sm text-court-600">info</span>Quản trị vẫn có thể thêm tay nếu thấy phù hợp. Bạn có thể thử các buổi Bạc – Vàng gần đây.</p>
+        </section>`,
+      debt: `
+        <section class="card" style="box-shadow:inset 0 0 0 1.5px #FFC9C3">
+          <div class="flex items-start gap-3">
+            <span class="row-icon" style="background:#FFE9E6;color:#E0392D"><span class="ms">account_balance_wallet</span></span>
+            <div class="flex-1"><p class="font-extrabold">Bạn đang nợ quỹ quá hạn</p><p class="text-[12.5px] text-muted">Quyền đăng ký buổi tạm khoá cho đến khi thanh toán xong.</p></div>
+          </div>
+          <div class="mt-3 card-soft flex flex-col gap-1.5 text-[12.5px]">
+            <div class="flex justify-between"><span class="text-muted">Quỹ tháng 10</span><b class="num">150.000 ₫</b></div>
+            <div class="flex justify-between"><span class="text-muted">Quỹ tháng 11</span><b class="num">150.000 ₫</b></div>
+            <div class="flex justify-between"><span class="text-muted">Buổi 12/11</span><b class="num">50.000 ₫</b></div>
+            <div class="h-px bg-line my-0.5"></div>
+            <div class="flex justify-between items-end"><b>Tổng cần trả</b><b class="money text-[22px] text-coral-500">350.000 ₫</b></div>
+          </div>
+          <p class="mt-2 text-[11.5px] text-muted">Thanh toán qua VietQR vào tài khoản CLB (VietinBank •••• 8012). Slot #8 vẫn còn trống tới khi có người khác giữ.</p>
+        </section>`,
+      registered: ticket(4, 'Đăng ký lúc 08:12 ngày 17/11 · huỷ miễn phí trước 15:30'),
+    };
+    N.innerHTML = date === 'tonight' && map[state] ? map[state] : '';
+  }
+
+  /* ── Action bar ── */
+  const AB = $('#ab');
+  function bar(html, col) { AB.className = 'action-bar' + (col ? ' is-col' : ''); AB.innerHTML = `<div class="ab-swap flex ${col ? 'flex-col' : ''} gap-2 w-full">${html}</div>`; }
+  function renderBar() {
+    const n = people().length, slotNo = n + 1;
+    if (state === 'registered' && date === 'tonight') return bar(`<button class="btn btn-ghost btn-lg" data-sheet-open="cancel"><span class="ms">event_busy</span>Huỷ</button><a href="session-detail.html" class="btn btn-primary btn-lg flex-1"><span class="ms">confirmation_number</span>Xem chi tiết buổi</a>`);
+    if (state === 'expired') return bar(`<a href="../invite/scan.html" class="btn btn-outline btn-lg"><span class="ms">qr_code_scanner</span>Quét mã khác</a><button class="btn btn-primary btn-lg flex-1" data-toast="Đã mở chat với Minh Hoàng · gợi ý: “Anh gửi em mã mới buổi tối nay nhé”" data-toast-icon="chat"><span class="ms">chat</span>Nhắn chủ nhiệm</button>`);
+    if (state === 'debt') return bar(`<a href="../wallet/debt-grace.html" class="btn btn-ghost btn-lg">Xin gia hạn</a><a href="../wallet/topup.html" class="btn btn-danger btn-lg flex-1"><span class="ms">qr_code_2</span>Thanh toán 350.000 ₫</a>`);
+    if (state === 'elo') return bar(`<button class="btn btn-outline btn-lg" data-toast="Đã mở chat với Minh Hoàng để xin thêm tay vào buổi" data-toast-icon="chat"><span class="ms">chat</span>Nhắn</button><a href="calendar.html" class="btn btn-primary btn-lg flex-1"><span class="ms">search</span>Tìm buổi phù hợp</a>`);
+    if (state === 'nonmember') return bar(`<a href="../club/club-join.html?code=Q7SMSH" class="btn btn-primary btn-lg btn-block"><span class="ms">group_add</span>Tham gia CLB để đăng ký</a><button class="btn btn-outline btn-block" data-sheet-open="guest"><span class="ms ms-sm">person_add</span>Đăng ký vãng lai · chờ duyệt</button>`, true);
+    if (n >= 8) return bar(`<button class="btn btn-ink btn-lg btn-block" id="cta-wait"><span class="ms">queue</span>Vào hàng chờ (vị trí #1)</button>`);
+    return bar(`<button class="btn btn-primary btn-lg btn-block" id="cta-claim"><span class="ms">add_task</span>Giữ slot #${slotNo}<span class="opacity-70 font-semibold">· 65.000 ₫ dự kiến</span></button>`);
+  }
+
+  /* ── CTA handlers ── */
+  AB.addEventListener('click', (e) => {
+    const claim = e.target.closest('#cta-claim'), wait = e.target.closest('#cta-wait');
+    if (claim && !claimed) {
+      claimed = true;
+      claim.innerHTML = '<span class="ms spin">progress_activity</span>Đang giữ slot…';
+      setTimeout(() => {
+        const n = people().length, no = n + 1;
+        const empty = document.querySelector(`[data-empty="${no}"]`);
+        if (empty) {
+          empty.className = 'slot is-me is-claim';
+          empty.innerHTML = `<span class="no">${no}</span><span class="avatar av-6">GB</span><span class="nm">Bạn</span><span class="elo">${nf.format(P.e)}</span><i class="burst"></i>`;
+        }
+        paintSlotCount(no);
+        navigator.vibrate?.([20, 40, 20]);
+        SC.confetti(110);
+        SC.toast(`Đã giữ slot #${no} · ${DATES[date].title}`, 'confirmation_number');
+        $('#notice').innerHTML = ticket(no, `Huỷ miễn phí trước ${DATES[date].free}`);
+        SC.bind($('#notice'));
+        setTimeout(() => $('#notice').scrollIntoView({ behavior: SC.reduced ? 'auto' : 'smooth', block: 'center' }), 250);
+        bar(`<a href="session-detail.html" class="btn btn-primary btn-lg btn-block"><span class="ms">confirmation_number</span>Xem chi tiết buổi<span class="ms">arrow_forward</span></a>`);
+        renderCondsAfter(no);
+      }, 750);
+    }
+    if (wait && !claimed) {
+      claimed = true;
+      wait.innerHTML = '<span class="ms spin">progress_activity</span>Đang xếp hàng…';
+      setTimeout(() => {
+        const w = document.querySelector('.slot-wait');
+        if (w) { w.innerHTML = '<span class="ms ms-sm ms-fill">hourglass_top</span><span class="nm">Hàng chờ 1/4 · Bạn ở vị trí #1</span>'; w.style.background = 'rgba(255,200,61,.12)'; w.classList.add('pop'); }
+        $('#slot-chip').textContent = '8/8 · hàng chờ 1';
+        navigator.vibrate?.(30);
+        SC.toast('Đã vào hàng chờ vị trí #1 · sẽ báo khi có slot', 'queue');
+        bar(`<button class="btn btn-ghost btn-lg" data-success="Đã rời hàng chờ" data-toast-icon="logout" data-href="calendar.html">Rời hàng chờ</button><a href="calendar.html" class="btn btn-ink btn-lg flex-1"><span class="ms ms-fill">notifications_active</span>Đang chờ · vị trí #1</a>`);
+      }, 650);
+    }
+  });
+  function renderCondsAfter(no) {
+    const last = $('#conds').lastElementChild;
+    if (last) last.outerHTML = `<div class="cond ok pop"><span class="ci"><span class="ms">check</span></span><div><p class="font-bold text-[13.5px]">Bạn đã có slot #${no}</p><p class="text-[12px] text-muted">Vừa đăng ký qua mã ${code}</p></div></div>`;
+  }
+  $('#guest-send').addEventListener('click', () => {
+    SC.closeSheet('guest'); SC.toast('Đã gửi yêu cầu vãng lai · chờ Minh Hoàng duyệt', 'send');
+    bar(`<a href="../club/club-join.html?code=Q7SMSH" class="btn btn-outline btn-block">Tham gia CLB để đăng ký</a><button class="btn btn-ghost btn-lg btn-block" data-toast="Yêu cầu đang chờ duyệt · bạn sẽ nhận thông báo" data-toast-icon="hourglass_top"><span class="ms">hourglass_top</span>Đã gửi · chờ duyệt</button>`, true);
+  });
+
+  /* ── Date switch ── */
+  document.querySelectorAll('.date-opt').forEach((b) => b.addEventListener('click', () => {
+    if (b.dataset.date === date || claimed) { if (claimed) SC.toast('Bạn đã giữ slot · mở chi tiết buổi để đổi ngày', 'info'); return; }
+    date = b.dataset.date; paintAll();
+    SC.toast(`Đang xem buổi ${date === 'tonight' ? 'tối nay 19/11' : 'Thứ 7 22/11 · 07:00'}`, 'event_repeat');
+  }));
+
+  /* ── Demo switcher ── */
+  const LABEL = { default: 'Còn slot', full: 'Hết slot', nonmember: 'Chưa vào CLB', elo: 'Ngoài Elo', debt: 'Đang nợ', registered: 'Đã đăng ký', expired: 'Mã hết hạn' };
+  $('#demo-links').innerHTML = STATES.map((s) => `<a class="chip chip-lg chip-outline${s === state ? ' is-active' : ''}" href="?code=${s === 'expired' ? 'X9KP7T' : '8QXK2M'}${s === 'default' ? '' : '&state=' + s}">${LABEL[s]}</a>`).join('');
+  $('#demo-persona').innerHTML = `<span class="ms ms-xs align-[-3px]">person</span> Đang giả lập: ${P.label}`;
+  $('#demo-toggle').addEventListener('click', () => $('#demo').classList.toggle('is-collapsed'));
+
+  /* ── Paint ── */
+  function paintAll() {
+    paintHero(); renderSlots(); renderConds(); renderNotice(); renderBar(); SC.bind(document.body);
+  }
+  if (state === 'expired') {
+    ['#hero', '#date-sec', '#slot-sec', '#cond-sec', '#cost-sec', '#venue-sec'].forEach((s) => $(s).remove());
+    $('#expired').hidden = false;
+    document.querySelector('[data-app-header]').querySelector('.app-header__title').textContent = 'Mã mời không còn hiệu lực';
+    renderBar();
+  } else paintAll();
+});
+</script>
+</body>
+</html>

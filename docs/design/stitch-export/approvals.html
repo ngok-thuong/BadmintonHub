@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+
+<html class="h-full" lang="vi"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_stack" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "surface-tint": "#575d78", "surface-container-highest": "#e0e3e5", "primary-container": "#141a32", "inverse-primary": "#bfc5e4", "on-secondary": "#ffffff", "primary-fixed": "#dce1ff", "on-tertiary": "#ffffff", "surface": "#f7f9fb", "on-primary-container": "#7c839f", "background": "#f7f9fb", "on-primary-fixed-variant": "#3f465f", "tertiary-container": "#002109", "on-error-container": "#93000a", "tertiary": "#000000", "surface-dim": "#d8dadc", "secondary-fixed-dim": "#aec6ff", "error": "#ba1a1a", "inverse-on-surface": "#eff1f3", "surface-container-lowest": "#ffffff", "tertiary-fixed": "#6bff8f", "surface-container-low": "#f2f4f6", "on-surface": "#191c1e", "on-tertiary-fixed": "#002109", "surface-variant": "#e0e3e5", "on-surface-variant": "#46464d", "primary-fixed-dim": "#bfc5e4", "tertiary-fixed-dim": "#4ae176", "on-primary": "#ffffff", "on-secondary-fixed": "#001a42", "outline": "#76767e", "secondary-fixed": "#d8e2ff", "secondary-container": "#006fee", "error-container": "#ffdad6", "surface-container-high": "#e6e8ea", "on-error": "#ffffff", "on-secondary-container": "#fefcff", "on-primary-fixed": "#141a32", "surface-bright": "#f7f9fb", "on-tertiary-container": "#009844", "secondary": "#0058be", "on-background": "#191c1e", "on-secondary-fixed-variant": "#004395", "primary": "#000000", "inverse-surface": "#2d3133", "outline-variant": "#c6c6ce", "on-tertiary-fixed-variant": "#005321", "surface-container": "#eceef0" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "gutter-tablet": "1.5rem", "space-sm": "0.5rem", "space-md": "1rem", "space-xl": "2rem", "space-xs": "0.25rem", "margin": "1rem", "gutter": "1rem", "margin-tablet": "2rem", "space-lg": "1.5rem" }, "fontFamily": { "body-sm": ["Inter"], "headline-lg": ["Plus Jakarta Sans"], "body-lg": ["Inter"], "label-lg": ["Inter"], "label-sm": ["Inter"], "numeric-score": ["Plus Jakarta Sans"], "headline-sm": ["Plus Jakarta Sans"], "label-md": ["Inter"], "display-currency-mobile": ["Plus Jakarta Sans"], "body-md": ["Inter"], "display-currency": ["Plus Jakarta Sans"], "headline-md": ["Plus Jakarta Sans"], "headline-lg-mobile": ["Plus Jakarta Sans"] }, "fontSize": { "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }], "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }], "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }], "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" }], "label-sm": ["10px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "700" }], "numeric-score": ["28px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "800" }], "headline-sm": ["18px", { "lineHeight": "24px", "fontWeight": "600" }], "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" }], "display-currency-mobile": ["30px", { "lineHeight": "38px", "letterSpacing": "-0.02em", "fontWeight": "800" }], "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }], "display-currency": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.03em", "fontWeight": "800" }], "headline-md": ["22px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "700" }], "headline-lg-mobile": ["26px", { "lineHeight": "34px", "letterSpacing": "-0.01em", "fontWeight": "700" }] } } } };</script><style>@layer base{html,body{width:100%;margin:0;padding:0;min-height:100%;}body{overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface text-on-surface antialiased flex flex-col min-h-full"><header class="fixed top-0 w-full z-50 pt-safe bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-16 px-space-sm flex items-center justify-between"><div class="flex items-center gap-space-xs"><button aria-label="Quay lại" class="w-11 h-11 flex items-center justify-center rounded-full text-on-surface hover:text-secondary transition-colors active:scale-95" onclick="history.back()"><span class="material-symbols-outlined text-[24px]">arrow_back</span></button><h1 class="font-headline-sm text-headline-sm text-on-surface font-bold tracking-tight">Phê Duyệt Khoản Chi</h1></div><div class="flex items-center gap-space-xs"><button aria-label="Tác vụ" class="w-11 h-11 flex items-center justify-center rounded-full text-on-surface-variant hover:text-on-surface transition-colors active:scale-95"><span class="material-symbols-outlined text-[24px]">more_vert</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex-1 flex flex-col relative w-full pt-16 pb-safe bg-surface"><div class="flex flex-col w-full">
+<!-- Segmented Tabs Filter -->
+<div class="px-space-md py-space-sm bg-surface sticky top-0 z-30">
+<div class="p-space-xs bg-surface-container rounded-xl flex items-center justify-between gap-space-xs">
+<button class="flex-1 py-2 px-space-sm rounded-lg bg-surface-container-lowest shadow-sm flex items-center justify-center gap-1.5 transition-all" id="tab-pending" onclick="switchTab('pending')">
+<span class="font-label-md text-label-md text-on-surface font-semibold">Chờ duyệt</span>
+<span class="px-1.5 py-0.5 rounded-full bg-error text-on-error font-label-sm text-label-sm leading-none font-bold">2</span>
+</button>
+<button class="flex-1 py-2 px-space-sm rounded-lg flex items-center justify-center gap-1.5 transition-all" id="tab-approved" onclick="switchTab('approved')">
+<span class="font-label-md text-label-md text-on-surface-variant">Đã duyệt</span>
+<span class="px-1.5 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm leading-none">14</span>
+</button>
+<button class="flex-1 py-2 px-space-sm rounded-lg flex items-center justify-center gap-1.5 transition-all" id="tab-rejected" onclick="switchTab('rejected')">
+<span class="font-label-md text-label-md text-on-surface-variant">Từ chối</span>
+<span class="px-1.5 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm leading-none">1</span>
+</button>
+</div>
+</div>
+<div class="px-space-md flex flex-col gap-space-md pb-space-xl">
+<!-- Rule Callout Banner -->
+<div class="p-space-md rounded-xl bg-secondary-fixed/50 flex items-start gap-space-sm">
+<div class="w-8 h-8 rounded-full bg-secondary flex items-center justify-center shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-on-secondary text-[18px]">verified_user</span>
+</div>
+<div class="flex flex-col gap-0.5">
+<span class="font-label-md text-label-md text-on-secondary-fixed font-bold">Quy chế phê duyệt 1 chạm</span>
+<p class="font-body-sm text-body-sm text-on-secondary-fixed-variant leading-snug">
+          Chỉ cần <strong class="font-semibold text-secondary">01 Quản trị viên/Thủ quỹ</strong> phê duyệt là lệnh chuyển khoản tự động thực thi. Bạn không thể duyệt yêu cầu của chính mình.
+        </p>
+</div>
+</div>
+<!-- Group Pot Quick Summary Strip -->
+<div class="p-space-md rounded-xl bg-primary-container text-on-primary-container flex items-center justify-between shadow-md">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-full bg-secondary-container/20 flex items-center justify-center">
+<span class="material-symbols-outlined text-secondary-fixed text-[22px]">account_balance_wallet</span>
+</div>
+<div>
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline-variant block">Quỹ hiện khả dụng</span>
+<span class="font-headline-sm text-headline-sm text-on-primary font-bold">2.780.000 ₫</span>
+</div>
+</div>
+<span class="font-label-sm text-label-sm px-2 py-1 rounded-full bg-tertiary-fixed/20 text-tertiary-fixed font-semibold">Tự động đối soát</span>
+</div>
+<!-- Section Heading -->
+<div class="flex items-center justify-between pt-space-xs">
+<div class="flex items-center gap-space-xs">
+<span class="font-headline-sm text-headline-sm text-on-surface font-bold">Yêu cầu chi tiêu</span>
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded-full bg-error-container text-on-error-container font-bold">2 CẦN DUYỆT</span>
+</div>
+<button class="flex items-center gap-1 font-label-md text-label-md text-secondary hover:underline">
+<span class="material-symbols-outlined text-[16px]">tune</span>
+<span>Lọc</span>
+</button>
+</div>
+<!-- PENDING EXPENSE CARD 1 (Hero Card) -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col gap-space-md transition-all duration-300" id="card-expense-1">
+<!-- Header row: Creator & Timestamp -->
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="relative">
+<img class="w-10 h-10 rounded-full object-cover shadow-inner" data-alt="Close-up portrait of a cheerful young Vietnamese woman badminton club coordinator wearing active athletic jersey in modern sports complex indoor lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCVtaStXAiErm-QC4vMPsOIx42oky7mWHHaI5R6Kiz6R7Ll9eiHWugthpYKZLzpFsxsxqnzteyDHHUoYF1Vwtlx4ChvBM-7bN-If1_LF3zMg2pONVZHML-TokAgRqXlrUtPVM1TQlm5fx8bNwvyXCLzJtKob5FxYgnscZfYKB3gCZiVGDnWPvpd-aE1zzv9fMrWUYPP0PVPE-4NDoRaTDblIbT67g2AANPBsIc32Fo"/>
+<span class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-secondary flex items-center justify-center text-[10px] text-on-secondary font-bold">★</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-1.5">
+<span class="font-label-lg text-label-lg text-on-surface font-bold">Bích Phương</span>
+<span class="font-label-sm text-label-sm px-1.5 py-0.5 rounded bg-surface-container text-on-surface-variant">BLL</span>
+</div>
+<span class="font-body-sm text-body-sm text-outline">15 phút trước • ID: #PC-2510-01</span>
+</div>
+</div>
+<div class="text-right">
+<span class="font-display-currency-mobile text-display-currency-mobile text-error font-extrabold block tracking-tight">-360.000 ₫</span>
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-semibold inline-block">Tiền thuê sân</span>
+</div>
+</div>
+<!-- Detail Box -->
+<div class="p-space-sm rounded-lg bg-surface-container-low flex flex-col gap-space-xs text-on-surface">
+<div class="flex items-start gap-space-xs">
+<span class="material-symbols-outlined text-secondary text-[18px] mt-0.5 shrink-0">sports_tennis</span>
+<p class="font-body-md text-body-md text-on-surface leading-snug">
+            Thanh toán 2 sân đôi (Sân 3 &amp; 4) từ 19:30 - 21:30 tối nay.
+          </p>
+</div>
+<div class="flex items-center gap-space-xs text-on-surface-variant pt-1">
+<span class="material-symbols-outlined text-[16px] text-outline">storefront</span>
+<span class="font-label-md text-label-md">Sân Cầu Lông Tân Phong • Techcombank ****9012</span>
+</div>
+<div class="flex items-center gap-space-xs text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px] text-outline">event_available</span>
+<span class="font-body-sm text-body-sm">Buổi giao lưu thứ Tư 25/10</span>
+</div>
+</div>
+<!-- Proof of payment thumbnail -->
+<div class="flex items-center justify-between p-space-sm rounded-lg bg-surface-container-lowest shadow-sm">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-12 h-12 rounded-lg overflow-hidden shrink-0 relative bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="Official high-contrast receipt voucher printout for badminton court reservation with stamped booking seal, total price numbers in Vietnamese Dong and club logo" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCxqIxoItYo6ASztt0kBRVMYH8GhwBjsyFGeU1SxMb3SKPqdrPSnKEMM0B1nfOywgXaak72UX0dgNIHCGaZxp2xrP9Iy2Ewm4vwIYg0gLPU3tJx_ksa0H59Mz0tB09ROhBo63A8de1tzGDixhtM6SVVnzci2B5Cg60_D1LttrhG-cCo2b2qZWTA6jNeUdSDP20L2N5iGmsvAuNsd4_-aiC6DRLDb8HELmH1K-LxkkM"/>
+<div class="absolute inset-0 bg-primary/20 flex items-center justify-center">
+<span class="material-symbols-outlined text-on-primary text-[18px]">receipt_long</span>
+</div>
+</div>
+<div class="flex flex-col truncate">
+<span class="font-label-md text-label-md text-on-surface font-semibold truncate">HoaDon_TanPhong_2510.jpg</span>
+<span class="font-body-sm text-body-sm text-outline">Kèm mã QR ngân hàng thanh toán</span>
+</div>
+</div>
+<button class="px-2.5 py-1.5 rounded-lg bg-surface-container text-on-surface hover:bg-surface-container-high transition-colors font-label-md text-label-md shrink-0 flex items-center gap-1" onclick="previewInvoice()">
+<span class="material-symbols-outlined text-[16px]">visibility</span>
+<span>Xem</span>
+</button>
+</div>
+<!-- Balance Impact Meter -->
+<div class="px-space-sm py-2 rounded-lg bg-surface-container-low flex items-center justify-between">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[18px] text-on-tertiary-container">swap_horiz</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Quỹ sau khi duyệt:</span>
+<span class="font-label-md text-label-md text-on-surface font-bold">2.420.000 ₫</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-tertiary-container font-semibold flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[14px]">check_circle</span> Đủ số dư
+        </span>
+</div>
+<!-- Action Button Group -->
+<div class="grid grid-cols-2 gap-space-sm pt-space-xs">
+<button class="h-12 rounded-lg bg-error-container text-on-error-container font-label-lg text-label-lg font-bold flex items-center justify-center gap-1.5 active:scale-95 transition-transform" onclick="openRejectModal('PC-2510-01', '360.000 ₫', 'Tiền thuê sân 3 &amp; 4')">
+<span class="material-symbols-outlined text-[18px]">close</span>
+<span>Từ chối</span>
+</button>
+<button class="h-12 rounded-lg bg-secondary-container text-on-secondary-container font-label-lg text-label-lg font-bold shadow-md flex items-center justify-center gap-1.5 active:scale-95 transition-transform" onclick="approveExpense('card-expense-1', '360.000 ₫')">
+<span class="material-symbols-outlined text-[20px]">check</span>
+<span>Phê duyệt ngay</span>
+</button>
+</div>
+</div>
+<!-- PENDING EXPENSE CARD 2 -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col gap-space-md transition-all duration-300" id="card-expense-2">
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-space-sm">
+<img class="w-10 h-10 rounded-full object-cover shadow-inner" data-alt="Athletic young Vietnamese male badminton player smiling in sporty blue polo shirt against blurred indoor badminton court background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAcAi5y30LgBPDtWgoItHqFcOKgYtdF9xTy6uo8ZDA_SGObOxcUb-0IXzn_hJqIDvhGTluFSYXNnHwryxfHq36Lw4CXqNpOYkaXjQEqOCGjxHw7cCX_ZOwVQGFcmrVDEYNBVFYvmWEbJ12E01aYTHo3l-EKJlkiD3zCgg3jJllFfbm24w-k-xX-InvbAXnqTSaxcpsODPipI-a-L59TD0RAmj2smERSrVGB8OVICM0"/>
+<div class="flex flex-col">
+<span class="font-label-lg text-label-lg text-on-surface font-bold">Quốc Huy</span>
+<span class="font-body-sm text-body-sm text-outline">1 giờ trước • ID: #PC-2510-02</span>
+</div>
+</div>
+<div class="text-right">
+<span class="font-display-currency-mobile text-display-currency-mobile text-error font-extrabold block tracking-tight">-260.000 ₫</span>
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-semibold inline-block">Cầu thi đấu</span>
+</div>
+</div>
+<div class="p-space-sm rounded-lg bg-surface-container-low flex flex-col gap-space-xs text-on-surface">
+<div class="flex items-start gap-space-xs">
+<span class="material-symbols-outlined text-secondary text-[18px] mt-0.5 shrink-0">inventory_2</span>
+<p class="font-body-md text-body-md text-on-surface leading-snug">
+            Mua 01 ống cầu Yonex Aerosensa 40 dùng cho buổi Thứ 4.
+          </p>
+</div>
+<div class="flex items-center gap-space-xs text-on-surface-variant pt-1">
+<span class="material-symbols-outlined text-[16px] text-outline">storefront</span>
+<span class="font-label-md text-label-md">Cửa hàng VNB Sports • MBBank ****6688</span>
+</div>
+</div>
+<div class="flex items-center justify-between p-space-sm rounded-lg bg-surface-container-lowest shadow-sm">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-10 h-10 rounded-lg overflow-hidden shrink-0 relative bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="Sports store receipt and shuttlecock tube product purchase verification slip on wooden counter with digital cashier stamp" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAEGUH_HRqbNo2KeJx2U_K7-Zrzy-URTLox_qFgfQBdkViZver2IZ4tIE52kqvWU4eJqcvMDOejRMBFsWFOwdwz7st6opx-CStLHz5B5RadF1n23HLvbdMQPlswEu7pfbo-mKZJ_a1syIXzS6aOcxc_qVmll_J5EilTiUAEHP5R92VIYEmJvrOo69hg0fIp3pVxpGSG7aAFTmBWWvmCMFoPi4e6fAXfrscoxXrZ0hw"/>
+</div>
+<div class="flex flex-col truncate">
+<span class="font-label-md text-label-md text-on-surface font-semibold truncate">PhieuThu_VNBSports_260k.pdf</span>
+<span class="font-body-sm text-body-sm text-outline">Phiếu thu bán lẻ có đóng dấu</span>
+</div>
+</div>
+<button class="px-2.5 py-1.5 rounded-lg bg-surface-container text-on-surface hover:bg-surface-container-high transition-colors font-label-md text-label-md shrink-0 flex items-center gap-1" onclick="previewInvoice()">
+<span class="material-symbols-outlined text-[16px]">visibility</span>
+<span>Xem</span>
+</button>
+</div>
+<div class="grid grid-cols-2 gap-space-sm pt-space-xs">
+<button class="h-12 rounded-lg bg-error-container text-on-error-container font-label-lg text-label-lg font-bold flex items-center justify-center gap-1.5 active:scale-95 transition-transform" onclick="openRejectModal('PC-2510-02', '260.000 ₫', 'Mua ống cầu Yonex AS40')">
+<span class="material-symbols-outlined text-[18px]">close</span>
+<span>Từ chối</span>
+</button>
+<button class="h-12 rounded-lg bg-secondary-container text-on-secondary-container font-label-lg text-label-lg font-bold shadow-md flex items-center justify-center gap-1.5 active:scale-95 transition-transform" onclick="approveExpense('card-expense-2', '260.000 ₫')">
+<span class="material-symbols-outlined text-[20px]">check</span>
+<span>Phê duyệt ngay</span>
+</button>
+</div>
+</div>
+<!-- SPECIAL CARD: REFUND REQUEST -->
+<div class="pt-space-xs flex items-center gap-space-xs">
+<span class="font-headline-sm text-headline-sm text-on-surface font-bold">Yêu cầu hoàn tiền &amp; cọc slot</span>
+<span class="w-2 h-2 rounded-full bg-secondary-container"></span>
+</div>
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col gap-space-sm relative overflow-hidden transition-all duration-300" id="card-refund-1">
+<div class="absolute top-0 left-0 w-1.5 h-full bg-secondary-container"></div>
+<div class="flex items-start justify-between pl-1">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-on-surface font-headline-sm font-bold">
+            Đ
+          </div>
+<div>
+<div class="flex items-center gap-1.5">
+<span class="font-label-lg text-label-lg text-on-surface font-bold">Văn Đức</span>
+<span class="font-label-sm text-label-sm px-1.5 py-0.5 rounded bg-tertiary-fixed/20 text-on-tertiary-container font-semibold">Slot Thứ 4</span>
+</div>
+<span class="font-body-sm text-body-sm text-outline">Báo hủy lúc 13:30 • Hoàn cọc ví</span>
+</div>
+</div>
+<div class="text-right">
+<span class="font-headline-sm text-headline-sm text-secondary font-extrabold">+65.000 ₫</span>
+<span class="font-label-sm text-label-sm text-outline block">Hoàn ví SmashPay</span>
+</div>
+</div>
+<div class="p-space-sm rounded-lg bg-surface-container-low pl-3 flex flex-col gap-1">
+<div class="flex items-center gap-1 text-on-tertiary-container font-label-sm text-label-sm font-bold">
+<span class="material-symbols-outlined text-[16px]">verified</span>
+<span>Đúng quy chế nhóm (&gt; 4 tiếng trước giờ đấu)</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface leading-snug">
+          "Báo bận tăng ca đột xuất trước giờ đấu 6 tiếng. Nhờ thủ quỹ hoàn trả lại vào số dư ví thành viên."
+        </p>
+</div>
+<div class="flex items-center justify-end gap-space-sm pt-space-xs">
+<button class="w-full h-11 rounded-lg bg-primary text-on-primary font-label-lg text-label-lg font-bold flex items-center justify-center gap-2 active:scale-95 transition-transform shadow-sm" onclick="approveRefund('card-refund-1', '65.000 ₫', 'Văn Đức')">
+<span class="material-symbols-outlined text-[18px]">currency_exchange</span>
+<span>Duyệt hoàn ví ngay (65.000 ₫)</span>
+</button>
+</div>
+</div>
+<!-- AUDIT TRAIL & AUDIT LOG -->
+<div class="flex items-center justify-between pt-space-sm">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-outline text-[20px]">history_edu</span>
+<span class="font-headline-sm text-headline-sm text-on-surface font-bold">Nhật ký đối soát minh bạch</span>
+</div>
+<button class="font-label-md text-label-md text-secondary hover:underline">Tất cả</button>
+</div>
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col gap-space-md">
+<!-- Item 1: Approved -->
+<div class="flex items-start gap-space-sm">
+<div class="w-8 h-8 rounded-full bg-tertiary-fixed/30 text-on-tertiary-container flex items-center justify-center shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[18px]">check_circle</span>
+</div>
+<div class="flex-1 flex flex-col gap-0.5">
+<div class="flex items-baseline justify-between">
+<span class="font-label-lg text-label-lg text-on-surface font-bold">Minh Hoàng</span>
+<span class="font-label-sm text-label-sm text-outline">24/10 • 14:20</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">
+            Đã duyệt phiếu chi <strong class="text-on-surface font-semibold">52.000 ₫</strong> (Nước giải khát Revive 4 chai).
+          </p>
+<div class="flex items-center gap-1.5 pt-1">
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded bg-surface-container text-on-surface-variant font-medium">Auto-Payout Techcombank</span>
+<span class="font-label-sm text-label-sm text-outline">Mã lệnh: #AP-8841</span>
+</div>
+</div>
+</div>
+<div class="h-[1px] bg-surface-container w-full"></div>
+<!-- Item 2: Rejected -->
+<div class="flex items-start gap-space-sm">
+<div class="w-8 h-8 rounded-full bg-error-container text-on-error-container flex items-center justify-center shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[18px]">cancel</span>
+</div>
+<div class="flex-1 flex flex-col gap-0.5">
+<div class="flex items-baseline justify-between">
+<span class="font-label-lg text-label-lg text-on-surface font-bold">Tuấn Kiệt</span>
+<span class="font-label-sm text-label-sm text-outline">22/10 • 09:15</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">
+            Đã từ chối yêu cầu chi <strong class="text-on-surface font-semibold">150.000 ₫</strong> của Trung Kiên.
+          </p>
+<div class="p-2 rounded bg-surface-container-low text-error font-body-sm text-body-sm flex items-start gap-1 mt-1">
+<span class="material-symbols-outlined text-[16px] shrink-0 mt-0.5">info</span>
+<span>Lý do: "Thiếu hóa đơn VAT / Phiếu thu hợp lệ từ đơn vị bán lưới cước."</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- REJECTION REASON MODAL BOTTOM SHEET -->
+<div class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm hidden flex-col justify-end" id="reject-modal">
+<div class="bg-surface-container-lowest rounded-t-2xl p-space-lg flex flex-col gap-space-md max-h-[751px] overflow-y-auto shadow-2xl">
+<div class="w-12 h-1.5 bg-surface-container-highest rounded-full mx-auto -mt-2 mb-1"></div>
+<div class="flex items-start justify-between">
+<div>
+<span class="font-headline-md text-headline-md text-on-surface font-bold block">Từ chối phiếu chi</span>
+<span class="font-body-sm text-body-sm text-outline" id="modal-item-info">Phiếu chi #PC-2510-01 • 360.000 ₫</span>
+</div>
+<button class="w-9 h-9 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant" onclick="closeRejectModal()">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<div class="flex flex-col gap-space-xs">
+<label class="font-label-md text-label-md text-on-surface font-semibold">Chọn nhanh lý do:</label>
+<div class="grid grid-cols-1 gap-2">
+<button class="reason-btn text-left p-space-sm rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface font-body-sm text-body-sm flex items-center justify-between" onclick="selectReason(this)">
+<span>Thiếu hóa đơn / Chứng từ thanh toán</span>
+<span class="material-symbols-outlined text-[18px] opacity-0 text-secondary check-icon">check</span>
+</button>
+<button class="reason-btn text-left p-space-sm rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface font-body-sm text-body-sm flex items-center justify-between" onclick="selectReason(this)">
+<span>Số tiền chi không khớp với hóa đơn thực tế</span>
+<span class="material-symbols-outlined text-[18px] opacity-0 text-secondary check-icon">check</span>
+</button>
+<button class="reason-btn text-left p-space-sm rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface font-body-sm text-body-sm flex items-center justify-between" onclick="selectReason(this)">
+<span>Khoản chi chưa được sự đồng thuận của BLL</span>
+<span class="material-symbols-outlined text-[18px] opacity-0 text-secondary check-icon">check</span>
+</button>
+</div>
+</div>
+<div class="flex flex-col gap-space-xs">
+<label class="font-label-md text-label-md text-on-surface font-semibold">Ghi chú cụ thể cho người tạo:</label>
+<textarea class="w-full p-space-sm rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest outline-none resize-none" id="reject-note" placeholder="Nhập lý do chi tiết để thành viên bổ sung hoặc sửa đổi..." rows="3"></textarea>
+</div>
+<div class="grid grid-cols-2 gap-space-sm pt-space-xs">
+<button class="h-12 rounded-lg bg-surface-container text-on-surface font-label-lg text-label-lg font-semibold active:scale-95 transition-transform" onclick="closeRejectModal()">
+          Hủy bỏ
+        </button>
+<button class="h-12 rounded-lg bg-error text-on-error font-label-lg text-label-lg font-bold flex items-center justify-center gap-1.5 active:scale-95 transition-transform shadow-md" onclick="confirmReject()">
+<span class="material-symbols-outlined text-[18px]">block</span>
+<span>Xác nhận từ chối</span>
+</button>
+</div>
+</div>
+</div>
+<!-- TOAST NOTIFICATION CONTAINER -->
+<div class="fixed bottom-6 left-4 right-4 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none" id="toast">
+<div class="p-space-md rounded-xl bg-primary text-on-primary shadow-2xl flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-tertiary-fixed text-[24px]" id="toast-icon">check_circle</span>
+<div class="flex flex-col flex-1">
+<span class="font-label-lg text-label-lg font-bold text-on-primary" id="toast-title">Phê duyệt thành công</span>
+<span class="font-body-sm text-body-sm text-outline-variant" id="toast-desc">Lệnh chuyển khoản tự động đã gửi sang Ngân hàng.</span>
+</div>
+</div>
+</div>
+</div>
+<script>
+  let currentTargetCardId = null;
+
+  function switchTab(type) {
+    const tabs = ['pending', 'approved', 'rejected'];
+    tabs.forEach(t => {
+      const btn = document.getElementById('tab-' + t);
+      if (t === type) {
+        btn.classList.add('bg-surface-container-lowest', 'shadow-sm');
+        btn.querySelector('span:first-child').classList.remove('text-on-surface-variant');
+        btn.querySelector('span:first-child').classList.add('text-on-surface', 'font-semibold');
+      } else {
+        btn.classList.remove('bg-surface-container-lowest', 'shadow-sm');
+        btn.querySelector('span:first-child').classList.add('text-on-surface-variant');
+        btn.querySelector('span:first-child').classList.remove('text-on-surface', 'font-semibold');
+      }
+    });
+
+    if (type !== 'pending') {
+      showToast('Đang tải danh sách...', 'Chuyển sang tab dữ liệu ' + (type === 'approved' ? 'Đã duyệt' : 'Từ chối'), 'sync');
+    }
+  }
+
+  function approveExpense(cardId, amount) {
+    const card = document.getElementById(cardId);
+    if (!card) return;
+    card.classList.add('opacity-40', 'scale-[0.98]', 'pointer-events-none');
+    setTimeout(() => {
+      card.style.display = 'none';
+      showToast('Đã duyệt khoản chi ' + amount, 'Lệnh Auto-Payout liên ngân hàng đã kích hoạt thành công.', 'verified');
+    }, 400);
+  }
+
+  function approveRefund(cardId, amount, memberName) {
+    const card = document.getElementById(cardId);
+    if (!card) return;
+    card.classList.add('opacity-40', 'scale-[0.98]', 'pointer-events-none');
+    setTimeout(() => {
+      card.style.display = 'none';
+      showToast('Đã hoàn ' + amount + ' cho ' + memberName, 'Số dư ví SmashPay của thành viên đã được cập nhật.', 'account_balance_wallet');
+    }, 400);
+  }
+
+  function openRejectModal(id, amount, desc) {
+    currentTargetCardId = (id === 'PC-2510-01') ? 'card-expense-1' : 'card-expense-2';
+    document.getElementById('modal-item-info').textContent = 'Phiếu chi #' + id + ' • ' + amount + ' (' + desc + ')';
+    document.getElementById('reject-note').value = '';
+    
+    // Reset selected pills
+    document.querySelectorAll('.reason-btn').forEach(btn => {
+      btn.querySelector('.check-icon').classList.add('opacity-0');
+      btn.classList.remove('bg-secondary-fixed/50', 'font-semibold');
+      btn.classList.add('bg-surface-container-low');
+    });
+
+    const modal = document.getElementById('reject-modal');
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+  }
+
+  function closeRejectModal() {
+    const modal = document.getElementById('reject-modal');
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+  }
+
+  function selectReason(btn) {
+    document.querySelectorAll('.reason-btn').forEach(b => {
+      b.querySelector('.check-icon').classList.add('opacity-0');
+      b.classList.remove('bg-secondary-fixed/50', 'font-semibold');
+      b.classList.add('bg-surface-container-low');
+    });
+
+    btn.querySelector('.check-icon').classList.remove('opacity-0');
+    btn.classList.add('bg-secondary-fixed/50', 'font-semibold');
+    btn.classList.remove('bg-surface-container-low');
+
+    const txt = btn.querySelector('span:first-child').textContent.trim();
+    document.getElementById('reject-note').value = txt;
+  }
+
+  function confirmReject() {
+    closeRejectModal();
+    if (currentTargetCardId) {
+      const card = document.getElementById(currentTargetCardId);
+      if (card) {
+        card.classList.add('opacity-40', 'scale-[0.98]', 'pointer-events-none');
+        setTimeout(() => {
+          card.style.display = 'none';
+          showToast('Đã từ chối phiếu chi', 'Thông báo và lý do đã gửi tới người tạo yêu cầu.', 'cancel');
+        }, 400);
+      }
+    }
+  }
+
+  function previewInvoice() {
+    showToast('Minh chứng hợp lệ', 'Hóa đơn đã được quét chữ ký điện tử và dấu giáp lai.', 'image');
+  }
+
+  function showToast(title, desc, iconName) {
+    const toast = document.getElementById('toast');
+    document.getElementById('toast-title').textContent = title;
+    document.getElementById('toast-desc').textContent = desc;
+    document.getElementById('toast-icon').textContent = iconName || 'check_circle';
+
+    toast.classList.remove('translate-y-24', 'opacity-0');
+    toast.classList.add('translate-y-0', 'opacity-100');
+
+    setTimeout(() => {
+      toast.classList.remove('translate-y-0', 'opacity-100');
+      toast.classList.add('translate-y-24', 'opacity-0');
+    }, 3200);
+  }
+</script></main></body></html>

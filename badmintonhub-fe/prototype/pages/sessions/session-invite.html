@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#F5F6FA">
+<title>Mời vào buổi · SmashClub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="../../assets/js/theme.js"></script>
+<link rel="stylesheet" href="../../assets/css/app.css">
+<script src="../../assets/js/app.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+<script src="../../assets/js/qr.js" defer></script>
+<style>
+  /* New-session banner */
+  .banner { display: flex; gap: 12px; align-items: flex-start; background: #F4FFD1; border: 1px solid #DDF59A; border-radius: 18px; padding: 12px 12px 12px 14px; animation: banner-in .7s var(--ease-spring) both; }
+  .banner .ic { width: 36px; height: 36px; border-radius: 12px; background: var(--ink); color: var(--lime); display: grid; place-items: center; flex-shrink: 0; }
+  @keyframes banner-in { from { opacity: 0; transform: translateY(-14px) scale(.96); } }
+  .banner.is-out { animation: banner-out .35s var(--ease-out) forwards; }
+  @keyframes banner-out { to { opacity: 0; transform: translateY(-10px) scale(.97); height: 0; padding: 0; margin: 0; } }
+
+  /* Date picker */
+  .dates { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .date-opt { text-align: left; border-radius: 18px; padding: 12px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--line); transition: background .3s, color .3s, box-shadow .3s, transform .25s var(--ease-spring); position: relative; }
+  .date-opt:active { transform: scale(.96); }
+  .date-opt .d-k { font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .date-opt .d-t { font-size: 15px; font-weight: 800; letter-spacing: -0.02em; }
+  .date-opt .d-s { font-size: 12px; color: var(--muted); }
+  .date-opt.is-active { background: var(--ink); color: #fff; box-shadow: 0 12px 26px -14px rgba(11,16,38,.7); }
+  .date-opt.is-active .d-k { color: var(--lime); }
+  .date-opt.is-active .d-s { color: rgba(255,255,255,.65); }
+  .date-opt .tick { position: absolute; top: 10px; right: 10px; width: 20px; height: 20px; border-radius: 99px; background: var(--lime); color: var(--ink); display: grid; place-items: center; transform: scale(0); transition: transform .4s var(--ease-spring); }
+  .date-opt.is-active .tick { transform: scale(1); }
+
+  /* Hero QR */
+  .qr-stage { position: relative; display: grid; place-items: center; margin: 18px auto 4px; }
+  .qr-stage::before { content: ""; position: absolute; width: 290px; height: 290px; border-radius: 50%; background: radial-gradient(circle, rgba(212,255,58,.22), transparent 62%); animation: halo 3.2s ease-in-out infinite; pointer-events: none; }
+  @keyframes halo { 50% { transform: scale(1.08); opacity: .6; } }
+  .qr-hit { position: relative; border-radius: 24px; cursor: zoom-in; transition: transform .3s var(--ease-spring); }
+  .qr-hit:active { transform: scale(.97); }
+  .qr-zoom { position: absolute; right: -10px; bottom: -10px; width: 38px; height: 38px; border-radius: 13px; background: var(--lime); color: var(--ink); display: grid; place-items: center; box-shadow: 0 8px 18px -6px rgba(170,210,20,.8); }
+  .hero-swap { transition: opacity .25s, transform .35s var(--ease-out); }
+  .hero-swap.is-swapping { opacity: 0; transform: translateY(6px); }
+
+  /* Code tiles */
+  .code { display: flex; gap: 6px; justify-content: center; }
+  .code b { width: 46px; height: 58px; border-radius: 14px; background: #EEF0F6; display: grid; place-items: center; font: 700 30px/1 "Space Grotesk", monospace; letter-spacing: 0; color: var(--ink); box-shadow: inset 0 -3px 0 rgba(11,16,38,.06); }
+  .code b:nth-child(3) { margin-right: 8px; }
+  .code.is-flip b { animation: tile-flip .55s var(--ease-out) both; }
+  .code.is-flip b:nth-child(2) { animation-delay: 50ms; } .code.is-flip b:nth-child(3) { animation-delay: 100ms; } .code.is-flip b:nth-child(4) { animation-delay: 150ms; } .code.is-flip b:nth-child(5) { animation-delay: 200ms; } .code.is-flip b:nth-child(6) { animation-delay: 250ms; }
+  @keyframes tile-flip { 0% { transform: rotateX(90deg); opacity: 0; } 100% { transform: none; opacity: 1; } }
+  .code-btn { display: block; width: 100%; perspective: 500px; border-radius: 16px; padding: 4px 0; transition: transform .25s var(--ease-spring); }
+  .code-btn:active { transform: scale(.97); }
+  .code-btn.is-copied b { background: #F4FFD1; color: #5E7A00; transition: background .2s, color .2s; }
+  .link-box { display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 6px 0 14px; border-radius: 14px; border: 1.5px solid var(--line); }
+  .link-box span.u { flex: 1; min-width: 0; font: 600 13.5px/1 "Space Grotesk", monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Settings */
+  .set-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; }
+  .set-row + .set-row { border-top: 1px solid #EEF0F6; }
+  .elo-band { position: relative; height: 34px; margin-top: 6px; }
+  .elo-band .track { position: absolute; left: 0; right: 0; top: 14px; height: 6px; border-radius: 9px; background: #E4E7F0; }
+  .elo-band .fill { position: absolute; top: 14px; height: 6px; border-radius: 9px; background: var(--court); transition: left .15s, width .15s; }
+  .elo-band .me { position: absolute; top: 4px; width: 2px; height: 26px; background: var(--ink); border-radius: 2px; }
+  .elo-band .me::after { content: "Bạn"; position: absolute; top: -2px; left: 5px; font: 700 9.5px/1 "Be Vietnam Pro"; color: var(--ink); }
+  .is-dim { opacity: .4; pointer-events: none; transition: opacity .3s; }
+
+  /* Activity */
+  .stat b { display: inline-block; }
+  .stat.bump b { animation: pop .5s var(--ease-spring); }
+  .act-row { animation: act-in .6s var(--ease-out) both; }
+  .act-row.is-new { background: linear-gradient(90deg, rgba(212,255,58,.28), transparent); border-radius: 12px; }
+  @keyframes act-in { from { opacity: 0; transform: translateX(-16px); } }
+
+  /* Fullscreen presenter */
+  .fs { position: fixed; inset: 0; z-index: 100; margin: 0 auto; max-width: var(--app-w); background: #05081A; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: calc(var(--safe-t) + 64px) 24px calc(var(--safe-b) + 28px); opacity: 0; pointer-events: none; transition: opacity .35s var(--ease-out); overflow: hidden; }
+  .fs.is-open { opacity: 1; pointer-events: auto; }
+  .fs::before { content: ""; position: absolute; inset: -20%; background: radial-gradient(closest-side at 50% 45%, rgba(30,91,255,.45), transparent 70%), radial-gradient(260px 260px at 15% 95%, rgba(212,255,58,.18), transparent 70%); animation: fs-breathe 5s ease-in-out infinite; pointer-events: none; }
+  @keyframes fs-breathe { 50% { transform: scale(1.06); } }
+  .fs__flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+  .fs.is-open .fs__flash { animation: fs-flash .8s var(--ease-out); }
+  @keyframes fs-flash { 0% { opacity: 0; } 25% { opacity: .55; } 100% { opacity: 0; } }
+  .fs__close { position: absolute; top: calc(var(--safe-t) + 14px); right: 14px; width: 44px; height: 44px; border-radius: 99px; background: rgba(255,255,255,.12); display: grid; place-items: center; }
+  .fs__bright { position: absolute; top: calc(var(--safe-t) + 20px); left: 16px; }
+  .fs__qr { position: relative; z-index: 1; will-change: transform; }
+  .fs__qr .scqr { box-shadow: 0 0 0 10px rgba(255,255,255,.06), 0 0 90px 10px rgba(255,255,255,.28); border-radius: 28px; filter: brightness(1.08) contrast(1.08); }
+  .fs .rise { position: relative; z-index: 1; opacity: 0; transform: translateY(14px); transition: opacity .5s var(--ease-out), transform .6s var(--ease-out); }
+  .fs.is-open .rise { opacity: 1; transform: none; transition-delay: .25s; }
+  .fs .rise.fs__bright { position: absolute; z-index: 2; }
+  .fs-code { display: flex; gap: 6px; }
+  .fs-code b { width: 44px; height: 56px; border-radius: 13px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); display: grid; place-items: center; font: 700 30px/1 "Space Grotesk", monospace; color: var(--lime); }
+  .fs-code b:nth-child(3) { margin-right: 8px; }
+</style>
+</head>
+<body>
+<header data-app-header data-kicker="CLB Smashers Q7" data-title="Mời vào buổi bằng QR" data-back="session-detail">
+  <button class="icon-btn" data-sheet-open="regen" aria-label="Tạo mã mới"><span class="ms">autorenew</span></button>
+</header>
+
+<main class="app-main">
+
+  <!-- ?new=1 banner -->
+  <div class="banner" id="new-banner" hidden data-no-reveal>
+    <span class="ic"><span class="ms ms-fill">task_alt</span></span>
+    <div class="flex-1 min-w-0">
+      <p class="font-extrabold text-[14px]">Buổi đã được tạo</p>
+      <p class="text-[12.5px] text-ink-700">Chia sẻ QR để mọi người đăng ký. Đã gửi thông báo tới 24 thành viên.</p>
+    </div>
+    <button class="icon-btn !w-8 !h-8 -mt-1" id="banner-x" aria-label="Đóng"><span class="ms ms-sm">close</span></button>
+  </div>
+
+  <!-- Date picker (recurring) -->
+  <section>
+    <div class="section-head"><h2><span class="ms text-court-600">event_repeat</span>Chọn ngày</h2><span class="chip chip-court">Lặp lại hằng tuần</span></div>
+    <div class="dates" id="dates">
+      <button class="date-opt is-active" data-date="tonight">
+        <span class="tick"><span class="ms ms-xs">check</span></span>
+        <p class="d-k">Tối nay</p><p class="d-t">Thứ 5 · 19/11</p><p class="d-s num">19:30 · còn 1/8 slot</p>
+      </button>
+      <button class="date-opt" data-date="sat">
+        <span class="tick"><span class="ms ms-xs">check</span></span>
+        <p class="d-k">Buổi sau</p><p class="d-t">Thứ 7 · 22/11</p><p class="d-s num">07:00 · còn 5/8 slot</p>
+      </button>
+    </div>
+    <p class="mt-2 text-[11.5px] text-muted flex items-center gap-1"><span class="ms ms-xs">info</span>Mỗi ngày có QR và mã riêng, người quét đăng ký đúng buổi đó.</p>
+  </section>
+
+  <!-- Hero QR -->
+  <section class="card-dark !p-5 text-center" id="hero">
+    <div class="flex items-center justify-center gap-2">
+      <span class="chip rally-stripe"><span class="live-dot" style="background:#0B1026"></span>ĐANG MỞ ĐĂNG KÝ</span>
+      <span class="chip chip-glass num" id="uses-chip"><span class="ms">visibility</span>3 lượt quét</span>
+    </div>
+    <div class="qr-stage">
+      <button class="qr-hit" id="qr-hit" aria-label="Hiển thị toàn màn hình">
+        <div id="qr" data-qr="https://smashclub.app/s/8QXK2M" data-qr-size="216" data-qr-logo></div>
+        <span class="qr-zoom"><span class="ms">open_in_full</span></span>
+      </button>
+    </div>
+    <div class="hero-swap" id="hero-info">
+      <h2 class="mt-4 text-h2 font-extrabold" id="h-title">Giao lưu thường kỳ Thứ 5</h2>
+      <p class="mt-1 text-[13px] text-white/70 flex items-center justify-center gap-1.5 flex-wrap">
+        <span class="flex items-center gap-1"><span class="ms ms-sm text-lime-400">schedule</span><span class="num" id="h-time">Thứ 5 19/11 · 19:30 – 21:30</span></span>
+      </p>
+      <p class="text-[13px] text-white/70 flex items-center justify-center gap-1"><span class="ms ms-sm text-lime-400">location_on</span><span id="h-court">Sân Tân Phong · sân 3 & 4</span></p>
+      <div class="mt-3 flex items-center justify-center gap-2 flex-wrap">
+        <span class="chip chip-lime chip-lg num" id="h-slots"><span class="ms ms-fill">confirmation_number</span>Còn 1/8 slot</span>
+        <span class="chip chip-glass chip-lg num" id="h-cd"><span class="ms">timer</span>--:--:--</span>
+      </div>
+      <p class="mt-2 text-[11.5px] text-white/55" id="h-close">Đóng đăng ký lúc 18:30 hôm nay</p>
+    </div>
+    <div class="mt-4 flex gap-2">
+      <button class="btn btn-lime flex-1" id="fs-open"><span class="ms">fullscreen</span>Hiển thị toàn màn hình</button>
+      <button class="btn btn-glass w-12 !px-0" data-toast="Đã lưu ảnh QR vào thư viện" data-toast-icon="download" aria-label="Lưu ảnh"><span class="ms">download</span></button>
+    </div>
+  </section>
+
+  <!-- Code & link -->
+  <section class="card">
+    <div class="section-head"><h2><span class="ms text-court-600">password</span>Mã đăng ký</h2><span class="text-[11.5px] text-muted font-semibold">Chạm để sao chép</span></div>
+    <button class="code-btn" id="code-btn" aria-label="Sao chép mã"><span class="code" id="code"></span></button>
+    <p class="mt-2 text-center text-[12px] text-muted">Người chơi mở <b class="text-ink-900">SmashClub → Quét QR → Nhập mã</b></p>
+    <div class="mt-4 link-box">
+      <span class="ms ms-sm text-court-600">link</span>
+      <span class="u" id="link">smashclub.app/s/8QXK2M</span>
+      <button class="btn btn-ghost btn-sm !px-2.5" id="link-copy" aria-label="Sao chép link"><span class="ms ms-sm">content_copy</span></button>
+      <button class="btn btn-primary btn-sm" id="link-share"><span class="ms ms-sm">ios_share</span>Chia sẻ</button>
+    </div>
+    <div class="mt-3 grid grid-cols-3 gap-2">
+      <button class="btn btn-outline btn-sm" data-toast="Đã mở Zalo · chọn nhóm CLB Smashers Q7 để gửi" data-toast-icon="chat"><span class="ms ms-sm">chat</span>Zalo</button>
+      <button class="btn btn-outline btn-sm" data-toast="Đang tạo poster A5 có QR · bản sau sẽ có" data-toast-icon="print"><span class="ms ms-sm">print</span>Poster</button>
+      <button class="btn btn-outline btn-sm" data-sheet-open="regen"><span class="ms ms-sm">autorenew</span>Mã mới</button>
+    </div>
+  </section>
+
+  <!-- Activity -->
+  <section class="card">
+    <div class="section-head"><h2><span class="ms text-court-600">monitoring</span>Hoạt động của mã</h2>
+      <button class="btn btn-ghost btn-sm !h-8" id="sim"><span class="ms ms-sm">add</span>+1 đăng ký</button>
+    </div>
+    <div class="grid grid-cols-3 gap-2 text-center">
+      <div class="card-soft stat" id="st-scan"><p class="num text-h1"><b id="n-scan">3</b></p><p class="text-[11px] font-semibold text-muted">Lượt quét</p></div>
+      <div class="card-soft stat" id="st-reg"><p class="num text-h1 text-court-600"><b id="n-reg">1</b></p><p class="text-[11px] font-semibold text-muted">Đăng ký</p></div>
+      <div class="card-soft stat" id="st-left"><p class="num text-h1"><b id="n-left">1</b><span class="text-muted text-[16px]">/8</span></p><p class="text-[11px] font-semibold text-muted" id="n-left-l">Slot còn</p></div>
+    </div>
+    <div class="mt-3 progress"><i id="fill-bar" data-progress="87.5"></i></div>
+    <div class="list mt-2" id="acts"></div>
+  </section>
+
+  <!-- Settings -->
+  <section class="card">
+    <div class="section-head"><h2><span class="ms text-court-600">tune</span>Cài đặt mã mời</h2><span class="chip chip-lime-soft" id="saved-chip"><span class="ms">cloud_done</span>Đã lưu</span></div>
+
+    <p class="field-label">Đối tượng</p>
+    <div class="seg mt-1.5" data-seg-for="aud" id="aud">
+      <button data-seg="members">Thành viên CLB</button>
+      <button data-seg="guests" class="is-active">Thành viên + khách</button>
+    </div>
+
+    <div class="mt-4" id="elo-wrap">
+      <div class="field-label"><span>Khoảng Elo cho khách</span><span class="num text-court-600" id="elo-txt">1.250 – 1.650</span></div>
+      <div class="elo-band"><i class="track"></i><i class="fill" id="elo-fill"></i><i class="me" id="elo-me"></i></div>
+      <div class="grid grid-cols-2 gap-4 mt-1">
+        <label class="field"><span class="text-[11px] font-semibold text-muted">Tối thiểu</span><input type="range" class="range" id="elo-min" min="900" max="2000" step="10" value="1250"></label>
+        <label class="field"><span class="text-[11px] font-semibold text-muted">Tối đa</span><input type="range" class="range" id="elo-max" min="900" max="2000" step="10" value="1650"></label>
+      </div>
+      <p class="mt-1.5 text-[11.5px] text-muted">Thành viên CLB không bị giới hạn Elo. Quản trị vẫn có thể thêm tay.</p>
+    </div>
+
+    <p class="field-label mt-4">Hạn đăng ký</p>
+    <div class="flex gap-2 mt-1.5 flex-wrap" data-chip-group id="deadline">
+      <button class="chip chip-lg chip-select is-active" data-dl="fixed"><span class="ms">alarm</span><span id="dl-fixed">18:30</span></button>
+      <button class="chip chip-lg chip-select" data-dl="1h">1 giờ trước</button>
+      <button class="chip chip-lg chip-select" data-dl="start">Khi bắt đầu</button>
+    </div>
+
+    <div class="mt-3">
+      <label class="set-row cursor-pointer">
+        <span class="row-icon" style="background:#E6EDFF;color:#1E5BFF"><span class="ms">queue</span></span>
+        <span class="flex-1 min-w-0"><b class="block text-[14px]">Cho vào hàng chờ khi hết slot</b><span class="text-[12px] text-muted">Tối đa 4 người, tự đôn lên khi có người huỷ</span></span>
+        <input type="checkbox" class="toggle" id="t-wait" checked>
+      </label>
+      <label class="set-row cursor-pointer" id="guest-row">
+        <span class="row-icon" style="background:#FFF4D1;color:#9A6A00"><span class="ms">how_to_reg</span></span>
+        <span class="flex-1 min-w-0"><b class="block text-[14px]">Duyệt khách vãng lai</b><span class="text-[12px] text-muted">Khách ngoài CLB cần bạn duyệt trước khi giữ slot</span></span>
+        <input type="checkbox" class="toggle" id="t-guest" checked>
+      </label>
+    </div>
+  </section>
+
+  <!-- Danger -->
+  <section class="card-flat flex items-center gap-3">
+    <span class="row-icon" style="background:#FFE9E6;color:#E0392D"><span class="ms">key_off</span></span>
+    <div class="flex-1 min-w-0"><p class="font-bold text-[14px]">Lỡ chia sẻ ra ngoài?</p><p class="text-[12px] text-muted">Tạo mã mới để huỷ ngay mã và QR cũ</p></div>
+    <button class="btn btn-danger-soft btn-sm" data-sheet-open="regen">Tạo mã mới</button>
+  </section>
+</main>
+
+<div class="action-bar">
+  <button class="btn btn-ink btn-lg w-14 !px-0" id="fs-open-2" aria-label="Toàn màn hình"><span class="ms">qr_code_scanner</span></button>
+  <button class="btn btn-primary btn-lg flex-1" id="share-main"><span class="ms">ios_share</span>Chia sẻ lời mời</button>
+</div>
+
+<!-- Regenerate sheet -->
+<div class="sheet" id="regen">
+  <div class="flex flex-col items-center text-center gap-2 pt-1">
+    <span class="row-icon !w-14 !h-14 !rounded-2xl" style="background:#FFF4D1;color:#9A6A00"><span class="ms ms-lg">warning</span></span>
+    <h3 class="sheet__title">Tạo mã mới?</h3>
+    <p class="text-small text-muted max-w-[310px]">Mã <b class="num text-ink-900" id="rg-old">8QXK2M</b> và mọi ảnh QR đã chia sẻ sẽ <b class="text-ink-900">ngừng hoạt động ngay</b>. Người đã đăng ký qua mã cũ vẫn giữ slot.</p>
+  </div>
+  <div class="mt-4 card-soft text-[12.5px] flex flex-col gap-1.5">
+    <p class="flex items-center gap-2"><span class="ms ms-sm text-court-600">history</span>Hành động được ghi vào nhật ký kiểm toán</p>
+    <p class="flex items-center gap-2"><span class="ms ms-sm text-court-600">tune</span>Giữ nguyên cài đặt đối tượng, Elo và hạn đăng ký</p>
+  </div>
+  <div class="mt-5 flex gap-2">
+    <button class="btn btn-ghost flex-1" data-sheet-close>Giữ mã cũ</button>
+    <button class="btn btn-danger flex-1" id="rg-ok"><span class="ms ms-sm">autorenew</span>Huỷ mã cũ & tạo mới</button>
+  </div>
+</div>
+
+<!-- Fullscreen presenter -->
+<div class="fs" id="fs" aria-hidden="true">
+  <i class="fs__flash"></i>
+  <span class="chip chip-glass fs__bright rise"><span class="ms ms-fill text-lime-400">light_mode</span>Độ sáng tối đa · giữ màn hình sáng</span>
+  <button class="fs__close" id="fs-close" aria-label="Đóng"><span class="ms">close</span></button>
+  <p class="kicker rise" style="color:#D4FF3A">Quét để giữ slot · CLB Smashers Q7</p>
+  <h2 class="rise mt-1 text-h2 font-extrabold text-center" id="fs-title">Giao lưu thường kỳ Thứ 5</h2>
+  <p class="rise text-[13px] text-white/70 num" id="fs-time">Thứ 5 19/11 · 19:30 · Sân 3 & 4</p>
+  <div class="fs__qr mt-5" id="fs-qr-wrap"><div id="fs-qr"></div></div>
+  <div class="rise mt-6 fs-code" id="fs-code"></div>
+  <div class="rise mt-4 flex items-center gap-2">
+    <span class="chip chip-lime chip-lg num" id="fs-slots">Còn 1/8 slot</span>
+    <span class="chip chip-glass chip-lg num" id="fs-cd">--:--:--</span>
+  </div>
+  <p class="rise mt-3 text-[12px] text-white/50">Mở camera điện thoại hoặc app SmashClub để quét</p>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const nf = new Intl.NumberFormat('vi-VN');
+  const $ = (s) => document.querySelector(s);
+  const now = () => new Date();
+  const at = (d, h, m) => { const x = new Date(d); x.setHours(h, m, 0, 0); return x; };
+  const today = new Date();
+  const sat = new Date(today); sat.setDate(today.getDate() + ((6 - today.getDay() + 7) % 7 || 7));
+
+  /* Dữ liệu theo CANON */
+  const DATES = {
+    tonight: {
+      code: '8QXK2M', title: 'Giao lưu thường kỳ Thứ 5', time: 'Thứ 5 19/11 · 19:30 – 21:30', short: 'Thứ 5 19/11 · 19:30 · Sân 3 & 4', court: 'Sân Tân Phong · sân 3 & 4',
+      start: at(today, 19, 30), fixed: at(today, 18, 30), fixedLabel: '18:30', fixedText: 'lúc 18:30 hôm nay', dl: 'fixed',
+      cap: 8, filled: 7, scans: 3, regs: 1, wait: 0,
+      acts: [
+        { av: 'av-6', i: 'VĐ', n: 'Văn Đức', t: 'Giữ slot #7 qua mã', time: '14:05', ic: 'how_to_reg' },
+        { anon: 'android', n: 'Lượt quét', t: 'Khách · chưa đăng ký', time: '12:31' },
+        { anon: 'phone_iphone', n: 'Lượt quét', t: 'Khách · chưa đăng ký', time: '11:18' },
+      ],
+    },
+    sat: {
+      code: 'R4TW7N', title: 'Giao lưu thường kỳ Thứ 7', time: 'Thứ 7 22/11 · 07:00 – 09:00', short: 'Thứ 7 22/11 · 07:00 · Sân 1 & 2', court: 'Sân Tân Phong · sân 1 & 2',
+      start: at(sat, 7, 0), fixed: at(new Date(sat.getTime() - 864e5), 18, 30), fixedLabel: '18:30 T6', fixedText: 'lúc 18:30 Thứ 6 21/11', dl: 'start',
+      cap: 8, filled: 3, scans: 0, regs: 0, wait: 0,
+      acts: [],
+    },
+  };
+  const QUEUE = [
+    { av: 'av-2', i: 'HĐ', n: 'Hồng Đào', e: 1262 }, { av: 'av-4', i: 'HoN', n: 'Hoàng Nam', e: 1305 }, { av: 'av-5', i: 'TH', n: 'Thu Hà', e: 1350 },
+    { av: 'av-1', i: 'ĐT', n: 'Đức Thịnh', e: 1455 }, { av: 'av-3', i: 'GB', n: 'Gia Bảo', e: 1290 }, { av: 'av-6', i: 'KL', n: 'Khánh Linh', e: 1380 },
+  ];
+  let key = 'tonight', qi = 0;
+  const D = () => DATES[key];
+  const link = () => `https://smashclub.app/s/${D().code}`;
+  const pad = (n) => String(n).padStart(2, '0');
+  const hhmm = (d) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+
+  /* ── Banner ── */
+  if (SC.param('new') === '1') {
+    const b = $('#new-banner'); b.hidden = false;
+    setTimeout(() => SC.confetti(60), 300);
+    $('#banner-x').addEventListener('click', () => { b.classList.add('is-out'); setTimeout(() => b.remove(), 360); });
+  }
+
+  /* ── Code tiles ── */
+  const tiles = (c) => [...c].map((ch) => `<b>${ch}</b>`).join('');
+  function paintCode(flip) {
+    const c = $('#code'); c.innerHTML = tiles(D().code);
+    $('#fs-code').innerHTML = tiles(D().code);
+    $('#link').textContent = link().replace('https://', '');
+    $('#rg-old').textContent = D().code;
+    if (flip) { c.classList.remove('is-flip'); c.offsetWidth; c.classList.add('is-flip'); }
+  }
+
+  /* ── Deadline + countdown ── */
+  const deadline = () => { const d = D(); return d.dl === 'fixed' ? d.fixed : d.dl === '1h' ? new Date(d.start - 36e5) : d.start; };
+  function closeText() {
+    const d = D(), t = deadline();
+    if (d.dl === 'fixed') return `Đóng đăng ký ${d.fixedText}`;
+    if (d.dl === '1h') return `Đóng đăng ký 1 giờ trước giờ đấu (${hhmm(t)})`;
+    return `Đóng đăng ký khi buổi bắt đầu (${hhmm(t)})`;
+  }
+  function tick() {
+    let x = Math.floor((deadline() - now()) / 1000), l;
+    if (x <= 0) l = 'Đã đóng đăng ký';
+    else if (x >= 86400) { const dd = Math.floor(x / 86400); x %= 86400; l = `Còn ${dd} ngày ${pad(Math.floor(x / 3600))}:${pad(Math.floor(x % 3600 / 60))}`; }
+    else l = `Còn ${pad(Math.floor(x / 3600))}:${pad(Math.floor(x % 3600 / 60))}:${pad(x % 60)}`;
+    $('#h-cd').innerHTML = `<span class="ms">timer</span>${l}`;
+    $('#fs-cd').textContent = l;
+  }
+
+  /* ── Slots / stats ── */
+  function slotText() {
+    const d = D(), left = d.cap - d.filled;
+    return left > 0 ? `Còn ${left}/${d.cap} slot` : d.wait ? `Hết slot · hàng chờ ${d.wait}/4` : 'Hết slot · mở hàng chờ';
+  }
+  function paintStats(bump) {
+    const d = D(), left = d.cap - d.filled;
+    $('#n-scan').textContent = d.scans; $('#n-reg').textContent = d.regs;
+    $('#n-left').textContent = left > 0 ? left : d.wait; $('#n-left-l').textContent = left > 0 ? 'Slot còn' : 'Hàng chờ';
+    $('#n-left').nextElementSibling.textContent = left > 0 ? `/${d.cap}` : '/4';
+    $('#fill-bar').style.width = (d.filled / d.cap * 100) + '%';
+    $('#uses-chip').innerHTML = `<span class="ms">visibility</span>${d.scans} lượt quét`;
+    const hs = $('#h-slots');
+    hs.innerHTML = `<span class="ms ms-fill">${left > 0 ? 'confirmation_number' : 'queue'}</span>${slotText()}`;
+    hs.className = `chip chip-lg num ${left > 0 ? 'chip-lime' : 'chip-coral'}`;
+    $('#fs-slots').textContent = slotText();
+    const opt = document.querySelector(`.date-opt[data-date="${key}"] .d-s`);
+    opt.textContent = `${hhmm(d.start)} · ${left > 0 ? `còn ${left}/${d.cap} slot` : 'hết slot'}`;
+    if (bump) bump.forEach((id) => { const s = $(id); s.classList.remove('bump'); s.offsetWidth; s.classList.add('bump'); });
+    if (bump) { hs.classList.remove('pop'); hs.offsetWidth; hs.classList.add('pop'); }
+  }
+  function actRow(a, isNew) {
+    const icon = a.anon ? `<span class="row-icon !w-10 !h-10 !rounded-full"><span class="ms ms-sm text-muted">${a.anon}</span></span>` : a.sys ? `<span class="row-icon" style="background:${a.bg};color:${a.fg}"><span class="ms ms-sm">${a.sys}</span></span>` : `<span class="avatar ${a.av}">${a.i}</span>`;
+    const tag = a.wait ? '<span class="chip chip-gold">Hàng chờ</span>' : a.anon ? '<span class="chip"><span class="ms">qr_code_scanner</span>Quét</span>' : a.sys ? '' : '<span class="chip chip-lime-soft"><span class="ms">check</span>Đã giữ slot</span>';
+    return `<div class="list-row act-row${isNew ? ' is-new' : ''}">${icon}<div class="flex-1 min-w-0"><p class="font-bold text-[13.5px] truncate">${a.n}</p><p class="text-[12px] text-muted truncate">${a.t} · <span class="num">${a.time}</span></p></div>${tag}</div>`;
+  }
+  function paintActs() {
+    const d = D();
+    $('#acts').innerHTML = d.acts.length ? d.acts.map((a) => actRow(a)).join('') : `<div class="text-center py-4"><span class="ms ms-lg text-muted">qr_code_2</span><p class="text-small text-muted mt-1">Chưa có lượt quét nào cho mã ${d.code}</p></div>`;
+  }
+
+  /* ── Hero ── */
+  function paintHero() {
+    const d = D();
+    $('#h-title').textContent = d.title; $('#h-time').textContent = d.time; $('#h-court').textContent = d.court; $('#h-close').textContent = closeText();
+    $('#fs-title').textContent = d.title; $('#fs-time').textContent = d.short;
+    $('#dl-fixed').textContent = d.fixedLabel;
+    document.querySelectorAll('#deadline [data-dl]').forEach((c) => c.classList.toggle('is-active', c.dataset.dl === d.dl));
+    tick();
+  }
+  function renderQR() { if (window.SCQR) SCQR.render($('#qr'), link(), { size: 216, logo: true }); }
+
+  /* ── Date switch ── */
+  document.querySelectorAll('.date-opt').forEach((b) => b.addEventListener('click', () => {
+    if (b.dataset.date === key) return;
+    key = b.dataset.date;
+    document.querySelectorAll('.date-opt').forEach((x) => x.classList.toggle('is-active', x === b));
+    const info = $('#hero-info'); info.classList.add('is-swapping');
+    renderQR();
+    setTimeout(() => { paintHero(); paintStats(); paintActs(); paintCode(true); info.classList.remove('is-swapping'); }, 220);
+    SC.toast(`Đã chuyển sang QR buổi ${key === 'tonight' ? 'tối nay 19/11' : 'Thứ 7 22/11'}`, 'event_repeat');
+  }));
+
+  /* ── Copy / share ── */
+  function copy(text, msg) {
+    const done = () => SC.toast(msg, 'content_copy');
+    try { navigator.clipboard.writeText(text).then(done, done); } catch (e) { done(); }
+  }
+  $('#code-btn').addEventListener('click', () => {
+    const b = $('#code-btn'); b.classList.add('is-copied'); setTimeout(() => b.classList.remove('is-copied'), 900);
+    copy(D().code, `Đã sao chép mã ${D().code}`);
+  });
+  $('#link-copy').addEventListener('click', () => copy(link(), 'Đã sao chép link mời'));
+  function share() {
+    const d = D(), text = `${d.title} · ${d.time} · ${d.court}. ${slotText()}, quét hoặc mở link để giữ slot (mã ${d.code})`;
+    if (navigator.share) navigator.share({ title: d.title, text, url: link() }).catch(() => {});
+    else copy(`${text}\n${link()}`, 'Đã sao chép lời mời kèm link');
+  }
+  $('#link-share').addEventListener('click', share);
+  $('#share-main').addEventListener('click', share);
+
+  /* ── Simulate +1 registration ── */
+  $('#sim').addEventListener('click', () => {
+    const d = D(), p = QUEUE[qi % QUEUE.length];
+    const full = d.filled >= d.cap;
+    if (full && (!$('#t-wait').checked || d.wait >= 4)) return SC.toast(d.wait >= 4 ? 'Hàng chờ đã đầy (4/4) · mã không nhận thêm' : 'Đã hết slot và hàng chờ đang tắt', 'block');
+    qi++;
+    const t = hhmm(now());
+    d.scans++; d.regs++;
+    let row;
+    if (!full) { d.filled++; row = { ...p, t: `Giữ slot #${d.filled} qua mã · Elo ${nf.format(p.e)}`, time: t }; SC.toast(`${p.n} vừa giữ slot #${d.filled}`, 'how_to_reg'); }
+    else { d.wait++; row = { ...p, wait: true, t: `Vào hàng chờ #${d.wait} · Elo ${nf.format(p.e)}`, time: t }; SC.toast(`${p.n} vào hàng chờ vị trí #${d.wait}`, 'queue'); }
+    d.acts.unshift(row);
+    $('#acts').insertAdjacentHTML('afterbegin', actRow(row, true));
+    if (d.acts.length === 1) paintActs();
+    paintStats(['#st-scan', '#st-reg', '#st-left']);
+    if (!full && d.filled === d.cap) setTimeout(() => SC.toast('Đã đủ 8/8 slot · người quét tiếp sẽ vào hàng chờ', 'celebration'), 900);
+  });
+
+  /* ── Regenerate code ── */
+  $('#rg-ok').addEventListener('click', () => {
+    const d = D(), old = d.code;
+    let c; do { c = Array.from({ length: 6 }, () => ALPHA[Math.floor(Math.random() * ALPHA.length)]).join(''); } while (c === old);
+    d.code = c; d.scans = 0;
+    d.acts.unshift({ sys: 'key_off', bg: '#FFE9E6', fg: '#E0392D', n: `Đã huỷ mã ${old}`, t: 'Bạn · ghi vào nhật ký kiểm toán', time: hhmm(now()) });
+    d.acts.unshift({ sys: 'autorenew', bg: '#F4FFD1', fg: '#5E7A00', n: `Mã mới ${c}`, t: 'Bạn tạo · sẵn sàng chia sẻ', time: hhmm(now()) });
+    SC.closeSheet('regen');
+    setTimeout(() => {
+      renderQR(); paintCode(true); paintActs(); paintStats(['#st-scan']);
+      $('#hero').scrollIntoView({ behavior: SC.reduced ? 'auto' : 'smooth', block: 'center' });
+      SC.toast(`Đã huỷ ${old} · mã mới ${c}`, 'autorenew');
+    }, 280);
+  });
+
+  /* ── Settings ── */
+  let saveT, ready = false;
+  function saved(msg) {
+    const c = $('#saved-chip'); c.innerHTML = '<span class="ms spin">progress_activity</span>Đang lưu';
+    clearTimeout(saveT); saveT = setTimeout(() => { c.innerHTML = '<span class="ms">cloud_done</span>Đã lưu'; c.classList.remove('pop'); c.offsetWidth; c.classList.add('pop'); if (msg) SC.toast(msg, 'tune'); }, 600);
+  }
+  const eMin = $('#elo-min'), eMax = $('#elo-max');
+  const pct = (v) => (v - 900) / 1100 * 100;
+  function paintElo(e) {
+    let a = +eMin.value, b = +eMax.value;
+    if (a > b - 50) { if (e && e.target === eMin) { a = b - 50; eMin.value = a; } else { b = a + 50; eMax.value = b; } }
+    [eMin, eMax].forEach((r) => r.style.setProperty('--p', ((r.value - r.min) / (r.max - r.min)) * 100 + '%'));
+    $('#elo-txt').textContent = `${nf.format(a)} – ${nf.format(b)}`;
+    $('#elo-fill').style.left = pct(a) + '%'; $('#elo-fill').style.width = (pct(b) - pct(a)) + '%';
+    $('#elo-me').style.left = pct(1420) + '%';
+  }
+  eMin.addEventListener('input', paintElo); eMax.addEventListener('input', paintElo);
+  [eMin, eMax].forEach((r) => r.addEventListener('change', () => saved(`Khách cần Elo ${$('#elo-txt').textContent}`)));
+  paintElo();
+  $('#aud').addEventListener('seg:change', (e) => {
+    const m = e.detail === 'members';
+    $('#elo-wrap').classList.toggle('is-dim', m); $('#guest-row').classList.toggle('is-dim', m);
+    if (ready) saved(m ? 'Chỉ thành viên CLB quét được mã này' : 'Mở cho thành viên và khách trong khoảng Elo');
+  });
+  document.querySelectorAll('#deadline [data-dl]').forEach((c) => c.addEventListener('click', () => {
+    D().dl = c.dataset.dl; $('#h-close').textContent = closeText(); tick(); saved(closeText());
+  }));
+  $('#t-wait').addEventListener('change', (e) => saved(e.target.checked ? 'Bật hàng chờ khi hết slot (tối đa 4)' : 'Tắt hàng chờ · hết slot thì mã báo đầy'));
+  $('#t-guest').addEventListener('change', (e) => saved(e.target.checked ? 'Khách vãng lai cần bạn duyệt' : 'Khách đủ điều kiện được giữ slot ngay'));
+
+  /* ── Fullscreen presenter ── */
+  const fs = $('#fs'); let wake = null;
+  function openFS() {
+    const size = Math.min(innerWidth, 430) - 96;
+    if (window.SCQR) SCQR.render($('#fs-qr'), link(), { size: Math.max(180, Math.min(size, 330, innerHeight - 430)), logo: true });
+    fs.classList.add('is-open'); fs.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden';
+    const from = $('#qr').getBoundingClientRect(), wrap = $('#fs-qr-wrap'), to = wrap.getBoundingClientRect();
+    if (!SC.reduced && from.width && to.width) {
+      const s = from.width / to.width, dx = (from.left + from.width / 2) - (to.left + to.width / 2), dy = (from.top + from.height / 2) - (to.top + to.height / 2);
+      wrap.animate([{ transform: `translate(${dx}px, ${dy}px) scale(${s})` }, { transform: 'none' }], { duration: 620, easing: 'cubic-bezier(.34,1.3,.64,1)' });
+    }
+    try { navigator.wakeLock?.request('screen').then((w) => (wake = w), () => {}); } catch (e) {}
+  }
+  function closeFS() {
+    const wrap = $('#fs-qr-wrap');
+    if (!SC.reduced) wrap.animate([{ transform: 'none', opacity: 1 }, { transform: 'scale(.6)', opacity: 0 }], { duration: 260, easing: 'ease-in' });
+    fs.classList.remove('is-open'); fs.setAttribute('aria-hidden', 'true'); document.body.style.overflow = '';
+    try { wake?.release(); } catch (e) {} wake = null;
+  }
+  $('#fs-open').addEventListener('click', openFS); $('#fs-open-2').addEventListener('click', openFS); $('#qr-hit').addEventListener('click', openFS);
+  $('#fs-close').addEventListener('click', closeFS);
+  fs.addEventListener('click', (e) => { if (e.target === fs) closeFS(); });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && fs.classList.contains('is-open')) closeFS(); });
+
+  /* ── Init ── */
+  paintCode(); paintHero(); paintStats(); paintActs();
+  setInterval(tick, 1000);
+  addEventListener('load', () => { if (SC.param('fs') === '1') setTimeout(openFS, 400); });
+  setTimeout(() => (ready = true), 600);
+});
+</script>
+</body>
+</html>

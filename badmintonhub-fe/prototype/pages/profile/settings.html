@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#F5F6FA">
+<title>Cài đặt · SmashClub</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="../../assets/js/theme.js"></script>
+<link rel="stylesheet" href="../../assets/css/app.css">
+<script src="../../assets/js/app.js" defer></script>
+<style>
+  .grp-title { font-size: 11px; line-height: 14px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding: 0 4px 8px; display: flex; justify-content: space-between; }
+  .s-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; width: 100%; text-align: left; }
+  .s-row + .s-row { border-top: 1px solid #EEF0F6; }
+  .s-ic { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; flex-shrink: 0; }
+  .s-ic .ms { font-size: 20px; }
+  .s-val { font-size: 13px; font-weight: 600; color: var(--muted); display: inline-flex; align-items: center; gap: 2px; flex-shrink: 0; }
+  .opt { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 16px; border: 1.5px solid var(--line); width: 100%; text-align: left; transition: border-color .2s, background .2s; }
+  .opt.is-active { border-color: #1E5BFF; background: #F2F6FF; }
+  .opt .ms.radio { color: #C5C9D8; }
+  .opt.is-active .ms.radio { color: #1E5BFF; font-variation-settings: "FILL" 1; }
+  .seg button[disabled] { opacity: .55; cursor: not-allowed; }
+  #del-input.is-ok { border-color: #FF5A4E; box-shadow: 0 0 0 4px rgba(255,90,78,.12); }
+</style>
+</head>
+<body>
+<header data-app-header data-kicker="SmashClub" data-title="Cài đặt" data-back="profile">
+  <button class="icon-btn" data-toast="Trung tâm trợ giúp sẽ có ở bản sau" data-toast-icon="help" aria-label="Trợ giúp"><span class="ms">help_outline</span></button>
+</header>
+
+<main class="app-main">
+
+  <!-- Account -->
+  <a href="profile-edit.html" class="card court-lines flex items-center gap-3.5 active:scale-[.99] transition-transform">
+    <div class="relative">
+      <span class="avatar avatar-lg av-ink !rounded-2xl num">TK</span>
+      <span class="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-court-600 text-white grid place-items-center ring-2 ring-white"><span class="ms !text-[13px]">sports_tennis</span></span>
+    </div>
+    <div class="flex-1 min-w-0">
+      <div class="flex items-center gap-1.5"><p class="text-h3 font-extrabold truncate">Tuấn Kiệt</p><span class="chip chip-gold"><span class="ms ms-fill">military_tech</span>Vàng II</span></div>
+      <p class="text-small text-muted mt-0.5"><span class="num font-semibold text-ink-700">+84 912 ••• 386</span> · Google</p>
+    </div>
+    <span class="chip chip-court chip-lg !px-2.5">Sửa hồ sơ<span class="ms ms-sm">chevron_right</span></span>
+  </a>
+
+  <!-- Notifications -->
+  <section>
+    <p class="grp-title"><span>Thông báo</span><span class="num !text-court-600 normal-case tracking-normal" id="noti-count">Đã bật 2/3</span></p>
+    <div class="card !py-1">
+      <label class="s-row cursor-pointer">
+        <span class="s-ic" style="background:#E6EDFF;color:#1E5BFF"><span class="ms">sports_tennis</span></span>
+        <div class="flex-1 min-w-0"><p class="text-[14px] font-bold">Buổi & trận đấu</p><p class="text-small text-muted truncate">Slot trống, ghép cặp, kết quả & Elo</p></div>
+        <input type="checkbox" class="toggle noti" checked aria-label="Thông báo buổi và trận">
+      </label>
+      <label class="s-row cursor-pointer">
+        <span class="s-ic" style="background:#FFF4D1;color:#9A6A00"><span class="ms">account_balance_wallet</span></span>
+        <div class="flex-1 min-w-0"><p class="text-[14px] font-bold">Quỹ & thanh toán</p><p class="text-small text-muted truncate">Nhắc đóng quỹ, phiếu chi được duyệt</p></div>
+        <input type="checkbox" class="toggle noti" checked aria-label="Thông báo quỹ">
+      </label>
+      <label class="s-row cursor-pointer">
+        <span class="s-ic" style="background:#E6EDFF;color:#1E5BFF"><span class="ms">forum</span></span>
+        <div class="flex-1 min-w-0"><p class="text-[14px] font-bold">Bảng tin CLB</p><p class="text-small text-muted truncate">Bài mới, nhắc tên, bình luận</p></div>
+        <input type="checkbox" class="toggle noti" aria-label="Thông báo bảng tin">
+      </label>
+      <button class="s-row" data-sheet-open="remind">
+        <span class="s-ic" style="background:#E6EDFF;color:#1E5BFF"><span class="ms">alarm</span></span>
+        <div class="flex-1 min-w-0"><p class="text-[14px] font-bold">Nhắc trước giờ đấu</p></div>
+        <span class="s-val"><span class="chip chip-court num" id="remind-val">2 giờ</span><span class="ms ms-sm text-ink-300">chevron_right</span></span>
+      </button>
+    </div>
+  </section>
+
+  <!-- Privacy -->
+  <section>
+    <p class="grp-title"><span>Quyền riêng tư</span></p>
+    <div class="card !py-1">
+      <button class="s-row" data-sheet-open="elo-vis">
+        <span class="s-ic" style="background:#EEF0F6;color:#232B52"><span class="ms">workspace_premium</span></span>
+        <div class="flex-1 min-w-0"><p class="text-[14px] font-bold">Ai xem được Elo của tôi</p></div>
+        <span class="s-val"><span id="elo-vis-val">Thành viên CLB</span><span class="ms ms-sm text-ink-300">chevron_right</span></span>
+      </button>
+      <label class="s-row cursor-pointer">
+        <span class="s-ic" style="background:#EEF0F6;color:#232B52"><span class="ms">person_search</span></span>
+        <div class="flex-1 min-w-0"><p class="text-[14px] font-bold">Hiện tôi trong tìm kiếm</p><p class="text-small text-muted truncate">Cho người khác tìm & mời vào kèo</p></div>
+        <input type="checkbox" class="toggle" id="discover" checked aria-label="Hiện trong tìm kiếm">
+      </label>
+      <button class="s-row" data-toast="Hiện mọi người đều có thể mời bạn vào CLB" data-toast-icon="group_add">
+        <span class="s-ic" style="background:#EEF0F6;color:#232B52"><span class="ms">group_add</span></span>
+        <div class="flex-1 min-w-0"><p class="text-[14px] font-bold">Cho phép mời vào CLB</p></div>
+        <span class="s-val">Mọi người<span class="ms ms-sm text-ink-300">chevron_right</span></span>
+      </button>
+      <button class="s-row" data-toast="Bạn chưa chặn ai" data-toast-icon="block">
+        <span class="s-ic" style="background:#EEF0F6;color:#232B52"><span class="ms">block</span></span>
+        <div class="flex-1 min-w-0"><p class="text-[14px] font-bold">Danh sách chặn</p></div>
+        <span class="s-val"><span class="chip num">0 người</span><span class="ms ms-sm text-ink-300">chevron_right</span></span>
+      </button>
+    </div>
+  </section>
+
+  <!-- App -->
+  <section>
+    <p class="grp-title"><span>Ứng dụng</span></p>
+    <div class="card !py-1">
+      <button class="s-row" data-toast="Bản tiếng Anh sẽ có ở bản sau" data-toast-icon="translate">
+        <span class="s-ic" style="background:#F4FFD1;color:#5E7A00"><span class="ms">language</span></span>
+        <div class="flex-1 min-w-0"><p class="text-[14px] font-bold">Ngôn ngữ</p></div>
+        <span class="s-val text-ink-900">Tiếng Việt<span class="ms ms-sm text-ink-300">chevron_right</span></span>
+      </button>
+      <div class="s-row !flex-col !items-stretch gap-2.5">
+        <div class="flex items-center gap-3">
+          <span class="s-ic" style="background:#E6EDFF;color:#1E5BFF"><span class="ms">contrast</span></span>
+          <div class="flex-1 min-w-0"><p class="text-[14px] font-bold">Giao diện</p><p class="text-small text-muted">Nền sáng như sân trong nhà</p></div>
+        </div>
+        <div class="seg" data-seg-for="theme" id="theme-seg">
+          <button data-seg="light" class="is-active"><span class="ms ms-sm">light_mode</span>Sáng</button>
+          <button data-seg="system"><span class="ms ms-sm">brightness_auto</span>Theo hệ thống</button>
+          <button disabled aria-disabled="true"><span class="ms ms-sm">dark_mode</span>Tối <span class="chip chip-gold !h-[18px] !px-1.5 !text-[9.5px]">Sắp có</span></button>
+        </div>
+      </div>
+      <button class="s-row" data-toast="App chỉ dùng VND (₫)" data-toast-icon="payments">
+        <span class="s-ic" style="background:#E6EDFF;color:#1E5BFF"><span class="ms">payments</span></span>
+        <div class="flex-1 min-w-0"><p class="text-[14px] font-bold">Đơn vị tiền tệ</p></div>
+        <span class="s-val num text-ink-900">VND (₫)<span class="ms ms-sm text-ink-300">chevron_right</span></span>
+      </button>
+    </div>
+  </section>
+
+  <!-- Support -->
+  <section>
+    <p class="grp-title"><span>Hỗ trợ</span></p>
+    <div class="card !py-1">
+      <a href="#" class="s-row" data-toast="Trung tâm trợ giúp sẽ có ở bản sau" data-toast-icon="help_center"><span class="s-ic" style="background:#EEF0F6;color:#232B52"><span class="ms">help_center</span></span><p class="flex-1 text-[14px] font-bold">Trung tâm trợ giúp</p><span class="ms ms-sm text-ink-300">chevron_right</span></a>
+      <a href="#" class="s-row" data-toast="Cảm ơn bạn! Form góp ý sẽ có ở bản sau" data-toast-icon="bug_report"><span class="s-ic" style="background:#EEF0F6;color:#232B52"><span class="ms">bug_report</span></span><p class="flex-1 text-[14px] font-bold">Báo lỗi hoặc góp ý</p><span class="ms ms-sm text-ink-300">chevron_right</span></a>
+      <a href="#" class="s-row" data-toast="Điều khoản sử dụng sẽ có ở bản sau" data-toast-icon="description"><span class="s-ic" style="background:#EEF0F6;color:#232B52"><span class="ms">description</span></span><p class="flex-1 text-[14px] font-bold">Điều khoản sử dụng</p><span class="ms ms-sm text-ink-300">chevron_right</span></a>
+      <a href="#" class="s-row" data-toast="Chính sách quyền riêng tư sẽ có ở bản sau" data-toast-icon="shield"><span class="s-ic" style="background:#EEF0F6;color:#232B52"><span class="ms">shield</span></span><p class="flex-1 text-[14px] font-bold">Chính sách quyền riêng tư</p><span class="ms ms-sm text-ink-300">chevron_right</span></a>
+      <div class="s-row justify-between text-small text-muted"><span>Phiên bản ứng dụng</span><span class="num font-semibold">bản prototype 0.1</span></div>
+    </div>
+  </section>
+
+  <!-- Account zone -->
+  <section>
+    <p class="grp-title"><span class="!text-coral-600">Tài khoản</span></p>
+    <div class="card !py-1">
+      <button class="s-row" data-sheet-open="logout">
+        <span class="s-ic" style="background:#EEF0F6;color:#232B52"><span class="ms">logout</span></span>
+        <p class="flex-1 text-[14px] font-bold">Đăng xuất</p><span class="ms ms-sm text-ink-300">chevron_right</span>
+      </button>
+      <button class="s-row" data-sheet-open="delete">
+        <span class="s-ic" style="background:#FFE9E6;color:#E0392D"><span class="ms">delete_forever</span></span>
+        <div class="flex-1 min-w-0"><p class="text-[14px] font-bold text-coral-600">Xoá tài khoản</p><p class="text-small text-muted">Xoá vĩnh viễn hồ sơ, lịch sử trận và Elo</p></div>
+        <span class="ms ms-sm text-coral-200">chevron_right</span>
+      </button>
+    </div>
+  </section>
+</main>
+
+<!-- Reminder sheet -->
+<div class="sheet" id="remind">
+  <h3 class="sheet__title">Nhắc trước giờ đấu</h3>
+  <p class="text-small text-muted mb-3">Áp dụng cho mọi buổi bạn đã đăng ký</p>
+  <div class="flex flex-col gap-2" data-opts="remind">
+    <button class="opt" data-v="30 phút"><span class="flex-1 font-bold">30 phút</span><span class="ms radio">radio_button_checked</span></button>
+    <button class="opt" data-v="1 giờ"><span class="flex-1 font-bold">1 giờ</span><span class="ms radio">radio_button_checked</span></button>
+    <button class="opt is-active" data-v="2 giờ"><span class="flex-1 font-bold">2 giờ</span><span class="ms radio">radio_button_checked</span></button>
+    <button class="opt" data-v="4 giờ"><span class="flex-1 font-bold">4 giờ <span class="text-small text-muted font-medium">· trùng hạn huỷ miễn phí</span></span><span class="ms radio">radio_button_checked</span></button>
+  </div>
+</div>
+
+<!-- Elo visibility sheet -->
+<div class="sheet" id="elo-vis">
+  <h3 class="sheet__title">Ai xem được Elo của tôi</h3>
+  <p class="text-small text-muted mb-3">BXH trong CLB luôn hiện Elo của thành viên</p>
+  <div class="flex flex-col gap-2" data-opts="elo-vis">
+    <button class="opt" data-v="Mọi người"><span class="s-ic" style="background:#E6EDFF;color:#1E5BFF"><span class="ms">public</span></span><span class="flex-1 font-bold">Mọi người</span><span class="ms radio">radio_button_checked</span></button>
+    <button class="opt is-active" data-v="Thành viên CLB"><span class="s-ic" style="background:#F4FFD1;color:#5E7A00"><span class="ms">groups</span></span><span class="flex-1 font-bold">Thành viên CLB</span><span class="ms radio">radio_button_checked</span></button>
+    <button class="opt" data-v="Chỉ mình tôi"><span class="s-ic" style="background:#EEF0F6;color:#232B52"><span class="ms">lock</span></span><span class="flex-1 font-bold">Chỉ mình tôi</span><span class="ms radio">radio_button_checked</span></button>
+  </div>
+</div>
+
+<!-- Logout sheet -->
+<div class="sheet" id="logout">
+  <div class="text-center">
+    <span class="mx-auto w-14 h-14 rounded-2xl grid place-items-center" style="background:#EEF0F6;color:#232B52"><span class="ms ms-lg">logout</span></span>
+    <h3 class="sheet__title mt-3">Đăng xuất khỏi SmashClub?</h3>
+    <p class="text-small text-muted">Slot của bạn ở buổi tối nay vẫn được giữ.</p>
+  </div>
+  <div class="mt-5 flex gap-2">
+    <button class="btn btn-ghost flex-1" data-sheet-close>Ở lại</button>
+    <a href="../auth/login.html" class="btn btn-ink flex-1" data-success="Đã đăng xuất" data-toast-icon="logout" data-delay="700">Đăng xuất</a>
+  </div>
+</div>
+
+<!-- Delete account sheet -->
+<div class="sheet" id="delete">
+  <div class="flex items-center gap-3">
+    <span class="w-11 h-11 rounded-2xl grid place-items-center shrink-0" style="background:#FFE9E6;color:#E0392D"><span class="ms ms-fill">warning</span></span>
+    <div><p class="kicker !text-coral-600">Không thể hoàn tác</p><h3 class="sheet__title !m-0">Xoá tài khoản Tuấn Kiệt</h3></div>
+  </div>
+  <div class="mt-4 rounded-2xl p-3.5" style="background:#FFF4D1">
+    <p class="flex items-start gap-2 text-[12.5px] leading-5 text-ink-900"><span class="ms ms-sm text-gold-600 mt-0.5">notification_important</span><span>Bạn đang giữ vai trò quản trị ở <b>2 CLB</b>. Hãy chuyển giao trước khi xoá:</span></p>
+    <div class="mt-2.5 flex flex-col gap-2">
+      <a href="../admin/member-access.html?tab=role" class="flex items-center gap-2.5 bg-white rounded-xl p-2.5">
+        <span class="w-9 h-9 rounded-xl grid place-items-center num font-bold text-[11px] shrink-0" style="background:#D4FF3A;color:#0B1026">SQ7</span>
+        <div class="flex-1 min-w-0"><p class="text-[13px] font-bold">CLB Smashers Q7</p><p class="text-[11.5px] text-muted">Ban chuyên môn · 24 thành viên</p></div>
+        <span class="text-[12px] font-bold text-court-600 flex items-center">Chuyển giao<span class="ms ms-sm">chevron_right</span></span>
+      </a>
+      <a href="../admin/member-access.html?tab=role" class="flex items-center gap-2.5 bg-white rounded-xl p-2.5">
+        <span class="w-9 h-9 rounded-xl grid place-items-center num font-bold text-[11px] shrink-0 bg-ink-900 text-lime-400">PMH</span>
+        <div class="flex-1 min-w-0"><p class="text-[13px] font-bold">Cầu Lông Sáng Phú Mỹ Hưng</p><p class="text-[11.5px] text-muted">Chủ nhiệm · 12 thành viên</p></div>
+        <span class="text-[12px] font-bold text-court-600 flex items-center">Chuyển giao<span class="ms ms-sm">chevron_right</span></span>
+      </a>
+    </div>
+  </div>
+  <ul class="mt-3 space-y-1 text-[12.5px] text-muted">
+    <li class="flex gap-2"><span class="ms ms-xs text-coral-500 mt-0.5">close</span>Xoá hồ sơ, Elo 1.420 và lịch sử 16 trận tháng 11</li>
+    <li class="flex gap-2"><span class="ms ms-xs text-coral-500 mt-0.5">close</span>Rời mọi CLB, huỷ slot buổi tối nay</li>
+    <li class="flex gap-2"><span class="ms ms-xs text-ink-400 mt-0.5">info</span>Sổ quỹ CLB vẫn giữ các giao dịch của bạn để đối soát</li>
+  </ul>
+  <div class="field mt-4">
+    <label class="field-label" for="del-input"><span>Gõ <b class="text-coral-600">XOÁ</b> để xác nhận</span><span class="hint">bắt buộc</span></label>
+    <input class="input uppercase tracking-widest font-bold" id="del-input" placeholder="XOÁ" autocomplete="off">
+  </div>
+  <div class="mt-4 grid grid-cols-2 gap-2">
+    <button class="btn btn-ghost" data-sheet-close>Huỷ</button>
+    <a href="../onboarding/splash.html" class="btn btn-danger is-disabled" id="del-btn" data-success="Đã xoá tài khoản. Hẹn gặp lại!" data-toast-icon="delete_forever" aria-disabled="true"><span class="ms ms-sm">delete</span>Xoá vĩnh viễn</a>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const notis = [...document.querySelectorAll('.toggle.noti')];
+  const upd = () => (document.getElementById('noti-count').textContent = `Đã bật ${notis.filter((t) => t.checked).length}/3`);
+  notis.forEach((t) => t.addEventListener('change', () => { upd(); SC.toast(t.checked ? 'Đã bật thông báo' : 'Đã tắt thông báo', t.checked ? 'notifications_active' : 'notifications_off'); }));
+  document.getElementById('discover').addEventListener('change', (e) => SC.toast(e.target.checked ? 'Người khác có thể tìm thấy bạn' : 'Bạn đã ẩn khỏi tìm kiếm', e.target.checked ? 'visibility' : 'visibility_off'));
+
+  document.querySelectorAll('[data-opts]').forEach((g) => g.addEventListener('click', (e) => {
+    const o = e.target.closest('.opt'); if (!o) return;
+    g.querySelectorAll('.opt').forEach((x) => x.classList.toggle('is-active', x === o));
+    document.getElementById(g.dataset.opts + '-val').textContent = o.dataset.v;
+    setTimeout(() => SC.closeSheet(g.dataset.opts), 220);
+    SC.toast('Đã lưu: ' + o.dataset.v, 'check_circle');
+  }));
+
+  let themeReady = false; setTimeout(() => (themeReady = true), 600);
+  document.getElementById('theme-seg').addEventListener('seg:change', (e) => themeReady && SC.toast(e.detail === 'system' ? 'Theo hệ thống: nền sáng, tự đổi khi có giao diện tối' : 'Đã chọn giao diện Sáng', 'contrast'));
+
+  const inp = document.getElementById('del-input'), btn = document.getElementById('del-btn');
+  inp.addEventListener('input', () => {
+    const ok = inp.value.trim().normalize('NFC').toUpperCase() === 'XOÁ';
+    btn.classList.toggle('is-disabled', !ok); btn.setAttribute('aria-disabled', String(!ok));
+    inp.classList.toggle('is-ok', ok);
+  });
+  document.getElementById('delete').addEventListener('sheet:close', () => { inp.value = ''; inp.dispatchEvent(new Event('input')); });
+});
+</script>
+</body>
+</html>

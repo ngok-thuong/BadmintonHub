@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#F5F6FA">
+<title>Bảng xếp hạng Elo · SmashClub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="../../assets/js/theme.js"></script>
+<link rel="stylesheet" href="../../assets/css/app.css">
+<script src="../../assets/js/app.js" defer></script>
+<style>
+  /* ── 3D podium ── */
+  .stage { perspective: 760px; perspective-origin: 50% -30%; padding-top: 8px; }
+  .podium { display: grid; grid-template-columns: 1fr 1.15fr 1fr; align-items: end; gap: 8px; transform-style: preserve-3d; transform: rotateX(8deg); transform-origin: 50% 100%; }
+  .pcol { display: flex; flex-direction: column; align-items: center; transform-style: preserve-3d; }
+  .who { display: flex; flex-direction: column; align-items: center; text-align: center; margin-bottom: 10px; opacity: 0; transform: translateY(-46px) scale(.6); }
+  .who .nm { font-size: 13px; font-weight: 800; line-height: 16px; margin-top: 6px; white-space: nowrap; }
+  .who .tr { font-size: 10.5px; font-weight: 700; color: var(--muted); }
+  .crown { color: var(--gold); margin-bottom: -4px; filter: drop-shadow(0 4px 6px rgba(255,184,0,.45)); }
+  .av-ring { border-radius: 99px; padding: 3px; }
+  .pblock { position: relative; width: 100%; transform-style: preserve-3d; transform-origin: 50% 100%; transform: scaleY(0); }
+  .pblock .front { position: absolute; inset: 0; border-radius: 6px 6px 0 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 14px; color: #fff; overflow: hidden; }
+  .pblock .front::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255,255,255,.18), transparent 40%); pointer-events: none; }
+  .pblock .top { position: absolute; left: 0; right: 0; top: 0; height: 34px; transform-origin: 50% 0; transform: rotateX(-90deg); border-radius: 6px 6px 0 0; }
+  .pblock .rk { font: 700 34px/1 "Space Grotesk", monospace; letter-spacing: -.04em; text-shadow: 0 2px 0 rgba(0,0,0,.15); }
+  .pblock .el { font: 700 13px/1 "Space Grotesk", monospace; margin-top: 4px; opacity: .9; }
+  .b1 .front { background: linear-gradient(180deg, #1E5BFF, #0F3FCC); } .b1 .top { background: #6B95FF; }
+  .b2 .front { background: linear-gradient(180deg, #232B52, #141B3A); } .b2 .top { background: #3A4370; }
+  .b3 .front { background: linear-gradient(180deg, #3A4370, #232B52); } .b3 .top { background: #6B7290; }
+  .go .pblock { animation: grow .9s var(--ease-spring) forwards; animation-delay: var(--d); }
+  .go .who { animation: bounce-in .8s var(--ease-spring) forwards; animation-delay: calc(var(--d) + .45s); }
+  @keyframes grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+  @keyframes bounce-in { 0% { opacity: 0; transform: translateY(-46px) scale(.6); } 55% { opacity: 1; transform: translateY(6px) scale(1.05); } 75% { transform: translateY(-4px) scale(.98); } 100% { opacity: 1; transform: none; } }
+  .floor { height: 14px; margin: 0 -6px; border-radius: 0 0 14px 14px; background: linear-gradient(180deg, #DDE1EC, #EEF0F6); }
+  .spark { position: absolute; width: 6px; height: 6px; border-radius: 9px; background: var(--lime); opacity: 0; }
+  .go .spark { animation: spark 1.6s ease-out forwards; animation-delay: var(--sd); }
+  @keyframes spark { 0% { opacity: 0; transform: translate(0,0) scale(.4); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--sx), var(--sy)) scale(1); } }
+
+  /* ── Rows ── */
+  .lb-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 16px; background: #fff; box-shadow: 0 1px 2px rgba(11,16,38,.04), 0 6px 16px -12px rgba(11,16,38,.18); opacity: 0; transform: translateX(-14px); }
+  .lb-row.in { animation: row-in .55s var(--ease-out) forwards; animation-delay: var(--d); }
+  @keyframes row-in { to { opacity: 1; transform: none; } }
+  .lb-row .rk { width: 28px; text-align: center; flex-shrink: 0; font: 700 15px/1 "Space Grotesk", monospace; }
+  .lb-row .dl { display: block; font-size: 10px; font-weight: 800; margin-top: 3px; }
+  .lb-me { position: sticky; top: calc(var(--header-h) + var(--safe-t) + 6px); z-index: 5; background: var(--ink); color: #fff; box-shadow: 0 16px 30px -14px rgba(11,16,38,.6); }
+  .lb-me .muted { color: rgba(255,255,255,.6) !important; }
+  .tier-chip { font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 6px; }
+  .t-bk { background: #E6EDFF; color: #0F3FCC; } .t-v { background: #FFF4D1; color: #9A6A00; } .t-b { background: #EEF0F6; color: #3A4370; }
+  .lb-me .t-v { background: rgba(255,200,61,.2); color: #FFC83D; }
+  .ladder { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+  .ladder > div { border-radius: 12px; padding: 8px 2px; text-align: center; background: #EEF0F6; }
+  .ladder .cur { background: var(--ink); color: #fff; box-shadow: 0 0 0 2px var(--lime); }
+</style>
+</head>
+<body>
+<header data-app-header data-kicker="CLB Smashers Q7" data-title="Bảng xếp hạng Elo" data-back="club" data-actions="search,bell"></header>
+
+<main class="app-main">
+  <div data-club-tabs data-active="ranking"></div>
+
+  <!-- Season banner -->
+  <section class="card-dark !p-4">
+    <div class="flex items-start justify-between gap-3">
+      <div>
+        <span class="chip chip-glass"><span class="live-dot"></span><span id="season-label">Tháng 11/2026</span></span>
+        <h2 class="mt-2 text-h2 font-extrabold">Smashers Q7 · Xếp hạng Elo</h2>
+        <p class="text-[12px] text-white/65">24 thành viên · cập nhật 15 phút trước</p>
+      </div>
+      <span class="row-icon !w-12 !h-12" style="background:rgba(212,255,58,.14);color:#D4FF3A"><span class="ms ms-lg ms-fill">military_tech</span></span>
+    </div>
+    <div class="mt-3 glass px-3 py-2 flex items-center justify-between text-[12px]">
+      <span class="flex items-center gap-1.5"><span class="ms ms-sm text-lime-400">bolt</span>Hệ số <b class="num">K = 32</b> mọi trận xếp hạng</span>
+      <span class="flex items-center gap-1 text-white/70"><span class="ms ms-sm">hourglass_top</span><span id="ends">Còn 11 ngày</span></span>
+    </div>
+  </section>
+
+  <div class="seg" data-seg-for="period" id="period">
+    <button data-seg="month" class="is-active">Tháng</button>
+    <button data-seg="season">Mùa</button>
+    <button data-seg="all">Tất cả</button>
+  </div>
+
+  <!-- My position -->
+  <section class="card flex items-center gap-3" id="me-card">
+    <div class="relative"><span class="avatar avatar-lg av-ink">TK</span><span class="absolute -bottom-1 -right-1 chip chip-lime !h-5 !px-1.5 num">#4</span></div>
+    <div class="flex-1 min-w-0">
+      <p class="font-extrabold flex items-center gap-1.5">Tuấn Kiệt <span class="tier-chip t-v">Vàng II</span></p>
+      <p class="text-[12px] text-muted" id="me-stat">16 trận · 11T – 5B · thắng 69%</p>
+      <div class="mt-1 flex gap-1.5"><span class="chip chip-lime-soft"><span class="ms">trending_up</span>+18 hôm qua</span><span class="chip chip-coral"><span class="ms ms-fill">local_fire_department</span>Chuỗi 4</span></div>
+    </div>
+    <div class="text-right"><p class="num text-h1 leading-7" data-count="1420">1.420</p><p class="text-[11px] text-muted font-semibold">Elo</p></div>
+  </section>
+
+  <!-- Podium -->
+  <section>
+    <div class="section-head"><h2><span class="ms text-gold-500 ms-fill">workspace_premium</span>Top 3</h2><span class="text-small text-muted font-semibold">theo Elo hiện tại</span></div>
+    <div class="card !pb-0 overflow-hidden relative">
+      <div class="stage" id="stage">
+        <div class="podium">
+          <div class="pcol cursor-pointer" style="--d:.25s" data-href="../profile/player.html?p=HN">
+            <div class="who">
+              <span class="av-ring" style="background:linear-gradient(135deg,#C5C9D8,#9AA0B8)"><span class="avatar avatar-lg av-2" style="box-shadow:0 0 0 3px #fff">HN</span></span>
+              <span class="nm">Hải Nam</span><span class="tr">Bạch Kim III</span>
+            </div>
+            <div class="pblock b2" style="height:96px"><div class="top"></div><div class="front"><span class="rk">2</span><span class="el">1.548</span></div></div>
+          </div>
+          <div class="pcol cursor-pointer" style="--d:.5s" data-href="../profile/player.html?p=MH">
+            <div class="who">
+              <span class="ms ms-fill ms-lg crown">emoji_events</span>
+              <span class="av-ring" style="background:linear-gradient(135deg,#FFC83D,#FFB800)"><span class="avatar av-1" style="width:64px;height:64px;font-size:20px;box-shadow:0 0 0 3px #fff">MH</span></span>
+              <span class="nm">Minh Hoàng</span><span class="tr">Bạch Kim II · <b class="text-gold-600">Dẫn đầu</b></span>
+            </div>
+            <div class="pblock b1" style="height:132px"><div class="top"></div><div class="front"><span class="rk">1</span><span class="el">1.612</span><span class="mt-2 text-[10px] font-bold bg-white/15 rounded-full px-2 py-0.5" id="mh-stat">14T – 4B</span></div></div>
+          </div>
+          <div class="pcol cursor-pointer" style="--d:0s" data-href="../profile/player.html?p=BP">
+            <div class="who">
+              <span class="av-ring" style="background:linear-gradient(135deg,#E8A66A,#B9733C)"><span class="avatar avatar-lg av-3" style="box-shadow:0 0 0 3px #fff">BP</span></span>
+              <span class="nm">Bích Phương</span><span class="tr">Vàng I</span>
+            </div>
+            <div class="pblock b3" style="height:72px"><div class="top"></div><div class="front"><span class="rk">3</span><span class="el">1.486</span></div></div>
+          </div>
+        </div>
+        <div class="floor"></div>
+      </div>
+      <i class="spark" style="left:50%;top:40px;--sx:-60px;--sy:-30px;--sd:1.2s"></i><i class="spark" style="left:52%;top:46px;--sx:50px;--sy:-40px;--sd:1.3s;background:#FFC83D"></i><i class="spark" style="left:48%;top:60px;--sx:-30px;--sy:-60px;--sd:1.35s;background:#1E5BFF"></i><i class="spark" style="left:51%;top:56px;--sx:70px;--sy:-10px;--sd:1.25s"></i>
+    </div>
+  </section>
+
+  <!-- List -->
+  <section>
+    <div class="section-head"><h2><span class="ms text-court-600">format_list_numbered</span>Bảng chi tiết</h2><span class="text-small text-muted font-semibold" id="list-head">Elo · thay đổi tháng</span></div>
+    <div class="flex flex-col gap-2" id="rows"></div>
+    <button class="btn btn-ghost btn-block mt-2" id="more"><span>Xem thêm thành viên</span><span class="ms">expand_more</span></button>
+  </section>
+
+  <!-- Ladder -->
+  <section class="card">
+    <div class="section-head"><h2><span class="ms text-court-600">stairs</span>Thang hạng Elo</h2><span class="chip num">liên tục · III → I</span></div>
+    <div class="card-soft">
+      <div class="flex items-center justify-between text-[13px]"><span class="font-bold">Vàng II → Vàng I</span><b class="text-court-600">còn <span class="num">14</span> Elo</b></div>
+      <div class="mt-2 progress"><i data-progress="79"></i></div>
+      <div class="mt-1 flex justify-between text-[11px] text-muted num"><span>1.367</span><span class="text-ink-900 font-bold">1.420</span><span>1.434</span></div>
+    </div>
+    <div class="ladder mt-3">
+      <div><span class="ms ms-fill" style="color:#B9733C">shield</span><p class="text-[11.5px] font-extrabold">Đồng</p><p class="text-[9.5px] text-muted num">&lt; 1.100</p></div>
+      <div><span class="ms ms-fill" style="color:#9AA0B8">shield</span><p class="text-[11.5px] font-extrabold">Bạc</p><p class="text-[9.5px] text-muted num">1.100–1.299</p></div>
+      <div class="cur"><span class="ms ms-fill text-gold-400">shield</span><p class="text-[11.5px] font-extrabold">Vàng</p><p class="text-[9.5px] text-lime-400 num">1.300–1.499</p></div>
+      <div><span class="ms ms-fill text-court-500">shield</span><p class="text-[11.5px] font-extrabold">Bạch Kim</p><p class="text-[9.5px] text-muted num">1.500–1.699</p></div>
+      <div><span class="ms ms-fill" style="color:#5B3FD1">diamond</span><p class="text-[11.5px] font-extrabold">Kim Cương</p><p class="text-[9.5px] text-muted num">≥ 1.700</p></div>
+    </div>
+    <p class="mt-2 text-[11px] text-muted">Mỗi hạng chia 3 bậc đều nhau, III thấp → I cao (ví dụ Vàng III 1.300–1.366 · II 1.367–1.433 · I 1.434–1.499).</p>
+    <div class="mt-3 grid grid-cols-2 gap-2">
+      <button class="btn btn-ghost btn-sm" data-sheet-open="rules"><span class="ms ms-sm text-court-600">menu_book</span>Quy tắc Elo</button>
+      <a href="../profile/profile.html" class="btn btn-ghost btn-sm"><span class="ms ms-sm text-court-600">history</span>Lịch sử điểm</a>
+    </div>
+  </section>
+</main>
+
+<div class="sheet" id="rules">
+  <h3 class="sheet__title">Quy tắc Elo CLB</h3>
+  <p class="text-small text-muted mb-3">Áp dụng cho mọi trận xếp hạng trong CLB Smashers Q7</p>
+  <div class="flex flex-col gap-2.5 text-[13px]">
+    <div class="card-soft"><b>Khả năng thắng</b><p class="num text-[12.5px] mt-1">E = 1 / (1 + 10^((Elo TB đối thủ − Elo TB đội) / 400))</p></div>
+    <div class="card-soft"><b>Điểm thay đổi</b><p class="num text-[12.5px] mt-1">Δ = 32 × (kết quả − E) · thắng = 1, thua = 0</p><p class="text-[12px] text-muted mt-1">Ví dụ 18/11: đội Tuấn Kiệt (TB 1.396) thắng đội TB 1.443 → E ≈ 0,43 → +18.</p></div>
+    <div class="card-soft"><b>Ghi nhận</b><p class="text-[12px] text-muted mt-1">Kết quả chỉ tính khi đội trưởng hai bên xác nhận hoặc quét mã QR. Trận giao hữu không tính Elo.</p></div>
+  </div>
+  <button class="btn btn-primary btn-block mt-4" data-sheet-close>Đã hiểu</button>
+</div>
+
+<nav data-app-nav data-active="club"></nav>
+
+<script>
+(function () {
+  const nf = new Intl.NumberFormat('vi-VN');
+  // [rank, id, name, elo, tier, av, month{m,w,d,rk}, season, all]
+  const P = [
+    ['MH', 'Minh Hoàng', 1612, 'Bạch Kim II', 'av-1', [18, 14, 24, 0], [44, 31, 66, 0], [152, 101, 0]],
+    ['HN', 'Hải Nam', 1548, 'Bạch Kim III', 'av-2', [15, 10, 31, 1], [39, 25, 58, 1], [131, 80, 0]],
+    ['BP', 'Bích Phương', 1486, 'Vàng I', 'av-3', [14, 9, 40, -1], [36, 22, 71, 2], [118, 66, 0]],
+    ['TK', 'Tuấn Kiệt', 1420, 'Vàng II', 'av-ink', [16, 11, 82, 2], [41, 26, 104, 3], [128, 74, 0]],
+    ['LN', 'Lan Ngọc', 1395, 'Vàng II', 'av-4', [12, 6, -12, -1], [33, 17, -4, -1], [110, 57, 0]],
+    ['MQ', 'Minh Quân', 1372, 'Vàng II', 'av-5', [13, 7, 15, 1], [35, 18, 22, 0], [97, 49, 0]],
+    ['VĐ', 'Văn Đức', 1338, 'Vàng III', 'av-6', [15, 6, -22, -2], [38, 17, -31, -2], [121, 58, 0]],
+    ['HoN', 'Hoàng Nam', 1305, 'Vàng III', 'av-1', [10, 5, 8, 0], [27, 13, 12, 1], [84, 40, 0]],
+    ['HĐ', 'Hồng Đào', 1262, 'Bạc I', 'av-3', [9, 4, -5, 0], [24, 11, -9, -1], [76, 35, 0]],
+    ['QA', 'Lê Quốc Anh', 1240, 'Bạc I', 'av-4', [6, 2, -18, -1], [21, 9, -26, -1], [69, 30, 0]],
+    ['TH', 'Thu Hà', 1218, 'Bạc II', 'av-5', [8, 4, 6, 1], [22, 10, 9, 0], [58, 27, 0]],
+    ['KL', 'Khánh Linh', 1195, 'Bạc II', 'av-6', [7, 3, -3, 0], [19, 8, 4, 0], [47, 21, 0]],
+    ['GB', 'Gia Bảo', 1171, 'Bạc II', 'av-2', [9, 4, 11, 1], [20, 9, 15, 1], [40, 18, 0]],
+    ['PA', 'Phúc An', 1150, 'Bạc III', 'av-1', [5, 1, -14, -1], [14, 5, -20, -1], [33, 12, 0]],
+  ];
+  const PERIOD = { month: { i: 5, label: 'Tháng 11/2026', ends: 'Còn 11 ngày', head: 'Elo · thay đổi tháng' }, season: { i: 6, label: 'Mùa Thu 2026 · 09–11', ends: 'Kết thúc 30/11', head: 'Elo · thay đổi mùa' }, all: { i: 7, label: 'Từ 03/2024', ends: 'Toàn thời gian', head: 'Elo · tổng trận' } };
+  let period = 'month', limit = 10;
+  const tierCls = (t) => t.startsWith('Bạch') ? 't-bk' : t.startsWith('Vàng') ? 't-v' : 't-b';
+  const rows = document.getElementById('rows');
+
+  function render() {
+    const k = PERIOD[period].i;
+    rows.innerHTML = P.slice(3, limit).map((p, j) => {
+      const [id, name, elo, tier, av] = p, st = p[k], rank = j + 4, me = id === 'TK';
+      const [m, w, d = 0, rk = 0] = st;
+      const delta = period === 'all' ? '' : rk > 0 ? `<span class="dl text-lime-600">▲${rk}</span>` : rk < 0 ? `<span class="dl text-coral-500">▼${-rk}</span>` : '<span class="dl text-ink-300">–</span>';
+      const right = period === 'all' ? `<span class="text-[11px] font-bold ${me ? 'muted' : 'text-muted'}">${m} trận</span>` : `<span class="text-[11px] font-bold ${d >= 0 ? (me ? 'text-lime-400' : 'text-lime-600') : 'text-coral-500'}">${d >= 0 ? '+' : '−'}${Math.abs(d)}</span>`;
+      return `<div class="lb-row${me ? ' lb-me' : ''}" style="--d:${j * 55}ms;cursor:pointer" data-id="${id}" data-name="${name}">
+        <span class="rk ${me ? 'text-lime-400' : ''}">${rank}${delta}</span>
+        <span class="avatar ${me ? 'av-ink' : av}" ${me ? 'style="box-shadow:0 0 0 2px #D4FF3A"' : ''}>${id}</span>
+        <span class="flex-1 min-w-0">
+          <span class="flex items-center gap-1.5"><b class="text-[14px] truncate">${me ? 'Bạn · Tuấn Kiệt' : name}</b><span class="tier-chip ${tierCls(tier)} shrink-0">${tier}</span></span>
+          <span class="block text-[11.5px] ${me ? 'muted' : 'text-muted'}">${m} trận · ${w}T – ${m - w}B · ${Math.round(w / m * 100)}%</span>
+        </span>
+        <span class="text-right shrink-0"><b class="num text-[17px] block leading-5">${nf.format(elo)}</b>${right}</span>
+      </div>`;
+    }).join('');
+    requestAnimationFrame(() => rows.querySelectorAll('.lb-row').forEach((r) => r.classList.add('in')));
+    const me = P[3][k];
+    document.getElementById('me-stat').textContent = `${me[0]} trận · ${me[1]}T – ${me[0] - me[1]}B · thắng ${Math.round(me[1] / me[0] * 100)}%`;
+    const mh = P[0][k]; document.getElementById('mh-stat').textContent = `${mh[1]}T – ${mh[0] - mh[1]}B`;
+    document.getElementById('season-label').textContent = PERIOD[period].label;
+    document.getElementById('ends').textContent = PERIOD[period].ends;
+    document.getElementById('list-head').textContent = PERIOD[period].head;
+    const more = document.getElementById('more');
+    more.innerHTML = limit < P.length ? '<span>Xem thêm thành viên</span><span class="ms">expand_more</span>' : '<span>Thu gọn</span><span class="ms">expand_less</span>';
+  }
+  document.getElementById('more').addEventListener('click', () => {
+    if (limit < P.length) { limit = P.length; render(); SC.toast('Hiện 14/24 thành viên đã có trận xếp hạng', 'groups'); }
+    else { limit = 10; render(); }
+  });
+  document.getElementById('period').addEventListener('seg:change', (e) => { if (e.detail !== period) { period = e.detail; render(); } });
+  const HAS_PROFILE = ['MH', 'HN', 'BP', 'LN', 'MQ', 'VĐ', 'HoN', 'HĐ', 'QA'];
+  rows.addEventListener('click', (e) => {
+    const r = e.target.closest('.lb-row'); if (!r) return;
+    const id = r.dataset.id;
+    if (id === 'TK') location.href = '../profile/profile.html';
+    else if (HAS_PROFILE.includes(id)) location.href = '../profile/player.html?p=' + encodeURIComponent(id);
+    else SC.toast(`Hồ sơ ${r.dataset.name} sẽ có ở bản sau`, 'person');
+  });
+
+  // Podium: grow when visible
+  const stage = document.getElementById('stage');
+  new IntersectionObserver(([en], o) => { if (en.isIntersecting) { o.disconnect(); stage.parentElement.classList.add('go'); } }, { threshold: .35 }).observe(stage);
+  // Rows reveal when list enters view
+  new IntersectionObserver(([en], o) => { if (en.isIntersecting) { o.disconnect(); render(); } }, { threshold: .05 }).observe(rows);
+})();
+</script>
+</body>
+</html>

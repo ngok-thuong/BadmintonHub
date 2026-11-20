@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+
+<html class="h-full" lang="vi"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_stack" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&amp;family=Space+Grotesk:wght@500;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { theme: { extend: { colors: { ink: { 900: '#0B1026' }, court: { 600: '#1E5BFF' }, lime: { 400: '#D4FF3A' }, coral: { 500: '#FF5A4E' }, gold: { 400: '#FFC83D' }, paper: '#F5F6FA', line: '#E4E7F0', muted: '#6B7290', primary: '#1E5BFF', 'on-primary': '#FFFFFF', surface: '#F5F6FA', 'on-surface': '#0B1026', 'on-surface-variant': '#6B7290' }, fontFamily: { sans: ['"Be Vietnam Pro"', 'sans-serif'], tabular: ['"Space Grotesk"', 'sans-serif'] } } } };</script><style>@layer base { html, body { width: 100%; margin: 0; padding: 0; font-family: 'Be Vietnam Pro', sans-serif; } .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); } .pt-safe { padding-top: env(safe-area-inset-top, 0px); } main > :first-child { margin-top: 0 !important; } main > :last-child { margin-bottom: 0 !important; } } ::-webkit-scrollbar { display: none; }</style><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-paper min-h-screen text-ink-900 flex flex-col antialiased"><header class="fixed top-0 w-full z-50 pt-safe bg-paper/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(11,16,38,0.04)]"><div class="h-16 px-4 flex items-center justify-between"><div class="flex items-center gap-2"><button aria-label="Quay lại" class="w-11 h-11 -ml-2 rounded-xl flex items-center justify-center text-ink-900 active:bg-ink-900/5 transition-colors" onclick="history.back()"><span class="material-symbols-rounded text-[24px]">arrow_back_ios_new</span></button><div class="flex flex-col"><span class="text-[10.5px] uppercase font-bold tracking-wider text-court-600">SMASHCLUB</span><h1 class="text-[18px] font-extrabold tracking-tight text-ink-900 leading-tight">Cài Đặt</h1></div></div><div class="flex items-center gap-2"><button aria-label="Trợ giúp" class="w-11 h-11 rounded-xl flex items-center justify-center text-muted hover:text-ink-900 active:bg-ink-900/5 transition-colors"><span class="material-symbols-rounded text-[22px]">help_outline</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex-1 flex flex-col relative w-full pt-16 pb-safe bg-paper"><div class="flex flex-col w-full pb-14 px-4 space-y-6 max-w-[420px] mx-auto text-ink-900">
+<!-- 1. TOP ACCOUNT SUMMARY CARD -->
+<section class="mt-3 bg-white rounded-[22px] p-4 shadow-[0_4px_20px_-6px_rgba(11,16,38,0.06)] relative overflow-hidden active:scale-[0.99] transition-transform duration-150 cursor-pointer">
+<!-- Subtle Court Line Graphic Overlay -->
+<svg class="absolute -right-6 -bottom-8 w-44 h-44 text-ink-900/[0.03] pointer-events-none" fill="none" stroke="currentColor" stroke-width="1.5" viewbox="0 0 100 100">
+<rect height="80" rx="4" width="80" x="10" y="10"></rect>
+<line x1="10" x2="90" y1="50" y2="50"></line>
+<line x1="50" x2="50" y1="10" y2="90"></line>
+<line stroke-dasharray="3 3" x1="25" x2="25" y1="10" y2="90"></line>
+<line stroke-dasharray="3 3" x1="75" x2="75" y1="10" y2="90"></line>
+</svg>
+<div class="flex items-center gap-3.5 relative z-10">
+<!-- Avatar Circle with Dark Ink + Lime Accent -->
+<div class="relative shrink-0">
+<div class="w-14 h-14 rounded-2xl bg-ink-900 flex items-center justify-center shadow-[0_4px_12px_rgba(11,16,38,0.18)]">
+<span class="font-tabular text-[20px] font-bold text-lime-400 tracking-tight">TK</span>
+</div>
+<div class="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-court-600 flex items-center justify-center text-white ring-2 ring-white shadow-sm">
+<span class="material-symbols-rounded text-[13px]">sports_tennis</span>
+</div>
+</div>
+<!-- Info Meta -->
+<div class="flex-1 min-w-0">
+<div class="flex items-center gap-1.5 flex-wrap">
+<h2 class="font-headline font-extrabold text-[17px] text-ink-900 truncate">Tuấn Kiệt</h2>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-gold-400/15 text-[#9E6D00] text-[10.5px] font-bold tracking-tight">
+<span class="material-symbols-rounded text-[12px] text-gold-400 fill-1" style="font-variation-settings: 'FILL' 1;">military_tech</span>
+            Vàng II
+          </span>
+</div>
+<p class="font-sans text-[12px] text-muted mt-0.5 truncate flex items-center gap-1">
+<span class="font-tabular font-medium text-ink-900/80">+84 912 ••• 386</span>
+<span>·</span>
+<span>Google</span>
+</p>
+</div>
+<!-- Edit profile CTA -->
+<div class="flex items-center gap-0.5 text-court-600 shrink-0 bg-court-600/5 px-2.5 py-1.5 rounded-xl">
+<span class="font-sans text-[12px] font-semibold">Sửa hồ sơ</span>
+<span class="material-symbols-rounded text-[18px]">chevron_right</span>
+</div>
+</div>
+</section>
+<!-- 2. GROUPED SETTINGS SECTIONS -->
+<!-- SECTION A: THÔNG BÁO -->
+<section class="space-y-2">
+<div class="flex items-center justify-between px-1">
+<span class="font-headline text-[11px] font-bold tracking-wider text-muted uppercase">Thông báo</span>
+<span class="text-[11px] font-tabular font-medium text-court-600">Đã bật 2/3</span>
+</div>
+<div class="bg-white rounded-[22px] shadow-[0_4px_20px_-6px_rgba(11,16,38,0.05)] overflow-hidden">
+<!-- Item A1 -->
+<div class="p-3.5 flex items-center gap-3 active:bg-paper/60 transition-colors">
+<div class="w-9 h-9 rounded-xl bg-court-600/10 text-court-600 flex items-center justify-center shrink-0">
+<span class="material-symbols-rounded text-[20px]">sports_tennis</span>
+</div>
+<div class="flex-1 min-w-0 pr-1">
+<p class="font-sans font-semibold text-[14px] text-ink-900 leading-tight">Buổi &amp; trận đấu</p>
+<p class="font-sans text-[12px] text-muted leading-tight mt-0.5 truncate">Cập nhật slot, tỷ số trực tiếp sân</p>
+</div>
+<!-- Switch (Active Lime / Dark Court Accent) -->
+<label class="relative inline-flex items-center cursor-pointer shrink-0">
+<input aria-label="Bật thông báo trận đấu" checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all after:shadow-sm peer-checked:bg-lime-400 peer-checked:after:bg-ink-900"></div>
+</label>
+</div>
+<div class="h-[1px] bg-line/60 ml-15 mr-3"></div>
+<!-- Item A2 -->
+<div class="p-3.5 flex items-center gap-3 active:bg-paper/60 transition-colors">
+<div class="w-9 h-9 rounded-xl bg-gold-400/15 text-[#A67500] flex items-center justify-center shrink-0">
+<span class="material-symbols-rounded text-[20px]">account_balance_wallet</span>
+</div>
+<div class="flex-1 min-w-0 pr-1">
+<p class="font-sans font-semibold text-[14px] text-ink-900 leading-tight">Quỹ &amp; thanh toán</p>
+<p class="font-sans text-[12px] text-muted leading-tight mt-0.5 truncate">Nhắc nạp quỹ, phiếu duyệt chi</p>
+</div>
+<label class="relative inline-flex items-center cursor-pointer shrink-0">
+<input aria-label="Bật thông báo quỹ CLB" checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all after:shadow-sm peer-checked:bg-lime-400 peer-checked:after:bg-ink-900"></div>
+</label>
+</div>
+<div class="h-[1px] bg-line/60 ml-15 mr-3"></div>
+<!-- Item A3 -->
+<div class="p-3.5 flex items-center gap-3 active:bg-paper/60 transition-colors">
+<div class="w-9 h-9 rounded-xl bg-court-600/10 text-court-600 flex items-center justify-center shrink-0">
+<span class="material-symbols-rounded text-[20px]">forum</span>
+</div>
+<div class="flex-1 min-w-0 pr-1">
+<p class="font-sans font-semibold text-[14px] text-ink-900 leading-tight">Bảng tin CLB</p>
+<p class="font-sans text-[12px] text-muted leading-tight mt-0.5 truncate">Bài viết mới, tag tên, bình luận</p>
+</div>
+<label class="relative inline-flex items-center cursor-pointer shrink-0">
+<input aria-label="Bật thông báo bảng tin" class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all after:shadow-sm peer-checked:bg-lime-400 peer-checked:after:bg-ink-900"></div>
+</label>
+</div>
+<div class="h-[1px] bg-line/60 ml-15 mr-3"></div>
+<!-- Item A4 -->
+<div class="p-3.5 flex items-center gap-3 active:bg-paper/60 transition-colors cursor-pointer">
+<div class="w-9 h-9 rounded-xl bg-court-600/10 text-court-600 flex items-center justify-center shrink-0">
+<span class="material-symbols-rounded text-[20px]">alarm</span>
+</div>
+<div class="flex-1 min-w-0">
+<p class="font-sans font-semibold text-[14px] text-ink-900 leading-tight">Nhắc trước giờ đấu</p>
+</div>
+<div class="flex items-center gap-1.5 shrink-0">
+<span class="px-2.5 py-0.5 rounded-lg bg-court-600/10 text-court-600 font-tabular font-bold text-[12px]">2 giờ</span>
+<span class="material-symbols-rounded text-[18px] text-muted">chevron_right</span>
+</div>
+</div>
+</div>
+</section>
+<!-- SECTION B: QUYỀN RIÊNG TƯ -->
+<section class="space-y-2">
+<span class="font-headline text-[11px] font-bold tracking-wider text-muted uppercase px-1">Quyền riêng tư</span>
+<div class="bg-white rounded-[22px] shadow-[0_4px_20px_-6px_rgba(11,16,38,0.05)] overflow-hidden">
+<!-- Item B1 -->
+<div class="p-3.5 flex items-center gap-3 active:bg-paper/60 transition-colors cursor-pointer">
+<div class="w-9 h-9 rounded-xl bg-ink-900/5 text-ink-900 flex items-center justify-center shrink-0">
+<span class="material-symbols-rounded text-[20px]">workspace_premium</span>
+</div>
+<div class="flex-1 min-w-0">
+<p class="font-sans font-semibold text-[14px] text-ink-900 leading-tight">Ai xem được Elo của tôi</p>
+</div>
+<div class="flex items-center gap-1.5 shrink-0">
+<span class="font-sans text-[13px] text-muted font-medium">Thành viên CLB</span>
+<span class="material-symbols-rounded text-[18px] text-muted">chevron_right</span>
+</div>
+</div>
+<div class="h-[1px] bg-line/60 ml-15 mr-3"></div>
+<!-- Item B2 -->
+<div class="p-3.5 flex items-center gap-3 active:bg-paper/60 transition-colors">
+<div class="w-9 h-9 rounded-xl bg-ink-900/5 text-ink-900 flex items-center justify-center shrink-0">
+<span class="material-symbols-rounded text-[20px]">person_search</span>
+</div>
+<div class="flex-1 min-w-0 pr-1">
+<p class="font-sans font-semibold text-[14px] text-ink-900 leading-tight">Hiện tôi trong tìm kiếm</p>
+<p class="font-sans text-[12px] text-muted leading-tight mt-0.5 truncate">Cho phép ghép cặp &amp; tìm tay vợt</p>
+</div>
+<label class="relative inline-flex items-center cursor-pointer shrink-0">
+<input aria-label="Bật tìm kiếm tay vợt" checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all after:shadow-sm peer-checked:bg-lime-400 peer-checked:after:bg-ink-900"></div>
+</label>
+</div>
+<div class="h-[1px] bg-line/60 ml-15 mr-3"></div>
+<!-- Item B3 -->
+<div class="p-3.5 flex items-center gap-3 active:bg-paper/60 transition-colors cursor-pointer">
+<div class="w-9 h-9 rounded-xl bg-ink-900/5 text-ink-900 flex items-center justify-center shrink-0">
+<span class="material-symbols-rounded text-[20px]">group_add</span>
+</div>
+<div class="flex-1 min-w-0">
+<p class="font-sans font-semibold text-[14px] text-ink-900 leading-tight">Cho phép mời vào CLB</p>
+</div>
+<div class="flex items-center gap-1.5 shrink-0">
+<span class="font-sans text-[13px] text-muted font-medium">Mọi người</span>
+<span class="material-symbols-rounded text-[18px] text-muted">chevron_right</span>
+</div>
+</div>
+<div class="h-[1px] bg-line/60 ml-15 mr-3"></div>
+<!-- Item B4 -->
+<div class="p-3.5 flex items-center gap-3 active:bg-paper/60 transition-colors cursor-pointer">
+<div class="w-9 h-9 rounded-xl bg-ink-900/5 text-ink-900 flex items-center justify-center shrink-0">
+<span class="material-symbols-rounded text-[20px]">block</span>
+</div>
+<div class="flex-1 min-w-0">
+<p class="font-sans font-semibold text-[14px] text-ink-900 leading-tight">Danh sách chặn</p>
+</div>
+<div class="flex items-center gap-1.5 shrink-0">
+<span class="px-2 py-0.5 rounded-md bg-paper text-muted font-tabular text-[12px] font-semibold">0 người</span>
+<span class="material-symbols-rounded text-[18px] text-muted">chevron_right</span>
+</div>
+</div>
+</div>
+</section>
+<!-- SECTION C: ỨNG DỤNG -->
+<section class="space-y-2">
+<span class="font-headline text-[11px] font-bold tracking-wider text-muted uppercase px-1">Ứng dụng</span>
+<div class="bg-white rounded-[22px] shadow-[0_4px_20px_-6px_rgba(11,16,38,0.05)] overflow-hidden">
+<!-- Item C1 -->
+<div class="p-3.5 flex items-center gap-3 active:bg-paper/60 transition-colors cursor-pointer">
+<div class="w-9 h-9 rounded-xl bg-court-600/10 text-court-600 flex items-center justify-center shrink-0">
+<span class="material-symbols-rounded text-[20px]">language</span>
+</div>
+<div class="flex-1 min-w-0">
+<p class="font-sans font-semibold text-[14px] text-ink-900 leading-tight">Ngôn ngữ</p>
+</div>
+<div class="flex items-center gap-1.5 shrink-0">
+<span class="font-sans text-[13px] text-ink-900 font-semibold">Tiếng Việt (VN)</span>
+<span class="material-symbols-rounded text-[18px] text-muted">chevron_right</span>
+</div>
+</div>
+<div class="h-[1px] bg-line/60 ml-15 mr-3"></div>
+<!-- Item C2: Giao diện Segmented -->
+<div class="p-3.5 flex flex-col gap-2.5">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-xl bg-court-600/10 text-court-600 flex items-center justify-center shrink-0">
+<span class="material-symbols-rounded text-[20px]">dark_mode</span>
+</div>
+<div class="flex-1 min-w-0">
+<p class="font-sans font-semibold text-[14px] text-ink-900 leading-tight">Giao diện</p>
+<p class="font-sans text-[12px] text-muted">Màu nền sân thi đấu</p>
+</div>
+</div>
+<!-- Micro Segmented Control -->
+<div class="grid grid-cols-3 bg-paper p-1 rounded-xl gap-1 text-[12.5px] font-semibold text-center select-none">
+<button class="py-1.5 rounded-lg text-muted hover:text-ink-900 transition-colors" type="button">Sáng</button>
+<button class="py-1.5 rounded-lg text-muted hover:text-ink-900 transition-colors" type="button">Tối</button>
+<button class="py-1.5 rounded-lg bg-white text-court-600 shadow-sm font-bold flex items-center justify-center gap-1" type="button">
+<span class="material-symbols-rounded text-[14px]">auto_mode</span>
+            Hệ thống
+          </button>
+</div>
+</div>
+<div class="h-[1px] bg-line/60 ml-15 mr-3"></div>
+<!-- Item C3 -->
+<div class="p-3.5 flex items-center gap-3 active:bg-paper/60 transition-colors cursor-pointer">
+<div class="w-9 h-9 rounded-xl bg-court-600/10 text-court-600 flex items-center justify-center shrink-0">
+<span class="material-symbols-rounded text-[20px]">payments</span>
+</div>
+<div class="flex-1 min-w-0">
+<p class="font-sans font-semibold text-[14px] text-ink-900 leading-tight">Đơn vị tiền tệ</p>
+</div>
+<div class="flex items-center gap-1.5 shrink-0">
+<span class="font-tabular text-[13px] font-bold text-ink-900">VND (₫)</span>
+<span class="material-symbols-rounded text-[18px] text-muted">chevron_right</span>
+</div>
+</div>
+</div>
+</section>
+<!-- SECTION D: HỖ TRỢ & PHÁP LÝ -->
+<section class="space-y-2">
+<span class="font-headline text-[11px] font-bold tracking-wider text-muted uppercase px-1">Hỗ trợ</span>
+<div class="bg-white rounded-[22px] shadow-[0_4px_20px_-6px_rgba(11,16,38,0.05)] overflow-hidden">
+<!-- Item D1 -->
+<div class="p-3.5 flex items-center gap-3 active:bg-paper/60 transition-colors cursor-pointer">
+<div class="w-9 h-9 rounded-xl bg-ink-900/5 text-ink-900 flex items-center justify-center shrink-0">
+<span class="material-symbols-rounded text-[20px]">help_center</span>
+</div>
+<div class="flex-1 min-w-0">
+<p class="font-sans font-semibold text-[14px] text-ink-900">Trung tâm trợ giúp (FAQ)</p>
+</div>
+<span class="material-symbols-rounded text-[18px] text-muted">chevron_right</span>
+</div>
+<div class="h-[1px] bg-line/60 ml-15 mr-3"></div>
+<!-- Item D2 -->
+<div class="p-3.5 flex items-center gap-3 active:bg-paper/60 transition-colors cursor-pointer">
+<div class="w-9 h-9 rounded-xl bg-ink-900/5 text-ink-900 flex items-center justify-center shrink-0">
+<span class="material-symbols-rounded text-[20px]">report_problem</span>
+</div>
+<div class="flex-1 min-w-0">
+<p class="font-sans font-semibold text-[14px] text-ink-900">Báo lỗi hoặc đóng góp ý kiến</p>
+</div>
+<span class="material-symbols-rounded text-[18px] text-muted">chevron_right</span>
+</div>
+<div class="h-[1px] bg-line/60 ml-15 mr-3"></div>
+<!-- Item D3 -->
+<div class="p-3.5 flex items-center gap-3 active:bg-paper/60 transition-colors cursor-pointer">
+<div class="w-9 h-9 rounded-xl bg-ink-900/5 text-ink-900 flex items-center justify-center shrink-0">
+<span class="material-symbols-rounded text-[20px]">description</span>
+</div>
+<div class="flex-1 min-w-0">
+<p class="font-sans font-semibold text-[14px] text-ink-900">Điều khoản sử dụng</p>
+</div>
+<span class="material-symbols-rounded text-[18px] text-muted">chevron_right</span>
+</div>
+<div class="h-[1px] bg-line/60 ml-15 mr-3"></div>
+<!-- Item D4 -->
+<div class="p-3.5 flex items-center gap-3 active:bg-paper/60 transition-colors cursor-pointer">
+<div class="w-9 h-9 rounded-xl bg-ink-900/5 text-ink-900 flex items-center justify-center shrink-0">
+<span class="material-symbols-rounded text-[20px]">shield_check</span>
+</div>
+<div class="flex-1 min-w-0">
+<p class="font-sans font-semibold text-[14px] text-ink-900">Chính sách quyền riêng tư</p>
+</div>
+<span class="material-symbols-rounded text-[18px] text-muted">chevron_right</span>
+</div>
+<div class="h-[1px] bg-line/60 ml-15 mr-3"></div>
+<!-- Item D5: Build Version info -->
+<div class="p-3.5 flex items-center justify-between text-muted">
+<span class="font-sans text-[13px] font-medium">Phiên bản ứng dụng</span>
+<span class="font-tabular text-[12px] font-semibold text-ink-900/60">v1.0.0 (b42) · SmashClub Sync</span>
+</div>
+</div>
+</section>
+<!-- SECTION E: TÀI KHOẢN & VÙNG NGUY HIỂM -->
+<section class="space-y-2">
+<span class="font-headline text-[11px] font-bold tracking-wider text-coral-500 uppercase px-1">Tài khoản &amp; Vùng an toàn</span>
+<div class="bg-white rounded-[22px] shadow-[0_4px_20px_-6px_rgba(11,16,38,0.05)] overflow-hidden">
+<!-- Đăng xuất -->
+<button class="w-full p-3.5 flex items-center gap-3 text-left active:bg-paper/60 transition-colors" type="button">
+<div class="w-9 h-9 rounded-xl bg-ink-900/5 text-ink-900 flex items-center justify-center shrink-0">
+<span class="material-symbols-rounded text-[20px]">logout</span>
+</div>
+<div class="flex-1 min-w-0">
+<p class="font-sans font-semibold text-[14px] text-ink-900">Đăng xuất tài khoản</p>
+</div>
+<span class="material-symbols-rounded text-[18px] text-muted">chevron_right</span>
+</button>
+<div class="h-[1px] bg-line/60 ml-15 mr-3"></div>
+<!-- Xoá tài khoản -->
+<button class="w-full p-3.5 flex items-center gap-3 text-left active:bg-coral-500/5 transition-colors group" type="button">
+<div class="w-9 h-9 rounded-xl bg-coral-500/10 text-coral-500 flex items-center justify-center shrink-0 group-active:scale-95 transition-transform">
+<span class="material-symbols-rounded text-[20px]">delete_forever</span>
+</div>
+<div class="flex-1 min-w-0">
+<p class="font-sans font-semibold text-[14px] text-coral-500 leading-tight">Xoá tài khoản</p>
+<p class="font-sans text-[11.5px] text-muted leading-tight mt-0.5">Xoá vĩnh viễn hồ sơ, lịch sử trận và Elo</p>
+</div>
+<span class="material-symbols-rounded text-[18px] text-coral-500/60">chevron_right</span>
+</button>
+</div>
+</section>
+<!-- 3. BOTTOM SHEET CONFIRMATION DRAWER (SAFETY FLOW PREVIEW) -->
+<section class="mt-4 pt-2">
+<div class="relative bg-white rounded-[28px] p-5 shadow-[0_12px_40px_-8px_rgba(11,16,38,0.18)] overflow-hidden">
+<!-- Drag handle -->
+<div class="w-10 h-1 rounded-full bg-line mx-auto mb-4"></div>
+<!-- Header with amber/coral warning badge -->
+<div class="flex items-center gap-3 mb-3.5">
+<div class="w-10 h-10 rounded-2xl bg-coral-500/15 text-coral-500 flex items-center justify-center shrink-0">
+<span class="material-symbols-rounded text-[22px]">warning</span>
+</div>
+<div>
+<span class="text-[10.5px] font-bold uppercase tracking-wider text-coral-500">Xác thực an toàn</span>
+<h3 class="font-headline font-extrabold text-[17px] text-ink-900 leading-tight">Xác nhận xoá tài khoản</h3>
+</div>
+</div>
+<!-- Warning Block -->
+<div class="bg-gold-400/10 rounded-2xl p-3.5 mb-3.5 flex items-start gap-2.5">
+<span class="material-symbols-rounded text-gold-400 text-[20px] shrink-0 mt-0.5">notification_important</span>
+<p class="font-sans text-[12px] leading-relaxed text-ink-900">
+          Bạn đang là <strong class="font-bold text-ink-900">Ban chuyên môn</strong> của CLB Smashers Q7 và <strong class="font-bold text-ink-900">Chủ nhiệm</strong> của CLB Tân Phú Smash. Hãy chuyển giao quyền quản trị trước khi xoá.
+        </p>
+</div>
+<!-- Secondary text -->
+<p class="font-sans text-[12.5px] text-muted leading-snug mb-3">
+        Hành động này không thể hoàn tác. Để tiếp tục, vui lòng gõ <strong class="font-extrabold text-coral-500">XOÁ</strong> vào ô dưới:
+      </p>
+<!-- Input Field -->
+<div class="mb-4">
+<label class="block font-headline text-[11px] font-bold uppercase tracking-wider text-ink-900/70 mb-1.5" for="delete-input">
+          Nhập XOÁ để xác nhận
+        </label>
+<div class="relative">
+<input class="w-full h-11 px-3.5 rounded-xl bg-paper text-ink-900 font-sans text-[14px] placeholder:text-muted/60 focus:outline-none focus:bg-white focus:ring-2 focus:ring-coral-500/20 transition-all font-semibold uppercase tracking-wider" id="delete-input" placeholder="Nhập chữ XOÁ..." type="text"/>
+<span class="absolute right-3 top-3 text-[11px] font-tabular font-bold text-muted uppercase">Bắt buộc</span>
+</div>
+</div>
+<!-- Action Buttons -->
+<div class="grid grid-cols-2 gap-2.5">
+<button class="h-12 px-4 rounded-[14px] bg-paper text-ink-900 font-sans font-bold text-[14px] active:bg-ink-900/10 transition-colors flex items-center justify-center" type="button">
+          Hủy bỏ
+        </button>
+<button class="h-12 px-4 rounded-[14px] bg-coral-500 text-white font-sans font-bold text-[14px] shadow-sm disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-1.5 active:scale-[0.98] transition-all" disabled="" id="confirm-delete-btn" type="button">
+<span class="material-symbols-rounded text-[18px]">delete</span>
+<span>Xoá vĩnh viễn</span>
+</button>
+</div>
+</div>
+</section>
+</div>
+<script>
+  // Simple reactive check for modal delete input validation
+  const deleteInput = document.getElementById('delete-input');
+  const confirmBtn = document.getElementById('confirm-delete-btn');
+
+  if (deleteInput && confirmBtn) {
+    deleteInput.addEventListener('input', (e) => {
+      const val = e.target.value.trim().toUpperCase();
+      if (val === 'XOÁ' || val === 'XOA') {
+        confirmBtn.disabled = false;
+        confirmBtn.classList.remove('opacity-40');
+      } else {
+        confirmBtn.disabled = true;
+        confirmBtn.classList.add('opacity-40');
+      }
+    });
+  }
+</script></main></body></html>

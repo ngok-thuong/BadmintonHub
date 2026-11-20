@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+
+<html lang="vi"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_stack" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&amp;family=Space+Grotesk:wght@500;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100vw;margin:0;padding:0;background-color:#F5F6FA;}body{overscroll-behavior:none;font-family:'Be Vietnam Pro',sans-serif;color:#0B1026;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}.font-num{font-family:'Space Grotesk',monospace;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { theme: { extend: { colors: { 'ink-900': '#0B1026', 'court-600': '#1E5BFF', 'lime-400': '#D4FF3A', 'lime-soft': '#F4FFD1', 'coral-500': '#FF5A4E', 'gold-400': '#FFC83D', 'paper': '#F5F6FA', 'line': '#E4E7F0', 'muted': '#6B7290' }, fontFamily: { sans: ['"Be Vietnam Pro"', 'sans-serif'], num: ['"Space Grotesk"', 'monospace'] } } } };</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-paper min-h-screen flex flex-col antialiased selection:bg-lime-400 selection:text-ink-900"><header class="fixed top-0 inset-x-0 z-50 bg-paper/85 backdrop-blur-xl pt-safe shadow-[0_1px_8px_rgba(11,16,38,0.03)]"><div class="h-16 px-3 flex items-center justify-between"><button aria-label="Quay lại" class="min-w-[44px] min-h-[44px] -ml-1 rounded-full flex items-center justify-center text-ink-900 hover:bg-black/5 active:scale-95 transition" onclick="history.back()"><span class="material-symbols-rounded text-[24px]">arrow_back_ios_new</span></button><div class="flex-1 text-center px-2"><h1 class="text-[18px] font-extrabold tracking-tight text-ink-900 truncate leading-tight">Sửa hồ sơ</h1></div><div class="flex items-center gap-1.5"><button class="min-w-[44px] min-h-[44px] px-3 rounded-xl flex items-center justify-center text-court-600 font-bold text-[15px] hover:bg-court-600/10 active:scale-95 transition" id="save-profile-btn" type="button">Lưu</button><div class="w-8 h-8 rounded-full bg-court-600 flex items-center justify-center"><span class="material-symbols-rounded text-white text-[18px]">person</span></div></div></div></header><main class="flex-1 flex flex-col relative w-full pt-16 pb-safe bg-paper"><div class="flex flex-col w-full pb-32">
+<!-- Avatar Section -->
+<div class="flex flex-col items-center justify-center pt-2 pb-6 px-4">
+<div class="relative group cursor-pointer">
+<!-- Glow ambient ring -->
+<div class="absolute -inset-1.5 bg-gradient-to-tr from-court-600/30 via-lime-400/20 to-court-600/10 rounded-full blur-md opacity-70 group-hover:opacity-100 transition duration-300"></div>
+<!-- Avatar Circle -->
+<div class="relative w-28 h-28 rounded-full bg-ink-900 flex items-center justify-center shadow-xl shadow-ink-900/15">
+<span class="font-extrabold text-[38px] tracking-tight text-lime-400 font-num select-none">TK</span>
+<!-- Subtle inner court lines pattern decoration -->
+<svg class="absolute inset-0 w-full h-full opacity-10 pointer-events-none rounded-full" fill="none" viewbox="0 0 100 100">
+<circle cx="50" cy="50" r="46" stroke="white" stroke-dasharray="3 3" stroke-width="1.5"></circle>
+<line stroke="white" stroke-width="1.2" x1="10" x2="90" y1="50" y2="50"></line>
+<line stroke="white" stroke-width="1.2" x1="50" x2="50" y1="10" y2="90"></line>
+</svg>
+<!-- Camera badge button -->
+<button aria-label="Đổi ảnh đại diện" class="absolute bottom-0 right-0 w-9 h-9 rounded-full bg-court-600 text-white flex items-center justify-center shadow-md shadow-court-600/40 hover:bg-blue-600 active:scale-90 transition" type="button">
+<span class="material-symbols-rounded text-[18px]">photo_camera</span>
+</button>
+</div>
+</div>
+<button class="mt-3.5 inline-flex items-center gap-1.5 text-court-600 font-bold text-[14px] hover:text-blue-700 active:scale-95 transition" type="button">
+<span class="material-symbols-rounded text-[18px]">cached</span>
+<span>Đổi ảnh đại diện</span>
+</button>
+</div>
+<div class="px-4 space-y-5">
+<!-- Card 1: Thông tin cá nhân -->
+<div class="bg-white rounded-[20px] p-5 shadow-[0_2px_12px_rgba(11,16,38,0.04)] space-y-4">
+<div class="flex items-center justify-between pb-1">
+<div class="flex items-center gap-2">
+<div class="w-8 h-8 rounded-xl bg-court-600/10 flex items-center justify-center text-court-600">
+<span class="material-symbols-rounded text-[20px]">badge</span>
+</div>
+<h2 class="text-[15px] font-extrabold text-ink-900 tracking-tight uppercase">Thông tin cá nhân</h2>
+</div>
+<span class="text-[11px] font-semibold tracking-wider text-muted uppercase bg-paper px-2.5 py-1 rounded-full">Bắt buộc *</span>
+</div>
+<!-- Họ và tên -->
+<div class="space-y-1.5">
+<label class="block text-[12px] font-bold text-muted uppercase tracking-wider" for="fullname">Họ và tên *</label>
+<div class="relative">
+<input class="w-full h-[50px] px-4 rounded-[14px] bg-paper text-ink-900 font-semibold text-[15px] placeholder-muted/60 focus:outline-none focus:bg-white focus:shadow-[0_0_0_2px_#1E5BFF] transition" id="fullname" type="text" value="Tuấn Kiệt"/>
+<span class="material-symbols-rounded absolute right-3.5 top-1/2 -translate-y-1/2 text-emerald-500 text-[20px]">check_circle</span>
+</div>
+</div>
+<!-- Tên hiển thị (Nickname) -->
+<div class="space-y-1.5">
+<div class="flex items-center justify-between">
+<label class="block text-[12px] font-bold text-muted uppercase tracking-wider" for="nickname">Tên hiển thị (Nickname)</label>
+<span class="font-num text-[12px] font-semibold text-muted" id="nick-count">10/20</span>
+</div>
+<div class="relative">
+<input class="w-full h-[50px] px-4 rounded-[14px] bg-paper text-ink-900 font-semibold text-[15px] placeholder-muted/60 focus:outline-none focus:bg-white focus:shadow-[0_0_0_2px_#1E5BFF] transition" id="nickname" maxlength="20" oninput="document.getElementById('nick-count').innerText = this.value.length + '/20'" type="text" value="Kiệt Smash"/>
+</div>
+</div>
+<!-- Giới thiệu bản thân -->
+<div class="space-y-1.5">
+<div class="flex items-center justify-between">
+<label class="block text-[12px] font-bold text-muted uppercase tracking-wider" for="bio">Giới thiệu ngắn (Bio)</label>
+<span class="font-num text-[12px] font-semibold text-muted" id="bio-count">42/150</span>
+</div>
+<div class="relative">
+<textarea class="w-full p-3.5 rounded-[14px] bg-paper text-ink-900 font-medium text-[14.5px] leading-relaxed placeholder-muted/60 focus:outline-none focus:bg-white focus:shadow-[0_0_0_2px_#1E5BFF] resize-none transition" id="bio" maxlength="150" oninput="document.getElementById('bio-count').innerText = this.value.length + '/150'" rows="3">Đánh đôi nam, thích lưới. Tối T3–T5 ở Q7.</textarea>
+</div>
+</div>
+<!-- Ngày sinh & Giới tính -->
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
+<!-- Ngày sinh -->
+<div class="space-y-1.5">
+<label class="block text-[12px] font-bold text-muted uppercase tracking-wider" for="birthday">Ngày sinh</label>
+<div class="relative">
+<input class="w-full h-[50px] pl-11 pr-4 rounded-[14px] bg-paper text-ink-900 font-num font-semibold text-[14.5px] focus:outline-none focus:bg-white focus:shadow-[0_0_0_2px_#1E5BFF] transition" id="birthday" type="text" value="12/04/1996"/>
+<span class="material-symbols-rounded absolute left-3.5 top-1/2 -translate-y-1/2 text-court-600 text-[20px]">calendar_today</span>
+</div>
+</div>
+<!-- Giới tính -->
+<div class="space-y-1.5">
+<label class="block text-[12px] font-bold text-muted uppercase tracking-wider">Giới tính</label>
+<div class="h-[50px] p-1 bg-paper rounded-[14px] flex items-center gap-1" id="gender-group">
+<button class="gender-btn flex-1 h-full rounded-[10px] bg-court-600 text-white font-bold text-[13.5px] shadow-sm transition" onclick="selectGender(this)" type="button">Nam</button>
+<button class="gender-btn flex-1 h-full rounded-[10px] text-muted font-bold text-[13.5px] hover:text-ink-900 transition" onclick="selectGender(this)" type="button">Nữ</button>
+<button class="gender-btn flex-1 h-full rounded-[10px] text-muted font-bold text-[13.5px] hover:text-ink-900 transition" onclick="selectGender(this)" type="button">Khác</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Card 2: Hồ sơ chơi cầu -->
+<div class="bg-white rounded-[20px] p-5 shadow-[0_2px_12px_rgba(11,16,38,0.04)] space-y-4">
+<div class="flex items-center gap-2 pb-1">
+<div class="w-8 h-8 rounded-xl bg-lime-soft flex items-center justify-center text-ink-900">
+<span class="material-symbols-rounded text-[20px]">sports_tennis</span>
+</div>
+<div>
+<h2 class="text-[15px] font-extrabold text-ink-900 tracking-tight uppercase">Hồ sơ chơi cầu</h2>
+</div>
+</div>
+<!-- Elo Thẻ khóa cố định -->
+<div class="relative overflow-hidden rounded-[16px] bg-ink-900 p-4 text-white shadow-md">
+<!-- Background decoration line -->
+<div class="absolute -right-6 -bottom-6 w-28 h-28 rounded-full bg-court-600/20 blur-xl"></div>
+<div class="absolute top-0 right-0 w-32 h-full opacity-10 pointer-events-none">
+<svg class="w-full h-full stroke-white fill-none" viewbox="0 0 100 100">
+<line stroke-width="2" x1="0" x2="100" y1="20" y2="80"></line>
+<circle cx="60" cy="50" r="30" stroke-width="2"></circle>
+</svg>
+</div>
+<div class="flex items-center justify-between mb-2">
+<span class="text-[11px] font-bold uppercase tracking-wider text-muted">Xếp hạng hệ thống Elo</span>
+<div class="flex items-center gap-1 text-gold-400 bg-gold-400/15 px-2 py-0.5 rounded-full text-[11px] font-bold">
+<span class="material-symbols-rounded text-[14px]">military_tech</span>
+<span>Vàng II</span>
+</div>
+</div>
+<div class="flex items-baseline gap-2">
+<span class="font-num text-[28px] font-extrabold tracking-tight text-white">1.420</span>
+<span class="font-num text-[13px] font-semibold text-lime-400">+35 điểm tuần này</span>
+</div>
+<div class="mt-2.5 pt-2.5 flex items-center gap-1.5 text-muted text-[11.5px] leading-tight">
+<span class="material-symbols-rounded text-[14px] shrink-0">lock</span>
+<span>Elo chỉ cập nhật tự động sau các trận đấu xếp hạng chính thức.</span>
+</div>
+</div>
+<!-- Tay thuận -->
+<div class="space-y-2">
+<label class="block text-[12px] font-bold text-muted uppercase tracking-wider">Tay thuận</label>
+<div class="grid grid-cols-2 gap-2" id="hand-group">
+<button class="hand-btn h-[48px] rounded-[14px] bg-court-600 text-white font-bold text-[14px] flex items-center justify-center gap-2 shadow-sm transition" onclick="selectHand(this)" type="button">
+<span class="material-symbols-rounded text-[18px]">pan_tool</span>
+<span>Tay phải</span>
+</button>
+<button class="hand-btn h-[48px] rounded-[14px] bg-paper text-muted font-bold text-[14px] flex items-center justify-center gap-2 hover:bg-slate-100 transition" onclick="selectHand(this)" type="button">
+<span class="material-symbols-rounded text-[18px]">back_hand</span>
+<span>Tay trái</span>
+</button>
+</div>
+</div>
+<!-- Nội dung yêu thích -->
+<div class="space-y-2">
+<div class="flex items-center justify-between">
+<label class="block text-[12px] font-bold text-muted uppercase tracking-wider">Nội dung thi đấu</label>
+<span class="text-[11px] text-muted">Chọn nhiều</span>
+</div>
+<div class="flex flex-wrap gap-2" id="content-chips">
+<button class="px-3.5 py-2 rounded-full font-semibold text-[13px] transition flex items-center gap-1.5 bg-paper text-muted hover:bg-slate-100" onclick="toggleChip(this)" type="button">
+<span>Đơn nam</span>
+</button>
+<button class="px-3.5 py-2 rounded-full font-semibold text-[13px] transition flex items-center gap-1.5 bg-court-600 text-white shadow-sm" onclick="toggleChip(this)" type="button">
+<span class="material-symbols-rounded text-[16px]">check</span>
+<span>Đôi nam</span>
+</button>
+<button class="px-3.5 py-2 rounded-full font-semibold text-[13px] transition flex items-center gap-1.5 bg-paper text-muted hover:bg-slate-100" onclick="toggleChip(this)" type="button">
+<span>Đơn nữ</span>
+</button>
+<button class="px-3.5 py-2 rounded-full font-semibold text-[13px] transition flex items-center gap-1.5 bg-paper text-muted hover:bg-slate-100" onclick="toggleChip(this)" type="button">
+<span>Đôi nữ</span>
+</button>
+<button class="px-3.5 py-2 rounded-full font-semibold text-[13px] transition flex items-center gap-1.5 bg-court-600 text-white shadow-sm" onclick="toggleChip(this)" type="button">
+<span class="material-symbols-rounded text-[16px]">check</span>
+<span>Đôi nam nữ</span>
+</button>
+</div>
+</div>
+<!-- Khu vực hoạt động -->
+<div class="space-y-2">
+<label class="block text-[12px] font-bold text-muted uppercase tracking-wider">Khu vực chơi thường xuyên</label>
+<div class="flex flex-wrap gap-2" id="area-chips">
+<button class="px-3.5 py-2 rounded-full font-semibold text-[13px] transition bg-court-600 text-white shadow-sm flex items-center gap-1" onclick="toggleArea(this)" type="button">
+<span class="material-symbols-rounded text-[15px]">location_on</span>
+<span>Quận 7</span>
+</button>
+<button class="px-3.5 py-2 rounded-full font-semibold text-[13px] transition bg-paper text-muted hover:bg-slate-100 flex items-center gap-1" onclick="toggleArea(this)" type="button">
+<span>Tân Bình</span>
+</button>
+<button class="px-3.5 py-2 rounded-full font-semibold text-[13px] transition bg-paper text-muted hover:bg-slate-100 flex items-center gap-1" onclick="toggleArea(this)" type="button">
+<span>Phú Nhuận</span>
+</button>
+<button class="px-3.5 py-2 rounded-full font-semibold text-[13px] transition bg-paper text-muted hover:bg-slate-100 flex items-center gap-1" onclick="toggleArea(this)" type="button">
+<span>Quận 10</span>
+</button>
+<button class="px-3.5 py-2 rounded-full font-semibold text-[13px] transition bg-paper text-muted hover:bg-slate-100 flex items-center gap-1" onclick="toggleArea(this)" type="button">
+<span>TP. Thủ Đức</span>
+</button>
+</div>
+</div>
+<!-- Vợt đang dùng -->
+<div class="space-y-1.5">
+<label class="block text-[12px] font-bold text-muted uppercase tracking-wider" for="racket">Vợt chính đang dùng</label>
+<div class="relative">
+<span class="material-symbols-rounded absolute left-3.5 top-1/2 -translate-y-1/2 text-court-600 text-[20px]">sports_tennis</span>
+<input class="w-full h-[50px] pl-11 pr-4 rounded-[14px] bg-paper text-ink-900 font-semibold text-[14.5px] placeholder-muted/60 focus:outline-none focus:bg-white focus:shadow-[0_0_0_2px_#1E5BFF] transition" id="racket" type="text" value="Yonex Astrox 88D Pro"/>
+</div>
+</div>
+</div>
+<!-- Card 3: Liên hệ & Quyền riêng tư -->
+<div class="bg-white rounded-[20px] p-5 shadow-[0_2px_12px_rgba(11,16,38,0.04)] space-y-4">
+<div class="flex items-center gap-2 pb-1">
+<div class="w-8 h-8 rounded-xl bg-blue-50 flex items-center justify-center text-court-600">
+<span class="material-symbols-rounded text-[20px]">shield_person</span>
+</div>
+<h2 class="text-[15px] font-extrabold text-ink-900 tracking-tight uppercase">Liên hệ &amp; Quyền riêng tư</h2>
+</div>
+<!-- Số điện thoại -->
+<div class="space-y-1.5">
+<label class="block text-[12px] font-bold text-muted uppercase tracking-wider">Số điện thoại</label>
+<div class="h-[50px] px-3.5 bg-paper rounded-[14px] flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-rounded text-muted text-[19px]">smartphone</span>
+<span class="font-num font-semibold text-ink-900 text-[14.5px]">+84 912 ••• 386</span>
+</div>
+<span class="inline-flex items-center gap-1 bg-emerald-50 text-emerald-700 font-bold text-[11.5px] px-2.5 py-1 rounded-full">
+<span class="material-symbols-rounded text-[14px]">verified</span>
+<span>Đã xác thực</span>
+</span>
+</div>
+</div>
+<!-- Email -->
+<div class="space-y-1.5">
+<label class="block text-[12px] font-bold text-muted uppercase tracking-wider">Email liên lạc</label>
+<div class="h-[50px] px-3.5 bg-paper rounded-[14px] flex items-center justify-between">
+<div class="flex items-center gap-2 truncate">
+<span class="material-symbols-rounded text-muted text-[19px]">mail</span>
+<span class="font-semibold text-ink-900 text-[14.5px] truncate">kiet•••@gmail.com</span>
+</div>
+<button class="shrink-0 font-bold text-[13px] text-court-600 hover:text-blue-700 active:scale-95 transition" type="button">
+            Xác minh
+          </button>
+</div>
+</div>
+<!-- Toggle quyền riêng tư -->
+<div class="pt-2">
+<div class="flex items-start justify-between gap-4 p-3.5 rounded-[16px] bg-paper">
+<div class="space-y-1">
+<div class="flex items-center gap-1.5">
+<span class="text-[13.5px] font-bold text-ink-900">Hiện SĐT cho thành viên CLB</span>
+</div>
+<p class="text-[12px] text-muted leading-relaxed">
+              Khi tắt, chỉ Trưởng &amp; Phó CLB Smashers Q7 mới có thể liên hệ số trực tiếp của bạn.
+            </p>
+</div>
+<!-- Switch Button -->
+<button aria-checked="false" class="privacy-switch relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full bg-slate-300 transition-colors duration-200 ease-in-out focus:outline-none" onclick="togglePrivacy(this)" role="switch" type="button">
+<span class="switch-thumb inline-block h-5 w-5 transform rounded-full bg-white shadow-md transition duration-200 ease-in-out translate-x-0.5 mt-0.5"></span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Bottom Fixed Save Bar -->
+<div class="fixed bottom-0 inset-x-0 z-40 bg-white/90 backdrop-blur-xl p-4 shadow-[0_-4px_20px_rgba(11,16,38,0.06)] pb-safe">
+<div class="max-w-md mx-auto">
+<button class="w-full h-[52px] rounded-[16px] bg-court-600 hover:bg-blue-600 active:scale-[0.98] text-white font-extrabold text-[16px] tracking-wide shadow-lg shadow-court-600/30 flex items-center justify-center gap-2 transition duration-150" onclick="handleSaveProfile()" type="button">
+<span class="material-symbols-rounded text-[21px]">save</span>
+<span>Lưu thay đổi</span>
+</button>
+</div>
+</div>
+<!-- Micro-interaction Toast -->
+<div class="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-ink-900 text-white px-5 py-3 rounded-full shadow-2xl flex items-center gap-2.5 transition-all duration-300 opacity-0 pointer-events-none translate-y-2" id="save-toast">
+<div class="w-5 h-5 rounded-full bg-lime-400 text-ink-900 flex items-center justify-center">
+<span class="material-symbols-rounded text-[14px] font-bold">check</span>
+</div>
+<span class="text-[13.5px] font-bold tracking-tight">Hồ sơ đã được lưu thành công!</span>
+</div>
+</div>
+<script>
+  function selectGender(btn) {
+    const parent = document.getElementById('gender-group');
+    parent.querySelectorAll('.gender-btn').forEach(b => {
+      b.className = 'gender-btn flex-1 h-full rounded-[10px] text-muted font-bold text-[13.5px] hover:text-ink-900 transition';
+    });
+    btn.className = 'gender-btn flex-1 h-full rounded-[10px] bg-court-600 text-white font-bold text-[13.5px] shadow-sm transition';
+  }
+
+  function selectHand(btn) {
+    const parent = document.getElementById('hand-group');
+    parent.querySelectorAll('.hand-btn').forEach(b => {
+      b.className = 'hand-btn h-[48px] rounded-[14px] bg-paper text-muted font-bold text-[14px] flex items-center justify-center gap-2 hover:bg-slate-100 transition';
+    });
+    btn.className = 'hand-btn h-[48px] rounded-[14px] bg-court-600 text-white font-bold text-[14px] flex items-center justify-center gap-2 shadow-sm transition';
+  }
+
+  function toggleChip(chip) {
+    const isSelected = chip.classList.contains('bg-court-600');
+    if (isSelected) {
+      chip.className = 'px-3.5 py-2 rounded-full font-semibold text-[13px] transition flex items-center gap-1.5 bg-paper text-muted hover:bg-slate-100';
+      const check = chip.querySelector('.material-symbols-rounded');
+      if (check) check.remove();
+    } else {
+      chip.className = 'px-3.5 py-2 rounded-full font-semibold text-[13px] transition flex items-center gap-1.5 bg-court-600 text-white shadow-sm';
+      const icon = document.createElement('span');
+      icon.className = 'material-symbols-rounded text-[16px]';
+      icon.innerText = 'check';
+      chip.prepend(icon);
+    }
+  }
+
+  function toggleArea(chip) {
+    const isSelected = chip.classList.contains('bg-court-600');
+    if (isSelected) {
+      chip.className = 'px-3.5 py-2 rounded-full font-semibold text-[13px] transition bg-paper text-muted hover:bg-slate-100 flex items-center gap-1';
+      const loc = chip.querySelector('.material-symbols-rounded');
+      if (loc) loc.remove();
+    } else {
+      chip.className = 'px-3.5 py-2 rounded-full font-semibold text-[13px] transition bg-court-600 text-white shadow-sm flex items-center gap-1';
+      if (!chip.querySelector('.material-symbols-rounded')) {
+        const icon = document.createElement('span');
+        icon.className = 'material-symbols-rounded text-[15px]';
+        icon.innerText = 'location_on';
+        chip.prepend(icon);
+      }
+    }
+  }
+
+  function togglePrivacy(toggle) {
+    const checked = toggle.getAttribute('aria-checked') === 'true';
+    const thumb = toggle.querySelector('.switch-thumb');
+    if (checked) {
+      toggle.setAttribute('aria-checked', 'false');
+      toggle.classList.remove('bg-court-600');
+      toggle.classList.add('bg-slate-300');
+      thumb.classList.remove('translate-x-5');
+      thumb.classList.add('translate-x-0.5');
+    } else {
+      toggle.setAttribute('aria-checked', 'true');
+      toggle.classList.remove('bg-slate-300');
+      toggle.classList.add('bg-court-600');
+      thumb.classList.remove('translate-x-0.5');
+      thumb.classList.add('translate-x-5');
+    }
+  }
+
+  function handleSaveProfile() {
+    const toast = document.getElementById('save-toast');
+    if (toast) {
+      toast.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', 'pointer-events-none', 'translate-y-2');
+      }, 2500);
+    }
+  }
+
+  // Bind top header save button if available
+  const topSaveBtn = document.getElementById('save-profile-btn');
+  if (topSaveBtn) {
+    topSaveBtn.addEventListener('click', handleSaveProfile);
+  }
+</script></main></body></html>

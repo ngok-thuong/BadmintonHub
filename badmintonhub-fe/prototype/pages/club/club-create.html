@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#F5F6FA">
+<title>Tạo CLB · SmashClub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="../../assets/js/theme.js"></script>
+<link rel="stylesheet" href="../../assets/css/app.css">
+<script src="../../assets/js/app.js" defer></script>
+<style>
+  /* Stepper */
+  .stepper { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); }
+  .stepper__line { position: absolute; top: 15px; left: 16.66%; right: 16.66%; height: 3px; border-radius: 3px; background: #E4E7F0; overflow: hidden; }
+  .stepper__line i { display: block; height: 100%; width: 0; background: var(--court); border-radius: inherit; transition: width .6s var(--ease-out); }
+  .st { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 700; color: var(--muted); transition: color .3s; }
+  .st b { width: 32px; height: 32px; border-radius: 99px; display: grid; place-items: center; background: #fff; box-shadow: inset 0 0 0 2px #E4E7F0; font: 700 13px "Space Grotesk"; color: var(--muted); transition: all .4s var(--ease-spring); }
+  .st.is-active { color: var(--ink); }
+  .st.is-active b { background: var(--court); color: #fff; box-shadow: 0 0 0 5px rgba(30,91,255,.15); transform: scale(1.08); }
+  .st.is-done b { background: var(--ink); color: var(--lime); box-shadow: none; }
+
+  .steps { position: relative; }
+  .steps.is-anim { overflow: hidden; margin: 0 -16px; padding: 0 16px; }
+  .step { display: flex; flex-direction: column; gap: 16px; }
+  .step[hidden] { display: none; }
+
+  /* Preview */
+  .mono-xl { width: 64px; height: 64px; border-radius: 20px; display: grid; place-items: center; font: 700 19px "Space Grotesk"; letter-spacing: -.03em; position: relative; transition: background .4s, color .4s; box-shadow: inset 0 -3px 0 rgba(11,16,38,.14), 0 10px 24px -10px rgba(0,0,0,.6); }
+  .mono-xl::after { content: ""; position: absolute; left: 11px; right: 11px; bottom: 11px; height: 2px; border-radius: 2px; background: currentColor; opacity: .35; }
+  .sw { width: 38px; height: 38px; border-radius: 13px; position: relative; transition: transform .25s var(--ease-spring); }
+  .sw.is-active { transform: scale(1.08); box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--court); }
+  .sw.is-active::after { content: "check"; font-family: "Material Symbols Rounded"; font-size: 20px; position: absolute; inset: 0; display: grid; place-items: center; color: inherit; }
+
+  /* Option cards */
+  .opt { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 18px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--line); text-align: left; width: 100%; transition: box-shadow .25s, background .25s, transform .2s var(--ease-spring); }
+  .opt:active { transform: scale(.985); }
+  .opt.is-active { box-shadow: inset 0 0 0 2px var(--court), 0 12px 28px -16px rgba(30,91,255,.6); background: #F7F9FF; }
+  .opt .radio { width: 22px; height: 22px; border-radius: 99px; box-shadow: inset 0 0 0 2px #C5C9D8; flex-shrink: 0; margin-top: 1px; position: relative; transition: box-shadow .25s; }
+  .opt.is-active .radio { box-shadow: inset 0 0 0 7px var(--court); }
+  .venue { padding: 12px; align-items: center; }
+
+  .dual { position: relative; height: 28px; }
+  .dual input { position: absolute; inset: 0; width: 100%; pointer-events: none; -webkit-appearance: none; appearance: none; background: none; height: 28px; margin: 0; }
+  .dual input::-webkit-slider-thumb { pointer-events: auto; -webkit-appearance: none; width: 26px; height: 26px; border-radius: 99px; background: #fff; border: 3px solid var(--court); box-shadow: 0 4px 10px -2px rgba(30,91,255,.5); cursor: grab; }
+  .dual input::-moz-range-thumb { pointer-events: auto; width: 20px; height: 20px; border-radius: 99px; background: #fff; border: 3px solid var(--court); cursor: grab; }
+  .dual .track { position: absolute; left: 0; right: 0; top: 11px; height: 6px; border-radius: 9px; background: #E4E7F0; }
+  .dual .track i { position: absolute; top: 0; bottom: 0; border-radius: 9px; background: var(--court); }
+
+  .q-wrap { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .45s var(--ease-out), opacity .3s; opacity: 0; }
+  .q-wrap.is-open { grid-template-rows: 1fr; opacity: 1; }
+  .q-wrap > div { overflow: hidden; }
+  .counter { font: 600 11px "Space Grotesk"; color: var(--muted); }
+</style>
+</head>
+<body>
+<header data-app-header data-kicker="Bước 1/3 · Thông tin" data-title="Tạo CLB mới" data-back="clubs"></header>
+
+<main class="app-main">
+  <!-- Stepper -->
+  <section class="stepper" aria-label="Các bước tạo CLB">
+    <div class="stepper__line"><i id="line"></i></div>
+    <div class="st is-active" data-st="1"><b>1</b>Thông tin</div>
+    <div class="st" data-st="2"><b>2</b>Sân &amp; lịch</div>
+    <div class="st" data-st="3"><b>3</b>Gia nhập</div>
+  </section>
+
+  <div class="steps" id="steps">
+    <!-- STEP 1 -->
+    <div class="step" data-step="1">
+      <article class="card-dark" style="perspective:900px">
+        <p class="kicker !text-white/55">Xem trước</p>
+        <div class="mt-2 flex items-center gap-3">
+          <span class="mono-xl" id="pv-mono" style="background:#D4FF3A;color:#0B1026">CLB</span>
+          <div class="min-w-0 flex-1">
+            <p class="text-h2 font-extrabold truncate" id="pv-name">Tên CLB của bạn</p>
+            <p class="text-[12.5px] text-white/60 truncate" id="pv-desc">Mô tả ngắn sẽ hiện ở đây</p>
+            <div class="mt-1.5 flex gap-1.5"><span class="chip chip-glass"><span class="ms ms-fill text-lime-400">shield_person</span>Bạn: Chủ nhiệm</span><span class="chip chip-glass" id="pv-count">1 thành viên</span></div>
+          </div>
+        </div>
+      </article>
+
+      <label class="field">
+        <span class="field-label">Tên CLB <span class="counter" id="c-name">0/40</span></span>
+        <input id="name" class="input" maxlength="40" placeholder="VD: Cầu Lông Sáng Phú Mỹ Hưng" autocomplete="off">
+      </label>
+
+      <div class="field">
+        <span class="field-label">Monogram &amp; màu <span class="hint">tối đa 3 ký tự</span></span>
+        <div class="flex items-center gap-3">
+          <input id="mono" class="input !w-[88px] text-center num !text-[18px] font-bold uppercase" maxlength="3" placeholder="CLB" autocomplete="off">
+          <div class="flex gap-2 flex-wrap" id="swatches" role="radiogroup" aria-label="Màu monogram">
+            <button class="sw is-active" style="background:#D4FF3A;color:#0B1026" data-bg="#D4FF3A" data-fg="#0B1026" aria-label="Lime"></button>
+            <button class="sw" style="background:#1E5BFF;color:#fff" data-bg="#1E5BFF" data-fg="#fff" aria-label="Xanh court"></button>
+            <button class="sw" style="background:linear-gradient(145deg,#FFC83D,#FF9F43);color:#0B1026" data-bg="linear-gradient(145deg,#FFC83D,#FF9F43)" data-fg="#0B1026" aria-label="Vàng"></button>
+            <button class="sw" style="background:#FF5A4E;color:#fff" data-bg="#FF5A4E" data-fg="#fff" aria-label="San hô"></button>
+            <button class="sw" style="background:#5B3FD1;color:#fff" data-bg="#5B3FD1" data-fg="#fff" aria-label="Tím"></button>
+            <button class="sw" style="background:#0E8C6B;color:#fff" data-bg="#0E8C6B" data-fg="#fff" aria-label="Xanh ngọc"></button>
+          </div>
+        </div>
+      </div>
+
+      <label class="field">
+        <span class="field-label">Mô tả <span class="counter" id="c-desc">0/160</span></span>
+        <textarea id="desc" class="input" maxlength="160" placeholder="Nhóm chơi sáng sớm, ưu tiên đánh đôi, vui là chính…"></textarea>
+      </label>
+    </div>
+
+    <!-- STEP 2 -->
+    <div class="step" data-step="2" hidden>
+      <div class="field">
+        <span class="field-label">Khu vực</span>
+        <div class="flex flex-wrap gap-2" data-chip-group id="area">
+          <button class="chip chip-lg chip-select is-active">Quận 7</button><button class="chip chip-lg chip-select">Quận 1</button><button class="chip chip-lg chip-select">Quận 3</button><button class="chip chip-lg chip-select">Quận 10</button><button class="chip chip-lg chip-select">Phú Nhuận</button><button class="chip chip-lg chip-select">Tân Bình</button><button class="chip chip-lg chip-select">Bình Thạnh</button><button class="chip chip-lg chip-select">Thủ Đức</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="field-label">Sân nhà <span class="hint">giữ sân cố định được giảm 10%</span></span>
+        <div class="flex flex-col gap-2" id="venues">
+          <button class="opt venue is-active" data-v="Sân Cầu Lông Tân Phong">
+            <span class="row-icon" style="background:#E6EDFF;color:#1E5BFF"><span class="ms">stadium</span></span>
+            <span class="flex-1 min-w-0"><b class="text-[14px] block">Sân Cầu Lông Tân Phong</b><span class="text-small text-muted block truncate">12 Nguyễn Thị Thập, Q7 · 6 sân · ★ 4,7</span><span class="text-[11.5px] font-semibold text-court-700">90.000 – 120.000 ₫/h</span></span>
+            <span class="text-right"><span class="num text-[13px] font-bold block">1,2 km</span><span class="radio inline-block mt-1"></span></span>
+          </button>
+          <button class="opt venue" data-v="Sân Kỳ Hòa">
+            <span class="row-icon" style="background:#FFF4D1;color:#9A6A00"><span class="ms">stadium</span></span>
+            <span class="flex-1 min-w-0"><b class="text-[14px] block">Sân Kỳ Hòa</b><span class="text-small text-muted block truncate">824 Sư Vạn Hạnh, Q10 · 5 sân · ★ 4,3</span><span class="text-[11.5px] font-semibold text-court-700">80.000 – 110.000 ₫/h</span></span>
+            <span class="text-right"><span class="num text-[13px] font-bold block">6,4 km</span><span class="radio inline-block mt-1"></span></span>
+          </button>
+          <button class="opt venue" data-v="Nhà thi đấu Rạch Miễu">
+            <span class="row-icon" style="background:#EDE7FF;color:#5B3FD1"><span class="ms">stadium</span></span>
+            <span class="flex-1 min-w-0"><b class="text-[14px] block">Nhà thi đấu Rạch Miễu</b><span class="text-small text-muted block truncate">1 Hoa Phượng, Phú Nhuận · 10 sân · ★ 4,6</span><span class="text-[11.5px] font-semibold text-court-700">110.000 – 150.000 ₫/h</span></span>
+            <span class="text-right"><span class="num text-[13px] font-bold block">7,1 km</span><span class="radio inline-block mt-1"></span></span>
+          </button>
+          <button class="opt venue" data-v="Sân Thần Sơn">
+            <span class="row-icon" style="background:#E0F7F1;color:#0E8C6B"><span class="ms">stadium</span></span>
+            <span class="flex-1 min-w-0"><b class="text-[14px] block">Sân Thần Sơn</b><span class="text-small text-muted block truncate">5 Trường Sơn, Tân Bình · 8 sân · ★ 4,5</span><span class="text-[11.5px] font-semibold text-court-700">100.000 – 140.000 ₫/h</span></span>
+            <span class="text-right"><span class="num text-[13px] font-bold block">9,8 km</span><span class="radio inline-block mt-1"></span></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="field-label">Lịch cố định <span class="hint" id="sched-hint">2 buổi/tuần · 19:30</span></span>
+        <div class="grid grid-cols-7 gap-1.5" data-chip-group="multi" id="days">
+          <button class="chip chip-select !h-10 !px-0 justify-center">T2</button><button class="chip chip-select !h-10 !px-0 justify-center is-active">T3</button><button class="chip chip-select !h-10 !px-0 justify-center">T4</button><button class="chip chip-select !h-10 !px-0 justify-center is-active">T5</button><button class="chip chip-select !h-10 !px-0 justify-center">T6</button><button class="chip chip-select !h-10 !px-0 justify-center">T7</button><button class="chip chip-select !h-10 !px-0 justify-center">CN</button>
+        </div>
+        <div class="grid grid-cols-6 gap-1.5 mt-1" data-chip-group id="times">
+          <button class="chip chip-select num !h-10 !px-0 justify-center !text-[12.5px]">06:00</button><button class="chip chip-select num !h-10 !px-0 justify-center !text-[12.5px]">08:00</button><button class="chip chip-select num !h-10 !px-0 justify-center !text-[12.5px]">12:00</button><button class="chip chip-select num !h-10 !px-0 justify-center !text-[12.5px]">17:30</button><button class="chip chip-select num !h-10 !px-0 justify-center !text-[12.5px] is-active">19:30</button><button class="chip chip-select num !h-10 !px-0 justify-center !text-[12.5px]">20:30</button>
+        </div>
+      </div>
+
+      <div class="field card">
+        <span class="field-label">Khoảng Elo mở cho người ngoài <label class="flex items-center gap-2 font-semibold text-muted text-[12px]">Không giới hạn<input type="checkbox" class="toggle !w-[40px] !h-[24px]" id="elo-any"></label></span>
+        <div id="elo-box">
+          <div class="flex items-baseline justify-between mt-1">
+            <p class="num text-h2" id="elo-val">1.250 – 1.650</p>
+            <p class="text-small text-muted" id="elo-rank">Bạc I → Bạch Kim I</p>
+          </div>
+          <div class="dual mt-2"><div class="track"><i id="elo-fill"></i></div>
+            <input type="range" id="elo-min" min="1000" max="1800" step="10" value="1250" aria-label="Elo tối thiểu">
+            <input type="range" id="elo-max" min="1000" max="1800" step="10" value="1650" aria-label="Elo tối đa">
+          </div>
+          <div class="flex justify-between text-[10.5px] text-muted font-semibold mt-1"><span>1.000</span><span>Elo của bạn 1.420</span><span>1.800</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 3 -->
+    <div class="step" data-step="3" hidden>
+      <div class="field">
+        <span class="field-label">Chế độ gia nhập</span>
+        <div class="flex flex-col gap-2" id="modes">
+          <button class="opt" data-mode="open">
+            <span class="row-icon" style="background:#F4FFD1;color:#5E7A00"><span class="ms">lock_open</span></span>
+            <span class="flex-1"><b class="text-[14.5px] block">Mở</b><span class="text-small text-muted block mt-0.5">Ai có link, QR hoặc tìm thấy CLB đều <b class="text-ink-900">vào ngay</b>, không cần duyệt.</span><span class="chip chip-lime-soft mt-1.5"><span class="ms">visibility</span>Hiện trong tìm kiếm</span></span>
+            <span class="radio"></span>
+          </button>
+          <button class="opt is-active" data-mode="approve">
+            <span class="row-icon" style="background:#E6EDFF;color:#1E5BFF"><span class="ms">how_to_reg</span></span>
+            <span class="flex-1"><b class="text-[14.5px] block">Duyệt <span class="chip chip-court ml-1 align-middle">Khuyên dùng</span></b><span class="text-small text-muted block mt-0.5">Người chơi gửi yêu cầu kèm lời nhắn. Chủ nhiệm hoặc người có quyền duyệt sẽ chấp nhận. Yêu cầu tự hết hạn sau 14 ngày.</span><span class="chip chip-lime-soft mt-1.5"><span class="ms">visibility</span>Hiện trong tìm kiếm</span></span>
+            <span class="radio"></span>
+          </button>
+          <button class="opt" data-mode="invite">
+            <span class="row-icon" style="background:#0B1026;color:#D4FF3A"><span class="ms">qr_code_2</span></span>
+            <span class="flex-1"><b class="text-[14.5px] block">Chỉ mời</b><span class="text-small text-muted block mt-0.5">Không hiện trong tìm kiếm. Chỉ vào được bằng QR hoặc mã mời bạn chia sẻ.</span><span class="chip mt-1.5"><span class="ms">visibility_off</span>Ẩn khỏi tìm kiếm</span></span>
+            <span class="radio"></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="card" id="q-card">
+        <div class="flex items-center gap-3">
+          <span class="row-icon" style="background:#FFF4D1;color:#9A6A00"><span class="ms">quiz</span></span>
+          <div class="flex-1"><p class="text-[14px] font-bold">Câu hỏi khi xin vào</p><p class="text-small text-muted" id="q-sub">Tuỳ chọn · tối đa 2 câu</p></div>
+          <input type="checkbox" class="toggle" id="q-on" aria-label="Bật câu hỏi">
+        </div>
+        <div class="q-wrap" id="q-wrap"><div>
+          <div class="flex flex-col gap-2 pt-3">
+            <input class="input" maxlength="80" value="Bạn thường chơi được những buổi nào?" aria-label="Câu hỏi 1">
+            <input class="input" maxlength="80" placeholder="Câu hỏi 2 (không bắt buộc)" aria-label="Câu hỏi 2">
+          </div>
+        </div></div>
+      </div>
+
+      <div class="field card">
+        <span class="field-label">Quỹ tháng mỗi người <span class="hint">có thể đổi sau</span></span>
+        <div class="input-icon"><span class="ms">payments</span><input id="fee" class="input money !text-[18px]" inputmode="numeric" value="150.000 ₫"></div>
+        <div class="flex flex-wrap gap-2 mt-1" data-chip-group id="fee-chips">
+          <button class="chip chip-lg chip-select" data-fee="0">Không thu</button><button class="chip chip-lg chip-select num" data-fee="100000">100.000</button><button class="chip chip-lg chip-select num is-active" data-fee="150000">150.000</button><button class="chip chip-lg chip-select num" data-fee="200000">200.000</button>
+        </div>
+        <p class="text-[11.5px] text-muted mt-1 flex gap-1.5"><span class="ms ms-xs mt-[1px]">account_balance</span>Tiền nằm ở tài khoản ngân hàng của CLB. App chỉ ghi sổ và đối soát, không giữ tiền hộ.</p>
+      </div>
+
+      <div class="card-soft !p-4">
+        <p class="kicker">Tóm tắt</p>
+        <div class="mt-2 flex items-center gap-3">
+          <span class="mono-xl !w-12 !h-12 !rounded-[15px] !text-[15px]" id="sum-mono" style="background:#D4FF3A;color:#0B1026">CLB</span>
+          <div class="min-w-0"><p class="text-h3 truncate" id="sum-name">—</p><p class="text-small text-muted" id="sum-line">—</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div class="action-bar">
+  <button class="btn btn-ghost btn-lg w-[56px] !px-0" id="prev" hidden aria-label="Bước trước"><span class="ms">arrow_back</span></button>
+  <button class="btn btn-primary btn-lg flex-1" id="next">Tiếp tục<span class="ms">arrow_forward</span></button>
+</div>
+
+<script>
+(() => {
+  const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const nf = new Intl.NumberFormat('vi-VN');
+  const LABELS = ['Thông tin', 'Sân & lịch', 'Gia nhập'];
+  let step = 1, monoTouched = false, color = { bg: '#D4FF3A', fg: '#0B1026' }, mode = 'approve';
+
+  /* ── Step 1: live preview ── */
+  const initials = (s) => {
+    const w = s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'D').replace(/^(CLB|Hoi|Cau Long)\s+/gi, '').split(/\s+/).filter(Boolean);
+    return (w.length >= 2 ? w.slice(0, 3).map((x) => x[0]).join('') : (w[0] || '').slice(0, 3)).toUpperCase() || 'CLB';
+  };
+  const paintMono = () => {
+    const m = $('#mono').value.trim().toUpperCase() || 'CLB';
+    ['#pv-mono', '#sum-mono'].forEach((id) => { const el = $(id); el.textContent = m; el.style.background = color.bg; el.style.color = color.fg; });
+  };
+  $('#name').addEventListener('input', (e) => {
+    const v = e.target.value;
+    $('#c-name').textContent = v.length + '/40';
+    $('#pv-name').textContent = v.trim() || 'Tên CLB của bạn';
+    if (!monoTouched) $('#mono').value = v.trim() ? initials(v) : '';
+    paintMono();
+  });
+  $('#mono').addEventListener('input', (e) => { monoTouched = true; e.target.value = e.target.value.toUpperCase(); paintMono(); const el = $('#pv-mono'); el.classList.remove('pop'); el.offsetWidth; el.classList.add('pop'); });
+  $('#desc').addEventListener('input', (e) => { $('#c-desc').textContent = e.target.value.length + '/160'; $('#pv-desc').textContent = e.target.value.trim() || 'Mô tả ngắn sẽ hiện ở đây'; });
+  $$('#swatches .sw').forEach((b) => b.addEventListener('click', () => {
+    $$('#swatches .sw').forEach((x) => x.classList.toggle('is-active', x === b));
+    color = { bg: b.dataset.bg, fg: b.dataset.fg }; paintMono();
+    const el = $('#pv-mono'); el.classList.remove('pop'); el.offsetWidth; el.classList.add('pop');
+  }));
+
+  /* ── Step 2 ── */
+  $$('#venues .opt').forEach((b) => b.addEventListener('click', () => $$('#venues .opt').forEach((x) => x.classList.toggle('is-active', x === b))));
+  const schedule = () => {
+    const d = $$('#days .is-active').map((x) => x.textContent), t = $('#times .is-active')?.textContent.replace(/[a-z_]/g, '') || '';
+    $('#sched-hint').textContent = d.length ? `${d.length} buổi/tuần · ${t}` : 'Chọn ít nhất 1 ngày';
+    return { d, t };
+  };
+  ['#days', '#times'].forEach((id) => $(id).addEventListener('click', () => setTimeout(schedule)));
+  const rank = (e) => e < 1100 ? 'Đồng' : e < 1300 ? 'Bạc ' + (e < 1167 ? 'III' : e < 1234 ? 'II' : 'I') : e < 1500 ? 'Vàng ' + (e < 1367 ? 'III' : e < 1434 ? 'II' : 'I') : e < 1700 ? 'Bạch Kim ' + (e < 1567 ? 'III' : e < 1634 ? 'II' : 'I') : 'Kim Cương';
+  const elo = (src) => {
+    const a = $('#elo-min'), b = $('#elo-max');
+    if (+a.value > +b.value - 50) { if (src === a) a.value = +b.value - 50; else b.value = +a.value + 50; }
+    const p = (v) => ((v - 1000) / 800) * 100;
+    $('#elo-fill').style.left = p(a.value) + '%'; $('#elo-fill').style.right = 100 - p(b.value) + '%';
+    $('#elo-val').textContent = `${nf.format(a.value)} – ${nf.format(b.value)}`;
+    $('#elo-rank').textContent = `${rank(+a.value)} → ${rank(+b.value)}`;
+  };
+  ['#elo-min', '#elo-max'].forEach((id) => $(id).addEventListener('input', (e) => elo(e.target)));
+  $('#elo-any').addEventListener('change', (e) => { $('#elo-box').style.opacity = e.target.checked ? .35 : 1; $('#elo-box').style.pointerEvents = e.target.checked ? 'none' : ''; });
+  elo();
+
+  /* ── Step 3 ── */
+  const setMode = (m) => {
+    mode = m;
+    $$('#modes .opt').forEach((x) => x.classList.toggle('is-active', x.dataset.mode === m));
+    const qOk = m === 'approve';
+    $('#q-card').style.opacity = qOk ? 1 : .5; $('#q-on').disabled = !qOk;
+    if (!qOk) { $('#q-on').checked = false; $('#q-wrap').classList.remove('is-open'); }
+    $('#q-sub').textContent = qOk ? 'Tuỳ chọn · tối đa 2 câu' : 'Chỉ dùng cho chế độ Duyệt';
+    summary();
+  };
+  $$('#modes .opt').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode)));
+  $('#q-on').addEventListener('change', (e) => $('#q-wrap').classList.toggle('is-open', e.target.checked));
+  $$('#fee-chips [data-fee]').forEach((b) => b.addEventListener('click', () => { $('#fee').value = +b.dataset.fee ? nf.format(b.dataset.fee) + ' ₫' : '0 ₫'; summary(); }));
+  $('#fee').addEventListener('blur', (e) => { const n = +e.target.value.replace(/\D/g, ''); e.target.value = nf.format(n) + ' ₫'; $$('#fee-chips [data-fee]').forEach((x) => x.classList.toggle('is-active', +x.dataset.fee === n)); summary(); });
+  const MODE_TXT = { open: 'Mở', approve: 'Duyệt', invite: 'Chỉ mời' };
+  function summary() {
+    const s = schedule();
+    $('#sum-name').textContent = $('#name').value.trim() || 'CLB mới';
+    $('#sum-line').textContent = `${$('#venues .is-active').dataset.v} · ${s.d.join(' · ')} ${s.t} · ${MODE_TXT[mode]} · quỹ ${$('#fee').value}/tháng`;
+  }
+
+  /* ── Step navigation with slide ── */
+  const header = () => $('.app-header__kicker');
+  function show(n) {
+    if (n === step) return;
+    const dir = n > step ? 1 : -1, from = $(`.step[data-step="${step}"]`), to = $(`.step[data-step="${n}"]`), box = $('#steps');
+    step = n;
+    $$('.st').forEach((s) => { const k = +s.dataset.st; s.classList.toggle('is-active', k === n); s.classList.toggle('is-done', k < n); s.querySelector('b').innerHTML = k < n ? '<span class="ms ms-sm">check</span>' : k; });
+    $('#line').style.width = ((n - 1) / 2) * 100 + '%';
+    if (header()) header().textContent = `Bước ${n}/3 · ${LABELS[n - 1]}`;
+    $('#prev').hidden = n === 1;
+    $('#next').innerHTML = n === 3 ? '<span class="ms">rocket_launch</span>Tạo CLB' : 'Tiếp tục<span class="ms">arrow_forward</span>';
+    $('#next').classList.toggle('btn-lime', n === 3); $('#next').classList.toggle('btn-primary', n !== 3);
+    if (n === 3) summary();
+    scrollTo({ top: 0, behavior: SC.reduced ? 'auto' : 'smooth' });
+    if (SC.reduced) { from.hidden = true; to.hidden = false; return; }
+    box.classList.add('is-anim');
+    const h0 = box.offsetHeight;
+    from.style.position = 'absolute'; from.style.left = '16px'; from.style.right = '16px'; from.style.top = '0';
+    to.hidden = false;
+    const h1 = to.offsetHeight;
+    box.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }], { duration: 480, easing: 'cubic-bezier(.16,1,.3,1)' });
+    from.animate([{ transform: 'none', opacity: 1 }, { transform: `translateX(${-dir * 40}%)`, opacity: 0 }], { duration: 380, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'forwards' }).onfinish = () => { from.hidden = true; from.style.cssText = ''; from.getAnimations().forEach((a) => a.cancel()); };
+    to.animate([{ transform: `translateX(${dir * 60}%)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 520, easing: 'cubic-bezier(.16,1,.3,1)' }).onfinish = () => box.classList.remove('is-anim');
+    [...to.children].forEach((c, i) => c.animate([{ transform: 'translateY(14px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 520, delay: 80 + i * 60, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' }));
+  }
+  const fail = (el, msg) => { el.classList.remove('shake'); el.offsetWidth; el.classList.add('shake'); el.focus?.(); SC.toast(msg, 'error'); };
+  $('#next').addEventListener('click', () => {
+    if (step === 1 && $('#name').value.trim().length < 3) return fail($('#name'), 'Tên CLB cần ít nhất 3 ký tự');
+    if (step === 2 && !schedule().d.length) return fail($('#days'), 'Chọn ít nhất 1 ngày chơi cố định');
+    if (step < 3) return show(step + 1);
+    // Create
+    const btn = $('#next'); btn.disabled = true; btn.innerHTML = '<span class="ms spin">progress_activity</span>Đang tạo…';
+    setTimeout(() => {
+      SC.confetti(120);
+      const name = $('#name').value.trim();
+      SC.toast(`Đã tạo ${name} · bạn là Chủ nhiệm`, 'celebration');
+      const q = new URLSearchParams({ new: '1', name, mono: $('#mono').value.trim().toUpperCase() || initials(name), bg: color.bg, fg: color.fg, mode });
+      setTimeout(() => (location.href = 'club-invite.html?' + q), 1500);
+    }, 650);
+  });
+  $('#prev').addEventListener('click', () => show(step - 1));
+  // ?step=2|3 for quick review
+  const s0 = +new URLSearchParams(location.search).get('step');
+  if (s0 > 1) addEventListener('load', () => { $('#name').value = 'Cầu Lông Sáng Phú Mỹ Hưng'; $('#name').dispatchEvent(new Event('input')); for (let i = 2; i <= Math.min(3, s0); i++) show(i); });
+})();
+</script>
+</body>
+</html>

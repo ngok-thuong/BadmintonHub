@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#F5F6FA">
+<title>Tham gia CLB · SmashClub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="../../assets/js/theme.js"></script>
+<link rel="stylesheet" href="../../assets/css/app.css">
+<script src="../../assets/js/app.js" defer></script>
+<style>
+  body.no-nav .app-main { padding-bottom: calc(var(--safe-b) + 150px); }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .steps i { height: 5px; border-radius: 9px; background: #E4E7F0; overflow: hidden; position: relative; }
+  .steps i::after { content: ""; position: absolute; inset: 0; background: var(--court); border-radius: inherit; transform: scaleX(0); transform-origin: left; transition: transform .9s var(--ease-out); }
+  .steps i.is-on::after { transform: scaleX(1); }
+  .steps i.done::after { transform: scaleX(1); transition: none; }
+  .code { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+  .code input { width: 100%; height: 50px; border-radius: 13px; border: 1.5px solid rgba(255,255,255,.12); background: rgba(255,255,255,.06); color: var(--lime); text-align: center; outline: none;
+    font-family: "Space Grotesk", monospace; font-size: 20px; font-weight: 700; text-transform: uppercase; caret-color: var(--lime); transition: border-color .2s, background .2s, transform .25s var(--ease-spring); }
+  .code input::placeholder { color: rgba(255,255,255,.22); }
+  .code input:focus { border-color: var(--lime); background: rgba(212,255,58,.08); transform: translateY(-2px); }
+  .code input.bump { animation: bump .3s var(--ease-spring); }
+  @keyframes bump { 0% { transform: scale(.82); } 60% { transform: scale(1.1); } 100% { transform: scale(1); } }
+  .code.is-error input { border-color: var(--coral); color: #FFC2BC; }
+  .club-row { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 16px; background: var(--paper); transition: transform .2s var(--ease-spring), background .2s; }
+  .club-row:active { transform: scale(.98); background: #EEF0F6; }
+  .mono { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; font-weight: 800; font-size: 13px; color: #fff; flex-shrink: 0; }
+</style>
+</head>
+<body>
+<header data-app-header data-kicker="Bước 3/3 · Gia nhập CLB" data-title="Vào sân cùng CLB" data-back="onboarding-profile"></header>
+
+<main class="app-main">
+  <div>
+    <div class="steps" aria-label="Bước 3 trên 3"><i class="done"></i><i class="done"></i><i id="step3"></i></div>
+    <div class="mt-1.5 flex justify-between text-[11px] font-bold"><span class="text-court-600">Bước cuối cùng</span><span class="num text-muted" id="pct">67%</span></div>
+    <div class="mt-3">
+      <h1 class="text-h1">Tham gia một CLB</h1>
+      <p class="mt-1.5 text-[13.5px] text-muted">Chơi cùng nhóm cố định để được ghép cặp, chia tiền sân minh bạch và leo bảng Elo.</p>
+    </div>
+  </div>
+
+  <!-- QR / invite code -->
+  <section class="card-dark">
+    <div class="flex items-start gap-3">
+      <div class="w-11 h-11 rounded-2xl bg-white/10 grid place-items-center text-lime-400 shrink-0"><span class="ms">qr_code_scanner</span></div>
+      <div class="flex-1">
+        <div class="flex items-center gap-2"><h2 class="text-h3">Quét QR / nhập mã mời</h2><span class="chip chip-lime">NHANH</span></div>
+        <p class="mt-0.5 text-small text-white/65">Nhận mã 6 ký tự từ Chủ nhiệm hoặc quét mã dán tại sân</p>
+      </div>
+    </div>
+    <div class="code mt-4" id="code">
+      <input maxlength="1" placeholder="•" aria-label="Ký tự 1" autocapitalize="characters" autocomplete="off">
+      <input maxlength="1" placeholder="•" aria-label="Ký tự 2" autocapitalize="characters" autocomplete="off">
+      <input maxlength="1" placeholder="•" aria-label="Ký tự 3" autocapitalize="characters" autocomplete="off">
+      <input maxlength="1" placeholder="•" aria-label="Ký tự 4" autocapitalize="characters" autocomplete="off">
+      <input maxlength="1" placeholder="•" aria-label="Ký tự 5" autocapitalize="characters" autocomplete="off">
+      <input maxlength="1" placeholder="•" aria-label="Ký tự 6" autocapitalize="characters" autocomplete="off">
+    </div>
+    <p class="mt-2 text-[11.5px] text-white/50 flex items-center gap-1"><span class="ms ms-xs">info</span>Ví dụ: <b class="num text-white/80">Q7SMSH</b> · tự mở trang CLB khi đủ 6 ký tự</p>
+    <div class="mt-4 flex gap-2">
+      <a href="../invite/scan.html" class="btn btn-lime flex-1"><span class="ms">photo_camera</span>Mở camera quét QR</a>
+      <button class="btn btn-glass" id="go" disabled>Xác nhận</button>
+    </div>
+  </section>
+
+  <!-- Suggestions -->
+  <section class="card">
+    <div class="section-head">
+      <div class="flex items-center gap-2.5">
+        <div class="row-icon !w-9 !h-9" style="background:#E6EDFF;color:#1E5BFF"><span class="ms ms-sm">near_me</span></div>
+        <div><h2 class="section-title !text-[15px]">Gợi ý CLB cho bạn</h2><p class="text-[11.5px] text-muted">TP.HCM · CLB đang mở cửa đón thành viên</p></div>
+      </div>
+      <a href="../club/club-discover.html" class="link">Tất cả</a>
+    </div>
+    <div class="flex flex-col gap-2">
+      <a href="../club/club-join.html?code=TDCLUB" class="club-row">
+        <span class="mono" style="background:#0E8C6B">TĐC</span>
+        <div class="flex-1 min-w-0">
+          <p class="flex items-center gap-1 text-[13.5px] font-bold"><span class="truncate">Badminton Thủ Đức Club</span><span class="ms ms-xs ms-fill text-court-600">verified</span></p>
+          <p class="mt-0.5 flex items-center gap-1.5 text-[11.5px] text-muted"><span>42 TV</span>·<span>T3 · T5 · CN</span><span class="chip chip-lime-soft !h-5 !px-1.5 !text-[10px]">MỞ</span></p>
+        </div>
+        <span class="btn btn-sm btn-primary">Xem</span>
+      </a>
+      <a href="../club/club-join.html?code=VPTRUA" class="club-row">
+        <span class="mono" style="background:#1E5BFF">VP</span>
+        <div class="flex-1 min-w-0">
+          <p class="text-[13.5px] font-bold truncate">Kèo Trưa Văn Phòng Q1</p>
+          <p class="mt-0.5 flex items-center gap-1.5 text-[11.5px] text-muted"><span>28 TV</span>·<span>Trưa T2 – T6</span><span class="chip chip-lime-soft !h-5 !px-1.5 !text-[10px]">MỞ</span></p>
+        </div>
+        <span class="btn btn-sm btn-primary">Xem</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- Create club -->
+  <a href="../club/club-create.html" class="card flex items-center gap-3">
+    <div class="row-icon !w-11 !h-11 !rounded-2xl" style="background:#F4FFD1;color:#5E7A00"><span class="ms">group_add</span></div>
+    <div class="flex-1 min-w-0">
+      <p class="text-[14.5px] font-bold">Tạo CLB mới</p>
+      <p class="text-small text-muted">Làm Chủ nhiệm, tự xếp lịch sân và mời bạn bè</p>
+    </div>
+    <span class="w-8 h-8 rounded-full bg-paper grid place-items-center text-muted"><span class="ms ms-sm">chevron_right</span></span>
+  </a>
+</main>
+
+<div class="action-bar flex-col !gap-1.5">
+  <button class="btn btn-primary btn-lg btn-block" data-success="Hoàn tất! Chào mừng bạn đến SmashClub" data-toast-icon="celebration" data-confetti data-delay="1500" data-href="../home/home.html">Hoàn tất & vào Trang chủ<span class="ms">arrow_forward</span></button>
+  <button class="h-9 text-[13px] font-semibold text-muted" data-success="Bạn có thể tham gia CLB sau ở tab CLB" data-toast-icon="schedule" data-confetti data-href="../home/home.html">Để sau, xem Trang chủ trước</button>
+</div>
+
+<script>
+  (function () {
+    setTimeout(() => {
+      document.getElementById('step3').classList.add('is-on');
+      const pct = document.getElementById('pct');
+      pct.dataset.from = 67; pct.dataset.count = 100; pct.dataset.format = 'percent'; pct.dataset.duration = 900; SC.countUp(pct);
+    }, 300);
+    const ALPHA = /[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]/;
+    const boxes = [...document.querySelectorAll('#code input')];
+    const wrap = document.getElementById('code'), go = document.getElementById('go');
+    const val = () => boxes.map((b) => b.value).join('');
+    const open = () => { if (val().length === 6) setTimeout(() => (location.href = '../club/club-join.html?code=' + val()), 380); };
+    function set(i, c) { boxes[i].value = c; if (c) { boxes[i].classList.remove('bump'); boxes[i].offsetWidth; boxes[i].classList.add('bump'); } }
+    function sync() { go.disabled = val().length !== 6; if (val().length === 6) { go.classList.remove('pop'); go.offsetWidth; go.classList.add('pop'); open(); } }
+    function fill(str) {
+      const s = [...(str || '').toUpperCase()].filter((c) => ALPHA.test(c)).slice(0, 6);
+      boxes.forEach((b, i) => set(i, s[i] || ''));
+      boxes[Math.min(s.length, 5)].focus(); sync();
+    }
+    boxes.forEach((b, i) => {
+      b.addEventListener('input', () => {
+        const raw = b.value.toUpperCase();
+        if (raw.length > 1) return fill(raw);
+        if (raw && !ALPHA.test(raw)) { b.value = ''; wrap.classList.remove('shake'); wrap.offsetWidth; wrap.classList.add('shake'); SC.toast('Mã chỉ gồm chữ in hoa và số, không có O, I, 0, 1', 'error'); return; }
+        set(i, raw); if (raw && i < 5) boxes[i + 1].focus(); sync();
+      });
+      b.addEventListener('keydown', (e) => { if (e.key === 'Backspace' && !b.value && i > 0) { boxes[i - 1].value = ''; boxes[i - 1].focus(); sync(); } });
+      b.addEventListener('paste', (e) => { e.preventDefault(); fill(e.clipboardData.getData('text')); });
+    });
+    go.addEventListener('click', open);
+  })();
+</script>
+</body>
+</html>

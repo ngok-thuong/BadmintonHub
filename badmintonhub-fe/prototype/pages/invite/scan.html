@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#F5F6FA">
+<title>Quét QR · SmashClub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="../../assets/js/theme.js"></script>
+<link rel="stylesheet" href="../../assets/css/app.css">
+<script src="../../assets/js/app.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+<script src="../../assets/js/qr.js" defer></script>
+<!-- jsQR không có trên cdnjs (404 khi kiểm tra), dùng jsDelivr -->
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js" defer></script>
+<style>
+  body { background: #000; color: #fff; overflow: hidden; }
+  .scan { position: fixed; inset: 0; margin: 0 auto; max-width: var(--app-w); overflow: hidden; display: flex; flex-direction: column; background: #000; isolation: isolate; }
+
+  /* Camera + fallback backdrop */
+  .cam, .fake { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; }
+  .cam { object-fit: cover; opacity: 0; transition: opacity .6s; }
+  .cam.is-on { opacity: 1; }
+  .fake { overflow: hidden; transition: opacity .6s; }
+  .fake.is-off { opacity: 0; }
+  .fake__floor { position: absolute; inset: -12%; filter: blur(7px) saturate(1.1); animation: handheld 9s ease-in-out infinite;
+    background:
+      linear-gradient(90deg, transparent 18%, rgba(255,255,255,.55) 18.6%, transparent 19.4%, transparent 80.6%, rgba(255,255,255,.55) 81.4%, transparent 82%),
+      linear-gradient(0deg, transparent 47%, rgba(255,255,255,.5) 47.6%, transparent 48.4%),
+      linear-gradient(0deg, transparent 22%, rgba(255,255,255,.4) 22.5%, transparent 23.2%, transparent 76.8%, rgba(255,255,255,.4) 77.5%, transparent 78%),
+      linear-gradient(90deg, transparent 49.4%, rgba(255,255,255,.45) 49.7%, transparent 50.6%),
+      radial-gradient(80% 60% at 50% 30%, #2E7D5B 0%, #1C5A43 55%, #0E2E26 100%); }
+  .fake__net { position: absolute; left: -10%; right: -10%; top: 44%; height: 34px; filter: blur(5px); opacity: .65; background: repeating-linear-gradient(90deg, rgba(255,255,255,.35) 0 2px, transparent 2px 9px), linear-gradient(#fff, #fff) top / 100% 3px no-repeat; animation: handheld 9s ease-in-out infinite; }
+  .fake__light { position: absolute; width: 220px; height: 220px; border-radius: 50%; top: -60px; right: -40px; background: radial-gradient(circle, rgba(255,247,200,.55), transparent 65%); filter: blur(10px); }
+  .fake::after { content: ""; position: absolute; inset: 0; background: radial-gradient(120% 80% at 50% 40%, transparent 40%, rgba(0,0,0,.65)); }
+  @keyframes handheld { 0%, 100% { transform: translate(0, 0) rotate(0); } 25% { transform: translate(6px, -4px) rotate(.4deg); } 50% { transform: translate(-4px, 5px) rotate(-.3deg); } 75% { transform: translate(-6px, -2px) rotate(.2deg); } }
+
+  /* Top bar */
+  .top { position: relative; z-index: 5; display: flex; align-items: center; gap: 10px; padding: calc(var(--safe-t) + 12px) 14px 6px; }
+  .round { width: 44px; height: 44px; border-radius: 99px; display: grid; place-items: center; background: rgba(0,0,0,.42); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,.14); transition: background .25s, color .25s, transform .2s var(--ease-spring); }
+  .round:active { transform: scale(.9); }
+  .round.is-on { background: var(--lime); color: var(--ink); border-color: var(--lime); box-shadow: 0 0 24px rgba(212,255,58,.55); }
+
+  /* Viewfinder */
+  .vf { position: relative; flex: 1; min-height: 260px; }
+  .frame { --fs: 236px; --fx: 0px; --fy: 0px; position: absolute; left: calc(50% + var(--fx) - var(--fs) / 2); top: calc(50% + var(--fy) - var(--fs) / 2); width: var(--fs); height: var(--fs); border-radius: 30px; box-shadow: 0 0 0 200vmax rgba(0,0,0,.5); transition: all .55s var(--ease-spring); z-index: 2; pointer-events: none; }
+  .frame i.c { position: absolute; width: 46px; height: 46px; border: 5px solid var(--lime); filter: drop-shadow(0 0 8px rgba(212,255,58,.55)); transition: all .45s var(--ease-spring); }
+  .frame .tl { top: -3px; left: -3px; border-right: 0; border-bottom: 0; border-radius: 30px 0 0 0; }
+  .frame .tr { top: -3px; right: -3px; border-left: 0; border-bottom: 0; border-radius: 0 30px 0 0; }
+  .frame .bl { bottom: -3px; left: -3px; border-right: 0; border-top: 0; border-radius: 0 0 0 30px; }
+  .frame .br { bottom: -3px; right: -3px; border-left: 0; border-top: 0; border-radius: 0 0 30px 0; }
+  .frame:not(.is-lock) i.c { animation: breathe 2.4s ease-in-out infinite; }
+  @keyframes breathe { 50% { transform: scale(.94); } }
+  .frame .tl { transform-origin: 100% 100%; } .frame .tr { transform-origin: 0 100%; } .frame .bl { transform-origin: 100% 0; } .frame .br { transform-origin: 0 0; }
+  .laser { position: absolute; left: 16px; right: 16px; top: 12px; height: 3px; border-radius: 3px; background: linear-gradient(90deg, transparent, var(--lime), transparent); box-shadow: 0 0 16px 4px rgba(212,255,58,.55); animation: laser 2.3s cubic-bezier(.45,0,.55,1) infinite; }
+  .laser::after { content: ""; position: absolute; left: 0; right: 0; bottom: 3px; height: 60px; background: linear-gradient(to top, rgba(212,255,58,.18), transparent); }
+  @keyframes laser { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(calc(var(--fs) - 30px)); } }
+  .frame.is-lock { border-radius: 22px; box-shadow: 0 0 0 200vmax rgba(0,0,0,.62), inset 0 0 0 2px rgba(212,255,58,.5), 0 0 40px 4px rgba(212,255,58,.35); }
+  .frame.is-lock i.c { width: 34px; height: 34px; }
+  .frame.is-lock .laser { opacity: 0; transition: opacity .2s; }
+  .frame.is-err i.c { border-color: var(--coral); filter: drop-shadow(0 0 8px rgba(255,90,78,.6)); }
+  .tick { position: absolute; left: 50%; top: 50%; width: 76px; height: 76px; margin: -38px 0 0 -38px; border-radius: 99px; background: var(--lime); color: var(--ink); display: grid; place-items: center; transform: scale(0); box-shadow: 0 0 0 10px rgba(212,255,58,.25), 0 10px 30px rgba(0,0,0,.4); z-index: 3; }
+  .tick .ms { font-size: 46px; font-variation-settings: "FILL" 1, "wght" 800; }
+  .frame.is-lock .tick { animation: tick-in .6s .25s var(--ease-spring) forwards; }
+  @keyframes tick-in { to { transform: scale(1); } }
+
+  .sim-qr { position: absolute; left: 50%; top: 50%; z-index: 1; transform: translate(-50%, -50%) scale(.5) rotate(-12deg); opacity: 0; filter: blur(6px); transition: all .7s var(--ease-out); }
+  .sim-qr.is-in { opacity: 1; transform: translate(-50%, -50%) rotate(-3deg); filter: blur(0); }
+  .sim-qr .scqr { padding: 10px; border-radius: 16px; }
+
+  .hint { position: absolute; left: 0; right: 0; bottom: 6px; z-index: 3; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; padding: 0 16px; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 99px; background: rgba(0,0,0,.5); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); font-size: 12.5px; font-weight: 600; border: 1px solid rgba(255,255,255,.12); }
+  .pill.is-warn { background: rgba(255,200,61,.16); color: #FFE08A; border-color: rgba(255,200,61,.3); }
+  .result { position: absolute; left: 50%; bottom: 8px; z-index: 4; transform: translate(-50%, 30px); opacity: 0; transition: all .5s var(--ease-spring); width: calc(100% - 48px); max-width: 340px; }
+  .result.is-in { transform: translate(-50%, 0); opacity: 1; }
+
+  /* Bottom panel */
+  .panel { position: relative; z-index: 5; margin: 0 10px calc(var(--safe-b) + 10px); padding: 14px; border-radius: 26px; background: rgba(11,16,38,.86); backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4); border: 1px solid rgba(255,255,255,.1); animation: panel-in .7s .15s var(--ease-spring) both; }
+  @keyframes panel-in { from { transform: translateY(40px); opacity: 0; } }
+  .sim { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 16px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.1); text-align: left; transition: transform .2s var(--ease-spring), background .2s; }
+  .sim:active { transform: scale(.96); }
+  .sim .ic { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; flex-shrink: 0; }
+
+  .code-in { position: relative; display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+  .code-in input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; caret-color: transparent; z-index: 2; cursor: text; letter-spacing: 40px; }
+  .cell { height: 52px; border-radius: 14px; background: rgba(255,255,255,.07); border: 1.5px solid rgba(255,255,255,.12); display: grid; place-items: center; font: 700 24px/1 "Space Grotesk", monospace; color: #fff; transition: border-color .2s, background .2s, transform .25s var(--ease-spring); }
+  .cell:nth-child(4) { margin-left: 6px; }
+  .cell.is-filled { animation: pop .3s var(--ease-spring); background: rgba(255,255,255,.12); }
+  .code-in.is-focus .cell.is-cur { border-color: var(--lime); box-shadow: 0 0 0 3px rgba(212,255,58,.18); }
+  .code-in.is-focus .cell.is-cur::after { content: ""; width: 2px; height: 24px; background: var(--lime); animation: caret 1s steps(1) infinite; }
+  @keyframes caret { 50% { opacity: 0; } }
+  .code-in.is-ok .cell { border-color: var(--lime); background: rgba(212,255,58,.16); color: var(--lime); }
+  .code-in.is-err .cell { border-color: var(--coral); background: rgba(255,90,78,.14); color: #FFB4AD; }
+</style>
+</head>
+<body data-statusbar="light">
+<div class="scan" id="scan">
+  <video class="cam" id="cam" playsinline muted autoplay></video>
+  <div class="fake" id="fake" aria-hidden="true"><i class="fake__floor"></i><i class="fake__net"></i><i class="fake__light"></i></div>
+
+  <div class="top">
+    <button class="round" id="close" aria-label="Đóng"><span class="ms">close</span></button>
+    <div class="flex-1 text-center">
+      <p class="text-[16px] font-extrabold leading-5">Quét mã QR</p>
+      <p class="text-[11.5px] text-white/60">Buổi giao lưu hoặc lời mời vào CLB</p>
+    </div>
+    <button class="round" id="flash" aria-label="Đèn flash"><span class="ms">flashlight_off</span></button>
+  </div>
+
+  <div class="vf" id="vf">
+    <div class="sim-qr" id="sim-qr"></div>
+    <div class="frame" id="frame">
+      <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+      <i class="laser"></i>
+      <span class="tick"><span class="ms">check</span></span>
+    </div>
+    <div class="hint" id="hint">
+      <span class="pill" id="status"><span class="ms ms-sm spin">progress_activity</span>Đang mở camera…</span>
+    </div>
+    <div class="result" id="result"></div>
+  </div>
+
+  <div class="panel">
+    <p class="kicker !text-white/50 mb-2">Giả lập quét (demo)</p>
+    <div class="grid grid-cols-2 gap-2">
+      <button class="sim" data-sim="session"><span class="ic" style="background:#D4FF3A;color:#0B1026"><span class="ms ms-sm">sports_tennis</span></span><span class="min-w-0"><b class="block text-[12.5px] leading-4">Quét QR buổi tối nay</b><span class="text-[11px] text-white/55 num">8QXK2M</span></span></button>
+      <button class="sim" data-sim="club"><span class="ic" style="background:#1E5BFF;color:#fff"><span class="ms ms-sm">groups</span></span><span class="min-w-0"><b class="block text-[12.5px] leading-4">Quét QR CLB Smashers Q7</b><span class="text-[11px] text-white/55 num">Q7SMSH</span></span></button>
+    </div>
+
+    <div class="mt-3 flex items-center justify-between">
+      <p class="text-[12.5px] font-bold">Hoặc nhập mã 6 ký tự</p>
+      <p class="text-[11px] text-white/50" id="code-msg">Không có chữ O, I, số 0, 1</p>
+    </div>
+    <label class="code-in mt-2" id="code-in">
+      <input id="code" type="text" inputmode="text" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" maxlength="6" aria-label="Mã mời 6 ký tự">
+      <span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span>
+    </label>
+
+    <button class="btn btn-glass btn-block mt-3" data-toast="Chọn ảnh chụp màn hình có QR · bản sau sẽ đọc được QR từ ảnh" data-toast-icon="photo_library"><span class="ms">photo_library</span>Chọn ảnh QR từ thư viện</button>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const $ = (s) => document.querySelector(s);
+  const vib = (p) => { try { if (navigator.userActivation?.hasBeenActive !== false) navigator.vibrate?.(p); } catch (e) {} };
+  const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const CODES = {
+    '8QXK2M': { type: 's', name: 'Giao lưu thường kỳ Thứ 5', sub: 'Tối nay 19:30 · Sân Tân Phong · còn 1/8 slot' },
+    'R4TW7N': { type: 's', name: 'Giao lưu thường kỳ Thứ 7', sub: 'Thứ 7 22/11 07:00 · Sân Tân Phong · còn 5/8 slot' },
+    'Q7SMSH': { type: 'c', name: 'CLB Smashers Q7', sub: '24 thành viên · chế độ Duyệt' },
+    'PMH6AM': { type: 'c', name: 'Cầu Lông Sáng Phú Mỹ Hưng', sub: '12 thành viên · chế độ Duyệt' },
+    'TDCLUB': { type: 'c', name: 'Badminton Thủ Đức Club', sub: '42 thành viên · chế độ Mở' },
+  };
+  const target = (type, code) => type === 's' ? `../sessions/session-join.html?code=${code}` : `../club/club-join.html?code=${code}`;
+
+  const video = $('#cam'), fake = $('#fake'), frame = $('#frame'), status = $('#status'), vf = $('#vf');
+  let stream = null, track = null, torch = false, busy = false, lastBad = { t: '', at: 0 }, stopLoop = false;
+
+  /* ── Close ── */
+  $('#close').addEventListener('click', () => { stopCam(); SC.goBack('home'); });
+
+  /* ── Status pill ── */
+  function setStatus(html, warn) { status.className = 'pill' + (warn ? ' is-warn' : ''); status.innerHTML = html; }
+
+  /* ── Camera ── */
+  function fallback(reason) {
+    fake.classList.remove('is-off'); video.classList.remove('is-on');
+    setStatus(`<span class="ms ms-sm">videocam_off</span>${reason} · đang giả lập`, true);
+    status.insertAdjacentHTML('afterend', '<span class="text-[11.5px] text-white/60">Dùng nút giả lập hoặc nhập mã bên dưới</span>');
+  }
+  function stopCam() { stopLoop = true; try { stream?.getTracks().forEach((t) => t.stop()); } catch (e) {} stream = null; }
+  async function startCam() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return fallback('Thiết bị không hỗ trợ camera');
+    let timedOut = false;
+    const timer = new Promise((_, rej) => setTimeout(() => { timedOut = true; rej(Object.assign(new Error('timeout'), { name: 'TimeoutError' })); }, 6000));
+    const req = navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } } });
+    req.then((s) => { if (timedOut) s.getTracks().forEach((t) => t.stop()); }, () => {});
+    try { stream = await Promise.race([req, timer]); }
+    catch (e) {
+      const why = e.name === 'NotAllowedError' || e.name === 'SecurityError' ? 'Chưa cấp quyền camera' : e.name === 'TimeoutError' ? 'Camera không phản hồi' : 'Không tìm thấy camera';
+      return fallback(why);
+    }
+    track = stream.getVideoTracks()[0];
+    video.srcObject = stream;
+    try { await video.play(); } catch (e) {}
+    video.classList.add('is-on'); fake.classList.add('is-off');
+    setStatus('<span class="live-dot"></span>Đưa mã QR vào trong khung');
+    loop();
+  }
+
+  /* ── Decode loop (jsQR) ── */
+  const cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently: true });
+  let lastT = 0;
+  function loop(t = 0) {
+    if (stopLoop) return;
+    requestAnimationFrame(loop);
+    if (busy || t - lastT < 140 || video.readyState < 2 || !window.jsQR) return;
+    lastT = t;
+    const vw = video.videoWidth, vh = video.videoHeight; if (!vw) return;
+    const k = Math.min(1, 640 / Math.max(vw, vh)); cv.width = Math.round(vw * k); cv.height = Math.round(vh * k);
+    cx.drawImage(video, 0, 0, cv.width, cv.height);
+    const img = cx.getImageData(0, 0, cv.width, cv.height);
+    const r = window.jsQR(img.data, img.width, img.height, { inversionAttempts: 'dontInvert' });
+    if (r && r.data) handle(r.data, mapBox(r.location, k, vw, vh));
+  }
+  // Map QR corners (video px) → offset/size relative to the viewfinder centre (object-fit: cover)
+  function mapBox(loc, k, vw, vh) {
+    const S = $('#scan').getBoundingClientRect(), V = vf.getBoundingClientRect();
+    const sc = Math.max(S.width / vw, S.height / vh), ox = (S.width - vw * sc) / 2, oy = (S.height - vh * sc) / 2;
+    const pts = [loc.topLeftCorner, loc.topRightCorner, loc.bottomLeftCorner, loc.bottomRightCorner].map((p) => ({ x: S.left + ox + (p.x / k) * sc, y: S.top + oy + (p.y / k) * sc }));
+    const xs = pts.map((p) => p.x), ys = pts.map((p) => p.y);
+    const size = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) + 28;
+    const fs = Math.max(120, Math.min(size, 300, V.height - 24, V.width - 24));
+    const clamp = (v, lim) => Math.max(-lim, Math.min(lim, v));
+    return { fx: clamp((Math.min(...xs) + Math.max(...xs)) / 2 - (V.left + V.width / 2), (V.width - fs) / 2 - 12), fy: clamp((Math.min(...ys) + Math.max(...ys)) / 2 - (V.top + V.height / 2), (V.height - fs) / 2 - 12), fs };
+  }
+
+  /* ── Parse & route ── */
+  function parse(text) {
+    const t = String(text).trim();
+    const m = t.match(/^(?:https?:\/\/)?(?:www\.)?smashclub\.app\/(s|c)\/([A-Za-z0-9]{6})(?:[/?#].*)?$/i);
+    if (m) return { type: m[1].toLowerCase(), code: m[2].toUpperCase() };
+    if (/^[A-Z2-9]{6}$/i.test(t) && CODES[t.toUpperCase()]) { const c = t.toUpperCase(); return { type: CODES[c].type, code: c }; }
+    return null;
+  }
+  function handle(text, box) {
+    const p = parse(text);
+    if (!p) {
+      const now = Date.now();
+      if (lastBad.t !== text || now - lastBad.at > 3000) {
+        lastBad = { t: text, at: now };
+        SC.toast('QR không thuộc SmashClub', 'qr_code_2');
+        frame.classList.add('is-err'); vib(60); setTimeout(() => frame.classList.remove('is-err'), 700);
+      }
+      return;
+    }
+    lock(p, box);
+  }
+  function lock(p, box) {
+    if (busy) return; busy = true;
+    const info = CODES[p.code] || { name: p.type === 's' ? 'Buổi giao lưu' : 'Câu lạc bộ', sub: `Mã ${p.code}` };
+    const b = box || { fx: 0, fy: 0, fs: 196 };
+    frame.style.setProperty('--fx', b.fx + 'px'); frame.style.setProperty('--fy', b.fy + 'px'); frame.style.setProperty('--fs', b.fs + 'px');
+    frame.classList.add('is-lock');
+    vib([18, 40, 18]);
+    setStatus('<span class="ms ms-sm ms-fill text-lime-400">check_circle</span>Đã nhận mã');
+    $('#hint').style.opacity = '0';
+    const r = $('#result');
+    r.innerHTML = `<div class="glass !bg-black/60 p-3 flex items-center gap-3">
+      <span class="row-icon" style="background:${p.type === 's' ? '#D4FF3A' : '#1E5BFF'};color:${p.type === 's' ? '#0B1026' : '#fff'}"><span class="ms">${p.type === 's' ? 'sports_tennis' : 'groups'}</span></span>
+      <div class="flex-1 min-w-0"><p class="kicker !text-lime-400">${p.type === 's' ? 'Buổi giao lưu' : 'Lời mời vào CLB'} · <span class="num">${p.code}</span></p><p class="font-extrabold text-[14px] truncate">${info.name}</p><p class="text-[11.5px] text-white/60 truncate">${info.sub}</p></div>
+      <span class="ms spin text-white/70">progress_activity</span></div>`;
+    setTimeout(() => r.classList.add('is-in'), 350);
+    setTimeout(() => { stopCam(); location.href = target(p.type, p.code); }, 1500);
+  }
+
+  /* ── Simulated scans ── */
+  document.querySelectorAll('[data-sim]').forEach((b) => b.addEventListener('click', () => {
+    if (busy) return;
+    const s = b.dataset.sim === 'session', link = s ? 'https://smashclub.app/s/8QXK2M' : 'https://smashclub.app/c/Q7SMSH';
+    const q = $('#sim-qr');
+    if (window.SCQR) SCQR.render(q, link, { size: 150, logo: true, scan: false });
+    q.classList.remove('is-in'); q.offsetWidth; q.classList.add('is-in');
+    setStatus('<span class="ms ms-sm spin">progress_activity</span>Đang nhận diện…');
+    setTimeout(() => handle(link, { fx: 0, fy: 0, fs: 196 }), 850);
+  }));
+
+  /* ── Manual code ── */
+  const inp = $('#code'), wrap = $('#code-in'), cells = [...wrap.querySelectorAll('.cell')], msg = $('#code-msg');
+  function paint() {
+    const v = inp.value;
+    cells.forEach((c, i) => { const ch = v[i] || ''; if (c.textContent !== ch) { c.textContent = ch; c.classList.toggle('is-filled', !!ch); } c.classList.toggle('is-cur', i === Math.min(v.length, 5) && (v.length < 6 || i === 5)); });
+  }
+  inp.addEventListener('focus', () => { wrap.classList.add('is-focus'); paint(); });
+  inp.addEventListener('blur', () => wrap.classList.remove('is-focus'));
+  inp.addEventListener('input', () => {
+    const raw = inp.value.toUpperCase(), clean = [...raw].filter((ch) => ALPHA.includes(ch)).join('').slice(0, 6);
+    if (clean.length < [...raw].filter((ch) => /[A-Z0-9]/.test(ch)).length) { msg.textContent = 'Không dùng O, I, 0, 1 trong mã'; msg.style.color = '#FFC83D'; }
+    else { msg.textContent = `${clean.length}/6 ký tự`; msg.style.color = ''; }
+    inp.value = clean; wrap.classList.remove('is-err', 'is-ok'); paint();
+    if (clean.length === 6) lookup(clean);
+  });
+  function lookup(c) {
+    const hit = CODES[c];
+    if (hit) {
+      wrap.classList.add('is-ok'); msg.textContent = 'Đã tìm thấy'; msg.style.color = '#D4FF3A'; inp.blur();
+      lock({ type: hit.type, code: c }, { fx: 0, fy: 0, fs: 196 });
+      return;
+    }
+    wrap.classList.add('is-err'); wrap.classList.remove('shake'); wrap.offsetWidth; wrap.classList.add('shake');
+    vib([60, 40, 60]);
+    msg.textContent = `Không tìm thấy mã ${c}`; msg.style.color = '#FF8A80';
+    SC.toast(`Mã ${c} không tồn tại hoặc đã hết hạn`, 'error');
+    setTimeout(() => { inp.value = ''; wrap.classList.remove('is-err', 'shake'); paint(); msg.textContent = 'Thử lại · kiểm tra mã trên lời mời'; }, 1100);
+  }
+  paint();
+
+  /* ── Flash ── */
+  $('#flash').addEventListener('click', async () => {
+    const btn = $('#flash');
+    const caps = track?.getCapabilities?.() || {};
+    if (track && caps.torch) {
+      torch = !torch;
+      try { await track.applyConstraints({ advanced: [{ torch }] }); } catch (e) { torch = !torch; return SC.toast('Không bật được đèn flash', 'flashlight_off'); }
+    } else {
+      torch = !torch;
+      SC.toast(track ? 'Camera này không có đèn flash · đã tăng độ sáng màn hình' : 'Giả lập: đèn flash ' + (torch ? 'bật' : 'tắt'), torch ? 'flashlight_on' : 'flashlight_off');
+    }
+    btn.classList.toggle('is-on', torch);
+    btn.innerHTML = `<span class="ms ${torch ? 'ms-fill' : ''}">${torch ? 'flashlight_on' : 'flashlight_off'}</span>`;
+    fake.style.filter = torch ? 'brightness(1.35)' : '';
+  });
+
+  addEventListener('pagehide', stopCam);
+  startCam();
+});
+</script>
+</body>
+</html>

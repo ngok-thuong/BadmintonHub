@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#F5F6FA">
+<title>Tạo bài viết · SmashClub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="../../assets/js/theme.js"></script>
+<link rel="stylesheet" href="../../assets/css/app.css">
+<script src="../../assets/js/app.js" defer></script>
+<style>
+  .row-scroll { display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px; padding: 0 16px 2px; scrollbar-width: none; }
+  .row-scroll > * { flex-shrink: 0; }
+  .compose { border: 0; outline: none; background: transparent; width: 100%; min-height: 112px; resize: none; font-size: 16px; line-height: 24px; padding: 0; }
+  .compose::placeholder { color: #9AA0B8; }
+  .drop { border: 2px dashed #C5C9D8; border-radius: 20px; padding: 18px 16px; text-align: center; background: repeating-linear-gradient(-45deg, rgba(30,91,255,.03) 0 10px, transparent 10px 20px); transition: border-color .3s, background .3s; }
+  .drop.is-hover { border-color: var(--court); background: #F2F6FF; }
+  .uploading { border-radius: 20px; padding: 14px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--line); }
+  .up-bar { height: 8px; border-radius: 9px; background: #E9ECF3; overflow: hidden; }
+  .up-bar i { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, var(--court), #6B95FF); position: relative; overflow: hidden; }
+  .up-bar i::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,.6), transparent); animation: shimmer 1.1s infinite; transform: translateX(-100%); }
+  .preview { position: relative; aspect-ratio: 16 / 10; border-radius: 20px; overflow: hidden; background: linear-gradient(160deg, #1E5BFF 0%, #141B3A 55%, #070A1A 100%); animation: prev-in .6s var(--ease-spring); }
+  @keyframes prev-in { from { transform: scale(.92); opacity: 0; } }
+  .preview svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .attach { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 16px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--line); animation: prev-in .5s var(--ease-spring); }
+  .tag-chip { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 6px 0 4px; border-radius: 99px; background: #EEF0F6; font-size: 12.5px; font-weight: 700; animation: prev-in .4s var(--ease-spring); }
+  .opt { display: flex; align-items: center; gap: 12px; padding: 12px 0; }
+  .opt + .opt { border-top: 1px solid #EEF0F6; }
+</style>
+</head>
+<body>
+<header data-app-header data-kicker="CLB Smashers Q7" data-title="Tạo bài viết" data-back="feed">
+  <span class="chip chip-lime-soft mr-1" id="draft"><span class="ms">cloud_done</span>Đã lưu nháp</span>
+</header>
+
+<main class="app-main">
+
+  <!-- Author + audience -->
+  <section class="flex items-center gap-3">
+    <span class="avatar avatar-lg av-ink">TK</span>
+    <div class="flex-1 min-w-0">
+      <div class="flex items-center gap-1.5"><b class="text-h3">Tuấn Kiệt</b><span class="chip chip-gold">Vàng II</span></div>
+      <button class="mt-1 chip chip-court chip-lg" data-sheet-open="audSheet"><span class="ms">groups</span><span id="audLabel">Thành viên CLB Smashers Q7</span><span class="ms">expand_more</span></button>
+    </div>
+  </section>
+
+  <!-- Post type -->
+  <section>
+    <p class="kicker mb-2">Loại bài</p>
+    <div class="row-scroll" data-chip-group id="types">
+      <button class="chip chip-lg chip-select is-active" data-t="moment"><span class="ms">photo_camera</span>Khoảnh khắc</button>
+      <button class="chip chip-lg chip-select" data-t="notice"><span class="ms">campaign</span>Thông báo</button>
+      <button class="chip chip-lg chip-select" data-t="find"><span class="ms">person_search</span>Tìm kèo</button>
+      <button class="chip chip-lg chip-select" data-t="qa"><span class="ms">help</span>Hỏi đáp</button>
+    </div>
+    <p class="mt-2 text-small text-muted flex items-center gap-1.5" id="typeHint"><span class="ms ms-xs">lightbulb</span><span>Video, ảnh pha cầu đẹp. Gắn trận để mọi người xem Elo.</span></p>
+  </section>
+
+  <!-- Text -->
+  <section class="card">
+    <textarea class="compose" id="text" maxlength="1000" placeholder="Hôm nay trên sân có gì vui?">Pha smash khép lại game 3 tối qua ở Thần Sơn. Cảm ơn @Minh Quân đã che lưới cực chắc 🔥🏸</textarea>
+    <div class="flex items-center gap-2 pt-2 border-t border-ink-100">
+      <div class="flex gap-1.5 flex-1 overflow-x-auto" style="scrollbar-width:none">
+        <button class="chip chip-court shrink-0" data-tag="#PhaCauCuaNgay">#PhaCauCuaNgay</button>
+        <button class="chip chip-court shrink-0" data-tag="#GiaoLuuThu5">#GiaoLuuThu5</button>
+        <button class="chip chip-court shrink-0" data-tag="#SmashersQ7">#SmashersQ7</button>
+      </div>
+      <span class="num text-[11.5px] text-muted shrink-0" id="counter">0/1000</span>
+    </div>
+  </section>
+
+  <!-- Media -->
+  <section>
+    <div class="section-head"><h2><span class="ms text-court-600">movie</span>Ảnh & video</h2><span class="text-small text-muted">Video tối đa 60 giây</span></div>
+    <div id="mediaZone">
+      <div class="drop" id="drop">
+        <span class="row-icon mx-auto" style="background:#E6EDFF;color:#1E5BFF"><span class="ms ms-fill">video_library</span></span>
+        <p class="mt-2 text-[14px] font-bold">Thêm pha cầu của bạn</p>
+        <p class="text-small text-muted">MP4, MOV · tối đa 200 MB · hoặc tối đa 10 ảnh</p>
+        <div class="mt-3 flex justify-center gap-2">
+          <button class="btn btn-primary btn-sm" id="pickVideo"><span class="ms ms-sm">videocam</span>Chọn video</button>
+          <button class="btn btn-ghost btn-sm" data-toast="Thư viện ảnh sẽ mở trên thiết bị thật" data-toast-icon="photo_library"><span class="ms ms-sm">image</span>Ảnh</button>
+        </div>
+      </div>
+    </div>
+    <div class="mt-2 flex items-center gap-2">
+      <span class="chip chip-gold"><span class="ms">speed</span>Đo tốc độ smash · Sắp có</span>
+      <span class="text-[11.5px] text-muted">Ngoài phạm vi bản đầu</span>
+    </div>
+  </section>
+
+  <!-- Attachments -->
+  <section>
+    <div class="section-head"><h2><span class="ms text-court-600">attach_file</span>Gắn kèm</h2></div>
+    <div class="flex flex-col gap-2" id="attached">
+      <div class="attach" id="att-match">
+        <span class="row-icon" style="background:#FFF4D1;color:#9A6A00"><span class="ms ms-fill">scoreboard</span></span>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center gap-1.5"><span class="chip chip-lime-soft !h-5"><span class="ms">arrow_upward</span>+18 Elo</span><span class="text-[11.5px] text-muted">18/11 · Thần Sơn</span></div>
+          <p class="text-[13px] font-bold truncate mt-0.5">Kiệt & Quân 2–1 Đức & Hải Nam</p>
+          <p class="text-[11px] text-muted num">21–18 · 19–21 · 21–15</p>
+        </div>
+        <button class="icon-btn !w-9 !h-9" data-remove aria-label="Bỏ gắn trận"><span class="ms ms-sm">close</span></button>
+      </div>
+    </div>
+    <div class="mt-2 grid grid-cols-3 gap-2">
+      <button class="card !p-3 flex flex-col items-center gap-1.5 text-center" data-sheet-open="matchSheet"><span class="ms text-gold-600">scoreboard</span><span class="text-[12px] font-bold">Gắn trận</span></button>
+      <button class="card !p-3 flex flex-col items-center gap-1.5 text-center" data-sheet-open="venueSheet"><span class="ms text-court-600">location_on</span><span class="text-[12px] font-bold">Gắn sân</span></button>
+      <button class="card !p-3 flex flex-col items-center gap-1.5 text-center" data-sheet-open="friendSheet"><span class="ms text-lime-600">person_add</span><span class="text-[12px] font-bold">Gắn bạn bè</span></button>
+    </div>
+    <div class="mt-2 flex flex-wrap gap-2" id="tagged"></div>
+  </section>
+
+  <!-- Options -->
+  <section class="card !py-1">
+    <label class="opt"><span class="ms text-muted">notifications_active</span><span class="flex-1"><b class="text-[13.5px] block">Báo cho thành viên</b><span class="text-small text-muted">Gửi thông báo tới 24 thành viên</span></span><input type="checkbox" class="toggle"></label>
+    <label class="opt"><span class="ms text-muted">forum</span><span class="flex-1"><b class="text-[13.5px] block">Cho phép bình luận</b><span class="text-small text-muted">Tắt nếu chỉ là thông báo</span></span><input type="checkbox" class="toggle" checked></label>
+  </section>
+</main>
+
+<div class="action-bar">
+  <a href="feed.html" class="btn btn-primary btn-lg btn-block" id="postBtn" data-success="Đã đăng lên Bảng tin CLB Smashers Q7" data-toast-icon="send" data-back><span class="ms ms-fill">send</span>Đăng</a>
+</div>
+
+<!-- Audience sheet -->
+<div class="sheet" id="audSheet">
+  <h3 class="sheet__title">Ai xem được bài này?</h3>
+  <p class="text-small text-muted mb-3">Bài luôn thuộc về một CLB. Bạn chọn phạm vi hiển thị.</p>
+  <div class="list" data-chip-group>
+    <button class="list-row chip-select is-active !h-auto !rounded-[14px] !px-3 text-left" data-aud="Thành viên CLB Smashers Q7"><span class="ms">groups</span><span class="flex-1"><b class="block text-[13.5px]">Thành viên CLB</b><span class="text-small opacity-70">24 người trong Smashers Q7</span></span></button>
+    <button class="list-row chip-select !h-auto !rounded-[14px] !px-3 text-left" data-aud="Công khai trong Khám phá"><span class="ms">public</span><span class="flex-1"><b class="block text-[13.5px]">Công khai</b><span class="text-small opacity-70">Hiện cả ở Khám phá cho người ngoài CLB</span></span></button>
+  </div>
+  <button class="btn btn-ink btn-block mt-4" data-sheet-close>Xong</button>
+</div>
+
+<!-- Match sheet -->
+<div class="sheet" id="matchSheet">
+  <h3 class="sheet__title">Gắn trận đấu</h3>
+  <p class="text-small text-muted mb-3">Trận xếp hạng đã xác nhận của bạn</p>
+  <div class="list">
+    <button class="list-row text-left" data-pick-match="0"><span class="row-icon" style="background:#F4FFD1;color:#5E7A00"><span class="ms">emoji_events</span></span><span class="flex-1 min-w-0"><b class="block text-[13.5px] truncate">Kiệt & Quân 2–1 Đức & Hải Nam</b><span class="text-small text-muted">18/11 · Thần Sơn · +18 Elo</span></span><span class="ms text-court-600">add_circle</span></button>
+    <button class="list-row text-left" data-pick-match="1"><span class="row-icon" style="background:#F4FFD1;color:#5E7A00"><span class="ms">emoji_events</span></span><span class="flex-1 min-w-0"><b class="block text-[13.5px] truncate">Kiệt & Hoàng Nam 2–0 Hồng Đào & Quốc Anh</b><span class="text-small text-muted">17/11 · Tân Phong · +9 Elo</span></span><span class="ms text-court-600">add_circle</span></button>
+    <button class="list-row text-left" data-pick-match="2"><span class="row-icon" style="background:#FFE9E6;color:#E0392D"><span class="ms">sports_tennis</span></span><span class="flex-1 min-w-0"><b class="block text-[13.5px] truncate">Kiệt & Lan Ngọc 1–2 Minh Hoàng & Bích Phương</b><span class="text-small text-muted">15/11 · Tân Phong · −11 Elo</span></span><span class="ms text-court-600">add_circle</span></button>
+  </div>
+</div>
+
+<!-- Venue sheet -->
+<div class="sheet" id="venueSheet">
+  <h3 class="sheet__title">Gắn sân</h3>
+  <p class="text-small text-muted mb-3">Gần bạn nhất</p>
+  <div class="list">
+    <button class="list-row text-left" data-pick-venue="Sân Cầu Lông Tân Phong|12 Nguyễn Thị Thập, Q7"><span class="row-icon" style="background:#E6EDFF;color:#1E5BFF"><span class="ms">stadium</span></span><span class="flex-1"><b class="block text-[13.5px]">Sân Cầu Lông Tân Phong</b><span class="text-small text-muted">12 Nguyễn Thị Thập, Q7 · 1,2 km</span></span></button>
+    <button class="list-row text-left" data-pick-venue="Sân Thần Sơn|5 Trường Sơn, Tân Bình"><span class="row-icon" style="background:#E6EDFF;color:#1E5BFF"><span class="ms">stadium</span></span><span class="flex-1"><b class="block text-[13.5px]">Sân Thần Sơn</b><span class="text-small text-muted">5 Trường Sơn, Tân Bình · 9,8 km</span></span></button>
+    <button class="list-row text-left" data-pick-venue="Nhà thi đấu Rạch Miễu|1 Hoa Phượng, Phú Nhuận"><span class="row-icon" style="background:#E6EDFF;color:#1E5BFF"><span class="ms">stadium</span></span><span class="flex-1"><b class="block text-[13.5px]">Nhà thi đấu Rạch Miễu</b><span class="text-small text-muted">1 Hoa Phượng, Phú Nhuận · 7,1 km</span></span></button>
+    <button class="list-row text-left" data-pick-venue="Sân Kỳ Hòa|824 Sư Vạn Hạnh, Q10"><span class="row-icon" style="background:#E6EDFF;color:#1E5BFF"><span class="ms">stadium</span></span><span class="flex-1"><b class="block text-[13.5px]">Sân Kỳ Hòa</b><span class="text-small text-muted">824 Sư Vạn Hạnh, Q10 · 6,4 km</span></span></button>
+  </div>
+</div>
+
+<!-- Friend sheet -->
+<div class="sheet" id="friendSheet">
+  <h3 class="sheet__title">Gắn bạn bè</h3>
+  <label class="input-icon block mb-2"><span class="ms">search</span><input class="input" placeholder="Tìm thành viên CLB"></label>
+  <div class="list" id="friendList">
+    <label class="list-row"><span class="avatar avatar-sm av-5">MQ</span><span class="flex-1 text-[13.5px] font-bold">Minh Quân<span class="block text-[11px] text-muted font-medium">Vàng II · 1.372</span></span><input type="checkbox" class="check" value="Minh Quân" checked></label>
+    <label class="list-row"><span class="avatar avatar-sm av-6">VĐ</span><span class="flex-1 text-[13.5px] font-bold">Văn Đức<span class="block text-[11px] text-muted font-medium">Vàng III · 1.338</span></span><input type="checkbox" class="check" value="Văn Đức"></label>
+    <label class="list-row"><span class="avatar avatar-sm av-2">HN</span><span class="flex-1 text-[13.5px] font-bold">Hải Nam<span class="block text-[11px] text-muted font-medium">Bạch Kim III · 1.548</span></span><input type="checkbox" class="check" value="Hải Nam"></label>
+    <label class="list-row"><span class="avatar avatar-sm av-3">BP</span><span class="flex-1 text-[13.5px] font-bold">Bích Phương<span class="block text-[11px] text-muted font-medium">Vàng I · 1.486</span></span><input type="checkbox" class="check" value="Bích Phương"></label>
+  </div>
+  <button class="btn btn-primary btn-block mt-3" data-sheet-close id="friendDone">Gắn <span id="friendN">1</span> người</button>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const $ = (s) => document.querySelector(s);
+  const HINTS = {
+    moment: 'Video, ảnh pha cầu đẹp. Gắn trận để mọi người xem Elo.',
+    notice: 'Chỉ Chủ nhiệm và Ban chuyên môn đăng được. Có thể ghim lên đầu Bảng tin.',
+    find: 'Gắn buổi giao lưu còn slot để người khác vào giữ chỗ.',
+    qa: 'Hỏi về vợt, cước, giày, kỹ thuật. Có thể thêm bình chọn.',
+  };
+  const PH = { moment: 'Hôm nay trên sân có gì vui?', notice: 'Nội dung thông báo cho CLB…', find: 'Thiếu mấy người, mấy giờ, khoảng Elo nào?', qa: 'Bạn muốn hỏi gì?' };
+
+  // type chips
+  const text = $('#text'), counter = $('#counter');
+  const setType = (t) => {
+    document.querySelectorAll('#types [data-t]').forEach((b) => b.classList.toggle('is-active', b.dataset.t === t));
+    const h = $('#typeHint span:last-child'); h.textContent = HINTS[t];
+    $('#typeHint').animate([{ opacity: 0, transform: 'translateY(-4px)' }, { opacity: 1, transform: 'none' }], { duration: 300 });
+    text.placeholder = PH[t];
+  };
+  $('#types').addEventListener('click', (e) => { const b = e.target.closest('[data-t]'); if (b) setType(b.dataset.t); });
+  if (SC.param('type')) setType(SC.param('type'));
+
+  // counter + draft badge
+  let saveT;
+  const upd = () => { counter.textContent = `${text.value.length}/1000`; };
+  text.addEventListener('input', () => {
+    upd(); const d = $('#draft'); d.innerHTML = '<span class="ms spin">progress_activity</span>Đang lưu…'; d.className = 'chip mr-1';
+    clearTimeout(saveT); saveT = setTimeout(() => { d.innerHTML = '<span class="ms">cloud_done</span>Đã lưu nháp'; d.className = 'chip chip-lime-soft mr-1'; }, 700);
+  });
+  document.querySelectorAll('[data-tag]').forEach((b) => b.addEventListener('click', () => {
+    if (!text.value.includes(b.dataset.tag)) text.value = text.value.trimEnd() + ' ' + b.dataset.tag; upd();
+    b.classList.remove('pop'); b.offsetWidth; b.classList.add('pop');
+  }));
+  upd();
+
+  // simulated video upload
+  const zone = $('#mediaZone');
+  const dropHTML = zone.innerHTML;
+  function startUpload() {
+    zone.innerHTML = `<div class="uploading">
+      <div class="flex items-center gap-3">
+        <span class="row-icon" style="background:#E6EDFF;color:#1E5BFF"><span class="ms ms-fill">movie</span></span>
+        <div class="flex-1 min-w-0"><p class="text-[13px] font-bold truncate">smash_thanson_1811.mp4</p><p class="text-[11.5px] text-muted num" id="upMeta">0 / 18,4 MB · đang tải lên</p></div>
+        <span class="num text-[18px] font-bold text-court-600" id="upPct">0%</span>
+      </div>
+      <div class="up-bar mt-3"><i id="upBar"></i></div>
+      <div class="mt-2 flex justify-between text-[11.5px] text-muted"><span id="upSpeed">2,4 MB/s</span><button class="font-bold text-coral-600" id="upCancel">Huỷ</button></div>
+    </div>`;
+    const total = 18.4, t0 = performance.now(), dur = SC.reduced ? 300 : 3200;
+    let raf;
+    const tick = (t) => {
+      const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 1.6);
+      $('#upBar').style.width = e * 100 + '%';
+      $('#upPct').textContent = Math.round(e * 100) + '%';
+      $('#upMeta').textContent = `${(total * e).toFixed(1).replace('.', ',')} / 18,4 MB · ${k < 1 ? 'đang tải lên' : 'đang xử lý'}`;
+      $('#upSpeed').textContent = `${(2 + Math.sin(t / 300) * .6 + 1).toFixed(1).replace('.', ',')} MB/s`;
+      if (k < 1) raf = requestAnimationFrame(tick); else setTimeout(showPreview, 450);
+    };
+    raf = requestAnimationFrame(tick);
+    $('#upCancel').addEventListener('click', () => { cancelAnimationFrame(raf); zone.innerHTML = dropHTML; bindDrop(); SC.toast('Đã huỷ tải lên', 'close'); });
+  }
+  function showPreview() {
+    zone.innerHTML = `<div class="preview">
+      <svg viewBox="0 0 340 212" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <polygon points="70,212 270,212 222,96 118,96" fill="rgba(14,140,107,.4)" stroke="#fff" stroke-opacity=".5"/>
+        <line x1="170" y1="96" x2="170" y2="212" stroke="#fff" stroke-opacity=".45"/><line x1="96" y1="150" x2="244" y2="150" stroke="#fff" stroke-opacity=".45"/>
+        <rect x="108" y="74" width="124" height="24" fill="rgba(255,255,255,.08)" stroke="#fff" stroke-opacity=".7"/>
+        <path d="M40 150 C 120 30, 210 20, 300 120" fill="none" stroke="#D4FF3A" stroke-opacity=".6" stroke-width="2" stroke-dasharray="3 6"/>
+        <circle cx="300" cy="120" r="5" fill="#D4FF3A"/>
+      </svg>
+      <span class="chip chip-lime absolute left-3 top-3"><span class="ms">check_circle</span>Sẵn sàng</span>
+      <button class="icon-btn absolute right-2 top-2 !bg-[rgba(11,16,38,.55)] text-white" id="rmVideo" aria-label="Xoá video"><span class="ms ms-sm">close</span></button>
+      <span class="chip absolute left-3 bottom-3 !bg-[rgba(11,16,38,.6)] text-white num">0:09 · 1080p</span>
+      <span class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-14 h-14 rounded-full grid place-items-center text-white" style="background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(8px)"><span class="ms ms-fill ms-lg">play_arrow</span></span>
+    </div>
+    <div class="mt-2 flex gap-2">
+      <button class="btn btn-ghost btn-sm flex-1" data-toast="Đã chọn khung hình 0:06 làm ảnh bìa" data-toast-icon="image"><span class="ms ms-sm">image</span>Chọn ảnh bìa</button>
+      <button class="btn btn-ghost btn-sm flex-1" data-toast="Cắt đoạn video sẽ có ở bản sau" data-toast-icon="content_cut"><span class="ms ms-sm">content_cut</span>Cắt đoạn</button>
+    </div>`;
+    $('#rmVideo').addEventListener('click', () => { zone.innerHTML = dropHTML; bindDrop(); });
+    SC.toast('Tải video xong · 0:09', 'movie');
+  }
+  function bindDrop() {
+    $('#pickVideo').addEventListener('click', startUpload);
+    const d = $('#drop');
+    ['dragenter', 'dragover'].forEach((ev) => d.addEventListener(ev, (e) => { e.preventDefault(); d.classList.add('is-hover'); }));
+    ['dragleave', 'drop'].forEach((ev) => d.addEventListener(ev, (e) => { e.preventDefault(); d.classList.remove('is-hover'); if (ev === 'drop') startUpload(); }));
+  }
+  bindDrop();
+  if (SC.param('video')) setTimeout(startUpload, 600);
+
+  // attachments
+  const attached = $('#attached');
+  attached.addEventListener('click', (e) => { const b = e.target.closest('[data-remove]'); if (b) { const a = b.closest('.attach'); a.animate([{ opacity: 1 }, { opacity: 0, transform: 'scale(.95)' }], { duration: 220 }).onfinish = () => a.remove(); } });
+  const MATCHES = [
+    ['+18 Elo', 'chip-lime-soft', '18/11 · Thần Sơn', 'Kiệt & Quân 2–1 Đức & Hải Nam', '21–18 · 19–21 · 21–15'],
+    ['+9 Elo', 'chip-lime-soft', '17/11 · Tân Phong', 'Kiệt & Hoàng Nam 2–0 Hồng Đào & Quốc Anh', '21–14 · 21–17'],
+    ['−11 Elo', 'chip-coral', '15/11 · Tân Phong', 'Kiệt & Lan Ngọc 1–2 Minh Hoàng & Bích Phương', '21–19 · 15–21 · 18–21'],
+  ];
+  document.querySelectorAll('[data-pick-match]').forEach((b) => b.addEventListener('click', () => {
+    const [d, cls, when, title, sets] = MATCHES[+b.dataset.pickMatch];
+    $('#att-match')?.remove();
+    attached.insertAdjacentHTML('afterbegin', `<div class="attach" id="att-match"><span class="row-icon" style="background:#FFF4D1;color:#9A6A00"><span class="ms ms-fill">scoreboard</span></span><div class="flex-1 min-w-0"><div class="flex items-center gap-1.5"><span class="chip ${cls} !h-5">${d}</span><span class="text-[11.5px] text-muted">${when}</span></div><p class="text-[13px] font-bold truncate mt-0.5">${title}</p><p class="text-[11px] text-muted num">${sets}</p></div><button class="icon-btn !w-9 !h-9" data-remove aria-label="Bỏ"><span class="ms ms-sm">close</span></button></div>`);
+    SC.closeSheet('matchSheet');
+  }));
+  document.querySelectorAll('[data-pick-venue]').forEach((b) => b.addEventListener('click', () => {
+    const [name, addr] = b.dataset.pickVenue.split('|');
+    $('#att-venue')?.remove();
+    attached.insertAdjacentHTML('beforeend', `<div class="attach" id="att-venue"><span class="row-icon" style="background:#E6EDFF;color:#1E5BFF"><span class="ms ms-fill">location_on</span></span><div class="flex-1 min-w-0"><p class="text-[13px] font-bold truncate">${name}</p><p class="text-[11px] text-muted truncate">${addr}</p></div><button class="icon-btn !w-9 !h-9" data-remove aria-label="Bỏ"><span class="ms ms-sm">close</span></button></div>`);
+    SC.closeSheet('venueSheet');
+  }));
+  // friends
+  const tagged = $('#tagged'), checks = [...document.querySelectorAll('#friendList .check')];
+  const AV = { 'Minh Quân': ['MQ', 'av-5'], 'Văn Đức': ['VĐ', 'av-6'], 'Hải Nam': ['HN', 'av-2'], 'Bích Phương': ['BP', 'av-3'] };
+  const renderTags = () => {
+    const on = checks.filter((c) => c.checked);
+    $('#friendN').textContent = on.length;
+    tagged.innerHTML = on.map((c) => `<span class="tag-chip"><span class="avatar ${AV[c.value][1]}" style="width:24px;height:24px;font-size:9.5px">${AV[c.value][0]}</span>@${c.value}<button data-untag="${c.value}" class="w-6 h-6 grid place-items-center rounded-full hover:bg-ink-200" aria-label="Bỏ gắn"><span class="ms ms-xs">close</span></button></span>`).join('');
+  };
+  checks.forEach((c) => c.addEventListener('change', renderTags));
+  tagged.addEventListener('click', (e) => { const b = e.target.closest('[data-untag]'); if (b) { checks.find((c) => c.value === b.dataset.untag).checked = false; renderTags(); } });
+  renderTags();
+
+  // audience
+  document.querySelectorAll('[data-aud]').forEach((b) => b.addEventListener('click', () => { $('#audLabel').textContent = b.dataset.aud; }));
+
+  // guard: empty post
+  $('#postBtn').addEventListener('click', (e) => {
+    if (!text.value.trim()) { e.stopImmediatePropagation(); e.preventDefault(); text.closest('.card').classList.remove('shake'); text.closest('.card').offsetWidth; text.closest('.card').classList.add('shake'); SC.toast('Viết vài dòng trước khi đăng nhé', 'edit'); }
+  }, true);
+});
+</script>
+</body>
+</html>

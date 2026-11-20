@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#F5F6FA">
+<title>Khám phá · SmashClub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="../../assets/js/theme.js"></script>
+<link rel="stylesheet" href="../../assets/css/app.css">
+<script src="../../assets/js/app.js" defer></script>
+<style>
+  /* ── Stylised map ── */
+  .map { position: relative; aspect-ratio: 400 / 320; border-radius: 24px; overflow: hidden; background: #0E1430; isolation: isolate;
+    box-shadow: 0 20px 44px -22px rgba(11,16,38,.75); }
+  .map__layer { position: absolute; inset: 0; transition: transform .9s var(--ease-out); }
+  .map svg.map__bg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .map__road { stroke: rgba(255,255,255,.13); stroke-width: 2; fill: none; stroke-linecap: round; }
+  .map__road.is-main { stroke: rgba(255,255,255,.22); stroke-width: 3.2; }
+  .map__lbl { font: 700 8.5px "Be Vietnam Pro", sans-serif; letter-spacing: .14em; fill: rgba(255,255,255,.38); text-transform: uppercase; }
+  .map__street { font: 600 6.5px "Be Vietnam Pro", sans-serif; fill: rgba(255,255,255,.3); letter-spacing: .04em; }
+
+  .pin { position: absolute; transform: translate(-50%, -100%); z-index: 2; display: flex; flex-direction: column; align-items: center; }
+  .pin__drop { display: flex; flex-direction: column; align-items: center; animation: pin-drop .9s var(--ease-spring) both; animation-delay: var(--delay, 0ms); transform-origin: 50% 100%; }
+  .pin__body { display: flex; flex-direction: column; align-items: center; transition: transform .45s var(--ease-spring); transform-origin: 50% 100%; }
+  .pin__label { display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 9px; border-radius: 999px; background: #fff; color: var(--ink);
+    font: 700 11.5px "Space Grotesk", sans-serif; letter-spacing: -.02em; white-space: nowrap; box-shadow: 0 6px 16px -6px rgba(0,0,0,.6); transition: background .3s, color .3s; }
+  .pin__label i { width: 7px; height: 7px; border-radius: 9px; background: #22C55E; }
+  .pin__label.is-full i { background: var(--coral); }
+  .pin__tail { width: 10px; height: 10px; background: #fff; transform: rotate(45deg); margin-top: -6px; border-radius: 2px; transition: background .3s; }
+  .pin__dot { width: 8px; height: 8px; border-radius: 9px; background: #fff; margin-top: 3px; box-shadow: 0 0 0 3px rgba(255,255,255,.18); }
+  .pin.is-active { z-index: 3; }
+  .pin.is-active .pin__body { transform: scale(1.22); }
+  .pin.is-active .pin__label, .pin.is-active .pin__tail { background: var(--lime); }
+  .pin.is-active .pin__dot { background: var(--lime); box-shadow: 0 0 0 4px rgba(212,255,58,.25); }
+  @keyframes pin-drop {
+    0% { transform: translateY(-90px); opacity: 0; }
+    55% { transform: translateY(0) scaleY(.82) scaleX(1.08); opacity: 1; }
+    75% { transform: translateY(-10px) scale(1); }
+    100% { transform: translateY(0); opacity: 1; }
+  }
+
+  .me { position: absolute; transform: translate(-50%, -50%); z-index: 1; width: 18px; height: 18px; }
+  .me__core { position: absolute; inset: 0; border-radius: 99px; background: var(--court); box-shadow: 0 0 0 3px #fff, 0 6px 14px rgba(30,91,255,.6); }
+  .me__wave { position: absolute; left: 50%; top: 50%; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 99px; border: 2px solid rgba(107,149,255,.9); animation: wave 2.4s cubic-bezier(.2,.6,.3,1) infinite; }
+  .me__wave:nth-child(2) { animation-delay: .8s; } .me__wave:nth-child(3) { animation-delay: 1.6s; }
+  @keyframes wave { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(6); opacity: 0; } }
+
+  .locate { position: absolute; right: 12px; bottom: 12px; z-index: 4; width: 44px; height: 44px; border-radius: 14px; background: #fff; color: var(--court); display: grid; place-items: center; box-shadow: 0 10px 22px -8px rgba(0,0,0,.6); }
+  .locate::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 0 0 rgba(212,255,58,.7); animation: locate-pulse 2s infinite; }
+  @keyframes locate-pulse { 0% { box-shadow: 0 0 0 0 rgba(212,255,58,.65); } 80%, 100% { box-shadow: 0 0 0 14px rgba(212,255,58,0); } }
+  .map__badge { position: absolute; left: 12px; bottom: 12px; z-index: 4; }
+  .map__zoom { position: absolute; right: 12px; top: 12px; z-index: 4; display: flex; flex-direction: column; border-radius: 12px; overflow: hidden; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.12); backdrop-filter: blur(10px); }
+  .map__zoom button { width: 36px; height: 34px; display: grid; place-items: center; color: #fff; }
+  .map__zoom button + button { border-top: 1px solid rgba(255,255,255,.12); }
+
+  /* ── Venue carousel ── */
+  .carousel { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -16px; padding: 4px 16px 10px; scrollbar-width: none; scroll-padding: 0 16px; }
+  .vcard { flex: 0 0 82%; scroll-snap-align: start; transition: transform .4s var(--ease-out), box-shadow .4s; }
+  .vcard.is-active { box-shadow: 0 0 0 2px var(--court), 0 18px 40px -16px rgba(30,91,255,.45); }
+  .thumb { position: relative; height: 92px; border-radius: 14px; overflow: hidden; isolation: isolate; }
+  .thumb svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .price-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+  .chip-row { display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px; padding: 0 16px 2px; scrollbar-width: none; }
+  .chip-row .chip { flex-shrink: 0; }
+  .chip.rally-stripe { background: repeating-linear-gradient(-45deg, var(--lime) 0 8px, #C2EE22 8px 16px); color: var(--ink); }
+</style>
+</head>
+<body>
+<header data-app-header data-kicker="Khám phá · TP.HCM" data-title="Sân & kèo quanh bạn" data-actions="bell,avatar"></header>
+
+<main class="app-main">
+
+  <!-- Search + segment -->
+  <section class="flex flex-col gap-3">
+    <div class="flex gap-2">
+      <label class="input-icon flex-1">
+        <span class="ms">search</span>
+        <input class="input" type="search" placeholder="Tìm sân, quận, CLB…" aria-label="Tìm sân">
+      </label>
+      <button class="btn btn-ink w-[50px] !px-0 !h-[50px]" data-sheet-open="filters" aria-label="Bộ lọc"><span class="ms">tune</span></button>
+    </div>
+    <div class="seg" data-seg-for="ex">
+      <button data-seg="venues" class="is-active"><span class="ms ms-sm">location_on</span>Sân</button>
+      <button data-seg="open"><span class="ms ms-sm">sports_tennis</span>Kèo mở <span class="chip chip-lime !h-[18px] !px-1.5 !text-[10.5px]">3</span></button>
+    </div>
+  </section>
+
+  <!-- ═════════ PANEL: Venues ═════════ -->
+  <section data-seg-panel="ex:venues" class="flex flex-col gap-4">
+    <div class="chip-row" data-chip-group="multi">
+      <button class="chip chip-lg chip-select is-active"><span class="ms">near_me</span>Gần tôi</button>
+      <button class="chip chip-lg chip-select"><span class="ms">event_available</span>Còn trống tối nay</button>
+      <button class="chip chip-lg chip-select"><span class="ms">payments</span>Dưới 100.000 ₫</button>
+      <button class="chip chip-lg chip-select"><span class="ms">local_parking</span>Đỗ ô tô</button>
+      <button class="chip chip-lg chip-select"><span class="ms">star</span>Từ 4,5</button>
+    </div>
+
+    <!-- Map -->
+    <div class="map" id="map">
+      <div class="map__layer" id="mapLayer">
+        <svg class="map__bg" viewBox="0 0 400 320" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <radialGradient id="glow-me" cx="54%" cy="86%" r="45%"><stop offset="0" stop-color="#1E5BFF" stop-opacity=".35"/><stop offset="1" stop-color="#1E5BFF" stop-opacity="0"/></radialGradient>
+            <pattern id="blocks" width="14" height="14" patternUnits="userSpaceOnUse"><path d="M14 0H0v14" fill="none" stroke="rgba(255,255,255,.035)" stroke-width="1"/></pattern>
+          </defs>
+          <rect width="400" height="320" fill="url(#blocks)"/>
+          <!-- districts -->
+          <path d="M10 10 L150 6 L150 92 L60 104 L8 86Z" fill="rgba(255,255,255,.035)" stroke="rgba(255,255,255,.08)" stroke-dasharray="3 4"/>
+          <path d="M156 8 L262 6 L258 88 L156 92Z" fill="rgba(255,255,255,.025)" stroke="rgba(255,255,255,.08)" stroke-dasharray="3 4"/>
+          <path d="M62 112 L178 98 L186 196 L72 206Z" fill="rgba(255,255,255,.03)" stroke="rgba(255,255,255,.08)" stroke-dasharray="3 4"/>
+          <path d="M188 98 L292 92 L300 178 L196 192Z" fill="rgba(255,255,255,.02)" stroke="rgba(255,255,255,.08)" stroke-dasharray="3 4"/>
+          <path d="M118 236 L330 222 L360 316 L120 318Z" fill="rgba(212,255,58,.05)" stroke="rgba(212,255,58,.25)" stroke-dasharray="3 4"/>
+          <rect width="400" height="320" fill="url(#glow-me)"/>
+          <!-- Saigon river + Kênh Tẻ -->
+          <path d="M400 30 C350 60 330 110 352 150 C372 190 330 214 300 212 C250 210 214 218 170 220 C130 222 96 226 60 248 C40 260 20 262 0 262" fill="none" stroke="#1E5BFF" stroke-opacity=".55" stroke-width="13" stroke-linecap="round"/>
+          <path d="M400 30 C350 60 330 110 352 150 C372 190 330 214 300 212 C250 210 214 218 170 220 C130 222 96 226 60 248 C40 260 20 262 0 262" fill="none" stroke="#6B95FF" stroke-opacity=".35" stroke-width="2" stroke-dasharray="2 7"/>
+          <path d="M352 150 C380 200 372 260 400 300" fill="none" stroke="#1E5BFF" stroke-opacity=".45" stroke-width="10"/>
+          <!-- roads -->
+          <path class="map__road is-main" d="M0 292 L400 280"/>
+          <path class="map__road is-main" d="M262 320 L262 214 L250 140 L236 0"/>
+          <path class="map__road is-main" d="M30 0 L120 110 L210 200"/>
+          <path class="map__road" d="M0 70 L400 52"/>
+          <path class="map__road" d="M0 150 L330 128"/>
+          <path class="map__road" d="M150 0 L170 320"/>
+          <path class="map__road" d="M90 320 L110 210 L60 110"/>
+          <path class="map__road" d="M196 320 L214 236"/>
+          <path class="map__road" d="M300 320 L330 240"/>
+          <path class="map__road" d="M0 200 L120 190"/>
+          <!-- labels -->
+          <text class="map__lbl" x="34" y="34">Tân Bình</text>
+          <text class="map__lbl" x="176" y="30">Phú Nhuận</text>
+          <text class="map__lbl" x="88" y="136">Quận 10</text>
+          <text class="map__lbl" x="236" y="118">Quận 1</text>
+          <text class="map__lbl" x="300" y="200" style="fill:rgba(255,255,255,.28)">Q4</text>
+          <text class="map__lbl" x="300" y="308" style="fill:rgba(212,255,58,.55)">Quận 7</text>
+          <text class="map__street" x="292" y="276">Nguyễn Văn Linh</text>
+          <text class="map__street" x="268" y="250" transform="rotate(-88 268 250)">Nguyễn Hữu Thọ</text>
+          <text class="map__street" x="356" y="100" transform="rotate(70 356 100)">Sông Sài Gòn</text>
+        </svg>
+
+        <div class="me" style="left:53.75%;top:87.5%" aria-label="Vị trí của bạn"><i class="me__wave"></i><i class="me__wave"></i><i class="me__wave"></i><i class="me__core"></i></div>
+
+        <button class="pin is-active" data-pin="0" style="left:60%;top:81.5%;--delay:150ms" aria-label="Sân Cầu Lông Tân Phong"><span class="pin__drop"><span class="pin__body"><span class="pin__label"><i></i>120.000 ₫</span><span class="pin__tail"></span></span><span class="pin__dot"></span></span></button>
+        <button class="pin" data-pin="1" style="left:30%;top:50%;--delay:330ms" aria-label="Sân Kỳ Hòa"><span class="pin__drop"><span class="pin__body"><span class="pin__label is-full"><i></i>110.000 ₫</span><span class="pin__tail"></span></span><span class="pin__dot"></span></span></button>
+        <button class="pin" data-pin="2" style="left:52%;top:27%;--delay:510ms" aria-label="Nhà thi đấu Rạch Miễu"><span class="pin__drop"><span class="pin__body"><span class="pin__label"><i></i>150.000 ₫</span><span class="pin__tail"></span></span><span class="pin__dot"></span></span></button>
+        <button class="pin" data-pin="3" style="left:22%;top:25%;--delay:690ms" aria-label="Sân Thần Sơn"><span class="pin__drop"><span class="pin__body"><span class="pin__label"><i></i>140.000 ₫</span><span class="pin__tail"></span></span><span class="pin__dot"></span></span></button>
+      </div>
+
+      <span class="map__badge chip chip-glass chip-lg !bg-[rgba(11,16,38,.6)] backdrop-blur"><span class="live-dot"></span>4 sân · giá cao điểm</span>
+      <div class="map__zoom"><button data-toast="Phóng to — bản đồ thật dùng Google Maps SDK" data-toast-icon="zoom_in" aria-label="Phóng to"><span class="ms ms-sm">add</span></button><button data-toast="Thu nhỏ" data-toast-icon="zoom_out" aria-label="Thu nhỏ"><span class="ms ms-sm">remove</span></button></div>
+      <button class="locate" id="locate" aria-label="Vị trí của tôi"><span class="ms ms-fill">my_location</span></button>
+    </div>
+
+    <!-- Carousel synced with pins -->
+    <div>
+      <div class="section-head"><h2><span class="ms text-court-600">stadium</span>Gần bạn nhất</h2><span class="text-small text-muted">Kéo để xem · bấm pin để chọn</span></div>
+      <div class="carousel" id="carousel">
+        <a href="venue-detail.html" class="card vcard is-active !p-3" data-card="0">
+          <div class="thumb" style="background:linear-gradient(135deg,#1E5BFF,#0B1026)">
+            <svg viewBox="0 0 300 92" preserveAspectRatio="xMidYMid slice" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="1.4"><rect x="40" y="10" width="220" height="72"/><line x1="150" y1="10" x2="150" y2="82" stroke="#D4FF3A" stroke-opacity=".8" stroke-width="2"/><line x1="40" y1="18" x2="260" y2="18"/><line x1="40" y1="74" x2="260" y2="74"/><line x1="112" y1="10" x2="112" y2="82"/><line x1="188" y1="10" x2="188" y2="82"/><line x1="40" y1="46" x2="112" y2="46"/><line x1="188" y1="46" x2="260" y2="46"/></svg>
+            <span class="chip chip-lime absolute left-2 top-2"><span class="live-dot" style="background:#0B1026"></span>Còn 2 sân tối nay</span>
+            <span class="chip chip-glass absolute right-2 top-2 num">1,2 km</span>
+            <span class="chip absolute left-2 bottom-2 !bg-white/90"><span class="ms ms-fill text-gold-500">groups</span>Sân quen Smashers Q7</span>
+          </div>
+          <div class="mt-2.5 flex items-start justify-between gap-2">
+            <div class="min-w-0"><p class="text-h3 truncate">Sân Cầu Lông Tân Phong</p><p class="text-small text-muted truncate">12 Nguyễn Thị Thập, Q7 · 6 sân</p></div>
+            <span class="chip chip-gold shrink-0"><span class="ms ms-fill">star</span>4,7 <span class="font-medium opacity-70">(312)</span></span>
+          </div>
+          <div class="mt-2 price-row">
+            <div class="card-soft !py-2"><p class="text-[10.5px] font-bold text-muted uppercase tracking-wider">Giờ thường</p><p class="money text-[15px]">90.000 ₫<span class="text-small font-semibold text-muted">/h</span></p></div>
+            <div class="card-soft !py-2 !bg-gold-100"><p class="text-[10.5px] font-bold text-gold-600 uppercase tracking-wider">Cao điểm 17–21h</p><p class="money text-[15px]">120.000 ₫<span class="text-small font-semibold text-muted">/h</span></p></div>
+          </div>
+        </a>
+        <a href="venue-detail.html" class="card vcard !p-3" data-card="1">
+          <div class="thumb" style="background:linear-gradient(135deg,#3A4370,#0B1026)">
+            <svg viewBox="0 0 300 92" preserveAspectRatio="xMidYMid slice" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="1.4"><rect x="40" y="10" width="220" height="72"/><line x1="150" y1="10" x2="150" y2="82"/><line x1="40" y1="18" x2="260" y2="18"/><line x1="40" y1="74" x2="260" y2="74"/><line x1="112" y1="10" x2="112" y2="82"/><line x1="188" y1="10" x2="188" y2="82"/></svg>
+            <span class="chip chip-coral absolute left-2 top-2">Hết sân tối nay</span>
+            <span class="chip chip-glass absolute right-2 top-2 num">6,4 km</span>
+          </div>
+          <div class="mt-2.5 flex items-start justify-between gap-2">
+            <div class="min-w-0"><p class="text-h3 truncate">Sân Kỳ Hòa</p><p class="text-small text-muted truncate">824 Sư Vạn Hạnh, Q10 · 5 sân</p></div>
+            <span class="chip chip-gold shrink-0"><span class="ms ms-fill">star</span>4,3 <span class="font-medium opacity-70">(190)</span></span>
+          </div>
+          <div class="mt-2 price-row">
+            <div class="card-soft !py-2"><p class="text-[10.5px] font-bold text-muted uppercase tracking-wider">Giờ thường</p><p class="money text-[15px]">80.000 ₫<span class="text-small font-semibold text-muted">/h</span></p></div>
+            <div class="card-soft !py-2 !bg-gold-100"><p class="text-[10.5px] font-bold text-gold-600 uppercase tracking-wider">Cao điểm 17–21h</p><p class="money text-[15px]">110.000 ₫<span class="text-small font-semibold text-muted">/h</span></p></div>
+          </div>
+        </a>
+        <a href="venue-detail.html" class="card vcard !p-3" data-card="2">
+          <div class="thumb" style="background:linear-gradient(135deg,#0E8C6B,#0B1026)">
+            <svg viewBox="0 0 300 92" preserveAspectRatio="xMidYMid slice" fill="none" stroke="#fff" stroke-opacity=".24" stroke-width="1.4"><rect x="40" y="10" width="220" height="72"/><line x1="150" y1="10" x2="150" y2="82" stroke="#D4FF3A" stroke-opacity=".6" stroke-width="2"/><line x1="40" y1="18" x2="260" y2="18"/><line x1="40" y1="74" x2="260" y2="74"/><line x1="112" y1="10" x2="112" y2="82"/><line x1="188" y1="10" x2="188" y2="82"/></svg>
+            <span class="chip chip-lime absolute left-2 top-2"><span class="live-dot" style="background:#0B1026"></span>Còn 4 sân tối nay</span>
+            <span class="chip chip-glass absolute right-2 top-2 num">7,1 km</span>
+          </div>
+          <div class="mt-2.5 flex items-start justify-between gap-2">
+            <div class="min-w-0"><p class="text-h3 truncate">Nhà thi đấu Rạch Miễu</p><p class="text-small text-muted truncate">1 Hoa Phượng, Phú Nhuận · 10 sân</p></div>
+            <span class="chip chip-gold shrink-0"><span class="ms ms-fill">star</span>4,6 <span class="font-medium opacity-70">(288)</span></span>
+          </div>
+          <div class="mt-2 price-row">
+            <div class="card-soft !py-2"><p class="text-[10.5px] font-bold text-muted uppercase tracking-wider">Giờ thường</p><p class="money text-[15px]">110.000 ₫<span class="text-small font-semibold text-muted">/h</span></p></div>
+            <div class="card-soft !py-2 !bg-gold-100"><p class="text-[10.5px] font-bold text-gold-600 uppercase tracking-wider">Cao điểm 17–21h</p><p class="money text-[15px]">150.000 ₫<span class="text-small font-semibold text-muted">/h</span></p></div>
+          </div>
+        </a>
+        <a href="venue-detail.html" class="card vcard !p-3" data-card="3">
+          <div class="thumb" style="background:linear-gradient(135deg,#5B3FD1,#0B1026)">
+            <svg viewBox="0 0 300 92" preserveAspectRatio="xMidYMid slice" fill="none" stroke="#fff" stroke-opacity=".24" stroke-width="1.4"><rect x="40" y="10" width="220" height="72"/><line x1="150" y1="10" x2="150" y2="82"/><line x1="40" y1="18" x2="260" y2="18"/><line x1="40" y1="74" x2="260" y2="74"/><line x1="112" y1="10" x2="112" y2="82"/><line x1="188" y1="10" x2="188" y2="82"/></svg>
+            <span class="chip chip-lime absolute left-2 top-2"><span class="live-dot" style="background:#0B1026"></span>Còn 1 sân tối nay</span>
+            <span class="chip chip-glass absolute right-2 top-2 num">9,8 km</span>
+            <span class="chip absolute left-2 bottom-2 !bg-white/90"><span class="ms text-court-600">history</span>Bạn chơi ở đây hôm qua</span>
+          </div>
+          <div class="mt-2.5 flex items-start justify-between gap-2">
+            <div class="min-w-0"><p class="text-h3 truncate">Sân Thần Sơn</p><p class="text-small text-muted truncate">5 Trường Sơn, Tân Bình · 8 sân</p></div>
+            <span class="chip chip-gold shrink-0"><span class="ms ms-fill">star</span>4,5 <span class="font-medium opacity-70">(540)</span></span>
+          </div>
+          <div class="mt-2 price-row">
+            <div class="card-soft !py-2"><p class="text-[10.5px] font-bold text-muted uppercase tracking-wider">Giờ thường</p><p class="money text-[15px]">100.000 ₫<span class="text-small font-semibold text-muted">/h</span></p></div>
+            <div class="card-soft !py-2 !bg-gold-100"><p class="text-[10.5px] font-bold text-gold-600 uppercase tracking-wider">Cao điểm 17–21h</p><p class="money text-[15px]">140.000 ₫<span class="text-small font-semibold text-muted">/h</span></p></div>
+          </div>
+        </a>
+      </div>
+      <div class="flex justify-center gap-1.5 mt-1" id="dots" aria-hidden="true">
+        <i class="h-1.5 rounded-full bg-court-600 transition-all duration-300" style="width:18px"></i><i class="h-1.5 w-1.5 rounded-full bg-ink-300 transition-all duration-300"></i><i class="h-1.5 w-1.5 rounded-full bg-ink-300 transition-all duration-300"></i><i class="h-1.5 w-1.5 rounded-full bg-ink-300 transition-all duration-300"></i>
+      </div>
+    </div>
+
+    <!-- The single offer -->
+    <section class="card flex items-center gap-3">
+      <div class="row-icon" style="background:#F4FFD1;color:#5E7A00"><span class="ms ms-fill">sell</span></div>
+      <div class="flex-1 min-w-0">
+        <p class="text-h3">CLB giữ sân cố định: giảm 10%</p>
+        <p class="text-small text-muted">Áp dụng khi CLB đặt cùng sân, cùng khung giờ hằng tuần. Smashers Q7 đang hưởng ưu đãi này tại Tân Phong.</p>
+      </div>
+    </section>
+
+    <!-- Open sessions teaser -->
+    <section>
+      <div class="section-head"><h2><span class="ms text-court-600">bolt</span>Kèo đang tìm người</h2><button class="link" data-goto-open>Xem 3 kèo<span class="ms ms-sm">chevron_right</span></button></div>
+      <a href="../sessions/session-detail.html" class="card flex items-center gap-3">
+        <div class="w-12 h-12 rounded-[14px] bg-ink-900 text-white grid place-items-center shrink-0 text-center leading-none">
+          <span><span class="block text-[10px] font-bold text-lime-400">T5</span><span class="num text-[18px] font-bold">19:30</span></span>
+        </div>
+        <div class="flex-1 min-w-0">
+          <p class="text-[14px] font-bold truncate">Giao lưu thường kỳ Thứ 5</p>
+          <p class="text-small text-muted truncate">Tân Phong · sân 3 & 4 · Elo 1.250 – 1.650</p>
+        </div>
+        <div class="text-right shrink-0"><span class="chip chip-coral">Còn 1 slot</span><p class="money text-[13px] mt-1">65.000 ₫</p></div>
+      </a>
+    </section>
+  </section>
+
+  <!-- ═════════ PANEL: Open sessions ═════════ -->
+  <section data-seg-panel="ex:open" hidden class="flex flex-col gap-4">
+    <div class="chip-row" data-chip-group>
+      <button class="chip chip-lg chip-select is-active"><span class="ms">verified</span>Hợp Elo của tôi</button>
+      <button class="chip chip-lg chip-select">Tối nay</button>
+      <button class="chip chip-lg chip-select">Cuối tuần</button>
+      <button class="chip chip-lg chip-select">Đôi nam</button>
+      <button class="chip chip-lg chip-select">Đôi nam nữ</button>
+    </div>
+
+    <div class="card-soft flex items-center gap-3">
+      <span class="avatar avatar-sm av-ink">TK</span>
+      <p class="text-small flex-1">Elo của bạn <b class="num">1.420</b> · Vàng II. Chỉ hiện kèo có khoảng Elo chứa bạn.</p>
+    </div>
+
+    <!-- Hero: tonight -->
+    <a href="../sessions/session-detail.html" class="card-dark block">
+      <div class="flex items-center gap-2">
+        <span class="chip rally-stripe"><span class="live-dot" style="background:#0B1026"></span>TỐI NAY</span>
+        <span class="chip chip-glass">CLB Smashers Q7</span>
+        <span class="chip chip-glass ml-auto num">1,2 km</span>
+      </div>
+      <h3 class="mt-3 text-h2 font-extrabold">Giao lưu thường kỳ Thứ 5</h3>
+      <div class="mt-2 space-y-1 text-[13px] text-white/75">
+        <p class="flex items-center gap-1.5"><span class="ms ms-sm text-lime-400">schedule</span>19:30 – 21:30 · Thứ Năm 19/11</p>
+        <p class="flex items-center gap-1.5"><span class="ms ms-sm text-lime-400">location_on</span>Sân Tân Phong · sân 3 & 4 · Q7</p>
+        <p class="flex items-center gap-1.5"><span class="ms ms-sm text-lime-400">military_tech</span>Elo 1.250 – 1.650 · cầu Yonex AS40</p>
+      </div>
+      <div class="mt-4 glass p-3">
+        <div class="flex items-center justify-between">
+          <div class="avatar-stack"><span class="avatar avatar-sm av-1">MH</span><span class="avatar avatar-sm av-2">HN</span><span class="avatar avatar-sm av-3">BP</span><span class="avatar avatar-sm av-4">+4</span></div>
+          <div class="text-right"><p class="money text-[20px] leading-6 text-lime-400">65.000 ₫</p><p class="text-[11px] text-white/60">mỗi người · tất toán sau buổi</p></div>
+        </div>
+        <div class="mt-3 flex items-center gap-2"><div class="progress progress-dark progress-lime flex-1"><i data-progress="87.5"></i></div><span class="num text-small font-bold">7/8</span></div>
+      </div>
+      <div class="mt-4 btn btn-lime btn-block"><span class="ms">how_to_reg</span>Xem & giữ slot cuối</div>
+    </a>
+
+    <a href="../sessions/session-detail.html" class="card block">
+      <div class="flex items-center gap-2"><span class="chip chip-court">Thứ Sáu 20/11</span><span class="chip">Đôi nam nữ</span><span class="text-small text-muted ml-auto num">7,1 km</span></div>
+      <p class="mt-2 text-h3">Giao lưu tối Thứ Sáu · Rạch Miễu</p>
+      <p class="text-small text-muted">19:00 – 21:00 · 3 sân · tổ chức bởi Khánh Linh</p>
+      <div class="mt-3 flex items-center gap-3">
+        <div class="avatar-stack"><span class="avatar avatar-sm av-5">KL</span><span class="avatar avatar-sm av-6">PA</span><span class="avatar avatar-sm av-2">GB</span><span class="avatar avatar-sm av-1">+7</span></div>
+        <div class="flex-1"><div class="progress"><i data-progress="83"></i></div><p class="text-[11px] text-muted mt-1"><b class="text-ink-900">10/12</b> · Elo 1.350 – 1.700</p></div>
+        <p class="money text-[15px]">90.000 ₫</p>
+      </div>
+    </a>
+
+    <a href="../sessions/session-detail.html" class="card block">
+      <div class="flex items-center gap-2"><span class="chip chip-court">Thứ Bảy 21/11</span><span class="chip">Đôi nam</span><span class="text-small text-muted ml-auto num">9,8 km</span></div>
+      <p class="mt-2 text-h3">Hội Cầu Lông IT SG · sáng Thứ Bảy</p>
+      <p class="text-small text-muted">08:00 – 10:00 · Sân Thần Sơn · Chủ nhiệm Đức Thịnh</p>
+      <div class="mt-3 flex items-center gap-3">
+        <div class="avatar-stack"><span class="avatar avatar-sm av-4">ĐT</span><span class="avatar avatar-sm av-3">TH</span><span class="avatar avatar-sm av-1">+4</span></div>
+        <div class="flex-1"><div class="progress"><i data-progress="75"></i></div><p class="text-[11px] text-muted mt-1"><b class="text-ink-900">6/8</b> · Elo 1.200 – 1.500</p></div>
+        <p class="money text-[15px]">65.000 ₫</p>
+      </div>
+    </a>
+
+    <a href="../sessions/session-create.html" class="rounded-card border-2 border-dashed border-line p-4 flex items-center gap-3">
+      <span class="row-icon bg-white" style="color:#1E5BFF"><span class="ms">add_circle</span></span>
+      <div class="flex-1"><p class="text-[14px] font-bold">Không thấy kèo hợp?</p><p class="text-small text-muted">Tạo buổi mới và mở slot cho người ngoài CLB</p></div>
+      <span class="ms text-muted">chevron_right</span>
+    </a>
+  </section>
+
+</main>
+
+<nav data-app-nav data-active="explore"></nav>
+
+<!-- Filter sheet -->
+<div class="sheet" id="filters">
+  <h3 class="sheet__title">Bộ lọc sân</h3>
+  <p class="text-small text-muted mb-4">Áp dụng cho bản đồ và danh sách</p>
+  <div class="field mb-4">
+    <span class="field-label">Bán kính <span class="hint" id="radiusOut">10 km</span></span>
+    <input class="range" type="range" min="1" max="20" value="10" id="radius">
+  </div>
+  <div class="field mb-4">
+    <span class="field-label">Khung giờ</span>
+    <div class="flex flex-wrap gap-2" data-chip-group><button class="chip chip-lg chip-select is-active">Tối nay</button><button class="chip chip-lg chip-select">Sáng mai</button><button class="chip chip-lg chip-select">Cuối tuần</button></div>
+  </div>
+  <div class="field mb-5">
+    <span class="field-label">Tiện ích</span>
+    <div class="flex flex-wrap gap-2" data-chip-group="multi"><button class="chip chip-lg chip-select">Đỗ ô tô</button><button class="chip chip-lg chip-select">Máy lạnh</button><button class="chip chip-lg chip-select">Căng vợt</button><button class="chip chip-lg chip-select">Tắm nóng lạnh</button></div>
+  </div>
+  <div class="flex gap-2"><button class="btn btn-ghost flex-1" data-sheet-close>Xoá lọc</button><button class="btn btn-primary flex-[2]" data-sheet-close data-toast="Đã áp dụng bộ lọc · 4 sân" data-toast-icon="tune">Áp dụng</button></div>
+</div>
+
+<script>
+(() => {
+  const pins = [...document.querySelectorAll('.pin')];
+  const cards = [...document.querySelectorAll('.vcard')];
+  const dots = [...document.querySelectorAll('#dots i')];
+  const carousel = document.getElementById('carousel');
+  const layer = document.getElementById('mapLayer');
+  let active = 0;
+
+  function setActive(i, { pan = true } = {}) {
+    if (i === active && pan !== 'force') return;
+    active = i;
+    pins.forEach((p, k) => p.classList.toggle('is-active', k === i));
+    cards.forEach((c, k) => c.classList.toggle('is-active', k === i));
+    dots.forEach((d, k) => { d.style.width = k === i ? '18px' : '6px'; d.className = d.className.replace(/bg-(court-600|ink-300)/, k === i ? 'bg-court-600' : 'bg-ink-300'); });
+    if (pan) { // gently pan the map toward the selected pin
+      const p = pins[i]; const x = parseFloat(p.style.left) - 50, y = parseFloat(p.style.top) - 55;
+      layer.style.transform = `translate(${Math.max(-4, Math.min(4, -x * .1))}%, ${Math.max(-4, Math.min(4, -y * .08))}%)`;
+    }
+  }
+
+  // carousel → pin
+  let raf;
+  carousel.addEventListener('scroll', () => {
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(() => {
+      const mid = carousel.scrollLeft + 16;
+      let best = 0, bd = Infinity;
+      cards.forEach((c, k) => { const d = Math.abs(c.offsetLeft - carousel.offsetLeft - mid + 0); if (d < bd) { bd = d; best = k; } });
+      setActive(best);
+    });
+  }, { passive: true });
+
+  // pin → carousel
+  pins.forEach((p, k) => p.addEventListener('click', () => {
+    setActive(k);
+    carousel.scrollTo({ left: cards[k].offsetLeft - carousel.offsetLeft - 16, behavior: SC?.reduced ? 'auto' : 'smooth' });
+    p.querySelector('.pin__body').animate([{ transform: 'scale(1.22)' }, { transform: 'scale(1.45)' }, { transform: 'scale(1.22)' }], { duration: 420, easing: 'cubic-bezier(.34,1.56,.64,1)' });
+  }));
+
+  document.getElementById('locate').addEventListener('click', (e) => {
+    layer.style.transform = 'translate(0,0) scale(1)';
+    const me = document.querySelector('.me__core');
+    me.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.8)' }, { transform: 'scale(1)' }], { duration: 600, easing: 'cubic-bezier(.34,1.56,.64,1)' });
+    SC.toast('Đã định vị: gần Nguyễn Thị Thập, Quận 7', 'my_location');
+  });
+
+  document.querySelector('[data-goto-open]').addEventListener('click', () => document.querySelector('[data-seg="open"]').click());
+
+  const r = document.getElementById('radius'), ro = document.getElementById('radiusOut');
+  r.addEventListener('input', () => (ro.textContent = r.value + ' km'));
+
+  setTimeout(() => setActive(0, { pan: 'force' }), 900);
+})();
+</script>
+</body>
+</html>

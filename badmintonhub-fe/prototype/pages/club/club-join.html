@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#F5F6FA">
+<title>Lời mời vào CLB · SmashClub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="../../assets/js/theme.js"></script>
+<link rel="stylesheet" href="../../assets/css/app.css">
+<script src="../../assets/js/app.js" defer></script>
+<style>
+  [data-view][hidden] { display: none !important; }
+  .mono-xl { width: 68px; height: 68px; border-radius: 22px; flex-shrink: 0; display: grid; place-items: center; font: 700 20px "Space Grotesk"; letter-spacing: -.03em; position: relative; transform: translateZ(30px); box-shadow: inset 0 -3px 0 rgba(11,16,38,.14), 0 12px 26px -10px rgba(0,0,0,.6); }
+  .mono-xl::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 12px; height: 2px; border-radius: 2px; background: currentColor; opacity: .35; }
+  .day-pill { flex: 1; height: 44px; border-radius: 13px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; background: rgba(255,255,255,.07); color: rgba(255,255,255,.45); }
+  .day-pill small { font-size: 9.5px; font-weight: 600; opacity: .85; font-family: "Space Grotesk"; }
+  .day-pill.on { background: rgba(212,255,58,.16); color: #fff; box-shadow: inset 0 0 0 1px rgba(212,255,58,.35); }
+
+  .post { display: flex; gap: 12px; align-items: flex-start; }
+  .post-thumb { width: 56px; height: 56px; border-radius: 14px; flex-shrink: 0; display: grid; place-items: center; position: relative; overflow: hidden; }
+
+  .tl { position: relative; padding-left: 30px; }
+  .tl li { position: relative; padding-bottom: 18px; }
+  .tl li:last-child { padding-bottom: 0; }
+  .tl li > i { position: absolute; left: -30px; top: 0; width: 20px; height: 20px; border-radius: 99px; display: grid; place-items: center; background: #fff; box-shadow: inset 0 0 0 2px #C5C9D8; }
+  .tl li::after { content: ""; position: absolute; left: -21px; top: 22px; bottom: 2px; width: 2px; border-radius: 2px; background: #E4E7F0; }
+  .tl li:last-child::after { display: none; }
+  .tl li.done > i { background: var(--court); box-shadow: none; color: #fff; }
+  .tl li.done::after { background: var(--court); }
+  .tl li.now > i { background: var(--gold); box-shadow: 0 0 0 5px rgba(255,200,61,.25); animation: now-pulse 1.8s ease-in-out infinite; }
+  @keyframes now-pulse { 50% { box-shadow: 0 0 0 9px rgba(255,200,61,0); } }
+  .tl li > i .ms { font-size: 14px; }
+
+  .check-hero { width: 96px; height: 96px; margin: 0 auto; }
+  .check-hero circle { stroke-dasharray: 280; stroke-dashoffset: 280; animation: draw .8s var(--ease-out) forwards; }
+  .check-hero path { stroke-dasharray: 60; stroke-dashoffset: 60; animation: draw .45s .55s var(--ease-out) forwards; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  .state-in { animation: state-in .6s var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 70ms); }
+  @keyframes state-in { from { opacity: 0; transform: translateY(18px); } }
+
+  .err-art { width: 120px; height: 120px; margin: 0 auto; border-radius: 40px; display: grid; place-items: center; background: #FFE9E6; color: #E0392D; position: relative; animation: float 5s ease-in-out infinite; }
+  .err-art .ms { font-size: 54px; }
+  .err-art::after { content: ""; position: absolute; inset: -14px; border-radius: 50px; border: 2px dashed #FFC2BC; animation: spin 24s linear infinite; }
+</style>
+</head>
+<body>
+<header data-app-header data-kicker="smashclub.app/c/Q7SMSH" data-title="Lời mời vào CLB" data-back="clubs"></header>
+
+<main class="app-main" id="main">
+  <!-- ═════ PREVIEW ═════ -->
+  <section data-view="preview" style="perspective:900px">
+    <article class="card-dark" data-tilt="4">
+      <div class="flex items-center gap-1.5 flex-wrap" id="hero-chips"></div>
+      <div class="mt-3 flex items-center gap-3">
+        <span class="mono-xl" id="mono"></span>
+        <div class="min-w-0 flex-1">
+          <h2 class="text-h2 font-extrabold leading-6" id="name"></h2>
+          <p class="text-[12.5px] text-white/60 mt-0.5" id="tagline"></p>
+        </div>
+      </div>
+      <div class="mt-4 grid grid-cols-2 gap-2">
+        <div class="glass p-3"><p class="text-[11px] text-white/60 font-semibold flex items-center gap-1"><span class="ms ms-xs">groups</span>Thành viên</p><p class="num text-[22px] leading-7 font-bold" id="s-members"></p></div>
+        <div class="glass p-3"><p class="text-[11px] text-white/60 font-semibold flex items-center gap-1"><span class="ms ms-xs">equalizer</span>Elo trung bình</p><p class="num text-[22px] leading-7 font-bold"><span id="s-elo"></span><span class="chip chip-gold ml-1.5 align-middle" id="s-rank"></span></p></div>
+        <div class="glass p-3"><p class="text-[11px] text-white/60 font-semibold flex items-center gap-1"><span class="ms ms-xs">event_repeat</span>Lịch chơi</p><p class="num text-[22px] leading-7 font-bold"><span id="s-per"></span><span class="text-[12px] text-white/60 font-semibold ml-1">buổi/tuần</span></p></div>
+        <div class="glass p-3"><p class="text-[11px] text-white/60 font-semibold flex items-center gap-1"><span class="ms ms-xs">payments</span>Quỹ tháng</p><p class="money text-[18px] leading-7 text-lime-400" id="s-fee"></p></div>
+      </div>
+      <div class="mt-3 flex gap-1.5" id="days" aria-label="Lịch cố định"></div>
+    </article>
+  </section>
+
+  <section data-view="preview" class="card !py-1">
+    <div class="list">
+      <div class="list-row">
+        <span class="row-icon" style="background:#E6EDFF;color:#1E5BFF"><span class="ms">stadium</span></span>
+        <div class="flex-1 min-w-0"><p class="text-[11px] text-muted font-semibold">Sân nhà</p><p class="text-[14px] font-bold truncate" id="venue"></p><p class="text-small text-muted truncate" id="venue-addr"></p></div>
+      </div>
+      <div class="list-row">
+        <span class="avatar av-1" id="owner-av"></span>
+        <div class="flex-1 min-w-0"><p class="text-[11px] text-muted font-semibold">Chủ nhiệm</p><p class="text-[14px] font-bold" id="owner"></p><p class="text-small text-muted" id="owner-elo"></p></div>
+        <button class="btn btn-ghost btn-sm" id="msg-owner"><span class="ms ms-sm">chat</span>Nhắn</button>
+      </div>
+    </div>
+  </section>
+
+  <section data-view="preview">
+    <div class="section-head"><h2><span class="ms text-court-600">auto_awesome</span>Bài nổi bật</h2><span class="text-small text-muted">3 bài công khai</span></div>
+    <div class="card !py-1"><div class="list" id="posts"></div></div>
+  </section>
+
+  <section data-view="preview" class="card-soft !p-3.5 flex gap-3">
+    <span class="ms text-court-600">lock</span>
+    <div class="text-[12.5px] text-ink-700 leading-[18px]">
+      <p>Bạn đang xem <b>thông tin công khai</b>. Danh sách thành viên, số điện thoại và sổ quỹ chỉ hiện sau khi bạn vào CLB.</p>
+      <p class="mt-1.5 text-muted">CLB sẽ thấy: <b class="text-ink-900">Phúc An</b> · Elo <b class="num text-ink-900">1.385</b> · Vàng II</p>
+    </div>
+  </section>
+
+  <section data-view="preview" data-only="approve" class="card flex flex-col gap-3" id="form">
+    <div class="flex items-center gap-2">
+      <span class="row-icon" style="background:#E6EDFF;color:#1E5BFF"><span class="ms">how_to_reg</span></span>
+      <div><p class="text-h3">Gửi yêu cầu tham gia</p><p class="text-small text-muted" id="form-sub">CLB ở chế độ Duyệt</p></div>
+    </div>
+    <label class="field">
+      <span class="field-label">Lời nhắn <span class="hint" id="msg-count">0/200</span></span>
+      <textarea class="input" id="msg" maxlength="200" placeholder="Giới thiệu ngắn: bạn chơi bao lâu, hay đánh đôi hay đơn…">Em chơi đôi nam ở Q7 được 2 năm, Elo 1.385. Muốn tham gia lịch tối trong tuần ạ.</textarea>
+    </label>
+    <div class="field">
+      <span class="field-label">Bạn thường chơi được những buổi nào?</span>
+      <div class="flex flex-wrap gap-2" data-chip-group="multi" id="q1"></div>
+    </div>
+    <label class="field">
+      <span class="field-label">Bạn biết CLB qua ai? <span class="hint">không bắt buộc</span></span>
+      <input class="input" id="q2" placeholder="VD: Bích Phương">
+    </label>
+  </section>
+
+  <!-- ═════ SENT ═════ -->
+  <section data-view="sent" class="card text-center !pt-6" hidden>
+    <svg class="check-hero" viewBox="0 0 96 96" fill="none" aria-hidden="true"><circle cx="48" cy="48" r="44" stroke="#1E5BFF" stroke-width="6" stroke-linecap="round" transform="rotate(-90 48 48)"/><path d="M30 49l12 12 24-26" stroke="#1E5BFF" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <p class="text-h1 mt-3">Đã gửi yêu cầu</p>
+    <p class="text-small text-muted mt-1">tới <b class="text-ink-900 sent-name"></b></p>
+    <span class="chip chip-gold mt-3"><span class="ms">hourglass_top</span>Đang chờ duyệt</span>
+  </section>
+  <section data-view="sent" class="card" hidden>
+    <ol class="tl">
+      <li class="done"><i><span class="ms">check</span></i><p class="text-[14px] font-bold">Gửi yêu cầu</p><p class="text-small text-muted" id="sent-at">Hôm nay 19/11/2026 · qua mã Q7SMSH</p></li>
+      <li class="now"><i></i><p class="text-[14px] font-bold">Chờ duyệt</p><p class="text-small text-muted" id="sent-who">Chủ nhiệm hoặc người có quyền duyệt sẽ xem lời nhắn của bạn</p></li>
+      <li><i></i><p class="text-[14px] font-bold text-muted">Vào CLB</p><p class="text-small text-muted">Nhận vai trò Thành viên, lịch buổi và xem quỹ ở chế độ chỉ đọc</p></li>
+    </ol>
+    <p class="mt-4 card-soft text-[12px] text-ink-700 flex gap-2"><span class="ms ms-sm text-court-600">schedule</span><span id="sent-exp">Yêu cầu tự hết hạn sau 14 ngày (03/12/2026). Mỗi CLB bạn chỉ có 1 yêu cầu đang chờ.</span></p>
+  </section>
+
+  <!-- ═════ MEMBER ═════ -->
+  <section data-view="member" class="card text-center !pt-6" hidden>
+    <span class="mono-xl mx-auto !transform-none" id="m-mono"></span>
+    <p class="text-h1 mt-4">Bạn đã là thành viên</p>
+    <p class="text-small text-muted mt-1">của <b class="text-ink-900" id="m-name"></b></p>
+    <div class="mt-4 grid grid-cols-2 gap-2 text-left">
+      <div class="card-soft"><p class="text-[11px] text-muted font-semibold">Vai trò</p><p class="text-[14px] font-bold">Ban chuyên môn</p></div>
+      <div class="card-soft"><p class="text-[11px] text-muted font-semibold">Buổi tới</p><p class="text-[14px] font-bold">Tối nay 19:30</p></div>
+    </div>
+  </section>
+
+  <!-- ═════ EXPIRED / INVALID ═════ -->
+  <section data-view="expired" class="text-center pt-6" hidden>
+    <div class="err-art"><span class="ms" id="err-ic">link_off</span></div>
+    <p class="text-h1 mt-6" id="err-title">Mã mời đã hết hạn</p>
+    <p class="text-[13.5px] text-muted mt-2 max-w-[310px] mx-auto" id="err-desc"></p>
+  </section>
+  <section data-view="expired" class="card !py-1" hidden>
+    <div class="list">
+      <a href="../invite/scan.html" class="list-row"><span class="row-icon" style="background:#F4FFD1;color:#5E7A00"><span class="ms">qr_code_scanner</span></span><div class="flex-1"><p class="text-[14px] font-bold">Quét mã khác</p><p class="text-small text-muted">Hoặc nhập mã 6 ký tự</p></div><span class="ms ms-sm text-ink-300">chevron_right</span></a>
+      <a href="club-discover.html" class="list-row"><span class="row-icon" style="background:#E6EDFF;color:#1E5BFF"><span class="ms">travel_explore</span></span><div class="flex-1"><p class="text-[14px] font-bold">Tìm CLB khác</p><p class="text-small text-muted">Gần bạn, cùng trình độ</p></div><span class="ms ms-sm text-ink-300">chevron_right</span></a>
+    </div>
+  </section>
+</main>
+
+<div class="action-bar" id="bar"></div>
+
+<script>
+(() => {
+  const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const P = new URLSearchParams(location.search);
+  const code = (P.get('code') || 'Q7SMSH').toUpperCase();
+  const DAYS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+  const POST = {
+    pin: (t, who) => ({ ic: 'campaign', bg: 'linear-gradient(135deg,#0B1026,#1E2C66)', fg: '#D4FF3A', kind: 'Thông báo · ghim', t, who }),
+    vid: (t, who) => ({ ic: 'play_arrow', bg: 'linear-gradient(135deg,#1E5BFF,#0B1026)', fg: '#fff', kind: 'Khoảnh khắc', t, who }),
+    find: (t, who) => ({ ic: 'person_search', bg: '#F4FFD1', fg: '#5E7A00', kind: 'Tìm kèo', t, who }),
+    qa: (t, who) => ({ ic: 'help', bg: '#FFF4D1', fg: '#9A6A00', kind: 'Hỏi đáp', t, who }),
+  };
+  const DB = {
+    Q7SMSH: { name: 'CLB Smashers Q7', mono: 'SQ7', st: 'background:#D4FF3A;color:#0B1026', mode: 'approve', since: '03/2024', tag: 'Giao lưu đôi 4 buổi/tuần, chia cặp theo Elo', members: 24, elo: 1398, rank: 'Vàng II', fee: '150.000 ₫', days: { T3: '19:30', T5: '19:30', T7: '19:30', CN: '08:00' }, venue: 'Sân Cầu Lông Tân Phong', addr: '12 Nguyễn Thị Thập, Q7', owner: ['MH', 'Minh Hoàng', '1.612 · Bạch Kim II', 'av-1'], exp: 'Mã hết hạn 26/11/2026',
+      posts: [POST.pin('Giải nội bộ tháng 12: đăng ký trước 30/11', 'Minh Hoàng · 👍 🔥 🏸 18 · 9 bình luận'), POST.vid('Pha smash 9 giây · trận 18/11', 'Bích Phương · 24 lượt thích · 6 bình luận'), POST.find('Tối nay còn 1 slot, 19:30 sân 3 & 4', 'Minh Hoàng · 65.000 ₫/người')] },
+    PMH6AM: { name: 'Cầu Lông Sáng Phú Mỹ Hưng', mono: 'PMH', st: 'background:linear-gradient(145deg,#FFC83D,#FF9F43);color:#0B1026', mode: 'approve', since: '10/2026', tag: 'Đánh sáng sớm trước giờ làm, 3 buổi/tuần', members: 12, elo: 1360, rank: 'Vàng III', fee: '150.000 ₫', days: { T2: '06:00', T4: '06:00', T6: '06:00' }, venue: 'Sân Kỳ Hòa', addr: '824 Sư Vạn Hạnh, Q10', owner: ['TK', 'Tuấn Kiệt', '1.420 · Vàng II', 'av-ink'], exp: 'Mã hết hạn 26/11/2026',
+      posts: [POST.pin('Lịch cố định T2 · T4 · T6 lúc 06:00 tại Kỳ Hòa', 'Tuấn Kiệt · 👍 🔥 9'), POST.find('Sáng thứ 6 thiếu 1 người đánh đôi', 'Tuấn Kiệt · 3 bình luận'), POST.qa('Nên dùng cầu gì cho sân Kỳ Hòa?', 'Thành viên · 5 bình luận')] },
+    TDCLUB: { name: 'Badminton Thủ Đức Club', mono: 'TĐC', st: 'background:#0E8C6B;color:#fff', mode: 'open', since: '06/2023', tag: 'CLB mở, chào đón mọi trình độ', members: 42, elo: 1380, rank: 'Vàng II', fee: '120.000 ₫', days: { T3: '19:00', T5: '19:00', CN: '07:00' }, venue: 'Nhà thi đấu Thủ Đức', addr: 'TP. Thủ Đức', owner: ['GB', 'Gia Bảo', '1.502 · Bạch Kim III', 'av-6'], exp: 'Mã không hết hạn',
+      posts: [POST.pin('Chào mừng thành viên mới tháng 11!', 'Gia Bảo · 👍 🔥 31'), POST.vid('Highlight giải giao hữu CN 16/11', 'Gia Bảo · 40 lượt thích'), POST.find('T5 tuần này mở thêm 2 sân', 'Gia Bảo · 12 bình luận')] },
+    VPTRUA: { name: 'Kèo Trưa Văn Phòng Q1', mono: 'VP', st: 'background:#1E5BFF;color:#fff', mode: 'open', since: '01/2025', tag: 'Đánh nhanh 60 phút giờ nghỉ trưa', members: 28, elo: 1350, rank: 'Vàng III', fee: '100.000 ₫', days: { T2: '12:00', T3: '12:00', T4: '12:00', T5: '12:00', T6: '12:00' }, venue: 'Sân gần Quận 1', addr: 'Quận 1, TP.HCM', owner: ['PA', 'Phúc An', '1.410 · Vàng II', 'av-4'], exp: 'Mã hết hạn 26/11/2026',
+      posts: [POST.find('Trưa nay còn 2 slot', 'Phúc An · 4 bình luận'), POST.pin('Quy định: đến muộn quá 10 phút nhường slot', 'Phúc An · 👍 15'), POST.qa('Có chỗ để xe máy không?', 'Thành viên · 7 bình luận')] },
+    NUQ3HK: { name: 'Cầu Lông Nữ Q3', mono: 'NQ3', st: 'background:#FFE9E6;color:#E0392D', mode: 'approve', since: '08/2025', tag: 'CLB dành cho nữ, tập kỹ thuật và giao lưu', members: 20, elo: 1290, rank: 'Bạc I', fee: '150.000 ₫', days: { T2: '18:00', T4: '18:00' }, venue: 'Sân gần Quận 3', addr: 'Quận 3, TP.HCM', owner: ['TH', 'Thu Hà', '1.388 · Vàng II', 'av-3'], exp: 'Mã hết hạn 26/11/2026',
+      posts: [POST.pin('Buổi tập kỹ thuật cầu lốp T4', 'Thu Hà · 👍 🔥 12'), POST.vid('Pha cứu cầu đẹp nhất tuần', 'Thu Hà · 22 lượt thích'), POST.qa('Mới chơi có vào được không?', 'Thành viên · 9 bình luận')] },
+    RMWKND: { name: 'CLB Rạch Miễu Weekend', mono: 'RMW', st: 'background:#5B3FD1;color:#fff', mode: 'approve', since: '04/2024', tag: 'Đánh sáng cuối tuần, 10 sân rộng rãi', members: 36, elo: 1450, rank: 'Vàng I', fee: '200.000 ₫', days: { T7: '07:00', CN: '07:00' }, venue: 'Nhà thi đấu Rạch Miễu', addr: '1 Hoa Phượng, Phú Nhuận', owner: ['ĐT', 'Đức Thịnh', '1.530 · Bạch Kim III', 'av-5'], exp: 'Mã hết hạn 26/11/2026', pending: '17/11/2026',
+      posts: [POST.pin('Giải đôi nam nữ cuối tháng 11', 'Ban chuyên môn · 👍 🔥 27'), POST.vid('Trận chung kết nội bộ tháng 10', '33 lượt thích'), POST.find('CN này mở thêm 1 sân cho khách', '8 bình luận')] },
+  };
+  const C = DB[code];
+  let state = P.get('state') || (!C ? 'invalid' : C.pending ? 'sent' : 'preview');
+  const nf = new Intl.NumberFormat('vi-VN');
+
+  // Header & back target (deferred app.js renders it later)
+  const h = $('[data-app-header]');
+  h.dataset.kicker = `smashclub.app/c/${code}`;
+  try { if (document.referrer && new URL(document.referrer).origin === location.origin && !/club-join/.test(document.referrer)) h.dataset.back = 'auto'; } catch (e) {}
+
+  if (C) {
+    document.title = `${C.name} · SmashClub`;
+    const MODE = { open: '<span class="chip chip-lime"><span class="ms">lock_open</span>Mở · vào ngay</span>', approve: '<span class="chip chip-glass"><span class="ms">how_to_reg</span>Cần duyệt</span>' };
+    $('#hero-chips').innerHTML = `${MODE[C.mode]}<span class="chip chip-glass">Lập ${C.since}</span><span class="chip chip-glass num"><span class="ms">key</span>${code}</span>`;
+    $('#mono').textContent = C.mono; $('#mono').style.cssText = C.st;
+    $('#name').textContent = C.name; $('#tagline').textContent = C.tag;
+    $('#s-members').textContent = C.members; $('#s-members').dataset.count = C.members;
+    $('#s-elo').textContent = nf.format(C.elo); $('#s-rank').textContent = C.rank;
+    $('#s-per').textContent = Object.keys(C.days).length; $('#s-fee').textContent = C.fee;
+    $('#days').innerHTML = DAYS.map((d) => `<div class="day-pill${C.days[d] ? ' on' : ''}">${d}${C.days[d] ? `<small>${C.days[d]}</small>` : ''}</div>`).join('');
+    $('#venue').textContent = C.venue; $('#venue-addr').textContent = C.addr;
+    const [ini, oname, oelo, oav] = C.owner; $('#owner-av').textContent = ini; $('#owner-av').className = `avatar ${oav}`; $('#owner').textContent = oname; $('#owner-elo').innerHTML = `Elo <span class="num">${oelo}</span>`;
+    $('#posts').innerHTML = C.posts.map((p) => `<button class="list-row w-full text-left" data-toast="Vào CLB để xem đầy đủ bài viết và bình luận" data-toast-icon="lock"><span class="post-thumb" style="background:${p.bg};color:${p.fg}"><span class="ms ms-fill">${p.ic}</span></span><span class="flex-1 min-w-0"><span class="kicker block">${p.kind}</span><span class="text-[13.5px] font-bold block leading-[18px] mt-0.5">${p.t}</span><span class="text-small text-muted block mt-0.5 truncate">${p.who}</span></span></button>`).join('');
+    $('#q1').innerHTML = Object.keys(C.days).map((d, i) => `<button class="chip chip-lg chip-select${i < 2 ? ' is-active' : ''}">${d} · ${C.days[d]}</button>`).join('');
+    if ($('#form-sub')) $('#form-sub').textContent = `CLB ở chế độ Duyệt · ${C.exp.toLowerCase()}`;
+    $$('.sent-name').forEach((e) => (e.textContent = C.name));
+    $('#m-mono').textContent = C.mono; $('#m-mono').style.cssText += C.st; $('#m-name').textContent = C.name;
+    $('#sent-who').textContent = `${C.owner[1]} (Chủ nhiệm) hoặc người có quyền duyệt sẽ xem lời nhắn của bạn`;
+    if (C.pending) { $('#sent-at').textContent = `${C.pending} · qua tìm kiếm`; $('#sent-exp').textContent = 'Yêu cầu tự hết hạn sau 14 ngày (01/12/2026). Mỗi CLB bạn chỉ có 1 yêu cầu đang chờ.'; }
+    else $('#sent-at').textContent = `Hôm nay 19/11/2026 · qua mã ${code}`;
+    $$('[data-only]').forEach((e) => { if (e.dataset.only !== C.mode) e.remove(); });
+  }
+  if (state === 'invalid' || state === 'expired') {
+    const inv = state === 'invalid';
+    $('#err-ic').textContent = inv ? 'search_off' : 'link_off';
+    $('#err-title').textContent = inv ? 'Không tìm thấy mã' : 'Mã mời đã hết hạn';
+    $('#err-desc').innerHTML = inv
+      ? `Mã <b class="num text-ink-900">${code}</b> không đúng hoặc đã bị huỷ. Kiểm tra lại 6 ký tự, hoặc nhờ người mời gửi lại link.`
+      : `Mã <b class="num text-ink-900">${code}</b> đã hết hạn hoặc vừa được chủ nhiệm thay bằng mã mới. Đừng lo, nhắn chủ nhiệm để xin mã mới nhé.`;
+    state = 'expired';
+  }
+
+  const BARS = {
+    preview: () => C.mode === 'open'
+      ? `<button class="btn btn-lime btn-lg flex-1" id="join"><span class="ms">bolt</span>Tham gia ngay</button>`
+      : `<button class="btn btn-primary btn-lg flex-1" id="send"><span class="ms">send</span>Gửi yêu cầu tham gia</button>`,
+    sent: () => `<button class="btn btn-danger-soft btn-lg flex-1" id="withdraw"><span class="ms">undo</span>Rút yêu cầu</button><a class="btn btn-ink btn-lg flex-[1.4]" href="clubs.html?tab=pending${C && !C.pending ? '&sent=' + code : ''}"><span class="ms">groups</span>CLB của tôi</a>`,
+    member: () => `<a class="btn btn-primary btn-lg flex-1" href="club.html"><span class="ms">arrow_forward</span>Vào CLB</a>`,
+    expired: () => `<button class="btn btn-ghost btn-lg flex-1" data-toast="Đã mở tin nhắn với chủ nhiệm" data-toast-icon="chat"><span class="ms">chat</span>Nhắn chủ nhiệm</button><a class="btn btn-primary btn-lg flex-1" href="club-discover.html"><span class="ms">travel_explore</span>Tìm CLB khác</a>`,
+  };
+  function setState(s, animate) {
+    state = s;
+    $$('[data-view]').forEach((v) => { v.hidden = v.dataset.view !== s; });
+    $('#bar').innerHTML = BARS[s]();
+    if (animate) {
+      scrollTo({ top: 0, behavior: 'auto' });
+      $$(`[data-view="${s}"]`).forEach((v, i) => { v.classList.remove('reveal'); v.classList.remove('state-in'); v.style.setProperty('--i', i); v.offsetWidth; v.classList.add('state-in'); });
+      $('#bar').firstElementChild?.animate([{ transform: 'translateY(30px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 450, easing: 'cubic-bezier(.34,1.56,.64,1)' });
+    }
+  }
+  setState(state, false);
+
+  $('#msg')?.addEventListener('input', (e) => ($('#msg-count').textContent = `${e.target.value.length}/200`));
+  if ($('#msg')) $('#msg-count').textContent = `${$('#msg').value.length}/200`;
+  $('#msg-owner').addEventListener('click', () => SC.toast(C ? `Vào CLB để nhắn ${C.owner[1]}, hoặc gửi lời nhắn kèm yêu cầu` : 'Đã mở tin nhắn', 'chat'));
+
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('#send,#join,#withdraw'); if (!b) return;
+    if (b.id === 'send') {
+      if (!$('#msg').value.trim()) { const m = $('#msg'); m.classList.remove('shake'); m.offsetWidth; m.classList.add('shake'); m.focus(); return SC.toast('Viết vài dòng giới thiệu để chủ nhiệm duyệt nhanh hơn', 'edit'); }
+      b.disabled = true; b.innerHTML = '<span class="ms spin">progress_activity</span>Đang gửi…';
+      setTimeout(() => { setState('sent', true); SC.toast(`Đã gửi yêu cầu tới ${C.name}`, 'send'); }, 700);
+    }
+    if (b.id === 'withdraw') {
+      SC.toast(`Đã rút yêu cầu vào ${C.name}`, 'undo');
+      C.pending = null;
+      setState('preview', true);
+    }
+    if (b.id === 'join') {
+      b.disabled = true; b.innerHTML = '<span class="ms spin">progress_activity</span>Đang vào…';
+      setTimeout(() => {
+        SC.confetti(120); SC.toast(`Chào mừng bạn đến ${C.name}!`, 'celebration');
+        b.innerHTML = '<span class="ms ms-fill">check_circle</span>Đã vào CLB';
+        setTimeout(() => (location.href = 'club.html'), 1500);
+      }, 600);
+    }
+  });
+})();
+</script>
+</body>
+</html>

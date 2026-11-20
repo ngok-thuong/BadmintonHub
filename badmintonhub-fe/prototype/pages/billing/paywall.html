@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#F5F6FA">
+<title>CLB Pro · SmashClub</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="../../assets/js/theme.js"></script>
+<link rel="stylesheet" href="../../assets/css/app.css">
+<script src="../../assets/js/app.js" defer></script>
+<style>
+  body.no-nav .app-main { padding-bottom: calc(var(--safe-b) + 170px); }
+  .plan { position: relative; display: block; width: 100%; text-align: left; border-radius: 20px; background: #fff; padding: 16px; box-shadow: inset 0 0 0 1.5px var(--line); transition: box-shadow .25s, transform .25s var(--ease-spring); }
+  .plan:active { transform: scale(.985); }
+  .plan.is-active { box-shadow: inset 0 0 0 2px #1E5BFF, 0 14px 30px -16px rgba(30,91,255,.55); }
+  .plan .radio { width: 24px; height: 24px; border-radius: 99px; display: grid; place-items: center; box-shadow: inset 0 0 0 2px #C5C9D8; color: transparent; transition: all .25s; }
+  .plan.is-active .radio { background: #1E5BFF; box-shadow: none; color: #fff; }
+  .cmp { display: grid; grid-template-columns: 1fr 70px 100px; align-items: center; padding: 11px 14px; font-size: 12.5px; }
+  .cmp + .cmp { border-top: 1px solid #EEF0F6; }
+  .cmp > :not(:first-child) { text-align: center; display: flex; justify-content: center; }
+  .cmp .pro-col { color: #1E5BFF; font-weight: 800; }
+  .ab-col { flex-direction: column; align-items: stretch; gap: 6px; }
+  .gp { font-family: Roboto, "Be Vietnam Pro", sans-serif; }
+  .gp-btn { height: 44px; border-radius: 99px; background: #01875F; color: #fff; font-weight: 700; font-size: 14.5px; display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; transition: transform .2s var(--ease-spring), opacity .2s; }
+  .gp-btn:active { transform: scale(.97); }
+  .gp-row { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; font-size: 13px; }
+  .gp-row + .gp-row { border-top: 1px solid #EEF0F6; }
+</style>
+</head>
+<body>
+<header data-app-header data-kicker="SmashClub Pro" data-title="Nâng cấp CLB" data-actions="close"></header>
+
+<main class="app-main">
+
+  <!-- Hero (the one dark accent) -->
+  <section style="perspective:900px">
+    <article class="card-dark text-center !pt-6" data-tilt="4">
+      <div class="mx-auto w-16 h-16 rounded-2xl grid place-items-center relative glass float">
+        <span class="ms ms-fill text-gold-400" style="font-size:34px">crown</span>
+        <span class="absolute -bottom-1.5 -right-1.5 w-6 h-6 rounded-full bg-lime-400 text-ink-900 grid place-items-center"><span class="ms ms-fill ms-xs">bolt</span></span>
+      </div>
+      <span class="mt-4 chip chip-glass"><span class="live-dot !w-1.5 !h-1.5"></span>CLB SMASHERS Q7</span>
+      <h1 class="mt-2.5 text-[23px] leading-7 font-extrabold tracking-tight">Quản lý CLB chuyên nghiệp hơn với <span class="text-lime-400">SmashClub Pro</span></h1>
+      <p class="mt-3 inline-flex items-center gap-1.5 glass !rounded-xl px-3 py-1.5 text-[12.5px] text-white/85"><span class="ms ms-sm text-lime-400">savings</span>24 thành viên · chỉ <b class="money text-lime-400 text-[14px]" id="per-head">~5.200 ₫</b>/người/tháng</p>
+      <div class="mt-4 glass p-3 text-left">
+        <div class="flex items-center justify-between text-[12px]"><span class="text-white/70">Gói Miễn phí đang dùng</span><span class="num font-bold"><span class="text-coral-500">24</span>/20 thành viên</span></div>
+        <div class="progress progress-dark mt-2 !h-2"><i data-progress="100" style="background:#FF5A4E"></i></div>
+        <p class="mt-1.5 text-[11px] text-white/60">Đã vượt mức 4 người: thành viên mới không thể vào CLB cho tới khi nâng cấp.</p>
+      </div>
+    </article>
+  </section>
+
+  <!-- Billing cycle -->
+  <section>
+    <div class="seg" data-seg-for="cycle" id="cycle">
+      <button data-seg="month">Theo tháng</button>
+      <button data-seg="year" class="is-active">Theo năm <span class="chip chip-lime-soft !h-5 !text-[10px]">-2 tháng</span></button>
+    </div>
+  </section>
+
+  <!-- Plans -->
+  <section class="flex flex-col gap-3" id="plans">
+    <button class="plan is-active" data-plan="pro">
+      <div class="flex items-center justify-between">
+        <span class="chip rally-stripe"><span class="ms ms-fill">local_fire_department</span>Khuyên dùng</span>
+        <span class="radio"><span class="ms ms-sm">check</span></span>
+      </div>
+      <div class="mt-3 flex items-end justify-between gap-3">
+        <div><p class="text-h3 font-extrabold">Gói CLB Pro</p><p class="text-small text-muted">Dùng thử 30 ngày miễn phí</p></div>
+        <div class="text-right"><p class="money text-[24px] leading-7 text-court-600" id="price">1.490.000 ₫</p><p class="text-[11px] text-muted num" id="price-sub">/năm · ~124.000 ₫/tháng</p></div>
+      </div>
+      <ul class="mt-3 pt-3 border-t border-ink-100 space-y-1.5 text-[12.5px]">
+        <li class="flex items-center gap-2"><span class="ms ms-sm text-court-600">group_add</span><b>Không giới hạn thành viên</b></li>
+        <li class="flex items-center gap-2"><span class="ms ms-sm text-court-600">qr_code_2</span>Quỹ & VietQR tự đối soát, duyệt chi nhiều cấp</li>
+        <li class="flex items-center gap-2"><span class="ms ms-sm text-court-600">emoji_events</span>Giải nội bộ, nhật ký kiểm toán, xuất Excel/PDF</li>
+      </ul>
+    </button>
+    <button class="plan" data-plan="free">
+      <div class="flex items-center justify-between gap-3">
+        <div><div class="flex items-center gap-1.5"><p class="text-[15px] font-bold">Miễn phí</p><span class="chip">Đang dùng</span></div><p class="text-small text-muted">Tối đa 20 thành viên · lịch, điểm danh, ghi điểm, BXH cơ bản</p></div>
+        <div class="text-right shrink-0"><p class="money text-[19px]">0 ₫</p><p class="text-[10.5px] text-muted">mãi mãi</p></div>
+      </div>
+    </button>
+  </section>
+
+  <!-- Comparison -->
+  <section>
+    <div class="section-head"><h2 class="!text-[15px]"><span class="ms text-court-600">table_chart</span>So sánh chi tiết</h2></div>
+    <div class="card !p-0 overflow-hidden">
+      <div class="cmp bg-ink-50 kicker !text-[10px]"><span>Tính năng</span><span>Miễn phí</span><span class="!text-court-600">Pro</span></div>
+      <div class="cmp"><span class="font-semibold">Số thành viên</span><span class="num text-muted">20</span><span class="pro-col">Không giới hạn</span></div>
+      <div class="cmp"><span class="font-semibold">Lịch, điểm danh, ghi điểm</span><span class="ms ms-sm text-ink-400">check</span><span class="ms ms-sm ms-fill pro-col">check_circle</span></div>
+      <div class="cmp"><span class="font-semibold">Bảng xếp hạng Elo</span><span class="text-muted">Cơ bản</span><span class="pro-col">Đầy đủ</span></div>
+      <div class="cmp"><span class="font-semibold">Quỹ & VietQR tự đối soát</span><span class="ms ms-sm text-ink-300">close</span><span class="ms ms-sm ms-fill pro-col">check_circle</span></div>
+      <div class="cmp"><span class="font-semibold">Duyệt chi nhiều cấp</span><span class="ms ms-sm text-ink-300">close</span><span class="ms ms-sm ms-fill pro-col">check_circle</span></div>
+      <div class="cmp"><span class="font-semibold">Nhật ký kiểm toán</span><span class="ms ms-sm text-ink-300">close</span><span class="ms ms-sm ms-fill pro-col">check_circle</span></div>
+      <div class="cmp"><span class="font-semibold">Giải đấu nội bộ</span><span class="ms ms-sm text-ink-300">close</span><span class="ms ms-sm ms-fill pro-col">check_circle</span></div>
+      <div class="cmp"><span class="font-semibold">Mã QR mời</span><span class="text-muted">Giới hạn</span><span class="pro-col">Không giới hạn</span></div>
+      <div class="cmp"><span class="font-semibold">Xuất Excel/PDF</span><span class="ms ms-sm text-ink-300">close</span><span class="ms ms-sm ms-fill pro-col">check_circle</span></div>
+      <div class="cmp"><span class="font-semibold">Hỗ trợ</span><span class="text-muted">Tiêu chuẩn</span><span class="pro-col">Ưu tiên</span></div>
+    </div>
+  </section>
+
+  <!-- Testimonial -->
+  <section class="card">
+    <div class="flex items-center gap-3">
+      <span class="avatar av-1 relative">MH<span class="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-court-600 text-white grid place-items-center ring-2 ring-white"><span class="ms !text-[10px]">verified</span></span></span>
+      <div class="flex-1 min-w-0"><p class="text-[13.5px] font-bold">Minh Hoàng</p><p class="text-small text-muted">Chủ nhiệm CLB Smashers Q7</p></div>
+      <span class="flex text-gold-500"><span class="ms ms-fill ms-xs">star</span><span class="ms ms-fill ms-xs">star</span><span class="ms ms-fill ms-xs">star</span><span class="ms ms-fill ms-xs">star</span><span class="ms ms-fill ms-xs">star</span></span>
+    </div>
+    <p class="mt-3 text-[13px] leading-5 text-ink-700 italic">“CLB vừa lên 24 người, vượt mốc 20. Với Pro, mình tự đối soát quỹ VietQR và mở giải nội bộ tháng 12 mà không còn ghi sổ tay cuối tháng.”</p>
+  </section>
+</main>
+
+<div class="action-bar ab-col">
+  <button class="btn btn-primary btn-lg btn-block" id="cta"><span class="ms">workspace_premium</span><span id="cta-lbl">Dùng thử miễn phí 30 ngày</span></button>
+  <p class="text-center text-[11px] text-muted leading-4" id="legal">Sau đó 1.490.000 ₫/năm, thanh toán qua Google Play. Huỷ bất cứ lúc nào.</p>
+  <button class="mx-auto text-[12px] font-semibold text-muted underline underline-offset-4" data-toast="Không tìm thấy giao dịch trước đây trên tài khoản Google Play này" data-toast-icon="restore">Khôi phục giao dịch</button>
+</div>
+
+<!-- Simulated Google Play billing sheet -->
+<div class="sheet gp" id="gplay">
+  <div class="flex items-center gap-2 mb-3">
+    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2.5 14 12 4 21.5c-.4-.2-.6-.6-.6-1.1V3.6c0-.5.2-.9.6-1.1Z" fill="#00A0FF"/><path d="m17.4 8.6-3.4 3.4L4 2.5c.2-.1.5-.1.8 0l12.6 6.1Z" fill="#00D26A"/><path d="M17.4 15.4 4.8 21.5c-.3.1-.6.1-.8 0l10-9.5 3.4 3.4Z" fill="#FF3A44"/><path d="M20.6 12c0 .5-.3 1-.8 1.2l-2.4 1.2L14 12l3.4-3.4 2.4 1.2c.5.2.8.7.8 1.2Z" fill="#FFD500"/></svg>
+    <span class="text-[15px] font-medium text-ink-700">Google Play</span>
+    <span class="ml-auto chip">Mô phỏng</span>
+  </div>
+  <div class="flex items-center gap-3">
+    <span class="brand-mark !w-12 !h-12 !rounded-2xl"><span class="ms ms-fill text-gold-400">crown</span></span>
+    <div class="flex-1 min-w-0"><p class="text-[15px] font-bold">SmashClub Pro · <span id="gp-cycle">Năm</span></p><p class="text-small text-muted">CLB Smashers Q7 · SmashClub</p></div>
+  </div>
+  <div class="mt-3 rounded-2xl bg-paper px-3.5">
+    <div class="gp-row"><span class="text-muted">Dùng thử miễn phí</span><b>30 ngày · từ hôm nay</b></div>
+    <div class="gp-row"><span class="text-muted">Sau đó</span><b class="num" id="gp-price">1.490.000 ₫/năm từ 19/12/2026</b></div>
+    <div class="gp-row"><span class="text-muted">Thanh toán</span><b class="flex items-center gap-1"><span class="ms ms-sm text-court-600">account_balance_wallet</span>Số dư Google Play</b></div>
+  </div>
+  <p class="mt-3 text-[11px] text-muted leading-4">Bạn sẽ không bị tính phí nếu huỷ trước 19/12/2026. Quản lý trong Google Play › Thanh toán và gói thuê bao. Đây là màn mô phỏng trong prototype.</p>
+  <button class="gp-btn mt-4" id="gp-sub">Đăng ký</button>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const P = { year: { price: 1490000, sub: '/năm · ~124.000 ₫/tháng', head: 5200, legal: 'Sau đó 1.490.000 ₫/năm, thanh toán qua Google Play. Huỷ bất cứ lúc nào.', gp: '1.490.000 ₫/năm từ 19/12/2026', cyc: 'Năm' },
+              month: { price: 149000, sub: '/tháng · trả theo tháng', head: 6200, legal: 'Sau đó 149.000 ₫/tháng, thanh toán qua Google Play. Huỷ bất cứ lúc nào.', gp: '149.000 ₫/tháng từ 19/12/2026', cyc: 'Tháng' } };
+  let cycle = 'year', plan = 'pro', ready = false;
+  const price = document.getElementById('price'), head = document.getElementById('per-head');
+  const animate = (el, from, to, pre = '') => {
+    if (SC.reduced) { el.textContent = pre + SC.fmt.money(to); return; }
+    const t0 = performance.now(), dur = 700;
+    const tick = (t) => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 4); el.textContent = pre + SC.fmt.money(from + (to - from) * e); if (k < 1) requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  };
+  document.getElementById('cycle').addEventListener('seg:change', (e) => {
+    if (!ready) return;
+    const prev = P[cycle]; cycle = e.detail; const c = P[cycle];
+    animate(price, prev.price, c.price); animate(head, prev.head, c.head, '~');
+    document.getElementById('price-sub').textContent = c.sub;
+    document.getElementById('legal').textContent = plan === 'pro' ? c.legal : 'Gói Miễn phí giới hạn 20 thành viên.';
+    document.getElementById('gp-price').textContent = c.gp; document.getElementById('gp-cycle').textContent = c.cyc;
+    price.classList.remove('pop'); price.offsetWidth; price.classList.add('pop');
+  });
+  setTimeout(() => (ready = true), 300);
+
+  document.querySelectorAll('.plan').forEach((b) => b.addEventListener('click', () => {
+    plan = b.dataset.plan;
+    document.querySelectorAll('.plan').forEach((x) => x.classList.toggle('is-active', x === b));
+    document.getElementById('cta-lbl').textContent = plan === 'pro' ? 'Dùng thử miễn phí 30 ngày' : 'Tiếp tục với gói Miễn phí';
+    document.getElementById('legal').textContent = plan === 'pro' ? P[cycle].legal : 'Gói Miễn phí giới hạn 20 thành viên.';
+  }));
+
+  document.getElementById('cta').addEventListener('click', () => {
+    if (plan === 'free') { SC.toast('CLB vẫn ở gói Miễn phí (tối đa 20 thành viên)', 'info'); setTimeout(() => SC.goBack('club'), 900); return; }
+    SC.openSheet('gplay');
+  });
+  const sub = document.getElementById('gp-sub');
+  sub.addEventListener('click', () => {
+    sub.style.opacity = .8; sub.innerHTML = '<span class="ms ms-sm spin">progress_activity</span>Đang xử lý…';
+    setTimeout(() => {
+      SC.closeSheet('gplay'); SC.confetti();
+      SC.toast('Đã kích hoạt CLB Pro · dùng thử 30 ngày', 'workspace_premium');
+      setTimeout(() => (location.href = '../club/club.html?pro=1'), 1500);
+    }, 900);
+  });
+});
+</script>
+</body>
+</html>

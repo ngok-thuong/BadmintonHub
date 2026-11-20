@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+
+<html lang="vi"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_stack" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&amp;family=Space+Grotesk:wght@500;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { theme: { extend: { colors: { 'ink-900': '#0B1026', 'on-ink-900': '#FFFFFF', 'court-600': '#1E5BFF', 'on-court-600': '#FFFFFF', 'lime-400': '#D4FF3A', 'on-lime-400': '#0B1026', 'coral-500': '#FF5A4E', 'on-coral-500': '#FFFFFF', 'gold-400': '#FFC83D', 'on-gold-400': '#0B1026', 'paper': '#F5F6FA', 'on-paper': '#0B1026', 'line': '#E4E7F0', 'muted': '#6B7290' }, fontFamily: { body: ['"Be Vietnam Pro"', 'sans-serif'], mono: ['"Space Grotesk"', 'monospace'] } } } };</script><style>@layer base{html,body{width:100vw;margin:0;padding:0;background-color:#F5F6FA;color:#0B1026;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-paper font-body flex flex-col min-h-screen text-ink-900"><header class="fixed top-0 inset-x-0 z-50 bg-paper/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(11,16,38,0.04)] pt-safe"><div class="h-16 px-3 flex items-center justify-between gap-2"><div class="flex items-center gap-1.5 flex-1 min-w-0"><button aria-label="Quay lại" class="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-ink-900 active:bg-ink-900/5 transition-colors" onclick="history.back()"><span class="material-symbols-rounded text-[24px]">arrow_back</span></button><div class="flex flex-col min-w-0"><span class="text-[10px] font-bold tracking-wider uppercase text-court-600 truncate">TÌM KIẾM CẦU LÔNG</span><h1 class="text-[17px] font-extrabold tracking-tight text-ink-900 truncate leading-tight">Tìm Kiếm</h1></div></div><div class="flex items-center gap-1 shrink-0"><button class="h-11 px-3 flex items-center justify-center text-sm font-semibold text-court-600 hover:text-court-600/80 active:opacity-70 transition-opacity" onclick="history.back()">Hủy</button><div class="w-8 h-8 rounded-full bg-court-600 flex items-center justify-center shadow-sm"><span class="material-symbols-rounded text-on-court-600 text-[18px]">person</span></div></div></div></header><main class="flex flex-col relative w-full px-4 pt-16 pb-safe bg-paper min-h-screen"><div class="flex flex-col w-full pb-8 space-y-5">
+<!-- SEARCH BAR HERO WRAPPER -->
+<div class="flex flex-col w-full gap-3 pt-1">
+<!-- Search Input & Auxiliary Actions -->
+<div class="flex items-center gap-2.5 w-full">
+<!-- Search Field Container -->
+<div class="relative flex-1 flex items-center bg-white rounded-full shadow-[0_2px_12px_rgba(11,16,38,0.06)] px-3.5 py-2.5 transition-all">
+<span class="material-symbols-rounded text-court-600 text-[22px] shrink-0 mr-2">search</span>
+<!-- Synthetic Input Field with Blinking Cursor -->
+<div class="flex items-center flex-1 min-w-0 text-sm font-semibold tracking-tight text-ink-900">
+<span class="text-ink-900">tân</span>
+<span class="inline-block w-[2px] h-4 bg-court-600 ml-0.5 animate-pulse rounded-full"></span>
+</div>
+<!-- Quick Clear Button -->
+<button aria-label="Xoá tìm kiếm" class="w-6 h-6 rounded-full bg-paper flex items-center justify-center text-muted active:scale-90 transition-transform shrink-0 ml-1" type="button">
+<span class="material-symbols-rounded text-[16px]">close</span>
+</button>
+<!-- Divider Subtle Pill -->
+<div class="w-[1px] h-4 bg-line mx-2"></div>
+<!-- Scan QR Button -->
+<button aria-label="Quét QR sân hoặc thành viên" class="w-8 h-8 rounded-full bg-paper hover:bg-line text-ink-900 flex items-center justify-center active:scale-95 transition-transform shrink-0" type="button">
+<span class="material-symbols-rounded text-[19px] text-court-600">qr_code_scanner</span>
+</button>
+</div>
+<!-- Cancel Text Link -->
+<button class="shrink-0 px-2 text-sm font-bold text-court-600 active:opacity-70 transition-opacity" onclick="history.back()">
+        Huỷ
+      </button>
+</div>
+<!-- Filter Category Chips Horizontal Scroll -->
+<div class="flex items-center gap-2 overflow-x-auto no-scrollbar -mx-4 px-4 py-0.5">
+<!-- Active Chip: Tất cả -->
+<button class="shrink-0 flex items-center gap-1.5 px-4 py-2 rounded-full bg-ink-900 text-on-ink-900 shadow-sm text-xs font-bold transition-transform active:scale-95" type="button">
+<span class="material-symbols-rounded text-[16px] text-lime-400">filter_list</span>
+<span>Tất cả</span>
+<span class="w-1.5 h-1.5 rounded-full bg-lime-400 ml-0.5"></span>
+</button>
+<!-- Inactive Chip: Sân -->
+<button class="shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white text-ink-900 shadow-sm text-xs font-semibold hover:bg-white/80 active:scale-95 transition-all" type="button">
+<span class="material-symbols-rounded text-[16px] text-court-600">stadium</span>
+<span>Sân</span>
+<span class="text-[11px] font-mono font-bold text-muted bg-paper px-1.5 py-0.2 rounded-full">2</span>
+</button>
+<!-- Inactive Chip: Buổi đấu -->
+<button class="shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white text-ink-900 shadow-sm text-xs font-semibold hover:bg-white/80 active:scale-95 transition-all" type="button">
+<span class="material-symbols-rounded text-[16px] text-court-600">sports_tennis</span>
+<span>Buổi đấu</span>
+<span class="text-[11px] font-mono font-bold text-muted bg-paper px-1.5 py-0.2 rounded-full">1</span>
+</button>
+<!-- Inactive Chip: Người chơi -->
+<button class="shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white text-ink-900 shadow-sm text-xs font-semibold hover:bg-white/80 active:scale-95 transition-all" type="button">
+<span class="material-symbols-rounded text-[16px] text-court-600">person</span>
+<span>Người chơi</span>
+<span class="text-[11px] font-mono font-bold text-muted bg-paper px-1.5 py-0.2 rounded-full">2</span>
+</button>
+<!-- Inactive Chip: CLB -->
+<button class="shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white text-ink-900 shadow-sm text-xs font-semibold hover:bg-white/80 active:scale-95 transition-all" type="button">
+<span class="material-symbols-rounded text-[16px] text-court-600">groups</span>
+<span>CLB</span>
+<span class="text-[11px] font-mono font-bold text-muted bg-paper px-1.5 py-0.2 rounded-full">1</span>
+</button>
+</div>
+</div>
+<!-- GROUP 1: SÂN CẦU LÔNG (COURTS) -->
+<section class="flex flex-col gap-2.5">
+<div class="flex items-center justify-between px-1">
+<div class="flex items-center gap-2">
+<span class="material-symbols-rounded text-court-600 text-[18px]">stadium</span>
+<h2 class="text-xs font-extrabold uppercase tracking-wider text-muted font-body">Sân Cầu Lông (2)</h2>
+</div>
+<span class="text-[11px] font-bold text-court-600 cursor-pointer">Xem thêm</span>
+</div>
+<!-- Card 1: Sân Tân Phong -->
+<div class="relative flex flex-col bg-white rounded-2xl p-3.5 shadow-[0_2px_12px_rgba(11,16,38,0.04)] hover:shadow-md transition-shadow gap-3 overflow-hidden">
+<!-- Status Badge Top Right -->
+<div class="flex items-center justify-between gap-2">
+<div class="flex items-center gap-1.5">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-lime-400 text-on-lime-400 text-[10.5px] font-extrabold tracking-tight">
+<span class="w-1.5 h-1.5 rounded-full bg-ink-900 animate-ping"></span>
+            CÒN SÂN TRỐNG
+          </span>
+<span class="text-[11px] text-muted font-medium">· Giờ vàng tối nay</span>
+</div>
+<div class="flex items-center gap-0.5 bg-paper px-2 py-0.5 rounded-full">
+<span class="material-symbols-rounded text-gold-400 text-[14px]">star</span>
+<span class="text-xs font-mono font-bold text-ink-900">4.7</span>
+<span class="text-[10px] text-muted">(128)</span>
+</div>
+</div>
+<!-- Main Court Content -->
+<div class="flex items-start gap-3">
+<!-- Court Thumbnail -->
+<div class="relative w-20 h-20 rounded-xl overflow-hidden shrink-0 shadow-inner bg-ink-900">
+<img class="w-full h-full object-cover" data-alt="Modern indoor badminton court complex named Tan Phong with green BWF synthetic rubber mats, clear white boundaries, LED spotlights above, and neat shuttlecock equipment racks in District 7 Ho Chi Minh City" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCXg4wSb5eEJET17a5Gb-EqhzTn2FRo129wWiDy2wRNIkWcemznekdV_OO2paLij6ru5tjhR5BSIeTlfVsFA6yMKEZycHrKRBayhRSkA_J581lqDGTUl_IGXW2GwozmZcJJ_J8PijsRBThsf9f8vKfHJ2231DB0YMd_K4T9dm52wAbzxDYgdHbV0PVyRvIb7pxoyIxim_mj7lmf_dy7eYeVCL5Ejah9iJU0hTJp5nB4ygUha5PafrM7xDJHQUZsAKvCIKdhk_4O0NA"/>
+<div class="absolute bottom-1 right-1 bg-ink-900/80 backdrop-blur-sm px-1.5 py-0.5 rounded text-[9px] font-mono font-bold text-white">6 SÂN</div>
+</div>
+<div class="flex flex-col flex-1 min-w-0">
+<h3 class="text-base font-extrabold text-ink-900 tracking-tight leading-tight truncate">
+            Sân Cầu Lông <span class="text-court-600 bg-court-600/10 px-1 py-0.5 rounded">Tân</span> Phong
+          </h3>
+<p class="text-xs text-muted flex items-center gap-1 mt-1 truncate">
+<span class="material-symbols-rounded text-[14px] shrink-0 text-muted">location_on</span>
+            12 Nguyễn Thị Thập, Q7 · <span class="font-mono font-bold text-ink-900">1,2 km</span>
+</p>
+<div class="flex items-center gap-2 mt-2">
+<span class="text-[11px] font-semibold text-muted bg-paper px-2 py-0.5 rounded">6 sân thảm BWF</span>
+<span class="text-xs font-mono font-bold text-court-600 ml-auto">từ 90.000 ₫/h</span>
+</div>
+</div>
+</div>
+<!-- Quick Action Buttons -->
+<div class="flex items-center gap-2 pt-1 border-t border-line/40">
+<button class="flex-1 py-2 px-3 rounded-xl bg-court-600 text-on-court-600 text-xs font-bold flex items-center justify-center gap-1.5 active:scale-[0.98] transition-transform shadow-[0_4px_12px_rgba(30,91,255,0.25)]" type="button">
+<span class="material-symbols-rounded text-[16px]">calendar_month</span>
+          Đặt sân ngay
+        </button>
+<button aria-label="Xem chỉ đường" class="w-9 h-9 rounded-xl bg-paper flex items-center justify-center text-ink-900 active:scale-95 transition-transform shrink-0" type="button">
+<span class="material-symbols-rounded text-[18px]">directions</span>
+</button>
+</div>
+</div>
+<!-- Card 2: Sân Thần Sơn, Tân Bình -->
+<div class="flex items-center justify-between bg-white rounded-2xl p-3 shadow-[0_2px_8px_rgba(11,16,38,0.03)] hover:shadow-md transition-shadow">
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-12 h-12 rounded-xl overflow-hidden shrink-0 bg-paper">
+<img class="w-full h-full object-cover" data-alt="Badminton court inside indoor hall in Tan Binh Saigon with high ceiling, green court floors, natural ventilation and badminton racquets" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCe4tRIRZ1Dred8vxYfA3XMngmE52iKq-rUcNaCwjX6ivqsIXQXLIM4m6B80iCsJYZR9iR7MDYtFEMajKKy0xudFsY7OGPqvLAapweEU_rBMPAt2Vz1eDTYjdQjyvt2_7Tk-rKmbUqIwV0d_P6AeDReNlv83wt2-Eh3Upi8mWgeK0MvVNJaB9ygBGktLaxmVIUxIYxcqsnNd7dxx7ep6MM0tdkCG1vTe4IJXZ8YX9uwNLIHp8oNMvifqZOxY1dZYkUVlTvLq3F5NH0"/>
+</div>
+<div class="flex flex-col min-w-0">
+<h3 class="text-sm font-bold text-ink-900 truncate">
+            Sân Thần Sơn, <span class="text-court-600 bg-court-600/10 px-1 py-0.5 rounded">Tân</span> Bình
+          </h3>
+<p class="text-xs text-muted font-medium mt-0.5 truncate">8 sân thi đấu tiêu chuẩn · <span class="font-mono font-bold text-ink-900">9,8 km</span></p>
+<span class="text-xs font-mono font-bold text-court-600 mt-1">từ 80.000 ₫/h</span>
+</div>
+</div>
+<button class="shrink-0 w-8 h-8 rounded-full bg-paper flex items-center justify-center text-court-600 active:scale-95 transition-transform ml-2" type="button">
+<span class="material-symbols-rounded text-[18px]">arrow_forward</span>
+</button>
+</div>
+</section>
+<!-- GROUP 4: BUỔI ĐANG TÌM NGƯỜI (KÈO GIAO LƯU LIVE) -->
+<section class="flex flex-col gap-2.5">
+<div class="flex items-center justify-between px-1">
+<div class="flex items-center gap-2">
+<span class="material-symbols-rounded text-coral-500 text-[18px]">local_fire_department</span>
+<h2 class="text-xs font-extrabold uppercase tracking-wider text-muted font-body">Kèo Giao Lưu Đang Mở (1)</h2>
+</div>
+<span class="text-[11px] font-bold text-court-600 cursor-pointer">Khám phá</span>
+</div>
+<!-- Match Highlight Card (Navy Hero Rally Style) -->
+<div class="relative bg-ink-900 text-on-ink-900 rounded-2xl p-4 shadow-lg overflow-hidden">
+<!-- Ambient Court Line Decorative Background -->
+<svg class="absolute -right-8 -bottom-8 w-44 h-44 text-white/5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 100 100">
+<rect height="90" rx="8" width="90" x="5" y="5"></rect>
+<line stroke-width="1.5" x1="5" x2="95" y1="50" y2="50"></line>
+<line stroke-width="1.5" x1="50" x2="50" y1="5" y2="95"></line>
+</svg>
+<div class="relative flex flex-col gap-3">
+<!-- Top Meta Row -->
+<div class="flex items-center justify-between gap-2">
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-lime-400 text-on-lime-400 text-xs font-extrabold shadow-sm">
+<span class="material-symbols-rounded text-[14px]">bolt</span>
+<span>CÒN 2 SLOT</span>
+</div>
+<div class="flex items-center gap-1 text-xs text-lime-400 font-mono font-bold">
+<span class="material-symbols-rounded text-[14px]">schedule</span>
+<span>Tối nay · 19:00 - 21:00</span>
+</div>
+</div>
+<!-- Session Title & Sân -->
+<div class="flex flex-col">
+<h3 class="text-base font-extrabold tracking-tight text-white leading-tight">
+            Kèo tối Thứ 6 tại Sân <span class="text-lime-400">Tân</span> Phong (Sân 3)
+          </h3>
+<p class="text-xs text-muted mt-1">Trình độ: Trung bình - Khá (Elo 1.300 ~ 1.500) · Cầu RSL Tour</p>
+</div>
+<!-- Progress and Slots Bar -->
+<div class="flex flex-col gap-1.5 bg-white/5 p-2.5 rounded-xl backdrop-blur-sm">
+<div class="flex items-center justify-between text-xs">
+<div class="flex items-center gap-1.5">
+<span class="text-white/80 font-medium">Đã đăng ký:</span>
+<span class="font-mono font-bold text-lime-400">6/8 người</span>
+</div>
+<div class="font-mono font-bold text-white text-sm">
+              70.000 ₫<span class="text-[10px] text-white/60 font-normal">/người</span>
+</div>
+</div>
+<div class="w-full bg-white/10 h-1.5 rounded-full overflow-hidden">
+<div class="bg-lime-400 h-full rounded-full w-3/4"></div>
+</div>
+</div>
+<!-- Action Row -->
+<div class="flex items-center justify-between pt-1">
+<div class="flex -space-x-1.5 overflow-hidden">
+<div class="inline-block h-6 w-6 rounded-full ring-2 ring-ink-900 bg-court-600 text-[10px] font-bold text-white flex items-center justify-center">TK</div>
+<div class="inline-block h-6 w-6 rounded-full ring-2 ring-ink-900 bg-coral-500 text-[10px] font-bold text-white flex items-center justify-center">LH</div>
+<div class="inline-block h-6 w-6 rounded-full ring-2 ring-ink-900 bg-gold-400 text-[10px] font-bold text-ink-900 flex items-center justify-center">AN</div>
+<div class="inline-block h-6 w-6 rounded-full ring-2 ring-ink-900 bg-paper text-[10px] font-mono font-bold text-ink-900 flex items-center justify-center">+3</div>
+</div>
+<button class="px-4 py-2 rounded-xl bg-lime-400 text-on-lime-400 text-xs font-extrabold tracking-tight active:scale-95 transition-transform flex items-center gap-1 shadow-sm" type="button">
+<span>Tham gia kèo</span>
+<span class="material-symbols-rounded text-[15px]">arrow_forward</span>
+</button>
+</div>
+</div>
+</div>
+</section>
+<!-- GROUP 2: NGƯỜI CHƠI (PLAYERS) -->
+<section class="flex flex-col gap-2.5">
+<div class="flex items-center justify-between px-1">
+<div class="flex items-center gap-2">
+<span class="material-symbols-rounded text-court-600 text-[18px]">group</span>
+<h2 class="text-xs font-extrabold uppercase tracking-wider text-muted font-body">Người Chơi (2)</h2>
+</div>
+<span class="text-[11px] font-bold text-court-600 cursor-pointer">Tìm thêm</span>
+</div>
+<!-- Player 1: Tân Huỳnh -->
+<div class="flex items-center justify-between bg-white rounded-2xl p-3 shadow-[0_2px_8px_rgba(11,16,38,0.03)] hover:shadow-md transition-shadow">
+<div class="flex items-center gap-3 min-w-0">
+<!-- Player Avatar -->
+<div class="relative w-12 h-12 rounded-full overflow-hidden shrink-0 bg-court-600/10">
+<img class="w-full h-full object-cover" data-alt="Portrait photo of a young Vietnamese badminton male player wearing athletic badminton jersey, confident smile, holding victor racket on court" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDS6hrH4ytNrpWdDiF6xRUX8-uYLz94xNshFZKzs6O6xdXRGl5nfHRe8904eGha3fqBayl7NqAa0Rf86w0JfhDVmNB8FbbgpOWGUUaLbXqZYo1Nx2SgoYPpJVmI4q0ljmahpr5IpNbaa28kfnyuow9JwLjOW2t94QaQVqPGGNIfaCWSI4t1WMVYDLDz6NieEZDc-ew32K1NaiwOr16tRPOW0rgbwNPmOB1R942tCyBTdx-Bqta-3Fu1mzYcYvHwVJxoGYrAJEvNQyw"/>
+<span class="absolute bottom-0 right-0 w-3 h-3 bg-lime-400 rounded-full ring-2 ring-white"></span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5">
+<h3 class="text-sm font-bold text-ink-900 truncate">
+<span class="text-court-600 bg-court-600/10 px-1 py-0.5 rounded">Tân</span> Huỳnh
+            </h3>
+<span class="px-1.5 py-0.2 rounded bg-gold-400/20 text-ink-900 text-[10px] font-extrabold tracking-tight">VÀNG III</span>
+</div>
+<div class="flex items-center gap-2 text-xs text-muted font-medium mt-1">
+<span class="font-mono font-bold text-ink-900">Elo 1.356</span>
+<span>·</span>
+<span class="truncate">Khu vực: Q7, TP.HCM</span>
+</div>
+</div>
+</div>
+<!-- Action Button -->
+<button class="shrink-0 px-3 py-1.5 rounded-full bg-paper hover:bg-court-600 hover:text-white text-ink-900 text-xs font-bold active:scale-95 transition-all" type="button">
+        Hồ sơ
+      </button>
+</div>
+<!-- Player 2: Minh Tân -->
+<div class="flex items-center justify-between bg-white rounded-2xl p-3 shadow-[0_2px_8px_rgba(11,16,38,0.03)] hover:shadow-md transition-shadow">
+<div class="flex items-center gap-3 min-w-0">
+<!-- Player Avatar -->
+<div class="relative w-12 h-12 rounded-full overflow-hidden shrink-0 bg-muted/10">
+<img class="w-full h-full object-cover" data-alt="Portrait of an energetic badminton enthusiast male with headband and sporty tee, smiling at camera with badminton background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCA9YBl0d407Ai0wON_gzijcCXTmbbVoQ60dceG2R_M5G1zl4gyqpk8siLAVP0n2ttccqLz_QK9jyDTdAxP9t070KmVv5ta2kADhSm1Z7mybbzlf-keakP4wF1o1ovVRSMz27VtC-7uK4ME6o9gyZSDdWTa6ukNToXm17R-0n8yUpLecTHwOAd6IAva0g4knvqWDp0KuRS-ya0XkGzvSa8L5bF5TqWyiCsqOpAj2HmPlEv4Yaos0kDaiaBFHhrCrJeRZq5SqbK2LlY"/>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5">
+<h3 class="text-sm font-bold text-ink-900 truncate">
+              Minh <span class="text-court-600 bg-court-600/10 px-1 py-0.5 rounded">Tân</span>
+</h3>
+<span class="px-1.5 py-0.2 rounded bg-paper text-muted text-[10px] font-extrabold tracking-tight">BẠC II</span>
+</div>
+<div class="flex items-center gap-2 text-xs text-muted font-medium mt-1">
+<span class="font-mono font-bold text-ink-900">Elo 1.214</span>
+<span>·</span>
+<span class="truncate">Khu vực: Tân Bình</span>
+</div>
+</div>
+</div>
+<button class="shrink-0 px-3 py-1.5 rounded-full bg-paper hover:bg-court-600 hover:text-white text-ink-900 text-xs font-bold active:scale-95 transition-all" type="button">
+        Hồ sơ
+      </button>
+</div>
+</section>
+<!-- GROUP 3: CÂU LẠC BỘ (CLUBS) -->
+<section class="flex flex-col gap-2.5">
+<div class="flex items-center justify-between px-1">
+<div class="flex items-center gap-2">
+<span class="material-symbols-rounded text-court-600 text-[18px]">diversity_3</span>
+<h2 class="text-xs font-extrabold uppercase tracking-wider text-muted font-body">Câu Lạc Bộ (1)</h2>
+</div>
+<span class="text-[11px] font-bold text-court-600 cursor-pointer">Tất cả CLB</span>
+</div>
+<!-- Club Card: Tân Phú Smashers -->
+<div class="flex items-center justify-between bg-white rounded-2xl p-3.5 shadow-[0_2px_8px_rgba(11,16,38,0.03)] hover:shadow-md transition-shadow">
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-13 h-13 w-12 h-12 rounded-xl bg-ink-900 text-lime-400 flex items-center justify-center font-extrabold text-sm shrink-0 shadow-sm">
+          TPS
+        </div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5">
+<h3 class="text-sm font-bold text-ink-900 truncate leading-snug">
+<span class="text-court-600 bg-court-600/10 px-1 py-0.5 rounded">Tân</span> Phú Smashers
+            </h3>
+<span class="px-1.5 py-0.2 rounded bg-lime-400/25 text-ink-900 text-[9.5px] font-extrabold shrink-0">MỞ TUYỂN</span>
+</div>
+<p class="text-xs text-muted mt-0.5 truncate">
+<span class="font-mono font-bold text-ink-900">32</span> thành viên · Lịch: Thứ 7 (07:00)
+          </p>
+<span class="text-[11px] text-court-600 font-semibold mt-1">Sân Cầu Lông Tân Phú</span>
+</div>
+</div>
+<button class="shrink-0 px-3.5 py-1.5 rounded-full bg-court-600 text-on-court-600 text-xs font-bold active:scale-95 transition-transform ml-2" type="button">
+        Xem CLB
+      </button>
+</div>
+</section>
+<!-- BOTTOM SECTION: RECENT SEARCHES -->
+<section class="flex flex-col gap-2.5 pt-2">
+<div class="flex items-center justify-between px-1">
+<div class="flex items-center gap-1.5 text-muted">
+<span class="material-symbols-rounded text-[17px]">history</span>
+<span class="text-xs font-bold uppercase tracking-wider text-muted font-body">Tìm kiếm gần đây</span>
+</div>
+<button class="text-xs font-semibold text-muted hover:text-coral-500 transition-colors" type="button">
+        Xoá tất cả
+      </button>
+</div>
+<!-- History Chips -->
+<div class="flex flex-wrap gap-2">
+<div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white text-ink-900 shadow-sm text-xs font-medium cursor-pointer active:scale-95 transition-all">
+<span class="material-symbols-rounded text-muted text-[14px]">schedule</span>
+<span>Sân Kỳ Hòa</span>
+<button aria-label="Xoá mục" class="text-muted hover:text-ink-900 ml-0.5" type="button">
+<span class="material-symbols-rounded text-[14px]">close</span>
+</button>
+</div>
+<div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white text-ink-900 shadow-sm text-xs font-medium cursor-pointer active:scale-95 transition-all">
+<span class="material-symbols-rounded text-muted text-[14px]">schedule</span>
+<span>Hải Nam Badminton</span>
+<button aria-label="Xoá mục" class="text-muted hover:text-ink-900 ml-0.5" type="button">
+<span class="material-symbols-rounded text-[14px]">close</span>
+</button>
+</div>
+<div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white text-ink-900 shadow-sm text-xs font-medium cursor-pointer active:scale-95 transition-all">
+<span class="material-symbols-rounded text-muted text-[14px]">schedule</span>
+<span>Smashers Q7</span>
+<button aria-label="Xoá mục" class="text-muted hover:text-ink-900 ml-0.5" type="button">
+<span class="material-symbols-rounded text-[14px]">close</span>
+</button>
+</div>
+</div>
+</section>
+</div></main></body></html>

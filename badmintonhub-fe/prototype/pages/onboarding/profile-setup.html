@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#F5F6FA">
+<title>Hồ sơ chơi cầu · SmashClub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="../../assets/js/theme.js"></script>
+<link rel="stylesheet" href="../../assets/css/app.css">
+<script src="../../assets/js/app.js" defer></script>
+<style>
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .steps i { height: 5px; border-radius: 9px; background: #E4E7F0; overflow: hidden; position: relative; }
+  .steps i::after { content: ""; position: absolute; inset: 0; background: var(--court); border-radius: inherit; transform: scaleX(0); transform-origin: left; transition: transform .9s var(--ease-out); }
+  .steps i.is-on::after { transform: scaleX(1); }
+  .steps i.done::after { transform: scaleX(1); transition: none; }
+  .level { text-align: left; background: #fff; border-radius: 20px; padding: 14px; min-height: 124px; display: flex; flex-direction: column; justify-content: space-between; position: relative; overflow: hidden; isolation: isolate;
+    border: 1.5px solid transparent; box-shadow: 0 1px 2px rgba(11,16,38,.04), 0 8px 24px -14px rgba(11,16,38,.16); transition: background .25s, color .25s, transform .2s var(--ease-spring), box-shadow .25s; }
+  .level:active { transform: scale(.97); }
+  .level .ic { width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; background: #EEF0F6; color: var(--muted); transition: background .25s, color .25s; }
+  .level .elo { font-family: "Space Grotesk", monospace; font-size: 13px; font-weight: 700; color: var(--muted); }
+  .level .tick { position: absolute; top: 12px; right: 12px; width: 20px; height: 20px; border-radius: 99px; background: var(--lime); color: var(--ink); display: grid; place-items: center; transform: scale(0); transition: transform .35s var(--ease-spring); }
+  .level .tick .ms { font-size: 15px; font-variation-settings: "wght" 800; }
+  .level p { color: var(--muted); }
+  .level.is-active { background: var(--ink); color: #fff; box-shadow: 0 18px 36px -16px rgba(11,16,38,.7); }
+  .level.is-active::after { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(200px 120px at 100% 0%, rgba(30,91,255,.6), transparent 65%); }
+  .level.is-active .ic { background: rgba(255,255,255,.1); color: var(--lime); }
+  .level.is-active .elo { color: var(--lime); margin-right: 26px; }
+  .level.is-active .tick { transform: none; }
+  .level.is-active p { color: rgba(255,255,255,.7); }
+  .slot { text-align: left; display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: 16px; background: #fff; box-shadow: 0 1px 2px rgba(11,16,38,.05); height: auto; }
+  .slot .ic { width: 34px; height: 34px; border-radius: 99px; display: grid; place-items: center; background: #EEF0F6; color: var(--muted); transition: background .25s, color .25s; }
+  .slot.chip-select.is-active .ic { background: var(--lime); color: var(--ink); }
+  .slot.chip-select.is-active .sub { color: var(--lime); }
+  .slot .sub { font-family: "Space Grotesk", monospace; font-size: 11.5px; color: var(--muted); }
+  .chip-select.chip-lg { background: #fff; box-shadow: inset 0 0 0 1.5px var(--line); height: 38px; padding: 0 14px; }
+  .chip-select.chip-lg .ms { display: none; }
+  .chip-select.chip-lg.is-active { background: var(--court); color: #fff; box-shadow: 0 6px 14px -6px rgba(30,91,255,.7); }
+  .chip-select.chip-lg.is-active .ms { display: inline-block; }
+</style>
+</head>
+<body>
+<header data-app-header data-kicker="Bước 2/3 · Hồ sơ" data-title="Hồ sơ chơi cầu" data-back="auto"></header>
+
+<main class="app-main">
+  <div>
+    <div class="steps" aria-label="Bước 2 trên 3"><i class="done"></i><i id="step2"></i><i></i></div>
+    <div class="mt-4">
+      <h1 class="text-h1">Bạn chơi cầu thế nào?</h1>
+      <p class="mt-1.5 text-[13.5px] text-muted">Giúp SmashClub ghép cặp cân sức và gợi ý kèo, sân hợp với bạn.</p>
+    </div>
+  </div>
+
+  <section>
+    <div class="section-head"><h2>Trình độ tự đánh giá <span class="text-court-600">*</span></h2><span class="kicker">Chọn 1 mức</span></div>
+    <div class="grid grid-cols-2 gap-3" id="levels">
+      <button class="level" data-elo="1000" data-rank="Đồng"><span class="tick"><span class="ms">check</span></span>
+        <div class="flex items-start justify-between"><span class="ic"><span class="ms ms-sm">sports_tennis</span></span><span class="elo">1.000</span></div>
+        <div><h3 class="text-h3">Mới chơi</h3><p class="text-small mt-0.5">Nắm luật, đánh nhẹ nhàng</p></div></button>
+      <button class="level" data-elo="1200" data-rank="Bạc II"><span class="tick"><span class="ms">check</span></span>
+        <div class="flex items-start justify-between"><span class="ic"><span class="ms ms-sm">military_tech</span></span><span class="elo">1.200</span></div>
+        <div><h3 class="text-h3">Phong trào</h3><p class="text-small mt-0.5">Đánh đều, di chuyển ổn</p></div></button>
+      <button class="level is-active" data-elo="1350" data-rank="Vàng III"><span class="tick"><span class="ms">check</span></span>
+        <div class="flex items-start justify-between"><span class="ic"><span class="ms ms-sm ms-fill">verified</span></span><span class="elo">1.350</span></div>
+        <div><h3 class="text-h3">Khá</h3><p class="text-small mt-0.5">Có chiến thuật, phản xạ tốt</p></div></button>
+      <button class="level" data-elo="1500" data-rank="Bạch Kim III"><span class="tick"><span class="ms">check</span></span>
+        <div class="flex items-start justify-between"><span class="ic"><span class="ms ms-sm">local_fire_department</span></span><span class="elo">1.500</span></div>
+        <div><h3 class="text-h3">Thi đấu</h3><p class="text-small mt-0.5">Từng đánh giải, bán chuyên</p></div></button>
+    </div>
+    <div class="card mt-3 !p-3 flex items-center gap-3">
+      <div class="row-icon !w-10 !h-10" style="background:#FFF4D1;color:#9A6A00"><span class="ms ms-fill">bolt</span></div>
+      <div class="flex-1 min-w-0">
+        <p class="text-small text-muted">Elo khởi điểm</p>
+        <p class="flex items-baseline gap-2"><span class="num text-[22px] leading-7 font-bold" id="eloVal">1.350</span><span class="chip chip-gold" id="eloRank"><span class="ms ms-fill">workspace_premium</span>Vàng III</span></p>
+      </div>
+      <p class="text-[11.5px] leading-4 text-muted max-w-[150px] text-right">Tự điều chỉnh sau <b class="text-ink-900">5 trận xếp hạng</b> đầu tiên</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head"><h2>Nội dung thi đấu</h2><span class="text-small text-muted">Chọn nhiều</span></div>
+    <div class="flex flex-wrap gap-2" data-chip-group="multi">
+      <button class="chip chip-lg chip-select"><span class="ms">check</span>Đơn nam</button>
+      <button class="chip chip-lg chip-select is-active"><span class="ms">check</span>Đôi nam</button>
+      <button class="chip chip-lg chip-select is-active"><span class="ms">check</span>Đôi nam nữ</button>
+      <button class="chip chip-lg chip-select"><span class="ms">check</span>Đơn nữ</button>
+      <button class="chip chip-lg chip-select"><span class="ms">check</span>Đôi nữ</button>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head"><h2>Tay thuận</h2><span class="text-small text-muted">Giúp xếp cặp đôi</span></div>
+    <div class="seg" data-seg-for="hand">
+      <button data-seg="right" class="is-active !h-11"><span class="ms ms-sm">pan_tool</span>Tay phải</button>
+      <button data-seg="left" class="!h-11"><span class="ms ms-sm">front_hand</span>Tay trái</button>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head"><h2>Khu vực hay chơi</h2><span class="text-small font-bold text-court-600 flex items-center gap-0.5"><span class="ms ms-xs">near_me</span>TP.HCM</span></div>
+    <div class="flex flex-wrap gap-2" data-chip-group="multi">
+      <button class="chip chip-lg chip-select is-active"><span class="ms">check</span>Quận 7</button>
+      <button class="chip chip-lg chip-select"><span class="ms">check</span>Tân Bình</button>
+      <button class="chip chip-lg chip-select"><span class="ms">check</span>Phú Nhuận</button>
+      <button class="chip chip-lg chip-select"><span class="ms">check</span>Quận 10</button>
+      <button class="chip chip-lg chip-select"><span class="ms">check</span>Thủ Đức</button>
+      <a href="#" class="chip chip-lg chip-outline text-muted" data-toast="Danh sách quận/huyện sẽ có ở bản sau"><span class="ms">add</span>Khu vực khác</a>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head"><h2>Khung giờ rảnh</h2><span class="text-small text-muted">Gợi ý kèo đúng giờ</span></div>
+    <div class="grid grid-cols-2 gap-2.5" data-chip-group="multi">
+      <button class="slot chip-select"><span class="ic"><span class="ms ms-sm">wb_twilight</span></span><span><b class="block text-[13px] leading-4">Sáng sớm</b><span class="sub">05:30 – 07:30</span></span></button>
+      <button class="slot chip-select"><span class="ic"><span class="ms ms-sm">wb_sunny</span></span><span><b class="block text-[13px] leading-4">Trưa</b><span class="sub">11:30 – 13:30</span></span></button>
+      <button class="slot chip-select is-active"><span class="ic"><span class="ms ms-sm">dark_mode</span></span><span><b class="block text-[13px] leading-4">Buổi tối</b><span class="sub">18:00 – 22:00</span></span></button>
+      <button class="slot chip-select is-active"><span class="ic"><span class="ms ms-sm">weekend</span></span><span><b class="block text-[13px] leading-4">Cuối tuần</b><span class="sub">T7 & CN</span></span></button>
+    </div>
+  </section>
+</main>
+
+<div class="action-bar">
+  <a href="../home/home.html" class="btn btn-ghost btn-lg flex-1">Bỏ qua</a>
+  <a href="join-club.html" class="btn btn-primary btn-lg flex-[2]">Tiếp tục<span class="ms">arrow_forward</span></a>
+</div>
+
+<script>
+  (function () {
+    requestAnimationFrame(() => setTimeout(() => document.getElementById('step2').classList.add('is-on'), 250));
+    const cards = [...document.querySelectorAll('#levels .level')];
+    const val = document.getElementById('eloVal'), rank = document.getElementById('eloRank');
+    let cur = 1350;
+    cards.forEach((c) => c.addEventListener('click', () => {
+      cards.forEach((x) => x.classList.toggle('is-active', x === c));
+      c.classList.remove('pop'); c.offsetWidth; c.classList.add('pop');
+      const to = +c.dataset.elo;
+      val.dataset.from = cur; val.dataset.count = to; val.dataset.duration = 600; SC.countUp(val); cur = to;
+      rank.innerHTML = '<span class="ms ms-fill">workspace_premium</span>' + c.dataset.rank;
+      rank.className = 'chip ' + (to < 1100 ? '' : to < 1300 ? 'chip-court' : to < 1500 ? 'chip-gold' : 'chip-lime-soft');
+      rank.classList.remove('pop'); rank.offsetWidth; rank.classList.add('pop');
+    }));
+  })();
+</script>
+</body>
+</html>

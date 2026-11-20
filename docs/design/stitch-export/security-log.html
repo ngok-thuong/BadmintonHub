@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+
+<html lang="vi"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_stack" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100%;margin:0;padding:0;min-height:100%;}body{overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "surface-tint": "#575d78", "background": "#f7f9fb", "secondary-container": "#006fee", "on-secondary": "#ffffff", "on-primary-fixed": "#141a32", "on-primary": "#ffffff", "on-tertiary-fixed": "#002109", "surface-container-high": "#e6e8ea", "on-secondary-container": "#fefcff", "outline": "#76767e", "primary-fixed-dim": "#bfc5e4", "surface-container": "#eceef0", "tertiary-fixed-dim": "#4ae176", "inverse-on-surface": "#eff1f3", "primary": "#000000", "tertiary-fixed": "#6bff8f", "on-error": "#ffffff", "on-primary-fixed-variant": "#3f465f", "primary-container": "#141a32", "outline-variant": "#c6c6ce", "primary-fixed": "#dce1ff", "on-surface-variant": "#46464d", "surface-container-low": "#f2f4f6", "on-secondary-fixed": "#001a42", "surface-container-lowest": "#ffffff", "on-background": "#191c1e", "on-tertiary-container": "#009844", "on-surface": "#191c1e", "error-container": "#ffdad6", "inverse-surface": "#2d3133", "secondary-fixed-dim": "#aec6ff", "surface-dim": "#d8dadc", "on-secondary-fixed-variant": "#004395", "tertiary": "#000000", "secondary-fixed": "#d8e2ff", "surface-variant": "#e0e3e5", "surface": "#f7f9fb", "surface-container-highest": "#e0e3e5", "tertiary-container": "#002109", "on-tertiary": "#ffffff", "secondary": "#0058be", "on-tertiary-fixed-variant": "#005321", "surface-bright": "#f7f9fb", "on-error-container": "#93000a", "error": "#ba1a1a", "inverse-primary": "#bfc5e4", "on-primary-container": "#7c839f" }, borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, spacing: { "space-xs": "0.25rem", "gutter": "1rem", "gutter-tablet": "1.5rem", "margin": "1rem", "space-lg": "1.5rem", "space-xl": "2rem", "space-md": "1rem", "space-sm": "0.5rem", "margin-tablet": "2rem" }, fontFamily: { "display-currency-mobile": ["Plus Jakarta Sans"], "body-md": ["Inter"], "label-lg": ["Inter"], "label-sm": ["Inter"], "headline-sm": ["Plus Jakarta Sans"], "headline-lg": ["Plus Jakarta Sans"], "body-sm": ["Inter"], "numeric-score": ["Plus Jakarta Sans"], "headline-lg-mobile": ["Plus Jakarta Sans"], "headline-md": ["Plus Jakarta Sans"], "body-lg": ["Inter"], "display-currency": ["Plus Jakarta Sans"], "label-md": ["Inter"] }, fontSize: { "display-currency-mobile": ["30px", { "lineHeight": "38px", "letterSpacing": "-0.02em", "fontWeight": "800" }], "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }], "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" }], "label-sm": ["10px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "700" }], "headline-sm": ["18px", { "lineHeight": "24px", "fontWeight": "600" }], "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }], "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }], "numeric-score": ["28px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "800" }], "headline-lg-mobile": ["26px", { "lineHeight": "34px", "letterSpacing": "-0.01em", "fontWeight": "700" }], "headline-md": ["22px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "700" }], "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }], "display-currency": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.03em", "fontWeight": "800" }], "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" }] } } } }</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface font-body-md text-body-md text-on-surface antialiased flex flex-col min-h-screen"><header class="fixed top-0 w-full z-50 pt-safe bg-surface/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-16 px-space-sm flex items-center justify-between gap-space-xs"><div class="flex items-center min-w-0 flex-1"><button class="w-11 h-11 flex items-center justify-center rounded-full hover:bg-surface-container-high transition-colors text-on-surface flex-shrink-0 mr-space-xs" onclick="history.back()"><span class="material-symbols-outlined text-[24px]">arrow_back</span></button><h1 class="font-headline-sm text-headline-sm text-on-surface tracking-tight truncate leading-tight">Nhật Ký Bảo Mật &amp; Lịch Sử Quyền</h1></div><div class="flex items-center gap-1 flex-shrink-0"><button aria-label="Filter logs" class="w-11 h-11 flex items-center justify-center rounded-full hover:bg-surface-container-high transition-colors text-on-surface-variant"><span class="material-symbols-outlined text-[22px]">tune</span></button><button aria-label="Export report" class="w-11 h-11 flex items-center justify-center rounded-full hover:bg-surface-container-high transition-colors text-on-surface-variant"><span class="material-symbols-outlined text-[22px]">ios_share</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center ml-1"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex-1 flex flex-col relative w-full pt-16 pb-safe bg-surface px-gutter"><div class="flex flex-col w-full pb-24">
+<!-- Top Ambient Glow -->
+<div class="relative w-full overflow-hidden">
+<!-- Security Status Hero Card (Fintech Midnight Dark) -->
+<div class="relative rounded-2xl bg-primary-container text-on-primary shadow-xl overflow-hidden p-space-md mb-space-md">
+<!-- Decorative Atmospheric Glows -->
+<div class="absolute -top-12 -right-12 w-44 h-44 rounded-full bg-secondary-container/20 blur-2xl pointer-events-none"></div>
+<div class="absolute -bottom-10 -left-10 w-36 h-36 rounded-full bg-tertiary-fixed/10 blur-xl pointer-events-none"></div>
+<!-- Shield Header & Realtime Tag -->
+<div class="relative z-10 flex items-start justify-between gap-space-sm mb-space-md">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-xl bg-secondary-container/20 flex items-center justify-center text-secondary-fixed shadow-sm">
+<span class="material-symbols-outlined text-[24px]">verified_user</span>
+</div>
+<div>
+<div class="flex items-center gap-1.5">
+<span class="font-headline-sm text-headline-sm text-on-primary font-bold tracking-tight">Kiểm toán an ninh</span>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full text-label-sm font-label-sm bg-tertiary-container text-tertiary-fixed border-0">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary-fixed mr-1 animate-pulse"></span> LIVE
+              </span>
+</div>
+<p class="font-body-sm text-body-sm text-on-primary-container">Smashers Q7 • SmashPay Ledger v4.2</p>
+</div>
+</div>
+<div class="px-2.5 py-1 rounded-full bg-surface-container-highest/20 text-on-primary text-label-sm font-label-sm flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-tertiary-fixed">lock</span>
+<span>Bất biến</span>
+</div>
+</div>
+<!-- Quick Metrics Grid -->
+<div class="relative z-10 grid grid-cols-3 gap-2 p-2.5 rounded-xl bg-white/5 mb-space-sm">
+<div class="flex flex-col">
+<span class="font-headline-md text-headline-md text-secondary-fixed font-bold leading-none mb-1">48</span>
+<span class="font-label-sm text-label-sm text-on-primary-container leading-tight">Sự kiện (30 ngày)</span>
+</div>
+<div class="flex flex-col border-x border-white/10 px-2">
+<span class="font-headline-md text-headline-md text-tertiary-fixed font-bold leading-none mb-1">100%</span>
+<span class="font-label-sm text-label-sm text-on-primary-container leading-tight">Minh bạch quỹ</span>
+</div>
+<div class="flex flex-col pl-1">
+<span class="font-headline-md text-headline-md text-on-secondary font-bold leading-none mb-1">&gt; 2M</span>
+<span class="font-label-sm text-label-sm text-on-primary-container leading-tight">Đồng kiểm kép</span>
+</div>
+</div>
+<!-- Integration Status -->
+<div class="relative z-10 flex items-center justify-between pt-2 border-t border-white/10 text-label-sm font-label-sm text-on-primary-container">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-tertiary-fixed">mark_email_read</span>
+<span>Đã liên kết: Zalo BQT &amp; Email Chủ nhiệm</span>
+</div>
+<span class="font-semibold text-secondary-fixed">Hoàng Nam</span>
+</div>
+</div>
+</div>
+<!-- Search and Quick Filter Bar -->
+<div class="w-full flex flex-col gap-space-sm mb-space-md">
+<!-- Search Input -->
+<div class="relative flex items-center w-full">
+<span class="material-symbols-outlined absolute left-3.5 text-outline text-[20px] pointer-events-none">search</span>
+<input class="w-full pl-10 pr-9 py-2.5 rounded-xl bg-surface-container text-on-surface font-body-md text-body-md placeholder:text-outline outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-secondary-container/20 transition-all shadow-sm" id="audit-search" placeholder="Tìm theo thủ quỹ, thành viên, mã log..." type="text"/>
+<button class="absolute right-3 text-outline hover:text-on-surface transition-colors" onclick="document.getElementById('audit-search').value=''; document.getElementById('audit-search').focus();">
+<span class="material-symbols-outlined text-[18px]">cancel</span>
+</button>
+</div>
+<!-- Scrollable Filter Chips -->
+<div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5 w-full">
+<button class="filter-chip active flex-shrink-0 px-3.5 py-1.5 rounded-full font-label-md text-label-md bg-secondary text-on-secondary shadow-sm flex items-center gap-1.5 transition-all">
+<span>Tất cả</span>
+<span class="px-1.5 py-0.2 rounded-full bg-white/20 text-on-secondary text-label-sm font-label-sm">48</span>
+</button>
+<button class="filter-chip flex-shrink-0 px-3.5 py-1.5 rounded-full font-label-md text-label-md bg-surface-container text-on-surface-variant hover:bg-surface-container-high transition-all flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-secondary">security</span>
+<span>Phân quyền &amp; Hạn mức</span>
+<span class="text-label-sm font-label-sm opacity-70">14</span>
+</button>
+<button class="filter-chip flex-shrink-0 px-3.5 py-1.5 rounded-full font-label-md text-label-md bg-surface-container text-on-surface-variant hover:bg-surface-container-high transition-all flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-on-tertiary-container">account_balance_wallet</span>
+<span>Lệnh duyệt chi</span>
+<span class="text-label-sm font-label-sm opacity-70">22</span>
+</button>
+<button class="filter-chip flex-shrink-0 px-3.5 py-1.5 rounded-full font-label-md text-label-md bg-surface-container text-on-surface-variant hover:bg-surface-container-high transition-all flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-surface-tint">group_add</span>
+<span>Gia nhập CLB</span>
+<span class="text-label-sm font-label-sm opacity-70">8</span>
+</button>
+<button class="filter-chip flex-shrink-0 px-3.5 py-1.5 rounded-full font-label-md text-label-md bg-surface-container text-on-surface-variant hover:bg-surface-container-high transition-all flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-error">warning</span>
+<span>Cảnh báo</span>
+<span class="text-label-sm font-label-sm opacity-70">4</span>
+</button>
+</div>
+</div>
+<!-- Timeline Section -->
+<div class="w-full flex flex-col gap-space-lg">
+<!-- GROUP 1: TODAY -->
+<div class="w-full flex flex-col">
+<!-- Date Stamp Badge -->
+<div class="flex items-center justify-between mb-space-sm px-1">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+<span class="font-headline-sm text-label-md text-on-surface font-bold tracking-wider uppercase">Hôm nay - 24/10/2024</span>
+</div>
+<span class="font-label-sm text-label-sm text-outline">2 sự kiện ghi nhận</span>
+</div>
+<div class="flex flex-col gap-space-sm">
+<!-- Audit Item 1: Phân quyền & Nâng hạn mức chi (Featured Card) -->
+<div class="w-full rounded-2xl bg-surface-container-lowest p-space-md shadow-sm flex flex-col gap-space-sm relative overflow-hidden transition-all active:scale-[0.99]">
+<!-- Top Tag & Hash -->
+<div class="flex items-center justify-between">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-[14px]">shield_person</span>
+              Phân quyền &amp; Hạn mức
+            </span>
+<span class="font-label-sm text-label-sm text-outline font-mono">#AUD-88219</span>
+</div>
+<!-- Title & Participants -->
+<div class="flex items-start gap-space-sm">
+<div class="w-10 h-10 rounded-full bg-secondary-container/10 text-secondary-container flex items-center justify-center flex-shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[22px]">admin_panel_settings</span>
+</div>
+<div class="flex-1 min-w-0">
+<h2 class="font-headline-sm text-body-lg text-on-surface font-bold leading-tight truncate">
+                Cập nhật thẩm quyền Thủ quỹ chính
+              </h2>
+<div class="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1 font-body-sm text-body-sm text-on-surface-variant">
+<span>Thực hiện: <strong class="text-on-surface font-semibold">Hoàng Nam</strong> (Chủ nhiệm)</span>
+<span>•</span>
+<span>Tác động: <span class="font-semibold text-secondary">Bích Phương</span> (@phuong_fin)</span>
+</div>
+</div>
+</div>
+<!-- Deep Spec Changes Box -->
+<div class="w-full rounded-xl bg-surface-container-low p-space-sm flex flex-col gap-2">
+<div class="flex items-center justify-between text-body-sm font-body-sm">
+<span class="text-outline">Hạn mức duyệt VietQR:</span>
+<div class="flex items-center gap-1.5 font-semibold">
+<span class="text-outline line-through">3.000.000đ</span>
+<span class="material-symbols-outlined text-[14px] text-secondary">trending_flat</span>
+<span class="text-secondary font-bold">5.000.000đ/lượt</span>
+</div>
+</div>
+<div class="flex items-center justify-between text-body-sm font-body-sm">
+<span class="text-outline">Cơ chế đồng kiểm (&gt; 2.000.000đ):</span>
+<span class="inline-flex items-center gap-1 text-on-tertiary-container font-semibold">
+<span class="material-symbols-outlined text-[16px]">check_circle</span> Đã bật
+              </span>
+</div>
+<div class="pt-1.5 border-t border-surface-container flex flex-wrap gap-1.5">
+<span class="px-2 py-0.5 rounded-md bg-surface-container font-label-sm text-label-sm text-on-surface-variant">
+                ✓ Duyệt VietQR 24/7
+              </span>
+<span class="px-2 py-0.5 rounded-md bg-surface-container font-label-sm text-label-sm text-on-surface-variant">
+                ✓ Gạch nợ tiền slot
+              </span>
+<span class="px-2 py-0.5 rounded-md bg-surface-container font-label-sm text-label-sm text-on-surface-variant">
+                ✓ Xuất báo cáo PDF/Excel
+              </span>
+</div>
+</div>
+<!-- Metadata & Mini Action -->
+<div class="flex items-center justify-between pt-1 text-label-sm font-label-sm text-outline">
+<div class="flex items-center gap-1 truncate">
+<span class="material-symbols-outlined text-[14px]">schedule</span>
+<span>10:45 • iPhone 15 Pro • IP: 14.161.x.x</span>
+</div>
+<button class="text-secondary font-label-md text-label-md font-semibold hover:underline flex items-center gap-0.5 flex-shrink-0">
+              Chi tiết <span class="material-symbols-outlined text-[16px]">chevron_right</span>
+</button>
+</div>
+</div>
+<!-- Audit Item 2: Duyệt chi lớn & Xác thực đồng kiểm -->
+<div class="w-full rounded-2xl bg-surface-container-lowest p-space-md shadow-sm flex flex-col gap-space-sm relative transition-all active:scale-[0.99]">
+<div class="flex items-center justify-between">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-[14px]">payments</span>
+              Lệnh duyệt chi quỹ
+            </span>
+<span class="font-label-sm text-label-sm text-outline font-mono">#EXP-202410-092</span>
+</div>
+<div class="flex items-start gap-space-sm">
+<div class="w-10 h-10 rounded-full bg-tertiary-fixed/20 text-on-tertiary-container flex items-center justify-center flex-shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[22px]">account_balance</span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center justify-between gap-1">
+<h2 class="font-headline-sm text-body-lg text-on-surface font-bold leading-tight truncate">
+                  Tiền thuê 3 sân Q7 tháng 11
+                </h2>
+<span class="font-headline-sm text-headline-sm text-on-surface font-bold text-right flex-shrink-0">
+                  4.800.000₫
+                </span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+                Chuyển VietQR: Sân Cầu Lông Tân Phong (Vietcombank)
+              </p>
+</div>
+</div>
+<!-- Dual approval pill -->
+<div class="w-full p-2 rounded-xl bg-surface-container-low flex items-center justify-between">
+<div class="flex items-center gap-2">
+<div class="flex -space-x-2">
+<div class="w-7 h-7 rounded-full bg-secondary text-on-secondary flex items-center justify-center text-[11px] font-bold ring-2 ring-surface-container-lowest">
+                  BP
+                </div>
+<div class="w-7 h-7 rounded-full bg-primary text-on-primary flex items-center justify-center text-[11px] font-bold ring-2 ring-surface-container-lowest">
+                  HN
+                </div>
+</div>
+<span class="font-label-md text-label-md text-on-surface font-medium">Bích Phương &amp; Hoàng Nam đồng duyệt</span>
+</div>
+<span class="inline-flex items-center gap-1 font-label-sm text-label-sm font-semibold text-on-tertiary-container">
+<span class="material-symbols-outlined text-[16px]">verified</span> 2/2 Chữ ký
+            </span>
+</div>
+<div class="flex items-center justify-between pt-1 text-label-sm font-label-sm text-outline">
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">schedule</span>
+<span>09:15 • Giao dịch hoàn tất tự động</span>
+</div>
+<span class="font-mono text-outline">Ref: VQR-99401</span>
+</div>
+</div>
+</div>
+</div>
+<!-- GROUP 2: YESTERDAY -->
+<div class="w-full flex flex-col">
+<div class="flex items-center justify-between mb-space-sm px-1">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-outline-variant"></span>
+<span class="font-headline-sm text-label-md text-on-surface font-bold tracking-wider uppercase">Hôm qua - 23/10/2024</span>
+</div>
+<span class="font-label-sm text-label-sm text-outline">2 sự kiện</span>
+</div>
+<div class="flex flex-col gap-space-sm">
+<!-- Audit Item 3: Cấp quyền Trọng tài / Ban chuyên môn -->
+<div class="w-full rounded-2xl bg-surface-container-lowest p-space-md shadow-sm flex flex-col gap-space-sm relative transition-all active:scale-[0.99]">
+<div class="flex items-center justify-between">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-[14px]">sports_score</span>
+              Chuyên môn &amp; Giải đấu
+            </span>
+<span class="font-label-sm text-label-sm text-outline font-mono">#AUD-88104</span>
+</div>
+<div class="flex items-start gap-space-sm">
+<div class="w-10 h-10 rounded-full bg-surface-container text-on-surface-variant flex items-center justify-center flex-shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[22px]">sports_tennis</span>
+</div>
+<div class="flex-1 min-w-0">
+<h2 class="font-headline-sm text-body-lg text-on-surface font-bold leading-tight">
+                Cấp vai trò Trọng tài giải SmashCup Q7
+              </h2>
+<div class="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1 font-body-sm text-body-sm text-on-surface-variant">
+<span>Người cấp: <strong class="text-on-surface font-semibold">Hoàng Nam</strong></span>
+<span>•</span>
+<span>Đối tượng: <span class="font-semibold text-on-surface">Tuấn Kiệt</span> (@kiet_referee)</span>
+</div>
+</div>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant bg-surface-container-low p-2 rounded-xl">
+            Cho phép xếp cặp thi đấu giải nội bộ &amp; cập nhật trực tiếp điểm số trận đấu Elo trên hệ thống.
+          </p>
+<div class="flex items-center justify-between pt-1 text-label-sm font-label-sm text-outline">
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">schedule</span>
+<span>16:30 • macOS Safari • Q.7 TP.HCM</span>
+</div>
+<button class="text-secondary font-label-md text-label-md font-semibold hover:underline">Chi tiết</button>
+</div>
+</div>
+<!-- Audit Item 4: Cảnh báo thiết bị mới -->
+<div class="w-full rounded-2xl bg-surface-container-lowest p-space-md shadow-sm flex flex-col gap-space-sm relative transition-all active:scale-[0.99]">
+<div class="flex items-center justify-between">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-error-container text-on-error-container font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-[14px]">crisis_alert</span>
+              Đăng nhập thiết bị mới
+            </span>
+<span class="font-label-sm text-label-sm text-outline font-mono">#SEC-99021</span>
+</div>
+<div class="flex items-start gap-space-sm">
+<div class="w-10 h-10 rounded-full bg-error-container/30 text-error flex items-center justify-center flex-shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[22px]">phonelink_lock</span>
+</div>
+<div class="flex-1 min-w-0">
+<h2 class="font-headline-sm text-body-lg text-on-surface font-bold leading-tight">
+                Xác thực truy cập Ban Quản Trị
+              </h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+                Tài khoản: <strong class="text-on-surface">Quốc Huy</strong> (Thủ quỹ dự phòng) • iPad Pro 11" tại Tân Bình
+              </p>
+</div>
+</div>
+<div class="flex items-center justify-between p-2 rounded-xl bg-tertiary-fixed/15 text-on-tertiary-fixed font-label-sm text-label-sm">
+<span class="flex items-center gap-1.5 font-medium">
+<span class="material-symbols-outlined text-[16px] text-on-tertiary-container">verified_user</span>
+              Đã xác thực OTP qua Zalo chính chủ
+            </span>
+<span class="font-bold text-on-tertiary-container">Thành công</span>
+</div>
+<div class="flex items-center justify-between pt-1 text-label-sm font-label-sm text-outline">
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">schedule</span>
+<span>14:10 • IP: 118.69.x.x</span>
+</div>
+<span class="text-on-surface-variant">Không có bất thường</span>
+</div>
+</div>
+</div>
+</div>
+<!-- GROUP 3: 20/10/2024 -->
+<div class="w-full flex flex-col">
+<div class="flex items-center justify-between mb-space-sm px-1">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-outline-variant"></span>
+<span class="font-headline-sm text-label-md text-on-surface font-bold tracking-wider uppercase">20/10/2024</span>
+</div>
+<span class="font-label-sm text-label-sm text-outline">1 sự kiện</span>
+</div>
+<!-- Audit Item 5: Phê duyệt thành viên mới -->
+<div class="w-full rounded-2xl bg-surface-container-lowest p-space-md shadow-sm flex flex-col gap-space-sm relative transition-all active:scale-[0.99]">
+<div class="flex items-center justify-between">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-[14px]">person_add</span>
+            Gia nhập CLB
+          </span>
+<span class="font-label-sm text-label-sm text-outline font-mono">#MEM-44912</span>
+</div>
+<div class="flex items-start gap-space-sm">
+<div class="w-10 h-10 rounded-full bg-surface-container-high text-on-surface flex items-center justify-center flex-shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[22px]">badge</span>
+</div>
+<div class="flex-1 min-w-0">
+<h2 class="font-headline-sm text-body-lg text-on-surface font-bold leading-tight">
+              Phê duyệt thành viên: Lê Mai Trang
+            </h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+              Người duyệt: <strong class="text-on-surface">Bích Phương</strong> (Thủ quỹ) • Elo: 1,280 (Quét QR sân)
+            </p>
+</div>
+</div>
+<div class="flex items-center justify-between text-body-sm font-body-sm bg-surface-container-low px-3 py-2 rounded-xl">
+<span class="text-outline">Quỹ kích hoạt đã nạp:</span>
+<span class="font-semibold text-on-surface">200.000₫ (VietQR)</span>
+</div>
+<div class="flex items-center justify-between pt-1 text-label-sm font-label-sm text-outline">
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">schedule</span>
+<span>20:05 • Mã thẻ ảo: #SMC-024</span>
+</div>
+<button class="text-secondary font-label-md text-label-md font-semibold hover:underline">Hồ sơ</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Immutable Security Notice Box -->
+<div class="w-full mt-space-lg p-space-md rounded-2xl bg-surface-container text-on-surface-variant flex items-start gap-space-sm shadow-sm">
+<div class="w-9 h-9 rounded-xl bg-surface-container-highest flex items-center justify-center text-on-surface flex-shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[20px]">enhanced_encryption</span>
+</div>
+<div class="flex-1 min-w-0">
+<h3 class="font-headline-sm text-body-md text-on-surface font-bold leading-tight">
+        Chuẩn kiểm toán bất biến (Immutable Audit)
+      </h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1 leading-relaxed">
+        Nhật ký kiểm toán được đồng bộ đám mây và băm chữ ký tự động. Không ai kể cả Chủ nhiệm có thể xoá hoặc sửa đổi dữ liệu này để đảm bảo tính minh bạch 100% cho toàn thể 24 thành viên Smashers Q7.
+      </p>
+</div>
+</div>
+<!-- Sticky Bottom Action Floating Bar -->
+<div class="fixed bottom-0 left-0 right-0 z-40 p-space-md pb-safe bg-surface/90 backdrop-blur-lg">
+<div class="max-w-md mx-auto flex items-center gap-space-sm">
+<!-- Filter Button -->
+<button aria-label="Lọc nâng cao" class="h-12 w-12 rounded-xl bg-surface-container-highest hover:bg-surface-dim text-on-surface flex items-center justify-center flex-shrink-0 transition-transform active:scale-95 shadow-sm">
+<span class="material-symbols-outlined text-[22px]">tune</span>
+</button>
+<!-- Primary Export Button -->
+<button class="h-12 flex-1 rounded-xl bg-primary text-on-primary font-headline-sm text-label-lg font-bold flex items-center justify-center gap-2 hover:bg-primary-container active:scale-[0.98] transition-all shadow-md" onclick="triggerExportAnimation(this)">
+<span class="material-symbols-outlined text-[20px]">download</span>
+<span>Xuất báo cáo kiểm toán (PDF/Excel)</span>
+</button>
+</div>
+</div>
+</div>
+<script>
+  // Simple micro-interaction for chip filtering & export feedback
+  document.querySelectorAll('.filter-chip').forEach(chip => {
+    chip.addEventListener('click', function() {
+      document.querySelectorAll('.filter-chip').forEach(c => {
+        c.classList.remove('bg-secondary', 'text-on-secondary', 'active', 'shadow-sm');
+        c.classList.add('bg-surface-container', 'text-on-surface-variant');
+      });
+      this.classList.remove('bg-surface-container', 'text-on-surface-variant');
+      this.classList.add('bg-secondary', 'text-on-secondary', 'active', 'shadow-sm');
+    });
+  });
+
+  function triggerExportAnimation(btn) {
+    const originalContent = btn.innerHTML;
+    btn.innerHTML = '<span class="material-symbols-outlined animate-spin text-[20px]">progress_activity</span><span>Đang xuất dữ liệu có chữ ký...</span>';
+    btn.disabled = true;
+    setTimeout(() => {
+      btn.innerHTML = '<span class="material-symbols-outlined text-tertiary-fixed text-[20px]">check_circle</span><span>Đã gửi bản ký số đến Email BQT!</span>';
+      setTimeout(() => {
+        btn.innerHTML = originalContent;
+        btn.disabled = false;
+      }, 2400);
+    }, 1200);
+  }
+</script></main></body></html>
