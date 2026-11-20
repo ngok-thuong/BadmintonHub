@@ -153,11 +153,18 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
             ),
           ]),
           const SizedBox(height: 12),
-          Row(children: [
-            Expanded(child: _PriceTile(kicker: 'GIỜ THƯỜNG', price: v.priceNormal, hours: '05:00–$peakA · $peakB–23:00')),
-            const SizedBox(width: 8),
-            Expanded(child: _PriceTile(kicker: 'CAO ĐIỂM', price: v.pricePeak, hours: '$peakA – $peakB', peak: true)),
-          ]),
+          // CSS grid stretch: both tiles share the taller one's height, content top-aligned.
+          Table(
+            columnWidths: const {0: FlexColumnWidth(), 1: FixedColumnWidth(8), 2: FlexColumnWidth()},
+            defaultVerticalAlignment: TableCellVerticalAlignment.intrinsicHeight,
+            children: [
+              TableRow(children: [
+                _PriceTile(kicker: 'GIỜ THƯỜNG', price: v.priceNormal, hours: '05:00–$peakA · $peakB–23:00'),
+                const SizedBox(),
+                _PriceTile(kicker: 'CAO ĐIỂM', price: v.pricePeak, hours: '$peakA – $peakB', peak: true),
+              ]),
+            ],
+          ),
           const SizedBox(height: 12),
           Container(
             padding: const EdgeInsets.all(12),
@@ -209,22 +216,22 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
         showBack: true,
         onBack: () => context.canPop() ? context.pop() : context.go('/explore'),
         actions: [
-          RallyIconButton(
-            icon: Symbols.ios_share_rounded,
-            tooltip: 'Chia sẻ',
-            onPressed: () => showRallyToast(context, 'Đã sao chép liên kết sân', icon: Symbols.link_rounded),
-          ),
           IconButton(
             tooltip: _saved ? 'Bỏ lưu sân' : 'Lưu sân',
             onPressed: () {
               setState(() => _saved = !_saved);
               showRallyToast(context, _saved ? 'Đã lưu ${v.name.replaceFirst('Sân Cầu Lông ', 'Sân ')}' : 'Đã bỏ lưu', icon: Symbols.bookmark_rounded);
             },
-            icon: Icon(Symbols.bookmark_rounded, fill: _saved ? 1 : 0, color: _saved ? AppColors.court600 : AppColors.ink900)
+            icon: Icon(Symbols.bookmark_rounded, size: 22, fill: _saved ? 1 : 0, color: _saved ? AppColors.court600 : AppColors.ink900)
                 .animate(key: ValueKey(_saved))
                 .scaleXY(begin: 1, end: 1.25, duration: 160.ms, curve: Curves.easeOut)
                 .then()
                 .scaleXY(begin: 1.25, end: 1, duration: 260.ms, curve: AppMotion.spring),
+          ),
+          RallyIconButton(
+            icon: Symbols.ios_share_rounded,
+            tooltip: 'Chia sẻ',
+            onPressed: () => showRallyToast(context, 'Đã sao chép liên kết sân', icon: Symbols.link_rounded),
           ),
         ],
       ),
@@ -276,7 +283,7 @@ class _Amenities extends StatelessWidget {
           physics: const NeverScrollableScrollPhysics(),
           mainAxisSpacing: 8,
           crossAxisSpacing: 8,
-          childAspectRatio: 1.15,
+          childAspectRatio: 1.3,
           children: [
             for (final (i, a) in _items.indexed)
               RallyCard(

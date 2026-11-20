@@ -99,7 +99,7 @@ class _LeaderboardPodiumState extends State<LeaderboardPodium> with SingleTicker
       2 => (const [AppColors.ink700, AppColors.ink800], AppColors.ink600),
       _ => (const [AppColors.ink600, AppColors.ink700], AppColors.ink500),
     };
-    final avatarSize = rank == 1 ? 64.0 : 50.0;
+    final avatarSize = rank == 1 ? 64.0 : 56.0;
     return GestureDetector(
       onTap: () => widget.onTap(p),
       behavior: HitTestBehavior.opaque,
@@ -114,7 +114,7 @@ class _LeaderboardPodiumState extends State<LeaderboardPodium> with SingleTicker
                 if (rank == 1)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 0),
-                    child: Icon(Symbols.emoji_events_rounded, fill: 1, size: 26, color: AppColors.gold500, shadows: [Shadow(color: AppColors.gold500.withValues(alpha: .45), blurRadius: 6, offset: const Offset(0, 4))]),
+                    child: Icon(Symbols.emoji_events_rounded, fill: 1, size: 28, color: AppColors.gold500, shadows: [Shadow(color: AppColors.gold500.withValues(alpha: .45), blurRadius: 6, offset: const Offset(0, 4))]),
                   ),
                 Container(
                   padding: const EdgeInsets.all(3),
@@ -167,8 +167,12 @@ class _LeaderboardPodiumState extends State<LeaderboardPodium> with SingleTicker
                       const SizedBox(height: 4),
                       Text(fmtElo(p.elo), style: AppText.num(13, color: Colors.white.withValues(alpha: .9), height: 1)),
                       if (rank == 1) ...[
-                        const SizedBox(height: 6),
-                        Text('${stat.wins}T – ${stat.played - stat.wins}B', style: AppText.small.copyWith(fontSize: 10.5, fontWeight: FontWeight.w700, color: AppColors.lime400)),
+                        const SizedBox(height: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                          decoration: BoxDecoration(color: Colors.white.withValues(alpha: .15), borderRadius: BorderRadius.circular(99)),
+                          child: Text('${stat.wins}T – ${stat.played - stat.wins}B', style: AppText.small.copyWith(fontSize: 10, height: 14 / 10, fontWeight: FontWeight.w700, color: Colors.white)),
+                        ),
                       ],
                     ]),
                   ),

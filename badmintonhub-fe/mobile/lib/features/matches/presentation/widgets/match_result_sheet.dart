@@ -1,4 +1,6 @@
 // Result sheet: winning hero (allowed dark block §2.3), games, Elo ± per player with count-up and tier change.
+import 'dart:async';
+
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -17,12 +19,44 @@ Future<void> showMatchResultSheet(BuildContext context, {required List<GameResul
   );
 }
 
-class _ResultSheet extends StatelessWidget {
+class _ResultSheet extends StatefulWidget {
   const _ResultSheet({required this.games, required this.winner, required this.teamA, required this.teamB, required this.hostContext});
   final List<GameResult> games;
   final Team winner;
   final List<Player> teamA, teamB;
   final BuildContext hostContext;
+
+  @override
+  State<_ResultSheet> createState() => _ResultSheetState();
+}
+
+class _ResultSheetState extends State<_ResultSheet> {
+  final _shuttle = Shuttle3DController();
+  Timer? _celebrate;
+
+  List<GameResult> get games => widget.games;
+  Team get winner => widget.winner;
+  List<Player> get teamA => widget.teamA;
+  List<Player> get teamB => widget.teamB;
+  BuildContext get hostContext => widget.hostContext;
+
+  @override
+  void initState() {
+    super.initState();
+    // Prototype: 380 ms after the sheet opens → SC.confetti(110) + hero shuttle smash().
+    _celebrate = Timer(const Duration(milliseconds: 380), () {
+      if (!mounted) return;
+      showConfetti(context, count: 110);
+      _shuttle.smash();
+    });
+  }
+
+  @override
+  void dispose() {
+    _celebrate?.cancel();
+    _shuttle.dispose();
+    super.dispose();
+  }
 
   double _avg(List<Player> t) => t.map((p) => p.elo!).reduce((a, b) => a + b) / t.length;
 
@@ -40,34 +74,41 @@ class _ResultSheet extends StatelessWidget {
       child: SingleChildScrollView(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           RallyHeroCard(
-            padding: const EdgeInsets.fromLTRB(16, 18, 16, 16),
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
             child: Column(children: [
-              const Icon(Symbols.emoji_events_rounded, size: 64, color: AppColors.lime400, fill: 1)
-                  .animate()
-                  .scaleXY(begin: .3, end: 1, duration: 700.ms, curve: AppMotion.spring)
-                  .then()
-                  .shake(hz: 3, rotation: .05, duration: 600.ms),
-              const SizedBox(height: 6),
-              const RallyChip(label: 'KẾT QUẢ', icon: Symbols.emoji_events_rounded, tone: ChipTone.stripe),
-              const SizedBox(height: 8),
-              Text('Đội ${winner.label} thắng $wonW–$wonL', style: AppText.h1.copyWith(color: Colors.white)),
-              const SizedBox(height: 2),
-              Text(w.map((p) => p.name).join(' & '), style: AppText.small.copyWith(color: Colors.white70, fontSize: 13)),
-              const SizedBox(height: 12),
-              Wrap(alignment: WrapAlignment.center, spacing: 8, runSpacing: 6, children: [
-                for (var i = 0; i < games.length; i++)
-                  Container(
-                    height: 28,
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: .12),
-                      borderRadius: BorderRadius.circular(99),
-                      border: Border.all(color: games[i].winner == winner ? AppColors.lime400 : Colors.transparent, width: 1.5),
-                    ),
-                    child: Text('G${i + 1}  ${games[i].a}–${games[i].b}', style: AppText.num(12.5, color: Colors.white)),
-                  ),
-              ]),
+              SizedBox(height: 170, width: double.infinity, child: Shuttle3D(variant: ShuttleVariant.hero, interactive: true, controller: _shuttle)),
+              Transform.translate(
+                offset: const Offset(0, -16),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Column(children: [
+                    const RallyChip(label: 'KẾT QUẢ', icon: Symbols.emoji_events_rounded, tone: ChipTone.stripe),
+                    const SizedBox(height: 8),
+                    Text('Đội ${winner.label} thắng $wonW–$wonL', textAlign: TextAlign.center, style: AppText.h1.copyWith(color: Colors.white, fontSize: 26, height: 32 / 26, fontWeight: FontWeight.w800)),
+                    const SizedBox(height: 2),
+                    Text(w.map((p) => p.name).join(' & '), style: AppText.small.copyWith(color: Colors.white.withValues(alpha: .7), fontSize: 13)),
+                    const SizedBox(height: 12),
+                    Wrap(alignment: WrapAlignment.center, spacing: 8, runSpacing: 6, children: [
+                      for (var i = 0; i < games.length; i++)
+                        Container(
+                          height: 28,
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: .12),
+                            borderRadius: BorderRadius.circular(99),
+                            border: Border.all(color: games[i].winner == winner ? AppColors.lime400 : Colors.transparent, width: 1.5),
+                          ),
+                          child: Row(mainAxisSize: MainAxisSize.min, children: [
+                            Text.rich(TextSpan(style: AppText.num(12, weight: FontWeight.w600, color: Colors.white, height: 1), children: [
+                              TextSpan(text: 'G${i + 1} '),
+                              TextSpan(text: ' ${games[i].a}–${games[i].b}', style: const TextStyle(fontWeight: FontWeight.w800)),
+                            ])),
+                          ]),
+                        ),
+                    ]),
+                  ]),
+                ),
+              ),
             ]),
           ),
           const SizedBox(height: 16),
@@ -83,13 +124,19 @@ class _ResultSheet extends StatelessWidget {
               if (meUp)
                 Container(
                   margin: const EdgeInsets.only(top: 8, bottom: 6),
+                  clipBehavior: Clip.antiAlias,
+                  decoration: BoxDecoration(borderRadius: BorderRadius.circular(16)),
+                  child: CustomPaint(
+                    painter: const _RallyStripePainter(),
+                    child: Padding(
                   padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(color: AppColors.lime400, borderRadius: BorderRadius.circular(16)),
                   child: Row(children: [
                     const Icon(Symbols.workspace_premium_rounded, fill: 1, color: AppColors.ink900),
                     const SizedBox(width: 8),
                     Text('Bạn lên hạng ${tierOf(me.$1.elo! + me.$2)}!', style: AppText.label.copyWith(color: AppColors.ink900)),
                   ]),
+                    ),
+                  ),
                 ).animate(delay: 1400.ms).scaleXY(begin: .4, end: 1, duration: 1200.ms, curve: AppMotion.spring).fadeIn(duration: 300.ms),
             ]),
           ),
@@ -102,6 +149,7 @@ class _ResultSheet extends StatelessWidget {
           const SizedBox(height: 16),
           Row(children: [
             Expanded(
+              flex: 5,
               child: RallyButton(
                 label: 'Mã xác nhận',
                 icon: Symbols.qr_code_2_rounded,
@@ -170,4 +218,30 @@ class _EloRow extends StatelessWidget {
       ]),
     );
   }
+}
+
+
+/// `.rally-stripe`: repeating -45° lime / #C2EE22 bands, 8px each.
+class _RallyStripePainter extends CustomPainter {
+  const _RallyStripePainter();
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.drawRect(Offset.zero & size, Paint()..color = AppColors.lime400);
+    final p = Paint()..color = const Color(0xFFC2EE22);
+    const band = 8 * 1.41421356; // 8px measured perpendicular to the stripes
+    for (var x = -size.height; x < size.width + size.height; x += band * 2) {
+      canvas.drawPath(
+        Path()
+          ..moveTo(x + band + size.height, 0)
+          ..lineTo(x + band * 2 + size.height, 0)
+          ..lineTo(x + band * 2, size.height)
+          ..lineTo(x + band, size.height)
+          ..close(),
+        p,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
