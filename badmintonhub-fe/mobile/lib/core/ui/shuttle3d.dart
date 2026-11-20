@@ -198,7 +198,7 @@ class _ShuttleScene {
           _V(rr * math.cos(a1), y0, rr * math.sin(a1)),
           _V(rr * math.cos(a1), y1, rr * math.sin(a1)),
           _V(rr * math.cos(a0), y1, rr * math.sin(a0)),
-        ], m));
+        ], m, twoSided: true));
       }
     }
     ring(0, .12, r, _Mat.cork);
@@ -247,7 +247,7 @@ class _ShuttlePainter extends CustomPainter {
 
   _V _xf(_V p) {
     // centre the model (y -0.55), scale, yaw (Y), pitch (X), roll (Z), translate
-    var v = _V(p.x, p.y - .55, p.z) * pose.scale;
+    var v = _V(p.x, p.y - .55, p.z) * (pose.scale * .8);
     final cy = math.cos(pose.yaw), sy = math.sin(pose.yaw);
     v = _V(v.x * cy + v.z * sy, v.y, -v.x * sy + v.z * cy);
     final cx = math.cos(pose.pitch), sx = math.sin(pose.pitch);
@@ -283,7 +283,7 @@ class _ShuttlePainter extends CustomPainter {
       }
     }
     // faces → transform, cull, shade, sort
-    final drawList = <(double, Path, Color)>[];
+    final drawList = <(double, Path, Color, bool)>[];
     for (final face in scene.faces) {
       final w = face.pts.map(_xf).toList();
       var n = (w[1] - w[0]).cross(w[2] - w[0]).norm();
@@ -304,11 +304,11 @@ class _ShuttlePainter extends CustomPainter {
         _Mat.feather => const Color(0xFFFFFFFF),
         _Mat.ring => AppColors.lime400,
       };
-      final k = .5 + .55 * lambert;
+      final k = face.mat == _Mat.feather ? .78 + .3 * lambert : .62 + .45 * lambert;
       var col = Color.from(alpha: face.mat == _Mat.feather ? .94 : 1, red: (base.r * k).clamp(0, 1), green: (base.g * k).clamp(0, 1), blue: (base.b * k).clamp(0, 1));
       if (face.mat == _Mat.feather && rim > 0) col = Color.lerp(col, const Color(0xFFD4FF3A), rim * .5)!;
       final path = Path()..addPolygon(w.map((v) => _project(v, size, f)).toList(), true);
-      drawList.add((centre.z, path, col));
+      drawList.add((centre.z, path, col, face.mat == _Mat.feather));
     }
     drawList.sort((a, b) => a.$1.compareTo(b.$1));
     final fill = Paint()..isAntiAlias = true;
@@ -316,9 +316,9 @@ class _ShuttlePainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = .6
       ..color = const Color(0x22000000);
-    for (final (_, path, col) in drawList) {
+    for (final (_, path, col, feather) in drawList) {
       canvas.drawPath(path, fill..color = col);
-      if (col.a > .9 && col.r > .8 && col.g > .8) canvas.drawPath(path, edge);
+      if (feather) canvas.drawPath(path, edge);
     }
     // shafts
     final shaft = Paint()
