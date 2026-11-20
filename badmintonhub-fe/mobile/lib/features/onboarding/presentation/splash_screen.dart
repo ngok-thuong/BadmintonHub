@@ -1,0 +1,219 @@
+// Splash (J0 start) — mirrors prototype/pages/onboarding/splash.html.
+// Dark stage (allowed by DESIGN-SYSTEM §2.3): perspective court floor, orbit, 2D shuttle (drag / double-tap),
+// staggered wordmark, CTA "Bắt đầu" → smash → /login; Google/Apple → /home.
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/mock/providers.dart';
+import '../../../core/ui/ui.dart';
+import 'widgets/onboarding_widgets.dart';
+import 'widgets/shuttle_hero.dart';
+import 'widgets/splash_backdrop.dart';
+
+class SplashScreen extends ConsumerStatefulWidget {
+  const SplashScreen({super.key});
+
+  @override
+  ConsumerState<SplashScreen> createState() => _SplashScreenState();
+}
+
+class _SplashScreenState extends ConsumerState<SplashScreen> {
+  final _shuttle = GlobalKey<ShuttleHeroState>();
+  bool _leaving = false;
+
+  void _start() {
+    if (_leaving) return;
+    _leaving = true;
+    final reduced = MediaQuery.disableAnimationsOf(context);
+    _shuttle.currentState?.smash();
+    Future.delayed(Duration(milliseconds: reduced ? 0 : 650), () {
+      if (!mounted) return;
+      _leaving = false;
+      context.push('/login');
+    });
+  }
+
+  void _social(String provider) {
+    showRallyToast(context, 'Đăng nhập $provider thành công');
+    Future.delayed(const Duration(milliseconds: 1100), () {
+      if (mounted) context.go('/home');
+    });
+  }
+
+  Widget _fadeUp(Widget child, int delayMs) =>
+      child.animate(delay: delayMs.ms).fadeIn(duration: 800.ms, curve: AppMotion.easeOut).slideY(begin: .25, end: 0, duration: 800.ms, curve: AppMotion.easeOut);
+
+  @override
+  Widget build(BuildContext context) {
+    final me = ref.watch(meProvider);
+    final session = ref.watch(tonightSessionProvider);
+    final pad = MediaQuery.paddingOf(context);
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
+        backgroundColor: AppColors.ink950,
+        body: Stack(fit: StackFit.expand, children: [
+          const Positioned.fill(child: SplashBackdrop()),
+          Column(children: [
+            // Top bar (below the Dynamic Island / status bar)
+            Padding(
+              padding: EdgeInsets.fromLTRB(20, pad.top + 20, 12, 0),
+              child: _fadeUp(
+                Row(children: [
+                  Container(
+                    width: 38,
+                    height: 38,
+                    decoration: BoxDecoration(color: Colors.white.withValues(alpha: .1), borderRadius: BorderRadius.circular(12)),
+                    child: const Padding(padding: EdgeInsets.all(2), child: BrandMark(size: 34)),
+                  ),
+                  const Spacer(),
+                  TextButton(
+                    onPressed: () => context.go('/home'),
+                    style: TextButton.styleFrom(foregroundColor: Colors.white70, minimumSize: const Size(44, 44)),
+                    child: Text('Bỏ qua', style: AppText.label.copyWith(color: Colors.white.withValues(alpha: .7))),
+                  ),
+                ]),
+                100,
+              ),
+            ),
+            // Shuttle stage
+            Expanded(
+              child: Stack(children: [
+                Positioned.fill(child: ShuttleHero(key: _shuttle)),
+                Positioned(
+                  left: 16,
+                  top: 0,
+                  bottom: 0,
+                  child: Align(
+                    alignment: const Alignment(0, -.64),
+                    child: _StatPill(
+                      delayMs: 1200,
+                      icon: const Icon(Symbols.bolt_rounded, fill: 1, color: AppColors.lime400, size: 22),
+                      title: Text(fmtElo(me.elo ?? 0), style: AppText.num(15, color: Colors.white, height: 1.1)),
+                      subtitle: 'Elo của bạn',
+                    ),
+                  ),
+                ),
+                Positioned(
+                  right: 16,
+                  top: 0,
+                  bottom: 0,
+                  child: Align(
+                    alignment: const Alignment(0, -.08),
+                    child: _StatPill(
+                      delayMs: 1450,
+                      icon: const LiveDot(size: 7),
+                      title: Text('${session.registered.length}/${session.capacity} đã vào sân', style: AppText.smallStrong.copyWith(color: Colors.white)),
+                      subtitle: 'Tối nay · ${fmtTime(session.start)}',
+                    ),
+                  ),
+                ),
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 12,
+                  child: IgnorePointer(
+                    child: _fadeUp(
+                      Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                        Icon(Symbols.swipe_rounded, size: 16, color: Colors.white.withValues(alpha: .4)),
+                        const SizedBox(width: 4),
+                        Text('Kéo để xoay · chạm đúp để smash', style: AppText.small.copyWith(fontSize: 11, color: Colors.white.withValues(alpha: .4))),
+                      ]),
+                      2000,
+                    ),
+                  ),
+                ),
+              ]),
+            ),
+            // Wordmark + CTAs (above the home indicator)
+            Padding(
+              padding: EdgeInsets.fromLTRB(20, 0, 20, pad.bottom + 20),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                const _Wordmark(),
+                const SizedBox(height: 12),
+                _fadeUp(
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 320),
+                    child: Text(
+                      'Lên kèo, ghép cặp, ghi điểm và quản lý quỹ CLB, gói gọn trong một app.',
+                      style: AppText.body.copyWith(fontSize: 15, height: 22 / 15, color: Colors.white.withValues(alpha: .7)),
+                    ),
+                  ),
+                  1000,
+                ),
+                const SizedBox(height: 24),
+                _fadeUp(
+                  Column(children: [
+                    RallyButton(label: 'Bắt đầu', trailingIcon: Symbols.arrow_forward_rounded, variant: ButtonVariant.lime, size: ButtonSize.lg, expand: true, onPressed: _start),
+                    const SizedBox(height: 10),
+                    Row(children: [
+                      Expanded(child: SocialLoginButton(provider: SocialProvider.google, glass: true, label: 'Google', onPressed: () => _social('Google'))),
+                      const SizedBox(width: 10),
+                      Expanded(child: SocialLoginButton(provider: SocialProvider.apple, glass: true, label: 'Apple', onPressed: () => _social('Apple'))),
+                    ]),
+                  ]),
+                  1250,
+                ),
+              ]),
+            ),
+          ]),
+        ]),
+      ),
+    );
+  }
+}
+
+class _StatPill extends StatelessWidget {
+  const _StatPill({required this.icon, required this.title, required this.subtitle, required this.delayMs});
+  final Widget icon;
+  final Widget title;
+  final String subtitle;
+  final int delayMs;
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+        child: GlassPill(
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            icon,
+            const SizedBox(width: 8),
+            Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+              title,
+              Text(subtitle, style: AppText.small.copyWith(fontSize: 10, color: Colors.white.withValues(alpha: .6))),
+            ]),
+          ]),
+        )
+            .animate(onPlay: (c) => c.repeat(reverse: true))
+            .moveY(begin: 0, end: -6, duration: 3.seconds, curve: Curves.easeInOut)
+            .animate(delay: delayMs.ms)
+            .fadeIn(duration: 800.ms, curve: AppMotion.easeOut)
+            .slideY(begin: .4, end: 0, duration: 800.ms, curve: AppMotion.easeOut),
+      );
+}
+
+/// "SmashClub" letters flipping up one by one; "Club" in lime.
+class _Wordmark extends StatelessWidget {
+  const _Wordmark();
+  static const _word = 'SmashClub';
+  @override
+  Widget build(BuildContext context) {
+    final style = AppText.display.copyWith(fontSize: 52, height: 1, letterSpacing: -.05 * 52, color: Colors.white);
+    return Semantics(
+      label: 'SmashClub',
+      header: true,
+      child: ExcludeSemantics(
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            for (var i = 0; i < _word.length; i++)
+              Text(_word[i], style: i >= 5 ? style.copyWith(color: AppColors.lime400) : style)
+                  .animate(delay: (350 + i * 60).ms)
+                  .fadeIn(duration: 500.ms)
+                  .slideY(begin: .75, end: 0, duration: 800.ms, curve: AppMotion.spring)
+                  .flipV(begin: -.25, end: 0, duration: 800.ms, curve: AppMotion.spring, alignment: Alignment.bottomCenter),
+          ]),
+        ),
+      ),
+    );
+  }
+}

@@ -1,0 +1,570 @@
+// Lời mời vào CLB (trang đích /c/:code) — mirrors prototype/pages/club/club-join.html.
+// States: preview (công khai) → sent (timeline) · member · expired/invalid. TDCLUB/VPTRUA = CLB mở, vào ngay.
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/ui/ui.dart';
+import '../data/club_mock.dart';
+import 'widgets/club_controls.dart';
+import 'widgets/club_monogram.dart';
+import 'widgets/club_motion.dart';
+
+enum _View { preview, sent, member, expired }
+
+class ClubJoinScreen extends ConsumerStatefulWidget {
+  const ClubJoinScreen({super.key, required this.code});
+  final String code;
+  @override
+  ConsumerState<ClubJoinScreen> createState() => _ClubJoinScreenState();
+}
+
+class _ClubJoinScreenState extends ConsumerState<ClubJoinScreen> {
+  late final String _code = widget.code.toUpperCase();
+  late final JoinClubInfo? _c = ref.read(joinClubByCodeProvider(_code));
+  late _View _view = _c == null ? _View.expired : (_c.pendingSince != null ? _View.sent : _View.preview);
+  late String? _pendingSince = _c?.pendingSince;
+  final _msg = TextEditingController(text: 'Em chơi đôi nam ở Q7 được 2 năm, Elo 1.385. Muốn tham gia lịch tối trong tuần ạ.');
+  final _q2 = TextEditingController();
+  late final Set<String> _q1 = {...?_c?.days.keys.take(2)};
+  bool _busy = false;
+  bool _joined = false;
+  int _shake = 0;
+  int _anim = 0;
+
+  @override
+  void dispose() {
+    _msg.dispose();
+    _q2.dispose();
+    super.dispose();
+  }
+
+  void _set(_View v) => setState(() {
+        _view = v;
+        _anim++;
+      });
+
+  Future<void> _send() async {
+    if (_msg.text.trim().isEmpty) {
+      setState(() => _shake++);
+      HapticFeedback.heavyImpact();
+      showRallyToast(context, 'Viết vài dòng giới thiệu để chủ nhiệm duyệt nhanh hơn', icon: Symbols.edit_rounded);
+      return;
+    }
+    FocusScope.of(context).unfocus();
+    setState(() => _busy = true);
+    await Future<void>.delayed(700.ms);
+    if (!mounted) return;
+    _busy = false;
+    _set(_View.sent);
+    showRallyToast(context, 'Đã gửi yêu cầu tới ${_c!.name}', icon: Symbols.send_rounded);
+  }
+
+  void _withdraw() {
+    showRallyToast(context, 'Đã rút yêu cầu vào ${_c!.name}', icon: Symbols.undo_rounded);
+    _pendingSince = null;
+    _set(_View.preview);
+  }
+
+  Future<void> _join() async {
+    setState(() => _busy = true);
+    await Future<void>.delayed(600.ms);
+    if (!mounted) return;
+    showClubConfetti(context, count: 120);
+    showRallyToast(context, 'Chào mừng bạn đến ${_c!.name}!', icon: Symbols.celebration_rounded);
+    setState(() {
+      _busy = false;
+      _joined = true;
+    });
+    await Future<void>.delayed(1500.ms);
+    if (!mounted) return;
+    _set(_View.member);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final children = switch (_view) { _View.preview => _preview(), _View.sent => _sent(), _View.member => _member(), _View.expired => _expired() };
+    return Scaffold(
+      appBar: RallyAppBar(kicker: 'smashclub.app/c/$_code', title: 'Lời mời vào CLB', showBack: true, onBack: () => context.canPop() ? context.pop() : context.go('/clubs')),
+      bottomNavigationBar: ActionBar(children: _bar()).animate(key: ValueKey('bar$_anim')).slideY(begin: .4, end: 0, duration: 450.ms, curve: AppMotion.spring).fadeIn(),
+      body: ListView(
+        key: ValueKey(_anim),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        children: [
+          for (var i = 0; i < children.length; i++)
+            Padding(
+              padding: EdgeInsets.only(top: i == 0 ? 0 : 20),
+              child: children[i].animate(delay: (70 * i).ms).fadeIn(duration: 600.ms, curve: AppMotion.easeOut).slideY(begin: .08, end: 0, curve: AppMotion.easeOut),
+            ),
+        ],
+      ),
+    );
+  }
+
+  List<Widget> _bar() => switch (_view) {
+        _View.preview => [
+            Expanded(
+              child: _c!.mode == JoinMode.open
+                  ? RallyButton(
+                      label: _joined ? 'Đã vào CLB' : (_busy ? 'Đang vào…' : 'Tham gia ngay'),
+                      icon: _joined ? Symbols.check_circle_rounded : Symbols.bolt_rounded,
+                      variant: ButtonVariant.lime,
+                      size: ButtonSize.lg,
+                      loading: _busy,
+                      onPressed: _joined ? null : _join,
+                    )
+                  : RallyButton(label: _busy ? 'Đang gửi…' : 'Gửi yêu cầu tham gia', icon: Symbols.send_rounded, size: ButtonSize.lg, loading: _busy, onPressed: _send),
+            ),
+          ],
+        _View.sent => [
+            Expanded(child: RallyButton(label: 'Rút yêu cầu', icon: Symbols.undo_rounded, variant: ButtonVariant.dangerSoft, size: ButtonSize.lg, onPressed: _withdraw)),
+            Expanded(flex: 14, child: RallyButton(label: 'CLB của tôi', icon: Symbols.groups_rounded, variant: ButtonVariant.ink, size: ButtonSize.lg, onPressed: () => context.go('/clubs'))),
+          ],
+        _View.member => [Expanded(child: RallyButton(label: 'Vào CLB', icon: Symbols.arrow_forward_rounded, size: ButtonSize.lg, onPressed: () => context.go('/clubs')))],
+        _View.expired => [
+            Expanded(
+              child: RallyButton(
+                label: 'Nhắn chủ nhiệm',
+                icon: Symbols.chat_rounded,
+                variant: ButtonVariant.ghost,
+                size: ButtonSize.lg,
+                onPressed: () => showRallyToast(context, 'Đã mở tin nhắn với chủ nhiệm', icon: Symbols.chat_rounded),
+              ),
+            ),
+            Expanded(child: RallyButton(label: 'Tìm CLB khác', icon: Symbols.travel_explore_rounded, size: ButtonSize.lg, onPressed: () => context.push('/discover/clubs'))),
+          ],
+      };
+
+  // ── Preview ──
+  List<Widget> _preview() {
+    final c = _c!;
+    return [
+      RallyHeroCard(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Wrap(spacing: 6, runSpacing: 4, children: [
+            c.mode == JoinMode.open
+                ? const ClubChip(label: 'Mở · vào ngay', icon: Symbols.lock_open_rounded, tone: ChipTone.lime)
+                : const ClubChip(label: 'Cần duyệt', icon: Symbols.how_to_reg_rounded, tone: ChipTone.glass),
+            ClubChip(label: 'Lập ${c.since}', tone: ChipTone.glass),
+            ClubChip(label: _code, icon: Symbols.key_rounded, tone: ChipTone.glass),
+          ]),
+          const SizedBox(height: 12),
+          Row(children: [
+            ClubMonogram(text: c.mono, palette: c.palette, size: 68, onDark: true),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(c.name, style: AppText.h2.copyWith(color: Colors.white, height: 1.2)),
+                const SizedBox(height: 2),
+                Text(c.tagline, style: AppText.body.copyWith(fontSize: 12.5, color: Colors.white60)),
+              ]),
+            ),
+          ]),
+          const SizedBox(height: 16),
+          Row(children: [
+            Expanded(child: ClubGlassStat(icon: Symbols.groups_rounded, label: 'Thành viên', value: CountUpText(value: c.members, style: AppText.num(22, color: Colors.white)))),
+            const SizedBox(width: 8),
+            Expanded(
+              child: ClubGlassStat(
+                icon: Symbols.equalizer_rounded,
+                label: 'Elo trung bình',
+                value: Row(mainAxisSize: MainAxisSize.min, children: [
+                  Text(fmtElo(c.elo), style: AppText.num(22, color: Colors.white)),
+                  const SizedBox(width: 6),
+                  RallyChip(label: c.rank, tone: ChipTone.gold),
+                ]),
+              ),
+            ),
+          ]),
+          const SizedBox(height: 8),
+          Row(children: [
+            Expanded(
+              child: ClubGlassStat(
+                icon: Symbols.event_repeat_rounded,
+                label: 'Lịch chơi',
+                value: Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
+                  Text('${c.days.length}', style: AppText.num(22, color: Colors.white)),
+                  const SizedBox(width: 4),
+                  Text('buổi/tuần', style: AppText.small.copyWith(fontWeight: FontWeight.w600, color: Colors.white60)),
+                ]),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(child: ClubGlassStat(icon: Symbols.payments_rounded, label: 'Quỹ tháng', value: Text(fmtMoney(c.fee), style: AppText.num(18, color: AppColors.lime400)))),
+          ]),
+          const SizedBox(height: 12),
+          Semantics(label: 'Lịch cố định', child: ClubDayPills(days: c.days, limeOn: true)),
+        ]),
+      ),
+      RallyCard(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+        child: Column(children: [
+          _infoRow(const IconTile(icon: Symbols.stadium_rounded, bg: AppColors.court100, fg: AppColors.court600), 'Sân nhà', c.venue, c.address, divider: false),
+          _infoRow(
+            RallyAvatar(initials: c.ownerInitials, tint: c.ownerTint, me: c.ownerIsMe),
+            'Chủ nhiệm',
+            c.ownerName,
+            'Elo ${c.ownerElo}',
+            trailing: RallyButton(
+              label: 'Nhắn',
+              icon: Symbols.chat_rounded,
+              variant: ButtonVariant.ghost,
+              size: ButtonSize.sm,
+              onPressed: () => showRallyToast(context, 'Vào CLB để nhắn ${c.ownerName}, hoặc gửi lời nhắn kèm yêu cầu', icon: Symbols.chat_rounded),
+            ),
+          ),
+        ]),
+      ),
+      Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        SectionHeader(title: 'Bài nổi bật', icon: Symbols.auto_awesome_rounded, trailing: Text('3 bài công khai', style: AppText.small)),
+        RallyCard(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+          child: Column(children: [for (var i = 0; i < c.posts.length; i++) _post(c.posts[i], i > 0)]),
+        ),
+      ]),
+      ClubNote(
+        icon: Symbols.lock_rounded,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Text.rich(TextSpan(children: [
+            TextSpan(text: 'Bạn đang xem '),
+            TextSpan(text: 'thông tin công khai', style: TextStyle(fontWeight: FontWeight.w700)),
+            TextSpan(text: '. Danh sách thành viên, số điện thoại và sổ quỹ chỉ hiện sau khi bạn vào CLB.'),
+          ])),
+          const SizedBox(height: 6),
+          Text.rich(TextSpan(style: const TextStyle(color: AppColors.muted), children: [
+            const TextSpan(text: 'CLB sẽ thấy: '),
+            const TextSpan(text: ClubMock.guestName, style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.ink900)),
+            const TextSpan(text: ' · Elo '),
+            TextSpan(text: fmtElo(ClubMock.guestElo), style: AppText.num(12.5)),
+            const TextSpan(text: ' · Vàng II'),
+          ])),
+        ]),
+      ),
+      if (c.mode == JoinMode.approve) _form(c),
+    ];
+  }
+
+  Widget _infoRow(Widget leading, String kicker, String title, String sub, {Widget? trailing, bool divider = true}) => Container(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        decoration: BoxDecoration(border: divider ? const Border(top: BorderSide(color: AppColors.ink100)) : null),
+        child: Row(children: [
+          leading,
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(kicker, style: AppText.small.copyWith(fontSize: 11, fontWeight: FontWeight.w600)),
+              Text(title, style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w700), maxLines: 1, overflow: TextOverflow.ellipsis),
+              Text(sub, style: AppText.small, maxLines: 1, overflow: TextOverflow.ellipsis),
+            ]),
+          ),
+          ?trailing,
+        ]),
+      );
+
+  Widget _post(JoinPost p, bool divider) {
+    final (icon, bg, fg, kind) = switch (p.kind) {
+      JoinPostKind.pin => (Symbols.campaign_rounded, const [AppColors.ink900, Color(0xFF1E2C66)], AppColors.lime400, 'Thông báo · ghim'),
+      JoinPostKind.video => (Symbols.play_arrow_rounded, const [AppColors.court600, AppColors.ink900], Colors.white, 'Khoảnh khắc'),
+      JoinPostKind.find => (Symbols.person_search_rounded, const [AppColors.lime100, AppColors.lime100], AppColors.limeText, 'Tìm kèo'),
+      JoinPostKind.qa => (Symbols.help_rounded, const [AppColors.gold100, AppColors.gold100], AppColors.goldText, 'Hỏi đáp'),
+    };
+    return InkWell(
+      onTap: () => showRallyToast(context, 'Vào CLB để xem đầy đủ bài viết và bình luận', icon: Symbols.lock_rounded),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        decoration: BoxDecoration(border: divider ? const Border(top: BorderSide(color: AppColors.ink100)) : null),
+        child: Row(children: [
+          Container(
+            width: 56,
+            height: 56,
+            decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: bg), borderRadius: BorderRadius.circular(14)),
+            child: Icon(icon, fill: 1, color: fg),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(kind.toUpperCase(), style: AppText.micro.copyWith(color: AppColors.court600)),
+              const SizedBox(height: 2),
+              Text(p.title, style: AppText.bodyStrong.copyWith(fontSize: 13.5, fontWeight: FontWeight.w700, height: 18 / 13.5)),
+              const SizedBox(height: 2),
+              Text(p.who, style: AppText.small, maxLines: 1, overflow: TextOverflow.ellipsis),
+            ]),
+          ),
+        ]),
+      ),
+    );
+  }
+
+  Widget _form(JoinClubInfo c) => RallyCard(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            const IconTile(icon: Symbols.how_to_reg_rounded, bg: AppColors.court100, fg: AppColors.court600),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('Gửi yêu cầu tham gia', style: AppText.h3),
+                Text('CLB ở chế độ Duyệt · ${c.expiry.toLowerCase()}', style: AppText.small),
+              ]),
+            ),
+          ]),
+          const SizedBox(height: 14),
+          ClubFieldLabel('Lời nhắn', trailing: Text('${_msg.text.length}/200', style: AppText.num(11, weight: FontWeight.w600, color: AppColors.muted))),
+          ClubShake(
+            trigger: _shake,
+            child: TextField(
+              controller: _msg,
+              maxLength: 200,
+              minLines: 3,
+              maxLines: 5,
+              onChanged: (_) => setState(() {}),
+              decoration: const InputDecoration(hintText: 'Giới thiệu ngắn: bạn chơi bao lâu, hay đánh đôi hay đơn…', counterText: ''),
+            ),
+          ),
+          const SizedBox(height: 14),
+          const ClubFieldLabel('Bạn thường chơi được những buổi nào?'),
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            for (final d in c.days.entries)
+              RallyChoiceChip(label: '${d.key} · ${d.value}', selected: _q1.contains(d.key), onTap: () => setState(() => _q1.contains(d.key) ? _q1.remove(d.key) : _q1.add(d.key))),
+          ]),
+          const SizedBox(height: 14),
+          const ClubFieldLabel('Bạn biết CLB qua ai?', hint: 'không bắt buộc'),
+          TextField(controller: _q2, decoration: const InputDecoration(hintText: 'VD: Bích Phương')),
+        ]),
+      );
+
+  // ── Sent ──
+  List<Widget> _sent() {
+    final c = _c!;
+    final viaSearch = _pendingSince != null;
+    return [
+      RallyCard(
+        padding: const EdgeInsets.fromLTRB(16, 24, 16, 18),
+        child: Column(children: [
+          SizedBox(
+            width: 96,
+            height: 96,
+            child: TweenAnimationBuilder<double>(
+              tween: Tween(begin: 0, end: 1),
+              duration: 1000.ms,
+              builder: (_, t, _) => CustomPaint(painter: _CheckPainter(t)),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Text('Đã gửi yêu cầu', style: AppText.h1),
+          const SizedBox(height: 4),
+          Text.rich(TextSpan(style: AppText.small, children: [const TextSpan(text: 'tới '), TextSpan(text: c.name, style: AppText.smallStrong)]), textAlign: TextAlign.center),
+          const SizedBox(height: 12),
+          const ClubChip(label: 'Đang chờ duyệt', icon: Symbols.hourglass_top_rounded, tone: ChipTone.gold),
+        ]),
+      ),
+      RallyCard(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          _JoinTimeline(steps: [
+            (_Step.done, 'Gửi yêu cầu', viaSearch ? '$_pendingSince · qua tìm kiếm' : 'Hôm nay 19/11/2026 · qua mã $_code'),
+            (_Step.now, 'Chờ duyệt', '${c.ownerName} (Chủ nhiệm) hoặc người có quyền duyệt sẽ xem lời nhắn của bạn'),
+            (_Step.todo, 'Vào CLB', 'Nhận vai trò Thành viên, lịch buổi và xem quỹ ở chế độ chỉ đọc'),
+          ]),
+          const SizedBox(height: 16),
+          RallyCard(
+            tone: CardTone.soft,
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const Icon(Symbols.schedule_rounded, size: 18, color: AppColors.court600),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Yêu cầu tự hết hạn sau 14 ngày (${viaSearch ? '01/12/2026' : '03/12/2026'}). Mỗi CLB bạn chỉ có 1 yêu cầu đang chờ.',
+                  style: AppText.body.copyWith(fontSize: 12, color: AppColors.ink700),
+                ),
+              ),
+            ]),
+          ),
+        ]),
+      ),
+    ];
+  }
+
+  // ── Member ──
+  List<Widget> _member() {
+    final c = _c!;
+    final first = c.days.entries.first;
+    return [
+      RallyCard(
+        padding: const EdgeInsets.fromLTRB(16, 24, 16, 16),
+        child: Column(children: [
+          ClubMonogram(text: c.mono, palette: c.palette, size: 68).animate().scaleXY(begin: .5, end: 1, duration: 600.ms, curve: AppMotion.spring),
+          const SizedBox(height: 16),
+          Text('Bạn đã là thành viên', style: AppText.h1, textAlign: TextAlign.center),
+          const SizedBox(height: 4),
+          Text.rich(TextSpan(style: AppText.small, children: [const TextSpan(text: 'của '), TextSpan(text: c.name, style: AppText.smallStrong)])),
+          const SizedBox(height: 16),
+          Row(children: [
+            Expanded(child: _soft('Vai trò', 'Thành viên')),
+            const SizedBox(width: 8),
+            Expanded(child: _soft('Buổi tới', '${first.key} · ${first.value}')),
+          ]),
+        ]),
+      ),
+    ];
+  }
+
+  Widget _soft(String k, String v) => RallyCard(
+        tone: CardTone.soft,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(k, style: AppText.small.copyWith(fontSize: 11, fontWeight: FontWeight.w600)),
+          Text(v, style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w700)),
+        ]),
+      );
+
+  // ── Expired / invalid ──
+  List<Widget> _expired() {
+    final invalid = _c == null;
+    return [
+      Padding(
+        padding: const EdgeInsets.only(top: 24),
+        child: Column(children: [
+          SizedBox(
+            width: 148,
+            height: 148,
+            child: Stack(alignment: Alignment.center, children: [
+              Container(
+                width: 148,
+                height: 148,
+                decoration: BoxDecoration(borderRadius: BorderRadius.circular(50), border: Border.all(color: AppColors.coral200, width: 2)),
+              ).animate(onPlay: (c) => c.repeat()).rotate(begin: 0, end: 1, duration: 24.seconds),
+              Container(
+                width: 120,
+                height: 120,
+                decoration: BoxDecoration(color: AppColors.coral100, borderRadius: BorderRadius.circular(40)),
+                child: Icon(invalid ? Symbols.search_off_rounded : Symbols.link_off_rounded, size: 54, color: AppColors.coral600),
+              ).animate(onPlay: (c) => c.repeat(reverse: true)).moveY(begin: -4, end: 4, duration: 2500.ms, curve: Curves.easeInOut),
+            ]),
+          ),
+          const SizedBox(height: 24),
+          Text(invalid ? 'Không tìm thấy mã' : 'Mã mời đã hết hạn', style: AppText.h1, textAlign: TextAlign.center),
+          const SizedBox(height: 8),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 310),
+            child: Text.rich(
+              TextSpan(style: AppText.body.copyWith(fontSize: 13.5, color: AppColors.muted), children: [
+                const TextSpan(text: 'Mã '),
+                TextSpan(text: _code, style: AppText.num(13.5)),
+                TextSpan(
+                  text: invalid
+                      ? ' không đúng hoặc đã bị huỷ. Kiểm tra lại 6 ký tự, hoặc nhờ người mời gửi lại link.'
+                      : ' đã hết hạn hoặc vừa được chủ nhiệm thay bằng mã mới. Đừng lo, nhắn chủ nhiệm để xin mã mới nhé.',
+                ),
+              ]),
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ]),
+      ),
+      RallyCard(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+        child: Column(children: [
+          RallyListRow(
+            divider: false,
+            leading: const IconTile(icon: Symbols.qr_code_scanner_rounded, bg: AppColors.lime100, fg: AppColors.limeText),
+            title: 'Quét mã khác',
+            subtitle: 'Hoặc nhập mã 6 ký tự',
+            trailing: const Icon(Symbols.chevron_right_rounded, color: AppColors.ink300),
+            onTap: () => context.push('/scan'),
+          ),
+          RallyListRow(
+            leading: const IconTile(icon: Symbols.travel_explore_rounded, bg: AppColors.court100, fg: AppColors.court600),
+            title: 'Tìm CLB khác',
+            subtitle: 'Gần bạn, cùng trình độ',
+            trailing: const Icon(Symbols.chevron_right_rounded, color: AppColors.ink300),
+            onTap: () => context.push('/discover/clubs'),
+          ),
+        ]),
+      ),
+    ];
+  }
+}
+
+enum _Step { done, now, todo }
+
+class _JoinTimeline extends StatelessWidget {
+  const _JoinTimeline({required this.steps});
+  final List<(_Step, String, String)> steps;
+  @override
+  Widget build(BuildContext context) => Column(children: [
+        for (var i = 0; i < steps.length; i++)
+          IntrinsicHeight(
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              SizedBox(
+                width: 30,
+                child: Column(children: [
+                  _dot(steps[i].$1),
+                  if (i < steps.length - 1)
+                    Expanded(
+                      child: Container(
+                        width: 2,
+                        margin: const EdgeInsets.symmetric(vertical: 2),
+                        decoration: BoxDecoration(color: steps[i].$1 == _Step.done ? AppColors.court600 : AppColors.line, borderRadius: BorderRadius.circular(2)),
+                      ),
+                    ),
+                ]),
+              ),
+              Expanded(
+                child: Padding(
+                  padding: EdgeInsets.only(bottom: i < steps.length - 1 ? 18 : 0),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(steps[i].$2, style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w700, color: steps[i].$1 == _Step.todo ? AppColors.muted : null)),
+                    Text(steps[i].$3, style: AppText.small),
+                  ]),
+                ),
+              ),
+            ]),
+          ).animate(delay: (150 * i).ms).fadeIn(duration: 400.ms).slideX(begin: .05, end: 0),
+      ]);
+
+  Widget _dot(_Step s) => switch (s) {
+        _Step.done => Container(
+            width: 20,
+            height: 20,
+            decoration: const BoxDecoration(color: AppColors.court600, shape: BoxShape.circle),
+            child: const Icon(Symbols.check_rounded, size: 14, color: Colors.white),
+          ),
+        _Step.now => Container(width: 20, height: 20, decoration: const BoxDecoration(color: AppColors.gold400, shape: BoxShape.circle))
+            .animate(onPlay: (c) => c.repeat(reverse: true))
+            .boxShadow(
+              begin: BoxShadow(color: AppColors.gold400.withValues(alpha: .25), spreadRadius: 5),
+              end: BoxShadow(color: AppColors.gold400.withValues(alpha: 0), spreadRadius: 9),
+              borderRadius: BorderRadius.circular(99),
+              duration: 900.ms,
+            ),
+        _Step.todo => Container(width: 20, height: 20, decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle, border: Border.all(color: AppColors.ink300, width: 2))),
+      };
+}
+
+/// Self-drawing check (circle 0–.8, tick .55–1).
+class _CheckPainter extends CustomPainter {
+  _CheckPainter(this.t);
+  final double t;
+  @override
+  void paint(Canvas canvas, Size size) {
+    final s = size.width / 96;
+    final p = Paint()
+      ..color = AppColors.court600
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    final ct = AppMotion.easeOut.transform((t / .8).clamp(0, 1));
+    canvas.drawArc(Rect.fromCircle(center: Offset(48 * s, 48 * s), radius: 44 * s), -1.5708, 6.2832 * ct, false, p..strokeWidth = 6 * s);
+    final kt = AppMotion.easeOut.transform(((t - .55) / .45).clamp(0, 1));
+    if (kt > 0) {
+      final path = Path()
+        ..moveTo(30 * s, 49 * s)
+        ..lineTo(42 * s, 61 * s)
+        ..lineTo(66 * s, 35 * s);
+      final m = path.computeMetrics().first;
+      canvas.drawPath(m.extractPath(0, m.length * kt), p..strokeWidth = 7 * s);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_CheckPainter old) => old.t != t;
+}

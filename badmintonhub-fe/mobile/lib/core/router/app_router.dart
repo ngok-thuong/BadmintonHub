@@ -1,0 +1,122 @@
+// Skeleton of all 44 routes (docs/design/IA.md). Screens: lib/features/<feature>/presentation/.
+// Tabs: Trang chủ · Lịch đấu · Khám phá · CLB · Cá nhân (StatefulShellRoute keeps each tab's stack).
+// Pushed full-screen routes (forms, immersive, details without bottom nav) use the root navigator.
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../ui/app_shell.dart';
+import '../../features/admin/presentation/audit_detail_screen.dart';
+import '../../features/admin/presentation/member_access_screen.dart';
+import '../../features/admin/presentation/security_log_screen.dart';
+import '../../features/auth/presentation/login_screen.dart';
+import '../../features/auth/presentation/otp_screen.dart';
+import '../../features/billing/presentation/paywall_screen.dart';
+import '../../features/club/presentation/club_create_screen.dart';
+import '../../features/club/presentation/club_discover_screen.dart';
+import '../../features/club/presentation/club_invite_screen.dart';
+import '../../features/club/presentation/club_join_screen.dart';
+import '../../features/club/presentation/club_overview_screen.dart';
+import '../../features/club/presentation/clubs_screen.dart';
+import '../../features/club/presentation/feed_screen.dart';
+import '../../features/club/presentation/leaderboard_screen.dart';
+import '../../features/club/presentation/members_screen.dart';
+import '../../features/club/presentation/post_create_screen.dart';
+import '../../features/club/presentation/post_detail_screen.dart';
+import '../../features/explore/presentation/explore_screen.dart';
+import '../../features/explore/presentation/venue_detail_screen.dart';
+import '../../features/home/presentation/home_screen.dart';
+import '../../features/invite/presentation/scan_screen.dart';
+import '../../features/matches/presentation/match_live_screen.dart';
+import '../../features/matches/presentation/match_setup_screen.dart';
+import '../../features/onboarding/presentation/join_club_onboarding_screen.dart';
+import '../../features/onboarding/presentation/profile_setup_screen.dart';
+import '../../features/onboarding/presentation/splash_screen.dart';
+import '../../features/profile/presentation/player_screen.dart';
+import '../../features/profile/presentation/profile_edit_screen.dart';
+import '../../features/profile/presentation/profile_screen.dart';
+import '../../features/profile/presentation/settings_screen.dart';
+import '../../features/sessions/presentation/calendar_screen.dart';
+import '../../features/sessions/presentation/session_create_screen.dart';
+import '../../features/sessions/presentation/session_detail_screen.dart';
+import '../../features/sessions/presentation/session_invite_screen.dart';
+import '../../features/sessions/presentation/session_join_screen.dart';
+import '../../features/system/presentation/notifications_screen.dart';
+import '../../features/system/presentation/offline_screen.dart';
+import '../../features/system/presentation/search_screen.dart';
+import '../../features/system/presentation/states_screen.dart';
+import '../../features/wallet/presentation/approvals_screen.dart';
+import '../../features/wallet/presentation/debt_grace_screen.dart';
+import '../../features/wallet/presentation/expense_create_screen.dart';
+import '../../features/wallet/presentation/topup_screen.dart';
+import '../../features/wallet/presentation/wallet_screen.dart';
+
+final rootNavigatorKey = GlobalKey<NavigatorState>();
+
+final appRouterProvider = Provider<GoRouter>((ref) {
+  return GoRouter(
+    navigatorKey: rootNavigatorKey,
+    initialLocation: '/splash',
+    routes: [
+      StatefulShellRoute.indexedStack(
+        builder: (c, s, shell) => AppShell(navigationShell: shell),
+        branches: [
+          StatefulShellBranch(routes: [
+            GoRoute(path: '/home', builder: (c, s) => const HomeScreen()),
+            GoRoute(path: '/notifications', builder: (c, s) => const NotificationsScreen()),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(path: '/sessions', builder: (c, s) => const CalendarScreen()),
+            GoRoute(path: '/sessions/:id', builder: (c, s) => SessionDetailScreen(id: s.pathParameters['id']!)),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(path: '/explore', builder: (c, s) => const ExploreScreen()),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(path: '/clubs', builder: (c, s) => const ClubsScreen()),
+            GoRoute(path: '/clubs/:id', builder: (c, s) => ClubOverviewScreen(id: s.pathParameters['id']!)),
+            GoRoute(path: '/clubs/:id/feed', builder: (c, s) => FeedScreen(id: s.pathParameters['id']!)),
+            GoRoute(path: '/clubs/:id/leaderboard', builder: (c, s) => LeaderboardScreen(id: s.pathParameters['id']!)),
+            GoRoute(path: '/clubs/:id/members', builder: (c, s) => MembersScreen(id: s.pathParameters['id']!)),
+            GoRoute(path: '/clubs/:id/fund', builder: (c, s) => WalletScreen(id: s.pathParameters['id']!)),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(path: '/me', builder: (c, s) => const ProfileScreen()),
+          ]),
+        ],
+      ),
+      GoRoute(parentNavigatorKey: rootNavigatorKey, path: '/splash', builder: (c, s) => const SplashScreen()),
+      GoRoute(parentNavigatorKey: rootNavigatorKey, path: '/login', builder: (c, s) => const LoginScreen()),
+      GoRoute(parentNavigatorKey: rootNavigatorKey, path: '/login/otp', builder: (c, s) => const OtpScreen()),
+      GoRoute(parentNavigatorKey: rootNavigatorKey, path: '/onboarding/profile', builder: (c, s) => const ProfileSetupScreen()),
+      GoRoute(parentNavigatorKey: rootNavigatorKey, path: '/onboarding/club', builder: (c, s) => const JoinClubOnboardingScreen()),
+      GoRoute(parentNavigatorKey: rootNavigatorKey, path: '/new/session', builder: (c, s) => const SessionCreateScreen()),
+      GoRoute(parentNavigatorKey: rootNavigatorKey, path: '/sessions/:id/invite', builder: (c, s) => SessionInviteScreen(id: s.pathParameters['id']!)),
+      GoRoute(parentNavigatorKey: rootNavigatorKey, path: '/s/:code', builder: (c, s) => SessionJoinScreen(code: s.pathParameters['code']!)),
+      GoRoute(parentNavigatorKey: rootNavigatorKey, path: '/sessions/:id/matches/new', builder: (c, s) => MatchSetupScreen(id: s.pathParameters['id']!)),
+      GoRoute(parentNavigatorKey: rootNavigatorKey, path: '/matches/:id/live', builder: (c, s) => MatchLiveScreen(id: s.pathParameters['id']!)),
+      GoRoute(parentNavigatorKey: rootNavigatorKey, path: '/venues/:id', builder: (c, s) => VenueDetailScreen(id: s.pathParameters['id']!)),
+      GoRoute(parentNavigatorKey: rootNavigatorKey, path: '/new/club', builder: (c, s) => const ClubCreateScreen()),
+      GoRoute(parentNavigatorKey: rootNavigatorKey, path: '/discover/clubs', builder: (c, s) => const ClubDiscoverScreen()),
+      GoRoute(parentNavigatorKey: rootNavigatorKey, path: '/c/:code', builder: (c, s) => ClubJoinScreen(code: s.pathParameters['code']!)),
+      GoRoute(parentNavigatorKey: rootNavigatorKey, path: '/clubs/:id/invite', builder: (c, s) => ClubInviteScreen(id: s.pathParameters['id']!)),
+      GoRoute(parentNavigatorKey: rootNavigatorKey, path: '/clubs/:id/posts/new', builder: (c, s) => PostCreateScreen(id: s.pathParameters['id']!)),
+      GoRoute(parentNavigatorKey: rootNavigatorKey, path: '/posts/:id', builder: (c, s) => PostDetailScreen(id: s.pathParameters['id']!)),
+      GoRoute(parentNavigatorKey: rootNavigatorKey, path: '/clubs/:id/fund/topup', builder: (c, s) => TopupScreen(id: s.pathParameters['id']!)),
+      GoRoute(parentNavigatorKey: rootNavigatorKey, path: '/clubs/:id/fund/expenses/new', builder: (c, s) => ExpenseCreateScreen(id: s.pathParameters['id']!)),
+      GoRoute(parentNavigatorKey: rootNavigatorKey, path: '/clubs/:id/fund/approvals', builder: (c, s) => ApprovalsScreen(id: s.pathParameters['id']!)),
+      GoRoute(parentNavigatorKey: rootNavigatorKey, path: '/clubs/:id/members/:mid/grace', builder: (c, s) => DebtGraceScreen(id: s.pathParameters['id']!, mid: s.pathParameters['mid']!)),
+      GoRoute(parentNavigatorKey: rootNavigatorKey, path: '/clubs/:id/members/:mid/access', builder: (c, s) => MemberAccessScreen(id: s.pathParameters['id']!, mid: s.pathParameters['mid']!)),
+      GoRoute(parentNavigatorKey: rootNavigatorKey, path: '/clubs/:id/audit', builder: (c, s) => SecurityLogScreen(id: s.pathParameters['id']!)),
+      GoRoute(parentNavigatorKey: rootNavigatorKey, path: '/clubs/:id/audit/:aid', builder: (c, s) => AuditDetailScreen(id: s.pathParameters['id']!, aid: s.pathParameters['aid']!)),
+      GoRoute(parentNavigatorKey: rootNavigatorKey, path: '/me/settings', builder: (c, s) => const SettingsScreen()),
+      GoRoute(parentNavigatorKey: rootNavigatorKey, path: '/me/edit', builder: (c, s) => const ProfileEditScreen()),
+      GoRoute(parentNavigatorKey: rootNavigatorKey, path: '/players/:id', builder: (c, s) => PlayerScreen(id: s.pathParameters['id']!)),
+      GoRoute(parentNavigatorKey: rootNavigatorKey, path: '/search', builder: (c, s) => const SearchScreen()),
+      GoRoute(parentNavigatorKey: rootNavigatorKey, path: '/offline', builder: (c, s) => const OfflineScreen()),
+      GoRoute(parentNavigatorKey: rootNavigatorKey, path: '/states', builder: (c, s) => const StatesScreen()),
+      GoRoute(parentNavigatorKey: rootNavigatorKey, path: '/scan', builder: (c, s) => const ScanScreen()),
+      GoRoute(parentNavigatorKey: rootNavigatorKey, path: '/clubs/:id/upgrade', builder: (c, s) => PaywallScreen(id: s.pathParameters['id']!)),
+    ],
+  );
+});

@@ -1,0 +1,501 @@
+// OTP (J0 step 1/3) — mirrors prototype/pages/auth/otp.html.
+// Custom numeric keypad (+ paste), CodeBoxes, 60s ring countdown, resend via SMS/Zalo, demo chip.
+// Correct code 482916 → "Đã xác thực" overlay → /onboarding/profile. Wrong → shake + coral + clear.
+import 'dart:async';
+import 'dart:math' as math;
+
+import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/ui/ui.dart';
+import '../../onboarding/presentation/widgets/onboarding_widgets.dart';
+
+const _demoCode = '482916';
+const _wait = 60;
+
+class OtpScreen extends StatefulWidget {
+  const OtpScreen({super.key});
+
+  @override
+  State<OtpScreen> createState() => _OtpScreenState();
+}
+
+class _OtpScreenState extends State<OtpScreen> with SingleTickerProviderStateMixin {
+  late final AnimationController _countdown = AnimationController(vsync: this, duration: const Duration(seconds: _wait));
+  final _keyFocus = FocusNode();
+  String _code = '';
+  bool _error = false;
+  bool _busy = false;
+  bool _done = false;
+  int _shake = 0;
+  final _timers = <Timer>[];
+
+  @override
+  void initState() {
+    super.initState();
+    _countdown.addStatusListener((s) {
+      if (s == AnimationStatus.completed) setState(() {});
+    });
+    _countdown.forward();
+  }
+
+  @override
+  void dispose() {
+    for (final t in _timers) {
+      t.cancel();
+    }
+    _countdown.dispose();
+    _keyFocus.dispose();
+    super.dispose();
+  }
+
+  void _later(int ms, VoidCallback fn) => _timers.add(Timer(Duration(milliseconds: ms), () {
+        if (mounted) fn();
+      }));
+
+  String _maskedPhone(BuildContext context) {
+    final raw = (GoRouterState.of(context).uri.queryParameters['phone'] ?? '912345386').replaceAll(RegExp(r'\D'), '');
+    if (raw.length < 6) return '+84 912 ••• 386';
+    return '+84 ${raw.substring(0, 3)} ••• ${raw.substring(raw.length - 3)}';
+  }
+
+  void _changed() {
+    _error = false;
+    if (_code.length == 6) _later(220, _verify);
+  }
+
+  void _type(String d) {
+    if (_busy || _code.length >= 6) return;
+    setState(() {
+      _code += d;
+      _changed();
+    });
+  }
+
+  void _backspace() {
+    if (_busy || _code.isEmpty) return;
+    setState(() {
+      _code = _code.substring(0, _code.length - 1);
+      _changed();
+    });
+  }
+
+  bool _fill(String? str) {
+    final d = (str ?? '').replaceAll(RegExp(r'\D'), '');
+    if (d.isEmpty || _busy) return false;
+    final digits = d.substring(0, math.min(6, d.length));
+    setState(() {
+      _code = '';
+      _error = false;
+    });
+    for (var i = 0; i < digits.length; i++) {
+      _later(i * 70, () => setState(() {
+            _code = digits.substring(0, i + 1);
+            if (i == digits.length - 1) _changed();
+          }));
+    }
+    return true;
+  }
+
+  void _verify() {
+    if (_busy || _code.length != 6) return;
+    if (_code == _demoCode) {
+      setState(() => _busy = true);
+      HapticFeedback.lightImpact();
+      _later(250, () => setState(() => _done = true));
+      _later(1700, () => context.go('/onboarding/profile'));
+    } else {
+      HapticFeedback.heavyImpact();
+      setState(() {
+        _error = true;
+        _busy = true;
+        _shake++;
+      });
+      _later(900, () => setState(() {
+            _code = '';
+            _busy = false;
+          }));
+    }
+  }
+
+  Future<void> _paste() async {
+    try {
+      final data = await Clipboard.getData(Clipboard.kTextPlain);
+      if (!mounted) return;
+      if (!_fill(data?.text)) showRallyToast(context, 'Bộ nhớ tạm không có mã 6 số', icon: Symbols.content_paste_off_rounded);
+    } catch (_) {
+      if (mounted) showRallyToast(context, 'Không đọc được bộ nhớ tạm, hãy dán vào ô mã', icon: Symbols.content_paste_off_rounded);
+    }
+  }
+
+  void _resend(String msg, IconData icon) {
+    showRallyToast(context, msg, icon: icon);
+    setState(() => _countdown.forward(from: 0));
+  }
+
+  KeyEventResult _onKey(FocusNode _, KeyEvent e) {
+    if (e is! KeyDownEvent) return KeyEventResult.ignored;
+    final ch = e.character;
+    if (ch != null && RegExp(r'^\d$').hasMatch(ch)) {
+      _type(ch);
+      return KeyEventResult.handled;
+    }
+    if (e.logicalKey == LogicalKeyboardKey.backspace) {
+      _backspace();
+      return KeyEventResult.handled;
+    }
+    return KeyEventResult.ignored;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final canResend = _countdown.isCompleted;
+    final sections = <Widget>[
+      const OnboardingSteps(step: 1),
+      // Heading
+      Column(children: [
+        const SizedBox(height: 4),
+        const RallyChip(label: 'Mã gồm 6 số', icon: Symbols.sms_rounded, tone: ChipTone.court, large: true),
+        const SizedBox(height: 12),
+        Text('Nhập mã xác thực', style: AppText.h1, textAlign: TextAlign.center),
+        const SizedBox(height: 6),
+        Wrap(alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center, children: [
+          Text('Đã gửi tới ', style: AppText.body.copyWith(fontSize: 13.5, color: AppColors.muted)),
+          Text(_maskedPhone(context), style: AppText.num(13.5)),
+          Text(' · ', style: AppText.body.copyWith(fontSize: 13.5, color: AppColors.muted)),
+          GestureDetector(
+            onTap: () => context.canPop() ? context.pop() : context.go('/login'),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              Text('Đổi số', style: AppText.label.copyWith(color: AppColors.court600, fontSize: 13.5)),
+              const Icon(Symbols.chevron_right_rounded, size: 16, color: AppColors.court600),
+            ]),
+          ),
+        ]),
+      ]),
+      // Code boxes
+      Column(children: [
+        Animate(
+          key: ValueKey(_shake),
+          autoPlay: _shake > 0,
+          effects: [ShakeEffect(hz: 6, offset: const Offset(8, 0), rotation: 0, duration: 500.ms)],
+          child: Semantics(label: 'Mã OTP, đã nhập ${_code.length} trên 6 số', child: CodeBoxes(value: _code, error: _error)),
+        ),
+        const SizedBox(height: 8),
+        SizedBox(
+          height: 16,
+          child: AnimatedSwitcher(
+            duration: AppMotion.fast,
+            child: _error
+                ? Text('Mã không đúng, vui lòng thử lại', key: const ValueKey('err'), style: AppText.smallStrong.copyWith(color: AppColors.coral600))
+                : const SizedBox.shrink(),
+          ),
+        ),
+      ]),
+      // Countdown + resend
+      Column(children: [
+        RallyCard(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          child: AnimatedBuilder(
+            animation: _countdown,
+            builder: (_, _) {
+              final left = (_wait * (1 - _countdown.value)).ceil();
+              return Row(mainAxisSize: MainAxisSize.min, children: [
+                SizedBox(width: 22, height: 22, child: CustomPaint(painter: _RingPainter(1 - _countdown.value))),
+                const SizedBox(width: 8),
+                if (canResend)
+                  Text.rich(TextSpan(style: AppText.body.copyWith(fontSize: 13, color: AppColors.muted), children: [
+                    const TextSpan(text: 'Bạn có thể '),
+                    TextSpan(text: 'gửi lại mã', style: AppText.label),
+                    const TextSpan(text: ' ngay'),
+                  ]))
+                else
+                  Text.rich(TextSpan(style: AppText.body.copyWith(fontSize: 13, color: AppColors.muted), children: [
+                    const TextSpan(text: 'Gửi lại mã sau '),
+                    TextSpan(text: '${(left ~/ 60).toString().padLeft(2, '0')}:${(left % 60).toString().padLeft(2, '0')}', style: AppText.num(13)),
+                  ])),
+              ]);
+            },
+          ),
+        ),
+        const SizedBox(height: 10),
+        Wrap(alignment: WrapAlignment.center, spacing: 8, runSpacing: 8, children: [
+          RallyButton(
+            label: 'Gửi lại',
+            icon: Symbols.refresh_rounded,
+            size: ButtonSize.sm,
+            variant: ButtonVariant.ghost,
+            onPressed: canResend ? () => _resend('Đã gửi lại mã qua SMS', Symbols.sms_rounded) : null,
+          ),
+          _ZaloButton(onPressed: canResend ? () => _resend('Đã gửi mã qua Zalo OTP', Symbols.chat_rounded) : null),
+        ]),
+        const SizedBox(height: 10),
+        GestureDetector(
+          onTap: () => _fill(_demoCode),
+          child: Tooltip(
+            message: 'Bấm để điền nhanh',
+            child: Container(
+              height: 24,
+              padding: const EdgeInsets.symmetric(horizontal: 9),
+              decoration: BoxDecoration(color: AppColors.gold100, borderRadius: BorderRadius.circular(AppRadius.pill)),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                const Icon(Symbols.lightbulb_rounded, size: 14, color: AppColors.goldText),
+                const SizedBox(width: 4),
+                Text('Demo: mã ', style: AppText.smallStrong.copyWith(fontSize: 11.5, color: AppColors.goldText)),
+                Text(_demoCode, style: AppText.num(11.5, color: AppColors.goldText)),
+              ]),
+            ),
+          ),
+        ),
+      ]),
+      // Security note
+      RallyCard(
+        tone: CardTone.soft,
+        color: AppColors.court50,
+        padding: const EdgeInsets.all(14),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const IconTile(icon: Symbols.verified_user_rounded, bg: AppColors.court100, fg: AppColors.court600, size: 36, filled: true),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('Bảo mật tài khoản SmashClub', style: AppText.label),
+              const SizedBox(height: 2),
+              Text('Mã có hiệu lực trong 5 phút. Không chia sẻ mã cho bất kỳ ai, kể cả Ban quản trị CLB.', style: AppText.small),
+            ]),
+          ),
+        ]),
+      ),
+      RallyButton(
+        label: 'Xác nhận',
+        trailingIcon: Symbols.arrow_forward_rounded,
+        size: ButtonSize.lg,
+        expand: true,
+        onPressed: _code.length == 6 && !_busy ? _verify : null,
+      ),
+      _Keypad(onDigit: _type, onDelete: _backspace, onPaste: _paste),
+    ];
+
+    return Focus(
+      focusNode: _keyFocus,
+      autofocus: true,
+      onKeyEvent: _onKey,
+      child: Stack(children: [
+        RallyPage(
+          appBar: RallyAppBar(kicker: 'Bước 1/3 · Xác thực', title: 'Nhập mã OTP', showBack: true, onBack: () => context.canPop() ? context.pop() : context.go('/login')),
+          gap: 16,
+          padding: EdgeInsets.fromLTRB(16, 8, 16, MediaQuery.paddingOf(context).bottom + 20),
+          children: [
+            for (var i = 0; i < sections.length; i++)
+              sections[i].animate(delay: AppMotion.stagger * i).fadeIn(duration: 500.ms, curve: AppMotion.easeOut).slideY(begin: .08, end: 0, duration: 600.ms, curve: AppMotion.easeOut),
+          ],
+        ),
+        if (_done) const Positioned.fill(child: _DoneOverlay()),
+      ]),
+    );
+  }
+}
+
+class _RingPainter extends CustomPainter {
+  _RingPainter(this.left);
+  final double left; // 1 → 0
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = size.center(Offset.zero);
+    final r = size.width / 2 - 1.5;
+    final p = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3;
+    canvas.drawCircle(c, r, p..color = AppColors.line);
+    canvas.drawArc(Rect.fromCircle(center: c, radius: r), -math.pi / 2, 2 * math.pi * left, false, p
+      ..color = AppColors.court600
+      ..strokeCap = StrokeCap.round);
+  }
+
+  @override
+  bool shouldRepaint(_RingPainter old) => old.left != left;
+}
+
+class _ZaloButton extends StatelessWidget {
+  const _ZaloButton({required this.onPressed});
+  final VoidCallback? onPressed;
+  @override
+  Widget build(BuildContext context) => AnimatedOpacity(
+        duration: AppMotion.fast,
+        opacity: onPressed == null ? .45 : 1,
+        child: Material(
+          color: Colors.transparent,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.buttonSm), side: const BorderSide(color: AppColors.line, width: 1.5)),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onPressed,
+            child: SizedBox(
+              height: 36,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  Container(
+                    width: 18,
+                    height: 18,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(color: AppColors.court600, borderRadius: BorderRadius.circular(6)),
+                    child: const Text('Z', style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w800)),
+                  ),
+                  const SizedBox(width: 6),
+                  Text('Gửi lại qua Zalo', style: AppText.button.copyWith(fontSize: 13)),
+                ]),
+              ),
+            ),
+          ),
+        ),
+      );
+}
+
+class _Keypad extends StatelessWidget {
+  const _Keypad({required this.onDigit, required this.onDelete, required this.onPaste});
+  final ValueChanged<String> onDigit;
+  final VoidCallback onDelete;
+  final VoidCallback onPaste;
+
+  static const _keys = [
+    ('1', ''), ('2', 'ABC'), ('3', 'DEF'), //
+    ('4', 'GHI'), ('5', 'JKL'), ('6', 'MNO'),
+    ('7', 'PQRS'), ('8', 'TUV'), ('9', 'WXYZ'),
+    ('paste', 'DÁN'), ('0', '+'), ('del', ''),
+  ];
+
+  @override
+  Widget build(BuildContext context) => RallyCard(
+        padding: const EdgeInsets.all(10),
+        child: LayoutBuilder(builder: (context, c) {
+          final w = (c.maxWidth - 16) / 3;
+          return Wrap(spacing: 8, runSpacing: 8, children: [
+            for (final k in _keys)
+              SizedBox(
+                width: w,
+                child: _Key(
+                  plain: k.$1 == 'paste' || k.$1 == 'del',
+                  label: k.$1 == 'paste' ? 'Dán mã' : (k.$1 == 'del' ? 'Xoá' : k.$1),
+                  onTap: () {
+                    HapticFeedback.selectionClick();
+                    switch (k.$1) {
+                      case 'del':
+                        onDelete();
+                      case 'paste':
+                        onPaste();
+                      default:
+                        onDigit(k.$1);
+                    }
+                  },
+                  child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                    if (k.$1 == 'paste')
+                      const Icon(Symbols.content_paste_rounded, size: 22, color: AppColors.muted)
+                    else if (k.$1 == 'del')
+                      const Icon(Symbols.backspace_rounded, size: 22, color: AppColors.muted)
+                    else
+                      Text(k.$1, style: AppText.num(21, height: 22 / 21)),
+                    SizedBox(
+                      height: 10,
+                      child: Text(k.$2, style: AppText.micro.copyWith(fontSize: 8.5, height: 10 / 8.5, letterSpacing: 1.2)),
+                    ),
+                  ]),
+                ),
+              ),
+          ]);
+        }),
+      );
+}
+
+class _Key extends StatefulWidget {
+  const _Key({required this.child, required this.onTap, required this.label, this.plain = false});
+  final Widget child;
+  final VoidCallback onTap;
+  final String label;
+  final bool plain;
+  @override
+  State<_Key> createState() => _KeyState();
+}
+
+class _KeyState extends State<_Key> {
+  bool _down = false;
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        label: widget.label,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTapDown: (_) => setState(() => _down = true),
+          onTapCancel: () => setState(() => _down = false),
+          onTapUp: (_) => setState(() => _down = false),
+          onTap: widget.onTap,
+          child: AnimatedScale(
+            scale: _down ? .92 : 1,
+            duration: const Duration(milliseconds: 150),
+            curve: AppMotion.spring,
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 150),
+              height: 52,
+              decoration: BoxDecoration(
+                color: widget.plain ? (_down ? AppColors.ink100 : Colors.transparent) : (_down ? AppColors.ink100 : AppColors.surface),
+                borderRadius: BorderRadius.circular(14),
+                boxShadow: widget.plain ? null : const [BoxShadow(color: Color(0x0F0B1026), blurRadius: 2, offset: Offset(0, 1))],
+              ),
+              child: widget.child,
+            ),
+          ),
+        ),
+      );
+}
+
+class _DoneOverlay extends StatelessWidget {
+  const _DoneOverlay();
+  @override
+  Widget build(BuildContext context) => Material(
+        color: AppColors.paper.withValues(alpha: .86),
+        child: Center(
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Container(
+              width: 112,
+              height: 112,
+              decoration: BoxDecoration(color: AppColors.court600, shape: BoxShape.circle, boxShadow: [BoxShadow(color: AppColors.court600.withValues(alpha: .7), blurRadius: 50, spreadRadius: -14, offset: const Offset(0, 20))]),
+              child: TweenAnimationBuilder<double>(
+                tween: Tween(begin: 0, end: 1),
+                duration: 550.ms,
+                curve: const Interval(.35, 1, curve: AppMotion.easeOut),
+                builder: (_, v, _) => CustomPaint(painter: _CheckPainter(v)),
+              ),
+            ).animate().scaleXY(begin: .4, end: 1, duration: 500.ms, curve: AppMotion.spring),
+            const SizedBox(height: 20),
+            Text('Đã xác thực', style: AppText.h2),
+            const SizedBox(height: 4),
+            Text('Tiếp tục bước 2/3 · Hồ sơ chơi cầu', style: AppText.small),
+          ]),
+        ),
+      ).animate().fadeIn(duration: 300.ms);
+}
+
+class _CheckPainter extends CustomPainter {
+  _CheckPainter(this.t);
+  final double t;
+  @override
+  void paint(Canvas canvas, Size size) {
+    final s = size.width / 24 * .52;
+    final o = Offset(size.width / 2 - 12 * s, size.height / 2 - 12 * s);
+    final path = Path()
+      ..moveTo(o.dx + 5 * s, o.dy + 12.5 * s)
+      ..lineTo(o.dx + 9.2 * s, o.dy + 16.7 * s)
+      ..lineTo(o.dx + 19 * s, o.dy + 7 * s);
+    final m = path.computeMetrics().first;
+    canvas.drawPath(
+      m.extractPath(0, m.length * t),
+      Paint()
+        ..color = AppColors.lime400
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.6 * s
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_CheckPainter old) => old.t != t;
+}

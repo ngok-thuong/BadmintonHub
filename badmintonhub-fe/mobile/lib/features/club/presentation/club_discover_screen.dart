@@ -1,0 +1,341 @@
+// Tìm CLB — mirrors prototype/pages/club/club-discover.html (tìm kiếm, bộ lọc, ô nhập mã mời, độ khớp Elo).
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/mock/providers.dart';
+import '../../../core/ui/ui.dart';
+import '../data/club_mock.dart';
+import 'widgets/club_controls.dart';
+import 'widgets/club_monogram.dart';
+import 'widgets/club_motion.dart';
+
+const _filters = <(String, IconData, String)>[
+  ('near', Symbols.near_me_rounded, 'Gần tôi'),
+  ('level', Symbols.equalizer_rounded, 'Cùng trình độ'),
+  ('sang', Symbols.wb_twilight_rounded, 'Sáng'),
+  ('toi', Symbols.dark_mode_rounded, 'Tối'),
+  ('cuoituan', Symbols.weekend_rounded, 'Cuối tuần'),
+  ('open', Symbols.lock_open_rounded, 'Mở tự do'),
+];
+
+String _norm(String s) {
+  const from = 'àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ';
+  const to = 'aaaaaaaaaaaaaaaaaeeeeeeeeeeeiiiiiooooooooooooooooouuuuuuuuuuuyyyyyd';
+  final b = StringBuffer();
+  for (final ch in s.toLowerCase().split('')) {
+    final i = from.indexOf(ch);
+    b.write(i < 0 ? ch : to[i]);
+  }
+  return b.toString();
+}
+
+class ClubDiscoverScreen extends ConsumerStatefulWidget {
+  const ClubDiscoverScreen({super.key});
+  @override
+  ConsumerState<ClubDiscoverScreen> createState() => _ClubDiscoverScreenState();
+}
+
+class _ClubDiscoverScreenState extends ConsumerState<ClubDiscoverScreen> {
+  final _q = TextEditingController();
+  final _code = TextEditingController();
+  final _codeFocus = FocusNode();
+  final _active = <String>{};
+  int _shake = 0;
+  bool _ok = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _codeFocus.addListener(() => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _q.dispose();
+    _code.dispose();
+    _codeFocus.dispose();
+    super.dispose();
+  }
+
+  void _onCode(String raw) {
+    final up = raw.toUpperCase();
+    final clean = up.split('').where(clubCodeAlphabet.contains).take(6).join();
+    if (clean.length < up.replaceAll(RegExp(r'\s'), '').length && up.length <= 6) {
+      setState(() => _shake++);
+      HapticFeedback.heavyImpact();
+      showRallyToast(context, 'Mã mời không dùng 0, O, 1, I', icon: Symbols.error_rounded);
+    }
+    if (clean != raw) {
+      _code.value = TextEditingValue(text: clean, selection: TextSelection.collapsed(offset: clean.length));
+    }
+    setState(() => _ok = clean.length == 6);
+    if (clean.length == 6) {
+      _codeFocus.unfocus();
+      showRallyToast(context, 'Đang mở mã $clean…', icon: Symbols.key_rounded);
+      Future.delayed(650.ms, () {
+        if (!mounted) return;
+        context.push('/c/$clean');
+        _code.clear();
+        setState(() => _ok = false);
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final me = ref.watch(meProvider);
+    final myElo = me.elo!;
+    final all = [...ref.watch(discoverClubsProvider)]..sort((a, b) => b.matchFor(myElo).compareTo(a.matchFor(myElo)));
+    final q = _norm(_q.text.trim());
+    final list = all.where((c) {
+      if (q.isNotEmpty && !_norm('${c.name} ${c.where}').contains(q)) return false;
+      return _active.every((k) => switch (k) {
+            'near' => c.km <= 6,
+            'level' => (c.elo - myElo).abs() <= 80,
+            'open' => c.mode == JoinMode.open,
+            _ => c.tags.contains(k),
+          });
+    }).toList();
+
+    final sections = <Widget>[
+      Column(children: [
+        TextField(
+          controller: _q,
+          onChanged: (_) => setState(() {}),
+          textInputAction: TextInputAction.search,
+          decoration: const InputDecoration(hintText: 'Tên CLB, quận, sân…', prefixIcon: Icon(Symbols.search_rounded, color: AppColors.muted)),
+        ),
+        const SizedBox(height: 12),
+        SizedBox(
+          height: 34,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            clipBehavior: Clip.none,
+            itemCount: _filters.length,
+            separatorBuilder: (_, _) => const SizedBox(width: 8),
+            itemBuilder: (_, i) => RallyChoiceChip(
+              label: _filters[i].$3,
+              icon: _filters[i].$2,
+              selected: _active.contains(_filters[i].$1),
+              onTap: () => setState(() => _active.contains(_filters[i].$1) ? _active.remove(_filters[i].$1) : _active.add(_filters[i].$1)),
+            ),
+          ),
+        ),
+      ]),
+      _codeCard(),
+      Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        SectionHeader(title: 'Gợi ý cho bạn', icon: Symbols.recommend_rounded, trailing: Text('${list.length} CLB', style: AppText.small)),
+        Text.rich(TextSpan(style: AppText.small, children: [
+          const TextSpan(text: 'Độ khớp tính theo Elo của bạn '),
+          TextSpan(text: fmtElo(myElo), style: AppText.num(12)),
+          TextSpan(text: ' · ${me.tier}'),
+        ])),
+        const SizedBox(height: 12),
+        if (list.isEmpty)
+          RallyCard(
+            tone: CardTone.flat,
+            padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 16),
+            child: Column(children: [
+              const Icon(Symbols.search_off_rounded, size: 40, color: AppColors.ink300),
+              const SizedBox(height: 4),
+              Text('Không có CLB phù hợp', style: AppText.h3),
+              const SizedBox(height: 4),
+              Text('Thử bỏ bớt bộ lọc, hoặc tự tạo CLB cho nhóm của bạn.', style: AppText.small, textAlign: TextAlign.center),
+              const SizedBox(height: 12),
+              Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                RallyButton(label: 'Bỏ lọc', variant: ButtonVariant.ghost, size: ButtonSize.sm, onPressed: () => setState(() {
+                      _active.clear();
+                      _q.clear();
+                    })),
+                const SizedBox(width: 8),
+                RallyButton(label: 'Tạo CLB', icon: Symbols.add_circle_rounded, size: ButtonSize.sm, onPressed: () => context.push('/new/club')),
+              ]),
+            ]),
+          ).animate().fadeIn(duration: 300.ms)
+        else
+          Column(
+            key: ValueKey('${_active.join()}|$q'),
+            children: [
+              for (var i = 0; i < list.length; i++)
+                Padding(
+                  padding: EdgeInsets.only(top: i == 0 ? 0 : 12),
+                  child: _ResultCard(club: list[i], myElo: myElo, onTap: () => context.push('/c/${list[i].code}'))
+                      .animate(delay: (70 * i).ms)
+                      .fadeIn(duration: 550.ms, curve: AppMotion.easeOut)
+                      .slideY(begin: .12, end: 0, curve: AppMotion.easeOut)
+                      .scaleXY(begin: .98, end: 1),
+                ),
+            ],
+          ),
+      ]),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Icon(Symbols.visibility_off_rounded, size: 14, color: AppColors.muted),
+          const SizedBox(width: 6),
+          Expanded(child: Text('CLB ở chế độ “Chỉ mời” không hiện trong tìm kiếm. Hãy xin mã hoặc QR từ chủ nhiệm.', style: AppText.small.copyWith(fontSize: 11.5))),
+        ]),
+      ),
+    ];
+
+    return RallyPage(
+      appBar: RallyAppBar(
+        kicker: 'Khám phá',
+        title: 'Tìm CLB',
+        showBack: true,
+        actions: [RallyIconButton(icon: Symbols.qr_code_scanner_rounded, tooltip: 'Quét QR', onPressed: () => context.push('/scan'))],
+      ),
+      children: [
+        for (var i = 0; i < sections.length; i++)
+          sections[i].animate(delay: AppMotion.stagger * i).fadeIn(duration: 500.ms, curve: AppMotion.easeOut).slideY(begin: .06, end: 0, duration: 600.ms, curve: AppMotion.easeOut),
+      ],
+    );
+  }
+
+  Widget _codeCard() {
+    final v = _code.text;
+    return RallyHeroCard(
+      padding: const EdgeInsets.all(16),
+      child: Column(children: [
+        Row(children: [
+          const Icon(Symbols.key_rounded, fill: 1, color: AppColors.lime400, size: 22),
+          const SizedBox(width: 8),
+          Expanded(child: Text('Có mã mời?', style: AppText.bodyStrong.copyWith(color: Colors.white, fontWeight: FontWeight.w700))),
+          Text('6 ký tự', style: AppText.small.copyWith(fontSize: 11, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: .55))),
+        ]),
+        const SizedBox(height: 12),
+        Row(children: [
+          Expanded(
+            child: ClubShake(
+              trigger: _shake,
+              child: Stack(children: [
+                Row(children: [
+                  for (var i = 0; i < 6; i++) ...[
+                    if (i > 0) const SizedBox(width: 6),
+                    Expanded(child: _box(i, v)),
+                  ],
+                ]),
+                Positioned.fill(
+                  child: Opacity(
+                    opacity: 0,
+                    child: TextField(
+                      controller: _code,
+                      focusNode: _codeFocus,
+                      maxLength: 6,
+                      autocorrect: false,
+                      enableSuggestions: false,
+                      showCursor: false,
+                      textCapitalization: TextCapitalization.characters,
+                      decoration: const InputDecoration(counterText: '', border: InputBorder.none, filled: false),
+                      onChanged: _onCode,
+                    ),
+                  ),
+                ),
+              ]),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Semantics(
+            label: 'Quét QR',
+            button: true,
+            child: ClubPressable(
+              onTap: () => context.push('/scan'),
+              child: Container(
+                width: 46,
+                height: 46,
+                decoration: BoxDecoration(color: AppColors.lime400, borderRadius: BorderRadius.circular(12), boxShadow: AppShadows.lime),
+                child: const Icon(Symbols.qr_code_scanner_rounded, color: AppColors.ink900),
+              ),
+            ),
+          ),
+        ]),
+      ]),
+    );
+  }
+
+  Widget _box(int i, String v) {
+    final ch = i < v.length ? v[i] : '';
+    final cur = _codeFocus.hasFocus && i == v.length.clamp(0, 5) && v.length < 6;
+    return AnimatedContainer(
+      duration: Duration(milliseconds: 250 + (_ok ? i * 40 : 0)),
+      curve: AppMotion.spring,
+      height: 46,
+      transform: Matrix4.translationValues(0, _ok ? -3 : 0, 0),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: _ok ? AppColors.lime400 : Colors.white.withValues(alpha: .08),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: cur ? AppColors.lime400 : (_ok ? Colors.transparent : Colors.white.withValues(alpha: .12)), width: cur ? 2 : 1),
+      ),
+      child: ch.isEmpty
+          ? (cur ? Container(width: 2, height: 22, color: AppColors.lime400).animate(onPlay: (c) => c.repeat(reverse: true)).fadeOut(duration: 500.ms) : null)
+          : Text(ch, key: ValueKey('$i$ch'), style: AppText.num(22, color: _ok ? AppColors.ink900 : AppColors.lime400)).animate().scaleXY(begin: .5, end: 1, duration: 350.ms, curve: AppMotion.spring),
+    );
+  }
+}
+
+class _ResultCard extends StatelessWidget {
+  const _ResultCard({required this.club, required this.myElo, required this.onTap});
+  final DiscoverClub club;
+  final int myElo;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) {
+    final d = club.elo - myElo;
+    return ClubPressable(
+      scale: .98,
+      onTap: onTap,
+      child: RallyCard(
+        child: Column(children: [
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            ClubMonogram(text: club.mono, palette: club.palette, size: 50),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Wrap(spacing: 6, runSpacing: 4, children: [
+                  club.mode == JoinMode.open
+                      ? const ClubChip(label: 'Mở · vào ngay', icon: Symbols.lock_open_rounded, tone: ChipTone.limeSoft)
+                      : const ClubChip(label: 'Duyệt', icon: Symbols.how_to_reg_rounded, tone: ChipTone.court),
+                  if (club.extra != null) ClubChip(label: club.extra!),
+                  if (club.pending) const ClubChip(label: 'Đã gửi yêu cầu', icon: Symbols.hourglass_top_rounded, tone: ChipTone.gold),
+                ]),
+                const SizedBox(height: 4),
+                Text(club.name, style: AppText.h3, maxLines: 1, overflow: TextOverflow.ellipsis),
+                const SizedBox(height: 2),
+                ClubMeta([
+                  (Symbols.near_me_rounded, '${club.km.toString().replaceAll('.', ',')} km'),
+                  (Symbols.groups_rounded, '${club.members} TV'),
+                  (Symbols.location_on_rounded, club.where),
+                ]),
+              ]),
+            ),
+            const SizedBox(width: 8),
+            ClubMatchRing(percent: club.matchFor(myElo)),
+          ]),
+          const SizedBox(height: 12),
+          RallyCard(
+            tone: CardTone.soft,
+            child: Row(children: [
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('Lịch', style: AppText.small.copyWith(fontSize: 11, fontWeight: FontWeight.w600)),
+                  Text(club.schedule, style: AppText.label),
+                ]),
+              ),
+              Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                Text('Elo trung bình', style: AppText.small.copyWith(fontSize: 11, fontWeight: FontWeight.w600)),
+                Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
+                  Text(fmtElo(club.elo), style: AppText.num(15)),
+                  const SizedBox(width: 4),
+                  Text(fmtSigned(d), style: AppText.num(11, weight: FontWeight.w600, color: AppColors.muted)),
+                ]),
+              ]),
+            ]),
+          ),
+        ]),
+      ),
+    );
+  }
+}
