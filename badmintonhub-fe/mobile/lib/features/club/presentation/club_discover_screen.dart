@@ -108,20 +108,23 @@ class _ClubDiscoverScreenState extends ConsumerState<ClubDiscoverScreen> {
           decoration: const InputDecoration(hintText: 'Tên CLB, quận, sân…', prefixIcon: Icon(Symbols.search_rounded, color: AppColors.muted)),
         ),
         const SizedBox(height: 12),
-        SizedBox(
-          height: 34,
+        // `.chips-row`: full-bleed horizontal strip (margin 0 −16px, padding 2px 16px 4px).
+        ClubBleed(
+          child: SizedBox(
+          height: 38,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
-            clipBehavior: Clip.none,
+            padding: const EdgeInsets.fromLTRB(16, 2, 16, 4),
             itemCount: _filters.length,
             separatorBuilder: (_, _) => const SizedBox(width: 8),
-            itemBuilder: (_, i) => RallyChoiceChip(
+            itemBuilder: (_, i) => ClubChoiceChip(
               label: _filters[i].$3,
               icon: _filters[i].$2,
               selected: _active.contains(_filters[i].$1),
               onTap: () => setState(() => _active.contains(_filters[i].$1) ? _active.remove(_filters[i].$1) : _active.add(_filters[i].$1)),
             ),
           ),
+        ),
         ),
       ]),
       _codeCard(),
@@ -161,11 +164,16 @@ class _ClubDiscoverScreenState extends ConsumerState<ClubDiscoverScreen> {
               for (var i = 0; i < list.length; i++)
                 Padding(
                   padding: EdgeInsets.only(top: i == 0 ? 0 : 12),
-                  child: _ResultCard(club: list[i], myElo: myElo, onTap: () => context.push('/c/${list[i].code}'))
-                      .animate(delay: (70 * i).ms)
-                      .fadeIn(duration: 550.ms, curve: AppMotion.easeOut)
-                      .slideY(begin: .12, end: 0, curve: AppMotion.easeOut)
-                      .scaleXY(begin: .98, end: 1),
+                  // `.res` (res-in: rise 16px + scale .98, 70ms stagger) with `data-tilt="3"`.
+                  child: ClubCardIn(
+                    index: i,
+                    stagger: 70,
+                    duration: 550,
+                    rise: 16,
+                    tipDeg: 0,
+                    scale: .98,
+                    child: RallyTilt(maxDeg: 3, borderRadius: AppRadius.card, child: _ResultCard(club: list[i], myElo: myElo, onTap: () => context.push('/c/${list[i].code}'))),
+                  ),
                 ),
             ],
           ),
@@ -180,7 +188,10 @@ class _ClubDiscoverScreenState extends ConsumerState<ClubDiscoverScreen> {
       ),
     ];
 
-    return RallyPage(
+    return IconTheme.merge(
+      // Material Symbols at wght 500 like the prototype's `.ms` (core icons default to 400).
+      data: const IconThemeData(weight: 500),
+      child: RallyPage(
       appBar: RallyAppBar(
         kicker: 'Khám phá',
         title: 'Tìm CLB',
@@ -188,9 +199,9 @@ class _ClubDiscoverScreenState extends ConsumerState<ClubDiscoverScreen> {
         actions: [RallyIconButton(icon: Symbols.qr_code_scanner_rounded, tooltip: 'Quét QR', onPressed: () => context.push('/scan'))],
       ),
       children: [
-        for (var i = 0; i < sections.length; i++)
-          sections[i].animate(delay: AppMotion.stagger * i).fadeIn(duration: 500.ms, curve: AppMotion.easeOut).slideY(begin: .06, end: 0, duration: 600.ms, curve: AppMotion.easeOut),
+        for (var i = 0; i < sections.length; i++) Reveal(index: i, child: sections[i]),
       ],
+    ),
     );
   }
 
@@ -203,7 +214,7 @@ class _ClubDiscoverScreenState extends ConsumerState<ClubDiscoverScreen> {
           const Icon(Symbols.key_rounded, fill: 1, color: AppColors.lime400, size: 22),
           const SizedBox(width: 8),
           Expanded(child: Text('Có mã mời?', style: AppText.bodyStrong.copyWith(color: Colors.white, fontWeight: FontWeight.w700))),
-          Text('6 ký tự', style: AppText.small.copyWith(fontSize: 11, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: .55))),
+          Text('6 ký tự', style: AppText.small.copyWith(fontSize: 11, height: 1.5, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: .55))),
         ]),
         const SizedBox(height: 12),
         Row(children: [
@@ -270,7 +281,7 @@ class _ClubDiscoverScreenState extends ConsumerState<ClubDiscoverScreen> {
         border: Border.all(color: cur ? AppColors.lime400 : (_ok ? Colors.transparent : Colors.white.withValues(alpha: .12)), width: cur ? 2 : 1),
       ),
       child: ch.isEmpty
-          ? (cur ? Container(width: 2, height: 22, color: AppColors.lime400).animate(onPlay: (c) => c.repeat(reverse: true)).fadeOut(duration: 500.ms) : null)
+          ? (cur ? Container(width: 2, height: 22, decoration: BoxDecoration(color: AppColors.lime400, borderRadius: BorderRadius.circular(2))).animate(onPlay: (c) => c.repeat()).custom(duration: 1.seconds, builder: (_, t, child) => Opacity(opacity: t < .5 ? 1 : 0, child: child)) : null) // caret: blink 1s steps(2)
           : Text(ch, key: ValueKey('$i$ch'), style: AppText.num(22, color: _ok ? AppColors.ink900 : AppColors.lime400)).animate().scaleXY(begin: .5, end: 1, duration: 350.ms, curve: AppMotion.spring),
     );
   }
@@ -311,7 +322,7 @@ class _ResultCard extends StatelessWidget {
                 ]),
               ]),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: 12),
             ClubMatchRing(percent: club.matchFor(myElo)),
           ]),
           const SizedBox(height: 12),
@@ -320,18 +331,21 @@ class _ResultCard extends StatelessWidget {
             child: Row(children: [
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('Lịch', style: AppText.small.copyWith(fontSize: 11, fontWeight: FontWeight.w600)),
-                  Text(club.schedule, style: AppText.label),
+                  Text('Lịch', style: AppText.small.copyWith(fontSize: 11, height: 1.5, fontWeight: FontWeight.w600)),
+                  Text(club.schedule, style: AppText.label.copyWith(height: 1.5)),
                 ]),
               ),
-              Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                Text('Elo trung bình', style: AppText.small.copyWith(fontSize: 11, fontWeight: FontWeight.w600)),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                Text('Elo trung bình', style: AppText.small.copyWith(fontSize: 11, height: 1.5, fontWeight: FontWeight.w600)),
                 Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
-                  Text(fmtElo(club.elo), style: AppText.num(15)),
+                  Text(fmtElo(club.elo), style: AppText.num(15, height: 1.5)),
                   const SizedBox(width: 4),
-                  Text(fmtSigned(d), style: AppText.num(11, weight: FontWeight.w600, color: AppColors.muted)),
+                  Text(d >= 0 ? '+$d' : fmtSigned(d), style: AppText.num(11, weight: FontWeight.w600, color: AppColors.muted)),
                 ]),
               ]),
+              ),
             ]),
           ),
         ]),

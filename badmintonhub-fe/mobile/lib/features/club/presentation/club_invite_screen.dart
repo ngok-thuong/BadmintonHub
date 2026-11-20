@@ -11,6 +11,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 import '../../../core/mock/canon.dart';
 import '../../../core/ui/ui.dart';
 import '../data/club_mock.dart';
+import 'widgets/club_controls.dart';
 import 'widgets/club_monogram.dart';
 
 const _modeInfo = <JoinMode, (IconData, String, String)>{
@@ -154,7 +155,10 @@ class _ClubInviteScreenState extends ConsumerState<ClubInviteScreen> {
         ]),
       ),
     ];
-    return Scaffold(
+    return IconTheme.merge(
+      // Material Symbols at wght 500 like the prototype's `.ms` (core icons default to 400).
+      data: const IconThemeData(weight: 500),
+      child: Scaffold(
       appBar: RallyAppBar(
         kicker: _info.name,
         title: 'Mời vào CLB',
@@ -162,7 +166,7 @@ class _ClubInviteScreenState extends ConsumerState<ClubInviteScreen> {
         onBack: () => _isNew ? context.go('/clubs') : (context.canPop() ? context.pop() : context.go('/clubs')),
         actions: [
           RallyIconButton(
-            icon: Symbols.share_rounded,
+            icon: Symbols.ios_share_rounded,
             tooltip: 'Chia sẻ',
             onPressed: () {
               _copy(_link);
@@ -179,9 +183,10 @@ class _ClubInviteScreenState extends ConsumerState<ClubInviteScreen> {
         for (var i = 0; i < sections.length; i++)
           Padding(
             padding: EdgeInsets.only(top: i == 0 ? 0 : 20),
-            child: sections[i].animate(delay: AppMotion.stagger * i).fadeIn(duration: 500.ms, curve: AppMotion.easeOut).slideY(begin: .06, end: 0, duration: 600.ms, curve: AppMotion.easeOut),
+            child: Reveal(index: i, child: sections[i]),
           ),
       ]),
+    ),
     );
   }
 
@@ -212,16 +217,15 @@ class _ClubInviteScreenState extends ConsumerState<ClubInviteScreen> {
                 AnimatedSwitcher(
                   duration: AppMotion.fast,
                   child: Row(key: ValueKey(_mode), children: [
-                    Icon(mi.$1, size: 14, color: Colors.white60),
+                    Icon(mi.$1, size: 15, color: Colors.white60),
                     const SizedBox(width: 4),
-                    Flexible(child: Text(mi.$2, style: AppText.small.copyWith(color: Colors.white60), maxLines: 1, overflow: TextOverflow.ellipsis)),
+                    Flexible(child: Text(mi.$2, style: AppText.small.copyWith(height: 1.5, color: Colors.white60))),
                   ]),
                 ),
               ]),
             ),
             RallyButton(label: 'Mã mới', icon: Symbols.autorenew_rounded, variant: ButtonVariant.glass, size: ButtonSize.sm, onPressed: _askRegen),
           ]),
-          const SizedBox(height: 18),
           _QrStage(data: _link, regen: _regen),
           const SizedBox(height: 8),
           Text('Quét bằng camera điện thoại hoặc trong app SmashClub', textAlign: TextAlign.center, style: AppText.small.copyWith(fontSize: 11.5, color: Colors.white.withValues(alpha: .55))),
@@ -342,7 +346,7 @@ class _ClubInviteScreenState extends ConsumerState<ClubInviteScreen> {
               Row(children: [
                 Icon(ic, size: 14, color: AppColors.muted),
                 const SizedBox(width: 4),
-                Flexible(child: Text(k, style: AppText.small.copyWith(fontSize: 11, fontWeight: FontWeight.w600), overflow: TextOverflow.ellipsis)),
+                Flexible(child: Text(k, style: AppText.small.copyWith(fontSize: 11, height: 1.5, fontWeight: FontWeight.w600), overflow: TextOverflow.ellipsis)),
               ]),
               const SizedBox(height: 2),
               SizedBox(height: 30, child: Align(alignment: Alignment.centerLeft, child: v)),
@@ -390,21 +394,7 @@ class _ClubInviteScreenState extends ConsumerState<ClubInviteScreen> {
             if (i > 0) const SizedBox(width: 6),
             Expanded(
               flex: flex[i],
-              child: GestureDetector(
-                onTap: () => onTap(items[i].$1),
-                child: AnimatedContainer(
-                  duration: AppMotion.fast,
-                  height: 40,
-                  alignment: Alignment.center,
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  decoration: BoxDecoration(
-                    color: items[i].$1 == value ? AppColors.ink900 : AppColors.surface,
-                    borderRadius: BorderRadius.circular(AppRadius.pill),
-                    border: Border.all(color: items[i].$1 == value ? AppColors.ink900 : AppColors.line, width: 1.5),
-                  ),
-                  child: Text(items[i].$2, textAlign: TextAlign.center, maxLines: 2, style: AppText.label.copyWith(fontSize: 12, height: 13 / 12, color: items[i].$1 == value ? Colors.white : AppColors.ink700)),
-                ),
-              ),
+              child: ClubChoiceChip(label: items[i].$2, selected: items[i].$1 == value, onTap: () => onTap(items[i].$1), height: 40, large: false, maxLines: 2, num: RegExp(r'^\d+$').hasMatch(items[i].$2)),
             ),
           ],
         ]);
@@ -413,7 +403,12 @@ class _ClubInviteScreenState extends ConsumerState<ClubInviteScreen> {
         const SectionHeader(title: 'Cài đặt mã mời', icon: Symbols.tune_rounded),
         Text('Chế độ gia nhập', style: AppText.label.copyWith(fontSize: 13.5)),
         const SizedBox(height: 8),
-        RallySegmented<JoinMode>(segments: const {JoinMode.open: 'Mở', JoinMode.approve: 'Duyệt', JoinMode.invite: 'Chỉ mời'}, value: _mode, onChanged: _setMode),
+        ClubSegmented<JoinMode>(
+          segments: const {JoinMode.open: 'Mở', JoinMode.approve: 'Duyệt', JoinMode.invite: 'Chỉ mời'},
+          icons: const {JoinMode.open: Symbols.lock_open_rounded, JoinMode.approve: Symbols.how_to_reg_rounded, JoinMode.invite: Symbols.qr_code_2_rounded},
+          value: _mode,
+          onChanged: _setMode,
+        ),
         const SizedBox(height: 6),
         AnimatedSwitcher(duration: AppMotion.fast, child: Text(mi.$3, key: ValueKey(_mode), style: AppText.small)),
         const SizedBox(height: 16),
@@ -440,7 +435,7 @@ class _ClubInviteScreenState extends ConsumerState<ClubInviteScreen> {
                 Text(_mode == JoinMode.invite ? 'Tắt vì CLB ở chế độ Chỉ mời' : 'Người chơi gần đây có thể tìm thấy CLB', style: AppText.small),
               ]),
             ),
-            Switch.adaptive(
+            ClubToggle(
               value: _listed,
               onChanged: _mode == JoinMode.invite
                   ? null
@@ -506,15 +501,16 @@ class _QrStage extends StatelessWidget {
         ]),
       ),
     );
+    // `.qr-stage`: padding 18/0/6 → 260px; halo centred on the stage, corners + QR card sit 6px lower.
     return SizedBox(
-      height: 270,
+      height: 260,
       child: Stack(alignment: Alignment.center, clipBehavior: Clip.none, children: [
         Container(
           width: 270,
           height: 270,
           decoration: BoxDecoration(shape: BoxShape.circle, gradient: RadialGradient(colors: [AppColors.lime400.withValues(alpha: .22), AppColors.lime400.withValues(alpha: 0)], stops: const [0, .65])),
         ).animate(onPlay: (c) => c.repeat(reverse: true)).scaleXY(begin: 1, end: 1.08, duration: 2.seconds, curve: Curves.easeInOut).fade(begin: 1, end: .7),
-        const SizedBox(width: 262, height: 262, child: CustomPaint(painter: _CornersPainter())),
+        Transform.translate(offset: const Offset(0, 6), child: const SizedBox(width: 262, height: 262, child: CustomPaint(painter: _CornersPainter()))),
         if (regen > 0 && !reduced)
           Container(
             key: ValueKey('burst$regen'),
@@ -522,9 +518,10 @@ class _QrStage extends StatelessWidget {
             height: 230,
             decoration: BoxDecoration(borderRadius: BorderRadius.circular(40), border: Border.all(color: AppColors.lime400, width: 3)),
           ).animate().scaleXY(begin: .6, end: 1.5, duration: 900.ms, curve: AppMotion.easeOut).fadeOut(duration: 900.ms),
-        card
-            .animate(key: ValueKey('qr$regen'))
-            .scaleXY(begin: regen == 0 || reduced ? 1 : .5, end: 1, duration: 800.ms, curve: AppMotion.spring),
+        Transform.translate(
+          offset: const Offset(0, 6),
+          child: card.animate(key: ValueKey('qr$regen')).scaleXY(begin: regen == 0 || reduced ? 1 : .5, end: 1, duration: 800.ms, curve: AppMotion.spring),
+        ),
       ]),
     );
   }

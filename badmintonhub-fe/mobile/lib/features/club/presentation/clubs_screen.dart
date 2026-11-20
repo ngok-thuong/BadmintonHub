@@ -92,26 +92,31 @@ class _ClubsScreenState extends ConsumerState<ClubsScreen> {
     final sections = <Widget>[
       _Summary(mainName: _mainName, total: total, counts: {for (final t in _Tab.values) t: _count(t)}, active: _tab, onTap: (t) => setState(() => _tab = t)),
       const _Actions(),
-      ClubSegmented<_Tab>(
-        segments: const {_Tab.managed: 'Đang quản lý', _Tab.joined: 'Đã tham gia', _Tab.pending: 'Chờ duyệt', _Tab.invites: 'Lời mời'},
-        badges: {_Tab.pending: _pending.length, _Tab.invites: _invites.length},
-        value: _tab,
-        onChanged: (t) => setState(() => _tab = t),
-      ),
-      AnimatedSwitcher(
-        duration: AppMotion.base,
-        switchInCurve: AppMotion.easeOut,
-        transitionBuilder: (c, a) => FadeTransition(opacity: a, child: SlideTransition(position: Tween(begin: const Offset(0, .03), end: Offset.zero).animate(a), child: c)),
-        child: KeyedSubtree(key: ValueKey(_tab), child: _panel()),
-      ),
-      if ([..._managed, ..._joined].isNotEmpty && (_tab == _Tab.managed || _tab == _Tab.joined))
-        Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-          const Icon(Symbols.touch_app_rounded, size: 15, color: AppColors.muted),
-          const SizedBox(width: 4),
-          Flexible(child: Text('Nhấn giữ thẻ CLB để đặt làm CLB chính', textAlign: TextAlign.center, style: AppText.small.copyWith(fontSize: 11.5))),
-        ]),
+      // `section.flex-col.gap-3`: segmented (`.seg-4`) + panel + hint.
+      Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        ClubSegmented<_Tab>(
+          segments: const {_Tab.managed: 'Đang quản lý', _Tab.joined: 'Đã tham gia', _Tab.pending: 'Chờ duyệt', _Tab.invites: 'Lời mời'},
+          badges: {_Tab.pending: _pending.length, _Tab.invites: _invites.length},
+          value: _tab,
+          fontSize: 12,
+          onChanged: (t) => setState(() => _tab = t),
+        ),
+        const SizedBox(height: 12),
+        KeyedSubtree(key: ValueKey(_tab), child: _panel()),
+        if ([..._managed, ..._joined, ..._pending].isNotEmpty) ...[
+          const SizedBox(height: 12),
+          Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            const Icon(Symbols.touch_app_rounded, size: 16, color: AppColors.muted),
+            const SizedBox(width: 4),
+            Flexible(child: Text('Nhấn giữ thẻ CLB để đặt làm CLB chính', textAlign: TextAlign.center, style: AppText.small.copyWith(fontSize: 11.5))),
+          ]),
+        ],
+      ]),
     ];
-    return RallyPage(
+    return IconTheme.merge(
+      // Material Symbols at wght 500 like the prototype's `.ms` (core icons default to 400).
+      data: const IconThemeData(weight: 500),
+      child: RallyPage(
       appBar: RallyAppBar(
         kicker: '${me.name} · ${me.tier}',
         title: 'CLB của tôi',
@@ -121,9 +126,9 @@ class _ClubsScreenState extends ConsumerState<ClubsScreen> {
         ],
       ),
       children: [
-        for (var i = 0; i < sections.length; i++)
-          sections[i].animate(delay: AppMotion.stagger * i).fadeIn(duration: 500.ms, curve: AppMotion.easeOut).slideY(begin: .08, end: 0, duration: 600.ms, curve: AppMotion.easeOut),
+        for (var i = 0; i < sections.length; i++) Reveal(index: i, child: sections[i]),
       ],
+    ),
     );
   }
 
@@ -152,31 +157,40 @@ class _ClubsScreenState extends ConsumerState<ClubsScreen> {
       for (var i = 0; i < cards.length; i++)
         Padding(
           padding: EdgeInsets.only(top: i == 0 ? 0 : 12),
-          child: cards[i].animate(delay: (80 * i).ms).fadeIn(duration: 650.ms, curve: AppMotion.easeOut).slideY(begin: .12, end: 0, curve: AppMotion.easeOut).scaleXY(begin: .97, end: 1),
+          child: ClubCardIn(index: i, child: cards[i]),
         ),
     ]);
   }
 
   // ── Cards ──
 
+  /// `.club-card` shell: `.card` + 2px outer ring when main (court) / just joined (lime), 3D tilt for club cards
+  /// (`data-tilt="4"`), press-and-hold → set as main club (`.is-pressing` scale .98).
   Widget _shell({required ClubSummary? club, required Widget child, VoidCallback? onTap, bool highlightNew = false}) {
     final isMain = club != null && club.id == _mainId;
-    return ClubPressable(
+    final ring = isMain ? AppColors.court600 : (highlightNew ? AppColors.lime500 : null);
+    final card = ClubPressable(
       scale: .98,
       onTap: onTap,
       onLongPress: club == null ? null : () => _setMain(club),
       child: AnimatedContainer(
         duration: AppMotion.base,
+        curve: AppMotion.easeOut,
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(AppRadius.card),
-          border: isMain ? Border.all(color: AppColors.court600, width: 2) : highlightNew ? Border.all(color: AppColors.lime500, width: 2) : Border.all(color: Colors.transparent, width: 2),
-          boxShadow: isMain ? const [BoxShadow(color: Color(0x801E5BFF), blurRadius: 40, spreadRadius: -18, offset: Offset(0, 18))] : AppShadows.card,
+          boxShadow: ring == null
+              ? AppShadows.card
+              : [
+                  BoxShadow(color: ring, spreadRadius: 2),
+                  BoxShadow(color: (isMain ? AppColors.court600 : const Color(0xFF7FA300)).withValues(alpha: isMain ? .5 : .55), blurRadius: 40, spreadRadius: -18, offset: const Offset(0, 18)),
+                ],
         ),
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(16),
         child: child,
       ),
     );
+    return club == null ? card : RallyTilt(maxDeg: 4, borderRadius: AppRadius.card, child: card);
   }
 
   Widget _head({required String mono, required MonoPalette palette, required List<Widget> chips, required String name, required List<(IconData, String)> meta, bool more = true}) => Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -191,17 +205,28 @@ class _ClubsScreenState extends ConsumerState<ClubsScreen> {
             ClubMeta(meta),
           ]),
         ),
-        if (more)
+        if (more) ...[
+          const SizedBox(width: 12),
+          // `.icon-btn.-mr-2.-mt-1`: 42px hit area pulled 8px right / 4px up.
           SizedBox(
-            width: 36,
-            height: 36,
-            child: IconButton(
-              padding: EdgeInsets.zero,
-              tooltip: 'Tuỳ chọn',
-              onPressed: () => showRallyToast(context, 'Nhấn giữ thẻ để đặt làm CLB chính', icon: Symbols.touch_app_rounded),
-              icon: const Icon(Symbols.more_vert_rounded, size: 22, color: AppColors.muted),
-            ),
+            width: 34,
+            height: 38,
+            child: Stack(clipBehavior: Clip.none, children: [
+              Positioned(
+                left: 0,
+                top: -4,
+                width: 42,
+                height: 42,
+                child: IconButton(
+                  padding: EdgeInsets.zero,
+                  tooltip: 'Tuỳ chọn',
+                  onPressed: () => showRallyToast(context, 'Nhấn giữ thẻ để đặt làm CLB chính', icon: Symbols.touch_app_rounded),
+                  icon: const Icon(Symbols.more_vert_rounded, size: 22, weight: 500, color: AppColors.ink900),
+                ),
+              ),
+            ]),
           ),
+        ],
       ]);
 
   Widget _softGrid(String schedule, Widget scheduleTrail, int fund) => RallyCard(
@@ -209,20 +234,20 @@ class _ClubsScreenState extends ConsumerState<ClubsScreen> {
         child: Row(children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Lịch cố định', style: AppText.small.copyWith(fontSize: 11, fontWeight: FontWeight.w600)),
-              Wrap(crossAxisAlignment: WrapCrossAlignment.center, children: [Text(schedule, style: AppText.label), scheduleTrail]),
+              Text('Lịch cố định', style: AppText.small.copyWith(fontSize: 11, height: 1.5, fontWeight: FontWeight.w600)),
+              Wrap(crossAxisAlignment: WrapCrossAlignment.center, children: [Text(schedule, style: AppText.label.copyWith(height: 1.5)), scheduleTrail]),
             ]),
           ),
           Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-            Text('Quỹ CLB', style: AppText.small.copyWith(fontSize: 11, fontWeight: FontWeight.w600)),
-            Text(fmtMoney(fund), style: AppText.num(15, color: AppColors.court600)),
+            Text('Quỹ CLB', style: AppText.small.copyWith(fontSize: 11, height: 1.5, fontWeight: FontWeight.w600)),
+            Text(fmtMoney(fund), style: AppText.num(15, color: AppColors.court600, height: 1.5)),
           ]),
         ]),
       );
 
   List<Widget> _mainChip(ClubSummary c) => [
         if (c.id == _mainId)
-          const ClubChip(label: 'CLB chính', icon: Symbols.verified_rounded, tone: ChipTone.court).animate(key: ValueKey('main-${c.id}')).scaleXY(begin: .5, end: 1, duration: 450.ms, curve: AppMotion.spring),
+          const ClubChip(label: 'CLB chính', tone: ChipTone.court, leading: Icon(Symbols.verified_rounded, fill: 1, size: 14, color: AppColors.court600)).animate(key: ValueKey('main-${c.id}')).scaleXY(begin: .5, end: 1, duration: 450.ms, curve: AppMotion.spring),
       ];
 
   Widget _smashersCard(ClubSummary c) => _shell(
@@ -232,7 +257,7 @@ class _ClubsScreenState extends ConsumerState<ClubsScreen> {
           _head(
             mono: 'SQ7',
             palette: MonoPalettes.lime,
-            chips: [const ClubChip(label: 'Ban chuyên môn', icon: Symbols.workspace_premium_rounded, tone: ChipTone.gold), ..._mainChip(c)],
+            chips: [const ClubChip(label: 'Ban chuyên môn', tone: ChipTone.gold, leading: Icon(Symbols.workspace_premium_rounded, fill: 1, size: 14, color: AppColors.goldText)), ..._mainChip(c)],
             name: c.name,
             meta: [(Symbols.groups_rounded, '${c.members} thành viên'), (Symbols.location_on_rounded, c.venue)],
           ),
@@ -262,7 +287,7 @@ class _ClubsScreenState extends ConsumerState<ClubsScreen> {
           mono: 'PMH',
           palette: MonoPalettes.gold,
           chips: [
-            const ClubChip(label: 'Chủ nhiệm', icon: Symbols.shield_person_rounded, tone: ChipTone.ink),
+            const ClubChip(label: 'Chủ nhiệm', tone: ChipTone.ink, leading: Icon(Symbols.shield_person_rounded, fill: 1, size: 14, color: AppColors.lime400)),
             const ClubChip(label: 'Lập 10/2026'),
             ..._mainChip(c),
           ],
@@ -270,7 +295,7 @@ class _ClubsScreenState extends ConsumerState<ClubsScreen> {
           meta: [(Symbols.groups_rounded, '${c.members} thành viên'), (Symbols.location_on_rounded, c.venue)],
         ),
         const SizedBox(height: 12),
-        _softGrid(sched, Text(' $time', style: AppText.num(13, color: AppColors.muted)), c.fund),
+        _softGrid(sched, Text(' $time', style: AppText.num(13, color: AppColors.muted, height: 1.5)), c.fund),
         const SizedBox(height: 12),
         Row(children: [
           Expanded(
@@ -298,7 +323,7 @@ class _ClubsScreenState extends ConsumerState<ClubsScreen> {
             meta: [(Symbols.groups_rounded, '${c.members} thành viên'), (Symbols.person_rounded, 'CN: ${c.chairman}')],
           ),
           const SizedBox(height: 12),
-          _softGrid('Thứ 7', Text(' 08:00', style: AppText.num(13, color: AppColors.muted)), c.fund),
+          _softGrid('Thứ 7', Text(' 08:00', style: AppText.num(13, color: AppColors.muted, height: 1.5)), c.fund),
           const SizedBox(height: 12),
           Row(children: [
             const Expanded(child: ClubChip(label: 'Buổi tới: Thứ 7 22/11', icon: Symbols.event_available_rounded, tone: ChipTone.limeSoft)),
@@ -322,7 +347,7 @@ class _ClubsScreenState extends ConsumerState<ClubsScreen> {
           _head(
             mono: c.monogram,
             palette: MonoPalettes.night,
-            chips: [const ClubChip(label: 'Thành viên'), const ClubChip(label: 'Mới vào', icon: Symbols.celebration_rounded, tone: ChipTone.limeSoft), ..._mainChip(c)],
+            chips: [const ClubChip(label: 'Thành viên'), const ClubChip(label: 'Mới vào', tone: ChipTone.limeSoft, leading: Icon(Symbols.celebration_rounded, fill: 1, size: 14, color: AppColors.limeText)), ..._mainChip(c)],
             name: c.name,
             meta: [(Symbols.groups_rounded, '${c.members} thành viên'), (Symbols.person_rounded, 'Mời bởi ${c.chairman}')],
             more: false,
@@ -396,7 +421,7 @@ class _ClubsScreenState extends ConsumerState<ClubsScreen> {
           RallyCard(tone: CardTone.soft, child: Text(i.quote, style: AppText.body.copyWith(fontSize: 13, color: AppColors.ink700))),
           const SizedBox(height: 12),
           Row(children: [
-            Expanded(child: RallyButton(label: 'Từ chối', icon: Symbols.close_rounded, variant: ButtonVariant.ghost, onPressed: _accepting == null ? () => _decline(i) : null)),
+            Expanded(flex: 10, child: RallyButton(label: 'Từ chối', icon: Symbols.close_rounded, variant: ButtonVariant.ghost, onPressed: _accepting == null ? () => _decline(i) : null)),
             const SizedBox(width: 8),
             Expanded(
               flex: 16,
@@ -434,13 +459,14 @@ class _Summary extends StatelessWidget {
       child: Column(children: [
         Row(children: [
           Flexible(
+            flex: 0,
             child: AnimatedSwitcher(
               duration: AppMotion.base,
               child: ClubChip(key: ValueKey(mainName), label: total == 0 ? 'Chưa chọn CLB chính' : 'CLB chính: $mainName', tone: ChipTone.glass, leading: Icon(total == 0 ? Symbols.info_rounded : Symbols.verified_rounded, fill: 1, size: 14, color: AppColors.lime400)),
             ),
           ),
           const SizedBox(width: 8),
-          Flexible(child: Text(total > 0 ? 'Bạn đang ở $total CLB' : 'Chưa có CLB nào', textAlign: TextAlign.right, style: AppText.small.copyWith(fontSize: 11.5, fontWeight: FontWeight.w600, color: Colors.white60))),
+          Expanded(child: Text(total > 0 ? 'Bạn đang ở $total CLB' : 'Chưa có CLB nào', textAlign: TextAlign.right, style: AppText.small.copyWith(fontSize: 11.5, fontWeight: FontWeight.w600, color: Colors.white60))),
         ]),
         const SizedBox(height: 12),
         Row(children: [
@@ -492,10 +518,9 @@ class _Actions extends StatelessWidget {
             scale: .94,
             onTap: () => context.push(items[i].$5),
             child: Container(
-              constraints: const BoxConstraints(minHeight: 96),
               padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
               decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(18), boxShadow: AppShadows.card),
-              child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+              child: Column(children: [
                 IconTile(icon: items[i].$1, bg: items[i].$3, fg: items[i].$4),
                 const SizedBox(height: 7),
                 Text(items[i].$2, textAlign: TextAlign.center, style: AppText.label.copyWith(fontSize: 12, height: 15 / 12)),
@@ -556,7 +581,8 @@ class _MiniTimeline extends StatelessWidget {
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               SizedBox(
                 width: 22,
-                child: Column(children: [
+                // `.tl li::before` at left −22 (13px dot), `::after` 1.5px rail at left −16.
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   const SizedBox(height: 2),
                   Container(
                     width: 13,
@@ -568,7 +594,7 @@ class _MiniTimeline extends StatelessWidget {
                       boxShadow: items[i].$1 == _Dot.now ? [BoxShadow(color: AppColors.gold400.withValues(alpha: .25), spreadRadius: 4)] : null,
                     ),
                   ),
-                  if (i < items.length - 1) Expanded(child: Container(width: 1.5, margin: const EdgeInsets.only(top: 2), color: AppColors.line)),
+                  if (i < items.length - 1) Expanded(child: Container(width: 1.5, margin: const EdgeInsets.only(left: 6, top: 2), color: AppColors.line)),
                 ]),
               ),
               Expanded(
@@ -596,16 +622,20 @@ class _Empty extends StatelessWidget {
       _Tab.pending => (Symbols.hourglass_empty_rounded, 'Không có yêu cầu nào đang chờ', 'Yêu cầu bạn gửi tới CLB ở chế độ Duyệt sẽ hiện ở đây. Bạn có thể rút lại bất cứ lúc nào.', 'Tìm CLB', Symbols.travel_explore_rounded, '/discover/clubs', false),
       _Tab.invites => (Symbols.mark_email_read_rounded, 'Chưa có lời mời mới', 'Khi CLB mời bạn, lời mời sẽ hiện ở đây. Có mã từ bạn bè? Quét QR hoặc nhập mã.', 'Quét QR / Nhập mã', Symbols.qr_code_scanner_rounded, '/scan', false),
     };
-    return RallyCard(
+    return ClubCardIn(
+      index: 0,
+      duration: 600,
+      child: RallyCard(
       tone: CardTone.flat,
-      padding: const EdgeInsets.fromLTRB(18, 34, 18, 22),
+      padding: const EdgeInsets.fromLTRB(18, 28, 18, 22),
       child: Column(children: [
+        // `.empty-art`: 92px tile, two dashed rings (inset −10 / −22) spinning in opposite directions; rings overflow the box.
         SizedBox(
-          width: 136,
-          height: 136,
-          child: Stack(alignment: Alignment.center, children: [
-            const _DashedRing(size: 136, opacity: .5).animate(onPlay: (c) => c.repeat()).rotate(begin: 0, end: -1, duration: 26.seconds),
-            const _DashedRing(size: 112).animate(onPlay: (c) => c.repeat()).rotate(begin: 0, end: 1, duration: 18.seconds),
+          width: 92,
+          height: 92,
+          child: Stack(alignment: Alignment.center, clipBehavior: Clip.none, children: [
+            Positioned(left: -22, top: -22, right: -22, bottom: -22, child: const _DashedRing(size: 136, opacity: .5).animate(onPlay: (c) => c.repeat()).rotate(begin: 0, end: -1, duration: 26.seconds)),
+            Positioned(left: -10, top: -10, right: -10, bottom: -10, child: const _DashedRing(size: 112).animate(onPlay: (c) => c.repeat()).rotate(begin: 0, end: 1, duration: 18.seconds)),
             Container(
               width: 92,
               height: 92,
@@ -614,13 +644,14 @@ class _Empty extends StatelessWidget {
             ),
           ]),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 14),
         Text(title, style: AppText.h3, textAlign: TextAlign.center),
         const SizedBox(height: 4),
         ConstrainedBox(constraints: const BoxConstraints(maxWidth: 260), child: Text(desc, style: AppText.small.copyWith(fontSize: 12.5, height: 1.45), textAlign: TextAlign.center)),
         const SizedBox(height: 16),
         RallyButton(label: cta, icon: ctaIcon, size: ButtonSize.sm, variant: primary ? ButtonVariant.primary : ButtonVariant.ghost, onPressed: () => context.push(route)),
       ]),
+      ),
     );
   }
 }

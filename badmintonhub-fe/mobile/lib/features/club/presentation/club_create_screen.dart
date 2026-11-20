@@ -129,6 +129,9 @@ class _ClubCreateScreenState extends ConsumerState<ClubCreateScreen> {
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _go(_step - 1);
       },
+      child: IconTheme.merge(
+      // Material Symbols at wght 500 like the prototype's `.ms` (core icons default to 400).
+      data: const IconThemeData(weight: 500),
       child: Scaffold(
         appBar: RallyAppBar(
           kicker: 'Bước $_step/3 · ${_labels[_step - 1]}',
@@ -175,6 +178,7 @@ class _ClubCreateScreenState extends ConsumerState<ClubCreateScreen> {
           ),
         ]),
       ),
+    ),
     );
   }
 
@@ -182,7 +186,7 @@ class _ClubCreateScreenState extends ConsumerState<ClubCreateScreen> {
         for (var i = 0; i < items.length; i++)
           Padding(
             padding: EdgeInsets.only(top: i == 0 ? 0 : 16),
-            child: items[i].animate(delay: (80 + i * 60).ms).fadeIn(duration: 520.ms, curve: AppMotion.easeOut).slideY(begin: .1, end: 0, curve: AppMotion.easeOut),
+            child: items[i].animate(delay: (80 + i * 60).ms).fadeIn(duration: 520.ms, curve: AppMotion.easeOut).moveY(begin: 14, end: 0, duration: 520.ms, curve: AppMotion.easeOut),
           ),
       ]);
 
@@ -274,7 +278,7 @@ class _ClubCreateScreenState extends ConsumerState<ClubCreateScreen> {
     return _stagger([
       Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         const ClubFieldLabel('Khu vực'),
-        Wrap(spacing: 8, runSpacing: 8, children: [for (final a in _areas) RallyChoiceChip(label: a, selected: a == _area, onTap: () => setState(() => _area = a))]),
+        Wrap(spacing: 8, runSpacing: 8, children: [for (final a in _areas) ClubChoiceChip(label: a, selected: a == _area, onTap: () => setState(() => _area = a))]),
       ]),
       Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         const ClubFieldLabel('Sân nhà', hint: 'giữ sân cố định được giảm 10%'),
@@ -315,7 +319,7 @@ class _ClubCreateScreenState extends ConsumerState<ClubCreateScreen> {
             ],
           ]),
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: 4),
         Row(children: [
           for (var i = 0; i < _times.length; i++) ...[
             if (i > 0) const SizedBox(width: 6),
@@ -328,7 +332,8 @@ class _ClubCreateScreenState extends ConsumerState<ClubCreateScreen> {
           Row(children: [
             Expanded(child: Text('Khoảng Elo mở cho người ngoài', style: AppText.label.copyWith(fontSize: 13.5))),
             Text('Không giới hạn', style: AppText.small.copyWith(fontWeight: FontWeight.w600)),
-            Transform.scale(scale: .85, child: Switch.adaptive(value: _eloAny, onChanged: (v) => setState(() => _eloAny = v))),
+            const SizedBox(width: 8),
+            ClubToggle(small: true, value: _eloAny, onChanged: (v) => setState(() => _eloAny = v)),
           ]),
           AnimatedOpacity(
             duration: AppMotion.fast,
@@ -425,7 +430,7 @@ class _ClubCreateScreenState extends ConsumerState<ClubCreateScreen> {
                   Text(qOk ? 'Tuỳ chọn · tối đa 2 câu' : 'Chỉ dùng cho chế độ Duyệt', style: AppText.small),
                 ]),
               ),
-              Switch.adaptive(value: _qOn, onChanged: qOk ? (v) => setState(() => _qOn = v) : null),
+              ClubToggle(value: _qOn, onChanged: qOk ? (v) => setState(() => _qOn = v) : null),
             ]),
             AnimatedSize(
               duration: 450.ms,
@@ -459,7 +464,7 @@ class _ClubCreateScreenState extends ConsumerState<ClubCreateScreen> {
           const SizedBox(height: 10),
           Wrap(spacing: 8, runSpacing: 8, children: [
             for (final f in _fees)
-              RallyChoiceChip(
+              ClubChoiceChip(
                 label: f == 0 ? 'Không thu' : fmtInt(f),
                 selected: f == _feeValue,
                 onTap: () => setState(() {
@@ -601,21 +606,9 @@ class _GridChip extends StatelessWidget {
   final bool selected;
   final VoidCallback onTap;
   final bool num;
+  // `.chip.chip-select.!h-10.!px-0.justify-center` (12.5px for the time grid).
   @override
-  Widget build(BuildContext context) => GestureDetector(
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: AppMotion.fast,
-          height: 44,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: selected ? AppColors.ink900 : AppColors.surface,
-            borderRadius: BorderRadius.circular(AppRadius.pill),
-            border: Border.all(color: selected ? AppColors.ink900 : AppColors.line, width: 1.5),
-          ),
-          child: Text(label, style: num ? AppText.num(12.5, color: selected ? Colors.white : AppColors.ink700) : AppText.label.copyWith(color: selected ? Colors.white : AppColors.ink700)),
-        ),
-      );
+  Widget build(BuildContext context) => ClubChoiceChip(label: label, selected: selected, onTap: onTap, height: 40, num: num, large: false, fontSize: num ? 12.5 : 11.5);
 }
 
 /// 56px square ghost icon button (core RallyButton needs more width than this for an icon-only label).

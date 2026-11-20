@@ -19,7 +19,8 @@ class ClubOverviewScreen extends ConsumerWidget {
     final members = ref.watch(membersProvider);
     final expenses = ref.watch(pendingExpensesProvider);
     final sections = <Widget>[
-      _Hero(club: club),
+      ClubBleed(child: ClubTabs(active: ClubTab.overview, clubId: club.id)),
+      RallyTilt(maxDeg: 5, child: _Hero(club: club)),
       _ProCard(onTap: () => context.push('/clubs/${club.id}/upgrade'), members: club.members),
       _Tonight(session: session),
       _Shortcuts(clubId: club.id),
@@ -27,22 +28,22 @@ class ClubOverviewScreen extends ConsumerWidget {
       _TopElo(members: members),
       _Admin(clubId: club.id, expenses: expenses),
     ];
-    return RallyPage(
+    return IconTheme.merge(
+      // Material Symbols at wght 500 like the prototype's `.ms` (core icons default to 400).
+      data: const IconThemeData(weight: 500),
+      child: RallyPage(
       appBar: RallyAppBar(
         kicker: 'CLB · Lập 03/2024',
         title: club.name,
         showBack: true,
         onBack: () => context.canPop() ? context.pop() : context.go('/clubs'),
         actions: [
-          RallyIconButton(icon: Symbols.share_rounded, tooltip: 'Chia sẻ', onPressed: () => context.push('/clubs/${club.id}/invite')),
+          RallyIconButton(icon: Symbols.ios_share_rounded, tooltip: 'Chia sẻ', onPressed: () => context.push('/clubs/${club.id}/invite')),
           RallyIconButton(icon: Symbols.notifications_rounded, tooltip: 'Thông báo', badge: true, onPressed: () => context.go('/notifications')),
         ],
       ),
-      top: ClubTabBar(active: ClubTab.overview, clubId: club.id),
-      children: [
-        for (var i = 0; i < sections.length; i++)
-          sections[i].animate(delay: AppMotion.stagger * i).fadeIn(duration: 500.ms, curve: AppMotion.easeOut).slideY(begin: .08, end: 0, duration: 600.ms, curve: AppMotion.easeOut),
-      ],
+      children: [for (var i = 0; i < sections.length; i++) Reveal(index: i, child: sections[i])],
+    ),
     );
   }
 }
@@ -62,10 +63,12 @@ class _Hero extends StatelessWidget {
                 borderRadius: BorderRadius.circular(20),
                 boxShadow: const [BoxShadow(color: Color(0x8CD4FF3A), blurRadius: 24, spreadRadius: -8, offset: Offset(0, 10))],
               ),
-              child: const CustomPaint(painter: _ShieldPainter()),
-            )
-                .animate(onPlay: (c) => c.repeat(reverse: true))
-                .moveY(begin: -2, end: 2, duration: 2800.ms, curve: Curves.easeInOut),
+              child: Stack(children: [
+                // inset 0 -3px 0 rgba(11,16,38,.12)
+                Positioned(left: 0, right: 0, bottom: 0, height: 3, child: DecoratedBox(decoration: BoxDecoration(color: AppColors.ink900.withValues(alpha: .12), borderRadius: const BorderRadius.vertical(bottom: Radius.circular(20))))),
+                const Positioned.fill(child: CustomPaint(painter: _ShieldPainter())),
+              ]),
+            ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -76,9 +79,9 @@ class _Hero extends StatelessWidget {
                 const SizedBox(height: 6),
                 Text(club.name.replaceFirst('CLB ', ''), style: AppText.h2.copyWith(color: Colors.white)),
                 Row(children: [
-                  const Icon(Symbols.location_on_rounded, size: 14, color: AppColors.lime400),
+                  const Icon(Symbols.location_on_rounded, size: 15, color: AppColors.lime400),
                   const SizedBox(width: 3),
-                  Expanded(child: Text('Sân Tân Phong · 12 Nguyễn Thị Thập, Q7', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.body.copyWith(fontSize: 12.5, color: Colors.white.withValues(alpha: .65)))),
+                  Expanded(child: Text('Sân Tân Phong · 12 Nguyễn Thị Thập, Q7', style: AppText.body.copyWith(fontSize: 12.5, height: 18 / 12.5, color: Colors.white.withValues(alpha: .65)))),
                 ]),
               ]),
             ),
@@ -180,6 +183,33 @@ class _ShieldPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
+/// Watermark shuttlecock of the pinned-post banner (lime cork + white feather outline, 24-unit viewBox).
+class _ShuttleOutlinePainter extends CustomPainter {
+  const _ShuttleOutlinePainter();
+  @override
+  void paint(Canvas c, Size s) {
+    final u = s.width / 24;
+    c.drawCircle(Offset(12 * u, 18.6 * u), 2.65 * u, Paint()..color = AppColors.lime400);
+    final feather = Path()
+      ..moveTo(9.6 * u, 16.4 * u)
+      ..lineTo(5 * u, 4.2 * u)
+      ..lineTo(8.4 * u, 5.4 * u)
+      ..lineTo(12 * u, 3 * u)
+      ..lineTo(15.6 * u, 5.4 * u)
+      ..lineTo(19 * u, 4.2 * u)
+      ..lineTo(14.4 * u, 16.4 * u);
+    c.drawPath(
+        feather,
+        Paint()
+          ..color = Colors.white
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.2 * u);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
 class _ProCard extends StatelessWidget {
   const _ProCard({required this.onTap, required this.members});
   final VoidCallback onTap;
@@ -212,7 +242,7 @@ class _Tonight extends StatelessWidget {
   Widget build(BuildContext context) {
     final n = session.registered.length;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      SectionHeader(title: 'Buổi tối nay', icon: Symbols.sports_tennis_rounded, linkLabel: 'Lịch', onLink: () => context.go('/sessions')),
+      ClubSectionHead(title: 'Buổi tối nay', icon: Symbols.sports_tennis_rounded, linkLabel: 'Lịch', onLink: () => context.go('/sessions')),
       RallyCard(
         onTap: () => context.go('/sessions/${session.id}'),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -225,7 +255,7 @@ class _Tonight extends StatelessWidget {
           Text(session.title, style: AppText.h3),
           const SizedBox(height: 12),
           Row(children: [
-            const AvatarStack(avatars: [
+            const ClubAvatarStack(avatars: [
               RallyAvatar(initials: 'MH', tint: 0, size: AvatarSize.sm),
               RallyAvatar(initials: 'HN', tint: 1, size: AvatarSize.sm),
               RallyAvatar(initials: 'BP', tint: 2, size: AvatarSize.sm),
@@ -266,14 +296,17 @@ class _Shortcuts extends StatelessWidget {
       (Symbols.leaderboard_rounded, 'Xếp hạng', AppColors.lime100, AppColors.limeText, '/clubs/$clubId/leaderboard', 0),
       (Symbols.group_rounded, 'Thành viên', AppColors.ink900, AppColors.lime400, '/clubs/$clubId/members', 0),
     ];
-    return Row(children: [
+    return IntrinsicHeight(
+      child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       for (var i = 0; i < items.length; i++) ...[
         if (i > 0) const SizedBox(width: 10),
         Expanded(
-          child: ClubPressable(
+          child: Reveal(
+            index: i,
+            child: ClubPressable(
             onTap: () => context.go(items[i].$5),
             child: RallyCard(
-              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
+              padding: const EdgeInsets.all(12),
               child: Column(children: [
                 Stack(clipBehavior: Clip.none, children: [
                   IconTile(icon: items[i].$1, bg: items[i].$3, fg: items[i].$4),
@@ -291,13 +324,15 @@ class _Shortcuts extends StatelessWidget {
                     ),
                 ]),
                 const SizedBox(height: 8),
-                Text(items[i].$2, style: AppText.label.copyWith(fontSize: 12), maxLines: 1, overflow: TextOverflow.ellipsis),
+                Text(items[i].$2, textAlign: TextAlign.center, style: AppText.label.copyWith(fontSize: 12, height: 16 / 12)),
               ]),
             ),
           ),
+          ),
         ),
       ],
-    ]);
+    ]),
+    );
   }
 }
 
@@ -305,7 +340,7 @@ class _PinnedPost extends StatelessWidget {
   const _PinnedPost();
   @override
   Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        SectionHeader(title: 'Bài ghim', icon: Symbols.push_pin_rounded, linkLabel: 'Bảng tin', onLink: () => context.go('/clubs/smashers-q7/feed')),
+        ClubSectionHead(title: 'Bài ghim', icon: Symbols.push_pin_rounded, iconColor: AppColors.coral500, filled: true, linkLabel: 'Bảng tin', onLink: () => context.go('/clubs/smashers-q7/feed')),
         RallyCard(
           onTap: () => context.push('/posts/giai-noi-bo-t12'),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -330,7 +365,7 @@ class _PinnedPost extends StatelessWidget {
                 padding: const EdgeInsets.all(14),
                 decoration: const BoxDecoration(gradient: LinearGradient(colors: [AppColors.ink900, Color(0xFF1E2C66)])),
                 child: Stack(children: [
-                  const Positioned(right: -4, top: -4, child: Opacity(opacity: .25, child: Icon(Symbols.sports_tennis_rounded, size: 56, color: AppColors.lime400))),
+                  const Positioned(right: -6, top: -6, child: Opacity(opacity: .25, child: SizedBox(width: 56, height: 56, child: CustomPaint(painter: _ShuttleOutlinePainter())))),
                   Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     const ClubChip(label: 'GIẢI NỘI BỘ', tone: ChipTone.stripe),
                     const SizedBox(height: 8),
@@ -353,7 +388,6 @@ class _PinnedPost extends StatelessWidget {
               RallyButton(
                 label: 'Đăng ký',
                 icon: Symbols.how_to_reg_rounded,
-                variant: ButtonVariant.ink,
                 size: ButtonSize.sm,
                 onPressed: () => showRallyToast(context, 'Đã đăng ký Giải nội bộ tháng 12', icon: Symbols.emoji_events_rounded),
               ),
@@ -391,7 +425,7 @@ class _TopElo extends StatelessWidget {
         ]);
     return RallyCard(
       child: Column(children: [
-        SectionHeader(title: 'Top Elo CLB', icon: Symbols.military_tech_rounded, linkLabel: 'BXH', onLink: () => context.go('/clubs/smashers-q7/leaderboard')),
+        ClubSectionHead(title: 'Top Elo CLB', icon: Symbols.military_tech_rounded, linkLabel: 'BXH', onLink: () => context.go('/clubs/smashers-q7/leaderboard')),
         Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
           Expanded(flex: 20, child: step(sorted[1], 2, 48, AppColors.ink200)),
           const SizedBox(width: 8),
@@ -422,37 +456,38 @@ class _Admin extends StatelessWidget {
   Widget build(BuildContext context) {
     Widget chevron() => const Icon(Symbols.chevron_right_rounded, size: 18, color: AppColors.ink400);
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      const SectionHeader(
+      const ClubSectionHead(
         title: 'Quản trị',
         icon: Symbols.shield_person_rounded,
-        trailing: ClubChip(label: 'Ban chuyên môn', icon: Symbols.workspace_premium_rounded, tone: ChipTone.gold),
+        iconColor: AppColors.gold600,
+        trailing: ClubChip(label: 'Ban chuyên môn', tone: ChipTone.gold, leading: Icon(Symbols.workspace_premium_rounded, fill: 1, size: 14, color: AppColors.goldText)),
       ),
       RallyCard(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
         child: Column(children: [
-          RallyListRow(
+          ClubListRow(
             divider: false,
             leading: const IconTile(icon: Symbols.fact_check_rounded, bg: AppColors.gold100, fg: AppColors.goldText),
             title: 'Phê duyệt chi',
             subtitle: '${expenses.map((e) => '#${e.code}').join(' · ')} đang chờ',
-            trailing: Row(mainAxisSize: MainAxisSize.min, children: [ClubChip(label: '${expenses.length} chờ', tone: ChipTone.coral), chevron()]),
+            trailing: Row(mainAxisSize: MainAxisSize.min, children: [ClubChip(label: '${expenses.length} chờ', tone: ChipTone.coral), const SizedBox(width: 12), chevron()]),
             onTap: () => context.push('/clubs/$clubId/fund/approvals'),
           ),
-          RallyListRow(
+          ClubListRow(
             leading: const IconTile(icon: Symbols.person_add_rounded, bg: AppColors.court100, fg: AppColors.court600),
             title: 'Yêu cầu tham gia',
             subtitle: 'Lê Mai Trang · gửi sáng nay',
-            trailing: Row(mainAxisSize: MainAxisSize.min, children: [const RallyAvatar(initials: 'MT', tint: 4, size: AvatarSize.sm), chevron()]),
+            trailing: Row(mainAxisSize: MainAxisSize.min, children: [const RallyAvatar(initials: 'MT', tint: 5, size: AvatarSize.sm), const SizedBox(width: 12), chevron()]),
             onTap: () => context.go('/clubs/$clubId/members'),
           ),
-          RallyListRow(
+          ClubListRow(
             leading: const IconTile(icon: Symbols.qr_code_2_rounded, bg: AppColors.lime100, fg: AppColors.limeText),
             title: 'Mời thành viên',
             subtitle: 'QR · link · đã dùng 5 lần',
-            trailing: Row(mainAxisSize: MainAxisSize.min, children: [ClubChip(label: 'Q7SMSH', tone: ChipTone.limeSoft), chevron()]),
+            trailing: Row(mainAxisSize: MainAxisSize.min, children: [ClubChip(label: 'Q7SMSH', tone: ChipTone.limeSoft), const SizedBox(width: 12), chevron()]),
             onTap: () => context.push('/clubs/$clubId/invite'),
           ),
-          RallyListRow(
+          ClubListRow(
             leading: const IconTile(icon: Symbols.shield_lock_rounded, bg: AppColors.ink900, fg: AppColors.lime400),
             title: 'Nhật ký bảo mật',
             subtitle: 'Mới nhất: #AUD-88219 · 10:24 hôm nay',

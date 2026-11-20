@@ -25,14 +25,16 @@ class ClubMonogram extends StatelessWidget {
         borderRadius: r,
         boxShadow: [BoxShadow(color: (onDark ? Colors.black : AppColors.ink900).withValues(alpha: onDark ? .6 : .4), blurRadius: 18, spreadRadius: -8, offset: const Offset(0, 8))],
       ),
-      child: Stack(children: [
-        // inner bottom shade
+      child: ClipRRect(
+        borderRadius: r,
+        child: Stack(children: [
+        // `inset 0 -3px 0 rgba(11,16,38,.14)` — clipped so it follows the rounded corners.
         Positioned(
           left: 0,
           right: 0,
           bottom: 0,
           height: 3,
-          child: DecoratedBox(decoration: BoxDecoration(color: AppColors.ink900.withValues(alpha: .14), borderRadius: BorderRadius.vertical(bottom: Radius.circular(size * .32)))),
+          child: ColoredBox(color: AppColors.ink900.withValues(alpha: .14)),
         ),
         Center(
           child: Padding(
@@ -52,6 +54,7 @@ class ClubMonogram extends StatelessWidget {
           child: DecoratedBox(decoration: BoxDecoration(color: palette.fg.withValues(alpha: .35), borderRadius: BorderRadius.circular(2))),
         ),
       ]),
+      ),
     );
   }
 }

@@ -85,7 +85,10 @@ class _ClubJoinScreenState extends ConsumerState<ClubJoinScreen> {
   @override
   Widget build(BuildContext context) {
     final children = switch (_view) { _View.preview => _preview(), _View.sent => _sent(), _View.member => _member(), _View.expired => _expired() };
-    return Scaffold(
+    return IconTheme.merge(
+      // Material Symbols at wght 500 like the prototype's `.ms` (core icons default to 400).
+      data: const IconThemeData(weight: 500),
+      child: Scaffold(
       appBar: RallyAppBar(kicker: 'smashclub.app/c/$_code', title: 'Lời mời vào CLB', showBack: true, onBack: () => context.canPop() ? context.pop() : context.go('/clubs')),
       bottomNavigationBar: ActionBar(children: _bar()).animate(key: ValueKey('bar$_anim')).slideY(begin: .4, end: 0, duration: 450.ms, curve: AppMotion.spring).fadeIn(),
       body: ListView(
@@ -95,10 +98,11 @@ class _ClubJoinScreenState extends ConsumerState<ClubJoinScreen> {
           for (var i = 0; i < children.length; i++)
             Padding(
               padding: EdgeInsets.only(top: i == 0 ? 0 : 20),
-              child: children[i].animate(delay: (70 * i).ms).fadeIn(duration: 600.ms, curve: AppMotion.easeOut).slideY(begin: .08, end: 0, curve: AppMotion.easeOut),
+              child: children[i].animate(delay: (70 * i).ms).fadeIn(duration: 600.ms, curve: AppMotion.easeOut).moveY(begin: 18, end: 0, duration: 600.ms, curve: AppMotion.easeOut),
             ),
         ],
       ),
+    ),
     );
   }
 
@@ -140,7 +144,9 @@ class _ClubJoinScreenState extends ConsumerState<ClubJoinScreen> {
   List<Widget> _preview() {
     final c = _c!;
     return [
-      RallyHeroCard(
+      RallyTilt(
+        maxDeg: 4,
+        child: RallyHeroCard(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Wrap(spacing: 6, runSpacing: 4, children: [
             c.mode == JoinMode.open
@@ -196,6 +202,7 @@ class _ClubJoinScreenState extends ConsumerState<ClubJoinScreen> {
           const SizedBox(height: 12),
           Semantics(label: 'Lịch cố định', child: ClubDayPills(days: c.days, limeOn: true)),
         ]),
+      ),
       ),
       RallyCard(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
@@ -253,7 +260,7 @@ class _ClubJoinScreenState extends ConsumerState<ClubJoinScreen> {
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(kicker, style: AppText.small.copyWith(fontSize: 11, fontWeight: FontWeight.w600)),
+              Text(kicker, style: AppText.small.copyWith(fontSize: 11, height: 1.5, fontWeight: FontWeight.w600)),
               Text(title, style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w700), maxLines: 1, overflow: TextOverflow.ellipsis),
               Text(sub, style: AppText.small, maxLines: 1, overflow: TextOverflow.ellipsis),
             ]),
@@ -284,7 +291,7 @@ class _ClubJoinScreenState extends ConsumerState<ClubJoinScreen> {
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(kind.toUpperCase(), style: AppText.micro.copyWith(color: AppColors.court600)),
+              Text(kind.toUpperCase(), style: AppText.micro.copyWith(letterSpacing: .84)),
               const SizedBox(height: 2),
               Text(p.title, style: AppText.bodyStrong.copyWith(fontSize: 13.5, fontWeight: FontWeight.w700, height: 18 / 13.5)),
               const SizedBox(height: 2),
@@ -325,7 +332,7 @@ class _ClubJoinScreenState extends ConsumerState<ClubJoinScreen> {
           const ClubFieldLabel('Bạn thường chơi được những buổi nào?'),
           Wrap(spacing: 8, runSpacing: 8, children: [
             for (final d in c.days.entries)
-              RallyChoiceChip(label: '${d.key} · ${d.value}', selected: _q1.contains(d.key), onTap: () => setState(() => _q1.contains(d.key) ? _q1.remove(d.key) : _q1.add(d.key))),
+              ClubChoiceChip(label: '${d.key} · ${d.value}', selected: _q1.contains(d.key), onTap: () => setState(() => _q1.contains(d.key) ? _q1.remove(d.key) : _q1.add(d.key))),
           ]),
           const SizedBox(height: 14),
           const ClubFieldLabel('Bạn biết CLB qua ai?', hint: 'không bắt buộc'),
@@ -387,7 +394,6 @@ class _ClubJoinScreenState extends ConsumerState<ClubJoinScreen> {
   // ── Member ──
   List<Widget> _member() {
     final c = _c!;
-    final first = c.days.entries.first;
     return [
       RallyCard(
         padding: const EdgeInsets.fromLTRB(16, 24, 16, 16),
@@ -399,9 +405,9 @@ class _ClubJoinScreenState extends ConsumerState<ClubJoinScreen> {
           Text.rich(TextSpan(style: AppText.small, children: [const TextSpan(text: 'của '), TextSpan(text: c.name, style: AppText.smallStrong)])),
           const SizedBox(height: 16),
           Row(children: [
-            Expanded(child: _soft('Vai trò', 'Thành viên')),
+            Expanded(child: _soft('Vai trò', 'Ban chuyên môn')),
             const SizedBox(width: 8),
-            Expanded(child: _soft('Buổi tới', '${first.key} · ${first.value}')),
+            Expanded(child: _soft('Buổi tới', 'Tối nay 19:30')),
           ]),
         ]),
       ),
@@ -411,7 +417,7 @@ class _ClubJoinScreenState extends ConsumerState<ClubJoinScreen> {
   Widget _soft(String k, String v) => RallyCard(
         tone: CardTone.soft,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(k, style: AppText.small.copyWith(fontSize: 11, fontWeight: FontWeight.w600)),
+          Text(k, style: AppText.small.copyWith(fontSize: 11, height: 1.5, fontWeight: FontWeight.w600)),
           Text(v, style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w700)),
         ]),
       );
@@ -437,7 +443,7 @@ class _ClubJoinScreenState extends ConsumerState<ClubJoinScreen> {
                 height: 120,
                 decoration: BoxDecoration(color: AppColors.coral100, borderRadius: BorderRadius.circular(40)),
                 child: Icon(invalid ? Symbols.search_off_rounded : Symbols.link_off_rounded, size: 54, color: AppColors.coral600),
-              ).animate(onPlay: (c) => c.repeat(reverse: true)).moveY(begin: -4, end: 4, duration: 2500.ms, curve: Curves.easeInOut),
+              ).animate(onPlay: (c) => c.repeat(reverse: true)).moveY(begin: 0, end: -8, duration: 2500.ms, curve: Curves.easeInOut).rotate(begin: 0, end: 2 / 360, duration: 2500.ms, curve: Curves.easeInOut), // @keyframes float (5s)
             ]),
           ),
           const SizedBox(height: 24),
