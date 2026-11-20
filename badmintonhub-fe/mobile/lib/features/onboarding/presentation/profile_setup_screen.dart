@@ -1,0 +1,360 @@
+// Profile setup (J0 step 2/3) — mirrors prototype/pages/onboarding/profile-setup.html.
+// Self-rated level → starting Elo (count-up) + tier chip; formats, hand, areas, free time slots.
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/mock/canon.dart' show tierOf;
+import '../../../core/ui/ui.dart';
+import '../data/onboarding_mock.dart';
+import 'widgets/onboarding_widgets.dart';
+
+enum _Hand { right, left }
+
+class ProfileSetupScreen extends ConsumerStatefulWidget {
+  const ProfileSetupScreen({super.key});
+
+  @override
+  ConsumerState<ProfileSetupScreen> createState() => _ProfileSetupScreenState();
+}
+
+class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
+  int _level = OnboardingMock.defaultLevel;
+  final _formats = {...OnboardingMock.defaultFormats};
+  final _areas = {...OnboardingMock.defaultAreas};
+  final _slots = {...OnboardingMock.defaultSlots};
+  _Hand _hand = _Hand.right;
+
+  void _toggle(Set<String> set, String v) => setState(() => set.contains(v) ? set.remove(v) : set.add(v));
+
+  @override
+  Widget build(BuildContext context) {
+    final levels = ref.watch(skillLevelsProvider);
+    final slots = ref.watch(timeSlotsProvider);
+    final elo = levels[_level].elo;
+    final sections = <Widget>[
+      Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const OnboardingSteps(step: 2),
+        const SizedBox(height: 16),
+        Text('Bạn chơi cầu thế nào?', style: AppText.h1),
+        const SizedBox(height: 6),
+        Text('Giúp SmashClub ghép cặp cân sức và gợi ý kèo, sân hợp với bạn.', style: AppText.body.copyWith(fontSize: 13.5, color: AppColors.muted)),
+      ]),
+      // Level
+      Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        SectionHeader(
+          title: 'Trình độ tự đánh giá *',
+          trailing: Text('CHỌN 1 MỨC', style: AppText.micro.copyWith(letterSpacing: .84)),
+        ),
+        for (var row = 0; row < 2; row++) ...[
+          if (row > 0) const SizedBox(height: 12),
+          IntrinsicHeight(
+            child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              for (var col = 0; col < 2; col++) ...[
+                if (col > 0) const SizedBox(width: 12),
+                Expanded(
+                  child: _LevelCard(
+                    level: levels[row * 2 + col],
+                    active: _level == row * 2 + col,
+                    onTap: () => setState(() => _level = row * 2 + col),
+                  ),
+                ),
+              ],
+            ]),
+          ),
+        ],
+        const SizedBox(height: 12),
+        RallyCard(
+          padding: const EdgeInsets.all(12),
+          child: Row(children: [
+            const IconTile(icon: Symbols.bolt_rounded, bg: AppColors.gold100, fg: AppColors.goldText, filled: true),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('Elo khởi điểm', style: AppText.small),
+                Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 8, runSpacing: 4, children: [
+                  TweenAnimationBuilder<double>(
+                    tween: Tween(end: elo.toDouble()),
+                    duration: 600.ms,
+                    curve: Curves.easeOutQuart,
+                    builder: (_, v, _) => Text(fmtElo(v), style: AppText.num(22, height: 28 / 22)),
+                  ),
+                  RallyChip(key: ValueKey(elo), label: tierOf(elo), icon: Symbols.workspace_premium_rounded, tone: _tierTone(elo))
+                      .animate()
+                      .scaleXY(begin: .8, end: 1, duration: 400.ms, curve: AppMotion.spring),
+                ]),
+              ]),
+            ),
+            const SizedBox(width: 8),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 140),
+              child: Text.rich(
+                TextSpan(style: AppText.small.copyWith(fontSize: 11.5), children: [
+                  const TextSpan(text: 'Tự điều chỉnh sau '),
+                  TextSpan(text: '5 trận xếp hạng', style: AppText.smallStrong.copyWith(fontSize: 11.5)),
+                  const TextSpan(text: ' đầu tiên'),
+                ]),
+                textAlign: TextAlign.right,
+              ),
+            ),
+          ]),
+        ),
+      ]),
+      // Formats
+      Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        SectionHeader(title: 'Nội dung thi đấu', trailing: Text('Chọn nhiều', style: AppText.small)),
+        Wrap(spacing: 8, runSpacing: 8, children: [
+          for (final f in OnboardingMock.formats) _SelectChip(label: f, selected: _formats.contains(f), onTap: () => _toggle(_formats, f)),
+        ]),
+      ]),
+      // Hand
+      Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        SectionHeader(title: 'Tay thuận', trailing: Text('Giúp xếp cặp đôi', style: AppText.small)),
+        RallySegmented<_Hand>(
+          segments: const {_Hand.right: 'Tay phải', _Hand.left: 'Tay trái'},
+          value: _hand,
+          onChanged: (h) => setState(() => _hand = h),
+        ),
+      ]),
+      // Areas
+      Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        SectionHeader(
+          title: 'Khu vực hay chơi',
+          trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+            const Icon(Symbols.near_me_rounded, size: 14, color: AppColors.court600),
+            const SizedBox(width: 2),
+            Text('TP.HCM', style: AppText.smallStrong.copyWith(color: AppColors.court600)),
+          ]),
+        ),
+        Wrap(spacing: 8, runSpacing: 8, children: [
+          for (final a in OnboardingMock.areas) _SelectChip(label: a, selected: _areas.contains(a), onTap: () => _toggle(_areas, a)),
+          _SelectChip(
+            label: 'Khu vực khác',
+            selected: false,
+            outline: true,
+            onTap: () => showRallyToast(context, 'Danh sách quận/huyện sẽ có ở bản sau', icon: Symbols.info_rounded),
+          ),
+        ]),
+      ]),
+      // Time slots
+      Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        SectionHeader(title: 'Khung giờ rảnh', trailing: Text('Gợi ý kèo đúng giờ', style: AppText.small)),
+        for (var row = 0; row < 2; row++) ...[
+          if (row > 0) const SizedBox(height: 10),
+          Row(children: [
+            for (var col = 0; col < 2; col++) ...[
+              if (col > 0) const SizedBox(width: 10),
+              Expanded(
+                child: _SlotTile(
+                  slot: slots[row * 2 + col],
+                  selected: _slots.contains(slots[row * 2 + col].title),
+                  onTap: () => _toggle(_slots, slots[row * 2 + col].title),
+                ),
+              ),
+            ],
+          ]),
+        ],
+      ]),
+    ];
+
+    return RallyPage(
+      appBar: const RallyAppBar(kicker: 'Bước 2/3 · Hồ sơ', title: 'Hồ sơ chơi cầu', showBack: true),
+      bottomBar: ActionBar(children: [
+        Expanded(child: RallyButton(label: 'Bỏ qua', variant: ButtonVariant.ghost, size: ButtonSize.lg, expand: true, onPressed: () => context.go('/home'))),
+        Expanded(
+          flex: 2,
+          child: RallyButton(
+            label: 'Tiếp tục',
+            trailingIcon: Symbols.arrow_forward_rounded,
+            size: ButtonSize.lg,
+            expand: true,
+            onPressed: () => context.push('/onboarding/club'),
+          ),
+        ),
+      ]),
+      children: [
+        for (var i = 0; i < sections.length; i++)
+          sections[i].animate(delay: AppMotion.stagger * i).fadeIn(duration: 500.ms, curve: AppMotion.easeOut).slideY(begin: .08, end: 0, duration: 600.ms, curve: AppMotion.easeOut),
+      ],
+    );
+  }
+
+  ChipTone _tierTone(int elo) => elo < 1100
+      ? ChipTone.neutral
+      : elo < 1300
+          ? ChipTone.court
+          : elo < 1500
+              ? ChipTone.gold
+              : ChipTone.limeSoft;
+}
+
+class _LevelCard extends StatelessWidget {
+  const _LevelCard({required this.level, required this.active, required this.onTap});
+  final SkillLevel level;
+  final bool active;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(AppRadius.card);
+    final muted = active ? Colors.white.withValues(alpha: .7) : AppColors.muted;
+    return Semantics(
+      selected: active,
+      button: true,
+      child: AnimatedContainer(
+        duration: AppMotion.base,
+        curve: AppMotion.easeOut,
+        constraints: const BoxConstraints(minHeight: 124),
+        decoration: BoxDecoration(
+          color: active ? AppColors.ink900 : AppColors.surface,
+          borderRadius: radius,
+          boxShadow: active ? const [BoxShadow(color: Color(0xB30B1026), blurRadius: 36, spreadRadius: -16, offset: Offset(0, 18))] : AppShadows.card,
+        ),
+        child: ClipRRect(
+          borderRadius: radius,
+          child: Stack(children: [
+            Positioned.fill(
+              child: AnimatedOpacity(
+                duration: AppMotion.base,
+                opacity: active ? 1 : 0,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: RadialGradient(center: const Alignment(1, -1), radius: 1.1, colors: [AppColors.court600.withValues(alpha: .6), Colors.transparent], stops: const [0, .65]),
+                  ),
+                ),
+              ),
+            ),
+            Material(
+              type: MaterialType.transparency,
+              child: InkWell(
+                onTap: onTap,
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                    Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      AnimatedContainer(
+                        duration: AppMotion.base,
+                        width: 36,
+                        height: 36,
+                        decoration: BoxDecoration(color: active ? Colors.white.withValues(alpha: .1) : AppColors.ink100, borderRadius: BorderRadius.circular(12)),
+                        child: Icon(level.icon, size: 20, fill: active ? 1 : 0, color: active ? AppColors.lime400 : AppColors.muted),
+                      ),
+                      const Spacer(),
+                      AnimatedPadding(
+                        duration: AppMotion.base,
+                        curve: AppMotion.spring,
+                        padding: EdgeInsets.only(right: active ? 26 : 0),
+                        child: Text(fmtElo(level.elo), style: AppText.num(13, color: active ? AppColors.lime400 : AppColors.muted)),
+                      ),
+                    ]),
+                    const SizedBox(height: 16),
+                    Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(level.title, style: AppText.h3.copyWith(color: active ? Colors.white : AppColors.text)),
+                      const SizedBox(height: 2),
+                      Text(level.desc, style: AppText.small.copyWith(color: muted)),
+                    ]),
+                  ]),
+                ),
+              ),
+            ),
+            Positioned(
+              top: 12,
+              right: 12,
+              child: AnimatedScale(
+                scale: active ? 1 : 0,
+                duration: 350.ms,
+                curve: AppMotion.spring,
+                child: Container(
+                  width: 20,
+                  height: 20,
+                  decoration: const BoxDecoration(color: AppColors.lime400, shape: BoxShape.circle),
+                  child: const Icon(Symbols.check_rounded, size: 15, weight: 800, color: AppColors.ink900),
+                ),
+              ),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// `.chip-select.chip-lg` from the onboarding prototype: white outline → court-blue with check when selected.
+class _SelectChip extends StatelessWidget {
+  const _SelectChip({required this.label, required this.selected, required this.onTap, this.outline = false});
+  final String label;
+  final bool selected;
+  final bool outline;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) => Semantics(
+        selected: selected,
+        button: true,
+        child: GestureDetector(
+          onTap: onTap,
+          child: AnimatedContainer(
+            duration: AppMotion.fast,
+            curve: AppMotion.easeOut,
+            height: 38,
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            decoration: BoxDecoration(
+              color: selected ? AppColors.court600 : (outline ? Colors.transparent : AppColors.surface),
+              borderRadius: BorderRadius.circular(AppRadius.pill),
+              border: Border.all(color: selected ? AppColors.court600 : AppColors.line, width: 1.5),
+              boxShadow: selected ? [BoxShadow(color: AppColors.court600.withValues(alpha: .7), blurRadius: 14, spreadRadius: -6, offset: const Offset(0, 6))] : null,
+            ),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              if (outline) ...[const Icon(Symbols.add_rounded, size: 16, color: AppColors.muted), const SizedBox(width: 4)],
+              AnimatedSize(
+                duration: AppMotion.fast,
+                curve: AppMotion.spring,
+                child: selected
+                    ? const Padding(padding: EdgeInsets.only(right: 4), child: Icon(Symbols.check_rounded, size: 16, color: Colors.white))
+                    : const SizedBox.shrink(),
+              ),
+              Text(label, style: AppText.label.copyWith(color: selected ? Colors.white : (outline ? AppColors.muted : AppColors.ink700))),
+            ]),
+          ),
+        ),
+      );
+}
+
+class _SlotTile extends StatelessWidget {
+  const _SlotTile({required this.slot, required this.selected, required this.onTap});
+  final TimeSlot slot;
+  final bool selected;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) => Semantics(
+        selected: selected,
+        button: true,
+        child: GestureDetector(
+          onTap: onTap,
+          child: AnimatedContainer(
+            duration: AppMotion.fast,
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: selected ? AppColors.ink900 : AppColors.surface,
+              borderRadius: BorderRadius.circular(AppRadius.soft),
+              boxShadow: const [BoxShadow(color: Color(0x0D0B1026), blurRadius: 2, offset: Offset(0, 1))],
+            ),
+            child: Row(children: [
+              AnimatedContainer(
+                duration: AppMotion.fast,
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(color: selected ? AppColors.lime400 : AppColors.ink100, shape: BoxShape.circle),
+                child: Icon(slot.icon, size: 18, color: selected ? AppColors.ink900 : AppColors.muted),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(slot.title, style: AppText.label.copyWith(color: selected ? Colors.white : AppColors.text)),
+                  Text(slot.sub, style: AppText.num(11.5, weight: FontWeight.w500, color: selected ? AppColors.lime400 : AppColors.muted)),
+                ]),
+              ),
+            ]),
+          ),
+        ),
+      );
+}

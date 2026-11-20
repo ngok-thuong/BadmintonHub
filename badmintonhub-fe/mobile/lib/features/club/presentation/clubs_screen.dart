@@ -1,0 +1,653 @@
+// CLB của tôi (tab CLB) — mirrors prototype/pages/club/clubs.html.
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/mock/canon.dart';
+import '../../../core/mock/providers.dart';
+import '../../../core/ui/ui.dart';
+import '../data/club_mock.dart';
+import 'widgets/club_controls.dart';
+import 'widgets/club_monogram.dart';
+import 'widgets/club_motion.dart';
+
+enum _Tab { managed, joined, pending, invites }
+
+class ClubsScreen extends ConsumerStatefulWidget {
+  const ClubsScreen({super.key});
+  @override
+  ConsumerState<ClubsScreen> createState() => _ClubsScreenState();
+}
+
+class _ClubsScreenState extends ConsumerState<ClubsScreen> {
+  _Tab _tab = _Tab.managed;
+  late String _mainId = Canon.smashers.id;
+  late List<ClubSummary> _managed;
+  late List<ClubSummary> _joined;
+  late List<MyPendingRequest> _pending;
+  late List<MyInvitation> _invites;
+  final _acceptedIds = <String>{};
+  final _removing = <String, double>{}; // id → slide direction
+  String? _accepting;
+
+  @override
+  void initState() {
+    super.initState();
+    final clubs = ref.read(myClubsProvider);
+    _managed = clubs.where((c) => c.myRole != ClubRole.member).toList();
+    _joined = clubs.where((c) => c.myRole == ClubRole.member).toList();
+    _pending = [...ref.read(myPendingRequestsProvider)];
+    _invites = [...ref.read(myInvitationsProvider)];
+  }
+
+  int _count(_Tab t) => switch (t) { _Tab.managed => _managed.length, _Tab.joined => _joined.length, _Tab.pending => _pending.length, _Tab.invites => _invites.length };
+
+  String get _mainName => [..._managed, ..._joined].firstWhere((c) => c.id == _mainId, orElse: () => Canon.smashers).name.replaceFirst('CLB ', '');
+
+  void _setMain(ClubSummary c) {
+    HapticFeedback.mediumImpact();
+    setState(() => _mainId = c.id);
+    showRallyToast(context, 'Đã đặt ${c.name.replaceFirst('CLB ', '')} làm CLB chính', icon: Symbols.verified_rounded);
+  }
+
+  void _withdraw(MyPendingRequest r) => setState(() => _removing[r.id] = 1);
+  void _decline(MyInvitation i) => setState(() => _removing[i.id] = -1);
+
+  Future<void> _accept(MyInvitation i) async {
+    setState(() => _accepting = i.id);
+    await Future<void>.delayed(500.ms);
+    if (!mounted) return;
+    showClubConfetti(context);
+    setState(() => _removing[i.id] = 1);
+  }
+
+  void _removed(String id) {
+    final wasInvite = _invites.any((i) => i.id == id);
+    final inv = wasInvite ? _invites.firstWhere((i) => i.id == id) : null;
+    final req = _pending.where((r) => r.id == id).firstOrNull;
+    setState(() {
+      _removing.remove(id);
+      _pending.removeWhere((r) => r.id == id);
+      _invites.removeWhere((i) => i.id == id);
+    });
+    if (req != null) showRallyToast(context, 'Đã rút yêu cầu vào ${req.name}', icon: Symbols.undo_rounded);
+    if (inv != null && _accepting == inv.id) {
+      setState(() {
+        _accepting = null;
+        _acceptedIds.add(inv.id);
+        _joined.insert(0, ClubSummary(id: inv.id, name: inv.name, monogram: inv.mono, members: inv.members + 1, chairman: inv.fromName, schedule: 'Buổi tối', venue: inv.area, fund: 0, myRole: ClubRole.member));
+        _tab = _Tab.joined;
+      });
+      showRallyToast(context, 'Chào mừng bạn đến ${inv.name}!', icon: Symbols.celebration_rounded);
+    } else if (inv != null) {
+      showRallyToast(context, 'Đã từ chối lời mời của ${inv.name}', icon: Symbols.close_rounded);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final me = ref.watch(meProvider);
+    final total = _managed.length + _joined.length;
+    final sections = <Widget>[
+      _Summary(mainName: _mainName, total: total, counts: {for (final t in _Tab.values) t: _count(t)}, active: _tab, onTap: (t) => setState(() => _tab = t)),
+      const _Actions(),
+      ClubSegmented<_Tab>(
+        segments: const {_Tab.managed: 'Đang quản lý', _Tab.joined: 'Đã tham gia', _Tab.pending: 'Chờ duyệt', _Tab.invites: 'Lời mời'},
+        badges: {_Tab.pending: _pending.length, _Tab.invites: _invites.length},
+        value: _tab,
+        onChanged: (t) => setState(() => _tab = t),
+      ),
+      AnimatedSwitcher(
+        duration: AppMotion.base,
+        switchInCurve: AppMotion.easeOut,
+        transitionBuilder: (c, a) => FadeTransition(opacity: a, child: SlideTransition(position: Tween(begin: const Offset(0, .03), end: Offset.zero).animate(a), child: c)),
+        child: KeyedSubtree(key: ValueKey(_tab), child: _panel()),
+      ),
+      if ([..._managed, ..._joined].isNotEmpty && (_tab == _Tab.managed || _tab == _Tab.joined))
+        Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+          const Icon(Symbols.touch_app_rounded, size: 15, color: AppColors.muted),
+          const SizedBox(width: 4),
+          Flexible(child: Text('Nhấn giữ thẻ CLB để đặt làm CLB chính', textAlign: TextAlign.center, style: AppText.small.copyWith(fontSize: 11.5))),
+        ]),
+    ];
+    return RallyPage(
+      appBar: RallyAppBar(
+        kicker: '${me.name} · ${me.tier}',
+        title: 'CLB của tôi',
+        actions: [
+          RallyIconButton(icon: Symbols.qr_code_scanner_rounded, tooltip: 'Quét QR', onPressed: () => context.push('/scan')),
+          RallyIconButton(icon: Symbols.notifications_rounded, tooltip: 'Thông báo', badge: true, onPressed: () => context.go('/notifications')),
+        ],
+      ),
+      children: [
+        for (var i = 0; i < sections.length; i++)
+          sections[i].animate(delay: AppMotion.stagger * i).fadeIn(duration: 500.ms, curve: AppMotion.easeOut).slideY(begin: .08, end: 0, duration: 600.ms, curve: AppMotion.easeOut),
+      ],
+    );
+  }
+
+  Widget _panel() {
+    final cards = <Widget>[];
+    switch (_tab) {
+      case _Tab.managed:
+        for (final c in _managed) {
+          cards.add(c.id == Canon.smashers.id ? _smashersCard(c) : _pmhCard(c));
+        }
+      case _Tab.joined:
+        for (final c in _joined) {
+          cards.add(_acceptedIds.contains(c.id) ? _newJoinedCard(c) : _itCard(c));
+        }
+      case _Tab.pending:
+        for (final r in _pending) {
+          cards.add(ClubRemovable(key: ValueKey(r.id), removing: _removing.containsKey(r.id), direction: _removing[r.id] ?? 1, onRemoved: () => _removed(r.id), child: _pendingCard(r)));
+        }
+      case _Tab.invites:
+        for (final i in _invites) {
+          cards.add(ClubRemovable(key: ValueKey(i.id), removing: _removing.containsKey(i.id), direction: _removing[i.id] ?? 1, onRemoved: () => _removed(i.id), child: _inviteCard(i)));
+        }
+    }
+    if (cards.isEmpty) return _Empty(tab: _tab);
+    return Column(children: [
+      for (var i = 0; i < cards.length; i++)
+        Padding(
+          padding: EdgeInsets.only(top: i == 0 ? 0 : 12),
+          child: cards[i].animate(delay: (80 * i).ms).fadeIn(duration: 650.ms, curve: AppMotion.easeOut).slideY(begin: .12, end: 0, curve: AppMotion.easeOut).scaleXY(begin: .97, end: 1),
+        ),
+    ]);
+  }
+
+  // ── Cards ──
+
+  Widget _shell({required ClubSummary? club, required Widget child, VoidCallback? onTap, bool highlightNew = false}) {
+    final isMain = club != null && club.id == _mainId;
+    return ClubPressable(
+      scale: .98,
+      onTap: onTap,
+      onLongPress: club == null ? null : () => _setMain(club),
+      child: AnimatedContainer(
+        duration: AppMotion.base,
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(AppRadius.card),
+          border: isMain ? Border.all(color: AppColors.court600, width: 2) : highlightNew ? Border.all(color: AppColors.lime500, width: 2) : Border.all(color: Colors.transparent, width: 2),
+          boxShadow: isMain ? const [BoxShadow(color: Color(0x801E5BFF), blurRadius: 40, spreadRadius: -18, offset: Offset(0, 18))] : AppShadows.card,
+        ),
+        padding: const EdgeInsets.all(14),
+        child: child,
+      ),
+    );
+  }
+
+  Widget _head({required String mono, required MonoPalette palette, required List<Widget> chips, required String name, required List<(IconData, String)> meta, bool more = true}) => Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        ClubMonogram(text: mono, palette: palette),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Wrap(spacing: 6, runSpacing: 4, children: chips),
+            const SizedBox(height: 4),
+            Text(name, style: AppText.h3, maxLines: 1, overflow: TextOverflow.ellipsis),
+            const SizedBox(height: 2),
+            ClubMeta(meta),
+          ]),
+        ),
+        if (more)
+          SizedBox(
+            width: 36,
+            height: 36,
+            child: IconButton(
+              padding: EdgeInsets.zero,
+              tooltip: 'Tuỳ chọn',
+              onPressed: () => showRallyToast(context, 'Nhấn giữ thẻ để đặt làm CLB chính', icon: Symbols.touch_app_rounded),
+              icon: const Icon(Symbols.more_vert_rounded, size: 22, color: AppColors.muted),
+            ),
+          ),
+      ]);
+
+  Widget _softGrid(String schedule, Widget scheduleTrail, int fund) => RallyCard(
+        tone: CardTone.soft,
+        child: Row(children: [
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('Lịch cố định', style: AppText.small.copyWith(fontSize: 11, fontWeight: FontWeight.w600)),
+              Wrap(crossAxisAlignment: WrapCrossAlignment.center, children: [Text(schedule, style: AppText.label), scheduleTrail]),
+            ]),
+          ),
+          Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+            Text('Quỹ CLB', style: AppText.small.copyWith(fontSize: 11, fontWeight: FontWeight.w600)),
+            Text(fmtMoney(fund), style: AppText.num(15, color: AppColors.court600)),
+          ]),
+        ]),
+      );
+
+  List<Widget> _mainChip(ClubSummary c) => [
+        if (c.id == _mainId)
+          const ClubChip(label: 'CLB chính', icon: Symbols.verified_rounded, tone: ChipTone.court).animate(key: ValueKey('main-${c.id}')).scaleXY(begin: .5, end: 1, duration: 450.ms, curve: AppMotion.spring),
+      ];
+
+  Widget _smashersCard(ClubSummary c) => _shell(
+        club: c,
+        onTap: () => context.go('/clubs/${c.id}'),
+        child: Column(children: [
+          _head(
+            mono: 'SQ7',
+            palette: MonoPalettes.lime,
+            chips: [const ClubChip(label: 'Ban chuyên môn', icon: Symbols.workspace_premium_rounded, tone: ChipTone.gold), ..._mainChip(c)],
+            name: c.name,
+            meta: [(Symbols.groups_rounded, '${c.members} thành viên'), (Symbols.location_on_rounded, c.venue)],
+          ),
+          const SizedBox(height: 12),
+          _softGrid(c.schedule, const SizedBox.shrink(), c.fund),
+          const SizedBox(height: 12),
+          Row(children: [
+            Expanded(
+              child: Wrap(spacing: 8, runSpacing: 8, children: [
+                _Todo(n: Canon.expenses.length, label: 'phiếu chi', onTap: () => context.push('/clubs/${c.id}/fund/approvals')),
+                _Todo(n: 1, label: 'yêu cầu', court: true, onTap: () => context.go('/clubs/${c.id}/members')),
+              ]),
+            ),
+            const SizedBox(width: 8),
+            RallyButton(label: 'Mời', icon: Symbols.qr_code_2_rounded, variant: ButtonVariant.ghost, size: ButtonSize.sm, onPressed: () => context.push('/clubs/${c.id}/invite')),
+          ]),
+        ]),
+      );
+
+  Widget _pmhCard(ClubSummary c) {
+    final (sched, time) = ('T2 · T4 · T6', '06:00');
+    return _shell(
+      club: c,
+      onTap: () => showRallyToast(context, '${c.name} — trang CLB này có ở bản sau', icon: Symbols.groups_rounded),
+      child: Column(children: [
+        _head(
+          mono: 'PMH',
+          palette: MonoPalettes.gold,
+          chips: [
+            const ClubChip(label: 'Chủ nhiệm', icon: Symbols.shield_person_rounded, tone: ChipTone.ink),
+            const ClubChip(label: 'Lập 10/2026'),
+            ..._mainChip(c),
+          ],
+          name: c.name,
+          meta: [(Symbols.groups_rounded, '${c.members} thành viên'), (Symbols.location_on_rounded, c.venue)],
+        ),
+        const SizedBox(height: 12),
+        _softGrid(sched, Text(' $time', style: AppText.num(13, color: AppColors.muted)), c.fund),
+        const SizedBox(height: 12),
+        Row(children: [
+          Expanded(
+            child: Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+              _Todo(n: 3, label: 'yêu cầu', court: true, onTap: () => showRallyToast(context, '3 yêu cầu vào ${c.name} — duyệt ở trang Thành viên của CLB', icon: Symbols.how_to_reg_rounded)),
+              const ClubChip(label: 'Chế độ Duyệt', icon: Symbols.lock_person_rounded),
+            ]),
+          ),
+          const SizedBox(width: 8),
+          RallyButton(label: 'Mời', icon: Symbols.qr_code_2_rounded, variant: ButtonVariant.ghost, size: ButtonSize.sm, onPressed: () => context.push('/clubs/${c.id}/invite')),
+        ]),
+      ]),
+    );
+  }
+
+  Widget _itCard(ClubSummary c) => _shell(
+        club: c,
+        onTap: () => showRallyToast(context, '${c.name} — trang CLB này có ở bản sau', icon: Symbols.groups_rounded),
+        child: Column(children: [
+          _head(
+            mono: 'IT',
+            palette: MonoPalettes.ink,
+            chips: [const ClubChip(label: 'Thành viên'), const ClubChip(label: 'Quỹ: chỉ xem', tone: ChipTone.outline), ..._mainChip(c)],
+            name: c.name,
+            meta: [(Symbols.groups_rounded, '${c.members} thành viên'), (Symbols.person_rounded, 'CN: ${c.chairman}')],
+          ),
+          const SizedBox(height: 12),
+          _softGrid('Thứ 7', Text(' 08:00', style: AppText.num(13, color: AppColors.muted)), c.fund),
+          const SizedBox(height: 12),
+          Row(children: [
+            const Expanded(child: ClubChip(label: 'Buổi tới: Thứ 7 22/11', icon: Symbols.event_available_rounded, tone: ChipTone.limeSoft)),
+            const SizedBox(width: 8),
+            RallyButton(
+              label: 'Chia sẻ',
+              icon: Symbols.ios_share_rounded,
+              variant: ButtonVariant.ghost,
+              size: ButtonSize.sm,
+              onPressed: () => showRallyToast(context, 'Đã sao chép link giới thiệu ${c.name}', icon: Symbols.link_rounded),
+            ),
+          ]),
+        ]),
+      );
+
+  Widget _newJoinedCard(ClubSummary c) => _shell(
+        club: c,
+        highlightNew: true,
+        onTap: () => showRallyToast(context, '${c.name} — trang CLB này có ở bản sau', icon: Symbols.groups_rounded),
+        child: Column(children: [
+          _head(
+            mono: c.monogram,
+            palette: MonoPalettes.night,
+            chips: [const ClubChip(label: 'Thành viên'), const ClubChip(label: 'Mới vào', icon: Symbols.celebration_rounded, tone: ChipTone.limeSoft), ..._mainChip(c)],
+            name: c.name,
+            meta: [(Symbols.groups_rounded, '${c.members} thành viên'), (Symbols.person_rounded, 'Mời bởi ${c.chairman}')],
+            more: false,
+          ),
+          const SizedBox(height: 12),
+          RallyCard(
+            tone: CardTone.soft,
+            child: Row(children: [
+              const Icon(Symbols.event_repeat_rounded, size: 18, color: AppColors.court600),
+              const SizedBox(width: 8),
+              Expanded(child: Text('Bạn sẽ nhận lịch buổi và xem quỹ ở chế độ chỉ đọc.', style: AppText.body.copyWith(fontSize: 12.5, color: AppColors.ink700))),
+            ]),
+          ),
+        ]),
+      );
+
+  Widget _pendingCard(MyPendingRequest r) => _shell(
+        club: null,
+        onTap: () => showRallyToast(context, '${r.name} — đang chờ chủ nhiệm duyệt', icon: Symbols.hourglass_top_rounded),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          _head(
+            mono: r.mono,
+            palette: r.palette,
+            chips: const [ClubChip(label: 'Chờ duyệt', icon: Symbols.hourglass_top_rounded, tone: ChipTone.gold)],
+            name: r.name,
+            meta: [(Symbols.groups_rounded, '${r.members} thành viên'), (Symbols.location_on_rounded, r.place)],
+            more: false,
+          ),
+          const SizedBox(height: 12),
+          RallyCard(
+            tone: CardTone.soft,
+            padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+            child: _MiniTimeline(items: [
+              (_Dot.done, 'Đã gửi yêu cầu', ' · ${r.sentAt}'),
+              (_Dot.now, 'Chờ chủ nhiệm hoặc người được uỷ quyền duyệt', ''),
+              (_Dot.todo, '', 'Tự hết hạn nếu chưa duyệt · ${r.expiresAt}'),
+            ]),
+          ),
+          const SizedBox(height: 12),
+          Row(children: [
+            Expanded(child: Text('Chế độ Duyệt', style: AppText.small)),
+            const SizedBox(width: 8),
+            RallyButton(label: 'Rút yêu cầu', icon: Symbols.undo_rounded, variant: ButtonVariant.dangerSoft, size: ButtonSize.sm, onPressed: () => _withdraw(r)),
+          ]),
+        ]),
+      );
+
+  Widget _inviteCard(MyInvitation i) => _shell(
+        club: null,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            RallyAvatar(initials: i.fromInitials, tint: i.fromTint, size: AvatarSize.sm),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text.rich(TextSpan(style: AppText.small.copyWith(fontWeight: FontWeight.w600), children: [
+                TextSpan(text: i.fromName, style: AppText.smallStrong),
+                TextSpan(text: ' mời bạn · ${i.date}'),
+              ])),
+            ),
+          ]),
+          const SizedBox(height: 12),
+          _head(
+            mono: i.mono,
+            palette: i.palette,
+            chips: const [],
+            name: i.name,
+            meta: [(Symbols.groups_rounded, '${i.members} thành viên'), (Symbols.dark_mode_rounded, 'Chơi buổi tối'), (Symbols.location_on_rounded, i.area)],
+            more: false,
+          ),
+          const SizedBox(height: 12),
+          RallyCard(tone: CardTone.soft, child: Text(i.quote, style: AppText.body.copyWith(fontSize: 13, color: AppColors.ink700))),
+          const SizedBox(height: 12),
+          Row(children: [
+            Expanded(child: RallyButton(label: 'Từ chối', icon: Symbols.close_rounded, variant: ButtonVariant.ghost, onPressed: _accepting == null ? () => _decline(i) : null)),
+            const SizedBox(width: 8),
+            Expanded(
+              flex: 16,
+              child: RallyButton(
+                label: _accepting == i.id ? 'Đang vào…' : 'Chấp nhận',
+                icon: Symbols.check_rounded,
+                loading: _accepting == i.id,
+                onPressed: _accepting == null ? () => _accept(i) : null,
+              ),
+            ),
+          ]),
+        ]),
+      );
+}
+
+// ── Pieces ──
+
+class _Summary extends StatelessWidget {
+  const _Summary({required this.mainName, required this.total, required this.counts, required this.active, required this.onTap});
+  final String mainName;
+  final int total;
+  final Map<_Tab, int> counts;
+  final _Tab active;
+  final ValueChanged<_Tab> onTap;
+  @override
+  Widget build(BuildContext context) {
+    final tiles = <(_Tab, String, Color)>[
+      (_Tab.managed, 'Đang\nquản lý', AppColors.lime400),
+      (_Tab.joined, 'Đã\ntham gia', Colors.white),
+      (_Tab.pending, 'Chờ\nduyệt', Colors.white),
+      (_Tab.invites, 'Lời\nmời', AppColors.gold400),
+    ];
+    return RallyHeroCard(
+      padding: const EdgeInsets.all(16),
+      child: Column(children: [
+        Row(children: [
+          Flexible(
+            child: AnimatedSwitcher(
+              duration: AppMotion.base,
+              child: ClubChip(key: ValueKey(mainName), label: total == 0 ? 'Chưa chọn CLB chính' : 'CLB chính: $mainName', tone: ChipTone.glass, leading: Icon(total == 0 ? Symbols.info_rounded : Symbols.verified_rounded, fill: 1, size: 14, color: AppColors.lime400)),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Flexible(child: Text(total > 0 ? 'Bạn đang ở $total CLB' : 'Chưa có CLB nào', textAlign: TextAlign.right, style: AppText.small.copyWith(fontSize: 11.5, fontWeight: FontWeight.w600, color: Colors.white60))),
+        ]),
+        const SizedBox(height: 12),
+        Row(children: [
+          for (var i = 0; i < tiles.length; i++) ...[
+            if (i > 0) const SizedBox(width: 8),
+            Expanded(
+              child: ClubPressable(
+                scale: .94,
+                onTap: () => onTap(tiles[i].$1),
+                child: AnimatedContainer(
+                  duration: AppMotion.fast,
+                  padding: const EdgeInsets.fromLTRB(6, 10, 6, 9),
+                  decoration: BoxDecoration(
+                    color: active == tiles[i].$1 ? AppColors.lime400.withValues(alpha: .14) : Colors.white.withValues(alpha: .07),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: active == tiles[i].$1 ? AppColors.lime400.withValues(alpha: .35) : Colors.transparent),
+                  ),
+                  child: Column(children: [
+                    Text('${counts[tiles[i].$1]}', style: AppText.num(24, color: tiles[i].$3, height: 28 / 24))
+                        .animate(key: ValueKey('${tiles[i].$1}-${counts[tiles[i].$1]}'))
+                        .scaleXY(begin: 1.35, end: 1, duration: 400.ms, curve: AppMotion.spring),
+                    Text(tiles[i].$2, textAlign: TextAlign.center, style: AppText.small.copyWith(fontSize: 10.5, height: 13 / 10.5, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: .62))),
+                  ]),
+                ),
+              ),
+            ),
+          ],
+        ]),
+      ]),
+    );
+  }
+}
+
+class _Actions extends StatelessWidget {
+  const _Actions();
+  @override
+  Widget build(BuildContext context) {
+    final items = <(IconData, String, Color, Color, String)>[
+      (Symbols.add_circle_rounded, 'Tạo CLB', AppColors.ink900, AppColors.lime400, '/new/club'),
+      (Symbols.travel_explore_rounded, 'Tìm CLB', AppColors.court100, AppColors.court600, '/discover/clubs'),
+      (Symbols.qr_code_scanner_rounded, 'Quét QR /\nNhập mã', AppColors.lime100, AppColors.limeText, '/scan'),
+    ];
+    return IntrinsicHeight(
+      child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      for (var i = 0; i < items.length; i++) ...[
+        if (i > 0) const SizedBox(width: 10),
+        Expanded(
+          child: ClubPressable(
+            scale: .94,
+            onTap: () => context.push(items[i].$5),
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 96),
+              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
+              decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(18), boxShadow: AppShadows.card),
+              child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                IconTile(icon: items[i].$1, bg: items[i].$3, fg: items[i].$4),
+                const SizedBox(height: 7),
+                Text(items[i].$2, textAlign: TextAlign.center, style: AppText.label.copyWith(fontSize: 12, height: 15 / 12)),
+              ]),
+            ),
+          ),
+        ),
+      ],
+    ]),
+    );
+  }
+}
+
+/// `.todo` pill with a pulsing count.
+class _Todo extends StatelessWidget {
+  const _Todo({required this.n, required this.label, required this.onTap, this.court = false});
+  final int n;
+  final String label;
+  final VoidCallback onTap;
+  final bool court;
+  @override
+  Widget build(BuildContext context) {
+    final (bg, fg, dot) = court ? (AppColors.court100, AppColors.court700, AppColors.court600) : (AppColors.coral100, AppColors.coral600, AppColors.coral500);
+    return ClubPressable(
+      scale: .94,
+      onTap: onTap,
+      child: Container(
+        height: 30,
+        padding: const EdgeInsets.fromLTRB(4, 0, 10, 0),
+        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(99)),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Container(
+            width: 22,
+            height: 22,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(color: dot, shape: BoxShape.circle),
+            child: Text('$n', style: AppText.num(11.5, color: Colors.white)),
+          )
+              .animate(onPlay: (c) => c.repeat(reverse: true))
+              .boxShadow(begin: BoxShadow(color: dot.withValues(alpha: .45)), end: BoxShadow(color: dot.withValues(alpha: 0), spreadRadius: 5), borderRadius: BorderRadius.circular(99), duration: 1100.ms),
+          const SizedBox(width: 6),
+          Flexible(child: Text(label, style: AppText.smallStrong.copyWith(color: fg), maxLines: 1, overflow: TextOverflow.ellipsis)),
+        ]),
+      ),
+    );
+  }
+}
+
+enum _Dot { done, now, todo }
+
+class _MiniTimeline extends StatelessWidget {
+  const _MiniTimeline({required this.items});
+  final List<(_Dot, String, String)> items;
+  @override
+  Widget build(BuildContext context) => Column(children: [
+        for (var i = 0; i < items.length; i++)
+          IntrinsicHeight(
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              SizedBox(
+                width: 22,
+                child: Column(children: [
+                  const SizedBox(height: 2),
+                  Container(
+                    width: 13,
+                    height: 13,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: switch (items[i].$1) { _Dot.done => AppColors.court600, _Dot.now => AppColors.gold400, _Dot.todo => Colors.white },
+                      border: items[i].$1 == _Dot.todo ? Border.all(color: AppColors.ink300, width: 2) : null,
+                      boxShadow: items[i].$1 == _Dot.now ? [BoxShadow(color: AppColors.gold400.withValues(alpha: .25), spreadRadius: 4)] : null,
+                    ),
+                  ),
+                  if (i < items.length - 1) Expanded(child: Container(width: 1.5, margin: const EdgeInsets.only(top: 2), color: AppColors.line)),
+                ]),
+              ),
+              Expanded(
+                child: Padding(
+                  padding: EdgeInsets.only(bottom: i < items.length - 1 ? 10 : 0),
+                  child: Text.rich(TextSpan(style: AppText.body.copyWith(fontSize: 12.5, height: 17 / 12.5, color: items[i].$1 == _Dot.todo ? AppColors.muted : AppColors.text), children: [
+                    if (items[i].$2.isNotEmpty) TextSpan(text: items[i].$2, style: const TextStyle(fontWeight: FontWeight.w700)),
+                    TextSpan(text: items[i].$3),
+                  ])),
+                ),
+              ),
+            ]),
+          ),
+      ]);
+}
+
+class _Empty extends StatelessWidget {
+  const _Empty({required this.tab});
+  final _Tab tab;
+  @override
+  Widget build(BuildContext context) {
+    final (icon, title, desc, cta, ctaIcon, route, primary) = switch (tab) {
+      _Tab.managed => (Symbols.shield_person_rounded, 'Bạn chưa quản lý CLB nào', 'Tạo CLB riêng, chọn sân nhà, lịch cố định và chia sẻ mã QR để mời bạn bè.', 'Tạo CLB', Symbols.add_circle_rounded, '/new/club', true),
+      _Tab.joined => (Symbols.groups_rounded, 'Chưa tham gia CLB nào', 'Tìm CLB gần bạn, cùng trình độ hoặc hợp lịch chơi.', 'Tìm CLB', Symbols.travel_explore_rounded, '/discover/clubs', true),
+      _Tab.pending => (Symbols.hourglass_empty_rounded, 'Không có yêu cầu nào đang chờ', 'Yêu cầu bạn gửi tới CLB ở chế độ Duyệt sẽ hiện ở đây. Bạn có thể rút lại bất cứ lúc nào.', 'Tìm CLB', Symbols.travel_explore_rounded, '/discover/clubs', false),
+      _Tab.invites => (Symbols.mark_email_read_rounded, 'Chưa có lời mời mới', 'Khi CLB mời bạn, lời mời sẽ hiện ở đây. Có mã từ bạn bè? Quét QR hoặc nhập mã.', 'Quét QR / Nhập mã', Symbols.qr_code_scanner_rounded, '/scan', false),
+    };
+    return RallyCard(
+      tone: CardTone.flat,
+      padding: const EdgeInsets.fromLTRB(18, 34, 18, 22),
+      child: Column(children: [
+        SizedBox(
+          width: 136,
+          height: 136,
+          child: Stack(alignment: Alignment.center, children: [
+            const _DashedRing(size: 136, opacity: .5).animate(onPlay: (c) => c.repeat()).rotate(begin: 0, end: -1, duration: 26.seconds),
+            const _DashedRing(size: 112).animate(onPlay: (c) => c.repeat()).rotate(begin: 0, end: 1, duration: 18.seconds),
+            Container(
+              width: 92,
+              height: 92,
+              decoration: BoxDecoration(color: AppColors.ink100, borderRadius: BorderRadius.circular(30)),
+              child: Icon(icon, size: 40, color: AppColors.ink400),
+            ),
+          ]),
+        ),
+        const SizedBox(height: 8),
+        Text(title, style: AppText.h3, textAlign: TextAlign.center),
+        const SizedBox(height: 4),
+        ConstrainedBox(constraints: const BoxConstraints(maxWidth: 260), child: Text(desc, style: AppText.small.copyWith(fontSize: 12.5, height: 1.45), textAlign: TextAlign.center)),
+        const SizedBox(height: 16),
+        RallyButton(label: cta, icon: ctaIcon, size: ButtonSize.sm, variant: primary ? ButtonVariant.primary : ButtonVariant.ghost, onPressed: () => context.push(route)),
+      ]),
+    );
+  }
+}
+
+class _DashedRing extends StatelessWidget {
+  const _DashedRing({required this.size, this.opacity = 1});
+  final double size;
+  final double opacity;
+  @override
+  Widget build(BuildContext context) => Opacity(opacity: opacity, child: CustomPaint(size: Size.square(size), painter: _DashPainter()));
+}
+
+class _DashPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = Paint()
+      ..color = AppColors.ink300
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5;
+    final r = size.width / 2 - 1;
+    const n = 40;
+    for (var i = 0; i < n; i++) {
+      final a = i / n * 6.283185307;
+      canvas.drawArc(Rect.fromCircle(center: size.center(Offset.zero), radius: r), a, 6.283185307 / n * .55, false, p);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}

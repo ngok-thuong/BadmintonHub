@@ -28,6 +28,7 @@ badmintonhub-be/            # BACKEND — FastAPI
   docker-compose.yml        # postgres(postgis), redis, api
 docs/design/                # DESIGN-SYSTEM.md, IA.md, CANON.md, features/, screens/, stitch-export/
 docs/spec/                  # Đặc tả: README (phạm vi, actor, NFR), USE-CASES (103 UC), ERD (68 bảng), features/F01–F12
+docs/backend/               # Thiết kế BE: ARCHITECTURE, MODULES, DATABASE, API-CONVENTIONS, API-CATALOG (sinh tự động), ASYNC-INTEGRATIONS, ROADMAP
 ```
 
 ## Lệnh thường dùng
@@ -67,6 +68,9 @@ docs/spec/                  # Đặc tả: README (phạm vi, actor, NFR), USE-C
 - Trước khi code một chức năng, đọc `docs/spec/features/Fxx-*.md` tương ứng (UC, BR, API, tiêu chí chấp nhận).
 - Schema DB, model SQLAlchemy và migration phải khớp **`docs/spec/ERD.md`**; đổi schema thì cập nhật ERD (§14 Lịch sử thay đổi).
 - Khoá quyền theo ma trận trong `docs/spec/features/F04-roles-audit.md` §2.2.
+- Backend tuân theo `docs/backend/` (kiến trúc tầng, module sở hữu bảng, thứ tự migration, quy ước API). Tiền **chỉ** đi qua `LedgerService` (sổ kép, chỉ ghi thêm).
+- Sửa bảng API trong F-doc thì chạy lại `python3 docs/backend/tools/gen_api_catalog.py`.
+- Dev cục bộ dùng cổng Postgres **5433**, Redis **6380**, API **8010** (máy đang có dịch vụ khác chiếm 5432/6379/8080).
 
 ## Quy ước
 - API version hoá dưới `/api/v1`; OpenAPI là nguồn sự thật cho contract FE ↔ BE.

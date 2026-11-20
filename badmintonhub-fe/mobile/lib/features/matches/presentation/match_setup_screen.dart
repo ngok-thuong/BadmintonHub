@@ -1,0 +1,688 @@
+// Port of prototype/pages/matches/match-setup.html (route /sessions/:id/matches/new).
+// Lineup arena (one hero), Elo win probability (F06 §3.1), auto pairing with shuffle animation, random draw, format sheet.
+import 'dart:async';
+import 'dart:math' as math;
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/mock/providers.dart';
+import '../../../core/ui/ui.dart';
+import '../data/match_mock.dart';
+import '../domain/elo.dart';
+import 'widgets/shuffle_slot.dart';
+
+enum _Kind { md, xd, wd }
+
+class MatchSetupScreen extends ConsumerStatefulWidget {
+  const MatchSetupScreen({super.key, required this.id});
+  final String id;
+
+  @override
+  ConsumerState<MatchSetupScreen> createState() => _MatchSetupScreenState();
+}
+
+class _MatchSetupScreenState extends ConsumerState<MatchSetupScreen> {
+  final _rnd = math.Random();
+  List<String?> _team = [...defaultLineup];
+  _Kind _kind = _Kind.md;
+  bool _rated = true;
+  int _games = 3, _points = 21;
+  int _shuffleTick = 0, _landTick = 0;
+  final _landed = <int, int>{}; // per-slot land tick for manual picks
+  Timer? _flicker;
+  int _diceTurns = 0, _autoTurns = 0;
+
+  static const _kindLabel = {_Kind.md: 'Đôi nam', _Kind.xd: 'Đôi nam nữ', _Kind.wd: 'Đôi nữ'};
+
+  List<MatchPlayer> get _players => ref.read(checkedInPlayersProvider);
+  MatchPlayer _p(String id) => _players.firstWhere((p) => p.id == id);
+  bool _eligible(MatchPlayer p) => switch (_kind) { _Kind.md => p.male, _Kind.wd => !p.male, _Kind.xd => true };
+  bool get _full => _team.every((x) => x != null);
+
+  @override
+  void dispose() {
+    _flicker?.cancel();
+    super.dispose();
+  }
+
+  void _toggle(MatchPlayer p) {
+    if (_flicker != null) return;
+    if (!_eligible(p)) return showRallyToast(context, '${p.name} không phù hợp nội dung ${_kindLabel[_kind]}', icon: Symbols.block_rounded);
+    setState(() {
+      final k = _team.indexOf(p.id);
+      if (k >= 0) {
+        _team[k] = null;
+      } else {
+        final free = _team.indexOf(null);
+        if (free < 0) {
+          showRallyToast(context, 'Đủ 4 người rồi — bỏ chọn một người trước', icon: Symbols.info_rounded);
+          return;
+        }
+        _team[free] = p.id;
+        _landed[free] = (_landed[free] ?? 0) + 1;
+      }
+    });
+  }
+
+  void _shuffleTo(List<String> next, String msg) {
+    _flicker?.cancel();
+    setState(() => _shuffleTick++);
+    var ticks = 0;
+    final pool = [...next];
+    _flicker = Timer.periodic(const Duration(milliseconds: 110), (t) {
+      if (!mounted) return t.cancel();
+      ticks++;
+      if (ticks >= 5) {
+        t.cancel();
+        _flicker = null;
+        setState(() {
+          _team = [...next];
+          _landTick++;
+        });
+        showRallyToast(context, msg, icon: Symbols.auto_awesome_rounded);
+      } else {
+        pool.shuffle(_rnd);
+        setState(() => _team = [...pool]);
+      }
+    });
+  }
+
+  void _auto() {
+    if (_flicker != null) return;
+    final pool = [for (final p in _players.where(_eligible)) PairCandidate(id: p.id, elo: p.elo, waited: p.waited)];
+    final locked = _team.whereType<String>().where((id) => _eligible(_p(id))).toList();
+    final next = autoPair(locked: locked, pool: pool, keepOnA: 'TK');
+    if (next == null) return showRallyToast(context, 'Chưa đủ 4 người phù hợp nội dung này', icon: Symbols.group_off_rounded);
+    final elo = {for (final p in _players) p.id: p.elo};
+    final d = (((elo[next[0]]! + elo[next[1]]!) - (elo[next[2]]! + elo[next[3]]!)) / 2).abs().round();
+    setState(() => _autoTurns++);
+    _shuffleTo(next, 'Đã ghép cân bằng nhất · chênh $d Elo TB');
+  }
+
+  void _random() {
+    if (_flicker != null) return;
+    final pool = _players.where(_eligible).map((p) => p.id).toList()..shuffle(_rnd);
+    if (pool.length < 4) return showRallyToast(context, 'Chưa đủ 4 người phù hợp nội dung này', icon: Symbols.group_off_rounded);
+    setState(() => _diceTurns++);
+    _shuffleTo(pool.take(4).toList(), 'Bốc thăm ngẫu nhiên xong');
+  }
+
+  void _setKind(_Kind k) {
+    setState(() {
+      _kind = k;
+      _team = [for (final id in _team) id != null && _eligible(_p(id)) ? id : null];
+    });
+    if (k == _Kind.wd) showRallyToast(context, 'Mới có 2 nữ check-in — cần 4 người cho đôi nữ', icon: Symbols.info_rounded);
+  }
+
+  void _openFormat() {
+    var g = _games, pts = _points;
+    showRallySheet<void>(
+      context,
+      title: 'Thể thức trận',
+      subtitle: 'Luật tính điểm rally theo BWF',
+      child: StatefulBuilder(
+        builder: (ctx, setSheet) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('Số game', style: AppText.label),
+          const SizedBox(height: 8),
+          Wrap(spacing: 8, children: [
+            RallyChoiceChip(label: '1 game', selected: g == 1, onTap: () => setSheet(() => g = 1)),
+            RallyChoiceChip(label: 'Thắng 2/3 game', selected: g == 3, onTap: () => setSheet(() => g = 3)),
+          ]),
+          const SizedBox(height: 16),
+          Text('Điểm mỗi game', style: AppText.label),
+          const SizedBox(height: 8),
+          Wrap(spacing: 8, children: [
+            for (final v in const [11, 15, 21]) RallyChoiceChip(label: '$v', selected: pts == v, onTap: () => setSheet(() => pts = v)),
+          ]),
+          const SizedBox(height: 16),
+          RallyCard(
+            tone: CardTone.soft,
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const Icon(Symbols.info_rounded, size: 18, color: AppColors.court600),
+              const SizedBox(width: 8),
+              Expanded(child: Text('Từ 20–20 phải hơn 2 điểm; 29–29 thì ai chạm 30 thắng. Nghỉ 60 giây khi một đội chạm 11.', style: AppText.small.copyWith(color: AppColors.ink700, fontSize: 12.5))),
+            ]),
+          ),
+          const SizedBox(height: 16),
+          RallyButton(
+            label: 'Áp dụng',
+            expand: true,
+            onPressed: () {
+              Navigator.of(ctx).pop();
+              setState(() {
+                _games = g;
+                _points = pts;
+              });
+              showRallyToast(context, 'Đã cập nhật thể thức', icon: Symbols.scoreboard_rounded);
+            },
+          ),
+        ]),
+      ),
+    );
+  }
+
+  void _start() {
+    if (!_full) return showRallyToast(context, 'Chọn đủ 4 người trước khi bắt đầu', icon: Symbols.info_rounded);
+    context.push('/matches/tonight-1/live');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final session = ref.watch(tonightSessionProvider);
+    final players = ref.watch(checkedInPlayersProvider);
+    final sections = <Widget>[
+      _ContextCard(title: session.title, line: '${fmtTimeRange(session.start, session.end)} · Tân Phong · ${session.courts}', checkedIn: '${session.registered.length}/${session.capacity}'),
+      Column(children: [
+        RallySegmented<_Kind>(segments: _kindLabel, value: _kind, onChanged: _setKind),
+        const SizedBox(height: 10),
+        IntrinsicHeight(
+          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Expanded(child: _RatedCard(rated: _rated, onChanged: (v) => setState(() => _rated = v))),
+            const SizedBox(width: 10),
+            Expanded(child: _FormatCard(label: '${_games == 3 ? '3 game' : '1 game'} · chạm $_points', onTap: _openFormat)),
+          ]),
+        ),
+      ]),
+      _Arena(team: _team, lookup: _p, shuffleTick: _shuffleTick, landTick: _landTick, landed: _landed),
+      _Forecast(team: _team, lookup: _p, rated: _rated),
+      Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        SectionHeader(
+          title: 'Đã check-in (${players.where(_eligible).length} phù hợp)',
+          icon: Symbols.how_to_reg_rounded,
+          trailing: Tooltip(
+            message: 'Bốc thăm ngẫu nhiên',
+            child: GestureDetector(
+              onTap: _random,
+              child: Container(
+                height: 34,
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                decoration: BoxDecoration(color: AppColors.ink100, borderRadius: BorderRadius.circular(AppRadius.buttonSm)),
+                child: AnimatedRotation(turns: _diceTurns.toDouble(), duration: 700.ms, curve: AppMotion.easeOut, child: const Icon(Symbols.casino_rounded, size: 20)),
+              ),
+            ),
+          ),
+        ),
+        for (var r = 0; r < players.length; r += 2) ...[
+          if (r > 0) const SizedBox(height: 8),
+          IntrinsicHeight(
+            child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              for (var c = r; c < r + 2; c++) ...[
+                if (c > r) const SizedBox(width: 8),
+                Expanded(child: c < players.length ? _Pick(player: players[c], slot: _team.indexOf(players[c].id), eligible: _eligible(players[c]), onTap: () => _toggle(players[c])) : const SizedBox()),
+              ],
+            ]),
+          ),
+        ],
+        const SizedBox(height: 12),
+        _AutoButton(turns: _autoTurns, onTap: _auto),
+        const SizedBox(height: 8),
+        Center(child: Text('Chọn 4 người cân Elo nhất, ưu tiên người chờ lâu', style: AppText.small.copyWith(fontSize: 11.5))),
+      ]),
+    ];
+    return RallyPage(
+      appBar: RallyAppBar(
+        kicker: 'Buổi T5 · ${fmtDate(session.start)} · Sân 3',
+        title: 'Ghép cặp & tạo trận',
+        showBack: true,
+        actions: [RallyIconButton(icon: Symbols.more_vert_rounded, tooltip: 'Tuỳ chọn', onPressed: () => comingSoon(context, 'Tuỳ chọn trận'))],
+      ),
+      bottomBar: ActionBar(children: [
+        SizedBox(
+          width: 56,
+          child: RallyButton(label: '', icon: Symbols.bookmark_rounded, variant: ButtonVariant.outline, size: ButtonSize.lg, onPressed: () => showRallyToast(context, 'Đã lưu nháp · trận xếp hàng chờ sân 3', icon: Symbols.bookmark_rounded)),
+        ),
+        Expanded(
+          child: AnimatedOpacity(
+            duration: AppMotion.fast,
+            opacity: _full ? 1 : .5,
+            child: RallyButton(label: 'Bắt đầu trận & ghi điểm', icon: Symbols.play_circle_rounded, size: ButtonSize.lg, expand: true, onPressed: _start),
+          ),
+        ),
+      ]),
+      children: [
+        for (var i = 0; i < sections.length; i++)
+          sections[i].animate(delay: AppMotion.stagger * i).fadeIn(duration: 500.ms, curve: AppMotion.easeOut).slideY(begin: .06, end: 0, duration: 600.ms, curve: AppMotion.easeOut),
+      ],
+    );
+  }
+}
+
+class _ContextCard extends StatelessWidget {
+  const _ContextCard({required this.title, required this.line, required this.checkedIn});
+  final String title, line, checkedIn;
+  @override
+  Widget build(BuildContext context) => RallyCard(
+        onTap: () => context.canPop() ? context.pop() : context.go('/sessions/tonight'),
+        child: Row(children: [
+          const IconTile(icon: Symbols.sports_tennis_rounded, bg: AppColors.court100, fg: AppColors.court600, filled: true),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('CLB SMASHERS Q7', style: AppText.micro.copyWith(color: AppColors.court600, letterSpacing: .8)),
+              Text(title, style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w800), maxLines: 1, overflow: TextOverflow.ellipsis),
+              Text(line, style: AppText.num(12, weight: FontWeight.w500, color: AppColors.muted), maxLines: 1, overflow: TextOverflow.ellipsis),
+            ]),
+          ),
+          Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+            const RallyChip(label: 'Sân 3 trống', tone: ChipTone.limeSoft, leading: LiveDot(color: AppColors.lime600, size: 6)),
+            const SizedBox(height: 4),
+            Text.rich(TextSpan(style: AppText.small.copyWith(fontSize: 11.5, fontWeight: FontWeight.w600), children: [
+              TextSpan(text: checkedIn, style: AppText.num(11.5, color: AppColors.ink900)),
+              const TextSpan(text: ' đã check-in'),
+            ])),
+          ]),
+        ]),
+      );
+}
+
+class _RatedCard extends StatelessWidget {
+  const _RatedCard({required this.rated, required this.onChanged});
+  final bool rated;
+  final ValueChanged<bool> onChanged;
+  @override
+  Widget build(BuildContext context) => RallyCard(
+        padding: const EdgeInsets.all(12),
+        onTap: () => onChanged(!rated),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            Expanded(child: Text('TÍNH CHẤT', style: AppText.micro.copyWith(letterSpacing: .8))),
+            SizedBox(height: 28, child: FittedBox(child: Switch.adaptive(value: rated, onChanged: onChanged, activeTrackColor: AppColors.court600))),
+          ]),
+          const SizedBox(height: 6),
+          Row(children: [
+            const IconTile(icon: Symbols.military_tech_rounded, bg: AppColors.lime100, fg: AppColors.limeText, size: 32, filled: true),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(rated ? 'Xếp hạng' : 'Giao hữu', style: AppText.label),
+                Text(rated ? 'Elo · K = 32' : 'Không tính Elo', style: AppText.num(11, weight: FontWeight.w500, color: AppColors.muted)),
+              ]),
+            ),
+          ]),
+        ]),
+      );
+}
+
+class _FormatCard extends StatelessWidget {
+  const _FormatCard({required this.label, required this.onTap});
+  final String label;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) => RallyCard(
+        padding: const EdgeInsets.all(12),
+        onTap: onTap,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          SizedBox(
+            height: 28,
+            child: Row(children: [
+              Expanded(child: Text('THỂ THỨC', style: AppText.micro.copyWith(letterSpacing: .8))),
+              Text('Đổi', style: AppText.smallStrong.copyWith(color: AppColors.court600, fontSize: 11.5)),
+            ]),
+          ),
+          const SizedBox(height: 6),
+          Row(children: [
+            const IconTile(icon: Symbols.scoreboard_rounded, size: 32),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(label, style: AppText.label, maxLines: 1, overflow: TextOverflow.ellipsis),
+                Text('Deuce +2 · tối đa 30', style: AppText.small.copyWith(fontSize: 11)),
+              ]),
+            ),
+          ]),
+        ]),
+      );
+}
+
+class _Arena extends StatelessWidget {
+  const _Arena({required this.team, required this.lookup, required this.shuffleTick, required this.landTick, required this.landed});
+  final List<String?> team;
+  final MatchPlayer Function(String) lookup;
+  final int shuffleTick, landTick;
+  final Map<int, int> landed;
+
+  @override
+  Widget build(BuildContext context) {
+    final full = team.every((x) => x != null);
+    int elo(int i) => lookup(team[i]!).elo;
+    final sumA = full ? elo(0) + elo(1) : null, sumB = full ? elo(2) + elo(3) : null;
+    final avgA = sumA == null ? null : sumA / 2, avgB = sumB == null ? null : sumB / 2;
+    final e = full ? expectedScore(avgA!, avgB!) : .5;
+    final pA = (e * 100).round();
+    return RallyHeroCard(
+      padding: const EdgeInsets.all(14),
+      child: Column(children: [
+        Row(children: [
+          const Icon(Symbols.stadium_rounded, size: 18, color: AppColors.lime400),
+          const SizedBox(width: 6),
+          Expanded(child: Text('SÂN 3 · ĐỘI HÌNH', style: AppText.micro.copyWith(color: AppColors.lime400, letterSpacing: .8))),
+          Text('Chạm người bên dưới để đổi', style: AppText.small.copyWith(color: Colors.white54, fontSize: 11)),
+        ]),
+        const SizedBox(height: 10),
+        _TeamBox(label: 'ĐỘI A', accent: AppColors.court500, posColor: AppColors.court600, sum: sumA, avg: avgA, slots: [0, 1], team: team, lookup: lookup, shuffleTick: shuffleTick, landTick: landTick, landed: landed),
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          child: Column(children: [
+            Row(children: [
+              Expanded(child: _Prob(value: full ? pA : null, color: AppColors.court400, alignEnd: true)),
+              Container(
+                width: 40,
+                height: 40,
+                margin: const EdgeInsets.symmetric(horizontal: 12),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: AppColors.lime400,
+                  shape: BoxShape.circle,
+                  boxShadow: [BoxShadow(color: AppColors.lime400.withValues(alpha: .12), spreadRadius: 6)],
+                ),
+                child: Text('VS', style: AppText.num(13, weight: FontWeight.w800, color: AppColors.ink900)),
+              ),
+              Expanded(child: _Prob(value: full ? 100 - pA : null, color: AppColors.gold400, alignEnd: false)),
+            ]),
+            const SizedBox(height: 8),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(99),
+              child: SizedBox(
+                height: 12,
+                child: TweenAnimationBuilder<double>(
+                  tween: Tween(begin: .5, end: e),
+                  duration: 1100.ms,
+                  curve: AppMotion.easeOut,
+                  builder: (_, v, _) => Row(children: [
+                    Expanded(
+                      flex: (v * 1000).round().clamp(1, 999),
+                      child: const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(colors: [AppColors.court600, AppColors.court400]))),
+                    ),
+                    Expanded(
+                      flex: ((1 - v) * 1000).round().clamp(1, 999),
+                      child: const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(colors: [AppColors.gold400, AppColors.gold500]))),
+                    ),
+                  ]),
+                ),
+              ),
+            ).animate(onPlay: (c) => c.repeat()).shimmer(duration: 2200.ms, color: Colors.white.withValues(alpha: .35)),
+            const SizedBox(height: 8),
+            Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              const Icon(Symbols.balance_rounded, size: 18, color: AppColors.lime400),
+              const SizedBox(width: 4),
+              Flexible(
+                child: Text(
+                  full ? balanceLabel(avgA!, avgB!) : 'Cần thêm ${team.where((x) => x == null).length} người',
+                  style: AppText.small.copyWith(color: Colors.white.withValues(alpha: .75)),
+                ),
+              ),
+            ]),
+          ]),
+        ),
+        _TeamBox(label: 'ĐỘI B', accent: AppColors.gold400, posColor: AppColors.gold600, sum: sumB, avg: avgB, slots: [2, 3], team: team, lookup: lookup, shuffleTick: shuffleTick, landTick: landTick, landed: landed),
+      ]),
+    );
+  }
+}
+
+class _Prob extends StatelessWidget {
+  const _Prob({required this.value, required this.color, required this.alignEnd});
+  final int? value;
+  final Color color;
+  final bool alignEnd;
+  @override
+  Widget build(BuildContext context) => Column(crossAxisAlignment: alignEnd ? CrossAxisAlignment.end : CrossAxisAlignment.start, children: [
+        value == null
+            ? Text('—', style: AppText.num(26, color: color, height: 28 / 26))
+            : TweenAnimationBuilder<double>(
+                tween: Tween(begin: 50, end: value!.toDouble()),
+                duration: 900.ms,
+                curve: Curves.easeOutCubic,
+                builder: (_, v, _) => Text('${v.round()}%', style: AppText.num(26, color: color, height: 28 / 26)),
+              ),
+        Text('khả năng thắng', style: AppText.small.copyWith(color: Colors.white54, fontSize: 10.5, fontWeight: FontWeight.w600)),
+      ]);
+}
+
+class _TeamBox extends StatelessWidget {
+  const _TeamBox({
+    required this.label,
+    required this.accent,
+    required this.posColor,
+    required this.sum,
+    required this.avg,
+    required this.slots,
+    required this.team,
+    required this.lookup,
+    required this.shuffleTick,
+    required this.landTick,
+    required this.landed,
+  });
+  final String label;
+  final Color accent, posColor;
+  final int? sum;
+  final double? avg;
+  final List<int> slots;
+  final List<String?> team;
+  final MatchPlayer Function(String) lookup;
+  final int shuffleTick, landTick;
+  final Map<int, int> landed;
+
+  @override
+  Widget build(BuildContext context) => ClipRRect(
+        borderRadius: BorderRadius.circular(18),
+        child: Container(
+        padding: const EdgeInsets.fromLTRB(12, 10, 10, 10),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: .06),
+          border: Border(left: BorderSide(color: accent, width: 3)),
+        ),
+        child: Column(children: [
+          Row(children: [
+            Expanded(child: Text(label, style: AppText.label.copyWith(color: Colors.white, letterSpacing: .6))),
+            Text.rich(TextSpan(style: AppText.small.copyWith(color: Colors.white60, fontSize: 11.5), children: [
+              const TextSpan(text: 'Tổng '),
+              TextSpan(text: sum == null ? '—' : fmtElo(sum!), style: AppText.num(11.5, color: Colors.white)),
+              const TextSpan(text: ' · TB '),
+              TextSpan(text: avg == null ? '—' : fmtElo(avg!), style: AppText.num(11.5, color: Colors.white)),
+            ])),
+          ]),
+          const SizedBox(height: 8),
+          Row(children: [
+            for (final s in slots) ...[
+              if (s != slots.first) const SizedBox(width: 8),
+              Expanded(
+                child: ShuffleSlot(
+                  index: s,
+                  shuffleTick: shuffleTick,
+                  landTick: landTick + (landed[s] ?? 0),
+                  child: _PSlot(id: team[s], pos: s % 2 + 1, posColor: posColor, lookup: lookup),
+                ),
+              ),
+            ],
+          ]),
+        ]),
+      ),
+      );
+}
+
+class _PSlot extends StatelessWidget {
+  const _PSlot({required this.id, required this.pos, required this.posColor, required this.lookup});
+  final String? id;
+  final int pos;
+  final Color posColor;
+  final MatchPlayer Function(String) lookup;
+  @override
+  Widget build(BuildContext context) {
+    final p = id == null ? null : lookup(id!);
+    return Stack(clipBehavior: Clip.none, children: [
+      Container(
+        height: 60,
+        padding: const EdgeInsets.symmetric(horizontal: 10),
+        decoration: BoxDecoration(
+          color: p == null ? Colors.transparent : Colors.white,
+          borderRadius: BorderRadius.circular(14),
+          border: p == null ? Border.all(color: Colors.white.withValues(alpha: .25), width: 1.5) : null,
+        ),
+        child: p == null
+            ? Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                Icon(Symbols.person_add_rounded, size: 18, color: Colors.white.withValues(alpha: .6)),
+                const SizedBox(width: 4),
+                Text('Chọn người', style: AppText.smallStrong.copyWith(color: Colors.white.withValues(alpha: .6), fontSize: 12.5)),
+              ])
+            : Row(children: [
+                RallyAvatar(initials: p.initials, tint: p.tint, me: p.isMe, size: AvatarSize.sm),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(p.name, style: AppText.label.copyWith(fontSize: 12.5), maxLines: 1, overflow: TextOverflow.ellipsis),
+                    Text.rich(
+                      TextSpan(style: AppText.small.copyWith(fontSize: 10.5), children: [
+                        TextSpan(text: p.player.tier, style: const TextStyle(fontWeight: FontWeight.w600)),
+                        const TextSpan(text: ' · '),
+                        TextSpan(text: fmtElo(p.elo), style: AppText.num(10.5, weight: FontWeight.w500, color: AppColors.muted)),
+                      ]),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ]),
+                ),
+              ]),
+      ),
+      Positioned(
+        top: -6,
+        left: -6,
+        child: Container(
+          width: 18,
+          height: 18,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(color: posColor, shape: BoxShape.circle),
+          child: Text('$pos', style: AppText.num(10, color: Colors.white)),
+        ),
+      ),
+    ]);
+  }
+}
+
+class _Forecast extends StatelessWidget {
+  const _Forecast({required this.team, required this.lookup, required this.rated});
+  final List<String?> team;
+  final MatchPlayer Function(String) lookup;
+  final bool rated;
+
+  @override
+  Widget build(BuildContext context) {
+    final full = team.every((x) => x != null);
+    Widget body;
+    if (!full) {
+      body = _note('Chọn đủ 4 người để xem dự báo');
+    } else if (!rated) {
+      body = _note('Trận giao hữu — không tính Elo');
+    } else {
+      final ps = [for (final id in team) lookup(id!)];
+      final e = expectedScore((ps[0].elo + ps[1].elo) / 2, (ps[2].elo + ps[3].elo) / 2);
+      final winA = eloDelta(e, won: true), winB = eloDelta(1 - e, won: true);
+      body = Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Expanded(child: _col('Nếu A thắng', AppColors.court600, winA, ps.sublist(0, 2), ps.sublist(2))),
+        const SizedBox(width: 8),
+        Expanded(child: _col('Nếu B thắng', AppColors.goldText, winB, ps.sublist(2), ps.sublist(0, 2))),
+      ]);
+    }
+    return RallyCard(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        SectionHeader(title: 'Dự kiến biến động Elo', icon: Symbols.trending_up_rounded, trailing: const RallyChip(label: 'K = 32')),
+        AnimatedSwitcher(duration: AppMotion.base, child: KeyedSubtree(key: ValueKey('${team.join()}$rated'), child: body)),
+        const SizedBox(height: 8),
+        Text('Δ = 32 × (kết quả − khả năng thắng theo Elo TB đội). Cả hai người cùng đội nhận cùng mức.', style: AppText.small.copyWith(fontSize: 11)),
+      ]),
+    );
+  }
+
+  Widget _note(String t) => Padding(padding: const EdgeInsets.symmetric(vertical: 12), child: Center(child: Text(t, style: AppText.small)));
+
+  Widget _col(String label, Color color, int d, List<MatchPlayer> winners, List<MatchPlayer> losers) => RallyCard(
+        tone: CardTone.soft,
+        padding: const EdgeInsets.all(10),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(label, style: AppText.smallStrong.copyWith(color: color, fontSize: 11.5, fontWeight: FontWeight.w800)),
+          const SizedBox(height: 6),
+          for (final p in winners) _row(p.name, '+$d', AppColors.limeText, false),
+          for (final p in losers) _row(p.name, '−$d', AppColors.coral600, true),
+        ]),
+      );
+
+  Widget _row(String name, String v, Color c, bool muted) => Padding(
+        padding: const EdgeInsets.only(bottom: 2),
+        child: Row(children: [
+          Expanded(child: Text(name, style: AppText.body.copyWith(fontSize: 12.5, color: muted ? AppColors.muted : AppColors.text), overflow: TextOverflow.ellipsis)),
+          Text(v, style: AppText.num(12.5, color: c)),
+        ]),
+      );
+}
+
+class _Pick extends StatelessWidget {
+  const _Pick({required this.player, required this.slot, required this.eligible, required this.onTap});
+  final MatchPlayer player;
+  final int slot;
+  final bool eligible;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) {
+    final sel = slot >= 0;
+    final inA = slot >= 0 && slot < 2;
+    return AnimatedOpacity(
+      duration: AppMotion.fast,
+      opacity: eligible ? 1 : .4,
+      child: GestureDetector(
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: AppMotion.fast,
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: sel ? AppColors.court50 : Colors.white,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: sel ? AppColors.court600 : AppColors.line, width: 1.5),
+          ),
+          child: Row(children: [
+            RallyAvatar(initials: player.initials, tint: player.tint, me: player.isMe, size: AvatarSize.sm),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(player.isMe ? 'Bạn' : player.name, style: AppText.label.copyWith(fontSize: 12.5), maxLines: 1, overflow: TextOverflow.ellipsis),
+                Text('${fmtElo(player.elo)} · ${eligible ? 'chờ ${player.waited} lượt' : 'không phù hợp'}',
+                    style: AppText.num(10.5, weight: FontWeight.w500, color: AppColors.muted), maxLines: 1, overflow: TextOverflow.ellipsis),
+              ]),
+            ),
+            AnimatedContainer(
+              duration: AppMotion.fast,
+              width: 22,
+              height: 22,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(color: !sel ? AppColors.ink100 : (inA ? AppColors.court600 : AppColors.gold600), shape: BoxShape.circle),
+              child: sel
+                  ? Text('${inA ? 'A' : 'B'}${slot % 2 + 1}', style: AppText.num(10, color: Colors.white))
+                  : const Icon(Symbols.add_rounded, size: 14, color: AppColors.muted),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+class _AutoButton extends StatelessWidget {
+  const _AutoButton({required this.turns, required this.onTap});
+  final int turns;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+        onTap: onTap,
+        child: Container(
+          height: 48,
+          decoration: BoxDecoration(color: AppColors.ink900, borderRadius: BorderRadius.circular(AppRadius.button)),
+          child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            AnimatedRotation(turns: turns.toDouble(), duration: 700.ms, curve: AppMotion.easeOut, child: const Icon(Symbols.auto_awesome_rounded, color: AppColors.lime400, size: 20)),
+            const SizedBox(width: 8),
+            Text('Ghép cặp tự động', style: AppText.button.copyWith(color: Colors.white)),
+          ]),
+        ),
+      );
+}

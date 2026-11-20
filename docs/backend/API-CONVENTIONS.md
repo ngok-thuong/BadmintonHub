@@ -1,0 +1,79 @@
+# Quy ước API
+
+> Áp dụng cho mọi endpoint trong [API-CATALOG.md](API-CATALOG.md). OpenAPI (`/openapi.json`) là **nguồn sự thật** cho contract giữa FE và BE (CLAUDE.md).
+
+## 1. Chung
+- Base URL: `https://api.<domain>/api/v1`. Mọi body dùng JSON UTF-8. Thời gian trả về theo ISO 8601 có offset (`2026-11-19T19:30:00+07:00`), lưu trong DB dạng UTC.
+- **Tên gọi:** path dùng `kebab-case` và danh từ số nhiều (`/expense-requests`). Field JSON dùng `snake_case`, trùng với tên cột ERD.
+- **Tiền:** số nguyên VND (`"amount": 65000`), không gửi chuỗi, không có số thập phân.
+- **ID:** UUID. Riêng mã hiển thị như `EXP-1042`, `8QXK2M` là field riêng (`code`).
+- **Hành động không thuần CRUD:** dùng sub-resource kiểu động từ, đặt sau dấu `:` hoặc `/`, ví dụ `POST /expense-requests/{id}:approve`, `POST /sessions/{id}/settle`. Trong cùng một module chọn một kiểu và dùng nhất quán (catalog đang dùng cả hai).
+- **Header bắt buộc từ app:** `Authorization: Bearer <access>`, `X-App-Version`, `X-Platform: ios|android`, `X-Installation-Id`, `Accept-Language: vi`.
+
+## 2. Mã HTTP và định dạng lỗi
+```json
+{
+  "code": "SESSION_FULL",
+  "message": "Buổi đã đủ 8/8 người. Bạn có thể vào hàng chờ.",
+  "details": { "capacity": 8, "waitlist_available": true },
+  "trace": "SC-409-8QXK"
+}
+```
+
+| HTTP | Khi nào |
+|---|---|
+| 200 / 201 / 204 | Thành công; tạo mới; không có nội dung |
+| 400 | JSON sai cú pháp |
+| 401 `AUTH_REQUIRED` / `TOKEN_EXPIRED` | Chưa đăng nhập hoặc access token hết hạn (app tự refresh) |
+| 403 `PERMISSION_DENIED`, `STEP_UP_REQUIRED`, `MEMBER_RESTRICTED`, `PLAN_REQUIRED` | Thiếu quyền, cần xác thực lại, đang bị hạn chế do nợ, cần gói Pro |
+| 404 `*_NOT_FOUND` | Không tồn tại **hoặc** không được phép biết là có (tránh lộ sự tồn tại) |
+| 409 nghiệp vụ, ví dụ `SESSION_FULL`, `COURT_UNAVAILABLE`, `ALREADY_REGISTERED`, `CHAIRMAN_REQUIRED` | Xung đột trạng thái |
+| 410 `INVITE_EXPIRED`, `INVITE_REVOKED` | Tài nguyên đã hết hạn |
+| 422 `VALIDATION_ERROR` (kèm `details.fields`), các lỗi quy tắc như `ELO_OUT_OF_RANGE`, `IDEMPOTENCY_MISMATCH` | Dữ liệu không hợp lệ |
+| 429 `RATE_LIMITED` (kèm header `Retry-After`) | Vượt rate-limit |
+| 5xx | Lỗi server; luôn có `trace` |
+
+- `message` viết bằng tiếng Việt và hiển thị được ngay cho người dùng. App vẫn nên map theo `code` để dịch.
+- Danh sách `code` lấy từ cột "Lỗi chính" của catalog, gom vào `app/core/errors.py`.
+
+## 3. Phân trang, lọc, sắp xếp
+- **Cursor:** `?limit=20&cursor=<opaque>`, trả về `{ "items": [...], "next_cursor": "…" | null }`. Cursor là base64 của `(sort_key, id)`. Không dùng offset cho danh sách lớn.
+- `limit` mặc định 20, tối đa 100.
+- **Lọc:** dùng query param đặt tên rõ ràng (`?status=pending&from=2026-11-01`). Khoảng thời gian tối đa 93 ngày (`RANGE_TOO_LARGE`).
+- **Sắp xếp:** `?sort=-created_at`; mỗi endpoint chỉ cho các key nằm trong danh sách cho phép.
+
+## 4. Idempotency
+- **Bắt buộc** gửi `Idempotency-Key: <uuid>` cho các endpoint tạo tiền hoặc giữ chỗ:
+  - `POST /funds/{id}/payment-intents`, `…/expense-requests`, `:pay`, `/journal-entries/{id}:reverse`;
+  - `POST /invites/{code}/accept`, `/sessions/{id}/registrations`;
+  - `POST /bookings`, `POST /billing/verify`.
+- Server lưu kết quả 24 giờ (DATABASE §4). Gọi lại cùng key và cùng body thì nhận đúng response cũ; cùng key mà body khác thì nhận `422 IDEMPOTENCY_MISMATCH`.
+
+## 5. Xác thực lại (step-up)
+1. Gọi `POST /me/step-up` với `{purpose, payload_hash}` để nhận `{challenge_id, methods: ["biometric","otp"], nonce}`.
+2. Gọi `POST /me/step-up/{id}:complete` với `{signature | otp}` để nhận `{step_up_token, expires_in: 300}`.
+3. Gửi request chính kèm header `X-Step-Up-Token`. Thiếu token hoặc token không hợp lệ thì nhận `403 STEP_UP_REQUIRED`, kèm `details.purpose`.
+
+`payload_hash = base64(sha256(canonical_json(body)))`, trong đó canonical_json sắp xếp key và không có khoảng trắng.
+
+## 6. Realtime
+- **WebSocket** tại `wss://api.<domain>/api/v1/ws`. Message đầu tiên phải là `{"type":"auth","token":"<access>"}`.
+- Đăng ký kênh: `{"type":"sub","channel":"match:{id}"}`. Server kiểm quyền trên từng kênh.
+
+| Kênh | Sự kiện | Ai nghe |
+|---|---|---|
+| `match:{id}` | `score`, `serve`, `game_end`, `match_end`, `confirmed` | Thành viên CLB của trận |
+| `session:{id}` | `slots` (số slot và hàng chờ), `checkin`, `pairing` | Người xem buổi |
+| `club:{id}:fund` | `topup_received`, `expense_status` | Thủ quỹ, Chủ nhiệm, người tạo phiếu |
+| `user:{id}` | `notification` (badge số chưa đọc) | Chính người đó |
+
+- Heartbeat: client `ping` mỗi 25 giây; server đóng kết nối nếu quá 60 giây không nhận gì. Khi kết nối lại, client gọi REST để lấy trạng thái đầy đủ.
+- Fallback: `GET /matches/{id}/live` dạng SSE cho môi trường chặn WebSocket.
+
+## 7. Version và tương thích
+- Mọi endpoint nằm dưới `/api/v1`. Các thay đổi **không phá vỡ** (thêm field, thêm endpoint) được làm trực tiếp. Thay đổi phá vỡ thì tạo `/api/v2` cho endpoint đó, và giữ `v1` tối thiểu 6 tháng.
+- App gửi `X-App-Version`. Nếu nhỏ hơn mức tối thiểu, server trả `426 APP_UPDATE_REQUIRED`, kèm link CH Play hoặc App Store.
+- CI so sánh `openapi.json` với bản trước. PR nào xoá hoặc đổi kiểu một field sẽ bị chặn.
+
+## 8. Upload media
+`POST /media/presign` với `{kind, mime, size}` nhận `{media_key, upload_url, headers, expires_in}`. Client PUT file thẳng lên S3, sau đó gọi `POST /media/{key}:finalize`. Chỉ sau bước finalize, `media_key` mới gắn được vào bài viết, hồ sơ hay chứng từ.
