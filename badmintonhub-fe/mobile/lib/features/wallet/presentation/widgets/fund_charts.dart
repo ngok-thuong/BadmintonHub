@@ -39,23 +39,25 @@ class _CashflowChartState extends State<CashflowChart> with SingleTickerProvider
     if (MediaQuery.disableAnimationsOf(context)) _c.value = 1;
     return AspectRatio(
       aspectRatio: 320 / 150,
-      child: LayoutBuilder(builder: (context, box) {
-        return GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTapUp: (d) {
-            final gw = box.maxWidth * (296 / 320) / widget.months.length;
-            final i = (d.localPosition.dx / gw).floor();
-            if (i >= 0 && i < widget.months.length) widget.onSelect(i);
-          },
-          child: AnimatedBuilder(
-            animation: _c,
-            builder: (_, _) => CustomPaint(
-              size: Size(box.maxWidth, box.maxHeight),
-              painter: _BarsPainter(months: widget.months, selected: widget.selected, t: _c.value),
+      child: LayoutBuilder(
+        builder: (context, box) {
+          return GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTapUp: (d) {
+              final gw = box.maxWidth * (296 / 320) / widget.months.length;
+              final i = (d.localPosition.dx / gw).floor();
+              if (i >= 0 && i < widget.months.length) widget.onSelect(i);
+            },
+            child: AnimatedBuilder(
+              animation: _c,
+              builder: (_, _) => CustomPaint(
+                size: Size(box.maxWidth, box.maxHeight),
+                painter: _BarsPainter(months: widget.months, selected: widget.selected, t: _c.value),
+              ),
             ),
-          ),
-        );
-      }),
+          );
+        },
+      ),
     );
   }
 }
@@ -92,10 +94,7 @@ class _BarsPainter extends CustomPainter {
       final m = months[i];
       final x = i * gw + gw / 2;
       if (i == selected) {
-        canvas.drawRRect(
-          RRect.fromRectAndRadius(Rect.fromLTWH(x - 22 * s, 6 * s, 44 * s, base - 2 * s), Radius.circular(10 * s)),
-          Paint()..color = AppColors.ink100,
-        );
+        canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(x - 22 * s, 6 * s, 44 * s, base - 2 * s), Radius.circular(10 * s)), Paint()..color = AppColors.ink100);
       }
       double grow(int delayMs) {
         final local = ((t * total - delayMs) / 900).clamp(0.0, 1.0);
@@ -104,14 +103,19 @@ class _BarsPainter extends CustomPainter {
 
       final hi = m.income / _max * h * grow(i * 90);
       final ho = m.expense / _max * h * grow(i * 90 + 60);
-      canvas.drawRRect(RRect.fromRectAndCorners(Rect.fromLTWH(x - 15 * s, base - hi, 13 * s, hi), topLeft: Radius.circular(4 * s), topRight: Radius.circular(4 * s)), Paint()..color = AppColors.court600);
-      canvas.drawRRect(RRect.fromRectAndCorners(Rect.fromLTWH(x + 2 * s, base - ho, 13 * s, ho), topLeft: Radius.circular(4 * s), topRight: Radius.circular(4 * s)), Paint()..color = AppColors.coral500);
+      // SVG rect rx=4 rounds all four corners; scaleY from the bottom edge (transform-origin 50% 100%).
+      RRect bar(double left, double hh) => RRect.fromRectAndRadius(Rect.fromLTWH(left, base - hh, 13 * s, hh), Radius.circular(math.min(4 * s, hh.abs() / 2)));
+      if (hi > 0) canvas.drawRRect(bar(x - 15 * s, hi), Paint()..color = AppColors.court600);
+      if (ho > 0) canvas.drawRRect(bar(x + 2 * s, ho), Paint()..color = AppColors.coral500);
       _text(canvas, m.label, Offset(x, base + 6 * s), AppText.smallStrong.copyWith(fontSize: 10.5 * s, color: i == selected ? AppColors.ink900 : AppColors.muted), center: true);
     }
   }
 
   void _text(Canvas c, String s, Offset at, TextStyle style, {bool right = false, bool center = false}) {
-    final tp = TextPainter(text: TextSpan(text: s, style: style), textDirection: TextDirection.ltr)..layout();
+    final tp = TextPainter(
+      text: TextSpan(text: s, style: style),
+      textDirection: TextDirection.ltr,
+    )..layout();
     final dx = right ? at.dx - tp.width : (center ? at.dx - tp.width / 2 : at.dx);
     tp.paint(c, Offset(dx, at.dy));
   }
@@ -128,20 +132,23 @@ class ExpenseDonut extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-        width: size,
-        height: size,
-        child: TweenAnimationBuilder<double>(
-          tween: Tween(begin: 0, end: 1),
-          duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 1900),
-          builder: (_, t, child) => CustomPaint(painter: _DonutPainter(slices, t), child: child),
-          child: Center(
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Text('1,64tr', style: AppText.num(17)),
-              Text('tổng chi', style: AppText.small.copyWith(fontSize: 10.5, fontWeight: FontWeight.w600)),
-            ]),
-          ),
+    width: size,
+    height: size,
+    child: TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 1900),
+      builder: (_, t, child) => CustomPaint(painter: _DonutPainter(slices, t), child: child),
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text('1,64tr', style: AppText.num(17)),
+            Text('tổng chi', style: AppText.small.copyWith(fontSize: 10.5, fontWeight: FontWeight.w600)),
+          ],
         ),
-      );
+      ),
+    ),
+  );
 }
 
 class _DonutPainter extends CustomPainter {
@@ -153,10 +160,16 @@ class _DonutPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final stroke = size.width * .12;
     final rect = Rect.fromCircle(center: size.center(Offset.zero), radius: size.width * .4);
-    canvas.drawArc(rect, 0, math.pi * 2, false, Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = stroke
-      ..color = AppColors.ink100);
+    canvas.drawArc(
+      rect,
+      0,
+      math.pi * 2,
+      false,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = stroke
+        ..color = AppColors.ink100,
+    );
     const total = 1900.0;
     var acc = 0.0;
     for (var i = 0; i < slices.length; i++) {
@@ -164,10 +177,16 @@ class _DonutPainter extends CustomPainter {
       final local = ((t * total - i * 220) / 1100).clamp(0.0, 1.0);
       final len = (p - 1.4) * AppMotion.easeOut.transform(local);
       if (len > 0) {
-        canvas.drawArc(rect, -math.pi / 2 + acc / 100 * math.pi * 2, len / 100 * math.pi * 2, false, Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = stroke
-          ..color = Color(slices[i].colorValue));
+        canvas.drawArc(
+          rect,
+          -math.pi / 2 + acc / 100 * math.pi * 2,
+          len / 100 * math.pi * 2,
+          false,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = stroke
+            ..color = Color(slices[i].colorValue),
+        );
       }
       acc += p;
     }
@@ -197,26 +216,33 @@ class FundSplitBar extends StatelessWidget {
           builder: (_, t, _) {
             final a = AppMotion.easeOut.transform((t * 1700 / 1200).clamp(0, 1));
             final b = AppMotion.easeOut.transform(((t * 1700 - 500) / 1200).clamp(0, 1));
-            return LayoutBuilder(builder: (_, c) {
-              final w = c.maxWidth - 3;
-              return Row(children: [
-                Container(width: w * available / total * a, decoration: BoxDecoration(color: AppColors.lime400, borderRadius: BorderRadius.circular(99))),
-                const SizedBox(width: 3),
-                Container(
-                  width: w * held / total * b,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(99),
-                    gradient: const LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment(-.7, -.2),
-                      colors: [AppColors.gold400, AppColors.gold400, Color(0xFFE8AE1C), Color(0xFFE8AE1C)],
-                      stops: [0, .5, .5, 1],
-                      tileMode: TileMode.repeated,
+            return LayoutBuilder(
+              builder: (_, c) {
+                final w = c.maxWidth - 3;
+                return Row(
+                  children: [
+                    Container(
+                      width: w * available / total * a,
+                      decoration: BoxDecoration(color: AppColors.lime400, borderRadius: BorderRadius.circular(99)),
                     ),
-                  ),
-                ),
-              ]);
-            });
+                    const SizedBox(width: 3),
+                    Container(
+                      width: w * held / total * b,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(99),
+                        gradient: const LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment(-.7, -.2),
+                          colors: [AppColors.gold400, AppColors.gold400, Color(0xFFE8AE1C), Color(0xFFE8AE1C)],
+                          stops: [0, .5, .5, 1],
+                          tileMode: TileMode.repeated,
+                        ),
+                      ),
+                    ),
+                  ],
+                );
+              },
+            );
           },
         ),
       ),

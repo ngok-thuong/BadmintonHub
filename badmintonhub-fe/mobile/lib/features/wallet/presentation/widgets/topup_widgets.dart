@@ -1,13 +1,16 @@
 import 'dart:math' as math;
+import 'dart:ui' show ImageFilter;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../../../core/ui/ui.dart';
 
-/// VietQR card (`.qr-wrap`): ink modules on white, brand mark in the centre, lime scan beam sweeping up and down.
+/// VietQR card (`.qr-wrap`, 224px): real VietQR matrix drawn in the prototype style — rounded ink modules,
+/// ringed finders with court-blue centres, a hole for the brand mark — plus the court-blue scan beam
+/// (`@keyframes scan`, 2.4s alternate) and the blur-in redraw whenever the amount changes.
 class VietQrBox extends StatelessWidget {
-  const VietQrBox({super.key, required this.data, this.expired = false, this.size = 232});
+  const VietQrBox({super.key, required this.data, this.expired = false, this.size = 224});
   final String data;
   final bool expired;
   final double size;
@@ -15,68 +18,133 @@ class VietQrBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final reduced = MediaQuery.disableAnimationsOf(context);
-    final qr = QrImageView(
-      key: ValueKey(data),
-      data: data,
-      size: size - 24,
-      padding: EdgeInsets.zero,
-      errorCorrectionLevel: QrErrorCorrectLevel.H,
-      backgroundColor: Colors.white,
-      eyeStyle: const QrEyeStyle(eyeShape: QrEyeShape.square, color: AppColors.ink900),
-      dataModuleStyle: const QrDataModuleStyle(dataModuleShape: QrDataModuleShape.square, color: AppColors.ink900),
-      semanticsLabel: 'Mã VietQR nạp quỹ',
-    );
+    final inner = size - 24;
     return Center(
       child: Container(
         width: size,
         height: size,
-        padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: AppColors.line, width: 1.5),
-          boxShadow: AppShadows.card,
+          boxShadow: const [
+            BoxShadow(color: AppColors.line, spreadRadius: 1),
+            BoxShadow(color: Color(0x590B1026), blurRadius: 40, spreadRadius: -18, offset: Offset(0, 18)),
+          ],
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(8),
-          child: Stack(alignment: Alignment.center, children: [
-            AnimatedOpacity(
-              duration: AppMotion.base,
-              opacity: expired ? .15 : 1,
-              child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 450),
-                transitionBuilder: (c, a) => FadeTransition(opacity: a, child: ScaleTransition(scale: Tween(begin: .92, end: 1.0).animate(CurvedAnimation(parent: a, curve: AppMotion.spring)), child: c)),
-                child: qr,
-              ),
-            ),
-            Container(
-              decoration: BoxDecoration(borderRadius: BorderRadius.circular(15), boxShadow: const [BoxShadow(color: Colors.white, spreadRadius: 5)]),
-              child: const BrandMark(size: 44),
-            ),
-            if (!reduced && !expired)
-              Positioned.fill(
-                child: const SizedBox.expand()
-                      .animate(onPlay: (ctl) => ctl.repeat(reverse: true))
-                      .custom(
-                        duration: 2200.ms,
-                        curve: Curves.easeInOut,
-                        builder: (_, v, _) => Align(
-                          alignment: Alignment(0, -1 + 2 * v),
-                          child: Container(
-                            height: 3,
-                            decoration: BoxDecoration(
-                              gradient: LinearGradient(colors: [AppColors.lime400.withValues(alpha: 0), AppColors.lime400, AppColors.lime400.withValues(alpha: 0)]),
-                              boxShadow: [BoxShadow(color: AppColors.lime400.withValues(alpha: .7), blurRadius: 12, spreadRadius: 1)],
+          borderRadius: BorderRadius.circular(22),
+          child: Stack(
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(12),
+                child: AnimatedOpacity(
+                  duration: const Duration(milliseconds: 300),
+                  opacity: expired ? .15 : 1,
+                  child: TweenAnimationBuilder<double>(
+                    key: ValueKey(data),
+                    tween: Tween(begin: reduced ? 1 : 0, end: 1),
+                    duration: const Duration(milliseconds: 450),
+                    curve: Curves.easeOut,
+                    builder: (_, t, child) => Opacity(
+                      opacity: .2 + .8 * t,
+                      child: t >= 1
+                          ? child
+                          : ImageFiltered(
+                              imageFilter: ImageFilter.blur(sigmaX: 2 * (1 - t), sigmaY: 2 * (1 - t)),
+                              child: child,
                             ),
-                          ),
-                        ),
-                      ),
+                    ),
+                    child: Semantics(
+                      label: 'Mã VietQR nạp quỹ',
+                      image: true,
+                      child: CustomPaint(size: Size.square(inner), painter: _QrPainter(_matrix(data))),
+                    ),
+                  ),
+                ),
               ),
-          ]),
+              Center(
+                child: Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(13),
+                    boxShadow: const [BoxShadow(color: Colors.white, spreadRadius: 5)],
+                  ),
+                  child: const BrandMark(size: 44),
+                ),
+              ),
+              if (!reduced && !expired)
+                Positioned(
+                  left: 6,
+                  right: 6,
+                  top: 0,
+                  height: 46,
+                  child: const _ScanBeam().animate(onPlay: (ctl) => ctl.repeat(reverse: true)).moveY(begin: -30, end: 206, duration: 2400.ms, curve: const Cubic(.45, 0, .55, 1)),
+                ),
+            ],
+          ),
         ),
       ),
     );
   }
+
+  static final _cache = <String, List<List<bool>>>{};
+  static List<List<bool>> _matrix(String data) => _cache.putIfAbsent(data, () {
+    final code = QrCode.fromData(data: data, errorCorrectLevel: QrErrorCorrectLevel.H);
+    final img = QrImage(code);
+    return [
+      for (var y = 0; y < img.moduleCount; y++) [for (var x = 0; x < img.moduleCount; x++) img.isDark(y, x)],
+    ];
+  });
+}
+
+class _ScanBeam extends StatelessWidget {
+  const _ScanBeam();
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+    child: Container(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [AppColors.court600.withValues(alpha: 0), AppColors.court600.withValues(alpha: .18), AppColors.court600.withValues(alpha: 0)],
+          stops: const [0, .75, 1],
+        ),
+        border: const Border(bottom: BorderSide(color: AppColors.court600, width: 2)),
+        boxShadow: [BoxShadow(color: AppColors.court600.withValues(alpha: .6), blurRadius: 16, spreadRadius: -4, offset: const Offset(0, 6))],
+      ),
+    ),
+  );
+}
+
+class _QrPainter extends CustomPainter {
+  _QrPainter(this.m);
+  final List<List<bool>> m;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final n = m.length;
+    final u = size.width / n;
+    final ink = Paint()..color = AppColors.ink900;
+    bool finder(int x, int y) => (x < 8 && y < 8) || (x > n - 9 && y < 8) || (x < 8 && y > n - 9);
+    final lo = (n / 2 - 4.5).floor(), hi = (n / 2 + 4.5).ceil() - 1; // centre hole under the brand mark
+    for (var y = 0; y < n; y++) {
+      for (var x = 0; x < n; x++) {
+        if (!m[y][x] || finder(x, y) || (x >= lo && x <= hi && y >= lo && y <= hi)) continue;
+        canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(x * u, y * u, u * 1.02, u * 1.02), Radius.circular(u * .18)), ink);
+      }
+    }
+    final ring = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = u
+      ..color = AppColors.ink900;
+    final eye = Paint()..color = AppColors.court600;
+    for (final (fx, fy) in [(0, 0), (n - 7, 0), (0, n - 7)]) {
+      canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH((fx + .5) * u, (fy + .5) * u, 6 * u, 6 * u), Radius.circular(1.6 * u)), ring);
+      canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH((fx + 2) * u, (fy + 2) * u, 3 * u, 3 * u), Radius.circular(.8 * u)), eye);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_QrPainter old) => !identical(old.m, m);
 }
 
 /// Countdown ring (60px). `fraction` 1 → full, 0 → empty; turns coral in the last minute.
@@ -86,15 +154,15 @@ class CountdownRing extends StatelessWidget {
   final bool warn;
   @override
   Widget build(BuildContext context) => SizedBox(
-        width: 60,
-        height: 60,
-        child: TweenAnimationBuilder<double>(
-          tween: Tween(end: fraction),
-          duration: const Duration(milliseconds: 900),
-          builder: (_, f, child) => CustomPaint(painter: _RingPainter(f, warn ? AppColors.coral500 : AppColors.court600), child: child),
-          child: Center(child: Icon(Symbols.timer_rounded, size: 18, color: warn ? AppColors.coral500 : AppColors.court600)),
-        ),
-      );
+    width: 60,
+    height: 60,
+    child: TweenAnimationBuilder<double>(
+      tween: Tween(end: fraction),
+      duration: const Duration(seconds: 1),
+      builder: (_, f, child) => CustomPaint(painter: _RingPainter(f, warn ? AppColors.coral500 : AppColors.court600), child: child),
+      child: const Center(child: Icon(Symbols.timer_rounded, size: 18, color: AppColors.court600)),
+    ),
+  );
 }
 
 class _RingPainter extends CustomPainter {
@@ -122,14 +190,14 @@ class DrawnCheck extends StatelessWidget {
   final double size;
   @override
   Widget build(BuildContext context) => SizedBox(
-        width: size,
-        height: size,
-        child: TweenAnimationBuilder<double>(
-          tween: Tween(begin: 0, end: 1),
-          duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 1100),
-          builder: (_, t, _) => CustomPaint(painter: _CheckPainter(t)),
-        ),
-      );
+    width: size,
+    height: size,
+    child: TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 1100),
+      builder: (_, t, _) => CustomPaint(painter: _CheckPainter(t)),
+    ),
+  );
 }
 
 class _CheckPainter extends CustomPainter {

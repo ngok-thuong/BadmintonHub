@@ -34,45 +34,93 @@ class _AmountKeypadState extends State<AmountKeypad> {
     final dual = _v >= Canon.dualApprovalThreshold;
     final hint = dual ? 'Cần 2 người duyệt' : (_v > 0 ? '1 người duyệt · Lan Ngọc' : '');
     const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '000', '0', 'del'];
-    return Column(children: [
-      Align(alignment: Alignment.centerRight, child: Text('Khả dụng ${fmtMoney(Canon.fundAvailable)}', style: AppText.small)),
-      const SizedBox(height: 8),
-      Row(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
-        Text(fmtInt(_v), style: AppText.num(38, height: 42 / 38)),
-        Container(width: 2, height: 32, margin: const EdgeInsets.only(left: 2), color: AppColors.court600)
-            .animate(onPlay: (c) => c.repeat(reverse: true))
-            .fadeOut(duration: 550.ms),
-        const SizedBox(width: 4),
-        Text('₫', style: AppText.num(22, color: AppColors.muted)),
-      ]),
-      SizedBox(height: 18, child: Text(hint, style: AppText.smallStrong.copyWith(color: dual ? AppColors.gold600 : AppColors.muted))),
-      const SizedBox(height: 12),
-      GridView.count(
-        crossAxisCount: 3,
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        mainAxisSpacing: 8,
-        crossAxisSpacing: 8,
-        childAspectRatio: 2.2,
-        children: [
-          for (final k in keys)
-            Material(
-              color: AppColors.ink100,
-              borderRadius: BorderRadius.circular(16),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(16),
-                onTap: () => _key(k),
-                child: Center(
-                  child: k == 'del'
-                      ? const Icon(Symbols.backspace_rounded, semanticLabel: 'Xoá')
-                      : Text(k, style: AppText.num(k == '000' ? 17 : 22)),
+    return Column(
+      children: [
+        Align(
+          alignment: Alignment.centerRight,
+          child: Text('Khả dụng ${fmtMoney(Canon.fundAvailable)}', style: AppText.small),
+        ),
+        const SizedBox(height: 4),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
+          children: [
+            Text(fmtInt(_v), style: AppText.num(38, height: 42 / 38)),
+            // `.caret`: 2×34 court bar, blink 1s steps(1) — hard on/off, no fade.
+            Container(width: 2, height: 34, margin: const EdgeInsets.only(left: 3), color: AppColors.court600)
+                .animate(onPlay: (c) => c.repeat())
+                .custom(
+                  duration: 1000.ms,
+                  builder: (_, v, child) => Opacity(opacity: v < .5 ? 1 : 0, child: child),
                 ),
-              ),
-            ),
+            const SizedBox(width: 4),
+            Text('₫', style: AppText.num(22, color: AppColors.muted)),
+          ],
+        ),
+        const SizedBox(height: 4),
+        SizedBox(
+          height: 16,
+          child: Text(
+            hint,
+            style: AppText.small.copyWith(fontWeight: FontWeight.w600, color: dual ? AppColors.gold600 : AppColors.muted),
+          ),
+        ),
+        const SizedBox(height: 16),
+        for (var r = 0; r < 4; r++) ...[
+          if (r > 0) const SizedBox(height: 8),
+          Row(
+            children: [
+              for (var c = 0; c < 3; c++) ...[
+                if (c > 0) const SizedBox(width: 8),
+                Expanded(
+                  child: _Key(label: keys[r * 3 + c], onTap: () => _key(keys[r * 3 + c])),
+                ),
+              ],
+            ],
+          ),
         ],
-      ),
-      const SizedBox(height: 12),
-      RallyButton(label: 'Xong', variant: ButtonVariant.ink, size: ButtonSize.lg, expand: true, onPressed: () => Navigator.pop(context)),
-    ]);
+        const SizedBox(height: 12),
+        RallyButton(label: 'Xong', variant: ButtonVariant.ink, size: ButtonSize.lg, expand: true, onPressed: () => Navigator.pop(context)),
+      ],
+    );
   }
+}
+
+/// `.key`: 54px, radius 14, ink50 → ink200 + scale .94 while pressed (spring back).
+class _Key extends StatefulWidget {
+  const _Key({required this.label, required this.onTap});
+  final String label;
+  final VoidCallback onTap;
+  @override
+  State<_Key> createState() => _KeyState();
+}
+
+class _KeyState extends State<_Key> {
+  bool _down = false;
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    label: widget.label == 'del' ? 'Xoá' : widget.label,
+    child: GestureDetector(
+      onTapDown: (_) => setState(() => _down = true),
+      onTapUp: (_) => setState(() => _down = false),
+      onTapCancel: () => setState(() => _down = false),
+      onTap: widget.onTap,
+      child: AnimatedScale(
+        scale: _down ? .94 : 1,
+        duration: AppMotion.fast,
+        curve: AppMotion.spring,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
+          height: 54,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(color: _down ? AppColors.ink200 : AppColors.ink50, borderRadius: BorderRadius.circular(14)),
+          child: widget.label == 'del'
+              ? const Icon(Symbols.backspace_rounded, color: AppColors.ink900)
+              : Text(widget.label, style: AppText.num(widget.label == '000' ? 17 : 22, weight: FontWeight.w600)),
+        ),
+      ),
+    ),
+  );
 }
