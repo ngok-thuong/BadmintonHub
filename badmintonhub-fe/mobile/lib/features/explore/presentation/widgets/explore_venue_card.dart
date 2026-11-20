@@ -79,18 +79,30 @@ class ExploreVenueCard extends StatelessWidget {
               Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(venue.name, style: AppText.h3, maxLines: 1, overflow: TextOverflow.ellipsis),
+                    Text(venue.name, style: AppText.h3.copyWith(fontWeight: FontWeight.w800), maxLines: 1, overflow: TextOverflow.ellipsis),
                     Text('${venue.address} · ${venue.courts} sân', style: AppText.small, maxLines: 1, overflow: TextOverflow.ellipsis),
                   ]),
                 ),
                 const SizedBox(width: 8),
-                RallyChip(label: '${fmtRating(venue.rating)} (${venue.reviews})', icon: Symbols.star_rounded, tone: ChipTone.gold),
+                Container(
+                  height: 24,
+                  padding: const EdgeInsets.symmetric(horizontal: 9),
+                  decoration: BoxDecoration(color: AppColors.gold100, borderRadius: BorderRadius.circular(AppRadius.pill)),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    const Icon(Symbols.star_rounded, size: 14, fill: 1, color: AppColors.goldText),
+                    const SizedBox(width: 4),
+                    Text.rich(TextSpan(style: AppText.smallStrong.copyWith(fontSize: 11.5, color: AppColors.goldText), children: [
+                      TextSpan(text: '${fmtRating(venue.rating)} '),
+                      TextSpan(text: '(${venue.reviews})', style: TextStyle(fontWeight: FontWeight.w500, color: AppColors.goldText.withValues(alpha: .7))),
+                    ])),
+                  ]),
+                ),
               ]),
               const SizedBox(height: 8),
               Row(children: [
                 Expanded(child: _PriceBox(kicker: 'GIỜ THƯỜNG', price: venue.priceNormal)),
                 const SizedBox(width: 8),
-                Expanded(child: _PriceBox(kicker: 'CAO ĐIỂM ${venue.peak}', price: venue.pricePeak, peak: true)),
+                Expanded(child: _PriceBox(kicker: 'CAO ĐIỂM ${venue.peak.toUpperCase()}', price: venue.pricePeak, peak: true)),
               ]),
             ]),
           ),

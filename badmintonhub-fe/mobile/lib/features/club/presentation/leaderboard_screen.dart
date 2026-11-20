@@ -72,7 +72,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
       ),
       _MyPosition(me: _me, rank: _myRank, period: _period, onTap: () => context.go('/me')),
       Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        SectionHeader(title: 'Top 3', icon: Symbols.workspace_premium_rounded, trailing: Text('theo Elo hiện tại', style: AppText.small)),
+        _Head(title: 'Top 3', icon: Symbols.workspace_premium_rounded, iconColor: AppColors.gold500, filled: true, trailing: Text('theo Elo hiện tại', style: AppText.small.copyWith(fontWeight: FontWeight.w600))),
         RallyCard(
           padding: const EdgeInsets.fromLTRB(14, 18, 14, 0),
           child: LeaderboardPodium(top3: top3, period: _period, onTap: _openPlayer),
@@ -126,7 +126,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
   Widget _list() {
     final rows = _all.sublist(3, _limit.clamp(3, _all.length));
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      SectionHeader(title: 'Bảng chi tiết', icon: Symbols.format_list_numbered_rounded, trailing: Text(_period.head, style: AppText.small)),
+      _Head(title: 'Bảng chi tiết', icon: Symbols.format_list_numbered_rounded, trailing: Text(_period.head, style: AppText.small.copyWith(fontWeight: FontWeight.w600))),
       for (var j = 0; j < rows.length; j++) ...[
         if (j > 0) const SizedBox(height: 8),
         KeyedSubtree(
@@ -197,26 +197,42 @@ class _SeasonHero extends StatelessWidget {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 AnimatedSwitcher(
                   duration: AppMotion.fast,
-                  child: RallyChip(key: ValueKey(period), label: period.label, tone: ChipTone.lime, leading: const LiveDot(color: AppColors.ink900, size: 5)),
+                  child: RallyChip(key: ValueKey(period), label: period.label, tone: ChipTone.glass, leading: const LiveDot(color: AppColors.lime400, size: 8)),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 8),
                 Text('Smashers Q7 · Xếp hạng Elo', style: AppText.h2.copyWith(color: Colors.white)),
-                const SizedBox(height: 2),
-                Text('24 thành viên · cập nhật 15 phút trước', style: AppText.small.copyWith(color: Colors.white60)),
+                Text('24 thành viên · cập nhật 15 phút trước', style: AppText.small.copyWith(color: Colors.white.withValues(alpha: .65))),
               ]),
             ),
             IconTile(icon: Symbols.military_tech_rounded, bg: AppColors.lime400.withValues(alpha: .14), fg: AppColors.lime400, size: 48, filled: true),
           ]),
-          const SizedBox(height: 14),
-          Wrap(spacing: 8, runSpacing: 8, children: [
-            RallyChip(
-              label: 'Hệ số K = 32 mọi trận xếp hạng',
-              icon: Symbols.bolt_rounded,
-              tone: ChipTone.glass,
-              large: true,
+          const SizedBox(height: 12),
+          // `.glass px-3 py-2`: one bar, K-factor left, countdown right.
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: .08),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: Colors.white.withValues(alpha: .1)),
             ),
-            RallyChip(label: period.ends, icon: Symbols.hourglass_top_rounded, tone: ChipTone.glass, large: true),
-          ]),
+            child: Row(children: [
+              const Icon(Symbols.bolt_rounded, size: 18, color: AppColors.lime400),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text.rich(TextSpan(style: AppText.body.copyWith(fontSize: 12, color: Colors.white), children: [
+                  const TextSpan(text: 'Hệ số '),
+                  TextSpan(text: 'K = 32', style: AppText.num(12, color: Colors.white)),
+                  const TextSpan(text: ' mọi trận xếp hạng'),
+                ])),
+              ),
+              Icon(Symbols.hourglass_top_rounded, size: 18, color: Colors.white.withValues(alpha: .7)),
+              const SizedBox(width: 4),
+              AnimatedSwitcher(
+                duration: AppMotion.fast,
+                child: Text(period.ends, key: ValueKey(period), style: AppText.body.copyWith(fontSize: 12, color: Colors.white.withValues(alpha: .7))),
+              ),
+            ]),
+          ),
         ]),
       );
 }
@@ -234,17 +250,19 @@ class _MyPosition extends StatelessWidget {
       onTap: onTap,
       child: Row(children: [
         SizedBox(
-          width: 60,
-          height: 60,
+          width: 56,
+          height: 56,
           child: Stack(clipBehavior: Clip.none, children: [
             const RallyAvatar(initials: 'TK', me: true, size: AvatarSize.lg),
             Positioned(
-              right: -2,
-              bottom: -2,
+              right: -4,
+              bottom: -4,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-                decoration: BoxDecoration(color: AppColors.lime400, borderRadius: BorderRadius.circular(99), border: Border.all(color: Colors.white, width: 2)),
-                child: Text('#$rank', style: AppText.num(11.5, color: AppColors.ink900)),
+                height: 20,
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(color: AppColors.lime400, borderRadius: BorderRadius.circular(99)),
+                child: Text('#$rank', style: AppText.num(11.5, color: AppColors.ink900, height: 1)),
               ),
             ),
           ]),
@@ -253,21 +271,21 @@ class _MyPosition extends StatelessWidget {
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
-              Text(me.name, style: AppText.h3),
+              Text(me.name, style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w800)),
               const SizedBox(width: 6),
               LbTierPill(me.tier),
             ]),
             Text('${s.played} trận · ${s.wins}T – ${s.played - s.wins}B · thắng ${(s.wins / s.played * 100).round()}%', style: AppText.small),
-            const SizedBox(height: 6),
+            const SizedBox(height: 4),
             const Wrap(spacing: 6, runSpacing: 4, children: [
               RallyChip(label: '+18 hôm qua', icon: Symbols.trending_up_rounded, tone: ChipTone.limeSoft),
-              RallyChip(label: 'Chuỗi 4', icon: Symbols.local_fire_department_rounded, tone: ChipTone.coral),
+              _FilledChip(label: 'Chuỗi 4', icon: Symbols.local_fire_department_rounded, bg: AppColors.coral100, fg: AppColors.coral600),
             ]),
           ]),
         ),
         Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-          CountUpText(value: me.elo, style: AppText.num(26, color: AppColors.court600)),
-          Text('Elo', style: AppText.smallStrong.copyWith(color: AppColors.muted)),
+          CountUpText(value: me.elo, style: AppText.num(26, color: AppColors.ink900, height: 28 / 26)),
+          Text('Elo', style: AppText.small.copyWith(fontSize: 11, fontWeight: FontWeight.w600)),
         ]),
       ]),
     );
@@ -287,48 +305,128 @@ class _Ladder extends StatelessWidget {
       (Symbols.shield_rounded, AppColors.court600, 'Bạch Kim', '1.500–1.699'),
       (Symbols.diamond_rounded, Color(0xFF5B3FD1), 'Kim Cương', '≥ 1.700'),
     ];
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      SectionHeader(title: 'Thang hạng Elo', icon: Symbols.stairs_rounded, trailing: Text('liên tục · III → I', style: AppText.small)),
-      RallyCard(
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
-            Expanded(child: Text('Vàng II → Vàng I', style: AppText.label)),
-            Text.rich(TextSpan(style: AppText.smallStrong, children: [
-              const TextSpan(text: 'còn '),
-              TextSpan(text: '14', style: AppText.num(13, color: AppColors.court600)),
-              const TextSpan(text: ' Elo'),
-            ])),
+    return RallyCard(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const _Head(title: 'Thang hạng Elo', icon: Symbols.stairs_rounded, trailing: RallyChip(label: 'liên tục · III → I')),
+        RallyCard(
+          tone: CardTone.soft,
+          padding: const EdgeInsets.all(12),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              Expanded(child: Text('Vàng II → Vàng I', style: AppText.label)),
+              Text.rich(TextSpan(style: AppText.label.copyWith(color: AppColors.court600), children: [
+                const TextSpan(text: 'còn '),
+                TextSpan(text: '14', style: AppText.num(13, color: AppColors.court600)),
+                const TextSpan(text: ' Elo'),
+              ])),
+            ]),
+            const SizedBox(height: 8),
+            const RallyProgressBar(value: .79),
+            const SizedBox(height: 4),
+            Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+              Text('1.367', style: AppText.num(11, weight: FontWeight.w500, color: AppColors.muted)),
+              Text('1.420', style: AppText.num(11, color: AppColors.ink900)),
+              Text('1.434', style: AppText.num(11, weight: FontWeight.w500, color: AppColors.muted)),
+            ]),
           ]),
-          const SizedBox(height: 8),
-          const RallyProgressBar(value: .79),
-          const SizedBox(height: 6),
-          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-            Text('1.367', style: AppText.num(11, color: AppColors.muted)),
-            Text('1.420', style: AppText.num(11, color: AppColors.court600)),
-            Text('1.434', style: AppText.num(11, color: AppColors.muted)),
+        ),
+        const SizedBox(height: 12),
+        IntrinsicHeight(
+          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            for (var i = 0; i < tiers.length; i++) ...[
+              if (i > 0) const SizedBox(width: 4),
+              Expanded(child: _TierBox(tier: tiers[i], current: i == 2)),
+            ],
           ]),
-          const SizedBox(height: 14),
-          Row(children: [
-            for (final t in tiers)
-              Expanded(
-                child: Column(children: [
-                  Icon(t.$1, fill: 1, size: 24, color: t.$2),
-                  const SizedBox(height: 2),
-                  Text(t.$3, style: AppText.smallStrong.copyWith(fontSize: 11), textAlign: TextAlign.center),
-                  Text(t.$4, style: AppText.small.copyWith(fontSize: 9.5), textAlign: TextAlign.center),
-                ]),
-              ),
-          ]),
-          const SizedBox(height: 12),
-          Text('Mỗi hạng chia 3 bậc đều nhau, III thấp → I cao (ví dụ Vàng III 1.300–1.366 · II 1.367–1.433 · I 1.434–1.499).', style: AppText.small.copyWith(height: 1.45)),
-          const SizedBox(height: 12),
-          Row(children: [
-            Expanded(child: RallyButton(label: 'Quy tắc Elo', icon: Symbols.menu_book_rounded, variant: ButtonVariant.ghost, size: ButtonSize.sm, onPressed: onRules)),
-            const SizedBox(width: 8),
-            Expanded(child: RallyButton(label: 'Lịch sử điểm', icon: Symbols.history_rounded, variant: ButtonVariant.outline, size: ButtonSize.sm, onPressed: onHistory)),
-          ]),
+        ),
+        const SizedBox(height: 8),
+        Text('Mỗi hạng chia 3 bậc đều nhau, III thấp → I cao (ví dụ Vàng III 1.300–1.366 · II 1.367–1.433 · I 1.434–1.499).', style: AppText.small.copyWith(fontSize: 11)),
+        const SizedBox(height: 12),
+        Row(children: [
+          Expanded(child: _GhostSm(label: 'Quy tắc Elo', icon: Symbols.menu_book_rounded, onTap: onRules)),
+          const SizedBox(width: 8),
+          Expanded(child: _GhostSm(label: 'Lịch sử điểm', icon: Symbols.history_rounded, onTap: onHistory)),
         ]),
-      ),
-    ]);
+      ]),
+    );
   }
+}
+
+
+class _Head extends StatelessWidget {
+  const _Head({required this.title, required this.icon, this.iconColor = AppColors.court600, this.filled = false, this.trailing});
+  final String title;
+  final IconData icon;
+  final Color iconColor;
+  final bool filled;
+  final Widget? trailing;
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: Row(children: [
+          Icon(icon, size: 24, color: iconColor, fill: filled ? 1 : 0),
+          const SizedBox(width: 6),
+          Expanded(child: Text(title, style: AppText.section)),
+          ?trailing,
+        ]),
+      );
+}
+
+class _FilledChip extends StatelessWidget {
+  const _FilledChip({required this.label, required this.icon, required this.bg, required this.fg});
+  final String label;
+  final IconData icon;
+  final Color bg, fg;
+  @override
+  Widget build(BuildContext context) => Container(
+        height: 24,
+        padding: const EdgeInsets.symmetric(horizontal: 9),
+        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(99)),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(icon, size: 14, fill: 1, color: fg),
+          const SizedBox(width: 4),
+          Text(label, style: AppText.smallStrong.copyWith(fontSize: 11.5, color: fg)),
+        ]),
+      );
+}
+
+/// `.ladder > div`: grey tile per tier; the current tier is ink with a 2px lime ring.
+class _TierBox extends StatelessWidget {
+  const _TierBox({required this.tier, required this.current});
+  final (IconData, Color, String, String) tier;
+  final bool current;
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
+        decoration: BoxDecoration(
+          color: current ? AppColors.ink900 : AppColors.ink100,
+          borderRadius: BorderRadius.circular(12),
+          boxShadow: current ? const [BoxShadow(color: AppColors.lime400, spreadRadius: 2)] : null,
+        ),
+        child: Column(children: [
+          Icon(tier.$1, fill: 1, size: 24, color: current ? AppColors.gold400 : tier.$2),
+          Text(tier.$3, textAlign: TextAlign.center, style: AppText.smallStrong.copyWith(fontSize: 11.5, fontWeight: FontWeight.w800, color: current ? Colors.white : AppColors.ink900)),
+          Text(tier.$4, textAlign: TextAlign.center, style: AppText.num(9.5, weight: FontWeight.w500, color: current ? AppColors.lime400 : AppColors.muted)),
+        ]),
+      );
+}
+
+class _GhostSm extends StatelessWidget {
+  const _GhostSm({required this.label, required this.icon, required this.onTap});
+  final String label;
+  final IconData icon;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) => PressScale(
+        onTap: onTap,
+        child: Container(
+          height: 36,
+          decoration: BoxDecoration(color: AppColors.ink100, borderRadius: BorderRadius.circular(11)),
+          child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Icon(icon, size: 18, color: AppColors.court600),
+            const SizedBox(width: 6),
+            Text(label, style: AppText.button.copyWith(fontSize: 13)),
+          ]),
+        ),
+      );
 }

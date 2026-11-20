@@ -11,6 +11,7 @@ import '../../../core/mock/providers.dart';
 import '../../../core/ui/ui.dart';
 import '../data/match_mock.dart';
 import '../domain/elo.dart';
+import 'widgets/match_toggle.dart';
 import 'widgets/shuffle_slot.dart';
 
 enum _Kind { md, xd, wd }
@@ -189,9 +190,8 @@ class _MatchSetupScreenState extends ConsumerState<MatchSetupScreen> {
       _Arena(team: _team, lookup: _p, shuffleTick: _shuffleTick, landTick: _landTick, landed: _landed),
       _Forecast(team: _team, lookup: _p, rated: _rated),
       Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        SectionHeader(
-          title: 'Đã check-in (${players.where(_eligible).length} phù hợp)',
-          icon: Symbols.how_to_reg_rounded,
+        _BenchHeader(
+          count: players.where(_eligible).length,
           trailing: Tooltip(
             message: 'Bốc thăm ngẫu nhiên',
             child: GestureDetector(
@@ -227,7 +227,7 @@ class _MatchSetupScreenState extends ConsumerState<MatchSetupScreen> {
         kicker: 'Buổi T5 · ${fmtDate(session.start)} · Sân 3',
         title: 'Ghép cặp & tạo trận',
         showBack: true,
-        actions: [RallyIconButton(icon: Symbols.more_vert_rounded, tooltip: 'Tuỳ chọn', onPressed: () => comingSoon(context, 'Tuỳ chọn trận'))],
+        actions: [RallyIconButton(icon: Symbols.more_horiz_rounded, tooltip: 'Tuỳ chọn', onPressed: () => comingSoon(context, 'Tuỳ chọn trận'))],
       ),
       bottomBar: ActionBar(children: [
         SizedBox(
@@ -263,7 +263,7 @@ class _ContextCard extends StatelessWidget {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text('CLB SMASHERS Q7', style: AppText.micro.copyWith(color: AppColors.court600, letterSpacing: .8)),
               Text(title, style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w800), maxLines: 1, overflow: TextOverflow.ellipsis),
-              Text(line, style: AppText.num(12, weight: FontWeight.w500, color: AppColors.muted), maxLines: 1, overflow: TextOverflow.ellipsis),
+              Text(line, style: AppText.num(12, weight: FontWeight.w500, color: AppColors.muted, height: 16 / 12)),
             ]),
           ),
           Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
@@ -289,9 +289,9 @@ class _RatedCard extends StatelessWidget {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
             Expanded(child: Text('TÍNH CHẤT', style: AppText.micro.copyWith(letterSpacing: .8))),
-            SizedBox(height: 28, child: FittedBox(child: Switch.adaptive(value: rated, onChanged: onChanged, activeTrackColor: AppColors.court600))),
+            MatchToggle(value: rated, onChanged: onChanged, semanticLabel: 'Xếp hạng'),
           ]),
-          const SizedBox(height: 6),
+          const SizedBox(height: 8),
           Row(children: [
             const IconTile(icon: Symbols.military_tech_rounded, bg: AppColors.lime100, fg: AppColors.limeText, size: 32, filled: true),
             const SizedBox(width: 8),
@@ -322,13 +322,13 @@ class _FormatCard extends StatelessWidget {
               Text('Đổi', style: AppText.smallStrong.copyWith(color: AppColors.court600, fontSize: 11.5)),
             ]),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 8),
           Row(children: [
             const IconTile(icon: Symbols.scoreboard_rounded, size: 32),
             const SizedBox(width: 8),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(label, style: AppText.label, maxLines: 1, overflow: TextOverflow.ellipsis),
+                Text(label, style: AppText.label.copyWith(height: 16 / 13)),
                 Text('Deuce +2 · tối đa 30', style: AppText.small.copyWith(fontSize: 11)),
               ]),
             ),
@@ -394,16 +394,16 @@ class _Arena extends StatelessWidget {
                   builder: (_, v, _) => Row(children: [
                     Expanded(
                       flex: (v * 1000).round().clamp(1, 999),
-                      child: const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(colors: [AppColors.court600, AppColors.court400]))),
+                      child: const _ShimmerBar(colors: [AppColors.court600, AppColors.court400]),
                     ),
                     Expanded(
                       flex: ((1 - v) * 1000).round().clamp(1, 999),
-                      child: const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(colors: [AppColors.gold400, AppColors.gold500]))),
+                      child: const _ShimmerBar(colors: [AppColors.gold400, AppColors.gold500]),
                     ),
                   ]),
                 ),
               ),
-            ).animate(onPlay: (c) => c.repeat()).shimmer(duration: 2200.ms, color: Colors.white.withValues(alpha: .35)),
+             ),
             const SizedBox(height: 8),
             Row(mainAxisAlignment: MainAxisAlignment.center, children: [
               const Icon(Symbols.balance_rounded, size: 18, color: AppColors.lime400),
@@ -540,8 +540,6 @@ class _PSlot extends StatelessWidget {
                         const TextSpan(text: ' · '),
                         TextSpan(text: fmtElo(p.elo), style: AppText.num(10.5, weight: FontWeight.w500, color: AppColors.muted)),
                       ]),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
                     ),
                   ]),
                 ),
@@ -631,7 +629,7 @@ class _Pick extends StatelessWidget {
     return AnimatedOpacity(
       duration: AppMotion.fast,
       opacity: eligible ? 1 : .4,
-      child: GestureDetector(
+      child: PressScale(
         onTap: onTap,
         child: AnimatedContainer(
           duration: AppMotion.fast,
@@ -648,7 +646,7 @@ class _Pick extends StatelessWidget {
               child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(player.isMe ? 'Bạn' : player.name, style: AppText.label.copyWith(fontSize: 12.5), maxLines: 1, overflow: TextOverflow.ellipsis),
                 Text('${fmtElo(player.elo)} · ${eligible ? 'chờ ${player.waited} lượt' : 'không phù hợp'}',
-                    style: AppText.num(10.5, weight: FontWeight.w500, color: AppColors.muted), maxLines: 1, overflow: TextOverflow.ellipsis),
+                    style: AppText.num(10.5, weight: FontWeight.w500, color: AppColors.muted, height: 16 / 10.5)),
               ]),
             ),
             AnimatedContainer(
@@ -673,8 +671,9 @@ class _AutoButton extends StatelessWidget {
   final int turns;
   final VoidCallback onTap;
   @override
-  Widget build(BuildContext context) => GestureDetector(
+  Widget build(BuildContext context) => PressScale(
         onTap: onTap,
+        scale: .97,
         child: Container(
           height: 48,
           decoration: BoxDecoration(color: AppColors.ink900, borderRadius: BorderRadius.circular(AppRadius.button)),
@@ -684,5 +683,63 @@ class _AutoButton extends StatelessWidget {
             Text('Ghép cặp tự động', style: AppText.button.copyWith(color: Colors.white)),
           ]),
         ),
+      );
+}
+
+
+/// `.prob i` segment: gradient fill + a white highlight sweeping across every 2.2 s (`shimmer` keyframes).
+class _ShimmerBar extends StatefulWidget {
+  const _ShimmerBar({required this.colors});
+  final List<Color> colors;
+  @override
+  State<_ShimmerBar> createState() => _ShimmerBarState();
+}
+
+class _ShimmerBarState extends State<_ShimmerBar> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 2200))..repeat();
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ClipRect(
+        child: DecoratedBox(
+          decoration: BoxDecoration(gradient: LinearGradient(colors: widget.colors)),
+          child: AnimatedBuilder(
+            animation: _c,
+            builder: (_, _) => FractionalTranslation(
+              translation: Offset(-1 + 2 * _c.value, 0),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(colors: [Colors.transparent, Colors.white.withValues(alpha: .45), Colors.transparent]),
+                ),
+                child: const SizedBox.expand(),
+              ),
+            ),
+          ),
+        ),
+      );
+}
+
+class _BenchHeader extends StatelessWidget {
+  const _BenchHeader({required this.count, required this.trailing});
+  final int count;
+  final Widget trailing;
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: Row(children: [
+          const Icon(Symbols.how_to_reg_rounded, size: 24, color: AppColors.court600),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text.rich(TextSpan(style: AppText.section, children: [
+              const TextSpan(text: 'Đã check-in '),
+              TextSpan(text: '($count phù hợp)', style: AppText.section.copyWith(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.muted)),
+            ])),
+          ),
+          trailing,
+        ]),
       );
 }

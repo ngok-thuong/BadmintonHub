@@ -128,6 +128,18 @@ int searchFind(String text, String q) {
 bool searchMatches(SearchHit h, String q) => [h.name, h.sub, h.ab, h.code, h.tier].any((f) => searchFind(f, q) >= 0);
 
 /// Text with the first match of [q] marked (court-50 bg, court-600 bold).
+/// `mark.hl` spans for embedding a highlighted fragment inside a larger Text.rich.
+List<TextSpan> highlightSpans(String text, String query) {
+  final i = searchFind(text, query);
+  if (i < 0) return [TextSpan(text: text)];
+  final end = (i + query.length).clamp(0, text.length);
+  return [
+    TextSpan(text: text.substring(0, i)),
+    TextSpan(text: text.substring(i, end), style: const TextStyle(backgroundColor: AppColors.court100, color: AppColors.court600, fontWeight: FontWeight.w800)),
+    TextSpan(text: text.substring(end)),
+  ];
+}
+
 class HighlightText extends StatelessWidget {
   const HighlightText(this.text, this.query, {super.key, required this.style, this.maxLines = 1});
   final String text, query;

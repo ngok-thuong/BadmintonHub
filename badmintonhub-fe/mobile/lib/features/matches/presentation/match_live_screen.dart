@@ -15,6 +15,7 @@ import '../domain/elo.dart';
 import '../domain/scoring_engine.dart';
 import 'widgets/flip_score.dart';
 import 'widgets/live_court.dart';
+import 'widgets/match_toggle.dart';
 import 'widgets/match_result_sheet.dart';
 
 class MatchLiveScreen extends ConsumerStatefulWidget {
@@ -200,19 +201,33 @@ class _MatchLiveScreenState extends ConsumerState<MatchLiveScreen> {
   void _finish() {
     if (_engine.isFinished) return _openResult();
     final s = _engine.state;
-    showRallySheet<void>(
-      context,
-      title: 'Trận chưa kết thúc',
-      child: Builder(
-        builder: (ctx) => Column(children: [
-          const IconTile(icon: Symbols.flag_rounded, bg: AppColors.gold100, fg: AppColors.goldText, size: 56),
-          const SizedBox(height: 10),
-          Text(
-            'Đang game ${_engine.gameNumber} · ${s.scoreA}–${s.scoreB} (game ${s.gamesWon(Team.a)}–${s.gamesWon(Team.b)}). Một đội cần thắng 2 game thì kết quả mới được ghi Elo.',
-            style: AppText.small.copyWith(fontSize: 13, height: 1.45),
-            textAlign: TextAlign.center,
+    // `#end-confirm`: centred icon tile, title and message (not the left-aligned sheet title).
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useRootNavigator: true,
+      useSafeArea: true,
+      builder: (ctx) => Padding(
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Container(
+            width: 56,
+            height: 56,
+            decoration: BoxDecoration(color: AppColors.gold100, borderRadius: BorderRadius.circular(16)),
+            child: const Icon(Symbols.flag_rounded, size: 28, color: AppColors.goldText),
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 8),
+          Text('Trận chưa kết thúc', style: AppText.h2, textAlign: TextAlign.center),
+          const SizedBox(height: 8),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 300),
+            child: Text(
+              'Đang game ${_engine.gameNumber} · ${s.scoreA}–${s.scoreB} (game ${s.gamesWon(Team.a)}–${s.gamesWon(Team.b)}). Một đội cần thắng 2 game thì kết quả mới được ghi Elo.',
+              style: AppText.small,
+              textAlign: TextAlign.center,
+            ),
+          ),
+          const SizedBox(height: 20),
           RallyButton(label: 'Tiếp tục ghi điểm', expand: true, onPressed: () => Navigator.of(ctx).pop()),
           const SizedBox(height: 8),
           RallyButton(
@@ -329,7 +344,7 @@ class _MatchLiveScreenState extends ConsumerState<MatchLiveScreen> {
               Text(_wake ? 'Đang bật · màn hình không tự tắt' : 'Không tự tắt màn hình khi đang ghi điểm', style: AppText.small.copyWith(fontSize: 11)),
             ]),
           ),
-          Switch.adaptive(value: _wake, onChanged: _toggleWake, activeTrackColor: AppColors.court600),
+          MatchToggle(value: _wake, onChanged: _toggleWake, semanticLabel: 'Giữ màn hình sáng'),
         ]),
       ),
       RallyCard(
@@ -373,12 +388,17 @@ class _MatchLiveScreenState extends ConsumerState<MatchLiveScreen> {
             Text('A ${fmtPercent(eA)} · B ${fmtPercent(1 - eA)}', style: AppText.num(11, weight: FontWeight.w500, color: AppColors.muted)),
           ]),
           const SizedBox(height: 8),
-          IntrinsicHeight(
-            child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Expanded(child: _Stake(title: 'Nếu A thắng', titleColor: AppColors.court600, bg: const Color(0xFFEEF3FF), winners: info.teamA, losers: info.teamB, d: winA)),
-              const SizedBox(width: 8),
-              Expanded(child: _Stake(title: 'Nếu B thắng', titleColor: AppColors.ink900, bg: AppColors.surfaceSoft, winners: info.teamB, losers: info.teamA, d: winB)),
-            ]),
+          // Table (not IntrinsicHeight) so wrapped names keep both stake cards equally tall like the CSS grid.
+          Table(
+            columnWidths: const {0: FlexColumnWidth(), 1: FixedColumnWidth(8), 2: FlexColumnWidth()},
+            defaultVerticalAlignment: TableCellVerticalAlignment.intrinsicHeight,
+            children: [
+              TableRow(children: [
+                _Stake(title: 'Nếu A thắng', titleColor: AppColors.court600, bg: const Color(0xFFEEF3FF), winners: info.teamA, losers: info.teamB, d: winA),
+                const SizedBox(),
+                _Stake(title: 'Nếu B thắng', titleColor: AppColors.ink900, bg: AppColors.surfaceSoft, winners: info.teamB, losers: info.teamA, d: winB),
+              ]),
+            ],
           ),
           const SizedBox(height: 8),
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -398,7 +418,7 @@ class _MatchLiveScreenState extends ConsumerState<MatchLiveScreen> {
         showBack: true,
         actions: [
           RallyIconButton(icon: Symbols.ios_share_rounded, tooltip: 'Chia sẻ', onPressed: () => showRallyToast(context, 'Đã sao chép link livescore cho khán giả', icon: Symbols.live_tv_rounded)),
-          RallyIconButton(icon: Symbols.more_vert_rounded, tooltip: 'Tuỳ chọn', onPressed: () => comingSoon(context, 'Tuỳ chọn trận')),
+          RallyIconButton(icon: Symbols.more_horiz_rounded, tooltip: 'Tuỳ chọn', onPressed: () => comingSoon(context, 'Tuỳ chọn trận')),
         ],
       ),
       bottomBar: ActionBar(children: [
@@ -433,7 +453,9 @@ class _MetaRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget white(Widget child) => DecoratedBox(decoration: BoxDecoration(borderRadius: BorderRadius.circular(99), boxShadow: AppShadows.card), child: child);
-    return SingleChildScrollView(
+    return SizedBox(
+      height: 24,
+      child: SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       clipBehavior: Clip.none,
       child: Row(children: [
@@ -463,6 +485,7 @@ class _MetaRow extends StatelessWidget {
           RallyChip(label: 'G${i + 1} ${games[i].a}–${games[i].b}', tone: games[i].winner == Team.a ? ChipTone.court : ChipTone.ink),
         ],
       ]),
+    ),
     );
   }
 }
@@ -599,7 +622,8 @@ class _Status extends StatelessWidget {
             TextSpan(style: AppText.small.copyWith(fontSize: 11.5), children: [
               const TextSpan(text: 'Giao: '),
               TextSpan(text: srv.name, style: AppText.smallStrong.copyWith(fontSize: 11.5)),
-              const TextSpan(text: ' → nhận: '),
+              const WidgetSpan(alignment: PlaceholderAlignment.middle, child: Padding(padding: EdgeInsets.symmetric(horizontal: 3), child: Icon(Symbols.arrow_right_alt_rounded, size: 14, color: AppColors.muted))),
+              const TextSpan(text: 'nhận: '),
               TextSpan(text: rcv.name, style: AppText.smallStrong.copyWith(fontSize: 11.5)),
             ]),
           );
@@ -647,8 +671,9 @@ class _PlusButtonState extends State<_PlusButton> {
                 decoration: BoxDecoration(color: widget.color, borderRadius: BorderRadius.circular(18), boxShadow: widget.enabled ? widget.shadow : null),
                 child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                   const Icon(Symbols.add_rounded, color: Colors.white, size: 24),
+                  const SizedBox(width: 6),
                   Text('1', style: AppText.num(24, color: Colors.white)),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 6),
                   Text(widget.label, style: AppText.button.copyWith(color: Colors.white.withValues(alpha: .85), fontSize: 13)),
                 ]),
               ),
@@ -677,9 +702,9 @@ class _Tool extends StatelessWidget {
             child: SizedBox(
               height: 56,
               child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                Icon(icon, size: 22, color: iconColor ?? AppColors.ink900),
+                Icon(icon, size: 24, color: iconColor ?? AppColors.ink900),
                 const SizedBox(height: 2),
-                Text(label, style: AppText.smallStrong.copyWith(fontSize: 11.5), maxLines: 1, overflow: TextOverflow.ellipsis),
+                Text(label, style: AppText.smallStrong.copyWith(fontSize: 11.5, fontWeight: FontWeight.w700, color: AppColors.ink900), maxLines: 1, overflow: TextOverflow.ellipsis),
               ]),
             ),
           ),
@@ -722,11 +747,11 @@ class _Stake extends StatelessWidget {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(title, style: AppText.smallStrong.copyWith(fontSize: 11, fontWeight: FontWeight.w800, color: titleColor)),
           const SizedBox(height: 4),
-          Row(children: [
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(child: Text(winners.map((p) => p.name).join(', '), style: AppText.body.copyWith(fontSize: 12.5))),
             Text('+$d', style: AppText.num(12.5, color: AppColors.limeText)),
           ]),
-          Row(children: [
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(child: Text(losers.map((p) => p.name).join(', '), style: AppText.body.copyWith(fontSize: 12.5, color: AppColors.muted))),
             Text('−$d', style: AppText.num(12.5, color: AppColors.coral600)),
           ]),

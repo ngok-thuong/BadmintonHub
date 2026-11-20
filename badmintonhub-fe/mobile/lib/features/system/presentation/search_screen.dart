@@ -118,10 +118,10 @@ class _SearchScreenState extends State<SearchScreen> {
         child: q.isEmpty
             ? const SizedBox(width: double.infinity)
             : SizedBox(
-                height: 46,
+                height: 44,
                 child: ListView(
                   scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
                   children: [
                     for (final t in SearchType.values) ...[
                       SearchTypeChip(type: t, count: counts[t] ?? 0, selected: _type == t, onTap: () => setState(() => _type = t)),
@@ -160,12 +160,14 @@ class _SearchScreenState extends State<SearchScreen> {
       ).animate().fadeIn(duration: 300.ms).scaleXY(begin: .97, end: 1, duration: 400.ms, curve: AppMotion.spring);
 
   Widget _recentSection() => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        SectionHeader(
-          title: 'Tìm kiếm gần đây',
-          icon: Symbols.history_rounded,
-          trailing: _recent.isEmpty
-              ? null
-              : GestureDetector(onTap: _clearRecent, child: Text('Xoá', style: AppText.smallStrong.copyWith(color: AppColors.court600, fontSize: 12.5))),
+        Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: Row(children: [
+            const Icon(Symbols.history_rounded, size: 18, color: AppColors.muted),
+            const SizedBox(width: 6),
+            Expanded(child: Text('TÌM KIẾM GẦN ĐÂY', style: AppText.micro.copyWith(fontSize: 11, letterSpacing: .88))),
+            if (_recent.isNotEmpty) GestureDetector(onTap: _clearRecent, child: Text('Xoá', style: AppText.smallStrong.copyWith(color: AppColors.muted))),
+          ]),
         ),
         if (_recent.isEmpty)
           Text('Chưa có tìm kiếm gần đây.', style: AppText.small.copyWith(fontSize: 13))

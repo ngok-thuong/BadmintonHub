@@ -26,6 +26,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   _Decision _join = _Decision.pending;
   _Decision _invite = _Decision.pending;
   bool _readAllDone = false;
+  int _joinFlash = 0;
   final _timers = <Timer>[];
 
   @override
@@ -74,13 +75,26 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         const RallyStateView(icon: Symbols.notifications_off_rounded, title: 'Không có thông báo nào', message: 'Mục này đã trống. Thông báo mới sẽ hiện ở đây.')
             .animate()
             .fadeIn(duration: 300.ms),
-      for (final g in notifGroups)
-        if (visible.any((n) => n.group == g)) _group(g, visible.where((n) => n.group == g).toList()),
-      Column(children: [
-        const IconTile(icon: Symbols.verified_rounded, bg: AppColors.lime100, fg: AppColors.limeText, size: 36, filled: true),
-        const SizedBox(height: 6),
-        Text('Bạn đã xem hết thông báo 7 ngày qua', style: AppText.small),
-      ]),
+      if (visible.isNotEmpty)
+        Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          for (final g in notifGroups.where((g) => visible.any((n) => n.group == g))) ...[
+            if (g != notifGroups.firstWhere((x) => visible.any((n) => n.group == x))) const SizedBox(height: 24),
+            _group(g, visible.where((n) => n.group == g).toList()),
+          ],
+        ]),
+      Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: Column(children: [
+          Container(
+            width: 32,
+            height: 32,
+            decoration: const BoxDecoration(color: AppColors.ink100, shape: BoxShape.circle),
+            child: const Icon(Symbols.verified_rounded, size: 18, color: AppColors.muted),
+          ),
+          const SizedBox(height: 6),
+          Text('Bạn đã xem hết thông báo 7 ngày qua', style: AppText.small.copyWith(fontWeight: FontWeight.w500)),
+        ]),
+      ),
     ];
     return RallyPage(
       appBar: RallyAppBar(
@@ -97,13 +111,13 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               child: GestureDetector(
                 onTap: _readAll,
                 child: Container(
-                  height: 34,
+                  height: 36,
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   decoration: BoxDecoration(color: AppColors.court100, borderRadius: BorderRadius.circular(99)),
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
                     const Icon(Symbols.done_all_rounded, size: 18, color: AppColors.court700),
-                    const SizedBox(width: 4),
-                    Text(_readAllDone ? 'Đã đọc hết' : 'Đánh dấu đã đọc', style: AppText.smallStrong.copyWith(color: AppColors.court700)),
+                    const SizedBox(width: 6),
+                    Text(_readAllDone ? 'Đã đọc hết' : 'Đánh dấu đã đọc', style: AppText.button.copyWith(fontSize: 13, color: AppColors.court700)),
                   ]),
                 ),
               ),
@@ -119,25 +133,25 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   }
 
   Widget _summary(int n) => RallyCard(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         child: Row(children: [
           SizedBox(
-            width: 48,
-            height: 48,
+            width: 44,
+            height: 44,
             child: Stack(clipBehavior: Clip.none, children: [
-              const IconTile(icon: Symbols.notifications_active_rounded, bg: AppColors.court100, fg: AppColors.court600, size: 48, filled: true),
+              const IconTile(icon: Symbols.notifications_active_rounded, bg: AppColors.court100, fg: AppColors.court600, size: 44, filled: true),
               Positioned(
-                top: -4,
-                right: -4,
+                top: -3,
+                right: -3,
                 child: AnimatedOpacity(
                   opacity: n > 0 ? 1 : 0,
                   duration: AppMotion.base,
                   child: Container(
-                    constraints: const BoxConstraints(minWidth: 20),
-                    height: 20,
+                    width: 18,
+                    height: 18,
                     alignment: Alignment.center,
-                    padding: const EdgeInsets.symmetric(horizontal: 5),
-                    decoration: BoxDecoration(color: AppColors.coral500, borderRadius: BorderRadius.circular(99), border: Border.all(color: Colors.white, width: 2)),
-                    child: Text('$n', style: AppText.num(10.5, color: Colors.white, height: 1)),
+                    decoration: const BoxDecoration(color: AppColors.court600, shape: BoxShape.circle, boxShadow: [BoxShadow(color: Colors.white, spreadRadius: 2.5)]),
+                    child: Text('$n', style: AppText.num(10, color: Colors.white, height: 1)),
                   ),
                 ),
               ),
@@ -146,20 +160,20 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Hộp thư · CLB Smashers Q7', style: AppText.small),
+              Text('HỘP THƯ · CLB SMASHERS Q7', style: AppText.micro.copyWith(color: AppColors.court600, letterSpacing: .84)),
               AnimatedSwitcher(
                 duration: AppMotion.fast,
                 child: Text.rich(
                   key: ValueKey(n),
                   n > 0
-                      ? TextSpan(children: [const TextSpan(text: 'Bạn có '), TextSpan(text: '$n thông báo mới', style: AppText.bodyStrong.copyWith(color: AppColors.court600, fontWeight: FontWeight.w800)), const TextSpan(text: ' hôm nay')])
+                      ? TextSpan(children: [const TextSpan(text: 'Bạn có '), TextSpan(text: '$n thông báo mới', style: TextStyle(color: AppColors.court600, fontWeight: FontWeight.w800)), const TextSpan(text: ' hôm nay')])
                       : const TextSpan(text: 'Bạn đã đọc hết thông báo 🎉'),
-                  style: AppText.bodyStrong,
+                  style: AppText.bodyStrong.copyWith(fontSize: 13.5),
                 ),
               ),
             ]),
           ),
-          RallyChip(label: 'Vuốt để xoá', icon: Symbols.swipe_left_rounded),
+          const RallyChip(label: 'Vuốt để xoá', icon: Symbols.swipe_left_rounded, tone: ChipTone.limeSoft),
         ]),
       );
 
@@ -167,14 +181,19 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4),
           child: Row(children: [
-            Container(width: 6, height: 6, decoration: BoxDecoration(color: g == notifToday ? AppColors.court600 : AppColors.ink300, shape: BoxShape.circle)),
+            if (g == notifToday)
+              const SizedBox(width: 8, height: 8, child: OverflowBox(maxWidth: 24, maxHeight: 24, child: LiveDot(color: AppColors.lime400, size: 8)))
+            else
+              Container(width: 8, height: 8, decoration: BoxDecoration(color: g == notifWeek ? AppColors.coral500 : AppColors.ink300, shape: BoxShape.circle)),
             const SizedBox(width: 6),
-            Expanded(child: Text(g.title, style: AppText.section.copyWith(fontSize: 15))),
-            if (g.caption != null) Text(g.caption!, style: AppText.small),
+            Expanded(child: Text(g.title.toUpperCase(), style: AppText.micro.copyWith(letterSpacing: .84))),
+            if (g.caption != null)
+              Text(g.caption!, style: AppText.num(11, weight: g == notifToday ? FontWeight.w700 : FontWeight.w600, color: g == notifToday ? AppColors.court600 : AppColors.muted)),
           ]),
         ),
         const SizedBox(height: 10),
-        for (final n in items) ...[
+        for (final (i, n) in items.indexed) ...[
+          if (i > 0) const SizedBox(height: 10),
           Dismissible(
             key: ValueKey('nf-${n.id}'),
             direction: DismissDirection.endToStart,
@@ -198,7 +217,6 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             },
             child: _card(n),
           ),
-          const SizedBox(height: 10),
         ],
       ]);
 
@@ -210,20 +228,22 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           item: n,
           unread: unread,
           onTap: () => _markRead(n.id),
-          kicker: const RallyChip(label: 'TỐI NAY 19:30', tone: ChipTone.stripe, leading: LiveDot(color: AppColors.ink900, size: 5)),
+          kicker: const NfPill(label: 'TỐI NAY 19:30', bg: AppColors.ink900, fg: Colors.white, leading: SizedBox(width: 6, height: 6, child: OverflowBox(maxWidth: 16, maxHeight: 16, child: LiveDot(color: AppColors.lime400, size: 6)))),
           footer: Row(children: [
-            AvatarStack(avatars: const [
+            const NfAvatarStack(avatars: [
               RallyAvatar(initials: 'MH', tint: 0, size: AvatarSize.sm),
               RallyAvatar(initials: 'HN', tint: 1, size: AvatarSize.sm),
               RallyAvatar(initials: 'TK', me: true, size: AvatarSize.sm),
               RallyAvatar(initials: 'VĐ', tint: 5, size: AvatarSize.sm),
             ]),
-            Expanded(child: Text.rich(TextSpan(children: [TextSpan(text: '7/8', style: AppText.smallStrong), const TextSpan(text: ' đã đăng ký')]), style: AppText.small)),
-            RallyButton(
+            const SizedBox(width: 8),
+            Expanded(child: Text.rich(TextSpan(children: [TextSpan(text: '7/8', style: AppText.num(12, color: AppColors.ink900)), const TextSpan(text: ' đã đăng ký')]), style: AppText.small.copyWith(fontWeight: FontWeight.w600))),
+            NfButton(
               label: 'Xem buổi',
+              tone: NfBtnTone.ink,
               trailingIcon: Symbols.arrow_forward_rounded,
-              size: ButtonSize.sm,
-              onPressed: () {
+              iconColor: AppColors.lime400,
+              onTap: () {
                 _markRead(n.id);
                 context.push('/sessions/tonight');
               },
@@ -235,7 +255,15 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           item: n,
           unread: unread,
           onTap: () => _open(n),
-          trailing: const Padding(padding: EdgeInsets.only(top: 10), child: Icon(Symbols.chevron_right_rounded, color: AppColors.ink400)),
+          trailing: GestureDetector(
+            onTap: () => _open(n),
+            child: Container(
+              width: 36,
+              height: 36,
+              decoration: const BoxDecoration(color: AppColors.paper, shape: BoxShape.circle),
+              child: const Icon(Symbols.chevron_right_rounded, size: 18, color: AppColors.court600),
+            ),
+          ),
         );
       case 'join':
         return _joinCard(n, unread);
@@ -244,17 +272,23 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           item: n,
           unread: unread,
           showTitle: false,
+          showBody: false,
           onTap: () => _open(n),
-          kicker: const Row(mainAxisSize: MainAxisSize.min, children: [
-            RallyChip(label: '+18 Elo', tone: ChipTone.lime),
-            SizedBox(width: 6),
-            RallyChip(label: 'Thắng 2–1', tone: ChipTone.court),
+          kicker: Row(mainAxisSize: MainAxisSize.min, children: [
+            const NfPill(label: '+18 Elo', bg: AppColors.lime100, fg: AppColors.limeText, height: 24, fontSize: 11.5, numeric: true),
+            const SizedBox(width: 6),
+            Text('THẮNG 2–1', style: AppText.smallStrong.copyWith(fontSize: 11, fontWeight: FontWeight.w800)),
           ]),
-          extra: Row(children: [
-            Text('Elo mới ', style: AppText.small),
-            Text('1.420 · Vàng II', style: AppText.num(12.5, color: AppColors.court600)),
-            const SizedBox(width: 4),
-            const Icon(Symbols.leaderboard_rounded, size: 16, color: AppColors.court600),
+          extra: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text.rich(TextSpan(children: richSpans(n.body!, const TextStyle(fontWeight: FontWeight.w700))), style: AppText.body.copyWith(fontSize: 13, fontWeight: FontWeight.w500)),
+            const SizedBox(height: 6),
+            Row(children: [
+              Text('Elo mới', style: AppText.small),
+              const SizedBox(width: 6),
+              const NfPill(label: '1.420 · Vàng II', bg: AppColors.court100, fg: AppColors.court700, height: 24, fontSize: 11.5, numeric: true),
+              const Spacer(),
+              const Icon(Symbols.leaderboard_rounded, size: 18, color: AppColors.court600),
+            ]),
           ]),
         );
       case 'mention':
@@ -263,16 +297,16 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           unread: unread,
           onTap: () => _open(n),
           extra: Container(
-            padding: const EdgeInsets.all(8),
+            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
             decoration: BoxDecoration(color: AppColors.paper, borderRadius: BorderRadius.circular(12)),
             child: Row(children: [
               Container(
-                width: 34,
-                height: 34,
-                decoration: BoxDecoration(borderRadius: BorderRadius.circular(9), gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [AppColors.court600, AppColors.ink900])),
-                child: const Icon(Symbols.play_arrow_rounded, fill: 1, color: AppColors.lime400, size: 20),
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [AppColors.court600, AppColors.ink900])),
+                child: const Icon(Symbols.play_arrow_rounded, fill: 1, color: AppColors.lime400, size: 18),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 10),
               Expanded(
                 child: Text.rich(
                   TextSpan(children: [
@@ -280,7 +314,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                     TextSpan(text: '@Tuấn Kiệt', style: AppText.smallStrong.copyWith(fontSize: 12.5, color: AppColors.court600)),
                     const TextSpan(text: ' 🔥” · video 9 giây'),
                   ]),
-                  style: AppText.small.copyWith(fontSize: 12.5, color: AppColors.ink700, height: 1.4),
+                  style: AppText.small.copyWith(fontSize: 12.5, color: AppColors.ink700, height: 18 / 12.5),
                 ),
               ),
             ]),
@@ -290,9 +324,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         return NotificationCard(
           item: n,
           unread: unread,
+          kicker: const NfPill(label: 'NHẮC ĐÓNG QUỸ', bg: AppColors.coral100, fg: AppColors.coral600),
           footer: Row(children: [
-            Expanded(child: Text.rich(TextSpan(children: [const TextSpan(text: 'Còn '), TextSpan(text: '6 ngày', style: AppText.smallStrong.copyWith(color: AppColors.coral600))]), style: AppText.small)),
-            RallyButton(label: 'Đóng ngay', icon: Symbols.qr_code_2_rounded, size: ButtonSize.sm, onPressed: () => context.push('/clubs/smashers-q7/fund/topup')),
+            Expanded(child: Text.rich(TextSpan(children: [const TextSpan(text: 'Còn '), TextSpan(text: '6 ngày', style: AppText.num(12, color: AppColors.ink900))]), style: AppText.small)),
+            NfButton(label: 'Đóng ngay', icon: Symbols.qr_code_2_rounded, tone: NfBtnTone.danger, onTap: () => context.push('/clubs/smashers-q7/fund/topup')),
           ]),
         );
       case 'invite':
@@ -306,12 +341,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     final Widget footer = switch (_join) {
       _Decision.pending => Row(key: const ValueKey('p'), children: [
           Expanded(
-            child: RallyButton(
+            child: NfButton(
               label: 'Từ chối',
-              variant: ButtonVariant.outline,
-              size: ButtonSize.sm,
               expand: true,
-              onPressed: () {
+              onTap: () {
                 setState(() {
                   _join = _Decision.no;
                   _unread.remove(n.id);
@@ -322,15 +355,14 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           ),
           const SizedBox(width: 8),
           Expanded(
-            flex: 2,
-            child: RallyButton(
+            child: NfButton(
               label: 'Duyệt vào CLB',
               icon: Symbols.check_rounded,
-              variant: ButtonVariant.ink,
-              size: ButtonSize.sm,
+              tone: NfBtnTone.primary,
               expand: true,
-              onPressed: () {
+              onTap: () {
                 setState(() {
+                  _joinFlash++;
                   _join = _Decision.yes;
                   _unread.remove(n.id);
                 });
@@ -340,22 +372,14 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           ),
         ]),
       _Decision.yes => Row(key: const ValueKey('y'), children: [
-          const Icon(Symbols.check_circle_rounded, fill: 1, size: 18, color: AppColors.limeText),
-          const SizedBox(width: 6),
-          Expanded(child: Text('Đã duyệt · CLB có 25 thành viên', style: AppText.smallStrong.copyWith(color: AppColors.limeText))),
-          GestureDetector(
-            onTap: () => context.push('/clubs/smashers-q7/members'),
-            child: Text('Thành viên', style: AppText.smallStrong.copyWith(color: AppColors.court600)),
-          ),
+          const Flexible(child: NfPill(label: 'Đã duyệt · CLB có 25 thành viên', icon: Symbols.check_circle_rounded, bg: AppColors.lime100, fg: AppColors.limeText, height: 32, fontSize: 13)),
+          const Spacer(),
+          NfButton(label: 'Thành viên', onTap: () => context.push('/clubs/smashers-q7/members')),
         ]),
       _Decision.no => Row(key: const ValueKey('n'), children: [
-          const Icon(Symbols.block_rounded, size: 18, color: AppColors.muted),
-          const SizedBox(width: 6),
-          Expanded(child: Text('Đã từ chối yêu cầu', style: AppText.smallStrong.copyWith(color: AppColors.muted))),
-          GestureDetector(
-            onTap: () => setState(() => _join = _Decision.pending),
-            child: Text('Hoàn tác', style: AppText.smallStrong.copyWith(color: AppColors.court600)),
-          ),
+          const NfPill(label: 'Đã từ chối yêu cầu', icon: Symbols.block_rounded, bg: AppColors.ink100, fg: AppColors.ink700, height: 32, fontSize: 13),
+          const Spacer(),
+          NfButton(label: 'Hoàn tác', onTap: () => setState(() => _join = _Decision.pending)),
         ]),
     };
     Widget card = NotificationCard(
@@ -363,6 +387,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       unread: unread,
       background: _join == _Decision.yes ? const Color(0xFFFBFFEC) : AppColors.surface,
       onTap: () => _markRead(n.id),
+      flash: _joinFlash,
+      kicker: const NfPill(label: 'YÊU CẦU GIA NHẬP', bg: AppColors.gold100, fg: AppColors.goldText),
       extra: const Wrap(spacing: 6, runSpacing: 4, children: [
         RallyChip(label: 'Chưa có Elo'),
         RallyChip(label: 'link mời của Bích Phương', icon: Symbols.link_rounded, tone: ChipTone.court),
@@ -377,34 +403,30 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
   Widget _inviteCard(NotifItem n, bool unread) {
     final Widget footer = switch (_invite) {
-      _Decision.pending => Row(key: const ValueKey('p'), children: [
-          Expanded(child: RallyButton(label: 'Bỏ qua', variant: ButtonVariant.ghost, size: ButtonSize.sm, expand: true, onPressed: () => setState(() => _invite = _Decision.no))),
+      _Decision.pending => Row(key: const ValueKey('p'), mainAxisAlignment: MainAxisAlignment.end, children: [
+          NfButton(label: 'Bỏ qua', onTap: () => setState(() => _invite = _Decision.no)),
           const SizedBox(width: 8),
-          Expanded(
-            flex: 2,
-            child: RallyButton(
-              label: 'Chấp nhận',
-              icon: Symbols.group_add_rounded,
-              size: ButtonSize.sm,
-              expand: true,
-              onPressed: () {
-                setState(() => _invite = _Decision.yes);
-                showRallyToast(context, 'Chào mừng bạn đến Smash Đêm Bình Thạnh!', icon: Symbols.celebration_rounded);
-              },
-            ),
+          NfButton(
+            label: 'Chấp nhận',
+            icon: Symbols.group_add_rounded,
+            tone: NfBtnTone.primary,
+            onTap: () {
+              setState(() => _invite = _Decision.yes);
+              showConfetti(context);
+              showRallyToast(context, 'Chào mừng bạn đến Smash Đêm Bình Thạnh!', icon: Symbols.celebration_rounded);
+            },
           ),
         ]),
       _Decision.yes => Row(key: const ValueKey('y'), children: [
-          const Icon(Symbols.celebration_rounded, fill: 1, size: 18, color: AppColors.court600)
-              .animate()
-              .scaleXY(begin: .4, end: 1, duration: 500.ms, curve: AppMotion.spring)
-              .then()
-              .shake(hz: 4, duration: 500.ms),
-          const SizedBox(width: 6),
-          Expanded(child: Text('Đã vào Smash Đêm Bình Thạnh', style: AppText.smallStrong.copyWith(color: AppColors.court700))),
-          GestureDetector(onTap: () => context.go('/clubs'), child: Text('CLB của tôi', style: AppText.smallStrong.copyWith(color: AppColors.court600))),
+          const Flexible(child: NfPill(label: 'Đã vào Smash Đêm Bình Thạnh', icon: Symbols.celebration_rounded, bg: AppColors.lime100, fg: AppColors.limeText, height: 32, fontSize: 13)),
+          const Spacer(),
+          NfButton(label: 'CLB của tôi', onTap: () => context.go('/clubs')),
         ]),
-      _Decision.no => Text('Đã bỏ qua lời mời', key: const ValueKey('n'), style: AppText.smallStrong.copyWith(color: AppColors.muted)),
+      _Decision.no => const Align(
+          key: ValueKey('n'),
+          alignment: Alignment.centerLeft,
+          child: NfPill(label: 'Đã bỏ qua lời mời', bg: AppColors.ink100, fg: AppColors.ink700, height: 32, fontSize: 13),
+        ),
     };
     return AnimatedOpacity(
       opacity: _invite == _Decision.no ? .55 : 1,

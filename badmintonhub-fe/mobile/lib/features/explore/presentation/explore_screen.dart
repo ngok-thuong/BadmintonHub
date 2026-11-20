@@ -9,6 +9,7 @@ import '../../../core/mock/providers.dart';
 import '../../../core/ui/ui.dart';
 import '../data/explore_mock.dart';
 import 'widgets/explore_map.dart';
+import 'widgets/explore_segmented.dart';
 import 'widgets/explore_venue_card.dart';
 
 enum _ExSeg { venues, open }
@@ -25,7 +26,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
   int _active = 0;
   int? _panTo;
   bool _programmatic = false;
-  final _page = PageController(viewportFraction: .86);
+  final _page = PageController(viewportFraction: .925);
   final Set<int> _venueChips = {0};
   int _openChip = 0;
 
@@ -156,14 +157,20 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
           GestureDetector(onTap: () => context.go('/me'), child: const Padding(padding: EdgeInsets.all(5), child: RallyAvatar(initials: 'TK', me: true, size: AvatarSize.sm))),
         ],
       ),
-      gap: 12,
+      gap: 20,
       children: [
-        searchRow,
-        RallySegmented<_ExSeg>(
-          segments: const {_ExSeg.venues: 'Sân', _ExSeg.open: 'Kèo mở · 3'},
-          value: _seg,
-          onChanged: (v) => setState(() => _seg = v),
-        ),
+        Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          searchRow,
+          const SizedBox(height: 12),
+          ExploreSegmented<_ExSeg>(
+            segments: const {
+              _ExSeg.venues: ExploreSegment('Sân', Symbols.location_on_rounded),
+              _ExSeg.open: ExploreSegment('Kèo mở', Symbols.sports_tennis_rounded, badge: '3'),
+            },
+            value: _seg,
+            onChanged: (v) => setState(() => _seg = v),
+          ),
+        ]),
         AnimatedSwitcher(
           duration: AppMotion.base,
           switchInCurve: AppMotion.easeOut,
@@ -257,14 +264,13 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
         ]),
       ]),
       RallyCard(
-        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const IconTile(icon: Symbols.sell_rounded, bg: AppColors.lime100, fg: AppColors.limeText),
+        child: Row(children: [
+          const IconTile(icon: Symbols.sell_rounded, bg: AppColors.lime100, fg: AppColors.limeText, filled: true),
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('CLB giữ sân cố định: giảm 10%', style: AppText.bodyStrong),
-              const SizedBox(height: 2),
-              Text('Áp dụng khi CLB đặt cùng sân, cùng khung giờ hằng tuần. Smashers Q7 đang hưởng ưu đãi này tại Tân Phong.', style: AppText.small.copyWith(height: 1.4)),
+              Text('CLB giữ sân cố định: giảm 10%', style: AppText.h3),
+              Text('Áp dụng khi CLB đặt cùng sân, cùng khung giờ hằng tuần. Smashers Q7 đang hưởng ưu đãi này tại Tân Phong.', style: AppText.small),
             ]),
           ),
         ]),
@@ -279,22 +285,22 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
               height: 48,
               decoration: BoxDecoration(color: AppColors.ink900, borderRadius: BorderRadius.circular(14)),
               child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                Text(fmtWeekdayShort(session.start), style: AppText.micro.copyWith(color: AppColors.lime400)),
-                Text(fmtTime(session.start), style: AppText.num(13, color: Colors.white)),
+                Text(fmtWeekdayShort(session.start), style: AppText.micro.copyWith(color: AppColors.lime400, fontSize: 10, height: 1, letterSpacing: 0)),
+                Text(fmtTime(session.start), maxLines: 1, softWrap: false, overflow: TextOverflow.visible, style: AppText.num(18, color: Colors.white, height: 1)),
               ]),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(session.title, style: AppText.bodyStrong, maxLines: 1, overflow: TextOverflow.ellipsis),
+                Text(session.title, style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w700), maxLines: 1, overflow: TextOverflow.ellipsis),
                 Text('Tân Phong · ${session.courts} · Elo 1.250 – 1.650', style: AppText.small, maxLines: 1, overflow: TextOverflow.ellipsis),
               ]),
             ),
             const SizedBox(width: 8),
             Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
               RallyChip(label: 'Còn ${session.capacity - session.registered.length} slot', tone: ChipTone.coral),
-              const SizedBox(height: 2),
-              Text(fmtMoney(session.feePerPerson(session.capacity)), style: AppText.num(14)),
+              const SizedBox(height: 4),
+              Text(fmtMoney(session.feePerPerson(session.capacity)), style: AppText.num(13, height: 18 / 13).copyWith(letterSpacing: -.03 * 13)),
             ]),
           ]),
         ),

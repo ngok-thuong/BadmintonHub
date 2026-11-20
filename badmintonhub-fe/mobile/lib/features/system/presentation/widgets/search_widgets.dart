@@ -21,7 +21,7 @@ class SearchHeader extends StatelessWidget implements PreferredSizeWidget {
         child: SafeArea(
           bottom: false,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 10, 8, 10),
+            padding: const EdgeInsets.fromLTRB(16, 10, 10, 10),
             child: Row(children: [
               Expanded(
                 child: Container(
@@ -33,7 +33,7 @@ class SearchHeader extends StatelessWidget implements PreferredSizeWidget {
                     boxShadow: const [BoxShadow(color: Color(0x120B1026), blurRadius: 12, offset: Offset(0, 2))],
                   ),
                   child: Row(children: [
-                    const Icon(Symbols.search_rounded, size: 22, color: AppColors.ink400),
+                    const Icon(Symbols.search_rounded, size: 24, color: AppColors.court600),
                     const SizedBox(width: 6),
                     Expanded(
                       child: TextField(
@@ -70,24 +70,31 @@ class SearchHeader extends StatelessWidget implements PreferredSizeWidget {
                             width: 26,
                             height: 26,
                             decoration: const BoxDecoration(color: AppColors.ink100, shape: BoxShape.circle),
-                            child: const Icon(Symbols.close_rounded, size: 16, color: AppColors.muted),
+                            child: const Icon(Symbols.close_rounded, size: 15, color: AppColors.muted),
                           ),
                         ),
                       ),
                     ),
-                    Container(width: 1, height: 22, margin: const EdgeInsets.symmetric(horizontal: 6), color: AppColors.line),
-                    IconButton(
-                      tooltip: 'Quét mã QR',
-                      onPressed: onScan,
-                      visualDensity: VisualDensity.compact,
-                      icon: const Icon(Symbols.qr_code_scanner_rounded, size: 22, color: AppColors.ink900),
+                    Container(width: 1, height: 20, margin: const EdgeInsets.symmetric(horizontal: 2), color: AppColors.line),
+                    Tooltip(
+                      message: 'Quét mã QR',
+                      child: PressScale(
+                        onTap: onScan,
+                        scale: .9,
+                        child: const SizedBox(width: 36, height: 36, child: Icon(Symbols.qr_code_scanner_rounded, size: 18, color: AppColors.court600)),
+                      ),
                     ),
                   ]),
                 ),
               ),
-              TextButton(
-                onPressed: onCancel,
-                child: Text('Huỷ', style: AppText.label.copyWith(fontSize: 14, color: AppColors.court600)),
+              const SizedBox(width: 8),
+              GestureDetector(
+                onTap: onCancel,
+                behavior: HitTestBehavior.opaque,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
+                  child: Text('Huỷ', style: AppText.label.copyWith(fontSize: 14, color: AppColors.court600)),
+                ),
               ),
             ]),
           ),
@@ -102,10 +109,16 @@ class SearchTypeChip extends StatelessWidget {
   final int count;
   final bool selected;
   final VoidCallback onTap;
+  Color get _iconColor => switch (type) {
+        SearchType.all => AppColors.lime400,
+        SearchType.session => AppColors.coral500,
+        _ => AppColors.court600,
+      };
+
   @override
   Widget build(BuildContext context) {
     final fg = selected ? Colors.white : AppColors.ink700;
-    return GestureDetector(
+    return PressScale(
       onTap: onTap,
       child: AnimatedContainer(
         duration: AppMotion.fast,
@@ -118,14 +131,21 @@ class SearchTypeChip extends StatelessWidget {
           boxShadow: const [BoxShadow(color: Color(0x0D0B1026), blurRadius: 2, offset: Offset(0, 1))],
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(type.icon, size: 16, color: fg),
-          const SizedBox(width: 5),
+          Icon(type.icon, size: 14, color: _iconColor),
+          const SizedBox(width: 4),
           Text(type.chip, style: AppText.label.copyWith(fontSize: 12.5, color: fg)),
-          const SizedBox(width: 5),
-          AnimatedSwitcher(
+          const SizedBox(width: 4),
+          AnimatedContainer(
             duration: AppMotion.fast,
-            transitionBuilder: (c, a) => ScaleTransition(scale: a, child: c),
-            child: Text('$count', key: ValueKey(count), style: AppText.num(12, color: selected ? AppColors.lime400 : (count == 0 ? AppColors.ink400 : AppColors.court600))),
+            height: 18,
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(color: selected ? AppColors.lime400 : AppColors.ink100, borderRadius: BorderRadius.circular(99)),
+            child: AnimatedSwitcher(
+              duration: AppMotion.fast,
+              transitionBuilder: (c, a) => ScaleTransition(scale: a, child: c),
+              child: Text('$count', key: ValueKey(count), style: AppText.num(11, color: selected ? AppColors.ink900 : AppColors.muted, height: 1)),
+            ),
           ),
         ]),
       ),
@@ -144,14 +164,28 @@ class SearchResultGroup extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        SectionHeader(
-          title: '${group.title} (${items.length})',
-          icon: group.icon,
-          linkLabel: group.linkLabel,
-          onLink: onLink,
+        Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: Row(children: [
+            Icon(group.icon, size: 18, color: AppColors.court600),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text.rich(TextSpan(style: AppText.section.copyWith(fontSize: 15), children: [
+                TextSpan(text: '${group.title} '),
+                TextSpan(text: '(${items.length})', style: AppText.num(15, color: AppColors.muted)),
+              ])),
+            ),
+            GestureDetector(
+              onTap: onLink,
+              child: Row(children: [
+                Text(group.linkLabel, style: AppText.smallStrong.copyWith(color: AppColors.court600, fontSize: 12.5)),
+                const Icon(Symbols.chevron_right_rounded, size: 18, color: AppColors.court600),
+              ]),
+            ),
+          ]),
         ),
         RallyCard(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
           child: Column(children: [
             for (var i = 0; i < items.length; i++)
               InkWell(
@@ -171,72 +205,105 @@ class SearchResultGroup extends StatelessWidget {
         ),
       ]);
 
-  Widget _thumb({required Widget child, Color? color, Gradient? gradient}) => Container(
-        width: 52,
-        height: 52,
-        decoration: BoxDecoration(color: color, gradient: gradient, borderRadius: BorderRadius.circular(14)),
+  static final _name = AppText.bodyStrong.copyWith(fontSize: 14.5, height: 20 / 14.5, fontWeight: FontWeight.w800);
+
+  Widget _mini(String label, {Color bg = AppColors.ink100, Color fg = AppColors.ink700, Widget? leading, Widget? trailing}) => Container(
+        height: 20,
+        padding: const EdgeInsets.symmetric(horizontal: 9),
+        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(99)),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          if (leading != null) ...[leading, const SizedBox(width: 4)],
+          Text(label, style: AppText.smallStrong.copyWith(fontSize: 10, height: 1, color: fg)),
+          ?trailing,
+        ]),
+      );
+
+  Widget _pillButton(String label, {bool primary = false}) => Container(
+        height: 32,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
         alignment: Alignment.center,
-        child: child,
+        decoration: BoxDecoration(color: primary ? AppColors.court600 : AppColors.ink100, borderRadius: BorderRadius.circular(99), boxShadow: primary ? AppShadows.court : null),
+        child: Text(label, style: AppText.button.copyWith(fontSize: 13, color: primary ? Colors.white : AppColors.ink900)),
       );
 
   Widget _venue(SearchHit d) => Row(children: [
-        _thumb(
-          gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [AppColors.court600, AppColors.ink900]),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            const Icon(Symbols.stadium_rounded, size: 20, color: AppColors.lime400),
-            Text('${d.courts} SÂN', style: AppText.micro.copyWith(color: AppColors.lime400, fontSize: 8.5)),
+        Container(
+          width: 52,
+          height: 52,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [AppColors.court600, AppColors.ink900]),
+          ),
+          child: Stack(children: [
+            const Center(child: Icon(Symbols.stadium_rounded, size: 24, fill: 1, color: AppColors.lime400)),
+            Positioned(right: 4, bottom: 4, child: Text('${d.courts} SÂN', style: AppText.num(9, color: Colors.white.withValues(alpha: .9), height: 1))),
           ]),
         ),
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
-              if (d.free) ...[
-                const RallyChip(label: 'Còn sân tối nay', tone: ChipTone.limeSoft, leading: SizedBox(width: 6, height: 6, child: DecoratedBox(decoration: BoxDecoration(color: AppColors.lime600, shape: BoxShape.circle)))),
-                const SizedBox(width: 6),
-              ],
-              const Icon(Symbols.star_rounded, fill: 1, size: 14, color: AppColors.gold500),
-              Text(' ${d.rating} (${d.reviews})', style: AppText.small.copyWith(fontSize: 11.5, fontWeight: FontWeight.w700, color: AppColors.ink700)),
+              if (d.free) _mini('Còn sân tối nay', bg: AppColors.lime100, fg: AppColors.limeText, leading: Container(width: 6, height: 6, decoration: const BoxDecoration(color: AppColors.lime600, shape: BoxShape.circle))),
+              const Spacer(),
+              _mini('${d.rating} (${d.reviews})', leading: const Icon(Symbols.star_rounded, fill: 1, size: 12, color: AppColors.gold500)),
             ]),
-            const SizedBox(height: 2),
-            HighlightText(d.name, query, style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w700)),
-            Row(children: [
-              Flexible(child: HighlightText(d.sub, query, style: AppText.small)),
-              Text(' · ${d.km}', style: AppText.smallStrong.copyWith(color: AppColors.ink700)),
-            ]),
+            const SizedBox(height: 4),
+            HighlightText(d.name, query, style: _name),
+            Text.rich(
+              TextSpan(children: [
+                ...highlightSpans(d.sub, query),
+                const TextSpan(text: ' · '),
+                TextSpan(text: d.km, style: AppText.num(12, color: AppColors.ink900)),
+              ]),
+              style: AppText.small,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
           ]),
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: 12),
         Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
           Text('từ', style: AppText.small.copyWith(fontSize: 10.5)),
-          Text(fmtMoney(d.price), style: AppText.num(14)),
+          Text(fmtMoney(d.price), style: AppText.num(13, color: AppColors.court600).copyWith(letterSpacing: -.03 * 13)),
           Text('/giờ', style: AppText.small.copyWith(fontSize: 10.5)),
         ]),
       ]);
 
   Widget _session(SearchHit d) => Row(children: [
-        _thumb(color: AppColors.lime100, child: const Icon(Symbols.sports_tennis_rounded, size: 26, color: AppColors.limeText)),
+        Container(
+          width: 52,
+          height: 52,
+          decoration: BoxDecoration(color: AppColors.lime100, borderRadius: BorderRadius.circular(14)),
+          child: const Icon(Symbols.sports_tennis_rounded, size: 24, fill: 1, color: AppColors.limeText),
+        ),
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
-              RallyChip(label: 'Còn ${d.left} slot', icon: Symbols.bolt_rounded, tone: d.left == 1 ? ChipTone.coral : ChipTone.court),
+              _mini(
+                'Còn ${d.left} slot',
+                bg: d.left == 1 ? AppColors.coral100 : AppColors.lime100,
+                fg: d.left == 1 ? AppColors.coral600 : AppColors.limeText,
+                leading: Icon(Symbols.bolt_rounded, size: 12, color: d.left == 1 ? AppColors.coral600 : AppColors.limeText),
+              ),
               const SizedBox(width: 6),
-              Expanded(child: Text(d.when, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.small.copyWith(fontSize: 11.5, fontWeight: FontWeight.w600))),
+              Expanded(child: Text(d.when, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.small.copyWith(fontSize: 11, fontWeight: FontWeight.w600))),
             ]),
-            const SizedBox(height: 2),
-            HighlightText(d.name, query, style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 4),
+            HighlightText(d.name, query, style: _name),
             HighlightText(d.sub, query, style: AppText.small),
             const SizedBox(height: 6),
             Row(children: [
-              SizedBox(width: 64, child: RallyProgressBar(value: d.registered / d.capacity, height: 6)),
-              const SizedBox(width: 6),
-              Text('${d.registered}/${d.capacity}', style: AppText.num(11.5)),
-              Expanded(child: Text(' · ${d.extra} · ${d.fee}', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.small.copyWith(fontSize: 11.5))),
+              Expanded(child: RallyProgressBar(value: d.registered / d.capacity, height: 6)),
+              const SizedBox(width: 8),
+              Text('${d.registered}/${d.capacity}', style: AppText.num(11)),
+              const SizedBox(width: 8),
+              Text('· ${d.extra}', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.small.copyWith(fontSize: 11)),
             ]),
           ]),
         ),
-        const Icon(Symbols.chevron_right_rounded, color: AppColors.ink400),
+        const SizedBox(width: 12),
+        const Icon(Symbols.chevron_right_rounded, size: 18, color: AppColors.ink300),
       ]);
 
   Widget _player(SearchHit d) => Row(children: [
@@ -249,43 +316,50 @@ class SearchResultGroup extends StatelessWidget {
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
-              Flexible(child: HighlightText(d.name, query, style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w700))),
+              Flexible(child: HighlightText(d.name, query, style: _name)),
               const SizedBox(width: 6),
               _tierPill(d.tier),
             ]),
-            Row(children: [
-              Text('Elo ${d.elo}', style: AppText.num(12, color: AppColors.ink700)),
-              Text(' · ', style: AppText.small),
-              Flexible(child: HighlightText(d.sub, query, style: AppText.small)),
-            ]),
+            Text.rich(
+              TextSpan(children: [
+                TextSpan(text: 'Elo ${d.elo}', style: AppText.num(12, color: AppColors.ink900)),
+                const TextSpan(text: ' · '),
+                ...highlightSpans(d.sub, query),
+              ]),
+              style: AppText.small,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
           ]),
         ),
-        const SizedBox(width: 8),
-        RallyChip(label: d.me ? 'Của bạn' : 'Hồ sơ', tone: d.me ? ChipTone.ink : ChipTone.neutral),
+        const SizedBox(width: 12),
+        _pillButton(d.me ? 'Của bạn' : 'Hồ sơ'),
       ]);
 
   Widget _club(SearchHit d) => Row(children: [
-        _thumb(
-          color: d.mine ? AppColors.lime400 : AppColors.ink900,
-          child: Text(d.ab, style: AppText.num(d.ab.length > 2 ? 14 : 16, color: d.mine ? AppColors.ink900 : AppColors.lime400)),
+        Container(
+          width: 52,
+          height: 52,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(color: d.mine ? AppColors.lime400 : AppColors.ink900, borderRadius: BorderRadius.circular(14)),
+          child: Text(d.ab, style: AppText.num(13, color: d.mine ? AppColors.ink900 : AppColors.lime400)),
         ),
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            HighlightText(d.name, query, style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w700)),
+            HighlightText(d.name, query, style: _name),
             HighlightText(d.sub, query, style: AppText.small),
             const SizedBox(height: 4),
-            Row(children: [
-              RallyChip(label: d.tag, tone: d.mine ? ChipTone.court : ChipTone.neutral),
-              if (d.code.isNotEmpty && !d.mine) ...[
-                const SizedBox(width: 6),
-                HighlightText(d.code, query, style: AppText.num(11.5, color: AppColors.ink600)),
-              ],
-            ]),
+            _mini(
+              d.tag,
+              bg: d.mine ? AppColors.court100 : (d.tag == 'Mở' ? AppColors.lime100 : AppColors.ink100),
+              fg: d.mine ? AppColors.court700 : (d.tag == 'Mở' ? AppColors.limeText : AppColors.ink700),
+              trailing: d.code.isNotEmpty && !d.mine ? Text(' · ${d.code}', style: AppText.num(10, height: 1, color: AppColors.ink700)) : null,
+            ),
           ]),
         ),
-        const SizedBox(width: 8),
-        Text(d.mine ? 'Vào CLB' : 'Xem', style: AppText.smallStrong.copyWith(color: AppColors.court600)),
+        const SizedBox(width: 12),
+        _pillButton(d.mine ? 'Vào CLB' : 'Xem', primary: d.mine),
       ]);
 
   Widget _tierPill(String tier) {
@@ -294,15 +368,11 @@ class SearchResultGroup extends StatelessWidget {
         : tier.startsWith('Vàng')
             ? (AppColors.gold100, AppColors.goldText)
             : (AppColors.ink100, AppColors.ink600);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(99)),
-      child: Text(tier, style: AppText.smallStrong.copyWith(fontSize: 10, color: fg)),
-    );
+    return _mini(tier, bg: bg, fg: fg);
   }
 }
 
-/// Recent-search pill: tap to re-run, × to remove (shrinks out).
+/// Recent-search pill (`.rec`): tap to re-run, × to remove (shrinks out).
 class RecentChip extends StatelessWidget {
   const RecentChip({super.key, required this.label, required this.removing, required this.onTap, required this.onRemove});
   final String label;
@@ -312,40 +382,33 @@ class RecentChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AnimatedScale(
         scale: removing ? .6 : 1,
-        duration: const Duration(milliseconds: 250),
-        curve: AppMotion.easeOut,
+        duration: const Duration(milliseconds: 300),
+        curve: AppMotion.spring,
         child: AnimatedOpacity(
           opacity: removing ? 0 : 1,
-          duration: const Duration(milliseconds: 250),
+          duration: const Duration(milliseconds: 300),
           child: Container(
-            height: 36,
-            padding: const EdgeInsets.only(left: 4),
+            height: 34,
+            padding: const EdgeInsets.only(left: 12, right: 6),
             decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(99), boxShadow: const [BoxShadow(color: Color(0x0D0B1026), blurRadius: 2, offset: Offset(0, 1))]),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               GestureDetector(
                 onTap: onTap,
                 behavior: HitTestBehavior.opaque,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    const Icon(Symbols.schedule_rounded, size: 16, color: AppColors.ink400),
-                    const SizedBox(width: 5),
-                    Text(label, style: AppText.label.copyWith(fontSize: 12.5, color: AppColors.ink700)),
-                  ]),
-                ),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  const Icon(Symbols.schedule_rounded, size: 15, color: AppColors.muted),
+                  const SizedBox(width: 6),
+                  Text(label, style: AppText.body.copyWith(fontSize: 12.5, fontWeight: FontWeight.w600)),
+                ]),
               ),
+              const SizedBox(width: 6),
               Semantics(
                 label: 'Xoá mục $label',
                 button: true,
                 child: GestureDetector(
                   onTap: onRemove,
-                  child: Container(
-                    width: 28,
-                    height: 28,
-                    margin: const EdgeInsets.only(right: 4),
-                    decoration: const BoxDecoration(color: AppColors.ink100, shape: BoxShape.circle),
-                    child: const Icon(Symbols.close_rounded, size: 14, color: AppColors.muted),
-                  ),
+                  behavior: HitTestBehavior.opaque,
+                  child: const SizedBox(width: 22, height: 22, child: Icon(Symbols.close_rounded, size: 15, color: AppColors.ink400)),
                 ),
               ),
             ]),
