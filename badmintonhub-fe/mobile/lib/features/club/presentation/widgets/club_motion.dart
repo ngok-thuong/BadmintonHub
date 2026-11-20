@@ -15,7 +15,14 @@ class ClubShake extends StatefulWidget {
 }
 
 class _ClubShakeState extends State<ClubShake> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 420));
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 500));
+  // app.css `@keyframes shake` stops: 0 → −1 → 2 → −4 → 4 → −4 → 4 → −4 → 2 → −1 → 0 (every 10%).
+  static const _stops = [0.0, -1.0, 2.0, -4.0, 4.0, -4.0, 4.0, -4.0, 2.0, -1.0, 0.0];
+  static double _dx(double t) {
+    final x = t.clamp(0.0, 1.0) * 10;
+    final i = x.floor().clamp(0, 9);
+    return _stops[i] + (_stops[i + 1] - _stops[i]) * (x - i);
+  }
 
   @override
   void didUpdateWidget(ClubShake old) {
@@ -34,9 +41,7 @@ class _ClubShakeState extends State<ClubShake> with SingleTickerProviderStateMix
         animation: _c,
         child: widget.child,
         builder: (_, child) {
-          final t = _c.value;
-          final dx = t == 0 || t == 1 ? 0.0 : math.sin(t * math.pi * 6) * 8 * (1 - t);
-          return Transform.translate(offset: Offset(dx, 0), child: child);
+          return Transform.translate(offset: Offset(_dx(_c.value), 0), child: child);
         },
       );
 }
@@ -108,82 +113,45 @@ class _ClubRemovableState extends State<ClubRemovable> with SingleTickerProvider
       );
 }
 
-/// Confetti burst over the whole app (prototype `SC.confetti`). Respects reduced motion.
-void showClubConfetti(BuildContext context, {int count = 90}) {
-  if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) return;
-  final overlay = Overlay.of(context, rootOverlay: true);
-  late OverlayEntry entry;
-  entry = OverlayEntry(builder: (_) => IgnorePointer(child: _Confetti(count: count, onDone: () => entry.remove())));
-  overlay.insert(entry);
-}
-
-class _Particle {
-  _Particle(math.Random r)
-      : angle = -math.pi / 2 + (r.nextDouble() - .5) * math.pi * .95,
-        speed = 0.55 + r.nextDouble() * .75,
-        spin = (r.nextDouble() - .5) * 14,
-        size = 6 + r.nextDouble() * 6,
-        color = _colors[r.nextInt(_colors.length)],
-        wobble = r.nextDouble() * math.pi * 2;
-  static const _colors = [AppColors.lime400, AppColors.court600, AppColors.coral500, AppColors.gold400, AppColors.ink900, AppColors.court400];
-  final double angle, speed, spin, size, wobble;
-  final Color color;
-}
-
-class _Confetti extends StatefulWidget {
-  const _Confetti({required this.count, required this.onDone});
-  final int count;
-  final VoidCallback onDone;
+/// `.club-card` / `.res` entrance: rise + 3D tip-back (rotateX) + slight scale, staggered by [index].
+/// Mirrors `@keyframes cc-in { from { opacity:0; transform: translateY(22px) rotateX(10deg) scale(.97) } }`.
+class ClubCardIn extends StatelessWidget {
+  const ClubCardIn({super.key, required this.index, required this.child, this.stagger = 80, this.duration = 650, this.rise = 22, this.tipDeg = 10, this.scale = .97});
+  final int index;
+  final Widget child;
+  final int stagger;
+  final int duration;
+  final double rise;
+  final double tipDeg;
+  final double scale;
   @override
-  State<_Confetti> createState() => _ConfettiState();
-}
-
-class _ConfettiState extends State<_Confetti> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1900));
-  late final List<_Particle> _ps;
-
-  @override
-  void initState() {
-    super.initState();
-    final r = math.Random();
-    _ps = List.generate(widget.count, (_) => _Particle(r));
-    _c.forward().whenComplete(widget.onDone);
+  Widget build(BuildContext context) {
+    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) return child;
+    return child
+        .animate(delay: Duration(milliseconds: stagger * index))
+        .custom(
+          duration: Duration(milliseconds: duration),
+          curve: AppMotion.easeOut,
+          builder: (_, v, c) {
+            final k = 1 - v;
+            final s = 1 - (1 - scale) * k;
+            return Opacity(
+              opacity: v.clamp(0, 1),
+              child: Transform(
+                alignment: Alignment.center,
+                transform: Matrix4.identity()
+                  ..setEntry(3, 2, 1 / 1000)
+                  ..translateByDouble(0, rise * k, 0, 1)
+                  ..rotateX(tipDeg * math.pi / 180 * k)
+                  ..scaleByDouble(s, s, 1, 1),
+                child: c,
+              ),
+            );
+          },
+        );
   }
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => AnimatedBuilder(
-        animation: _c,
-        builder: (_, _) => CustomPaint(size: MediaQuery.sizeOf(context), painter: _ConfettiPainter(_ps, _c.value)),
-      );
 }
 
-class _ConfettiPainter extends CustomPainter {
-  _ConfettiPainter(this.ps, this.t);
-  final List<_Particle> ps;
-  final double t;
-  @override
-  void paint(Canvas canvas, Size size) {
-    final origin = Offset(size.width / 2, size.height * .38);
-    final reach = size.height * .55;
-    for (final p in ps) {
-      final v = p.speed * reach;
-      final x = origin.dx + math.cos(p.angle) * v * t + math.sin(t * 8 + p.wobble) * 10;
-      final y = origin.dy + math.sin(p.angle) * v * t + 0.5 * reach * 1.6 * t * t;
-      final paint = Paint()..color = p.color.withValues(alpha: (1 - Curves.easeIn.transform(t)).clamp(0, 1));
-      canvas.save();
-      canvas.translate(x, y);
-      canvas.rotate(p.spin * t);
-      canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: Offset.zero, width: p.size, height: p.size * .55), const Radius.circular(1.5)), paint);
-      canvas.restore();
-    }
-  }
-
-  @override
-  bool shouldRepaint(_ConfettiPainter old) => old.t != t;
-}
+/// Confetti burst over the whole app (prototype `SC.confetti`): delegates to the shared core [showConfetti]
+/// (pieces fall from the top centre, 4 brand colours + white). Respects reduced motion.
+void showClubConfetti(BuildContext context, {int count = 90}) => showConfetti(context, count: count);
