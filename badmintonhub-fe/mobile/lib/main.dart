@@ -2,6 +2,7 @@ import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalization
 import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import 'core/router/app_router.dart';
 import 'core/ui/platform.dart';
@@ -9,6 +10,8 @@ import 'core/ui/theme.dart';
 import 'core/ui/tokens.dart';
 
 void main() {
+  // Fonts ship in assets/google_fonts → no network fetch, no Roboto flash on first paint.
+  GoogleFonts.config.allowRuntimeFetching = false;
   runApp(const ProviderScope(child: SmashClubApp()));
 }
 

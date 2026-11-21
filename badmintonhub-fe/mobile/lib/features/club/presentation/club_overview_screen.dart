@@ -19,7 +19,7 @@ class ClubOverviewScreen extends ConsumerWidget {
     final members = ref.watch(membersProvider);
     final expenses = ref.watch(pendingExpensesProvider);
     final sections = <Widget>[
-      ClubBleed(child: ClubTabs(active: ClubTab.overview, clubId: club.id)),
+      ClubTabBar(active: ClubTab.overview, clubId: club.id, bleed: true),
       RallyTilt(maxDeg: 5, child: _Hero(club: club)),
       _ProCard(onTap: () => context.push('/clubs/${club.id}/upgrade'), members: club.members),
       _Tonight(session: session),
@@ -242,7 +242,7 @@ class _Tonight extends StatelessWidget {
   Widget build(BuildContext context) {
     final n = session.registered.length;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      ClubSectionHead(title: 'Buổi tối nay', icon: Symbols.sports_tennis_rounded, linkLabel: 'Lịch', onLink: () => context.go('/sessions')),
+      SectionHeader(title: 'Buổi tối nay', icon: Symbols.sports_tennis_rounded, linkLabel: 'Lịch', onLink: () => context.go('/sessions')),
       RallyCard(
         onTap: () => context.go('/sessions/${session.id}'),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -255,7 +255,7 @@ class _Tonight extends StatelessWidget {
           Text(session.title, style: AppText.h3),
           const SizedBox(height: 12),
           Row(children: [
-            const ClubAvatarStack(avatars: [
+            const AvatarStack(avatars: [
               RallyAvatar(initials: 'MH', tint: 0, size: AvatarSize.sm),
               RallyAvatar(initials: 'HN', tint: 1, size: AvatarSize.sm),
               RallyAvatar(initials: 'BP', tint: 2, size: AvatarSize.sm),
@@ -340,7 +340,7 @@ class _PinnedPost extends StatelessWidget {
   const _PinnedPost();
   @override
   Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        ClubSectionHead(title: 'Bài ghim', icon: Symbols.push_pin_rounded, iconColor: AppColors.coral500, filled: true, linkLabel: 'Bảng tin', onLink: () => context.go('/clubs/smashers-q7/feed')),
+        SectionHeader(title: 'Bài ghim', icon: Symbols.push_pin_rounded, iconColor: AppColors.coral500, filled: true, linkLabel: 'Bảng tin', onLink: () => context.go('/clubs/smashers-q7/feed')),
         RallyCard(
           onTap: () => context.push('/posts/giai-noi-bo-t12'),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -425,7 +425,7 @@ class _TopElo extends StatelessWidget {
         ]);
     return RallyCard(
       child: Column(children: [
-        ClubSectionHead(title: 'Top Elo CLB', icon: Symbols.military_tech_rounded, linkLabel: 'BXH', onLink: () => context.go('/clubs/smashers-q7/leaderboard')),
+        SectionHeader(title: 'Top Elo CLB', icon: Symbols.military_tech_rounded, linkLabel: 'BXH', onLink: () => context.go('/clubs/smashers-q7/leaderboard')),
         Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
           Expanded(flex: 20, child: step(sorted[1], 2, 48, AppColors.ink200)),
           const SizedBox(width: 8),
@@ -456,7 +456,7 @@ class _Admin extends StatelessWidget {
   Widget build(BuildContext context) {
     Widget chevron() => const Icon(Symbols.chevron_right_rounded, size: 18, color: AppColors.ink400);
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      const ClubSectionHead(
+      const SectionHeader(
         title: 'Quản trị',
         icon: Symbols.shield_person_rounded,
         iconColor: AppColors.gold600,

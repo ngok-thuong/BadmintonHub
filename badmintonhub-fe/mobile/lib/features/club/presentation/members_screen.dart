@@ -89,7 +89,7 @@ class _MembersScreenState extends ConsumerState<MembersScreen> {
     final plain = club.members - counts.values.fold<int>(0, (a, b) => a + b);
 
     final sections = <Widget>[
-      ClubBleed(child: ClubTabs(active: ClubTab.members, clubId: widget.id)),
+      ClubTabBar(active: ClubTab.members, clubId: widget.id, bleed: true),
       _summary(total, counts, plain),
       _planBanner(total),
       Column(children: [

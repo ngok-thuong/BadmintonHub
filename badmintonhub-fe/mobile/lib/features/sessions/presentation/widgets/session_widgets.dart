@@ -406,41 +406,6 @@ class ToggleRow extends StatelessWidget {
       );
 }
 
-/// `.toggle` — 46×28 pill, court when on, white 22px knob sliding 18px with the spring curve.
-class RallyToggle extends StatelessWidget {
-  const RallyToggle({super.key, required this.value, required this.onChanged});
-  final bool value;
-  final ValueChanged<bool> onChanged;
-  @override
-  Widget build(BuildContext context) => Semantics(
-        toggled: value,
-        child: GestureDetector(
-          onTap: () => onChanged(!value),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 250),
-            width: 46,
-            height: 28,
-            padding: const EdgeInsets.all(3),
-            decoration: BoxDecoration(color: value ? AppColors.court600 : const Color(0xFFD6DAE6), borderRadius: BorderRadius.circular(99)),
-            child: AnimatedAlign(
-              duration: const Duration(milliseconds: 350),
-              curve: AppMotion.spring,
-              alignment: value ? Alignment.centerRight : Alignment.centerLeft,
-              child: Container(
-                width: 22,
-                height: 22,
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  shape: BoxShape.circle,
-                  boxShadow: [BoxShadow(color: Color(0x400B1026), blurRadius: 6, offset: Offset(0, 2))],
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
-}
-
 /// `input[type=range].range` — 6px track (court fill up to the value, #E4E7F0 after), 24px white thumb with a 3px court ring.
 class RallyRange extends StatelessWidget {
   const RallyRange({super.key, required this.value, required this.min, required this.max, this.step = 1, required this.onChanged, this.onChangeEnd});

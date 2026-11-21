@@ -172,17 +172,30 @@ class RallyPage extends StatelessWidget {
       appBar: appBar,
       floatingActionButton: floating,
       bottomNavigationBar: bottomBar,
-      body: Column(children: [
-        if (top != null) top!,
-        Expanded(
-          child: ListView.separated(
-            padding: padding ?? EdgeInsets.fromLTRB(16, 8, 16, extraBottom),
-            itemCount: children.length,
-            separatorBuilder: (_, _) => SizedBox(height: gap),
-            itemBuilder: (_, i) => children[i],
+      // Content scrolls *behind* the (gradient-topped) action bar like the prototype's fixed `.action-bar`.
+      extendBody: bottomBar != null,
+      body: Builder(builder: (context) {
+        // With extendBody the bar height arrives as bottom padding; add it to the list's own bottom inset.
+        final barInset = bottomBar != null ? MediaQuery.paddingOf(context).bottom : 0.0;
+        final base = (padding ?? EdgeInsets.fromLTRB(16, 8, 16, extraBottom)).resolve(Directionality.of(context));
+        return Column(children: [
+          ?top,
+          Expanded(
+            // Children (nested GridView/ListView) must not re-apply the safe-area insets the page already handles.
+            child: MediaQuery.removePadding(
+              context: context,
+              removeTop: true,
+              removeBottom: true,
+              child: ListView.separated(
+                padding: base.copyWith(bottom: base.bottom + barInset),
+                itemCount: children.length,
+                separatorBuilder: (_, _) => SizedBox(height: gap),
+                itemBuilder: (_, i) => children[i],
+              ),
+            ),
           ),
-        ),
-      ]),
+        ]);
+      }),
     );
   }
 }

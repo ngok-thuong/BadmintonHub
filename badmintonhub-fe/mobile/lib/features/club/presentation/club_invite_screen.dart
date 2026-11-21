@@ -394,7 +394,7 @@ class _ClubInviteScreenState extends ConsumerState<ClubInviteScreen> {
             if (i > 0) const SizedBox(width: 6),
             Expanded(
               flex: flex[i],
-              child: ClubChoiceChip(label: items[i].$2, selected: items[i].$1 == value, onTap: () => onTap(items[i].$1), height: 40, large: false, maxLines: 2, num: RegExp(r'^\d+$').hasMatch(items[i].$2)),
+              child: RallyChoiceChip(label: items[i].$2, selected: items[i].$1 == value, onTap: () => onTap(items[i].$1), height: 40, large: false, maxLines: 2, num: RegExp(r'^\d+$').hasMatch(items[i].$2)),
             ),
           ],
         ]);
@@ -435,7 +435,7 @@ class _ClubInviteScreenState extends ConsumerState<ClubInviteScreen> {
                 Text(_mode == JoinMode.invite ? 'Tắt vì CLB ở chế độ Chỉ mời' : 'Người chơi gần đây có thể tìm thấy CLB', style: AppText.small),
               ]),
             ),
-            ClubToggle(
+            RallyToggle(
               value: _listed,
               onChanged: _mode == JoinMode.invite
                   ? null

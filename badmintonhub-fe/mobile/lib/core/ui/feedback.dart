@@ -72,7 +72,8 @@ class _TopBannerState extends State<_TopBanner> with SingleTickerProviderStateMi
 }
 
 /// Bottom sheet with platform handle and 28px top radius.
-Future<T?> showRallySheet<T>(BuildContext context, {required String title, String? subtitle, required Widget child}) {
+/// [centerTitle] centres title + subtitle (confirm sheets); [titleTrailing] sits right of the title (e.g. a chip).
+Future<T?> showRallySheet<T>(BuildContext context, {required String title, String? subtitle, required Widget child, bool centerTitle = false, Widget? titleTrailing}) {
   return showModalBottomSheet<T>(
     context: context,
     isScrollControlled: true,
@@ -80,9 +81,15 @@ Future<T?> showRallySheet<T>(BuildContext context, {required String title, Strin
     useSafeArea: true,
     builder: (ctx) => Padding(
       padding: EdgeInsets.fromLTRB(16, 0, 16, 20 + MediaQuery.viewInsetsOf(ctx).bottom),
-      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(title, style: AppText.h2),
-        if (subtitle != null) ...[const SizedBox(height: 4), Text(subtitle, style: AppText.small.copyWith(fontSize: 13))],
+      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: centerTitle ? CrossAxisAlignment.center : CrossAxisAlignment.start, children: [
+        if (titleTrailing == null)
+          Text(title, style: AppText.h2, textAlign: centerTitle ? TextAlign.center : TextAlign.start)
+        else
+          Row(children: [Expanded(child: Text(title, style: AppText.h2)), titleTrailing]),
+        if (subtitle != null) ...[
+          const SizedBox(height: 4),
+          Text(subtitle, style: AppText.small.copyWith(fontSize: 13), textAlign: centerTitle ? TextAlign.center : TextAlign.start),
+        ],
         const SizedBox(height: 14),
         Flexible(child: SingleChildScrollView(child: child)),
       ]),

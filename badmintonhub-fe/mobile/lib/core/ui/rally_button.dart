@@ -7,7 +7,8 @@ import 'typography.dart';
 
 enum ButtonVariant { primary, ink, lime, ghost, outline, glass, danger, dangerSoft }
 
-enum ButtonSize { sm, md, lg }
+/// xs = page-level `h-8` (32px), sm = `.btn-sm` 36, md = `.btn` 48, lg = `.btn-lg` 56.
+enum ButtonSize { xs, sm, md, lg }
 
 /// `.btn` family. iOS: press = scale + dim, no ripple. Android: ripple + haptic tick.
 class RallyButton extends StatefulWidget {
@@ -21,6 +22,8 @@ class RallyButton extends StatefulWidget {
     this.size = ButtonSize.md,
     this.expand = false,
     this.loading = false,
+    this.iconColor,
+    this.iconFill = false,
   });
   final String label;
   final VoidCallback? onPressed;
@@ -31,12 +34,27 @@ class RallyButton extends StatefulWidget {
   final bool expand;
   final bool loading;
 
+  /// Icon colour override (e.g. a coral icon on a ghost button). Defaults to the label colour.
+  final Color? iconColor;
+
+  /// `ms-fill` icons.
+  final bool iconFill;
+
   @override
   State<RallyButton> createState() => _RallyButtonState();
 }
 
 class _RallyButtonState extends State<RallyButton> {
   bool _down = false;
+  bool _hover = false;
+
+  // `:hover` backgrounds from app.css (.btn-primary:hover #0F3FCC, .btn-ghost:hover #E4E7F0); others darken slightly.
+  Color _hoverBg(Color bg) => switch (widget.variant) {
+        ButtonVariant.primary => const Color(0xFF0F3FCC),
+        ButtonVariant.ghost => const Color(0xFFE4E7F0),
+        ButtonVariant.outline => AppColors.ink100.withValues(alpha: .6),
+        _ => Color.lerp(bg, AppColors.ink900, .06)!,
+      };
 
   (Color bg, Color fg, List<BoxShadow>? shadow, BoxBorder? border) get _style => switch (widget.variant) {
         ButtonVariant.primary => (AppColors.court600, Colors.white, AppShadows.court, null),
@@ -54,11 +72,15 @@ class _RallyButtonState extends State<RallyButton> {
     final ios = isIOS(context);
     final (bg, fg, shadow, border) = _style;
     final (h, r, fs, pad) = switch (widget.size) {
+      ButtonSize.xs => (32.0, 10.0, 12.5, 10.0),
       ButtonSize.sm => (36.0, AppRadius.buttonSm, 13.0, 12.0),
       ButtonSize.md => (48.0, AppRadius.button, 14.5, 18.0),
       ButtonSize.lg => (56.0, AppRadius.buttonLg, 15.5, 20.0),
     };
     final disabled = widget.onPressed == null || widget.loading;
+    final iconOnly = widget.label.isEmpty;
+    final ic = widget.iconColor ?? fg;
+    final gap = widget.size == ButtonSize.md || widget.size == ButtonSize.lg ? 8.0 : 6.0;
     final content = Row(
       mainAxisSize: widget.expand ? MainAxisSize.max : MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
@@ -66,10 +88,10 @@ class _RallyButtonState extends State<RallyButton> {
         if (widget.loading)
           SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2.2, color: fg))
         else if (widget.icon != null)
-          Icon(widget.icon, size: fs + 5, color: fg),
-        if (widget.icon != null || widget.loading) SizedBox(width: widget.size == ButtonSize.sm ? 6 : 8),
-        Flexible(child: Text(widget.label, overflow: TextOverflow.ellipsis, style: AppText.button.copyWith(fontSize: fs, color: fg))),
-        if (widget.trailingIcon != null) ...[const SizedBox(width: 6), Icon(widget.trailingIcon, size: fs + 5, color: fg)],
+          Icon(widget.icon, size: fs + 5, color: ic, fill: widget.iconFill ? 1 : 0),
+        if ((widget.icon != null || widget.loading) && !iconOnly) SizedBox(width: gap),
+        if (!iconOnly) Flexible(child: Text(widget.label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.button.copyWith(fontSize: fs, color: fg))),
+        if (widget.trailingIcon != null) ...[const SizedBox(width: 6), Icon(widget.trailingIcon, size: fs + 5, color: ic)],
       ],
     );
     final radius = BorderRadius.circular(r);
@@ -78,11 +100,13 @@ class _RallyButtonState extends State<RallyButton> {
       duration: AppMotion.fast,
       curve: AppMotion.spring,
       child: AnimatedOpacity(
-        opacity: disabled ? .45 : (_down && ios ? .88 : 1),
+        opacity: widget.onPressed == null && !widget.loading ? .45 : (_down && ios ? .88 : 1),
         duration: AppMotion.fast,
-        child: Container(
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
           height: h,
-          decoration: BoxDecoration(color: bg, borderRadius: radius, boxShadow: disabled ? null : shadow, border: border),
+          width: iconOnly ? h : null,
+          decoration: BoxDecoration(color: _hover && !disabled ? _hoverBg(bg) : bg, borderRadius: radius, boxShadow: disabled ? null : shadow, border: border),
           child: Material(
             type: MaterialType.transparency,
             child: InkWell(
@@ -98,7 +122,8 @@ class _RallyButtonState extends State<RallyButton> {
               onTapDown: disabled ? null : (_) => setState(() => _down = true),
               onTapCancel: () => setState(() => _down = false),
               onTapUp: (_) => setState(() => _down = false),
-              child: Padding(padding: EdgeInsets.symmetric(horizontal: pad), child: content),
+              onHover: (v) => setState(() => _hover = v),
+              child: Padding(padding: EdgeInsets.symmetric(horizontal: iconOnly ? 0 : pad), child: content),
             ),
           ),
         ),

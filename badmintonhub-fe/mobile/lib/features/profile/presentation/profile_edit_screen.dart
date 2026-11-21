@@ -9,7 +9,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/mock/providers.dart';
 import '../../../core/ui/ui.dart';
 import '../data/profile_mock.dart';
-import 'widgets/account_sheets.dart';
 import 'widgets/rich_segmented.dart';
 
 class ProfileEditScreen extends ConsumerStatefulWidget {

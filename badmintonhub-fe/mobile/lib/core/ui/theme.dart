@@ -23,14 +23,16 @@ ThemeData buildRallyTheme({TargetPlatform? platform}) {
     onSurface: AppColors.text,
     outline: AppColors.line,
   );
-  final textTheme = GoogleFonts.beVietnamProTextTheme(base.textTheme).apply(
-    bodyColor: AppColors.text,
-    displayColor: AppColors.text,
-  );
+  final textTheme = GoogleFonts.beVietnamProTextTheme(base.textTheme)
+      .apply(bodyColor: AppColors.text, displayColor: AppColors.text)
+      // TextField uses bodyLarge → `.input { font-size: 14.5px }`.
+      .copyWith(bodyLarge: AppText.body.copyWith(fontSize: 14.5));
   return base.copyWith(
     colorScheme: scheme,
     scaffoldBackgroundColor: AppColors.paper,
     textTheme: textTheme,
+    // Material Symbols Rounded at `"wght" 500, "opsz" 24` like `.ms` in app.css.
+    iconTheme: const IconThemeData(weight: 500, opticalSize: 24, grade: 0, color: AppColors.text),
     splashFactory: platform == TargetPlatform.iOS ? NoSplash.splashFactory : InkSparkle.splashFactory,
     appBarTheme: AppBarTheme(
       backgroundColor: AppColors.paper,
@@ -44,7 +46,7 @@ ThemeData buildRallyTheme({TargetPlatform? platform}) {
       filled: true,
       fillColor: AppColors.surface,
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 15),
-      hintStyle: AppText.body.copyWith(color: AppColors.ink400),
+      hintStyle: AppText.body.copyWith(fontSize: 14.5, color: AppColors.ink400),
       border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.button), borderSide: const BorderSide(color: AppColors.line, width: 1.5)),
       enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.button), borderSide: const BorderSide(color: AppColors.line, width: 1.5)),
       focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.button), borderSide: const BorderSide(color: AppColors.court600, width: 1.5)),

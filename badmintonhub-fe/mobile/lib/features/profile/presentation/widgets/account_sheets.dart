@@ -100,18 +100,3 @@ class SettingRow extends StatelessWidget {
       );
 }
 
-/// `.toggle` (46×28, court-blue when on): platform switch (Switch.adaptive) fitted into the prototype's box,
-/// without Material's 48px tap-target padding.
-class RallyToggle extends StatelessWidget {
-  const RallyToggle({super.key, required this.value, required this.onChanged});
-  final bool value;
-  final ValueChanged<bool> onChanged;
-  @override
-  Widget build(BuildContext context) => SizedBox(
-        width: 46,
-        height: 28,
-        child: FittedBox(
-          child: Switch.adaptive(value: value, onChanged: onChanged, activeTrackColor: AppColors.court600, materialTapTargetSize: MaterialTapTargetSize.shrinkWrap),
-        ),
-      );
-}

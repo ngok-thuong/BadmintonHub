@@ -400,45 +400,6 @@ void feedCelebrate(BuildContext context, String message) {
   showRallyToast(context, message, icon: Symbols.celebration_rounded);
 }
 
-/// `.toggle` — 46×28 pill, ink-300-ish off / court on, white knob springs 18px.
-class FeedToggle extends StatelessWidget {
-  const FeedToggle({super.key, required this.value, this.onChanged});
-  final bool value;
-  final ValueChanged<bool>? onChanged;
-  @override
-  Widget build(BuildContext context) => Semantics(
-    toggled: value,
-    enabled: onChanged != null,
-    child: GestureDetector(
-      onTap: onChanged == null ? null : () => onChanged!(!value),
-      child: Opacity(
-        opacity: onChanged == null ? .45 : 1,
-        child: AnimatedContainer(
-          duration: 250.ms,
-          width: 46,
-          height: 28,
-          padding: const EdgeInsets.all(3),
-          decoration: BoxDecoration(color: value ? AppColors.court600 : const Color(0xFFD6DAE6), borderRadius: BorderRadius.circular(99)),
-          child: AnimatedAlign(
-            duration: 350.ms,
-            curve: AppMotion.spring,
-            alignment: value ? Alignment.centerRight : Alignment.centerLeft,
-            child: Container(
-              width: 22,
-              height: 22,
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                shape: BoxShape.circle,
-                boxShadow: [BoxShadow(color: Color(0x400B1026), blurRadius: 6, offset: Offset(0, 2))],
-              ),
-            ),
-          ),
-        ),
-      ),
-    ),
-  );
-}
-
 /// `.row-scroll` — horizontal row that bleeds 16px past the page gutter on both sides.
 class FeedBleedRow extends StatelessWidget {
   const FeedBleedRow({super.key, required this.height, required this.children, this.gap = 8});

@@ -606,7 +606,7 @@ class _PostCreateScreenState extends ConsumerState<PostCreateScreen> {
             ),
           ),
           const SizedBox(width: 12),
-          FeedToggle(value: value, onChanged: onChanged),
+          RallyToggle(value: value, onChanged: onChanged),
         ],
       ),
     ),

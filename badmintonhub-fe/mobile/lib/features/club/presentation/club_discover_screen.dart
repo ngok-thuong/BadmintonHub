@@ -117,7 +117,7 @@ class _ClubDiscoverScreenState extends ConsumerState<ClubDiscoverScreen> {
             padding: const EdgeInsets.fromLTRB(16, 2, 16, 4),
             itemCount: _filters.length,
             separatorBuilder: (_, _) => const SizedBox(width: 8),
-            itemBuilder: (_, i) => ClubChoiceChip(
+            itemBuilder: (_, i) => RallyChoiceChip(
               label: _filters[i].$3,
               icon: _filters[i].$2,
               selected: _active.contains(_filters[i].$1),

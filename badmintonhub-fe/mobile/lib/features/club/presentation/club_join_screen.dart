@@ -332,7 +332,7 @@ class _ClubJoinScreenState extends ConsumerState<ClubJoinScreen> {
           const ClubFieldLabel('Bạn thường chơi được những buổi nào?'),
           Wrap(spacing: 8, runSpacing: 8, children: [
             for (final d in c.days.entries)
-              ClubChoiceChip(label: '${d.key} · ${d.value}', selected: _q1.contains(d.key), onTap: () => setState(() => _q1.contains(d.key) ? _q1.remove(d.key) : _q1.add(d.key))),
+              RallyChoiceChip(label: '${d.key} · ${d.value}', selected: _q1.contains(d.key), onTap: () => setState(() => _q1.contains(d.key) ? _q1.remove(d.key) : _q1.add(d.key))),
           ]),
           const SizedBox(height: 14),
           const ClubFieldLabel('Bạn biết CLB qua ai?', hint: 'không bắt buộc'),

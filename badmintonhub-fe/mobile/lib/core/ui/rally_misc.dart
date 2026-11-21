@@ -7,28 +7,49 @@ import 'rally_button.dart';
 import 'tokens.dart';
 import 'typography.dart';
 
-/// `section-head`: icon + title on the left, optional link on the right.
+/// `.section-head`: icon (22px, wght 500) + 17px title on the left, optional `.link` (12.5px + chevron ms-sm) right.
+/// [iconColor]/[filled] cover per-section icons (e.g. `ms-fill text-coral-500`); [titleSize] for 15px variants.
 class SectionHeader extends StatelessWidget {
-  const SectionHeader({super.key, required this.title, this.icon, this.linkLabel, this.onLink, this.trailing});
+  const SectionHeader({
+    super.key,
+    required this.title,
+    this.icon,
+    this.linkLabel,
+    this.onLink,
+    this.trailing,
+    this.iconColor = AppColors.court600,
+    this.filled = false,
+    this.titleSize,
+    this.bottom = 10,
+    this.linkChevron = true,
+  });
   final String title;
   final IconData? icon;
   final String? linkLabel;
   final VoidCallback? onLink;
   final Widget? trailing;
+  final Color iconColor;
+  final bool filled;
+  final double? titleSize;
+  final double bottom;
+  final bool linkChevron;
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: 10),
+        padding: EdgeInsets.only(bottom: bottom),
         child: Row(children: [
-          if (icon != null) ...[Icon(icon, size: 20, color: AppColors.court600), const SizedBox(width: 6)],
-          Expanded(child: Text(title, style: AppText.section)),
-          if (trailing != null) trailing!,
+          if (icon != null) ...[Icon(icon, size: 22, fill: filled ? 1 : 0, weight: 500, color: iconColor), const SizedBox(width: 6)],
+          Expanded(child: Text(title, style: titleSize == null ? AppText.section : AppText.section.copyWith(fontSize: titleSize, height: 20 / titleSize!))),
+          ?trailing,
           if (linkLabel != null)
-            GestureDetector(
-              onTap: onLink,
-              child: Row(children: [
-                Text(linkLabel!, style: AppText.smallStrong.copyWith(color: AppColors.court600, fontSize: 12.5)),
-                const Icon(Symbols.chevron_right_rounded, size: 18, color: AppColors.court600),
-              ]),
+            MouseRegion(
+              cursor: SystemMouseCursors.click,
+              child: GestureDetector(
+                onTap: onLink,
+                child: Row(children: [
+                  Text(linkLabel!, style: AppText.smallStrong.copyWith(color: AppColors.court600, fontSize: 12.5)),
+                  if (linkChevron) ...[const SizedBox(width: 2), const Icon(Symbols.chevron_right_rounded, size: 18, weight: 500, color: AppColors.court600)],
+                ]),
+              ),
             ),
         ]),
       );
@@ -72,7 +93,7 @@ class RallyListRow extends StatelessWidget {
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(title, style: AppText.bodyStrong, maxLines: 1, overflow: TextOverflow.ellipsis),
-                if (subtitle != null) Text(subtitle!, style: AppText.small, maxLines: 2, overflow: TextOverflow.ellipsis),
+                if (subtitle != null) Text(subtitle!, style: AppText.small, maxLines: 1, overflow: TextOverflow.ellipsis),
               ]),
             ),
             if (trailing != null) ...[const SizedBox(width: 8), trailing!],
@@ -115,6 +136,7 @@ class RallyProgressBar extends StatelessWidget {
   Widget build(BuildContext context) => ClipRRect(
         borderRadius: BorderRadius.circular(99),
         child: Container(
+          width: double.infinity,
           height: height,
           color: track ?? const Color(0xFFE9ECF3),
           child: TweenAnimationBuilder<double>(
@@ -149,10 +171,11 @@ class LiveDot extends StatelessWidget {
   final Color color;
   final double size;
   @override
+  // Layout size = the dot itself (`.live-dot` 8×8); the ping ring overflows like `::after` does.
   Widget build(BuildContext context) => SizedBox(
-        width: size * 2.6,
-        height: size * 2.6,
-        child: Stack(alignment: Alignment.center, children: [
+        width: size,
+        height: size,
+        child: Stack(alignment: Alignment.center, clipBehavior: Clip.none, children: [
           Container(width: size, height: size, decoration: BoxDecoration(color: color, shape: BoxShape.circle))
               .animate(onPlay: (c) => c.repeat())
               .scaleXY(begin: 1, end: 2.6, duration: 1600.ms, curve: Curves.easeOut)

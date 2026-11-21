@@ -1163,7 +1163,7 @@ class _ToggleRow extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 12),
-          FeedToggle(value: value, onChanged: onChanged),
+          RallyToggle(value: value, onChanged: onChanged),
         ],
       ),
     ),

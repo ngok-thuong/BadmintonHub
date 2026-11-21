@@ -51,7 +51,7 @@ abstract final class Canon {
     Player(id: 'LN', name: 'Lan Ngọc', initials: 'LN', elo: 1395, role: ClubRole.treasurer, tint: 3),
     Player(id: 'MQ', name: 'Minh Quân', initials: 'MQ', elo: 1372, tint: 4),
     Player(id: 'VD', name: 'Văn Đức', initials: 'VĐ', elo: 1338, tint: 5),
-    Player(id: 'HoN', name: 'Hoàng Nam', initials: 'HN', elo: 1305, tint: 0),
+    Player(id: 'HoN', name: 'Hoàng Nam', initials: 'HoN', elo: 1305, tint: 0),
     Player(id: 'HD', name: 'Hồng Đào', initials: 'HĐ', elo: 1262, tint: 2),
     Player(id: 'QA', name: 'Lê Quốc Anh', initials: 'QA', elo: 1240, tint: 3, debt: 350000),
   ];
