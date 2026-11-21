@@ -197,8 +197,10 @@ class _Face {
 
 /// A stroked segment (feather shafts, thread rings), depth-sorted together with the faces.
 class _Seg {
-  const _Seg(this.a, this.b, this.radius, this.color);
+  const _Seg(this.a, this.b, this.radius, this.color, {this.anchor});
   final _V a, b;
+  /// Shaft pieces are sorted with the feather strip they run through (they poke out both sides in 3D).
+  final List<_V>? anchor;
   final double radius; // world units (tube radius)
   final Color color;
 }
@@ -248,19 +250,20 @@ class _ShuttleScene {
       _V place(double x, double y) => _V(x, y, 0).ry(.18).rx(tilt) + const _V(0, .2, rBase);
       _V world(_V v) => v.ry(a);
       final normal = world(const _V(0, 0, 1).ry(.18).rx(tilt));
+      // Shaft: CylinderGeometry(.012, .018, 1.62) along the vane centre line (x = 0, so the .18 twist keeps it in place).
       for (var k = 0; k < edge.length - 1; k++) {
         final e0 = edge[k], e1 = edge[k + 1];
-        faces.add(_Face([
+        final strip = [
           world(place(-e0.dx, e0.dy)),
           world(place(e0.dx, e0.dy)),
           world(place(e1.dx, e1.dy)),
           world(place(-e1.dx, e1.dy)),
-        ], _Mat.feather, normal, twoSided: true));
-      }
-      // Shaft: CylinderGeometry(.012, .018, 1.62) centred at arm y .81 (not twisted).
-      _V shaftAt(double y) => world(_V(0, y, 0).rx(tilt) + const _V(0, .2, rBase));
-      for (var k = 0; k < 4; k++) {
-        segs.add(_Seg(shaftAt(1.62 * k / 4), shaftAt(1.62 * (k + 1) / 4), .018 - .006 * k / 4, const Color(0xFFDEDBD2)));
+        ];
+        faces.add(_Face(strip, _Mat.feather, normal, twoSided: true));
+        final y1 = math.min(e1.dy, 1.62);
+        if (e0.dy < 1.62) {
+          segs.add(_Seg(world(place(0, e0.dy)), world(place(0, y1)), .018 - .006 * e0.dy / 1.62, const Color(0xFFDEDBD2), anchor: strip));
+        }
       }
     }
     // Two lime thread rings (TorusGeometry tube .018) binding the shafts.
@@ -342,7 +345,11 @@ class _ShuttlePainter extends CustomPainter {
     }
     final diffuse = m == _Mat.band ? .8 : 1.0; // metalness .2 removes 20% diffuse
     final em = m == _Mat.ring ? .25 : 0.0; // thread emissiveIntensity .25
-    var r = a.x * (ir.x * diffuse + em), g = a.y * (ir.y * diffuse + em), b = a.z * (ir.z * diffuse + em);
+    // Exposure: keeps lit faces off pure white (the prototype's white never clips across the whole skirt).
+    final ex = (m == _Mat.feather || m == _Mat.cork || m == _Mat.corkCap) ? .8 : 1.0;
+    // Feather opacity .94 → pre-blend 6% of the stage colour (opaque fill = no seams between strips).
+    final see = m == _Mat.feather ? .06 : 0.0;
+    var r = a.x * (ir.x * diffuse * ex + em), g = a.y * (ir.y * diffuse * ex + em), b = a.z * (ir.z * diffuse * ex + em);
     // Specular (GGX approximated with Blinn-Phong) — cork roughness .55, band roughness .35 / metalness .2.
     final spec = switch (m) { _Mat.cork => .10, _Mat.band => .35, _ => 0.0 };
     if (spec > 0) {
@@ -352,7 +359,13 @@ class _ShuttlePainter extends CustomPainter {
       g += sp;
       b += sp;
     }
-    return Color.from(alpha: 1, red: _srgb(r), green: _srgb(g), blue: _srgb(b));
+    const stage = Color(0xFF14225A);
+    return Color.from(
+      alpha: 1,
+      red: _srgb(r) * (1 - see) + stage.r * see,
+      green: _srgb(g) * (1 - see) + stage.g * see,
+      blue: _srgb(b) * (1 - see) + stage.b * see,
+    );
   }
 
   @override
@@ -413,7 +426,9 @@ class _ShuttlePainter extends CustomPainter {
         ..strokeCap = StrokeCap.round
         ..color = _shade(isRing ? _Mat.ring : _Mat.shaft, (cam - mid).norm(), mid, (cam - mid).norm());
       final pa = project(a), pb = project(b);
-      items.add((mid.z + (isRing ? .12 : .06), () => canvas.drawLine(pa, pb, paint)));
+      final anc = s.anchor;
+      final depth = anc == null ? mid.z : anc.map(_xf).fold<double>(0, (z, v) => z + v.z) / anc.length;
+      items.add((depth + (isRing ? .12 : .0005), () => canvas.drawLine(pa, pb, paint)));
     }
     items.sort((x, y) => x.$1.compareTo(y.$1));
     for (final (_, draw) in items) {
