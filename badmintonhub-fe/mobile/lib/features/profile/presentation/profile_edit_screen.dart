@@ -1,4 +1,7 @@
 // Sửa hồ sơ — mirrors prototype/pages/profile/profile-edit.html (route /me/edit).
+import 'dart:math' as math;
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -6,6 +9,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/mock/providers.dart';
 import '../../../core/ui/ui.dart';
 import '../data/profile_mock.dart';
+import 'widgets/account_sheets.dart';
+import 'widgets/rich_segmented.dart';
 
 class ProfileEditScreen extends ConsumerStatefulWidget {
   const ProfileEditScreen({super.key});
@@ -47,12 +52,12 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
 
   Widget _label(String text, {Widget? hint}) => Padding(
         padding: const EdgeInsets.only(bottom: 6),
-        child: Row(children: [Expanded(child: Text(text, style: AppText.label)), ?hint]),
+        child: Row(children: [Expanded(child: Text(text, style: AppText.label.copyWith(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppColors.ink900))), ?hint]),
       );
 
   Widget _counter(TextEditingController c, int max) => ValueListenableBuilder(
         valueListenable: c,
-        builder: (_, v, _) => Text('${v.text.characters.length}/$max', style: AppText.num(12, weight: FontWeight.w500, color: v.text.length >= max * .9 ? AppColors.coral600 : AppColors.muted)),
+        builder: (_, v, _) => Text('${v.text.characters.length}/$max', style: AppText.num(12.5, weight: FontWeight.w500, color: v.text.length >= max * .9 ? AppColors.coral600 : AppColors.muted)),
       );
 
   static Widget? _noCounter(BuildContext _, {required int currentLength, required bool isFocused, required int? maxLength}) => null;
@@ -60,9 +65,14 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
   Widget _cardHeader(IconData icon, Color bg, Color fg, String title, {Widget? trailing}) => Padding(
         padding: const EdgeInsets.only(bottom: 14),
         child: Row(children: [
-          IconTile(icon: icon, bg: bg, fg: fg, size: 32),
-          const SizedBox(width: 10),
-          Expanded(child: Text(title, style: AppText.section.copyWith(fontSize: 16))),
+          Container(
+            width: 32,
+            height: 32,
+            decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(10)),
+            child: Icon(icon, size: 18, color: fg),
+          ),
+          const SizedBox(width: 8),
+          Expanded(child: Text(title.toUpperCase(), style: AppText.section.copyWith(fontSize: 14, height: 20 / 14, fontWeight: FontWeight.w800, letterSpacing: .28))),
           ?trailing,
         ]),
       );
@@ -74,11 +84,50 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
     final sections = <Widget>[
       Column(children: [
         const SizedBox(height: 8),
-        Stack(clipBehavior: Clip.none, children: [
-          RallyAvatar(initials: me.initials, me: true, size: AvatarSize.xl),
+        // `.av-edit`: 112px avatar over a blurred conic court/lime glow (inset -6, blur 8, opacity .8)
+        SizedBox(
+          width: 112,
+          height: 112,
+          child: Stack(clipBehavior: Clip.none, children: [
           Positioned(
-            right: -2,
-            bottom: -2,
+            left: -6,
+            top: -6,
+            right: -6,
+            bottom: -6,
+            child: IgnorePointer(
+              child: Opacity(
+                opacity: .8,
+                child: ImageFiltered(
+                  imageFilter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: SweepGradient(
+                        startAngle: 0,
+                        endAngle: 2 * math.pi,
+                        transform: const GradientRotation(110 * math.pi / 180), // CSS "from 200deg" (0deg = up)
+                        colors: [AppColors.court600.withValues(alpha: .35), AppColors.lime400.withValues(alpha: .45), AppColors.court600.withValues(alpha: .1), AppColors.court600.withValues(alpha: .35)],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Container(
+            width: 112,
+            height: 112,
+            alignment: Alignment.center,
+            decoration: const BoxDecoration(
+              color: AppColors.ink900,
+              shape: BoxShape.circle,
+              boxShadow: [BoxShadow(color: Color(0x990B1026), blurRadius: 30, spreadRadius: -14, offset: Offset(0, 16))],
+            ),
+            child: Text(me.initials, style: AppText.num(38, color: AppColors.lime400, weight: FontWeight.w700)),
+          ),
+          Positioned(
+            right: 0,
+            bottom: 0,
             child: Semantics(
               button: true,
               label: 'Đổi ảnh đại diện',
@@ -94,6 +143,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
             ),
           ),
         ]),
+        ),
         const SizedBox(height: 12),
         GestureDetector(
           onTap: photo,
@@ -129,10 +179,10 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
           TextField(controller: _bio, maxLength: 150, buildCounter: _noCounter, minLines: 3, maxLines: 4, style: AppText.body),
           const SizedBox(height: 16),
           _label('Ngày sinh'),
-          TextField(controller: _dob, keyboardType: TextInputType.datetime, style: AppText.num(14), decoration: const InputDecoration(prefixIcon: Icon(Symbols.calendar_today_rounded, size: 18, color: AppColors.court600))),
+          TextField(controller: _dob, keyboardType: TextInputType.datetime, style: AppText.num(14.5, weight: FontWeight.w600), decoration: const InputDecoration(prefixIcon: Icon(Symbols.calendar_today_rounded, size: 18, color: AppColors.court600))),
           const SizedBox(height: 16),
           _label('Giới tính'),
-          RallySegmented<String>(segments: const {'Nam': 'Nam', 'Nữ': 'Nữ', 'Khác': 'Khác'}, value: _gender, onChanged: (v) => setState(() => _gender = v)),
+          RichSegmented<String>(items: const [SegItem('Nam', 'Nam'), SegItem('Nữ', 'Nữ'), SegItem('Khác', 'Khác')], value: _gender, onChanged: (v) => setState(() => _gender = v)),
         ]),
       ),
       RallyCard(
@@ -143,16 +193,22 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
             child: RallyCard(
               tone: CardTone.soft,
               padding: const EdgeInsets.all(14),
-              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const IconTile(icon: Symbols.lock_rounded, bg: Colors.white, fg: AppColors.ink700, size: 44, filled: true),
+              child: Row(children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
+                  child: const Icon(Symbols.lock_rounded, fill: 1, size: 24, color: AppColors.ink700),
+                ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text('ELO XẾP HẠNG · CHỈ ĐỌC', style: AppText.micro.copyWith(color: AppColors.court600, letterSpacing: .8)),
-                    const SizedBox(height: 2),
-                    Wrap(spacing: 6, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                    Text('ELO XẾP HẠNG · CHỈ ĐỌC', style: AppText.micro.copyWith(fontSize: 10.5, height: 14 / 10.5, fontWeight: FontWeight.w700, color: AppColors.muted, letterSpacing: .84)),
+                    Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
                       Text(fmtElo(me.elo!), style: AppText.num(24, height: 28 / 24)),
+                      const SizedBox(width: 8),
                       RallyChip(label: me.tier, icon: Symbols.military_tech_rounded, tone: ChipTone.gold),
+                      const SizedBox(width: 8),
                       const RallyChip(label: '+18 hôm qua', tone: ChipTone.limeSoft),
                     ]),
                     const SizedBox(height: 2),
@@ -164,7 +220,11 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
           ),
           const SizedBox(height: 16),
           _label('Tay thuận'),
-          RallySegmented<String>(segments: const {'right': '✋ Tay phải', 'left': '🤚 Tay trái'}, value: _hand, onChanged: (v) => setState(() => _hand = v)),
+          RichSegmented<String>(
+            items: const [SegItem('right', 'Tay phải', icon: Symbols.front_hand_rounded), SegItem('left', 'Tay trái', icon: Symbols.back_hand_rounded)],
+            value: _hand,
+            onChanged: (v) => setState(() => _hand = v),
+          ),
           const SizedBox(height: 16),
           _label('Nội dung thi đấu', hint: Text('chọn nhiều', style: AppText.small)),
           _multi(const ['Đơn nam', 'Đôi nam', 'Đơn nữ', 'Đôi nữ', 'Đôi nam nữ'], _events, Symbols.check_rounded),
@@ -184,7 +244,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
             Row(children: [
               const Icon(Symbols.smartphone_rounded, size: 18, color: AppColors.muted),
               const SizedBox(width: 8),
-              Text(ProfileMock.phoneMasked, style: AppText.num(14, weight: FontWeight.w600)),
+              Text(ProfileMock.phoneMasked, style: AppText.num(14.5, weight: FontWeight.w600)),
             ]),
             Container(
               height: 24,
@@ -203,11 +263,11 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
             Row(children: [
               const Icon(Symbols.mail_rounded, size: 18, color: AppColors.muted),
               const SizedBox(width: 8),
-              Flexible(child: Text(ProfileMock.emailMasked, style: AppText.bodyStrong, overflow: TextOverflow.ellipsis)),
+              Flexible(child: Text(ProfileMock.emailMasked, style: AppText.bodyStrong.copyWith(fontSize: 14.5, fontWeight: FontWeight.w600), overflow: TextOverflow.ellipsis)),
             ]),
             GestureDetector(
               onTap: () => showRallyToast(context, 'Đã gửi email xác minh tới ${ProfileMock.emailMasked}', icon: Symbols.mail_rounded),
-              child: Text('Xác minh', style: AppText.label.copyWith(color: AppColors.court600)),
+              child: Text('Xác minh', style: AppText.label.copyWith(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.court600)),
             ),
           ),
           const SizedBox(height: 16),
@@ -218,7 +278,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('Hiện SĐT cho thành viên CLB', style: AppText.label.copyWith(fontSize: 13.5)),
+                  Text('Hiện SĐT cho thành viên CLB', style: AppText.label.copyWith(fontSize: 13.5, fontWeight: FontWeight.w700)),
                   const SizedBox(height: 2),
                   Text(
                     _phoneVisible ? 'Đang bật: thành viên CLB Smashers Q7 thấy số của bạn.' : 'Đang tắt: chỉ ban quản trị CLB Smashers Q7 thấy số của bạn.',
@@ -226,7 +286,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
                   ),
                 ]),
               ),
-              Switch.adaptive(value: _phoneVisible, onChanged: (v) => setState(() => _phoneVisible = v)),
+              RallyToggle(value: _phoneVisible, onChanged: (v) => setState(() => _phoneVisible = v)),
             ]),
           ),
         ]),
@@ -237,7 +297,17 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
         kicker: 'Cá nhân',
         title: 'Sửa hồ sơ',
         showBack: true,
-        actions: [TextButton(onPressed: _save, child: Text('Lưu', style: AppText.label.copyWith(fontWeight: FontWeight.w800, color: AppColors.court600)))],
+        actions: [
+          PressScale(
+            onTap: _save,
+            child: Container(
+              height: 36,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              alignment: Alignment.center,
+              child: Text('Lưu', style: AppText.label.copyWith(fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.court600)),
+            ),
+          ),
+        ],
       ),
       bottomBar: ActionBar(children: [Expanded(child: RallyButton(label: 'Lưu thay đổi', icon: Symbols.save_rounded, size: ButtonSize.lg, onPressed: _save))]),
       children: [
@@ -249,7 +319,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
 
   Widget _multi(List<String> options, Set<String> selected, IconData icon) => Wrap(spacing: 8, runSpacing: 8, children: [
         for (final o in options)
-          RallyChoiceChip(
+          SelectChip(
             label: o,
             icon: icon,
             selected: selected.contains(o),
@@ -260,7 +330,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
   Widget _readOnly(Widget left, Widget right) => Container(
         height: 50,
         padding: const EdgeInsets.symmetric(horizontal: 14),
-        decoration: BoxDecoration(color: AppColors.ink50, borderRadius: BorderRadius.circular(AppRadius.button), border: Border.all(color: AppColors.line, width: 1.5)),
+        decoration: BoxDecoration(color: AppColors.paper, borderRadius: BorderRadius.circular(14)),
         child: Row(children: [Expanded(child: left), right]),
       );
 }

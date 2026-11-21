@@ -9,6 +9,8 @@ import '../../../core/mock/canon.dart';
 import '../../../core/mock/providers.dart';
 import '../../../core/ui/ui.dart';
 import '../data/players_mock.dart';
+import 'widgets/profile_widgets.dart';
+import 'widgets/rich_segmented.dart';
 
 class PlayerScreen extends ConsumerWidget {
   const PlayerScreen({super.key, required this.id});
@@ -57,14 +59,17 @@ class PlayerScreen extends ConsumerWidget {
       _hero(context, p, d, band.$1, next, pct),
       _stats(d),
       _h2h(me, p, d, pMe),
-      _chart(d),
+      _chart(context, d),
       _recent(context, d),
       _badges(d),
       Center(
-        child: TextButton.icon(
-          onPressed: () => _more(context, p),
-          icon: const Icon(Symbols.flag_rounded, size: 18, color: AppColors.muted),
-          label: Text('Báo cáo hoặc chặn người chơi này', style: AppText.small.copyWith(fontWeight: FontWeight.w600)),
+        child: PressScale(
+          onTap: () => _more(context, p),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            const Icon(Symbols.flag_rounded, size: 18, color: AppColors.muted),
+            const SizedBox(width: 4),
+            Text('Báo cáo hoặc chặn người chơi này', style: AppText.small.copyWith(fontWeight: FontWeight.w600)),
+          ]),
         ),
       ),
     ];
@@ -74,8 +79,8 @@ class PlayerScreen extends ConsumerWidget {
         title: 'Người chơi',
         showBack: true,
         actions: [
-          RallyIconButton(icon: Symbols.ios_share_rounded, tooltip: 'Chia sẻ', onPressed: () => showRallyToast(context, 'Đã sao chép liên kết hồ sơ', icon: Symbols.link_rounded)),
           RallyIconButton(icon: Symbols.more_horiz_rounded, tooltip: 'Tuỳ chọn khác', onPressed: () => _more(context, p)),
+          RallyIconButton(icon: Symbols.ios_share_rounded, tooltip: 'Chia sẻ', onPressed: () => showRallyToast(context, 'Đã sao chép liên kết hồ sơ', icon: Symbols.link_rounded)),
         ],
       ),
       children: [
@@ -85,31 +90,38 @@ class PlayerScreen extends ConsumerWidget {
     );
   }
 
-  Widget _hero(BuildContext context, Player p, PlayerDetail d, String tier, (String, int, int)? next, double pct) => RallyHeroCard(
+  // `.card-dark[data-tilt=4]`
+  Widget _hero(BuildContext context, Player p, PlayerDetail d, String tier, (String, int, int)? next, double pct) => RallyTilt(
+        maxDeg: 4,
+        child: RallyHeroCard(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            SizedBox(
-              width: 92,
-              height: 92,
-              child: TweenAnimationBuilder<double>(
-                tween: Tween(begin: 0, end: pct),
-                duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 1400),
-                curve: AppMotion.easeOut,
-                builder: (_, v, child) => CustomPaint(painter: _Ring(v), child: child),
-                child: Center(child: RallyAvatar(initials: p.initials, me: true, size: AvatarSize.lg)),
+            // `.ring-wrap` 96px, r=43, stroke 7; avatar at inset 12 (72px, 24px initials)
+            EloRing(
+              value: pct,
+              size: 96,
+              stroke: 7,
+              radius: 43,
+              showTip: false,
+              child: Container(
+                width: 72,
+                height: 72,
+                alignment: Alignment.center,
+                decoration: const BoxDecoration(color: AppColors.ink900, shape: BoxShape.circle),
+                child: Text(p.initials, style: AppText.h2.copyWith(fontSize: 24, fontWeight: FontWeight.w800, letterSpacing: -.48, color: AppColors.lime400)),
               ),
             ),
             const SizedBox(width: 16),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
-                  Flexible(child: Text(p.name, style: AppText.h2.copyWith(color: Colors.white), overflow: TextOverflow.ellipsis)),
+                  Flexible(child: Text(p.name, style: AppText.h2.copyWith(fontWeight: FontWeight.w800, color: Colors.white), overflow: TextOverflow.ellipsis)),
                   const SizedBox(width: 6),
                   const Icon(Symbols.verified_rounded, fill: 1, size: 18, color: AppColors.court400),
                 ]),
                 const SizedBox(height: 4),
                 Wrap(spacing: 6, runSpacing: 4, children: [
-                  RallyChip(label: tier, icon: Symbols.military_tech_rounded, tone: ChipTone.glass),
+                  RallyChip(label: tier, tone: ChipTone.glass, leading: const Icon(Symbols.military_tech_rounded, fill: 1, size: 14, color: AppColors.lime400)),
                   RallyChip(label: '#${d.rank} CLB', tone: ChipTone.lime),
                 ]),
                 const SizedBox(height: 6),
@@ -147,6 +159,7 @@ class PlayerScreen extends ConsumerWidget {
             ),
           ]),
         ]),
+        ),
       );
 
   Widget _stats(PlayerDetail d) {
@@ -161,7 +174,7 @@ class PlayerScreen extends ConsumerWidget {
       child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         tile('Trận 2026', CountUpText(value: d.matches, style: AppText.num(24, height: 32 / 24)), Text('${d.wins} thắng · ${d.matches - d.wins} thua', style: AppText.small.copyWith(fontSize: 10.5))),
         const SizedBox(width: 10),
-        tile('Tỉ lệ thắng', Text(fmtPercent(rate), style: AppText.num(24, height: 32 / 24, color: AppColors.court600)), Padding(padding: const EdgeInsets.only(top: 6), child: RallyProgressBar(value: rate, height: 6))),
+        tile('Tỉ lệ thắng', Text(fmtPercent(rate), style: AppText.num(24, height: 32 / 24, color: AppColors.court600)), Padding(padding: const EdgeInsets.only(top: 4), child: RallyProgressBar(value: rate, height: 6))),
         const SizedBox(width: 10),
         tile('Elo cao nhất', Text(fmtElo(d.peak), style: AppText.num(24, height: 32 / 24)), Text(tierBands[tierIndex(d.peak)].$1, style: AppText.small.copyWith(fontSize: 10.5, fontWeight: FontWeight.w600, color: AppColors.gold600))),
       ]),
@@ -172,7 +185,7 @@ class PlayerScreen extends ConsumerWidget {
     final meP = (pMe * 100).round();
     return RallyCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        SectionHeader(title: 'Đối đầu với bạn', icon: Symbols.swords_rounded, trailing: RallyChip(label: '${d.h2hMe + d.h2hThem} lần chạm trán')),
+        SectionHead(title: 'Đối đầu với bạn', icon: Symbols.swords_rounded, trailing: RallyChip(label: '${d.h2hMe + d.h2hThem} lần chạm trán'), size: 15),
         RallyCard(
           tone: CardTone.soft,
           padding: const EdgeInsets.all(12),
@@ -206,21 +219,21 @@ class PlayerScreen extends ConsumerWidget {
         ),
         const SizedBox(height: 12),
         Row(children: [
-          Expanded(child: Text('Bạn $meP%', style: AppText.num(11.5))),
-          Text('${p.name} ${100 - meP}%', style: AppText.num(11.5, color: AppColors.court600)),
+          Expanded(child: Text('Bạn $meP%', style: AppText.num(11.5, weight: FontWeight.w700))),
+          Text('${p.name} ${100 - meP}%', style: AppText.num(11.5, color: AppColors.court600, weight: FontWeight.w700)),
         ]),
         const SizedBox(height: 6),
         ClipRRect(
           borderRadius: BorderRadius.circular(99),
           child: SizedBox(
-            height: 10,
+            height: 12,
+            // `.prob i`: width 50% → p, 1.3s cubic(.16,1,.3,1) .3s
             child: TweenAnimationBuilder<double>(
-              tween: Tween(begin: 0, end: pMe),
-              duration: const Duration(milliseconds: 1100),
-              curve: AppMotion.easeOut,
+              tween: Tween(begin: .5, end: pMe),
+              duration: const Duration(milliseconds: 1600),
+              curve: const Interval(300 / 1600, 1, curve: AppMotion.easeOut),
               builder: (_, v, _) => Row(children: [
                 Expanded(flex: (v * 1000).round().clamp(1, 999), child: Container(color: AppColors.ink900)),
-                const SizedBox(width: 2),
                 Expanded(flex: 1000 - (v * 1000).round().clamp(1, 999), child: Container(color: AppColors.court600)),
               ]),
             ),
@@ -235,13 +248,13 @@ class PlayerScreen extends ConsumerWidget {
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const Icon(Symbols.history_rounded, size: 18, color: AppColors.court600),
           const SizedBox(width: 8),
-          Expanded(child: Text(d.last, style: AppText.small)),
+          Expanded(child: Text(d.last, style: AppText.small.copyWith(fontSize: 12))),
         ]),
       ]),
     );
   }
 
-  Widget _chart(PlayerDetail d) {
+  Widget _chart(BuildContext context, PlayerDetail d) {
     final s = d.series;
     final delta = s.last - s.first;
     return RallyCard(
@@ -267,10 +280,18 @@ class PlayerScreen extends ConsumerWidget {
             height: 144,
             width: double.infinity,
             child: TweenAnimationBuilder<double>(
-              tween: Tween(begin: 0, end: 1),
-              duration: const Duration(milliseconds: 1800),
-              curve: AppMotion.easeOut,
-              builder: (_, t, _) => CustomPaint(painter: _SeriesPainter(s, t)),
+              tween: Tween(begin: 0, end: 2200),
+              duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 2200),
+              builder: (_, ms, _) => ClipRect(
+                child: CustomPaint(
+                  painter: _SeriesPainter(
+                    s,
+                    AppMotion.easeOut.transform(((ms - 200) / 1800).clamp(0, 1)),
+                    Curves.ease.transform(((ms - 900) / 1000).clamp(0, 1)),
+                    Curves.ease.transform(((ms - 1800) / 400).clamp(0, 1)),
+                  ),
+                ),
+              ),
             ),
           ),
         ),
@@ -283,27 +304,27 @@ class PlayerScreen extends ConsumerWidget {
 
   Widget _recent(BuildContext context, PlayerDetail d) => RallyCard(
         child: Column(children: [
-          SectionHeader(title: 'Trận gần đây', icon: Symbols.scoreboard_rounded, linkLabel: 'BXH', onLink: () => context.go('/clubs/smashers-q7/leaderboard')),
+          SectionHead(title: 'Trận gần đây', icon: Symbols.scoreboard_rounded, size: 15, linkLabel: 'BXH', onLink: () => context.go('/clubs/smashers-q7/leaderboard')),
           for (final (i, m) in d.recent.indexed)
             Container(
-              padding: const EdgeInsets.symmetric(vertical: 10),
+              padding: const EdgeInsets.symmetric(vertical: 12),
               decoration: BoxDecoration(border: i == 0 ? null : const Border(top: BorderSide(color: AppColors.ink100))),
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Container(
-                  width: 32,
-                  height: 32,
+                  width: 34,
+                  height: 34,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(color: m.win ? AppColors.lime100 : AppColors.coral100, borderRadius: BorderRadius.circular(10)),
-                  child: Text(m.win ? 'T' : 'B', style: AppText.num(14, color: m.win ? AppColors.limeText : AppColors.coral600)),
+                  child: Text(m.win ? 'T' : 'B', style: AppText.num(13, color: m.win ? AppColors.limeText : AppColors.coral600, weight: FontWeight.w800)),
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Row(children: [
-                      Expanded(child: Text('${m.win ? 'Thắng' : 'Thua'} ${m.score} · Đôi nam', style: AppText.label)),
+                      Expanded(child: Text('${m.win ? 'Thắng' : 'Thua'} ${m.score} · Đôi nam', style: AppText.label.copyWith(fontSize: 13, fontWeight: FontWeight.w700))),
                       Text('${fmtSigned(m.delta)} Elo', style: AppText.num(12, color: m.delta > 0 ? AppColors.limeText : AppColors.coral600)),
                     ]),
-                    Text(m.who, style: AppText.small.copyWith(color: AppColors.ink700)),
+                    Text(m.who, style: AppText.small.copyWith(fontSize: 12, color: AppColors.ink700)),
                     Text('${m.sets} · ${m.venue} · ${m.date}', style: AppText.num(11, color: AppColors.muted, weight: FontWeight.w500)),
                   ]),
                 ),
@@ -314,8 +335,9 @@ class PlayerScreen extends ConsumerWidget {
 
   Widget _badges(PlayerDetail d) => RallyCard(
         child: Column(children: [
-          SectionHeader(title: 'Huy hiệu', icon: Symbols.military_tech_rounded, trailing: Text('${d.badges.length} huy hiệu', style: AppText.small)),
+          SectionHead(title: 'Huy hiệu', icon: Symbols.military_tech_rounded, iconColor: AppColors.gold500, iconFill: true, size: 15, trailing: Text('${d.badges.length} huy hiệu', style: AppText.small)),
           GridView.count(
+            padding: EdgeInsets.zero,
             crossAxisCount: 4,
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
@@ -349,7 +371,8 @@ class PlayerScreen extends ConsumerWidget {
             Widget opt(IconData ic, Color c, String t, String? s, VoidCallback onTap, {Color? tc}) => Padding(
                   padding: const EdgeInsets.only(bottom: 8),
                   child: RallyCard(
-                    tone: CardTone.flat,
+                    tone: CardTone.soft,
+                    color: AppColors.paper,
                     padding: const EdgeInsets.all(14),
                     onTap: onTap,
                     child: Row(children: [
@@ -428,7 +451,7 @@ class _ReportFormState extends State<_ReportForm> {
   @override
   Widget build(BuildContext context) => Column(children: [
         Wrap(spacing: 8, runSpacing: 8, children: [
-          for (final r in reportReasons) RallyChoiceChip(label: r, selected: _sel.contains(r), onTap: () => setState(() => _sel.contains(r) ? _sel.remove(r) : _sel.add(r))),
+          for (final r in reportReasons) SelectChip(label: r, activeColor: AppColors.ink900, selected: _sel.contains(r), onTap: () => setState(() => _sel.contains(r) ? _sel.remove(r) : _sel.add(r))),
         ]),
         const SizedBox(height: 12),
         const TextField(minLines: 3, maxLines: 4, decoration: InputDecoration(hintText: 'Mô tả thêm (không bắt buộc)')),
@@ -453,29 +476,10 @@ class _ReportFormState extends State<_ReportForm> {
       ]);
 }
 
-class _Ring extends CustomPainter {
-  _Ring(this.v);
-  final double v;
-  @override
-  void paint(Canvas canvas, Size size) {
-    final c = size.center(Offset.zero);
-    final r = size.width / 2 - 4;
-    final p = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 7
-      ..strokeCap = StrokeCap.round;
-    canvas.drawCircle(c, r, p..color = Colors.white.withValues(alpha: .1));
-    if (v > 0) canvas.drawArc(Rect.fromCircle(center: c, radius: r), -math.pi / 2, math.pi * 2 * v, false, p..color = AppColors.lime400);
-  }
-
-  @override
-  bool shouldRepaint(_Ring old) => old.v != v;
-}
-
 class _SeriesPainter extends CustomPainter {
-  _SeriesPainter(this.s, this.t);
+  _SeriesPainter(this.s, this.t, this.fade, this.dot);
   final List<int> s;
-  final double t;
+  final double t, fade, dot;
   @override
   void paint(Canvas canvas, Size size) {
     final lo = s.reduce(math.min) - 10, hi = s.reduce(math.max) + 10;
@@ -495,7 +499,7 @@ class _SeriesPainter extends CustomPainter {
       ..lineTo(size.width, size.height)
       ..lineTo(0, size.height)
       ..close();
-    canvas.drawPath(area, Paint()..shader = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [AppColors.court600.withValues(alpha: .24 * t), AppColors.court600.withValues(alpha: 0)]).createShader(Offset.zero & size));
+    canvas.drawPath(area, Paint()..shader = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [AppColors.court600.withValues(alpha: .24 * fade), AppColors.court600.withValues(alpha: 0)]).createShader(Offset.zero & size));
     final m = line.computeMetrics().first;
     canvas.drawPath(m.extractPath(0, m.length * t), Paint()
       ..color = AppColors.court600
@@ -503,13 +507,16 @@ class _SeriesPainter extends CustomPainter {
       ..strokeWidth = 2.5
       ..strokeJoin = StrokeJoin.round
       ..strokeCap = StrokeCap.round);
-    if (t > .97) {
-      final last = pt(s.length - 1) - const Offset(5, 0);
-      canvas.drawCircle(last, 6, Paint()..color = AppColors.ink900);
-      canvas.drawCircle(last, 4, Paint()..color = AppColors.lime400);
+    if (dot > 0) {
+      final last = Rect.fromCenter(center: pt(s.length - 1), width: 10 * size.width / 320, height: 10 * sy);
+      canvas.drawOval(last, Paint()..color = AppColors.lime400.withValues(alpha: dot));
+      canvas.drawOval(last, Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2
+        ..color = AppColors.ink900.withValues(alpha: dot));
     }
   }
 
   @override
-  bool shouldRepaint(_SeriesPainter old) => old.t != t;
+  bool shouldRepaint(_SeriesPainter old) => old.t != t || old.fade != fade || old.dot != dot;
 }
