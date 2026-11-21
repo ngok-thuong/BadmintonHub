@@ -44,10 +44,6 @@ class _Shuttle3DState extends State<Shuttle3D> with SingleTickerProviderStateMix
   double _smashT = 1; // 0..1
   bool _dragging = false;
   int _seenSmash = 0;
-  final _particles = List.generate(80, (i) {
-    final r = math.Random(i * 7919);
-    return Offset(r.nextDouble() * 2 - 1, r.nextDouble() * 2 - 1);
-  });
 
   @override
   void initState() {
@@ -111,6 +107,7 @@ class _Shuttle3DState extends State<Shuttle3D> with SingleTickerProviderStateMix
     super.dispose();
   }
 
+
   @override
   Widget build(BuildContext context) {
     final hero = widget.variant == ShuttleVariant.hero;
@@ -128,9 +125,11 @@ class _Shuttle3DState extends State<Shuttle3D> with SingleTickerProviderStateMix
       camera: hero ? 6.6 : 6.2,
       fov: hero ? 34 : 30,
     );
-    Widget paint = CustomPaint(
-      size: Size.infinite,
-      painter: _ShuttlePainter(scene: _scene, pose: pose, particles: hero ? _particles : const [], time: _t),
+    Widget paint = RepaintBoundary(
+      child: CustomPaint(
+        size: Size.infinite,
+        painter: _ShuttlePainter(scene: _scene, pose: pose, particles: hero ? _ShuttleScene.trail : const [], time: _t),
+      ),
     );
     if (!widget.interactive) return paint;
     return GestureDetector(
@@ -161,184 +160,264 @@ class _V {
   _V operator *(double k) => _V(x * k, y * k, z * k);
   _V cross(_V o) => _V(y * o.z - z * o.y, z * o.x - x * o.z, x * o.y - y * o.x);
   double dot(_V o) => x * o.x + y * o.y + z * o.z;
+  double get length => math.sqrt(x * x + y * y + z * z);
   _V norm() {
-    final l = math.sqrt(x * x + y * y + z * z);
+    final l = length;
     return l == 0 ? this : _V(x / l, y / l, z / l);
+  }
+
+  // Three.js rotation conventions (right-handed).
+  _V rx(double a) {
+    final c = math.cos(a), s = math.sin(a);
+    return _V(x, y * c - z * s, y * s + z * c);
+  }
+
+  _V ry(double a) {
+    final c = math.cos(a), s = math.sin(a);
+    return _V(x * c + z * s, y, -x * s + z * c);
+  }
+
+  _V rz(double a) {
+    final c = math.cos(a), s = math.sin(a);
+    return _V(x * c - y * s, x * s + y * c, z);
   }
 }
 
-enum _Mat { cork, corkCap, band, feather, ring }
+enum _Mat { cork, corkCap, band, feather, ring, shaft }
 
+/// A filled polygon. [normal] is the smooth (analytic) shading normal in model space; [twoSided] mirrors
+/// THREE.DoubleSide (feathers), otherwise back faces are culled like THREE.FrontSide.
 class _Face {
-  _Face(this.pts, this.mat, {this.twoSided = false});
+  _Face(this.pts, this.mat, this.normal, {this.twoSided = false});
   final List<_V> pts;
   final _Mat mat;
+  final _V normal;
   final bool twoSided;
 }
 
-/// Procedural geometry (units match the Three.js version: cork at bottom, skirt opening upward).
+/// A stroked segment (feather shafts, thread rings), depth-sorted together with the faces.
+class _Seg {
+  const _Seg(this.a, this.b, this.radius, this.color);
+  final _V a, b;
+  final double radius; // world units (tube radius)
+  final Color color;
+}
+
+/// Procedural geometry — identical dimensions to prototype/assets/js/shuttle3d.js `buildShuttle`.
 class _ShuttleScene {
   _ShuttleScene() {
-    const seg = 28;
-    // Cork hemisphere (nose pointing down, centre at y=0) + cylinder + blue band + top cap.
-    const r = .42;
-    for (var i = 0; i < 6; i++) {
-      final p0 = math.pi / 2 + i * (math.pi / 2) / 6, p1 = math.pi / 2 + (i + 1) * (math.pi / 2) / 6;
+    const seg = 40, r = .42;
+    // Cork nose: lower hemisphere (SphereGeometry(.42, 40, 20, 0, 2π, π/2, π/2)), smooth normals.
+    const rings = 10;
+    _V s(double p, double a) => _V(r * math.sin(p) * math.cos(a), r * math.cos(p), r * math.sin(p) * math.sin(a));
+    for (var i = 0; i < rings; i++) {
+      final p0 = math.pi / 2 + i * (math.pi / 2) / rings, p1 = math.pi / 2 + (i + 1) * (math.pi / 2) / rings;
       for (var j = 0; j < seg; j++) {
         final a0 = j * 2 * math.pi / seg, a1 = (j + 1) * 2 * math.pi / seg;
-        _V s(double p, double a) => _V(r * math.sin(p) * math.cos(a), r * math.cos(p), r * math.sin(p) * math.sin(a));
-        faces.add(_Face([s(p0, a0), s(p0, a1), s(p1, a1), s(p1, a0)], _Mat.cork));
+        final pts = [s(p0, a0), s(p0, a1), s(p1, a1), s(p1, a0)];
+        faces.add(_Face(pts, _Mat.cork, s((p0 + p1) / 2, (a0 + a1) / 2).norm()));
       }
     }
-    void ring(double y0, double y1, double rr, _Mat m) {
+    // Open cylinders: cork base (y 0 → .22) and the blue leather band (r .43, y .12 → .22).
+    void tube(double y0, double y1, double rr, _Mat m) {
       for (var j = 0; j < seg; j++) {
-        final a0 = j * 2 * math.pi / seg, a1 = (j + 1) * 2 * math.pi / seg;
+        final a0 = j * 2 * math.pi / seg, a1 = (j + 1) * 2 * math.pi / seg, am = (a0 + a1) / 2;
         faces.add(_Face([
           _V(rr * math.cos(a0), y0, rr * math.sin(a0)),
           _V(rr * math.cos(a1), y0, rr * math.sin(a1)),
           _V(rr * math.cos(a1), y1, rr * math.sin(a1)),
           _V(rr * math.cos(a0), y1, rr * math.sin(a0)),
-        ], m, twoSided: true));
+        ], m, _V(math.cos(am), 0, math.sin(am))));
       }
     }
-    ring(0, .12, r, _Mat.cork);
-    ring(.12, .22, r + .01, _Mat.band);
-    faces.add(_Face([for (var j = 0; j < seg; j++) _V(r * math.cos(j * 2 * math.pi / seg), .22, r * math.sin(j * 2 * math.pi / seg))], _Mat.corkCap, twoSided: true));
-    // 16 feather vanes on a cone (base r .36 at y .2 → top r 1.0 at y 1.75), slightly twisted to overlap.
-    const n = 16, rb = .36, rt = 1.0, yb = .2, yt = 1.75;
+
+    tube(0, .22, r, _Mat.cork);
+    tube(.12, .22, r + .01, _Mat.band);
+    faces.add(_Face([for (var j = seg - 1; j >= 0; j--) _V(r * math.cos(j * 2 * math.pi / seg), .22, r * math.sin(j * 2 * math.pi / seg))], _Mat.corkCap, const _V(0, 1, 0)));
+
+    // Feather skirt: 16 vanes. Vane outline = the THREE.Shape from the prototype, sampled into horizontal strips
+    // (better depth sorting), placed with pivot.rotation.y = a → arm (0,.2,rBase) rotation.x = tilt → vane rotation.y = .18.
+    const n = 16, rBase = .36, rTop = 1.0, h = 1.55;
+    final tilt = math.atan2(rTop - rBase, h);
+    final edge = <Offset>[
+      for (var k = 0; k <= 9; k++) _bezier(const Offset(.035, 0), const Offset(.12, .55), const Offset(.2, 1.05), const Offset(.2, 1.38), k / 9),
+      for (var k = 1; k <= 4; k++) _quad(const Offset(.2, 1.38), const Offset(.1, 1.5), const Offset(0, 1.6), k / 4),
+    ];
     for (var i = 0; i < n; i++) {
       final a = i * 2 * math.pi / n;
-      final tan = _V(-math.sin(a), 0, math.cos(a));
-      final bc = _V(rb * math.cos(a), yb, rb * math.sin(a));
-      final tc = _V(rt * math.cos(a), yt, rt * math.sin(a));
-      final mid = bc + (tc - bc) * .78;
-      final midTan = tan * .19;
-      final tip = tc + _V(math.cos(a) * .05, .09, math.sin(a) * .05);
-      faces.add(_Face([
-        bc - tan * .035,
-        bc + tan * .035,
-        mid + midTan,
-        tc + tan * .2,
-        tip,
-        tc - tan * .2,
-        mid - midTan,
-      ], _Mat.feather, twoSided: true));
-      shafts.add((bc, tc));
+      _V place(double x, double y) => _V(x, y, 0).ry(.18).rx(tilt) + const _V(0, .2, rBase);
+      _V world(_V v) => v.ry(a);
+      final normal = world(const _V(0, 0, 1).ry(.18).rx(tilt));
+      for (var k = 0; k < edge.length - 1; k++) {
+        final e0 = edge[k], e1 = edge[k + 1];
+        faces.add(_Face([
+          world(place(-e0.dx, e0.dy)),
+          world(place(e0.dx, e0.dy)),
+          world(place(e1.dx, e1.dy)),
+          world(place(-e1.dx, e1.dy)),
+        ], _Mat.feather, normal, twoSided: true));
+      }
+      // Shaft: CylinderGeometry(.012, .018, 1.62) centred at arm y .81 (not twisted).
+      _V shaftAt(double y) => world(_V(0, y, 0).rx(tilt) + const _V(0, .2, rBase));
+      for (var k = 0; k < 4; k++) {
+        segs.add(_Seg(shaftAt(1.62 * k / 4), shaftAt(1.62 * (k + 1) / 4), .018 - .006 * k / 4, const Color(0xFFDEDBD2)));
+      }
     }
-    // Lime thread rings binding the shafts.
-    for (final f in [.55 / 1.62, .85 / 1.62]) {
-      final y = yb + (yt - yb) * f, rr = rb + (rt - rb) * f + .012;
-      threadRings.add([for (var j = 0; j <= 40; j++) _V(rr * math.cos(j * 2 * math.pi / 40), y, rr * math.sin(j * 2 * math.pi / 40))]);
+    // Two lime thread rings (TorusGeometry tube .018) binding the shafts.
+    for (final d in [.55, .85]) {
+      final y = .2 + d * math.cos(tilt), rr = rBase + d * math.sin(tilt) + .01;
+      _V p(int j) => _V(rr * math.cos(j * 2 * math.pi / 64), y, rr * math.sin(j * 2 * math.pi / 64));
+      for (var j = 0; j < 64; j++) {
+        segs.add(_Seg(p(j), p(j + 1), .018, AppColors.lime400));
+      }
     }
   }
+
   final faces = <_Face>[];
-  final shafts = <(_V, _V)>[];
-  final threadRings = <List<_V>>[];
+  final segs = <_Seg>[];
+
+  /// Speed-trail points (hero): 80 points in x ±3, y ±2, z -1…-4 (deterministic).
+  static final trail = List.generate(80, (i) {
+    final r = math.Random(i * 7919 + 13);
+    return _V((r.nextDouble() - .5) * 6, (r.nextDouble() - .5) * 4, -1 - r.nextDouble() * 3);
+  });
+
+  static Offset _bezier(Offset p0, Offset p1, Offset p2, Offset p3, double t) {
+    final u = 1 - t;
+    return p0 * (u * u * u) + p1 * (3 * u * u * t) + p2 * (3 * u * t * t) + p3 * (t * t * t);
+  }
+
+  static Offset _quad(Offset p0, Offset c, Offset p1, double t) {
+    final u = 1 - t;
+    return p0 * (u * u) + c * (2 * u * t) + p1 * (t * t);
+  }
 }
 
 class _ShuttlePainter extends CustomPainter {
   _ShuttlePainter({required this.scene, required this.pose, required this.particles, required this.time});
   final _ShuttleScene scene;
   final _Pose pose;
-  final List<Offset> particles;
+  final List<_V> particles;
   final double time;
 
-  static const _light = _V(.45, .6, .66); // key light direction (towards viewer, up-right)
+  // Lights exactly as the prototype scene (three r128, legacy lights: diffuse = albedo × Σ irradiance).
+  static const _sky = _V(0xDF / 255, 0xE8 / 255, 1); // HemisphereLight(0xdfe8ff, 0x0b1026, .9)
+  static const _ground = _V(0x0B / 255, 0x10 / 255, 0x26 / 255);
+  static const _hemiI = .9;
+  static final _keyDir = const _V(3, 4, 5).norm(); // DirectionalLight(0xffffff, 1.1) at (3,4,5)
+  static const _keyI = 1.1;
+  static const _limePos = _V(-3, 1.5, -2), _limeCol = _V(0xD4 / 255, 1, 0x3A / 255), _limeI = 1.4; // PointLight(0xd4ff3a, 1.4, 12)
+  static const _bluePos = _V(3, -2, 1), _blueCol = _V(0x1E / 255, 0x5B / 255, 1), _blueI = 1.6; // PointLight(0x1e5bff, 1.6, 12)
 
-  _V _xf(_V p) {
-    // centre the model (y -0.55), scale, yaw (Y), pitch (X), roll (Z), translate
-    var v = _V(p.x, p.y - .55, p.z) * (pose.scale * .8);
-    final cy = math.cos(pose.yaw), sy = math.sin(pose.yaw);
-    v = _V(v.x * cy + v.z * sy, v.y, -v.x * sy + v.z * cy);
-    final cx = math.cos(pose.pitch), sx = math.sin(pose.pitch);
-    v = _V(v.x, v.y * cx - v.z * sx, v.y * sx + v.z * cx);
-    final cz = math.cos(pose.roll), sz = math.sin(pose.roll);
-    v = _V(v.x * cz - v.y * sz, v.x * sz + v.y * cz, v.z);
-    return v + _V(pose.tx, pose.ty, pose.tz);
+  static _V _albedo(_Mat m) => switch (m) {
+        _Mat.cork => const _V(0xFA / 255, 0xF7 / 255, 0xF0 / 255),
+        _Mat.corkCap => const _V(0xE9 / 255, 0xE4 / 255, 0xD8 / 255),
+        _Mat.band => const _V(0x1E / 255, 0x5B / 255, 1),
+        _Mat.feather => const _V(1, 1, 1),
+        _Mat.ring => const _V(0xD4 / 255, 1, 0x3A / 255),
+        _Mat.shaft => const _V(0xDE / 255, 0xDB / 255, 0xD2 / 255),
+      };
+
+  // Model → world: inner group y -.55, then wrap scale, Euler XYZ (applied Z, Y, X), then position.
+  _V _xf(_V p) => (_V(p.x, p.y - .55, p.z) * pose.scale).rz(pose.roll).ry(pose.yaw).rx(pose.pitch) + _V(pose.tx, pose.ty, pose.tz);
+  _V _xn(_V n) => n.rz(pose.roll).ry(pose.yaw).rx(pose.pitch);
+
+  static double _srgb(double c) {
+    c = c.clamp(0.0, 1.0);
+    return c <= .0031308 ? 12.92 * c : 1.055 * math.pow(c, 1 / 2.4) - .055;
   }
 
-  Offset _project(_V v, Size size, double f) {
-    final d = pose.camera - v.z; // camera at +z looking toward -z
-    final k = f / d;
-    return Offset(size.width / 2 + v.x * k, size.height / 2 - (v.y - .2) * k);
+  Color _shade(_Mat m, _V n, _V p, _V view) {
+    final a = _albedo(m);
+    // Hemisphere
+    final hk = n.y * .5 + .5;
+    var ir = (_ground * (1 - hk) + _sky * hk) * _hemiI;
+    // Key (directional)
+    ir = ir + const _V(1, 1, 1) * (_keyI * math.max(0.0, n.dot(_keyDir)));
+    // Point lights, distance 12, decay 1
+    for (final (pos, col, inten) in [(_limePos, _limeCol, _limeI), (_bluePos, _blueCol, _blueI)]) {
+      final d = pos - p;
+      final att = (1 - d.length / 12).clamp(0.0, 1.0);
+      ir = ir + col * (inten * att * math.max(0.0, n.dot(d.norm())));
+    }
+    final diffuse = m == _Mat.band ? .8 : 1.0; // metalness .2 removes 20% diffuse
+    final em = m == _Mat.ring ? .25 : 0.0; // thread emissiveIntensity .25
+    var r = a.x * (ir.x * diffuse + em), g = a.y * (ir.y * diffuse + em), b = a.z * (ir.z * diffuse + em);
+    // Specular (GGX approximated with Blinn-Phong) — cork roughness .55, band roughness .35 / metalness .2.
+    final spec = switch (m) { _Mat.cork => .10, _Mat.band => .35, _ => 0.0 };
+    if (spec > 0) {
+      final hv = (_keyDir + view).norm();
+      final sp = spec * math.pow(math.max(0.0, n.dot(hv)), m == _Mat.band ? 48 : 18).toDouble() * _keyI;
+      r += sp;
+      g += sp;
+      b += sp;
+    }
+    return Color.from(alpha: 1, red: _srgb(r), green: _srgb(g), blue: _srgb(b));
   }
 
   @override
   void paint(Canvas canvas, Size size) {
     if (size.isEmpty) return;
-    final f = (size.height / 2) / math.tan(pose.fov * math.pi / 360);
-    // glow behind
-    final c = Offset(size.width / 2, size.height / 2);
-    canvas.drawCircle(c, size.shortestSide * .42,
-        Paint()..shader = RadialGradient(colors: [AppColors.court600.withValues(alpha: .22), Colors.transparent]).createShader(Rect.fromCircle(center: c, radius: size.shortestSide * .42)));
-    // speed particles (hero)
+    final f = (size.height / 2) / math.tan(pose.fov * math.pi / 360); // vertical FOV like PerspectiveCamera
+    final cam = _V(0, .2, pose.camera);
+    Offset project(_V v) {
+      final k = f / (pose.camera - v.z);
+      return Offset(size.width / 2 + v.x * k, size.height / 2 - (v.y - .2) * k);
+    }
+
+    // Speed trail (THREE.Points, square sprites, size .035 with attenuation, opacity .7)
     if (particles.isNotEmpty) {
       final pp = Paint()..color = AppColors.lime400.withValues(alpha: .7);
-      for (var i = 0; i < particles.length; i++) {
-        final p = particles[i];
-        final ang = time * .03;
-        final x = p.dx * math.cos(ang) - p.dy * math.sin(ang) + math.sin(time * .4) * .07;
-        final y = p.dx * math.sin(ang) + p.dy * math.cos(ang);
-        canvas.drawCircle(Offset(c.dx + x * size.width * .5, c.dy + y * size.height * .45), 1.1 + (i % 3) * .4, pp);
+      final rot = time * .03, dx = math.sin(time * .4) * .2;
+      for (final p in particles) {
+        final w = p.rz(rot) + _V(dx, 0, 0);
+        final o = project(w);
+        final s = math.max(1.2, .035 * f / (pose.camera - w.z));
+        canvas.drawRect(Rect.fromCenter(center: o, width: s, height: s), pp);
       }
     }
-    // faces → transform, cull, shade, sort
-    final drawList = <(double, Path, Color, bool)>[];
+
+    final items = <(double, void Function())>[];
+    final fill = Paint()..isAntiAlias = true;
+    final seam = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = .9
+      ..strokeJoin = StrokeJoin.round
+      ..isAntiAlias = true;
     for (final face in scene.faces) {
       final w = face.pts.map(_xf).toList();
-      var n = (w[1] - w[0]).cross(w[2] - w[0]).norm();
       final centre = w.fold<_V>(const _V(0, 0, 0), (a, b) => a + b) * (1 / w.length);
-      final toCam = (_V(0, .2, pose.camera) - centre).norm();
-      var facing = n.dot(toCam);
-      if (facing < 0) {
-        if (!face.twoSided) continue;
-        n = n * -1;
-        facing = -facing;
+      final view = (cam - centre).norm();
+      var n = _xn(face.normal);
+      var geo = (w[1] - w[0]).cross(w[2] - w[0]);
+      if (geo.length < 1e-9 && w.length > 3) geo = (w[2] - w[0]).cross(w[3] - w[0]);
+      if (geo.dot(n) < 0) geo = geo * -1; // orient geometric normal with the shading normal
+      if (geo.dot(view) < 0) {
+        if (!face.twoSided) continue; // FrontSide culling
+        n = n * -1; // DoubleSide: back face uses the flipped normal
       }
-      final lambert = math.max(0.0, n.dot(_light.norm()));
-      final rim = math.pow(1 - facing, 2).toDouble() * .35;
-      final base = switch (face.mat) {
-        _Mat.cork => const Color(0xFFFAF7F0),
-        _Mat.corkCap => const Color(0xFFE9E4D8),
-        _Mat.band => AppColors.court600,
-        _Mat.feather => const Color(0xFFFFFFFF),
-        _Mat.ring => AppColors.lime400,
-      };
-      final k = face.mat == _Mat.feather ? .78 + .3 * lambert : .62 + .45 * lambert;
-      var col = Color.from(alpha: face.mat == _Mat.feather ? .94 : 1, red: (base.r * k).clamp(0, 1), green: (base.g * k).clamp(0, 1), blue: (base.b * k).clamp(0, 1));
-      if (face.mat == _Mat.feather && rim > 0) col = Color.lerp(col, const Color(0xFFD4FF3A), rim * .5)!;
-      final path = Path()..addPolygon(w.map((v) => _project(v, size, f)).toList(), true);
-      drawList.add((centre.z, path, col, face.mat == _Mat.feather));
+      final col = _shade(face.mat, n, centre, view);
+      final path = Path()..addPolygon(w.map(project).toList(), true);
+      items.add((centre.z + (face.mat == _Mat.band ? .06 : 0), () {
+        canvas.drawPath(path, fill..color = col);
+        canvas.drawPath(path, seam..color = col); // hide AA seams between adjacent polygons
+      }));
     }
-    drawList.sort((a, b) => a.$1.compareTo(b.$1));
-    final fill = Paint()..isAntiAlias = true;
-    final edge = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = .6
-      ..color = const Color(0x22000000);
-    for (final (_, path, col, feather) in drawList) {
-      canvas.drawPath(path, fill..color = col);
-      if (feather) canvas.drawPath(path, edge);
+    for (final s in scene.segs) {
+      final a = _xf(s.a), b = _xf(s.b);
+      final mid = (a + b) * .5;
+      final k = f / (pose.camera - mid.z);
+      final isRing = s.color == AppColors.lime400;
+      final paint = Paint()
+        ..strokeWidth = math.max(1, s.radius * 2 * k * pose.scale)
+        ..strokeCap = StrokeCap.round
+        ..color = _shade(isRing ? _Mat.ring : _Mat.shaft, (cam - mid).norm(), mid, (cam - mid).norm());
+      final pa = project(a), pb = project(b);
+      items.add((mid.z + (isRing ? .12 : .06), () => canvas.drawLine(pa, pb, paint)));
     }
-    // shafts
-    final shaft = Paint()
-      ..color = const Color(0xFFD8D4CA)
-      ..strokeWidth = 1.2
-      ..strokeCap = StrokeCap.round;
-    for (final (a, b) in scene.shafts) {
-      canvas.drawLine(_project(_xf(a), size, f), _project(_xf(b), size, f), shaft);
-    }
-    // lime thread rings (with glow)
-    for (final ring in scene.threadRings) {
-      final path = Path()..addPolygon(ring.map((v) => _project(_xf(v), size, f)).toList(), false);
-      canvas.drawPath(path, Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 4
-        ..color = AppColors.lime400.withValues(alpha: .25));
-      canvas.drawPath(path, Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.8
-        ..color = AppColors.lime400);
+    items.sort((x, y) => x.$1.compareTo(y.$1));
+    for (final (_, draw) in items) {
+      draw();
     }
   }
 
