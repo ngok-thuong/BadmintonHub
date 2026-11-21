@@ -290,7 +290,7 @@ class _SessionInviteScreenState extends ConsumerState<SessionInviteScreen> {
         Row(children: [
           const Icon(Symbols.info_rounded, size: 14, color: AppColors.muted),
           const SizedBox(width: 4),
-          Expanded(child: Text('Mỗi ngày có QR và mã riêng, người quét đăng ký đúng buổi đó.', style: AppText.small.copyWith(fontSize: 11.5))),
+          Expanded(child: Text('Mỗi ngày có QR và mã riêng, người quét đăng ký đúng buổi đó.', style: AppText.small.copyWith(fontSize: 11.5, height: 1.5))),
         ]),
       ]),
       _hero(s),
@@ -341,14 +341,21 @@ class _SessionInviteScreenState extends ConsumerState<SessionInviteScreen> {
             RallyChip(label: '${s.scans} lượt quét', icon: Symbols.visibility_rounded, tone: ChipTone.glass),
           ]),
           const SizedBox(height: 18),
-          SizedBox(
-            height: 260,
-            child: Stack(alignment: Alignment.center, clipBehavior: Clip.none, children: [
-              Container(
-                width: 290,
-                height: 290,
-                decoration: BoxDecoration(shape: BoxShape.circle, gradient: RadialGradient(colors: [AppColors.lime400.withValues(alpha: .22), Colors.transparent], stops: const [0, .62])),
-              ).animate(onPlay: (c) => c.repeat(reverse: true)).scaleXY(begin: 1, end: 1.08, duration: 1600.ms, curve: Curves.easeInOut),
+          Stack(alignment: Alignment.center, clipBehavior: Clip.none, children: [
+              Positioned.fill(
+                child: OverflowBox(
+                  maxWidth: 290,
+                  maxHeight: 290,
+                  child: Container(
+                    width: 290,
+                    height: 290,
+                    decoration: BoxDecoration(shape: BoxShape.circle, gradient: RadialGradient(colors: [AppColors.lime400.withValues(alpha: .22), Colors.transparent], stops: const [0, .62])),
+                  )
+                      .animate(onPlay: (c) => c.repeat(reverse: true))
+                      .scaleXY(begin: 1, end: 1.08, duration: 1600.ms, curve: Curves.easeInOut)
+                      .fade(begin: 1, end: .6, duration: 1600.ms, curve: Curves.easeInOut),
+                ),
+              ),
               Semantics(
                 button: true,
                 label: 'Hiển thị toàn màn hình',
@@ -370,8 +377,7 @@ class _SessionInviteScreenState extends ConsumerState<SessionInviteScreen> {
                 ),
               ),
             ]),
-          ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 20),
           AnimatedSwitcher(
             duration: 350.ms,
             transitionBuilder: (c, a) => FadeTransition(opacity: a, child: SlideTransition(position: Tween(begin: const Offset(0, .05), end: Offset.zero).animate(a), child: c)),
@@ -386,7 +392,7 @@ class _SessionInviteScreenState extends ConsumerState<SessionInviteScreen> {
               Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                 const Icon(Symbols.location_on_rounded, size: 16, color: AppColors.lime400),
                 const SizedBox(width: 4),
-                Text(s.d.court, style: AppText.small.copyWith(fontSize: 13, color: Colors.white70)),
+                Text(s.d.court, style: AppText.small.copyWith(fontSize: 13, color: Colors.white70, height: 1.5)),
               ]),
             ]),
           ),
@@ -398,22 +404,19 @@ class _SessionInviteScreenState extends ConsumerState<SessionInviteScreen> {
             RallyChip(label: _countdown, icon: Symbols.timer_rounded, tone: ChipTone.glass, large: true),
           ]),
           const SizedBox(height: 8),
-          Text(_closeText, style: AppText.small.copyWith(fontSize: 11.5, color: Colors.white54)),
+          Text(_closeText, style: AppText.small.copyWith(fontSize: 11.5, color: Colors.white54, height: 1.5)),
           const SizedBox(height: 16),
           Row(children: [
             Expanded(child: RallyButton(label: 'Hiển thị toàn màn hình', icon: Symbols.fullscreen_rounded, variant: ButtonVariant.lime, onPressed: _openFullscreen)),
             const SizedBox(width: 8),
-            Tooltip(
-              message: 'Lưu ảnh',
-              child: RallyButton(label: '', icon: Symbols.download_rounded, variant: ButtonVariant.glass, onPressed: () => showRallyToast(context, 'Đã lưu ảnh QR vào thư viện', icon: Symbols.download_rounded)),
-            ),
+            SquareIconBtn(icon: Symbols.download_rounded, tooltip: 'Lưu ảnh', onTap: () => showRallyToast(context, 'Đã lưu ảnh QR vào thư viện', icon: Symbols.download_rounded)),
           ]),
         ]),
       );
 
   Widget _codeCard(_DateState s) => RallyCard(
         child: Column(children: [
-          SectionHeader(title: 'Mã đăng ký', icon: Symbols.password_rounded, trailing: Text('Chạm để sao chép', style: AppText.small.copyWith(fontSize: 11.5, fontWeight: FontWeight.w600))),
+          SectionHeader(title: 'Mã đăng ký', icon: Symbols.password_rounded, trailing: Text('Chạm để sao chép', style: AppText.small.copyWith(fontSize: 11.5, fontWeight: FontWeight.w600, height: 1.5))),
           Semantics(
             button: true,
             label: 'Sao chép mã',
@@ -436,8 +439,9 @@ class _SessionInviteScreenState extends ConsumerState<SessionInviteScreen> {
               const Icon(Symbols.link_rounded, size: 18, color: AppColors.court600),
               const SizedBox(width: 8),
               Expanded(child: Text(s.link.replaceFirst('https://', ''), style: AppText.num(13.5, weight: FontWeight.w600), maxLines: 1, overflow: TextOverflow.ellipsis)),
-              IconButton(tooltip: 'Sao chép link', onPressed: () => _copy(s.link, 'Đã sao chép link mời'), icon: const Icon(Symbols.content_copy_rounded, size: 18)),
-              RallyButton(label: 'Chia sẻ', icon: Symbols.ios_share_rounded, size: ButtonSize.sm, variant: ButtonVariant.ink, onPressed: _share),
+              SquareIconBtn(icon: Symbols.content_copy_rounded, tooltip: 'Sao chép link', size: 36, glass: false, fg: AppColors.ink900, iconSize: 18, onTap: () => _copy(s.link, 'Đã sao chép link mời')),
+              const SizedBox(width: 8),
+              RallyButton(label: 'Chia sẻ', icon: Symbols.ios_share_rounded, size: ButtonSize.sm, onPressed: _share),
             ]),
           ),
           const SizedBox(height: 12),
@@ -461,7 +465,7 @@ class _SessionInviteScreenState extends ConsumerState<SessionInviteScreen> {
                 Text(v, style: AppText.num(26, color: color)).animate(key: ValueKey('$label$v$_statBump')).scaleXY(begin: _statBump == 0 ? 1 : 1.25, end: 1, duration: 500.ms, curve: AppMotion.spring),
                 if (sub.isNotEmpty) Text(sub, style: AppText.num(16, color: AppColors.muted)),
               ]),
-              Text(label, style: AppText.small.copyWith(fontSize: 11, fontWeight: FontWeight.w600)),
+              Text(label, style: AppText.small.copyWith(fontSize: 11, fontWeight: FontWeight.w600, height: 1.5)),
             ]),
           ),
         );
@@ -480,7 +484,7 @@ class _SessionInviteScreenState extends ConsumerState<SessionInviteScreen> {
           stat(full ? '${s.wait}' : '${s.left}', full ? '/4' : '/${s.d.cap}', full ? 'Hàng chờ' : 'Slot còn'),
         ]),
         const SizedBox(height: 12),
-        RallyProgressBar(key: ValueKey('bar${s.filled}$_key'), value: s.filled / s.d.cap),
+        FullProgress(key: ValueKey('bar${s.filled}$_key'), value: s.filled / s.d.cap),
         const SizedBox(height: 8),
         if (s.acts.isEmpty)
           Padding(
@@ -557,29 +561,38 @@ class _SessionInviteScreenState extends ConsumerState<SessionInviteScreen> {
               ]),
               const SizedBox(height: 4),
               _EloBand(range: _elo, me: Canon.me.elo!.toDouble()),
-              SliderTheme(
-                data: SliderTheme.of(context).copyWith(activeTrackColor: AppColors.court600, thumbColor: AppColors.court600, inactiveTrackColor: AppColors.ink200, trackHeight: 6),
-                child: RangeSlider(
-                  values: _elo,
-                  min: 900,
-                  max: 2000,
-                  divisions: 110,
-                  labels: RangeLabels(fmtElo(_elo.start), fmtElo(_elo.end)),
-                  onChanged: (v) {
-                    var a = v.start, b = v.end;
-                    if (b - a < 50) {
-                      if (a != _elo.start) {
-                        a = b - 50;
-                      } else {
-                        b = a + 50;
-                      }
-                    }
-                    setState(() => _elo = RangeValues(a.clamp(900, 1950), b.clamp(950, 2000)));
-                  },
-                  onChangeEnd: (_) => _saved('Khách cần Elo ${fmtElo(_elo.start)} – ${fmtElo(_elo.end)}'),
-                ),
-              ),
-              Text('Thành viên CLB không bị giới hạn Elo. Quản trị vẫn có thể thêm tay.', style: AppText.small.copyWith(fontSize: 11.5)),
+              const SizedBox(height: 4),
+              Row(children: [
+                for (final isMin in const [true, false]) ...[
+                  if (!isMin) const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(isMin ? 'Tối thiểu' : 'Tối đa', style: AppText.small.copyWith(fontSize: 11, fontWeight: FontWeight.w600, height: 1.5)),
+                      const SizedBox(height: 6),
+                      RallyRange(
+                        value: isMin ? _elo.start : _elo.end,
+                        min: 900,
+                        max: 2000,
+                        step: 10,
+                        onChanged: (v) {
+                          var a = isMin ? v : _elo.start, b = isMin ? _elo.end : v;
+                          if (a > b - 50) {
+                            if (isMin) {
+                              a = b - 50;
+                            } else {
+                              b = a + 50;
+                            }
+                          }
+                          setState(() => _elo = RangeValues(a.clamp(900, 1950), b.clamp(950, 2000)));
+                        },
+                        onChangeEnd: (_) => _saved('Khách cần Elo ${fmtElo(_elo.start)} – ${fmtElo(_elo.end)}'),
+                      ),
+                    ]),
+                  ),
+                ],
+              ]),
+              const SizedBox(height: 6),
+              Text('Thành viên CLB không bị giới hạn Elo. Quản trị vẫn có thể thêm tay.', style: AppText.small.copyWith(fontSize: 11.5, height: 1.5)),
             ]),
           ),
         ),
@@ -587,9 +600,9 @@ class _SessionInviteScreenState extends ConsumerState<SessionInviteScreen> {
         Text('Hạn đăng ký', style: AppText.label),
         const SizedBox(height: 6),
         Wrap(spacing: 8, runSpacing: 8, children: [
-          RallyChoiceChip(label: _s.d.fixedLabel, icon: Symbols.alarm_rounded, selected: _s.dl == 'fixed', onTap: () => _setDeadline('fixed')),
-          RallyChoiceChip(label: '1 giờ trước', selected: _s.dl == '1h', onTap: () => _setDeadline('1h')),
-          RallyChoiceChip(label: 'Khi bắt đầu', selected: _s.dl == 'start', onTap: () => _setDeadline('start')),
+          SelectChip(label: _s.d.fixedLabel, icon: Symbols.alarm_rounded, selected: _s.dl == 'fixed', onTap: () => _setDeadline('fixed')),
+          SelectChip(label: '1 giờ trước', selected: _s.dl == '1h', onTap: () => _setDeadline('1h')),
+          SelectChip(label: 'Khi bắt đầu', selected: _s.dl == 'start', onTap: () => _setDeadline('start')),
         ]),
         const SizedBox(height: 12),
         ToggleRow(
@@ -642,7 +655,7 @@ class _Banner extends StatelessWidget {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text('Buổi đã được tạo', style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w800)),
-              Text('Chia sẻ QR để mọi người đăng ký. Đã gửi thông báo tới 24 thành viên.', style: AppText.small.copyWith(fontSize: 12.5, color: AppColors.ink700)),
+              Text('Chia sẻ QR để mọi người đăng ký. Đã gửi thông báo tới 24 thành viên.', style: AppText.small.copyWith(fontSize: 12.5, color: AppColors.ink700, height: 1.5)),
             ]),
           ),
           IconButton(tooltip: 'Đóng', onPressed: onClose, icon: const Icon(Symbols.close_rounded, size: 18)),

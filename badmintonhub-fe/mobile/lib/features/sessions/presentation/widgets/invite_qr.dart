@@ -98,7 +98,7 @@ class CodeTiles extends StatelessWidget {
           if (i > 0) SizedBox(width: i == 3 ? 14 : 6),
           AnimatedContainer(
             duration: AppMotion.fast,
-            width: 44,
+            width: 46,
             height: dark ? 56 : 58,
             alignment: Alignment.center,
             decoration: BoxDecoration(
@@ -106,6 +106,18 @@ class CodeTiles extends StatelessWidget {
               borderRadius: BorderRadius.circular(14),
               border: dark ? Border.all(color: Colors.white.withValues(alpha: .14)) : null,
             ),
+            // box-shadow: inset 0 -3px 0 rgba(11,16,38,.06)
+            foregroundDecoration: dark
+                ? null
+                : BoxDecoration(
+                    borderRadius: BorderRadius.circular(14),
+                    gradient: const LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Colors.transparent, Colors.transparent, Color(0x0F0B1026), Color(0x0F0B1026)],
+                      stops: [0, 55 / 58, 55 / 58, 1],
+                    ),
+                  ),
             child: Text(code[i], style: AppText.num(30, color: dark ? AppColors.lime400 : (copied ? AppColors.limeText : AppColors.ink900))),
           )
               .animate(key: ValueKey('$code$i'))

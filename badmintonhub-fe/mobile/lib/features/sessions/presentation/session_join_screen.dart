@@ -222,7 +222,7 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
                   Text(ref.read(tonightSessionProvider).address, style: AppText.small),
                 ]),
               ),
-              const RallyChip(label: '1,2 km', tone: ChipTone.court),
+              const FlatChip(label: '1,2 km', num: true, bg: AppColors.court100, fg: AppColors.court700),
             ]),
             const SizedBox(height: 12),
             const MiniMap(height: 120),
@@ -265,7 +265,7 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
           const RallyAvatar(initials: 'MH', tint: 0, size: AvatarSize.sm),
           const SizedBox(width: 10),
           Expanded(
-            child: Text.rich(TextSpan(style: AppText.small.copyWith(fontSize: 12.5), children: [
+            child: Text.rich(TextSpan(style: AppText.small.copyWith(fontSize: 12.5, height: 1.5), children: [
               TextSpan(text: 'Minh Hoàng', style: AppText.smallStrong.copyWith(fontSize: 12.5)),
               const TextSpan(text: ' · Chủ nhiệm mời bạn đăng ký'),
             ])),
@@ -318,9 +318,9 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
               const IconTile(icon: Symbols.lightbulb_rounded, bg: AppColors.ink900, fg: AppColors.lime400),
               const SizedBox(width: 12),
               Expanded(
-                child: Text.rich(TextSpan(style: AppText.body.copyWith(fontSize: 12.5), children: [
+                child: Text.rich(TextSpan(style: AppText.body.copyWith(fontSize: 12.5, height: 1.5), children: [
                   const TextSpan(text: 'Nhắn chủ nhiệm '),
-                  TextSpan(text: 'Minh Hoàng', style: AppText.bodyStrong.copyWith(fontSize: 12.5)),
+                  TextSpan(text: 'Minh Hoàng', style: AppText.bodyStrong.copyWith(fontSize: 12.5, height: 1.5)),
                   const TextSpan(text: ' để xin mã mới, hoặc nhờ Ban chuyên môn thêm bạn vào buổi.'),
                 ])),
               ),
@@ -373,6 +373,7 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
       Row(children: [
         Expanded(
           child: DateOption(
+            compact: true,
             kicker: 'Tối nay',
             title: 'Thứ 5 · 19/11',
             sub: _tonight ? '19:30 · ${left <= 0 ? 'đủ 8/8' : 'còn $left/8'}' : '19:30 · còn ${8 - Canon.tonight.registered.length - (_state == JoinState.full ? 1 : 0)}/8',
@@ -381,7 +382,7 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
           ),
         ),
         const SizedBox(width: 10),
-        Expanded(child: DateOption(kicker: 'Buổi sau', title: 'Thứ 7 · 22/11', sub: '07:00 · còn 5/8', active: !_tonight, onTap: () => _switchDate('sat'))),
+        Expanded(child: DateOption(compact: true, kicker: 'Buổi sau', title: 'Thứ 7 · 22/11', sub: '07:00 · còn 5/8', active: !_tonight, onTap: () => _switchDate('sat'))),
       ]),
     ]);
   }
@@ -393,7 +394,7 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
       JoinState.full => RallyCard(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             _noticeHead(Symbols.hourglass_top_rounded, AppColors.gold100, AppColors.goldText, 'Buổi đã đủ 8/8 slot',
-                Text.rich(TextSpan(style: AppText.small.copyWith(fontSize: 12.5), children: [
+                Text.rich(TextSpan(style: AppText.small.copyWith(fontSize: 12.5, height: 1.5), children: [
                   const TextSpan(text: 'Hàng chờ đang trống, bạn sẽ đứng '),
                   TextSpan(text: 'vị trí #1', style: AppText.smallStrong.copyWith(fontSize: 12.5)),
                   const TextSpan(text: '.'),
@@ -407,7 +408,7 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
       JoinState.nonmember => RallyCard(
           child: Column(children: [
             _noticeHead(Symbols.lock_person_rounded, AppColors.court100, AppColors.court600, 'Buổi dành cho thành viên CLB',
-                Text.rich(TextSpan(style: AppText.small.copyWith(fontSize: 12.5), children: [
+                Text.rich(TextSpan(style: AppText.small.copyWith(fontSize: 12.5, height: 1.5), children: [
                   const TextSpan(text: 'Tham gia CLB Smashers Q7 để đăng ký mọi buổi T3 · T5 · T7 · CN. Buổi này cũng nhận '),
                   TextSpan(text: 'khách vãng lai', style: AppText.smallStrong.copyWith(fontSize: 12.5)),
                   const TextSpan(text: ' có Elo 1.250 – 1.650, cần chủ nhiệm duyệt.'),
@@ -422,7 +423,7 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text('CLB Smashers Q7', style: AppText.label),
-                    Text.rich(TextSpan(style: AppText.small.copyWith(fontSize: 11.5), children: [
+                    Text.rich(TextSpan(style: AppText.small.copyWith(fontSize: 11.5, height: 1.5), children: [
                       const TextSpan(text: '24 thành viên · chế độ Duyệt · mã '),
                       TextSpan(text: 'Q7SMSH', style: AppText.num(11.5, color: AppColors.muted)),
                     ])),
@@ -436,7 +437,7 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
       JoinState.elo => RallyCard(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             _noticeHead(Symbols.trending_down_rounded, AppColors.coral100, AppColors.coral600, 'Ngoài khoảng Elo của buổi',
-                Text.rich(TextSpan(style: AppText.small.copyWith(fontSize: 12.5), children: [
+                Text.rich(TextSpan(style: AppText.small.copyWith(fontSize: 12.5, height: 1.5), children: [
                   const TextSpan(text: 'Buổi mở cho khách có Elo '),
                   TextSpan(text: '1.250 – 1.650', style: AppText.num(12.5, color: AppColors.ink900)),
                   const TextSpan(text: ' để các trận cân sức. Elo của bạn là '),
@@ -458,7 +459,7 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
           decoration: BoxDecoration(borderRadius: BorderRadius.circular(AppRadius.card), border: Border.all(color: AppColors.coral200, width: 1.5)),
           child: RallyCard(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              _noticeHead(Symbols.account_balance_wallet_rounded, AppColors.coral100, AppColors.coral600, 'Bạn đang nợ quỹ quá hạn', Text('Quyền đăng ký buổi tạm khoá cho đến khi thanh toán xong.', style: AppText.small.copyWith(fontSize: 12.5))),
+              _noticeHead(Symbols.account_balance_wallet_rounded, AppColors.coral100, AppColors.coral600, 'Bạn đang nợ quỹ quá hạn', Text('Quyền đăng ký buổi tạm khoá cho đến khi thanh toán xong.', style: AppText.small.copyWith(fontSize: 12.5, height: 1.5))),
               const SizedBox(height: 12),
               RallyCard(
                 tone: CardTone.soft,
@@ -474,7 +475,7 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
                 ]),
               ),
               const SizedBox(height: 8),
-              Text('Thanh toán qua VietQR vào tài khoản CLB (${Canon.bankMasked}). Slot #8 vẫn còn trống tới khi có người khác giữ.', style: AppText.small.copyWith(fontSize: 11.5)),
+              Text('Thanh toán qua VietQR vào tài khoản CLB (${Canon.bankMasked}). Slot #8 vẫn còn trống tới khi có người khác giữ.', style: AppText.small.copyWith(fontSize: 11.5, height: 1.5)),
             ]),
           ),
         ),
@@ -494,13 +495,13 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           RallyChip(label: '$n', tone: ChipTone.court),
           const SizedBox(width: 8),
-          Expanded(child: Text(t, style: AppText.body.copyWith(fontSize: 12.5))),
+          Expanded(child: Text(t, style: AppText.body.copyWith(fontSize: 12.5, height: 1.5))),
         ]),
       );
 
   Widget _moneyRow(String l, int v) => Padding(
         padding: const EdgeInsets.only(bottom: 4),
-        child: Row(children: [Expanded(child: Text(l, style: AppText.small.copyWith(fontSize: 12.5))), Text(fmtMoney(v), style: AppText.num(12.5))]),
+        child: Row(children: [Expanded(child: Text(l, style: AppText.small.copyWith(fontSize: 12.5, height: 1.5))), Text(fmtMoney(v), style: AppText.num(12.5))]),
       );
 
   Widget _slots() {
@@ -510,16 +511,15 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
     final shown = list.length + (_claimed ? 1 : 0);
     final tiles = <Widget>[
       for (var k = 0; k < list.length; k++)
-        SlotTile(no: k + 1, initials: list[k].initials, name: k == myIdx ? 'Bạn' : list[k].name.split(' ').last, elo: list[k].elo!, tint: list[k].tint, me: list[k].isMe && k == myIdx),
+        SlotTile(no: k + 1, initials: list[k].initials, name: k == myIdx ? 'Bạn' : list[k].name.split(' ').last, elo: list[k].elo!, tint: list[k].tint, me: list[k].isMe && k == myIdx, inkAvatar: list[k].isMe),
       for (var k = list.length; k < 8; k++)
         if (_claimed && k == list.length)
           SlotTile(no: k + 1, initials: 'GB', name: 'Bạn', elo: _p.elo, tint: 5, highlight: true).animate().scaleXY(begin: .7, end: 1, duration: 800.ms, curve: AppMotion.spring)
         else
           EmptySlotTile(no: k + 1, label: k == list.length && _state == JoinState.normal ? 'Slot của bạn' : 'Trống', blink: k == list.length, dim: k != list.length),
     ];
-    return Container(
+    return RallyHeroCard( // .card-dark !p-4 (court-line motif + glows)
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(color: AppColors.ink900, borderRadius: BorderRadius.circular(AppRadius.hero), boxShadow: AppShadows.hero),
       child: Column(children: [
         Row(children: [
           const Icon(Symbols.grid_view_rounded, color: AppColors.lime400, size: 20),
@@ -546,7 +546,7 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
           children: tiles,
         ),
         const SizedBox(height: 12),
-        RallyProgressBar(key: ValueKey('sb$shown$_date'), value: (shown / 8).clamp(0, 1), color: AppColors.lime400, track: Colors.white.withValues(alpha: .12), height: 6),
+        FullProgress(key: ValueKey('sb$shown$_date'), value: (shown / 8).clamp(0, 1), color: AppColors.lime400, track: Colors.white.withValues(alpha: .12), height: 6),
       ]),
     );
   }
@@ -601,7 +601,7 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
         const SizedBox(width: 10),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(c.$2, style: AppText.bodyStrong.copyWith(fontSize: 13.5, fontWeight: FontWeight.w700)),
+            Text(c.$2, style: AppText.bodyStrong.copyWith(fontSize: 13.5, fontWeight: FontWeight.w700, height: 1.5)),
             Text(c.$3, style: AppText.small),
           ]),
         ),
@@ -629,14 +629,14 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
         RallyCard(
           tone: CardTone.soft,
           child: Column(children: [
-            _kv(Text.rich(TextSpan(style: AppText.small.copyWith(fontSize: 12.5), children: [
+            _kv(Text.rich(TextSpan(style: AppText.small.copyWith(fontSize: 12.5, height: 1.5), children: [
               const TextSpan(text: 'Sân '),
               TextSpan(text: '2 sân × 2 giờ × 120.000', style: AppText.num(12.5, weight: FontWeight.w500, color: AppColors.muted)),
             ])), fmtMoney(s.costCourt)),
-            _kv(Text('Cầu ${s.shuttle} · nước', style: AppText.small.copyWith(fontSize: 12.5)), fmtMoney(s.costShuttle + s.costWater)),
-            _kv(Text('Quỹ CLB bù', style: AppText.small.copyWith(fontSize: 12.5)), '− ${fmtMoney(s.subsidy)}', color: AppColors.limeText),
+            _kv(Text('Cầu ${s.shuttle} · nước', style: AppText.small.copyWith(fontSize: 12.5, height: 1.5)), fmtMoney(s.costShuttle + s.costWater)),
+            _kv(Text('Quỹ CLB bù', style: AppText.small.copyWith(fontSize: 12.5, height: 1.5)), '− ${fmtMoney(s.subsidy)}', color: AppColors.limeText),
             const Divider(height: 12, color: AppColors.line),
-            _kv(Text('Chia ${s.capacity} slot', style: AppText.bodyStrong.copyWith(fontSize: 12.5, fontWeight: FontWeight.w700)), '${fmtInt(s.totalCost - s.subsidy)} / ${s.capacity}'),
+            _kv(Text('Chia ${s.capacity} slot', style: AppText.bodyStrong.copyWith(fontSize: 12.5, fontWeight: FontWeight.w700, height: 1.5)), '${fmtInt(s.totalCost - s.subsidy)} / ${s.capacity}'),
           ]),
         ),
         const SizedBox(height: 12),
@@ -660,7 +660,7 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
       );
 
   Widget _demo() => CustomPaint(
-        painter: const DashedRRectPainter(color: AppColors.ink300),
+        foregroundPainter: const DashedRRectPainter(color: AppColors.ink300),
         child: Container(
           decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18)),
           child: Column(children: [
@@ -689,7 +689,7 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Wrap(spacing: 8, runSpacing: 8, children: [
                           for (final s in JoinState.values)
-                            RallyChoiceChip(
+                            SelectChip(
                               label: joinStateLabels[s]!,
                               selected: s == _state,
                               onTap: () {
@@ -707,7 +707,7 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
                         Row(children: [
                           const Icon(Symbols.person_rounded, size: 14, color: AppColors.muted),
                           const SizedBox(width: 4),
-                          Expanded(child: Text('Đang giả lập: ${_p.label}', style: AppText.small.copyWith(fontSize: 11))),
+                          Expanded(child: Text('Đang giả lập: ${_p.label}', style: AppText.small.copyWith(fontSize: 11, height: 1.5))),
                         ]),
                       ]),
                     )
@@ -824,7 +824,7 @@ class _Ticket extends StatelessWidget {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   const Kicker('Đã giữ chỗ', color: AppColors.lime400),
                   Text('Bạn đã có slot #$no', style: AppText.h2.copyWith(color: Colors.white)),
-                  Text(sub, style: AppText.small.copyWith(color: Colors.white70, fontSize: 12.5)),
+                  Text(sub, style: AppText.small.copyWith(color: Colors.white70, fontSize: 12.5, height: 1.5)),
                 ]),
               ),
               Column(children: [
@@ -860,7 +860,7 @@ class _Ticket extends StatelessWidget {
       ).animate().fadeIn(duration: 400.ms).slideY(begin: .2, end: 0, duration: 700.ms, curve: AppMotion.spring).rotate(begin: -.004, end: 0).scaleXY(begin: .94, end: 1);
 
   Widget _kv(String k, String v, bool lime) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(k, style: AppText.small.copyWith(fontSize: 11.5, color: Colors.white54)),
+        Text(k, style: AppText.small.copyWith(fontSize: 11.5, color: Colors.white54, height: 1.5)),
         Text(v, style: AppText.num(12.5, color: lime ? AppColors.lime400 : Colors.white)),
       ]);
 }
