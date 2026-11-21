@@ -6,174 +6,65 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/ui/ui.dart';
 import '../../data/profile_mock.dart';
 
-/// Lime progress ring around the avatar, draws in to [value] (0..1) with a "79%" tip chip.
+/// Lime progress ring around the avatar (`.ring-wrap`): r=50/112, stroke 8, lime glow; draws in to [value]
+/// over 1.8s after a .35s delay (stroke-dashoffset transition), with a static "79%" tip chip bottom-right.
 class EloRing extends StatelessWidget {
-  const EloRing({super.key, required this.value, required this.child, this.size = 104});
+  const EloRing({super.key, required this.value, required this.child, this.size = 112, this.stroke = 8, this.radius = 50, this.showTip = true});
   final double value;
   final Widget child;
-  final double size;
+  final double size, stroke, radius;
+  final bool showTip;
   @override
-  Widget build(BuildContext context) => Semantics(
-        label: 'Tiến độ lên hạng tiếp theo: ${fmtPercent(value)}',
-        child: SizedBox(
-          width: size,
-          height: size,
-          child: TweenAnimationBuilder<double>(
-            tween: Tween(begin: 0, end: value),
-            duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 1400),
-            curve: AppMotion.easeOut,
-            builder: (_, v, _) => Stack(clipBehavior: Clip.none, alignment: Alignment.center, children: [
-              Positioned.fill(child: CustomPaint(painter: _RingPainter(v))),
-              child,
-              Positioned(bottom: -6, child: RallyChip(label: fmtPercent(v), tone: ChipTone.lime)),
-            ]),
+  Widget build(BuildContext context) {
+    final reduced = MediaQuery.disableAnimationsOf(context);
+    return Semantics(
+      label: 'Tiến độ lên hạng tiếp theo: ${fmtPercent(value)}',
+      child: SizedBox(
+        width: size,
+        height: size,
+        child: Stack(clipBehavior: Clip.none, alignment: Alignment.center, children: [
+          Positioned.fill(
+            child: TweenAnimationBuilder<double>(
+              tween: Tween(begin: 0, end: value),
+              duration: reduced ? Duration.zero : const Duration(milliseconds: 2150),
+              curve: const Interval(350 / 2150, 1, curve: AppMotion.easeOut),
+              builder: (_, v, _) => CustomPaint(painter: _RingPainter(v, stroke, radius / size)),
+            ),
           ),
-        ),
-      );
+          child,
+          if (showTip) Positioned(right: -4, bottom: 6, child: RallyChip(label: fmtPercent(value), tone: ChipTone.lime)),
+        ]),
+      ),
+    );
+  }
 }
 
 class _RingPainter extends CustomPainter {
-  _RingPainter(this.v);
-  final double v;
+  _RingPainter(this.v, this.stroke, this.rk);
+  final double v, stroke, rk;
   @override
   void paint(Canvas canvas, Size size) {
-    final r = size.width / 2 - 4;
+    final r = size.width * rk;
     final c = size.center(Offset.zero);
     final p = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 8
+      ..strokeWidth = stroke
       ..strokeCap = StrokeCap.round;
     canvas.drawCircle(c, r, p..color = Colors.white.withValues(alpha: .1));
-    if (v > 0) canvas.drawArc(Rect.fromCircle(center: c, radius: r), -math.pi / 2, math.pi * 2 * v, false, p..color = AppColors.lime400);
+    if (v <= 0) return;
+    final rect = Rect.fromCircle(center: c, radius: r);
+    // filter: drop-shadow(0 0 6px rgba(212,255,58,.6))
+    canvas.drawArc(rect, -math.pi / 2, math.pi * 2 * v, false, Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = stroke
+      ..strokeCap = StrokeCap.round
+      ..color = AppColors.lime400.withValues(alpha: .6)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4));
+    canvas.drawArc(rect, -math.pi / 2, math.pi * 2 * v, false, p..color = AppColors.lime400);
   }
 
   @override
   bool shouldRepaint(_RingPainter old) => old.v != v;
-}
-
-/// 2D shuttlecock (replaces the 3D one): floats gently, tap = smash (dives, spins, bounces back).
-class SmashShuttle extends StatefulWidget {
-  const SmashShuttle({super.key, this.size = 112});
-  final double size;
-  @override
-  State<SmashShuttle> createState() => _SmashShuttleState();
-}
-
-class _SmashShuttleState extends State<SmashShuttle> with TickerProviderStateMixin {
-  late final AnimationController _float = AnimationController(vsync: this, duration: const Duration(milliseconds: 2600));
-  late final AnimationController _smash = AnimationController(vsync: this, duration: const Duration(milliseconds: 900));
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (MediaQuery.disableAnimationsOf(context)) {
-      _float.stop();
-    } else if (!_float.isAnimating) {
-      _float.repeat(reverse: true);
-    }
-  }
-
-  @override
-  void dispose() {
-    _float.dispose();
-    _smash.dispose();
-    super.dispose();
-  }
-
-  void _hit() {
-    HapticFeedback.lightImpact();
-    _smash.forward(from: 0);
-  }
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-        button: true,
-        label: 'Quả cầu, chạm để smash',
-        child: GestureDetector(
-          onTap: _hit,
-          child: AnimatedBuilder(
-            animation: Listenable.merge([_float, _smash]),
-            builder: (_, _) {
-              final f = Curves.easeInOut.transform(_float.value);
-              final s = _smash.value;
-              // smash: quick dive down-left (0..0.35), then spring back
-              final dive = s < .35 ? Curves.easeIn.transform(s / .35) : 1 - AppMotion.spring.transform(((s - .35) / .65).clamp(0, 1));
-              final dx = -26 * dive, dy = -4 + 8 * f + 34 * dive;
-              final angle = -.35 + .06 * f + (s > 0 && s < 1 ? math.pi * 2 * Curves.easeOut.transform(s) : 0);
-              return SizedBox(
-                width: widget.size,
-                height: widget.size,
-                child: Stack(clipBehavior: Clip.none, children: [
-                  if (s > 0 && s < .5)
-                    Positioned.fill(child: CustomPaint(painter: _TrailPainter(1 - s * 2))),
-                  Transform.translate(
-                    offset: Offset(dx, dy),
-                    child: Transform.rotate(angle: angle, child: CustomPaint(size: Size.square(widget.size), painter: const _ShuttlePainter())),
-                  ),
-                ]),
-              );
-            },
-          ),
-        ),
-      );
-}
-
-class _ShuttlePainter extends CustomPainter {
-  const _ShuttlePainter();
-  @override
-  void paint(Canvas canvas, Size size) {
-    final u = size.width / 100;
-    // feathers (skirt)
-    final skirt = Path()
-      ..moveTo(38 * u, 62 * u)
-      ..lineTo(20 * u, 14 * u)
-      ..quadraticBezierTo(50 * u, 4 * u, 80 * u, 14 * u)
-      ..lineTo(62 * u, 62 * u)
-      ..close();
-    canvas.drawPath(skirt, Paint()..shader = const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.white, Color(0xFFDDE3F2)]).createShader(Offset.zero & size));
-    final rib = Paint()
-      ..color = AppColors.ink300
-      ..strokeWidth = 1.4 * u
-      ..style = PaintingStyle.stroke;
-    for (final x in [28.0, 39, 50, 61, 72]) {
-      canvas.drawLine(Offset(x * u, 11 * u), Offset((44 + (x - 50) * .25) * u, 62 * u), rib);
-    }
-    // court-blue band
-    canvas.drawLine(Offset(28 * u, 34 * u), Offset(72 * u, 34 * u), Paint()
-      ..color = AppColors.court600
-      ..strokeWidth = 3.4 * u
-      ..strokeCap = StrokeCap.round);
-    canvas.drawLine(Offset(36 * u, 56 * u), Offset(64 * u, 56 * u), Paint()
-      ..color = AppColors.court400
-      ..strokeWidth = 2.4 * u
-      ..strokeCap = StrokeCap.round);
-    // cork (lime base)
-    final cork = Rect.fromCenter(center: Offset(50 * u, 72 * u), width: 30 * u, height: 26 * u);
-    canvas.drawOval(cork, Paint()..shader = const RadialGradient(center: Alignment(-.3, -.4), colors: [AppColors.lime200, AppColors.lime400, AppColors.lime600]).createShader(cork));
-    canvas.drawRect(Rect.fromLTWH(36 * u, 60 * u, 28 * u, 4 * u), Paint()..color = Colors.white.withValues(alpha: .9));
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
-
-class _TrailPainter extends CustomPainter {
-  _TrailPainter(this.a);
-  final double a;
-  @override
-  void paint(Canvas canvas, Size size) {
-    final p = Paint()
-      ..strokeWidth = 3
-      ..strokeCap = StrokeCap.round;
-    for (var i = 0; i < 3; i++) {
-      p.color = AppColors.lime400.withValues(alpha: a * (.7 - i * .2));
-      final o = i * 10.0;
-      canvas.drawLine(Offset(size.width * .7 + o, size.height * .1 + o * .4), Offset(size.width * .35 + o, size.height * .55 + o * .4), p);
-    }
-  }
-
-  @override
-  bool shouldRepaint(_TrailPainter old) => old.a != a;
 }
 
 /// Elo line chart (viewBox 320×140): gold tier line, gradient fill, line draws in over 1.6s.
@@ -189,9 +80,10 @@ class EloLineChart extends StatelessWidget {
         width: double.infinity,
         child: TweenAnimationBuilder<double>(
           tween: Tween(begin: 0, end: 1),
+          // #pf-line: stroke-dashoffset 1.6s cubic(.16,1,.3,1) .2s
           duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 1800),
-          curve: AppMotion.easeOut,
-          builder: (_, t, _) => CustomPaint(painter: _EloPainter(points, t, tierLabel, tierY)),
+          curve: const Interval(200 / 1800, 1, curve: AppMotion.easeOut),
+          builder: (_, t, _) => ClipRect(child: CustomPaint(painter: _EloPainter(points, t, tierLabel, tierY))),
         ),
       );
 }
@@ -216,8 +108,9 @@ class _EloPainter extends CustomPainter {
     for (double x = 0; x < size.width; x += 8) {
       canvas.drawLine(Offset(x, tierY * sy), Offset(x + 4, tierY * sy), gold);
     }
-    final tp = TextPainter(text: TextSpan(text: tierLabel, style: AppText.smallStrong.copyWith(fontSize: 9, color: AppColors.goldText)), textDirection: TextDirection.ltr)..layout();
-    tp.paint(canvas, Offset(4, tierY * sy - tp.height - 1));
+    final tp = TextPainter(text: TextSpan(text: tierLabel, style: AppText.smallStrong.copyWith(fontSize: 9, height: 1, fontWeight: FontWeight.w700, color: AppColors.goldText)), textDirection: TextDirection.ltr)..layout();
+    // SVG <text y=10> is the baseline
+    tp.paint(canvas, Offset(4 * sx, 10 * sy - tp.computeDistanceToActualBaseline(TextBaseline.alphabetic)));
     final dx = 320 / (pts.length - 1);
     Offset p(int i) => Offset(i * dx * sx, pts[i] * sy);
     final line = Path()..moveTo(p(0).dx, p(0).dy);
@@ -228,7 +121,7 @@ class _EloPainter extends CustomPainter {
       ..lineTo(size.width, size.height)
       ..lineTo(0, size.height)
       ..close();
-    canvas.drawPath(fill, Paint()..shader = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [AppColors.court600.withValues(alpha: .22 * t), AppColors.court600.withValues(alpha: 0)]).createShader(Offset.zero & size));
+    canvas.drawPath(fill, Paint()..shader = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [AppColors.court600.withValues(alpha: .22), AppColors.court600.withValues(alpha: 0)]).createShader(Offset.zero & size));
     final m = line.computeMetrics().first;
     canvas.drawPath(
       m.extractPath(0, m.length * t),
@@ -239,15 +132,59 @@ class _EloPainter extends CustomPainter {
         ..strokeJoin = StrokeJoin.round
         ..strokeCap = StrokeCap.round,
     );
-    if (t > .97) {
-      final last = p(pts.length - 1) - const Offset(5, 0);
-      canvas.drawCircle(last, 6, Paint()..color = AppColors.ink900);
-      canvas.drawCircle(last, 4, Paint()..color = AppColors.lime400);
-    }
+    // end dot: r=5, lime fill, 2px ink stroke (half clipped by the svg edge, like the prototype)
+    final last = Rect.fromCenter(center: p(pts.length - 1), width: 10 * sx, height: 10 * sy);
+    canvas.drawOval(last, Paint()..color = AppColors.lime400);
+    canvas.drawOval(last, Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2
+      ..color = AppColors.ink900);
   }
 
   @override
   bool shouldRepaint(_EloPainter old) => old.t != t;
+}
+
+/// `.section-head` with custom title size (`h2.!text-[15px]`) and icon colour/fill (e.g. gold filled
+/// military_tech). Core SectionHeader always uses a 17px title and an outlined court-blue icon.
+class SectionHead extends StatelessWidget {
+  const SectionHead({super.key, required this.title, this.icon, this.iconColor = AppColors.court600, this.iconFill = false, this.size = 17, this.subtitle, this.trailing, this.linkLabel, this.onLink});
+  final String title;
+  final IconData? icon;
+  final Color iconColor;
+  final bool iconFill;
+  final double size;
+  final String? subtitle;
+  final Widget? trailing;
+  final String? linkLabel;
+  final VoidCallback? onLink;
+  @override
+  Widget build(BuildContext context) {
+    final head = Row(children: [
+      if (icon != null) ...[Icon(icon, size: 20, fill: iconFill ? 1 : 0, color: iconColor), const SizedBox(width: 6)],
+      Flexible(child: Text(title, style: AppText.section.copyWith(fontSize: size, height: 22 / 17))),
+    ]);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Row(crossAxisAlignment: subtitle == null ? CrossAxisAlignment.center : CrossAxisAlignment.start, children: [
+        Expanded(
+          child: subtitle == null
+              ? head
+              : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [head, const SizedBox(height: 2), Text(subtitle!, style: AppText.small)]),
+        ),
+        const SizedBox(width: 8),
+        ?trailing,
+        if (linkLabel != null)
+          GestureDetector(
+            onTap: onLink,
+            child: Row(children: [
+              Text(linkLabel!, style: AppText.smallStrong.copyWith(color: AppColors.court600, fontSize: 12.5)),
+              const Icon(Symbols.chevron_right_rounded, size: 18, color: AppColors.court600),
+            ]),
+          ),
+      ]),
+    );
+  }
 }
 
 IconData badgeIcon(String key) => switch (key) {
@@ -259,7 +196,8 @@ IconData badgeIcon(String key) => switch (key) {
       _ => Symbols.lock_rounded,
     };
 
-/// Badge card that flips in 3D (rotateY) on tap: front = medal, back = ink description.
+/// Badge card (`.badge-card`) that flips in 3D (rotateY 180°, .7s cubic(.34,1.3,.64,1)) on tap/Enter/Space.
+/// Hover (not flipped) leans it: rotateY(-8°) rotateX(4°). Front = medal, back = ink description.
 class FlipBadge extends StatefulWidget {
   const FlipBadge({super.key, required this.badge});
   final ProfileBadge badge;
@@ -269,77 +207,107 @@ class FlipBadge extends StatefulWidget {
 
 class _FlipBadgeState extends State<FlipBadge> {
   bool _flipped = false;
+  bool _hover = false;
+  static const _flipCurve = Cubic(.34, 1.3, .64, 1);
+
+  void _flip() {
+    HapticFeedback.selectionClick();
+    setState(() => _flipped = !_flipped);
+  }
 
   @override
   Widget build(BuildContext context) {
     final b = widget.badge;
+    final lean = _hover && !_flipped;
     return Semantics(
       button: true,
       label: 'Huy hiệu ${b.title}${b.locked ? ' (chưa mở)' : ''}',
-      child: GestureDetector(
-        onTap: () {
-          HapticFeedback.selectionClick();
-          setState(() => _flipped = !_flipped);
-        },
-        child: TweenAnimationBuilder<double>(
-          tween: Tween(end: _flipped ? 1 : 0),
-          duration: const Duration(milliseconds: 650),
-          curve: AppMotion.spring,
-          builder: (_, v, _) {
-            final angle = v * math.pi;
-            final showBack = angle > math.pi / 2;
-            return Transform(
-              alignment: Alignment.center,
-              transform: Matrix4.identity()
-                ..setEntry(3, 2, .0015)
-                ..rotateY(angle),
-              child: showBack ? Transform(alignment: Alignment.center, transform: Matrix4.rotationY(math.pi), child: _back(b)) : _front(b),
-            );
-          },
+      child: FocusableActionDetector(
+        mouseCursor: SystemMouseCursors.click,
+        onShowHoverHighlight: (v) => setState(() => _hover = v),
+        shortcuts: const {SingleActivator(LogicalKeyboardKey.enter): ActivateIntent(), SingleActivator(LogicalKeyboardKey.space): ActivateIntent()},
+        actions: {ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) => _flip())},
+        child: GestureDetector(
+          onTap: _flip,
+          child: TweenAnimationBuilder<Offset>(
+            // dx = flip progress (0..1), dy = hover lean (0..1)
+            tween: Tween(end: Offset(_flipped ? 1 : 0, lean ? 1 : 0)),
+            duration: const Duration(milliseconds: 700),
+            curve: _flipCurve,
+            builder: (_, v, _) {
+              final angle = v.dx * math.pi - v.dy * 8 * math.pi / 180;
+              final showBack = v.dx > .5;
+              return Transform(
+                alignment: Alignment.center,
+                transform: Matrix4.identity()
+                  ..setEntry(3, 2, 1 / 700) // perspective: 700px
+                  ..rotateY(angle)
+                  ..rotateX(v.dy * 4 * math.pi / 180),
+                child: showBack ? Transform(alignment: Alignment.center, transform: Matrix4.rotationY(math.pi), child: _back(b)) : _front(b),
+              );
+            },
+          ),
         ),
       ),
     );
   }
 
-  Widget _shell(Widget child, {bool dark = false}) => Container(
+  Widget _shell(Widget child, {bool dark = false, bool locked = false}) => Container(
         height: 132,
-        padding: const EdgeInsets.all(10),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+        alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: dark ? AppColors.ink900 : AppColors.surface,
-          borderRadius: BorderRadius.circular(AppRadius.card),
-          boxShadow: AppShadows.card,
+          color: dark ? AppColors.ink900 : (locked ? AppColors.ink100 : AppColors.surface),
+          borderRadius: BorderRadius.circular(18),
+          boxShadow: dark || locked
+              ? null
+              : const [
+                  BoxShadow(color: Color(0x0A0B1026), blurRadius: 2, offset: Offset(0, 1)),
+                  BoxShadow(color: Color(0x240B1026), blurRadius: 24, spreadRadius: -12, offset: Offset(0, 8)),
+                ],
         ),
         child: child,
       );
 
-  Widget _front(ProfileBadge b) => _shell(Opacity(
-        opacity: b.locked ? .7 : 1,
-        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-          Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [for (final c in b.colors) Color(c)]),
-              boxShadow: b.locked ? null : [BoxShadow(color: Color(b.colors.last).withValues(alpha: .45), blurRadius: 14, spreadRadius: -4, offset: const Offset(0, 6))],
-            ),
-            child: Icon(badgeIcon(b.icon), color: Color(b.fg), size: 24),
-          ),
+  Widget _medal(ProfileBadge b) => Container(
+        width: 52,
+        height: 52,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: b.locked ? const Color(0xFFD6DAE6) : null,
+          gradient: b.locked ? null : LinearGradient(begin: const Alignment(-.6, -1), end: const Alignment(.6, 1), colors: [for (final c in b.colors) Color(c)]),
+          boxShadow: b.locked ? null : const [BoxShadow(color: Color(0x800B1026), blurRadius: 16, spreadRadius: -8, offset: Offset(0, 8))],
+        ),
+        child: Stack(alignment: Alignment.center, children: [
+          if (!b.locked) ...[
+            // box-shadow: inset 0 -4px 0 rgba(0,0,0,.12)
+            Positioned.fill(child: CustomPaint(painter: _MedalInsetPainter())),
+            // ::after — dashed ring at inset 4px
+            Positioned.fill(child: Padding(padding: const EdgeInsets.all(4), child: CustomPaint(painter: _DashedCirclePainter()))),
+          ],
+          Icon(badgeIcon(b.icon), size: 28, weight: 600, fill: 1, color: b.locked ? const Color(0xFF9AA0B8) : Color(b.fg)),
+        ]),
+      );
+
+  Widget _front(ProfileBadge b) => _shell(
+        locked: b.locked,
+        Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+          _medal(b),
           const SizedBox(height: 8),
-          Text(b.title, textAlign: TextAlign.center, maxLines: 2, style: AppText.smallStrong.copyWith(fontWeight: FontWeight.w800, color: b.locked ? AppColors.muted : AppColors.text)),
+          Text(b.title, textAlign: TextAlign.center, maxLines: 2, style: AppText.smallStrong.copyWith(fontSize: 12, height: 16 / 12, fontWeight: FontWeight.w800, color: b.locked ? AppColors.muted : AppColors.text)),
           Text(b.sub, textAlign: TextAlign.center, style: AppText.small.copyWith(fontSize: 10.5)),
         ]),
-      ));
+      );
 
   Widget _back(ProfileBadge b) {
     final parts = b.back.split('{h}');
     return _shell(
       dark: true,
       Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-        Icon(badgeIcon(b.icon), fill: b.locked ? 0 : 1, size: 20, color: b.locked ? Colors.white54 : Color(b.colors.last == 0xFF0B1026 ? 0xFFD4FF3A : b.colors.last)),
+        Icon(badgeIcon(b.icon), fill: b.locked ? 0 : 1, size: 24, color: Color(b.backIcon)),
         const SizedBox(height: 4),
         Text.rich(
-          TextSpan(style: AppText.small.copyWith(fontSize: 10.5, height: 1.35, color: Colors.white.withValues(alpha: .82)), children: [
+          TextSpan(style: AppText.small.copyWith(fontSize: 11.5, height: 15 / 11.5, color: Colors.white), children: [
             TextSpan(text: parts.first),
             TextSpan(text: b.highlight, style: const TextStyle(color: AppColors.lime400, fontWeight: FontWeight.w700)),
             if (parts.length > 1) TextSpan(text: parts[1]),
@@ -351,4 +319,38 @@ class _FlipBadgeState extends State<FlipBadge> {
       ]),
     );
   }
+}
+
+class _MedalInsetPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final r = size.width / 2;
+    final c = size.center(Offset.zero);
+    final outer = Path()..addOval(Rect.fromCircle(center: c, radius: r));
+    final inner = Path()..addOval(Rect.fromCircle(center: c.translate(0, -4), radius: r));
+    canvas.drawPath(Path.combine(PathOperation.difference, outer, inner), Paint()..color = const Color(0x1F000000));
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+class _DashedCirclePainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final r = size.width / 2 - .75;
+    final c = size.center(Offset.zero);
+    final p = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5
+      ..color = Colors.white.withValues(alpha: .45);
+    final n = (2 * math.pi * r / 6).floor(); // CSS dashed ≈ 3×width dash + gap
+    final step = 2 * math.pi / n;
+    for (var i = 0; i < n; i++) {
+      canvas.drawArc(Rect.fromCircle(center: c, radius: r), i * step, step * .55, false, p);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

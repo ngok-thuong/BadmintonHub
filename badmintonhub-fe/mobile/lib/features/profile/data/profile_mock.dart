@@ -3,10 +3,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class ProfileBadge {
-  const ProfileBadge({required this.title, required this.sub, required this.icon, required this.colors, required this.fg, required this.back, required this.highlight, this.locked = false});
+  const ProfileBadge({required this.title, required this.sub, required this.icon, required this.colors, required this.fg, required this.back, required this.highlight, required this.backIcon, this.locked = false});
   final String title, sub, icon, back, highlight;
   final List<int> colors; // gradient
   final int fg;
+  /// Icon colour on the ink back face (text-coral-500 / court-400 / lime-400 / gold-400 / white 50%).
+  final int backIcon;
   final bool locked;
 }
 
@@ -26,12 +28,12 @@ abstract final class ProfileMock {
   static const eloPath = <double>[118, 110, 122, 98, 102, 86, 94, 66, 74, 46, 30];
 
   static const badges = <ProfileBadge>[
-    ProfileBadge(title: 'Chuỗi 4 trận', sub: 'đang giữ', icon: 'fire', colors: [0xFFFF7A6E, 0xFFFF5A4E], fg: 0xFFFFFFFF, back: 'Thắng {h} liên tiếp. Thắng thêm 1 trận để lên “Chuỗi 5”.', highlight: '4 trận xếp hạng'),
-    ProfileBadge(title: '16 trận/tháng', sub: 'tháng 11', icon: 'calendar', colors: [0xFF4D7DFF, 0xFF1E5BFF], fg: 0xFFFFFFFF, back: 'Chơi {h} trong tháng 11. Chăm nhất nhì CLB!', highlight: '16 trận'),
-    ProfileBadge(title: 'Smash đầu tiên', sub: '03/2024', icon: 'bolt', colors: [0xFFE6FF7A, 0xFFB8E62E], fg: 0xFF0B1026, back: 'Ghi điểm đầu tiên bằng cú {h} trong trận xếp hạng tại Smashers Q7.', highlight: 'smash'),
-    ProfileBadge(title: 'Lên hạng Vàng', sub: '08/2026', icon: 'premium', colors: [0xFFFFD66B, 0xFFFFB800], fg: 0xFF5C3D00, back: 'Vượt mốc {h} và vào hạng Vàng III.', highlight: '1.300 Elo'),
-    ProfileBadge(title: 'Trọng tài CLB', sub: 'Ban chuyên môn', icon: 'whistle', colors: [0xFF232B52, 0xFF0B1026], fg: 0xFFD4FF3A, back: 'Được giao quyền {h} cho các buổi của Smashers Q7.', highlight: 'ghép cặp & ghi tỉ số'),
-    ProfileBadge(title: 'Bạch Kim', sub: 'còn 80 Elo', icon: 'lock', colors: [0xFFEEF0F6, 0xFFE4E7F0], fg: 0xFF9AA0B8, back: 'Đạt {h} để mở khoá. Bạn còn 80 Elo nữa.', highlight: '1.500 Elo', locked: true),
+    ProfileBadge(title: 'Chuỗi 4 trận', sub: 'đang giữ', icon: 'fire', colors: [0xFFFF7A6E, 0xFFFF5A4E], fg: 0xFFFFFFFF, back: 'Thắng {h} liên tiếp. Thắng thêm 1 trận để lên “Chuỗi 5”.', highlight: '4 trận xếp hạng', backIcon: 0xFFFF5A4E),
+    ProfileBadge(title: '16 trận/tháng', sub: 'tháng 11', icon: 'calendar', colors: [0xFF4D7DFF, 0xFF1E5BFF], fg: 0xFFFFFFFF, back: 'Chơi {h} trong tháng 11. Chăm nhất nhì CLB!', highlight: '16 trận', backIcon: 0xFF6B95FF),
+    ProfileBadge(title: 'Smash đầu tiên', sub: '03/2024', icon: 'bolt', colors: [0xFFE6FF7A, 0xFFB8E62E], fg: 0xFF0B1026, back: 'Ghi điểm đầu tiên bằng cú {h} trong trận xếp hạng tại Smashers Q7.', highlight: 'smash', backIcon: 0xFFD4FF3A),
+    ProfileBadge(title: 'Lên hạng Vàng', sub: '08/2026', icon: 'premium', colors: [0xFFFFD66B, 0xFFFFB800], fg: 0xFF5C3D00, back: 'Vượt mốc {h} và vào hạng Vàng III.', highlight: '1.300 Elo', backIcon: 0xFFFFC83D),
+    ProfileBadge(title: 'Trọng tài CLB', sub: 'Ban chuyên môn', icon: 'whistle', colors: [0xFF232B52, 0xFF0B1026], fg: 0xFFD4FF3A, back: 'Được giao quyền {h} cho các buổi của Smashers Q7.', highlight: 'ghép cặp & ghi tỉ số', backIcon: 0xFFD4FF3A),
+    ProfileBadge(title: 'Bạch Kim', sub: 'còn 80 Elo', icon: 'lock', colors: [0xFFEEF0F6, 0xFFE4E7F0], fg: 0xFF9AA0B8, back: 'Đạt {h} để mở khoá. Bạn còn 80 Elo nữa.', highlight: '1.500 Elo', backIcon: 0x80FFFFFF, locked: true),
   ];
 
   // Account (CANON "Đăng nhập, onboarding và tài khoản")

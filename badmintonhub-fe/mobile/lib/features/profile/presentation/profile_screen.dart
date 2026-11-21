@@ -1,4 +1,5 @@
 // Cá nhân (tab) — mirrors prototype/pages/profile/profile.html (route /me).
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -20,6 +21,14 @@ class ProfileScreen extends ConsumerStatefulWidget {
 class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   bool _noti = true;
   String _lang = 'Tiếng Việt';
+  final _shuttle = Shuttle3DController();
+  Offset? _shuttleDown;
+
+  @override
+  void dispose() {
+    _shuttle.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -40,8 +49,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         kicker: 'Cá nhân',
         title: me.name,
         actions: [
-          RallyIconButton(icon: Symbols.ios_share_rounded, tooltip: 'Chia sẻ hồ sơ', onPressed: () => showRallyToast(context, 'Đã sao chép link hồ sơ', icon: Symbols.link_rounded)),
           RallyIconButton(icon: Symbols.settings_rounded, tooltip: 'Cài đặt', onPressed: () => context.push('/me/settings')),
+          RallyIconButton(icon: Symbols.ios_share_rounded, tooltip: 'Chia sẻ hồ sơ', onPressed: () => showRallyToast(context, 'Đã sao chép link hồ sơ', icon: Symbols.link_rounded)),
         ],
       ),
       children: [
@@ -59,13 +68,43 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             child: Column(children: [value, Text(label, style: AppText.small.copyWith(fontSize: 10.5, fontWeight: FontWeight.w600, color: white60))]),
           ),
         );
-    return RallyHeroCard(
+    return RallyTilt(
+      maxDeg: 4,
+      child: RallyHeroCard(
       padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
       child: Stack(clipBehavior: Clip.none, children: [
-        const Positioned(right: -22, top: -26, child: SmashShuttle(size: 112)),
+        // `data-shuttle3d data-variant="mini" data-interactive` at -right-4 -top-6 (w/h 128); tap = smash.
+        Positioned(
+          right: -16 - 18,
+          top: -24 - 18,
+          width: 128,
+          height: 128,
+          child: Semantics(
+            button: true,
+            label: 'Quả cầu 3D, chạm để smash',
+            child: Listener(
+              onPointerDown: (e) => _shuttleDown = e.position,
+              onPointerUp: (e) {
+                final d = _shuttleDown;
+                _shuttleDown = null;
+                if (d != null && (e.position - d).distance < 8) {
+                  HapticFeedback.lightImpact();
+                  _shuttle.smash();
+                }
+              },
+              child: Shuttle3D(variant: ShuttleVariant.mini, interactive: true, controller: _shuttle),
+            ),
+          ),
+        ),
         Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            EloRing(value: s.tierProgress, child: RallyAvatar(initials: me.initials, me: true, size: AvatarSize.xl)),
+            EloRing(
+              value: s.tierProgress,
+              child: Container(
+                foregroundDecoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: AppColors.lime400.withValues(alpha: .25), width: 2)),
+                child: RallyAvatar(initials: me.initials, me: true, size: AvatarSize.xl),
+              ),
+            ),
             const SizedBox(width: 16),
             Expanded(
               child: Padding(
@@ -87,11 +126,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               ),
             ),
           ]),
-          const SizedBox(height: 14),
-          Wrap(spacing: 6, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
-            RallyChip(label: '${me.role.label} · Smashers Q7', icon: Symbols.sports_rounded, tone: ChipTone.glass),
+          const SizedBox(height: 12),
+          // flex-wrap gap-1.5; "Sửa hồ sơ" is ml-auto (pushed to the right end of the last line)
+          Align(alignment: Alignment.centerLeft, child: RallyChip(label: '${me.role.label} · Smashers Q7', icon: Symbols.sports_rounded, tone: ChipTone.glass)),
+          const SizedBox(height: 6),
+          Row(children: [
             RallyChip(label: 'Tham gia ${s.joined}', icon: Symbols.calendar_today_rounded, tone: ChipTone.glass),
-            GestureDetector(onTap: () => context.push('/me/edit'), child: const RallyChip(label: 'Sửa hồ sơ', icon: Symbols.edit_rounded, tone: ChipTone.glass, large: true)),
+            const Spacer(),
+            PressScale(onTap: () => context.push('/me/edit'), child: const RallyChip(label: 'Sửa hồ sơ', icon: Symbols.edit_rounded, tone: ChipTone.glass, large: true)),
           ]),
           const SizedBox(height: 16),
           Row(children: [
@@ -109,6 +151,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           ]),
         ]),
       ]),
+      ),
     );
   }
 
@@ -189,12 +232,15 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   }
 
   Widget _badges(List<ProfileBadge> badges) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        SectionHeader(
+        SectionHead(
           title: 'Huy hiệu',
           icon: Symbols.military_tech_rounded,
+          iconColor: AppColors.gold500,
+          iconFill: true,
           trailing: Text('Chạm để lật · ${badges.where((b) => !b.locked).length}/${badges.length}', style: AppText.small),
         ),
         GridView.count(
+          padding: EdgeInsets.zero,
           crossAxisCount: 3,
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
@@ -203,7 +249,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           mainAxisExtent: 132,
           children: [
             for (var i = 0; i < badges.length; i++)
-              FlipBadge(badge: badges[i]).animate(delay: (200 + 60 * i).ms).fadeIn(duration: 400.ms).scaleXY(begin: .9, end: 1, curve: AppMotion.spring, duration: 500.ms),
+              Reveal(index: i, child: FlipBadge(badge: badges[i])),
           ],
         ),
       ]);
@@ -287,7 +333,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               title: 'Thông báo',
               subtitle: _noti ? 'Buổi mới, nhắc phí, kết quả trận' : 'Đã tắt · vẫn nhận thông báo bảo mật',
               onTap: () => _toggleNoti(!_noti),
-              trailing: Switch.adaptive(value: _noti, onChanged: _toggleNoti),
+              trailing: RallyToggle(value: _noti, onChanged: _toggleNoti),
             ),
             SettingRow(
               icon: Symbols.translate_rounded,
