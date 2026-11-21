@@ -79,7 +79,7 @@ class _JoinClubOnboardingScreenState extends ConsumerState<JoinClubOnboardingScr
         const SizedBox(height: 12),
         Text('Tham gia một CLB', style: AppText.h1),
         const SizedBox(height: 6),
-        Text('Chơi cùng nhóm cố định để được ghép cặp, chia tiền sân minh bạch và leo bảng Elo.', style: AppText.body.copyWith(fontSize: 13.5, color: AppColors.muted)),
+        Text('Chơi cùng nhóm cố định để được ghép cặp, chia tiền sân minh bạch và leo bảng Elo.', style: AppText.body.copyWith(fontSize: 13.5, height: 20 / 13.5, color: AppColors.muted)),
       ]),
       // Invite code / QR (the one dark hero of this screen)
       RallyHeroCard(
@@ -107,7 +107,7 @@ class _JoinClubOnboardingScreenState extends ConsumerState<JoinClubOnboardingScr
           Animate(
             key: ValueKey(_shake),
             autoPlay: _shake > 0,
-            effects: [ShakeEffect(hz: 6, offset: const Offset(8, 0), rotation: 0, duration: 500.ms)],
+            effects: [ShakeEffect(hz: 10, offset: const Offset(4, 0), rotation: 0, duration: 500.ms)],
             child: InviteCodeField(
               controller: _code,
               focusNode: _focus,

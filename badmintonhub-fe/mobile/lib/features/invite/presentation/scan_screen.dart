@@ -295,7 +295,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
           Animate(
             key: ValueKey(_shake),
             autoPlay: _shake > 0,
-            effects: [ShakeEffect(hz: 6, offset: const Offset(8, 0), rotation: 0, duration: 500.ms)],
+            effects: [ShakeEffect(hz: 10, offset: const Offset(4, 0), rotation: 0, duration: 500.ms)],
             child: InviteCodeField(
               controller: _code,
               focusNode: _focus,
@@ -446,7 +446,7 @@ class _SimButton extends StatelessWidget {
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.smallStrong.copyWith(fontSize: 12.5, color: Colors.white)),
-                  Text(code, style: AppText.num(11, weight: FontWeight.w500, color: Colors.white.withValues(alpha: .55))),
+                  Text(code, style: AppText.num(11, weight: FontWeight.w500, height: 20 / 11, color: Colors.white.withValues(alpha: .55))),
                 ]),
               ),
             ]),

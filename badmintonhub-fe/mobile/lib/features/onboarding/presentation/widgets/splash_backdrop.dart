@@ -38,22 +38,11 @@ class _SplashBackdropState extends State<SplashBackdrop> with TickerProviderStat
   Widget build(BuildContext context) => LayoutBuilder(builder: (context, c) {
         final w = c.maxWidth, h = c.maxHeight;
         return Stack(clipBehavior: Clip.hardEdge, children: [
-          // Glows
-          Positioned.fill(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: AppColors.ink950,
-                gradient: RadialGradient(center: const Alignment(0, -.42), radius: .85, colors: [AppColors.court600.withValues(alpha: .55), AppColors.ink950.withValues(alpha: 0)], stops: const [0, .7]),
-              ),
-            ),
-          ),
-          Positioned.fill(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: RadialGradient(center: const Alignment(0, .72), radius: .7, colors: [AppColors.lime400.withValues(alpha: .18), Colors.transparent], stops: const [0, .7]),
-              ),
-            ),
-          ),
+          // Glows: radial-gradient(520px 380px at 50% 30%, court .55, transparent 65%),
+          //        radial-gradient(420px 300px at 50% 85%, lime .18, transparent 65%), #070A1A
+          const Positioned.fill(child: ColoredBox(color: AppColors.ink950)),
+          Positioned.fill(child: CustomPaint(painter: EllipseGlowPainter(center: const Offset(.5, .30), radii: const Size(520, 380), color: AppColors.court600.withValues(alpha: .55)))),
+          Positioned.fill(child: CustomPaint(painter: EllipseGlowPainter(center: const Offset(.5, .85), radii: const Size(420, 300), color: AppColors.lime400.withValues(alpha: .18)))),
           // 3D court floor
           Positioned(
             left: -w * .4,
@@ -61,11 +50,16 @@ class _SplashBackdropState extends State<SplashBackdrop> with TickerProviderStat
             bottom: -h * .08,
             height: h * .62,
             child: IgnorePointer(
+              // CSS: .floor-wrap { perspective: 520px } (vanishing point = wrap centre) and
+              // .floor { transform: rotateX(64deg); transform-origin: 50% 100% } → top edge recedes.
+              // Flutter's (3,2) entry has +z pointing away, so the same tilt is rotateX(-64°).
               child: Transform(
-                alignment: Alignment.bottomCenter,
+                alignment: Alignment.center,
                 transform: Matrix4.identity()
                   ..setEntry(3, 2, 1 / 520)
-                  ..rotateX(-64 * math.pi / 180),
+                  ..translateByDouble(0, h * .62 / 2, 0, 1)
+                  ..rotateX(-64 * math.pi / 180)
+                  ..translateByDouble(0, -h * .62 / 2, 0, 1),
                 child: ShaderMask(
                   blendMode: BlendMode.dstIn,
                   shaderCallback: (r) => const LinearGradient(
@@ -117,8 +111,10 @@ class _FloorPainter extends CustomPainter {
       ..color = Colors.white.withValues(alpha: .32)
       ..strokeWidth = 2;
     final step = h * .25;
+    // background-position 0 → 100% on a 25%-tall tile = 3 tiles per 3.2s loop, moving toward the viewer.
+    final shift = (anim.value * 3 % 1) * step;
     for (var i = -1; i <= 4; i++) {
-      final y = i * step + anim.value * step;
+      final y = i * step + shift;
       if (y < 0 || y > h) continue;
       canvas.drawLine(Offset(0, y), Offset(w, y), line);
     }
@@ -204,4 +200,30 @@ class _OrbitPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+/// CSS `radial-gradient(<rx>px <ry>px at <cx> <cy>, color, transparent 65%)` — elliptical, fixed pixel radii.
+class EllipseGlowPainter extends CustomPainter {
+  const EllipseGlowPainter({required this.center, required this.radii, required this.color, this.stop = .65});
+  final Offset center; // fractions of the box
+  final Size radii; // px
+  final Color color;
+  final double stop;
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = Offset(size.width * center.dx, size.height * center.dy);
+    canvas.save();
+    canvas.translate(c.dx, c.dy);
+    canvas.scale(1, radii.height / radii.width);
+    final r = radii.width;
+    canvas.drawCircle(
+      Offset.zero,
+      r * stop,
+      Paint()..shader = RadialGradient(colors: [color, color.withValues(alpha: 0)], stops: [0, stop]).createShader(Rect.fromCircle(center: Offset.zero, radius: r)),
+    );
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(EllipseGlowPainter old) => old.color != color || old.center != center || old.radii != radii;
 }

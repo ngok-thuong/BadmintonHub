@@ -1,5 +1,5 @@
 // OTP (J0 step 1/3) — mirrors prototype/pages/auth/otp.html.
-// Custom numeric keypad (+ paste), CodeBoxes, 60s ring countdown, resend via SMS/Zalo, demo chip.
+// Custom numeric keypad (+ paste), OtpBoxes, 60s ring countdown, resend via SMS/Zalo, demo chip.
 // Correct code 482916 → "Đã xác thực" overlay → /onboarding/profile. Wrong → shake + coral + clear.
 import 'dart:async';
 import 'dart:math' as math;
@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/ui/ui.dart';
 import '../../onboarding/presentation/widgets/onboarding_widgets.dart';
+import 'widgets/otp_boxes.dart';
 
 const _demoCode = '482916';
 const _wait = 60;
@@ -28,6 +29,8 @@ class _OtpScreenState extends State<OtpScreen> with SingleTickerProviderStateMix
   bool _error = false;
   bool _busy = false;
   bool _done = false;
+  bool _ok = false;
+  bool _focusOn = false;
   int _shake = 0;
   final _timers = <Timer>[];
 
@@ -38,6 +41,7 @@ class _OtpScreenState extends State<OtpScreen> with SingleTickerProviderStateMix
       if (s == AnimationStatus.completed) setState(() {});
     });
     _countdown.forward();
+    _later(400, () => setState(() => _focusOn = true));
   }
 
   @override
@@ -101,7 +105,10 @@ class _OtpScreenState extends State<OtpScreen> with SingleTickerProviderStateMix
   void _verify() {
     if (_busy || _code.length != 6) return;
     if (_code == _demoCode) {
-      setState(() => _busy = true);
+      setState(() {
+        _busy = true;
+        _ok = true;
+      });
       HapticFeedback.lightImpact();
       _later(250, () => setState(() => _done = true));
       _later(1700, () => context.go('/onboarding/profile'));
@@ -156,14 +163,14 @@ class _OtpScreenState extends State<OtpScreen> with SingleTickerProviderStateMix
       // Heading
       Column(children: [
         const SizedBox(height: 4),
-        const RallyChip(label: 'Mã gồm 6 số', icon: Symbols.sms_rounded, tone: ChipTone.court, large: true),
+        const RallyChip(label: 'Mã gồm 6 số', leading: Icon(Symbols.sms_rounded, size: 16, fill: 1, color: AppColors.court700), tone: ChipTone.court, large: true),
         const SizedBox(height: 12),
         Text('Nhập mã xác thực', style: AppText.h1, textAlign: TextAlign.center),
         const SizedBox(height: 6),
         Wrap(alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center, children: [
-          Text('Đã gửi tới ', style: AppText.body.copyWith(fontSize: 13.5, color: AppColors.muted)),
+          Text('Đã gửi tới ', style: AppText.body.copyWith(fontSize: 13.5, height: 20 / 13.5, color: AppColors.muted)),
           Text(_maskedPhone(context), style: AppText.num(13.5)),
-          Text(' · ', style: AppText.body.copyWith(fontSize: 13.5, color: AppColors.muted)),
+          Text(' · ', style: AppText.body.copyWith(fontSize: 13.5, height: 20 / 13.5, color: AppColors.muted)),
           GestureDetector(
             onTap: () => context.canPop() ? context.pop() : context.go('/login'),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -178,8 +185,8 @@ class _OtpScreenState extends State<OtpScreen> with SingleTickerProviderStateMix
         Animate(
           key: ValueKey(_shake),
           autoPlay: _shake > 0,
-          effects: [ShakeEffect(hz: 6, offset: const Offset(8, 0), rotation: 0, duration: 500.ms)],
-          child: Semantics(label: 'Mã OTP, đã nhập ${_code.length} trên 6 số', child: CodeBoxes(value: _code, error: _error)),
+          effects: [ShakeEffect(hz: 10, offset: const Offset(4, 0), rotation: 0, duration: 500.ms)],
+          child: Semantics(label: 'Mã OTP, đã nhập ${_code.length} trên 6 số', child: OtpBoxes(value: _code, error: _error, ok: _ok, focused: _focusOn && !_busy ? math.min(_code.length, 5) : null)),
         ),
         const SizedBox(height: 8),
         SizedBox(

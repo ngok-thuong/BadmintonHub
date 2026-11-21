@@ -103,7 +103,7 @@ class _OfflineScreenState extends ConsumerState<OfflineScreen> {
             .scaleXY(begin: .7, end: 1.25, duration: 2400.ms, curve: AppMotion.easeOut)
             .fadeOut(duration: 2400.ms, curve: AppMotion.easeOut);
     return Padding(
-      padding: const EdgeInsets.only(top: 12),
+      padding: const EdgeInsets.only(top: 24), // banner sits in .app-main: 20px gap + pt-3 (RallyPage adds only 8 after `top`)
       child: Column(children: [
         SizedBox(
           width: 132,
@@ -140,7 +140,16 @@ class _OfflineScreenState extends ConsumerState<OfflineScreen> {
                   border: Border.all(color: AppColors.paper, width: 3),
                 ),
                 child: Icon(ok ? Symbols.wifi_rounded : Symbols.wifi_off_rounded, size: 16, color: Colors.white),
-              ).animate(onPlay: (c) => c.repeat(reverse: true)).moveY(begin: 0, end: -4, duration: 1500.ms, curve: Curves.easeInOut),
+              )
+                  // @keyframes float 3s ease-in-out: translateY(-8px) rotate(2deg) at 50%.
+                  .animate(onPlay: (c) => c.repeat())
+                  .custom(
+                    duration: 3.seconds,
+                    builder: (_, v, child) {
+                      final k = Curves.easeInOut.transform(v < .5 ? v * 2 : 2 - v * 2);
+                      return Transform.translate(offset: Offset(0, -8 * k), child: Transform.rotate(angle: k * 2 * 3.14159265 / 180, child: child));
+                    },
+                  ),
             ),
           ]),
         ),
@@ -162,7 +171,7 @@ class _OfflineScreenState extends ConsumerState<OfflineScreen> {
           constraints: const BoxConstraints(maxWidth: 320),
           child: Text(
             'Kiểm tra Wi-Fi hoặc 4G. Điểm số trận đang ghi vẫn được lưu trên máy và sẽ đồng bộ khi có mạng.',
-            style: AppText.body.copyWith(fontSize: 13.5, color: AppColors.muted),
+            style: AppText.body.copyWith(fontSize: 13.5, height: 20 / 13.5, color: AppColors.muted),
             textAlign: TextAlign.center,
           ),
         ),
@@ -272,7 +281,7 @@ class _Banner extends StatelessWidget {
         const SizedBox(width: 6),
         Expanded(
           child: Text.rich(
-            TextSpan(style: AppText.small.copyWith(fontSize: 12.5, color: fg), children: [
+            TextSpan(style: AppText.small.copyWith(fontSize: 12.5, height: 20 / 12.5, color: fg), children: [
               TextSpan(text: ok ? 'Đã kết nối lại' : 'Đang ngoại tuyến', style: const TextStyle(fontWeight: FontWeight.w700)),
               TextSpan(text: ok ? ' · đang đồng bộ $pending thay đổi' : ' · dữ liệu sẽ đồng bộ khi có mạng'),
             ]),
