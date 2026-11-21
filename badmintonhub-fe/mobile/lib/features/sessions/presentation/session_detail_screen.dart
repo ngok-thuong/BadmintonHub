@@ -26,6 +26,7 @@ class _SessionDetailScreenState extends ConsumerState<SessionDetailScreen> {
   String _roster = 'reg';
   Timer? _tick;
   String _countdown = '';
+  final _scroll = ScrollController();
 
   @override
   void initState() {
@@ -37,6 +38,7 @@ class _SessionDetailScreenState extends ConsumerState<SessionDetailScreen> {
   @override
   void dispose() {
     _tick?.cancel();
+    _scroll.dispose();
     super.dispose();
   }
 
@@ -66,6 +68,7 @@ class _SessionDetailScreenState extends ConsumerState<SessionDetailScreen> {
         _checking = false;
         _checkedIn = true;
       });
+      showConfetti(context, count: 70);
       showRallyToast(context, 'Check-in thành công · cách sân 18 m', icon: Symbols.where_to_vote_rounded);
     });
   }
@@ -146,7 +149,9 @@ class _SessionDetailScreenState extends ConsumerState<SessionDetailScreen> {
         ]),
       ),
     ];
-    return RallyPage(
+    // In the iOS shell the nav bar is extendBody → its height arrives here as bottom padding.
+    final safeB = MediaQuery.paddingOf(context).bottom;
+    return Scaffold(
       appBar: RallyAppBar(
         kicker: 'CLB Smashers Q7',
         title: 'Chi tiết buổi giao lưu',
@@ -157,11 +162,29 @@ class _SessionDetailScreenState extends ConsumerState<SessionDetailScreen> {
           RallyIconButton(icon: Symbols.more_vert_rounded, tooltip: 'Tuỳ chọn', onPressed: () => comingSoon(context, 'Sửa buổi')),
         ],
       ),
-      bottomBar: _Dock(checking: _checking, checkedIn: _checkedIn, onCancel: _cancel, onCheckIn: _checkIn),
-      children: [
-        for (var i = 0; i < sections.length; i++)
-          sections[i].animate(delay: AppMotion.stagger * i).fadeIn(duration: 500.ms, curve: AppMotion.easeOut).slideY(begin: .06, end: 0, duration: 600.ms, curve: AppMotion.easeOut),
-      ],
+      body: Stack(children: [
+        ListView.separated(
+          controller: _scroll,
+          // .app-main bottom padding (nav + 24) + the sticky dock (~68 + 8).
+          padding: EdgeInsets.fromLTRB(16, 8, 16, safeB + 24 + 76),
+          itemCount: sections.length,
+          separatorBuilder: (_, _) => const SizedBox(height: AppSpace.sectionGap),
+          itemBuilder: (_, i) => sections[i]
+              .animate(delay: AppMotion.stagger * (i < 4 ? i : 0))
+              .fadeIn(duration: 600.ms, curve: AppMotion.easeOut)
+              .moveY(begin: 14, end: 0, duration: 700.ms, curve: AppMotion.easeOut),
+        ),
+        // .dock { position: sticky; bottom: nav + 8px } — drags on it still scroll the page.
+        Positioned(
+          left: 16,
+          right: 16,
+          bottom: safeB + 8,
+          child: DragToScroll(
+            controller: _scroll,
+            child: _Dock(checking: _checking, checkedIn: _checkedIn, onCancel: _cancel, onCheckIn: _checkIn),
+          ),
+        ),
+      ]),
     );
   }
 }
@@ -171,12 +194,14 @@ class _Hero extends StatelessWidget {
   final SessionSummary session;
   final String countdown;
   @override
-  Widget build(BuildContext context) => RallyHeroCard(
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+  Widget build(BuildContext context) => RallyTilt(
+        maxDeg: 4,
+        child: RallyHeroCard(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            const RallyChip(label: 'ĐANG MỞ ĐĂNG KÝ', tone: ChipTone.stripe, leading: LiveDot(color: AppColors.ink900, size: 6)),
+            const RallyChip(label: 'ĐANG MỞ ĐĂNG KÝ', tone: ChipTone.stripe, leading: LiveDot(color: AppColors.ink900, size: 8)),
             const SizedBox(width: 8),
-            Flexible(child: RallyChip(label: countdown, icon: Symbols.schedule_rounded, tone: ChipTone.glass)),
+            Flexible(child: GlassNumChip(label: countdown, icon: Symbols.schedule_rounded)),
           ]),
           const SizedBox(height: 12),
           Text(session.title, style: AppText.h1.copyWith(color: Colors.white)),
@@ -185,7 +210,7 @@ class _Hero extends StatelessWidget {
             const SizedBox(width: 24, height: 24, child: FittedBox(child: RallyAvatar(initials: 'MH', tint: 0, size: AvatarSize.sm))),
             const SizedBox(width: 8),
             Flexible(
-              child: Text.rich(TextSpan(style: AppText.small.copyWith(color: Colors.white70, fontSize: 12.5), children: [
+              child: Text.rich(TextSpan(style: AppText.small.copyWith(color: Colors.white70, fontSize: 12.5, height: 1.5), children: [
                 const TextSpan(text: 'Tạo bởi '),
                 TextSpan(text: 'Minh Hoàng', style: AppText.smallStrong.copyWith(color: Colors.white, fontSize: 12.5)),
                 const TextSpan(text: ' · Chủ nhiệm'),
@@ -205,6 +230,7 @@ class _Hero extends StatelessWidget {
             Expanded(child: GlassInfo(label: 'Người ngoài CLB', value: 'Elo 1.250 – 1.650', sub: 'Mở đăng ký')),
           ]),
         ]),
+        ),
       );
 }
 
@@ -213,9 +239,8 @@ class _Slots extends StatelessWidget {
   final List<RosterEntry> roster;
   final int capacity, inCount;
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) => RallyHeroCard( // .card-dark !p-4 (court-line motif + glows)
         padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(color: AppColors.ink900, borderRadius: BorderRadius.circular(AppRadius.hero), boxShadow: AppShadows.hero),
         child: Column(children: [
           Row(children: [
             const Icon(Symbols.grid_view_rounded, color: AppColors.lime400, size: 20),
@@ -245,7 +270,7 @@ class _Slots extends StatelessWidget {
           ]),
           const SizedBox(height: 12),
           DefaultTextStyle.merge(
-            style: AppText.small.copyWith(color: Colors.white54, fontSize: 11),
+            style: AppText.small.copyWith(color: Colors.white54, fontSize: 11, height: 1.5),
             child: Wrap(spacing: 12, runSpacing: 4, children: [
               Row(mainAxisSize: MainAxisSize.min, children: [Container(width: 12, height: 12, decoration: const BoxDecoration(color: AppColors.lime400, shape: BoxShape.circle)), const SizedBox(width: 4), const Text('Đã check-in')]),
               const Row(mainAxisSize: MainAxisSize.min, children: [Icon(Symbols.star_rounded, size: 14, color: AppColors.gold400, fill: 1), SizedBox(width: 4), Text('Chủ nhiệm')]),
@@ -332,31 +357,21 @@ class _Roster extends StatelessWidget {
   @override
   Widget build(BuildContext context) => RallyCard(
         child: Column(children: [
-          RallySegmented<String>(segments: {'reg': 'Đã đăng ký $n/$cap', 'wait': 'Hàng chờ 0'}, value: tab, onChanged: onTab),
-          const SizedBox(height: 8),
+          RichSegmented<String>(
+            segments: [
+              ('reg', null, 'Đã đăng ký', _CountChip('$n/$cap', court: true)),
+              ('wait', null, 'Hàng chờ', const _CountChip('0')),
+            ],
+            value: tab,
+            onChanged: onTab,
+          ),
+          const SizedBox(height: 12),
           AnimatedSize(
             duration: AppMotion.base,
             curve: AppMotion.easeOut,
             child: tab == 'reg'
                 ? Column(children: [
-                    for (var i = 0; i < roster.length; i++)
-                      RallyListRow(
-                        divider: i > 0,
-                        leading: RallyAvatar(initials: roster[i].player.initials, tint: roster[i].player.tint, me: roster[i].player.isMe, online: roster[i].checkedIn),
-                        title: roster[i].player.name + (roster[i].player.role != ClubRole.member ? ' · ${roster[i].player.role.label}' : ''),
-                        subtitle: '${roster[i].player.tier} · ${fmtElo(roster[i].player.elo!)}',
-                        onTap: () => context.push('/players/${roster[i].player.id}'),
-                        trailing: AnimatedSwitcher(
-                          duration: AppMotion.base,
-                          transitionBuilder: (c, a) => ScaleTransition(scale: CurvedAnimation(parent: a, curve: AppMotion.spring), child: c),
-                          child: roster[i].checkedIn
-                              ? const RallyChip(key: ValueKey('in'), label: 'Đã check-in', icon: Symbols.where_to_vote_rounded, tone: ChipTone.limeSoft)
-                              : Row(key: const ValueKey('reg'), mainAxisSize: MainAxisSize.min, children: [
-                                  if (roster[i].player.isMe) ...[const RallyChip(label: 'Bạn', tone: ChipTone.court), const SizedBox(width: 4)],
-                                  const RallyChip(label: 'Đã đăng ký'),
-                                ]),
-                        ),
-                      ),
+                    for (var i = 0; i < roster.length; i++) _RosterRow(entry: roster[i], divider: i > 0),
                   ])
                 : Padding(
                     padding: const EdgeInsets.symmetric(vertical: 12),
@@ -399,7 +414,7 @@ class _Venue extends StatelessWidget {
                 const SizedBox(height: 2),
                 Row(children: [
                   const Icon(Symbols.star_rounded, size: 14, color: AppColors.gold500, fill: 1),
-                  Text(' 4,7 (312) · 6 sân', style: AppText.small.copyWith(fontSize: 11.5)),
+                  Text(' 4,7 (312) · 6 sân', style: AppText.small.copyWith(fontSize: 11.5, height: 1.5)),
                 ]),
               ]),
             ),
@@ -440,18 +455,17 @@ class _Cost extends StatelessWidget {
           child: Container(
             height: 14,
             color: const Color(0xFFE9ECF3),
-            child: TweenAnimationBuilder<double>(
-              tween: Tween(begin: 0, end: 1),
-              duration: 1200.ms,
-              curve: AppMotion.easeOut,
-              builder: (_, t, _) => Row(children: [
-                for (final p in parts) ...[
-                  Flexible(
-                    flex: (p.$5 * 1000 ~/ total).clamp(1, 1000),
-                    child: FractionallySizedBox(alignment: Alignment.centerLeft, widthFactor: t, child: Container(margin: const EdgeInsets.only(right: 2), color: p.$1)),
-                  ),
-                ],
-              ]),
+            child: LayoutBuilder(
+              builder: (_, c) => OverflowBox(
+                maxWidth: double.infinity,
+                alignment: Alignment.centerLeft,
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  for (var k = 0; k < parts.length; k++) ...[
+                    if (k > 0) const SizedBox(width: 2),
+                    DelayedFill(delay: 150 + k * 120, ms: 1200, builder: (t) => Container(width: c.maxWidth * parts[k].$5 / total * t, color: parts[k].$1)),
+                  ],
+                ]),
+              ),
             ),
           ),
         ),
@@ -460,13 +474,25 @@ class _Cost extends StatelessWidget {
           Row(children: [
             Container(width: 10, height: 10, decoration: BoxDecoration(color: parts[i].$1, shape: BoxShape.circle, border: i == 1 ? Border.all(color: AppColors.lime600) : null)),
             const SizedBox(width: 8),
-            Text(parts[i].$3, style: AppText.body.copyWith(fontSize: 13)),
+            Text(parts[i].$3, style: AppText.body.copyWith(fontSize: 13, height: 1.5)),
             if (parts[i].$4 != null) ...[const SizedBox(width: 6), Flexible(child: Text(parts[i].$4!, style: AppText.num(12, weight: FontWeight.w500, color: AppColors.muted), overflow: TextOverflow.ellipsis))],
             const Spacer(),
             Text(fmtMoney(parts[i].$5), style: AppText.num(13)),
           ]),
           const SizedBox(height: 6),
-          RallyProgressBar(value: parts[i].$5 / maxPart, color: parts[i].$2, track: AppColors.ink100, height: 6),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(9),
+            child: Container(
+              height: 6,
+              color: AppColors.ink100,
+              alignment: Alignment.centerLeft,
+              child: DelayedFill(
+                delay: 150 + (3 + i) * 120,
+                ms: 1100,
+                builder: (t) => FractionallySizedBox(widthFactor: parts[i].$5 / maxPart * t, child: Container(decoration: BoxDecoration(color: parts[i].$2, borderRadius: BorderRadius.circular(9)))),
+              ),
+            ),
+          ),
           const SizedBox(height: 12),
         ],
         RallyCard(
@@ -479,7 +505,7 @@ class _Cost extends StatelessWidget {
             Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('Mỗi người', style: AppText.bodyStrong.copyWith(fontSize: 13, fontWeight: FontWeight.w700)),
+                  Text('Mỗi người', style: AppText.bodyStrong.copyWith(fontSize: 13, fontWeight: FontWeight.w700, height: 1.5)),
                   Text('${fmtInt(total - session.subsidy)} / $n slot', style: AppText.num(11, weight: FontWeight.w500, color: AppColors.muted)),
                 ]),
               ),
@@ -491,9 +517,7 @@ class _Cost extends StatelessWidget {
         Text.rich(TextSpan(style: AppText.small, children: [
           const TextSpan(text: 'Chia theo số người đã check-in, trừ vào số dư của bạn trong quỹ hoặc trả qua VietQR. Hủy trước '),
           TextSpan(text: '15:30 hôm nay', style: AppText.smallStrong),
-          const TextSpan(text: ' (4 tiếng) không mất phí. Nếu chỉ 7 người check-in: '),
-          TextSpan(text: fmtMoney(session.feePerPerson(n - 1)), style: AppText.num(12, color: AppColors.ink900)),
-          const TextSpan(text: '/người.'),
+          const TextSpan(text: ' (4 tiếng) không mất phí.'),
         ])),
         const SizedBox(height: 12),
         RallyButton(label: 'Nạp quỹ / Thanh toán VietQR', icon: Symbols.qr_code_2_rounded, variant: ButtonVariant.outline, expand: true, onPressed: () => context.push('/clubs/smashers-q7/fund/topup')),
@@ -501,7 +525,7 @@ class _Cost extends StatelessWidget {
     );
   }
 
-  Widget _line(String l, Widget v) => Row(children: [Expanded(child: Text(l, style: AppText.small.copyWith(fontSize: 13))), v]);
+  Widget _line(String l, Widget v) => Row(children: [Expanded(child: Text(l, style: AppText.small.copyWith(fontSize: 13, height: 1.5))), v]);
 }
 
 class _Dock extends StatelessWidget {
@@ -510,7 +534,7 @@ class _Dock extends StatelessWidget {
   final VoidCallback onCancel, onCheckIn;
   @override
   Widget build(BuildContext context) => Padding(
-        padding: EdgeInsets.fromLTRB(16, 8, 16, 8 + MediaQuery.paddingOf(context).bottom),
+        padding: EdgeInsets.zero,
         child: Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
@@ -527,7 +551,7 @@ class _Dock extends StatelessWidget {
                   child: Row(key: ValueKey(checkedIn), children: [
                     Container(width: 8, height: 8, decoration: BoxDecoration(color: checkedIn ? AppColors.lime500 : AppColors.court600, shape: BoxShape.circle)),
                     const SizedBox(width: 6),
-                    Flexible(child: Text(checkedIn ? 'Có mặt tại sân · slot #4' : 'Đã giữ slot #4', style: AppText.bodyStrong.copyWith(fontSize: 13.5, fontWeight: FontWeight.w800), overflow: TextOverflow.ellipsis)),
+                    Flexible(child: Text(checkedIn ? 'Có mặt tại sân · slot #4' : 'Đã giữ slot #4', style: AppText.bodyStrong.copyWith(fontSize: 13.5, fontWeight: FontWeight.w800, height: 1.5), overflow: TextOverflow.ellipsis)),
                   ]),
                 ),
               ]),
@@ -544,4 +568,87 @@ class _Dock extends StatelessWidget {
           ]),
         ),
       );
+}
+
+class _CountChip extends StatelessWidget {
+  const _CountChip(this.text, {this.court = false});
+  final String text;
+  final bool court;
+  @override
+  Widget build(BuildContext context) => Container(
+        height: 20,
+        padding: const EdgeInsets.symmetric(horizontal: 6),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(color: court ? AppColors.court100 : AppColors.ink100, borderRadius: BorderRadius.circular(99)),
+        child: Text(text, style: AppText.num(11.5, color: court ? AppColors.court700 : AppColors.ink700)),
+      );
+}
+
+/// Roster `.list-row`: name + "Bạn" chip + "· role" on one line, tier · Elo below, status chip on the right.
+class _RosterRow extends StatelessWidget {
+  const _RosterRow({required this.entry, required this.divider});
+  final RosterEntry entry;
+  final bool divider;
+  @override
+  Widget build(BuildContext context) {
+    final p = entry.player;
+    return InkWell(
+      onTap: () => context.push('/players/${p.id}'),
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        decoration: BoxDecoration(border: divider ? const Border(top: BorderSide(color: AppColors.ink100)) : null),
+        child: Row(children: [
+          RallyAvatar(initials: p.initials, tint: p.tint, me: p.isMe, online: entry.checkedIn),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              // CSS flex-shrink: name and "· role" shrink in proportion to their natural width (name wraps, role truncates).
+              LayoutBuilder(builder: (context, c) {
+                final nameStyle = AppText.bodyStrong.copyWith(fontWeight: FontWeight.w700);
+                final roleStyle = AppText.small.copyWith(fontSize: 11, fontWeight: FontWeight.w600, height: 1.5);
+                final role = p.role != ClubRole.member ? '· ${p.role.label}' : null;
+                double w(String t, TextStyle st) => (TextPainter(text: TextSpan(text: t, style: st), textDirection: TextDirection.ltr, maxLines: 1)..layout()).width;
+                final nameW = w(p.name, nameStyle), roleW = role == null ? 0.0 : w(role, roleStyle);
+                final fixed = (p.isMe ? 6 + 40.0 : 0) + (role != null ? 6 : 0);
+                final k = ((c.maxWidth - fixed) / (nameW + roleW)).clamp(0.0, 1.0);
+                final minName = p.name.split(' ').map((x) => w(x, nameStyle)).reduce((a, b) => a > b ? a : b);
+                final nW = (nameW * k).clamp(minName, nameW) + .5;
+                return Row(children: [
+                  SizedBox(width: nW, child: Text(p.name, style: nameStyle)),
+                  if (p.isMe) ...[
+                    const SizedBox(width: 6),
+                    Container(
+                      height: 20,
+                      width: 40,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(color: AppColors.court100, borderRadius: BorderRadius.circular(99)),
+                      child: Text('Bạn', style: AppText.smallStrong.copyWith(fontSize: 11.5, color: AppColors.court700)),
+                    ),
+                  ],
+                  if (role != null) ...[
+                    const SizedBox(width: 6),
+                    Flexible(child: Text(role, maxLines: 1, overflow: TextOverflow.ellipsis, style: roleStyle)),
+                  ],
+                ]);
+              }),
+              Text.rich(TextSpan(style: AppText.small, children: [
+                TextSpan(text: p.tier, style: AppText.small.copyWith(fontWeight: FontWeight.w600, color: AppColors.ink700)),
+                const TextSpan(text: ' · '),
+                TextSpan(text: fmtElo(p.elo!), style: AppText.num(12, weight: FontWeight.w500, color: AppColors.muted)),
+              ])),
+            ]),
+          ),
+          const SizedBox(width: 8),
+          AnimatedSwitcher(
+            duration: AppMotion.base,
+            transitionBuilder: (c, a) => ScaleTransition(scale: CurvedAnimation(parent: a, curve: AppMotion.spring), child: c),
+            child: entry.checkedIn
+                ? const FlatChip(key: ValueKey('in'), label: 'Đã check-in', icon: Symbols.where_to_vote_rounded, filledIcon: true, bg: AppColors.lime100, fg: AppColors.limeText)
+                : const FlatChip(key: ValueKey('reg'), label: 'Đã đăng ký'),
+          ),
+        ]),
+      ),
+    );
+  }
 }

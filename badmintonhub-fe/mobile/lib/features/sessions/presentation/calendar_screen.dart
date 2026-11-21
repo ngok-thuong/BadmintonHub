@@ -87,23 +87,19 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
           GestureDetector(onTap: () => context.go('/me'), child: const Padding(padding: EdgeInsets.all(5), child: RallyAvatar(initials: 'TK', me: true, size: AvatarSize.sm))),
         ],
       ),
+      // .fab: bottom = nav + 16 (Scaffold already adds 16), fab-in .6s .25s spring.
       floating: Padding(
-        padding: EdgeInsets.only(bottom: isIOS(context) ? 84 : 0),
-        child: FloatingActionButton.extended(
-          heroTag: 'cal-fab',
-          tooltip: 'Tạo buổi giao lưu',
-          backgroundColor: AppColors.court600,
-          foregroundColor: Colors.white,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-          onPressed: () => context.push('/new/session'),
-          icon: const Icon(Symbols.add_rounded),
-          label: Text('Tạo buổi', style: AppText.button.copyWith(color: Colors.white)),
-        ).animate().scaleXY(begin: .6, end: 1, duration: 500.ms, curve: AppMotion.spring),
+        padding: EdgeInsets.only(bottom: isIOS(context) ? 74 : 0),
+        child: _Fab(onTap: () => context.push('/new/session')),
       ),
       children: [
         Column(children: [
-          RallySegmented<_View>(
-            segments: const {_View.week: 'Theo tuần', _View.month: 'Theo tháng', _View.list: 'Danh sách'},
+          RichSegmented<_View>(
+            segments: const [
+              (_View.week, Symbols.view_week_rounded, 'Theo tuần', null),
+              (_View.month, Symbols.calendar_month_rounded, 'Theo tháng', null),
+              (_View.list, Symbols.format_list_bulleted_rounded, 'Danh sách', null),
+            ],
             value: _view,
             onChanged: (v) => setState(() {
               _view = v;
@@ -111,22 +107,33 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
             }),
           ),
           const SizedBox(height: 12),
+          // -mx-4 px-4 pb-1: the chip strip bleeds to the screen edges.
           SizedBox(
-            height: 34,
-            child: ListView(scrollDirection: Axis.horizontal, clipBehavior: Clip.none, children: [
-              for (final (f, label) in const [(_Filter.all, 'Tất cả'), (_Filter.club, 'CLB Smashers Q7'), (_Filter.mine, 'Đã giữ chỗ'), (_Filter.slots, 'Còn slot')]) ...[
-                RallyChoiceChip(
-                  label: '$label ${count(f)}',
-                  icon: switch (f) { _Filter.all => null, _Filter.club => Symbols.circle_rounded, _Filter.mine => Symbols.check_circle_rounded, _Filter.slots => Symbols.event_available_rounded },
-                  selected: _filter == f,
-                  onTap: () => setState(() {
-                    _filter = f;
-                    _renderKey++;
-                  }),
-                ).animate(key: ValueKey('$f${_filter == f}')).scaleXY(begin: _filter == f ? .9 : 1, end: 1, duration: 350.ms, curve: AppMotion.spring),
-                const SizedBox(width: 8),
-              ],
-            ]),
+            height: 36,
+            child: OverflowBox(
+              minWidth: MediaQuery.sizeOf(context).width.clamp(0, AppSpace.maxAppWidth).toDouble(),
+              maxWidth: MediaQuery.sizeOf(context).width.clamp(0, AppSpace.maxAppWidth).toDouble(),
+              child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.fromLTRB(16, 0, 16, 4), children: [
+                for (final (f, label) in const [(_Filter.all, 'Tất cả'), (_Filter.club, 'CLB Smashers Q7'), (_Filter.mine, 'Đã giữ chỗ'), (_Filter.slots, 'Còn slot')]) ...[
+                  SelectChip(
+                    label: label,
+                    count: '${count(f)}',
+                    leading: switch (f) {
+                      _Filter.all => null,
+                      _Filter.club => Container(width: 8, height: 8, decoration: const BoxDecoration(color: AppColors.court600, shape: BoxShape.circle)),
+                      _Filter.mine => const Icon(Symbols.check_circle_rounded, size: 14, fill: 1, color: AppColors.lime600),
+                      _Filter.slots => Icon(Symbols.event_available_rounded, size: 14, color: _filter == f ? Colors.white : AppColors.ink700),
+                    },
+                    selected: _filter == f,
+                    onTap: () => setState(() {
+                      _filter = f;
+                      _renderKey++;
+                    }),
+                  ),
+                  const SizedBox(width: 8),
+                ],
+              ]),
+            ),
           ),
         ]).animate().fadeIn(duration: 450.ms).slideY(begin: .05, end: 0),
         AnimatedSwitcher(
@@ -135,6 +142,8 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
           transitionBuilder: (c, a) => FadeTransition(opacity: a, child: SlideTransition(position: Tween(begin: const Offset(0, .02), end: Offset.zero).animate(a), child: c)),
           child: KeyedSubtree(key: ValueKey(_view), child: body),
         ),
+        // Room for the FAB so the last card's buttons can scroll clear of it.
+        const SizedBox(height: 52),
       ],
     );
   }
@@ -152,10 +161,12 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8),
             child: Row(children: [
-              Expanded(child: Text('${_ddmm(_weekStart)} – ${_ddmm(end)}/${end.year}', style: AppText.num(13, color: AppColors.ink900))),
-              _SmallIcon(icon: Symbols.chevron_left_rounded, tooltip: 'Tuần trước', onTap: () => _shiftWeek(-1)),
-              GestureDetector(onTap: _goToday, child: const RallyChip(label: 'Hôm nay', tone: ChipTone.court)),
-              _SmallIcon(icon: Symbols.chevron_right_rounded, tooltip: 'Tuần sau', onTap: () => _shiftWeek(1)),
+              Expanded(child: Text('${_ddmm(_weekStart)} – ${_ddmm(end)}/${end.year}', style: AppText.micro.copyWith(color: AppColors.ink900, letterSpacing: .84))),
+              SquareIconBtn(icon: Symbols.chevron_left_rounded, tooltip: 'Tuần trước', size: 32, glass: false, fg: AppColors.ink900, onTap: () => _shiftWeek(-1)),
+              const SizedBox(width: 4),
+              PressScale(onTap: _goToday, child: const RallyChip(label: 'Hôm nay', tone: ChipTone.court)),
+              const SizedBox(width: 4),
+              SquareIconBtn(icon: Symbols.chevron_right_rounded, tooltip: 'Tuần sau', size: 32, glass: false, fg: AppColors.ink900, onTap: () => _shiftWeek(1)),
             ]),
           ),
           const SizedBox(height: 8),
@@ -173,10 +184,19 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
         ]),
       ),
       const SizedBox(height: 16),
-      SectionHeader(
-        title: '$label (${ss.length} buổi)',
-        icon: Symbols.sports_tennis_rounded,
-        trailing: Text('${_dowF(_sel)}, ${_ddmm(_sel)}', style: AppText.small.copyWith(fontWeight: FontWeight.w600)),
+      Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: Row(children: [
+          const Icon(Symbols.sports_tennis_rounded, size: 22, color: AppColors.court600),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text.rich(TextSpan(style: AppText.section, children: [
+              TextSpan(text: '$label '),
+              TextSpan(text: '(${ss.length} buổi)', style: AppText.section.copyWith(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.muted)),
+            ])),
+          ),
+          Text('${_dowF(_sel)}, ${_ddmm(_sel)}', style: AppText.small.copyWith(fontWeight: FontWeight.w600)),
+        ]),
       ),
       KeyedSubtree(
         key: ValueKey('day$_renderKey'),
@@ -186,9 +206,13 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
   }
 
   Widget _legend(Color c, String t) => Row(mainAxisSize: MainAxisSize.min, children: [
-        Container(width: 6, height: 6, decoration: BoxDecoration(color: c, shape: BoxShape.circle)),
+        Container(
+          width: 6,
+          height: 6,
+          decoration: BoxDecoration(color: c, shape: BoxShape.circle, border: c == AppColors.lime400 ? Border.all(color: AppColors.lime600, width: 1.5) : null),
+        ),
         const SizedBox(width: 4),
-        Text(t, style: AppText.small.copyWith(fontSize: 11, fontWeight: FontWeight.w600)),
+        Text(t, style: AppText.small.copyWith(fontSize: 11, fontWeight: FontWeight.w600, height: 1.5)),
       ]);
 
   // ── Month ──
@@ -313,15 +337,6 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
   }
 }
 
-class _SmallIcon extends StatelessWidget {
-  const _SmallIcon({required this.icon, required this.tooltip, required this.onTap});
-  final IconData icon;
-  final String tooltip;
-  final VoidCallback onTap;
-  @override
-  Widget build(BuildContext context) => IconButton(onPressed: onTap, tooltip: tooltip, icon: Icon(icon, size: 20), constraints: const BoxConstraints(minWidth: 44, minHeight: 44));
-}
-
 class _WeekStrip extends StatelessWidget {
   const _WeekStrip({required this.weekStart, required this.sel, required this.sessionsOn, required this.onSelect});
   final DateTime weekStart, sel;
@@ -409,6 +424,7 @@ class _WeekStrip extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: s.kind == CalKind.past && selected ? Colors.white38 : _dot(s),
                       shape: BoxShape.circle,
+                      border: s.kind == CalKind.mine && !selected ? Border.all(color: AppColors.lime600, width: 1.5) : null,
                       boxShadow: s.kind == CalKind.mine && selected ? [BoxShadow(color: AppColors.lime400.withValues(alpha: .8), blurRadius: 8)] : null,
                     ),
                   ),
@@ -492,23 +508,31 @@ class _MineCard extends StatelessWidget {
     final left = s.cap - s.filled;
     return RallyHeroCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          const RallyChip(label: 'Đã giữ chỗ · slot #4', icon: Symbols.check_circle_rounded, tone: ChipTone.stripe),
-          const SizedBox(width: 6),
-          Flexible(child: RallyChip(label: '$when · ${s.time}', icon: Symbols.schedule_rounded, tone: ChipTone.glass)),
-          const Spacer(),
-          SizedBox(
-            width: 36,
-            height: 36,
-            child: IconButton(
-              tooltip: 'Mời bằng QR',
-              style: IconButton.styleFrom(backgroundColor: AppColors.lime400.withValues(alpha: .14)),
-              onPressed: () => context.push('/sessions/tonight/invite'),
-              icon: const Icon(Symbols.qr_code_2_rounded, size: 18, color: AppColors.lime400),
+        // Chips keep their natural width (white-space: nowrap); QR + menu sit at ml-auto and are clipped by the
+        // card when the row is too long, exactly like the flex row in the prototype.
+        LayoutBuilder(
+          builder: (context, c) => SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            physics: const NeverScrollableScrollPhysics(),
+            clipBehavior: Clip.none,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minWidth: c.maxWidth),
+              child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                Row(children: [
+                  const RallyChip(label: 'Đã giữ chỗ · slot #4', icon: Symbols.check_circle_rounded, tone: ChipTone.stripe),
+                  const SizedBox(width: 8),
+                  GlassNumChip(label: '$when · ${s.time}', icon: Symbols.schedule_rounded),
+                  const SizedBox(width: 8),
+                ]),
+                Row(children: [
+                  SquareIconBtn(icon: Symbols.qr_code_2_rounded, tooltip: 'Mời bằng QR', size: 32, bg: AppColors.lime400.withValues(alpha: .14), fg: AppColors.lime400, onTap: () => context.push('/sessions/tonight/invite')),
+                  const SizedBox(width: 8),
+                  SquareIconBtn(icon: Symbols.more_vert_rounded, tooltip: 'Tuỳ chọn', size: 32, glass: false, onTap: onMenu),
+                ]),
+              ]),
             ),
           ),
-          SizedBox(width: 36, height: 36, child: IconButton(tooltip: 'Tuỳ chọn', onPressed: onMenu, icon: const Icon(Symbols.more_vert_rounded, size: 18, color: Colors.white))),
-        ]),
+        ),
         const SizedBox(height: 12),
         GestureDetector(
           onTap: () => context.push('/sessions/tonight'),
@@ -518,7 +542,7 @@ class _MineCard extends StatelessWidget {
             Row(children: [
               const Icon(Symbols.location_on_rounded, size: 16, color: AppColors.lime400),
               const SizedBox(width: 6),
-              Flexible(child: Text(s.venue, style: AppText.body.copyWith(fontSize: 13, color: Colors.white70), overflow: TextOverflow.ellipsis)),
+              Flexible(child: Text(s.venue, style: AppText.body.copyWith(fontSize: 13, color: Colors.white70, height: 1.5), overflow: TextOverflow.ellipsis)),
               Text(' · ${s.dist}', style: AppText.smallStrong.copyWith(color: AppColors.lime400, fontSize: 13)),
             ]),
           ]),
@@ -529,7 +553,7 @@ class _MineCard extends StatelessWidget {
             Row(children: [
               const Icon(Symbols.group_rounded, size: 16, color: Colors.white70),
               const SizedBox(width: 4),
-              Text('Đã đăng ký ', style: AppText.small.copyWith(color: Colors.white70, fontSize: 12.5)),
+              Text('Đã đăng ký ', style: AppText.small.copyWith(color: Colors.white70, fontSize: 12.5, height: 1.5)),
               Text('${s.filled}/${s.cap}', style: AppText.num(12.5, color: Colors.white)),
               const Spacer(),
               Container(
@@ -541,7 +565,7 @@ class _MineCard extends StatelessWidget {
               ),
             ]),
             const SizedBox(height: 8),
-            RallyProgressBar(value: s.filled / s.cap, color: AppColors.lime400, track: Colors.white.withValues(alpha: .12), height: 6),
+            FullProgress(value: s.filled / s.cap, color: AppColors.lime400, track: Colors.white.withValues(alpha: .12)),
             const SizedBox(height: 12),
             Row(children: [
               const AvatarStack(onDark: true, avatars: [
@@ -553,7 +577,7 @@ class _MineCard extends StatelessWidget {
               ]),
               const Spacer(),
               Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                Text('Dự kiến / người', style: AppText.small.copyWith(color: Colors.white60, fontSize: 11)),
+                Text('Dự kiến / người', style: AppText.small.copyWith(color: Colors.white60, fontSize: 11, height: 1.5)),
                 Text(fmtMoney(s.fee), style: AppText.num(18, color: AppColors.lime400)),
               ]),
             ]),
@@ -563,15 +587,9 @@ class _MineCard extends StatelessWidget {
         Row(children: [
           Expanded(child: RallyButton(label: 'Chi tiết & điểm danh', icon: Symbols.how_to_reg_rounded, variant: ButtonVariant.lime, onPressed: () => context.push('/sessions/tonight'))),
           const SizedBox(width: 8),
-          Tooltip(
-            message: 'Chỉ đường',
-            child: RallyButton(label: '', icon: Symbols.near_me_rounded, variant: ButtonVariant.glass, onPressed: () => showRallyToast(context, 'Mở Google Maps: ${s.venue} · khoảng 4 phút đi xe máy', icon: Symbols.near_me_rounded)),
-          ),
+          SquareIconBtn(icon: Symbols.near_me_rounded, tooltip: 'Chỉ đường', onTap: () => showRallyToast(context, 'Mở Google Maps: ${s.venue} · khoảng 4 phút đi xe máy', icon: Symbols.near_me_rounded)),
           const SizedBox(width: 8),
-          Tooltip(
-            message: 'Chia sẻ',
-            child: RallyButton(label: '', icon: Symbols.ios_share_rounded, variant: ButtonVariant.glass, onPressed: () => showRallyToast(context, 'Đã sao chép link mời vào buổi', icon: Symbols.link_rounded)),
-          ),
+          SquareIconBtn(icon: Symbols.ios_share_rounded, tooltip: 'Chia sẻ', onTap: () => showRallyToast(context, 'Đã sao chép link mời vào buổi', icon: Symbols.link_rounded)),
         ]),
       ]),
     );
@@ -587,7 +605,7 @@ class _PastCard extends StatelessWidget {
         accent: AppColors.ink300,
         dim: true,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Wrap(spacing: 8, runSpacing: 6, children: [const RallyChip(label: 'Đã kết thúc'), RallyChip(label: '$when · ${s.time}', tone: ChipTone.outline)]),
+          Wrap(spacing: 8, runSpacing: 6, children: [const FlatChip(label: 'Đã kết thúc'), FlatChip(label: '$when · ${s.time}', outline: true, num: true)]),
           const SizedBox(height: 8),
           Text(s.title, style: AppText.h3),
           Text('${s.club} · ${s.venue} · ${s.filled}/${s.cap} người', style: AppText.small),
@@ -616,18 +634,23 @@ class _OtherCard extends StatelessWidget {
           Expanded(
             child: Wrap(spacing: 8, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
               if (full)
-                RallyChip(label: 'Hết chỗ ${s.filled}/${s.cap}', tone: ChipTone.coral)
+                FlatChip(label: 'Hết chỗ ${s.filled}/${s.cap}', bg: AppColors.coral100, fg: AppColors.coral600)
               else
-                RallyChip(label: 'Còn $left/${s.cap} slot', icon: Symbols.person_add_rounded, tone: s.kind == CalKind.open ? ChipTone.gold : ChipTone.court),
-              RallyChip(label: '$when · ${s.time}', tone: ChipTone.outline),
+                FlatChip(
+                  label: 'Còn $left/${s.cap} slot',
+                  icon: Symbols.person_add_rounded,
+                  bg: s.kind == CalKind.open ? AppColors.gold100 : AppColors.court100,
+                  fg: s.kind == CalKind.open ? AppColors.goldText : AppColors.court700,
+                ),
+              FlatChip(label: '$when · ${s.time}', outline: true, num: true),
             ]),
           ),
           if (full) Text('Hàng chờ: ${s.wait} người', style: AppText.small.copyWith(fontWeight: FontWeight.w600)),
         ]),
         const SizedBox(height: 8),
         Row(children: [
-          Expanded(child: Kicker(s.club)),
-          if (s.elo != null) RallyChip(label: 'Elo ${s.elo}', tone: ChipTone.outline),
+          Expanded(child: Kicker(s.club, color: AppColors.muted)),
+          if (s.elo != null) FlatChip(label: 'Elo ${s.elo}', outline: true, num: true),
         ]),
         Text(s.title, style: AppText.h3),
         const SizedBox(height: 2),
@@ -642,14 +665,14 @@ class _OtherCard extends StatelessWidget {
           child: Row(children: [
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                RallyProgressBar(value: s.filled / s.cap, color: full ? AppColors.coral500 : AppColors.court600),
+                FullProgress(value: s.filled / s.cap, color: full ? AppColors.coral500 : AppColors.court600),
                 const SizedBox(height: 6),
-                Text(s.note ?? (full ? 'Người đầu hàng chờ tự động lên khi có người hủy' : 'Tất toán sau buổi theo người check-in'), style: AppText.small.copyWith(fontSize: 11.5)),
+                Text(s.note ?? (full ? 'Người đầu hàng chờ tự động lên khi có người hủy' : 'Tất toán sau buổi theo người check-in'), style: AppText.small.copyWith(fontSize: 11.5, height: 1.5)),
               ]),
             ),
             const SizedBox(width: 12),
             Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-              Text(s.note != null ? 'Phí cố định' : 'Dự kiến / người', style: AppText.small.copyWith(fontSize: 11)),
+              Text(s.note != null ? 'Phí cố định' : 'Dự kiến / người', style: AppText.small.copyWith(fontSize: 11, height: 1.5)),
               Text(fmtMoney(s.fee), style: AppText.num(16, color: AppColors.court600)),
             ]),
           ]),
@@ -669,7 +692,10 @@ class _OtherCard extends StatelessWidget {
                     label: 'Đăng ký · ${fmtMoney(s.fee)}',
                     icon: Symbols.add_task_rounded,
                     size: ButtonSize.sm,
-                    onPressed: () => showRallyToast(context, 'Đã giữ chỗ · ${s.title} $when', icon: Symbols.celebration_rounded),
+                    onPressed: () {
+                      showConfetti(context);
+                      showRallyToast(context, 'Đã giữ chỗ · ${s.title} $when', icon: Symbols.celebration_rounded);
+                    },
                   ),
           ),
           const SizedBox(width: 8),
@@ -726,4 +752,37 @@ class _EmptyCourtPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+/// `.fab` — court pill 56px, pops in (scale .4 + 30px rise, .6s spring after .25s), presses to .92.
+class _Fab extends StatelessWidget {
+  const _Fab({required this.onTap});
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        label: 'Tạo buổi giao lưu',
+        child: PressScale(
+          scale: .92,
+          onTap: onTap,
+          child: Container(
+            height: 56,
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            decoration: BoxDecoration(
+              color: AppColors.court600,
+              borderRadius: BorderRadius.circular(18),
+              boxShadow: const [BoxShadow(color: Color(0xBF1E5BFF), blurRadius: 30, spreadRadius: -10, offset: Offset(0, 14))],
+            ),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              const Icon(Symbols.add_rounded, size: 22, color: Colors.white),
+              const SizedBox(width: 8),
+              Text('Tạo buổi', style: AppText.body.copyWith(fontWeight: FontWeight.w800, color: Colors.white)),
+            ]),
+          ),
+        ),
+      )
+          .animate(delay: 250.ms)
+          .fadeIn(duration: 300.ms)
+          .scaleXY(begin: .4, end: 1, duration: 600.ms, curve: AppMotion.spring)
+          .moveY(begin: 30, end: 0, duration: 600.ms, curve: AppMotion.spring);
 }

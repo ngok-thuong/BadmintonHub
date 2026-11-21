@@ -186,7 +186,7 @@ class _SessionCreateScreenState extends ConsumerState<SessionCreateScreen> {
                   decoration: BoxDecoration(color: AppColors.surfaceSoft, borderRadius: BorderRadius.circular(AppRadius.soft), border: Border.all(color: i == _time ? AppColors.court600 : Colors.transparent, width: 2)),
                   child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(_times[i].$1, style: AppText.num(15)),
-                    Text('${_times[i].$2 == 120000 ? 'Cao điểm' : 'Giờ thường'} · ${fmtMoney(_times[i].$2)}/h', style: AppText.small.copyWith(fontSize: 11)),
+                    Text('${_times[i].$2 == 120000 ? 'Cao điểm' : 'Giờ thường'} · ${fmtMoney(_times[i].$2)}/h', style: AppText.small.copyWith(fontSize: 11, height: 1.5)),
                   ]),
                 ),
               ),
@@ -269,7 +269,7 @@ class _SessionCreateScreenState extends ConsumerState<SessionCreateScreen> {
             child: Text('$n', style: AppText.num(13, color: AppColors.lime400)),
           ),
           const SizedBox(width: 10),
-          Expanded(child: Text(title, style: AppText.h3.copyWith(fontWeight: FontWeight.w800))),
+          Expanded(child: Text(title, style: AppText.h3.copyWith(fontWeight: FontWeight.w800, height: 1.5))),
           ?trailing,
         ]),
       );
@@ -319,7 +319,7 @@ class _SessionCreateScreenState extends ConsumerState<SessionCreateScreen> {
             iconBg: AppColors.gold100,
             iconFg: AppColors.goldText,
             title: 'Mở cho người ngoài CLB',
-            subtitleWidget: Text.rich(TextSpan(style: AppText.small.copyWith(fontSize: 11.5), children: [
+            subtitleWidget: Text.rich(TextSpan(style: AppText.small.copyWith(fontSize: 11.5, height: 1.5), children: [
               const TextSpan(text: 'Hiện ở Khám phá · giới hạn Elo '),
               TextSpan(text: '1.250 – 1.650', style: AppText.num(11.5, color: AppColors.ink900)),
             ])),
@@ -391,12 +391,12 @@ class _SessionCreateScreenState extends ConsumerState<SessionCreateScreen> {
           const Icon(Symbols.repeat_rounded, color: AppColors.muted),
           const SizedBox(width: 10),
           Expanded(
-            child: Text.rich(TextSpan(style: AppText.body.copyWith(fontSize: 13, fontWeight: FontWeight.w600), children: [
+            child: Text.rich(TextSpan(style: AppText.body.copyWith(fontSize: 13, fontWeight: FontWeight.w600, height: 1.5), children: [
               const TextSpan(text: 'Lặp lại hằng tuần vào '),
               TextSpan(text: fmtWeekday(_date), style: const TextStyle(fontWeight: FontWeight.w800)),
             ])),
           ),
-          Switch.adaptive(value: _repeat, onChanged: (v) => setState(() => _repeat = v), activeTrackColor: AppColors.court600),
+          RallyToggle(value: _repeat, onChanged: (v) => setState(() => _repeat = v)),
         ]),
         const SizedBox(height: 12),
         RallyCard(
@@ -407,13 +407,13 @@ class _SessionCreateScreenState extends ConsumerState<SessionCreateScreen> {
                 width: 76,
                 height: 76,
                 decoration: BoxDecoration(gradient: const LinearGradient(colors: [AppColors.court600, AppColors.ink900], begin: Alignment.topLeft, end: Alignment.bottomRight), borderRadius: BorderRadius.circular(16)),
-                child: const Padding(padding: EdgeInsets.all(10), child: CustomPaint(painter: CourtLinesPainter(color: Color(0xB3FFFFFF), strokeWidth: 1.2))),
+                child: const Center(child: SizedBox(width: 56, height: 56, child: CustomPaint(painter: _VenueArtPainter()))),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Row(children: [
-                    const RallyChip(label: 'Sân quen', icon: Symbols.favorite_rounded, tone: ChipTone.limeSoft),
+                    const FlatChip(label: 'Sân quen', icon: Symbols.favorite_rounded, filledIcon: true, bg: AppColors.lime100, fg: AppColors.limeText),
                     const Spacer(),
                     GestureDetector(
                       onTap: () => context.go('/explore'),
@@ -424,9 +424,9 @@ class _SessionCreateScreenState extends ConsumerState<SessionCreateScreen> {
                     ),
                   ]),
                   const SizedBox(height: 4),
-                  Text('Sân Cầu Lông Tân Phong', style: AppText.bodyStrong.copyWith(fontSize: 14.5, fontWeight: FontWeight.w800), overflow: TextOverflow.ellipsis),
+                  Text('Sân Cầu Lông Tân Phong', style: AppText.bodyStrong.copyWith(fontSize: 14.5, fontWeight: FontWeight.w800, height: 1.5), overflow: TextOverflow.ellipsis),
                   Text('12 Nguyễn Thị Thập, Q7 · 1,2 km', style: AppText.small, overflow: TextOverflow.ellipsis),
-                  Text.rich(TextSpan(style: AppText.small.copyWith(fontSize: 11.5), children: [
+                  Text.rich(TextSpan(style: AppText.small.copyWith(fontSize: 11.5, height: 1.5), children: [
                     const WidgetSpan(child: Icon(Symbols.star_rounded, size: 13, color: AppColors.gold500, fill: 1)),
                     const TextSpan(text: ' 4,7 (312) · '),
                     TextSpan(text: '${fmtMoney(rate)}/h', style: AppText.num(11.5, color: AppColors.ink900)),
@@ -440,7 +440,7 @@ class _SessionCreateScreenState extends ConsumerState<SessionCreateScreen> {
               Text('Chọn sân ', style: AppText.label.copyWith(fontSize: 12.5)),
               Text('(${_courts.length} sân)', style: AppText.small.copyWith(fontWeight: FontWeight.w600)),
               const Spacer(),
-              Text('Sân 1 đã có người đặt', style: AppText.small.copyWith(fontSize: 11)),
+              Text('Sân 1 đã có người đặt', style: AppText.small.copyWith(fontSize: 11, height: 1.5)),
             ]),
             const SizedBox(height: 8),
             Row(children: [
@@ -464,8 +464,8 @@ class _SessionCreateScreenState extends ConsumerState<SessionCreateScreen> {
         Row(children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Số slot', style: AppText.bodyStrong.copyWith(fontSize: 13.5, fontWeight: FontWeight.w700)),
-              Text('$pc người/sân · nên 5–6 để luân phiên', style: AppText.small.copyWith(fontSize: 11.5)),
+              Text('Số slot', style: AppText.bodyStrong.copyWith(fontSize: 13.5, fontWeight: FontWeight.w700, height: 1.5)),
+              Text('$pc người/sân · nên 5–6 để luân phiên', style: AppText.small.copyWith(fontSize: 11.5, height: 1.5)),
             ]),
           ),
           Container(
@@ -481,10 +481,13 @@ class _SessionCreateScreenState extends ConsumerState<SessionCreateScreen> {
         const Divider(height: 24, color: AppColors.line),
         ToggleRow(title: 'Mở hàng chờ', subtitle: 'Tối đa 4 người · tự động lên theo thứ tự khi có người hủy', value: _waitlist, onChanged: (v) => setState(() => _waitlist = v)),
         const Divider(height: 24, color: AppColors.line),
-        Text('Hủy miễn phí trước giờ chơi', style: AppText.bodyStrong.copyWith(fontSize: 13.5, fontWeight: FontWeight.w700)),
+        Text('Hủy miễn phí trước giờ chơi', style: AppText.bodyStrong.copyWith(fontSize: 13.5, fontWeight: FontWeight.w700, height: 1.5)),
         const SizedBox(height: 8),
-        Wrap(spacing: 8, runSpacing: 8, children: [
-          for (final h in const [2, 4, 12, 24]) RallyChoiceChip(label: '$h tiếng', selected: _cancelH == h, onTap: () => setState(() => _cancelH = h)),
+        Row(children: [
+          for (final h in const [2, 4, 12, 24]) ...[
+            if (h != 2) const SizedBox(width: 8),
+            SelectChip(label: '$h tiếng', selected: _cancelH == h, onTap: () => setState(() => _cancelH = h)),
+          ],
         ]),
       ]),
     );
@@ -493,14 +496,14 @@ class _SessionCreateScreenState extends ConsumerState<SessionCreateScreen> {
   Widget _step5(SessionCost c, _Host host) => RallyCard(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           _stepTitle(5, 'Dự toán chi phí', trailing: const RallyChip(label: 'Tự tính', icon: Symbols.bolt_rounded, tone: ChipTone.court)),
-          _costRow(Text.rich(TextSpan(style: AppText.small.copyWith(fontSize: 13), children: [
+          _costRow(Text.rich(TextSpan(style: AppText.small.copyWith(fontSize: 13, height: 1.5), children: [
             const TextSpan(text: 'Tiền sân · '),
             TextSpan(text: '${c.courts} sân × ${c.hours} giờ × ${fmtInt(c.rate)}', style: AppText.num(13, weight: FontWeight.w500, color: AppColors.muted)),
           ])), fmtMoney(c.courtCost)),
           const SizedBox(height: 10),
-          _costRow(Text('Cầu Yonex AS40', style: AppText.small.copyWith(fontSize: 13)), fmtMoney(c.shuttle)),
+          _costRow(Text('Cầu Yonex AS40', style: AppText.small.copyWith(fontSize: 13, height: 1.5)), fmtMoney(c.shuttle)),
           const SizedBox(height: 10),
-          _costRow(Text('Nước uống', style: AppText.small.copyWith(fontSize: 13)), fmtMoney(c.water)),
+          _costRow(Text('Nước uống', style: AppText.small.copyWith(fontSize: 13, height: 1.5)), fmtMoney(c.water)),
           const Divider(height: 20, color: AppColors.line),
           Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
             Expanded(child: Text('Tổng chi phí', style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w700))),
@@ -508,26 +511,22 @@ class _SessionCreateScreenState extends ConsumerState<SessionCreateScreen> {
           ]),
           const SizedBox(height: 16),
           Row(children: [
-            Expanded(child: Text('Quỹ CLB bù', style: AppText.bodyStrong.copyWith(fontSize: 13, fontWeight: FontWeight.w700))),
+            Expanded(child: Text('Quỹ CLB bù', style: AppText.bodyStrong.copyWith(fontSize: 13, fontWeight: FontWeight.w700, height: 1.5))),
             Text(fmtMoney(c.appliedSubsidy), style: AppText.num(13, color: AppColors.court600)),
           ]),
-          SliderTheme(
-            data: SliderTheme.of(context).copyWith(activeTrackColor: AppColors.court600, thumbColor: AppColors.court600, inactiveTrackColor: AppColors.ink200, trackHeight: 6),
-            child: Slider(
-              value: _subsidy.toDouble(),
-              min: 0,
-              max: 300000,
-              divisions: 30,
-              label: fmtMoney(_subsidy),
-              onChanged: (v) => setState(() => _subsidy = v.round()),
-            ),
-          ),
-          Text('Quỹ khả dụng ${fmtMoney(host.fund)} · tạm giữ khi buổi được tạo', style: AppText.small.copyWith(fontSize: 11)),
+          const SizedBox(height: 8),
+          RallyRange(value: _subsidy.toDouble(), min: 0, max: 300000, step: 10000, onChanged: (v) => setState(() => _subsidy = v.round())),
+          const SizedBox(height: 4),
+          Text('Quỹ khả dụng ${fmtMoney(host.fund)} · tạm giữ khi buổi được tạo', style: AppText.small.copyWith(fontSize: 11, height: 1.5)),
           const SizedBox(height: 16),
+          // .card-dark !p-4 !rounded-[18px] — court-line motif + glows, clipped to 18px.
           Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(color: AppColors.ink900, borderRadius: BorderRadius.circular(18)),
-            child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(18), boxShadow: AppShadows.hero),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(18),
+              child: RallyHeroCard(
+                padding: const EdgeInsets.all(16),
+                child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   const Kicker('Mỗi người trả', color: AppColors.lime400),
@@ -536,12 +535,14 @@ class _SessionCreateScreenState extends ConsumerState<SessionCreateScreen> {
               ),
               Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
                 Text('(${fmtInt(c.total)} − ${fmtInt(c.appliedSubsidy)}) / ${c.slots}', style: AppText.num(11.5, weight: FontWeight.w500, color: Colors.white.withValues(alpha: .65))),
-                Text.rich(TextSpan(style: AppText.small.copyWith(fontSize: 11.5, color: Colors.white.withValues(alpha: .65)), children: [
+                Text.rich(TextSpan(style: AppText.small.copyWith(fontSize: 11.5, color: Colors.white.withValues(alpha: .65), height: 1.5), children: [
                   const TextSpan(text: 'Không bù: '),
                   TextSpan(text: fmtMoney(c.perHeadNoSubsidy), style: AppText.num(11.5, color: Colors.white)),
                 ])),
               ]),
             ]),
+              ),
+            ),
           ),
           const SizedBox(height: 12),
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -610,8 +611,9 @@ class _Level extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           decoration: BoxDecoration(color: active ? AppColors.ink900 : AppColors.ink100, borderRadius: BorderRadius.circular(14)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(title, style: AppText.label.copyWith(fontWeight: FontWeight.w800, color: active ? Colors.white : AppColors.ink900)),
-            Text(range, style: AppText.num(11.5, weight: FontWeight.w500, color: active ? AppColors.lime400 : AppColors.muted)),
+            Text(title, style: AppText.label.copyWith(fontWeight: FontWeight.w800, height: 1.5, color: active ? Colors.white : AppColors.ink900)),
+            const SizedBox(height: 2),
+            Text(range, style: AppText.num(11.5, weight: FontWeight.w500, height: 1.5, color: active ? AppColors.lime400 : AppColors.muted)),
           ]),
         ),
       );
@@ -632,7 +634,7 @@ class _PickBox extends StatelessWidget {
           const SizedBox(width: 8),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(label, style: AppText.small.copyWith(fontSize: 11, fontWeight: FontWeight.w600)),
+              Text(label, style: AppText.small.copyWith(fontSize: 11, fontWeight: FontWeight.w600, height: 1.5)),
               Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: num ? AppText.num(13.5, color: AppColors.ink900) : AppText.label.copyWith(fontSize: 13.5, fontWeight: FontWeight.w800)),
             ]),
           ),
@@ -685,4 +687,33 @@ class _StepBtn extends StatelessWidget {
           child: InkWell(borderRadius: BorderRadius.circular(10), onTap: onTap, child: SizedBox(width: 36, height: 36, child: Icon(icon, size: 20))),
         ),
       );
+}
+
+/// `.venue-art` SVG: court outline + service lines, lime net.
+class _VenueArtPainter extends CustomPainter {
+  const _VenueArtPainter();
+  @override
+  void paint(Canvas canvas, Size size) {
+    final k = size.width / 60;
+    canvas.scale(k);
+    final p = Paint()
+      ..color = Colors.white.withValues(alpha: .7)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.4;
+    canvas.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(8, 14, 44, 32), const Radius.circular(1)), p);
+    canvas.drawLine(const Offset(22, 14), const Offset(22, 46), p);
+    canvas.drawLine(const Offset(38, 14), const Offset(38, 46), p);
+    canvas.drawLine(const Offset(8, 30), const Offset(22, 30), p);
+    canvas.drawLine(const Offset(38, 30), const Offset(52, 30), p);
+    canvas.drawLine(
+      const Offset(30, 14),
+      const Offset(30, 46),
+      Paint()
+        ..color = AppColors.lime400
+        ..strokeWidth = 2,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
