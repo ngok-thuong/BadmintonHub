@@ -52,9 +52,11 @@ class _StepUpState extends State<_StepUp> {
     _focus.addListener(() => setState(() {}));
   }
 
-  void _after(int ms, VoidCallback f) => _timers.add(Timer(Duration(milliseconds: ms), () {
-        if (mounted) f();
-      }));
+  void _after(int ms, VoidCallback f) => _timers.add(
+    Timer(Duration(milliseconds: ms), () {
+      if (mounted) f();
+    }),
+  );
 
   @override
   void dispose() {
@@ -97,79 +99,99 @@ class _StepUpState extends State<_StepUp> {
   String get _timer => '0${_left ~/ 60}:${(_left % 60).toString().padLeft(2, '0')}';
 
   @override
-  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Row(children: [
-          _dot(1, 'FaceID'),
-          _bar(),
-          _dot(2, 'Mã OTP'),
-          _bar(),
-          _dot(3, 'Ghi nhật ký'),
-        ]),
-        const SizedBox(height: 20),
-        _face(),
-        const SizedBox(height: 20),
-        AnimatedOpacity(
-          duration: 350.ms,
-          opacity: _stage >= 2 ? 1 : .35,
-          child: AnimatedSlide(
-            duration: 450.ms,
-            curve: AppMotion.easeOut,
-            offset: _stage >= 2 ? Offset.zero : const Offset(0, .05),
-            child: IgnorePointer(ignoring: _stage < 2, child: _otpBlock()),
-          ),
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Row(children: [_dot(1, 'FaceID'), _bar(), _dot(2, 'Mã OTP'), _bar(), _dot(3, 'Ghi nhật ký')]),
+      const SizedBox(height: 20),
+      _face(),
+      const SizedBox(height: 20),
+      AnimatedOpacity(
+        duration: 350.ms,
+        opacity: _stage >= 2 ? 1 : .35,
+        child: AnimatedSlide(
+          duration: 450.ms,
+          curve: AppMotion.easeOut,
+          offset: _stage >= 2 ? Offset.zero : const Offset(0, .05),
+          child: IgnorePointer(ignoring: _stage < 2, child: _otpBlock()),
         ),
-        const SizedBox(height: 16),
-        RallyCard(
-          tone: CardTone.soft,
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      ),
+      const SizedBox(height: 16),
+      RallyCard(
+        tone: CardTone.soft,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
             Text('SẼ GHI VÀO NHẬT KÝ', style: AppText.micro),
             const SizedBox(height: 6),
-            for (final d in widget.diffs) Padding(padding: const EdgeInsets.only(bottom: 6), child: AdminDiffLine(field: d.$1, before: d.$2, after: d.$3)),
-          ]),
+            for (final d in widget.diffs)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: AdminDiffLine(field: d.$1, before: d.$2, after: d.$3),
+              ),
+          ],
         ),
-        const SizedBox(height: 12),
-        RallyButton(label: 'Để sau', variant: ButtonVariant.ghost, expand: true, onPressed: () => Navigator.of(context).pop(false)),
-      ]);
+      ),
+      const SizedBox(height: 12),
+      RallyButton(label: 'Để sau', variant: ButtonVariant.ghost, expand: true, onPressed: () => Navigator.of(context).pop(false)),
+    ],
+  );
 
-  Widget _bar() => Expanded(child: Container(height: 2, margin: const EdgeInsets.symmetric(horizontal: 6), decoration: BoxDecoration(color: AppColors.ink100, borderRadius: BorderRadius.circular(2))));
+  Widget _bar() => Expanded(
+    child: Container(
+      height: 2,
+      margin: const EdgeInsets.symmetric(horizontal: 6),
+      decoration: BoxDecoration(color: AppColors.ink100, borderRadius: BorderRadius.circular(2)),
+    ),
+  );
 
   Widget _dot(int k, String label) {
     final done = _stage > k;
     final on = _stage == k;
-    return Row(mainAxisSize: MainAxisSize.min, children: [
-      AnimatedContainer(
-        duration: AppMotion.fast,
-        width: 22,
-        height: 22,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(shape: BoxShape.circle, color: done ? AppColors.lime400 : (on ? AppColors.ink900 : AppColors.ink100)),
-        child: done
-            ? const Icon(Symbols.check_rounded, size: 14, color: AppColors.ink900).animate().scaleXY(begin: .3, end: 1, curve: AppMotion.spring)
-            : Text('$k', style: AppText.num(11, color: on ? AppColors.lime400 : AppColors.muted)),
-      ),
-      const SizedBox(width: 6),
-      Text(label, style: AppText.smallStrong),
-    ]);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        AnimatedContainer(
+          duration: AppMotion.fast,
+          width: 22,
+          height: 22,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(shape: BoxShape.circle, color: done ? AppColors.lime400 : (on ? AppColors.ink900 : AppColors.ink100)),
+          child: done
+              ? const Icon(Symbols.check_rounded, size: 14, color: AppColors.ink900).animate().scaleXY(begin: .3, end: 1, curve: AppMotion.spring)
+              : Text('$k', style: AppText.num(11, color: on ? AppColors.lime400 : AppColors.muted)),
+        ),
+        const SizedBox(width: 6),
+        Text(label, style: AppText.smallStrong),
+      ],
+    );
   }
 
-  Widget _face() => Column(children: [
-        AnimatedScale(
-          scale: _faceOk ? 1.04 : 1,
-          duration: 500.ms,
-          curve: AppMotion.spring,
-          child: AnimatedContainer(
-            duration: 400.ms,
-            width: 120,
-            height: 120,
-            decoration: BoxDecoration(
-              color: _faceOk ? AppColors.lime400 : AppColors.ink900,
-              borderRadius: BorderRadius.circular(32),
-              boxShadow: const [BoxShadow(color: Color(0xCC0B1026), blurRadius: 40, spreadRadius: -18, offset: Offset(0, 18))],
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(32),
-              child: Stack(alignment: Alignment.center, children: [
-                AnimatedOpacity(duration: 200.ms, opacity: _faceOk ? 0 : 1, child: const SizedBox(width: 76, height: 76, child: CustomPaint(painter: _FacePainter()))),
+  Widget _face() => Column(
+    children: [
+      AnimatedScale(
+        scale: _faceOk ? 1.04 : 1,
+        duration: 500.ms,
+        curve: AppMotion.spring,
+        child: AnimatedContainer(
+          duration: 400.ms,
+          width: 120,
+          height: 120,
+          decoration: BoxDecoration(
+            color: _faceOk ? AppColors.lime400 : AppColors.ink900,
+            borderRadius: BorderRadius.circular(32),
+            boxShadow: const [BoxShadow(color: Color(0xCC0B1026), blurRadius: 40, spreadRadius: -18, offset: Offset(0, 18))],
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(32),
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                AnimatedOpacity(
+                  duration: 200.ms,
+                  opacity: _faceOk ? 0 : 1,
+                  child: const SizedBox(width: 76, height: 76, child: CustomPaint(painter: _FacePainter())),
+                ),
                 if (!_faceOk)
                   Positioned(
                     left: 14,
@@ -184,61 +206,77 @@ class _StepUpState extends State<_StepUp> {
                       ),
                     ).animate(onPlay: (c) => c.repeat(reverse: true)).moveY(begin: 22, end: 96, duration: 1100.ms, curve: Curves.easeInOut),
                   ),
-                if (_faceOk) const Icon(Symbols.check_circle_rounded, fill: 1, size: 56, color: AppColors.ink900).animate().scaleXY(begin: .4, end: 1, duration: 450.ms, curve: AppMotion.spring).fadeIn(),
-              ]),
+                if (_faceOk)
+                  const Icon(Symbols.check_circle_rounded, fill: 1, size: 56, color: AppColors.ink900).animate().scaleXY(begin: .4, end: 1, duration: 450.ms, curve: AppMotion.spring).fadeIn(),
+              ],
             ),
           ),
         ),
-        const SizedBox(height: 12),
-        Text(_faceOk ? 'FaceID khớp' : 'Đang quét khuôn mặt…', style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w700)),
-        Text('iPhone 15 · thiết bị tin cậy', style: AppText.small),
-      ]);
+      ),
+      const SizedBox(height: 12),
+      Text(_faceOk ? 'FaceID khớp' : 'Đang quét khuôn mặt…', style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w700)),
+      Text('iPhone 15 · thiết bị tin cậy', style: AppText.small),
+    ],
+  );
 
   Widget _otpBlock() {
     final v = _otp.text;
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Row(children: [
-        Expanded(child: Text('Nhập mã 6 số đã gửi qua Zalo', style: AppText.bodyStrong.copyWith(fontSize: 13.5, fontWeight: FontWeight.w700))),
-        TextButton(onPressed: _demo, child: Text('Điền mã demo', style: AppText.smallStrong.copyWith(color: AppColors.court600))),
-      ]),
-      const SizedBox(height: 4),
-      Stack(children: [
-        Row(children: [
-          for (var i = 0; i < 6; i++) ...[
-            if (i > 0) const SizedBox(width: 8),
-            Expanded(child: _box(i, v)),
-          ],
-        ]),
-        Positioned.fill(
-          child: Opacity(
-            opacity: 0,
-            child: TextField(
-              controller: _otp,
-              focusNode: _focus,
-              maxLength: 6,
-              keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              showCursor: false,
-              enabled: !_otpOk,
-              decoration: const InputDecoration(counterText: '', border: InputBorder.none, filled: false),
-              onChanged: _onOtp,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text('Nhập mã 6 số đã gửi qua Zalo', style: AppText.bodyStrong.copyWith(fontSize: 13.5, fontWeight: FontWeight.w700)),
             ),
-          ),
+            TextButton(
+              onPressed: _demo,
+              child: Text('Điền mã demo', style: AppText.smallStrong.copyWith(color: AppColors.court600)),
+            ),
+          ],
         ),
-      ]),
-      const SizedBox(height: 8),
-      Row(children: [
-        const Icon(Symbols.timer_rounded, size: 14, color: AppColors.muted),
-        const SizedBox(width: 4),
-        Text('Mã hết hạn sau ', style: AppText.small),
-        Text(_timer, style: AppText.num(12)),
-        Text(' · ', style: AppText.small),
-        GestureDetector(
-          onTap: () => showRallyToast(context, 'Đã gửi lại mã OTP qua Zalo', icon: Symbols.sms_rounded),
-          child: Text('Gửi lại', style: AppText.smallStrong.copyWith(color: AppColors.court600)),
+        const SizedBox(height: 4),
+        Stack(
+          children: [
+            Row(
+              children: [
+                for (var i = 0; i < 6; i++) ...[if (i > 0) const SizedBox(width: 8), Expanded(child: _box(i, v))],
+              ],
+            ),
+            Positioned.fill(
+              child: Opacity(
+                opacity: 0,
+                child: TextField(
+                  controller: _otp,
+                  focusNode: _focus,
+                  maxLength: 6,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  showCursor: false,
+                  enabled: !_otpOk,
+                  decoration: const InputDecoration(counterText: '', border: InputBorder.none, filled: false),
+                  onChanged: _onOtp,
+                ),
+              ),
+            ),
+          ],
         ),
-      ]),
-    ]);
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            const Icon(Symbols.timer_rounded, size: 14, color: AppColors.muted),
+            const SizedBox(width: 4),
+            Text('Mã hết hạn sau ', style: AppText.small),
+            Text(_timer, style: AppText.num(12)),
+            Text(' · ', style: AppText.small),
+            GestureDetector(
+              onTap: () => showRallyToast(context, 'Đã gửi lại mã OTP qua Zalo', icon: Symbols.sms_rounded),
+              child: Text('Gửi lại', style: AppText.smallStrong.copyWith(color: AppColors.court600)),
+            ),
+          ],
+        ),
+      ],
+    );
   }
 
   Widget _box(int i, String v) {
@@ -247,8 +285,8 @@ class _StepUpState extends State<_StepUp> {
     final (bg, border, fg) = _otpOk
         ? (AppColors.lime100, AppColors.lime500, AppColors.limeText)
         : filled
-            ? (AppColors.ink50, AppColors.ink900, AppColors.text)
-            : (Colors.white, cur ? AppColors.court600 : AppColors.line, AppColors.text);
+        ? (AppColors.ink50, AppColors.ink900, AppColors.text)
+        : (Colors.white, cur ? AppColors.court600 : AppColors.line, AppColors.text);
     return AnimatedContainer(
       duration: Duration(milliseconds: 200 + (_otpOk ? i * 70 : 0)),
       curve: AppMotion.spring,
