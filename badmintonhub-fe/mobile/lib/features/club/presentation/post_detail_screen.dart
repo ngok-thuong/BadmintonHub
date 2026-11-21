@@ -56,9 +56,9 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
   }
 
   void _cancelReply() => setState(() {
-        _replyTo = null;
-        _replyName = null;
-      });
+    _replyTo = null;
+    _replyName = null;
+  });
 
   void _send() {
     final txt = _input.text.trim();
@@ -107,55 +107,75 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
     final author = post.author;
     final sections = <Widget>[
       RallyCard(
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          FeedAuthorRow(player: author, meta: 'Hôm nay 18:52 · ${post.type.label} · Thành viên CLB', chips: feedRoleChips(author, withElo: true)),
-          const SizedBox(height: 10),
-          FeedRichText(post.body),
-          if (post.videoSeconds != null) ...[
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            FeedAuthorRow(player: author, nameSize: 14.5, gap: 12, meta: 'Hôm nay 18:52 · ${post.type.label} · Thành viên CLB', chips: feedRoleChips(author, withElo: true)),
             const SizedBox(height: 12),
-            FeedVideoFrame(seconds: post.videoSeconds!, caption: '${post.videoCaption} · game 3'),
+            FeedRichText(
+              post.body,
+              style: AppText.body.copyWith(fontSize: 15, height: 23 / 15),
+              mentionColor: AppColors.court600,
+            ),
+            if (post.videoSeconds != null) ...[const SizedBox(height: 12), FeedVideoFrame(seconds: post.videoSeconds!, caption: '${post.videoCaption} · game 3')],
+            if (post.match != null) ...[const SizedBox(height: 12), FeedMatchHero(match: post.match!)],
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                const Text('👍🔥🏸', style: TextStyle(fontSize: 15, height: 1)),
+                const SizedBox(width: 6),
+                _Bumping(value: post.reactions + (_mine != null ? 1 : 0), suffix: ' lượt thích'),
+                const Spacer(),
+                _Bumping(value: _count, suffix: ' bình luận', key: ValueKey('c$_bump')),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                for (final (e, _) in feedReactions) ...[
+                  if (e != feedReactions.first.$1) const SizedBox(width: 6),
+                  Expanded(
+                    child: _ReactTile(emoji: e, count: feedDetailReactionCounts[e]! + (_mine == e ? 1 : 0), on: _mine == e, onTap: (ctx) => _react(ctx, e)),
+                  ),
+                ],
+              ],
+            ),
           ],
-          if (post.match != null) ...[const SizedBox(height: 12), FeedMatchCard(match: post.match!, detailed: true)],
-          const SizedBox(height: 12),
-          Row(children: [
-            Text('👍🔥🏸', style: AppText.body.copyWith(letterSpacing: -2)),
-            const SizedBox(width: 6),
-            _Bumping(value: post.reactions + (_mine != null ? 1 : 0), suffix: ' lượt thích'),
-            const Spacer(),
-            _Bumping(value: _count, suffix: ' bình luận', key: ValueKey('c$_bump')),
-          ]),
-          const SizedBox(height: 10),
-          Row(children: [
-            for (final (e, _) in feedReactions) ...[
-              if (e != feedReactions.first.$1) const SizedBox(width: 6),
-              Expanded(child: _ReactTile(emoji: e, count: feedDetailReactionCounts[e]! + (_mine == e ? 1 : 0), on: _mine == e, onTap: (ctx) => _react(ctx, e))),
-            ],
-          ]),
-        ]),
+        ),
       ),
-      Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Text('Bình luận', style: AppText.section),
-          const SizedBox(width: 6),
-          RallyChip(label: '$_count', tone: ChipTone.court).animate(key: ValueKey('chip$_bump'), autoPlay: _bump > 0, value: _bump > 0 ? 0 : 1).scaleXY(begin: 1.35, end: 1, duration: 400.ms, curve: AppMotion.spring),
-          const Spacer(),
-          SizedBox(
-            width: 168,
-            child: RallySegmented<_Sort>(segments: const {_Sort.top: 'Nổi bật', _Sort.latest: 'Mới nhất'}, value: _sort, onChanged: (s) => setState(() => _sort = s)),
-          ),
-        ]),
-        const SizedBox(height: 14),
-        Column(
-            key: ValueKey(_sort),
-            children: [
-              for (final c in _ordered)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 14),
-                  child: FeedCommentTile(key: ObjectKey(c), comment: c, onReply: _reply, fresh: _fresh, freshKey: _freshKey),
-                ),
-            ],
-          ).animate(key: ValueKey(_sort)).fadeIn(duration: 300.ms),
-      ]),
+      RallyCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Text('Bình luận', style: AppText.section),
+                const SizedBox(width: 6),
+                RallyChip(label: '$_count')
+                    .animate(key: ValueKey('chip$_bump'), autoPlay: _bump > 0, value: _bump > 0 ? 0 : 1)
+                    .custom(
+                      duration: 400.ms,
+                      curve: AppMotion.spring,
+                      builder: (_, v, child) => Transform.scale(scale: 1 + .35 * (1 - (2 * v - 1).abs()), child: child),
+                    ),
+                const Spacer(),
+                _SortSeg(value: _sort, onChanged: (s) => setState(() => _sort = s)),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Column(
+              key: ValueKey(_sort),
+              children: [
+                for (final (i, c) in _ordered.indexed)
+                  Padding(
+                    padding: EdgeInsets.only(top: i == 0 ? 0 : 16),
+                    child: FeedCommentTile(key: ObjectKey(c), comment: c, onReply: _reply, fresh: _fresh, freshKey: _freshKey),
+                  ),
+              ],
+            ).animate(key: ValueKey(_sort)).fadeIn(duration: 300.ms),
+          ],
+        ),
+      ),
     ];
     return RallyPage(
       appBar: RallyAppBar(
@@ -164,24 +184,70 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
         showBack: true,
         onBack: () => context.canPop() ? context.pop() : context.go('/clubs/smashers-q7/feed'),
         actions: [
-          RallyIconButton(icon: Symbols.ios_share_rounded, tooltip: 'Chia sẻ', onPressed: () => showRallyToast(context, 'Đã sao chép liên kết bài viết', icon: Symbols.link_rounded)),
+          RallyIconButton(
+            icon: Symbols.ios_share_rounded,
+            tooltip: 'Chia sẻ',
+            onPressed: () => showRallyToast(context, 'Đã sao chép liên kết bài viết', icon: Symbols.link_rounded),
+          ),
           FeedMoreButton(actions: 'Lưu · Ẩn · Báo cáo'),
         ],
       ),
-      bottomBar: _CommentComposer(
-        controller: _input,
-        focus: _focus,
-        replyName: _replyName,
-        onCancelReply: _cancelReply,
-        onSend: _send,
-        sent: _sent,
-      ),
-      children: [
-        for (var i = 0; i < sections.length; i++)
-          sections[i].animate(delay: AppMotion.stagger * i).fadeIn(duration: 500.ms, curve: AppMotion.easeOut).slideY(begin: .08, end: 0, duration: 600.ms, curve: AppMotion.easeOut),
-      ],
+      bottomBar: _CommentComposer(controller: _input, focus: _focus, replyName: _replyName, onCancelReply: _cancelReply, onSend: _send, sent: _sent),
+      children: [for (var i = 0; i < sections.length; i++) Reveal(index: i, child: sections[i])],
     );
   }
+}
+
+/// Compact `.seg !p-[3px]` 168px wide, 30px buttons, 12px labels, sliding white thumb.
+class _SortSeg extends StatelessWidget {
+  const _SortSeg({required this.value, required this.onChanged});
+  final _Sort value;
+  final ValueChanged<_Sort> onChanged;
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 168,
+    height: 36,
+    padding: const EdgeInsets.all(3),
+    decoration: BoxDecoration(color: const Color(0xFFE9ECF3), borderRadius: BorderRadius.circular(14)),
+    child: Stack(
+      children: [
+        AnimatedAlign(
+          duration: AppMotion.base,
+          curve: AppMotion.spring,
+          alignment: value == _Sort.top ? Alignment.centerLeft : Alignment.centerRight,
+          child: FractionallySizedBox(
+            widthFactor: .5,
+            heightFactor: 1,
+            child: Container(
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(11),
+                boxShadow: const [BoxShadow(color: Color(0x2E0B1026), blurRadius: 8, spreadRadius: -2, offset: Offset(0, 2))],
+              ),
+            ),
+          ),
+        ),
+        Row(
+          children: [
+            for (final (s, l) in const [(_Sort.top, 'Nổi bật'), (_Sort.latest, 'Mới nhất')])
+              Expanded(
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => onChanged(s),
+                  child: Center(
+                    child: AnimatedDefaultTextStyle(
+                      duration: AppMotion.fast,
+                      style: AppText.label.copyWith(fontSize: 12, color: s == value ? AppColors.ink900 : AppColors.muted),
+                      child: Text(l),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ],
+    ),
+  );
 }
 
 class _Bumping extends StatelessWidget {
@@ -189,10 +255,15 @@ class _Bumping extends StatelessWidget {
   final int value;
   final String suffix;
   @override
-  Widget build(BuildContext context) => Text.rich(TextSpan(style: AppText.small, children: [
+  Widget build(BuildContext context) => Text.rich(
+    TextSpan(
+      style: AppText.small,
+      children: [
         TextSpan(text: fmtInt(value), style: AppText.smallStrong),
         TextSpan(text: suffix),
-      ])).animate(key: ValueKey(value)).scaleXY(begin: 1.15, end: 1, duration: 400.ms, curve: AppMotion.spring);
+      ],
+    ),
+  ).animate(key: ValueKey(value)).scaleXY(begin: 1.15, end: 1, duration: 400.ms, curve: AppMotion.spring);
 }
 
 class _ReactTile extends StatelessWidget {
@@ -203,34 +274,43 @@ class _ReactTile extends StatelessWidget {
   final void Function(BuildContext) onTap;
   @override
   Widget build(BuildContext context) => Builder(
-        builder: (ctx) => Semantics(
-          button: true,
-          selected: on,
-          label: feedReactionLabel(emoji),
-          child: GestureDetector(
-            onTap: () => onTap(ctx),
-            child: AnimatedContainer(
-              duration: AppMotion.fast,
-              height: 48,
-              decoration: BoxDecoration(
-                color: on ? AppColors.court100 : AppColors.ink100,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: on ? AppColors.court600 : Colors.transparent, width: 1.5),
-              ),
-              child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                AnimatedRotation(
-                  turns: on ? -8 / 360 : 0,
+    builder: (ctx) => Semantics(
+      button: true,
+      selected: on,
+      label: feedReactionLabel(emoji),
+      child: PressScale(
+        scale: .92,
+        onTap: () => onTap(ctx),
+        child: AnimatedContainer(
+          duration: AppMotion.fast,
+          height: 48,
+          decoration: BoxDecoration(
+            color: on ? AppColors.court100 : AppColors.ink100,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: on ? AppColors.court600 : Colors.transparent, width: 1.5),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              AnimatedRotation(
+                turns: on ? -8 / 360 : 0,
+                duration: 350.ms,
+                curve: AppMotion.spring,
+                child: AnimatedScale(
+                  scale: on ? 1.2 : 1,
                   duration: 350.ms,
                   curve: AppMotion.spring,
-                  child: AnimatedScale(scale: on ? 1.2 : 1, duration: 350.ms, curve: AppMotion.spring, child: Text(emoji, style: const TextStyle(fontSize: 20))),
+                  child: Text(emoji, style: const TextStyle(fontSize: 20)),
                 ),
-                const SizedBox(width: 6),
-                Text('$count', style: AppText.num(13, color: on ? AppColors.court700 : AppColors.text)),
-              ]),
-            ),
+              ),
+              const SizedBox(width: 6),
+              Text('$count', style: AppText.num(13, color: on ? AppColors.court700 : AppColors.text)),
+            ],
           ),
         ),
-      );
+      ),
+    ),
+  );
 }
 
 class _CommentComposer extends StatelessWidget {
@@ -249,78 +329,110 @@ class _CommentComposer extends StatelessWidget {
       padding: EdgeInsets.only(bottom: mq.viewInsets.bottom),
       child: Container(
         padding: EdgeInsets.fromLTRB(12, 8, 12, 10 + (mq.viewInsets.bottom > 0 ? 0 : mq.padding.bottom)),
-        decoration: const BoxDecoration(color: AppColors.surface, border: Border(top: BorderSide(color: AppColors.line))),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          AnimatedSize(
-            duration: AppMotion.fast,
-            curve: AppMotion.easeOut,
-            child: replyName == null
-                ? const SizedBox(width: double.infinity)
-                : Padding(
-                    padding: const EdgeInsets.only(bottom: 6),
-                    child: Row(children: [
-                      const Icon(Symbols.reply_rounded, size: 16, color: AppColors.court600),
-                      const SizedBox(width: 4),
-                      Expanded(
-                        child: Text.rich(TextSpan(style: AppText.small, children: [
-                          const TextSpan(text: 'Đang trả lời '),
-                          TextSpan(text: replyName, style: AppText.smallStrong),
-                        ])),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: .94),
+          border: const Border(top: BorderSide(color: AppColors.line)),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            AnimatedSize(
+              duration: AppMotion.fast,
+              curve: AppMotion.easeOut,
+              child: replyName == null
+                  ? const SizedBox(width: double.infinity)
+                  : Padding(
+                      padding: const EdgeInsets.only(bottom: 6),
+                      child: Row(
+                        children: [
+                          const Icon(Symbols.reply_rounded, size: 16, color: AppColors.court600),
+                          const SizedBox(width: 4),
+                          Expanded(
+                            child: Text.rich(
+                              TextSpan(
+                                style: AppText.small,
+                                children: [
+                                  const TextSpan(text: 'Đang trả lời '),
+                                  TextSpan(text: replyName, style: AppText.smallStrong),
+                                ],
+                              ),
+                            ),
+                          ),
+                          GestureDetector(
+                            onTap: onCancelReply,
+                            child: const Icon(Symbols.close_rounded, size: 18, color: AppColors.muted),
+                          ),
+                        ],
                       ),
-                      GestureDetector(onTap: onCancelReply, child: const Icon(Symbols.close_rounded, size: 18, color: AppColors.muted)),
-                    ]),
-                  ),
-          ),
-          Row(children: [
-            const RallyAvatar(initials: 'TK', me: true, size: AvatarSize.sm),
-            const SizedBox(width: 8),
-            Expanded(
-              child: TextField(
-                controller: controller,
-                focusNode: focus,
-                maxLength: 500,
-                minLines: 1,
-                maxLines: 4,
-                textInputAction: TextInputAction.send,
-                onSubmitted: (_) => onSend(),
-                style: AppText.body,
-                decoration: InputDecoration(
-                  hintText: 'Viết bình luận…',
-                  counterText: '',
-                  isDense: true,
-                  filled: true,
-                  fillColor: AppColors.ink100,
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(22), borderSide: BorderSide.none),
-                ),
-              ),
+                    ),
             ),
-            const SizedBox(width: 8),
-            ValueListenableBuilder<TextEditingValue>(
-              valueListenable: controller,
-              builder: (_, v, _) {
-                final enabled = v.text.trim().isNotEmpty;
-                return AnimatedOpacity(
-                  duration: AppMotion.fast,
-                  opacity: enabled ? 1 : .4,
-                  child: GestureDetector(
-                    onTap: enabled ? onSend : null,
-                    child: Container(
-                      width: 42,
-                      height: 42,
-                      decoration: BoxDecoration(color: AppColors.court600, shape: BoxShape.circle, boxShadow: enabled ? AppShadows.court : null),
-                      child: const Icon(Symbols.send_rounded, fill: 1, size: 20, color: Colors.white)
-                          .animate(key: ValueKey(sent), autoPlay: sent > 0, value: sent > 0 ? 0 : 1)
-                          .moveX(begin: 14, end: 0, duration: 450.ms, curve: AppMotion.spring)
-                          .moveY(begin: -14, end: 0, duration: 450.ms, curve: AppMotion.spring)
-                          .fadeIn(duration: 250.ms),
+            Row(
+              children: [
+                const RallyAvatar(initials: 'TK', me: true, size: AvatarSize.sm),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: ListenableBuilder(
+                    listenable: focus,
+                    builder: (_, _) => TextField(
+                      controller: controller,
+                      focusNode: focus,
+                      maxLength: 500,
+                      minLines: 1,
+                      maxLines: 4,
+                      textInputAction: TextInputAction.send,
+                      onSubmitted: (_) => onSend(),
+                      style: AppText.body,
+                      decoration: InputDecoration(
+                        hintText: 'Viết bình luận…',
+                        counterText: '',
+                        isDense: true,
+                        filled: true,
+                        fillColor: focus.hasFocus ? Colors.white : AppColors.ink50,
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(99),
+                          borderSide: const BorderSide(color: AppColors.line, width: 1.5),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(99),
+                          borderSide: const BorderSide(color: AppColors.line, width: 1.5),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(99),
+                          borderSide: const BorderSide(color: AppColors.court600, width: 1.5),
+                        ),
+                      ),
                     ),
                   ),
-                );
-              },
+                ),
+                const SizedBox(width: 8),
+                ValueListenableBuilder<TextEditingValue>(
+                  valueListenable: controller,
+                  builder: (_, v, _) {
+                    final enabled = v.text.trim().isNotEmpty;
+                    return AnimatedOpacity(
+                      duration: AppMotion.fast,
+                      opacity: enabled ? 1 : .35,
+                      child: GestureDetector(
+                        onTap: enabled ? onSend : null,
+                        child: Container(
+                          width: 44,
+                          height: 44,
+                          decoration: BoxDecoration(color: AppColors.court600, shape: BoxShape.circle, boxShadow: enabled ? AppShadows.court : null),
+                          child: const Icon(Symbols.send_rounded, fill: 1, size: 20, color: Colors.white)
+                              .animate(key: ValueKey(sent), autoPlay: sent > 0, value: sent > 0 ? 0 : 1)
+                              .moveX(begin: 14, end: 0, duration: 450.ms, curve: AppMotion.spring)
+                              .moveY(begin: -14, end: 0, duration: 450.ms, curve: AppMotion.spring)
+                              .fadeIn(duration: 250.ms),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ],
             ),
-          ]),
-        ]),
+          ],
+        ),
       ),
     );
   }
