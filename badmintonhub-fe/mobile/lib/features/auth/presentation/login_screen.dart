@@ -1,13 +1,15 @@
 // Login — mirrors prototype/pages/auth/login.html.
-// Dark hero (top ~44%, allowed by DESIGN-SYSTEM §2.3) with the 2D shuttle; light sheet slides up with the phone form.
+// Dark hero (top ~44%, allowed by DESIGN-SYSTEM §2.3) with the real 3D shuttle; light sheet slides up with the phone form.
 // 9 digits after +84 → "Nhận mã OTP" → smash → /login/otp?phone=…; Google/Apple → /home.
+import 'dart:math' as math;
+
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/ui/ui.dart';
 import '../../onboarding/presentation/widgets/onboarding_widgets.dart';
-import '../../onboarding/presentation/widgets/shuttle_hero.dart';
+import '../../onboarding/presentation/widgets/splash_backdrop.dart' show EllipseGlowPainter;
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -17,7 +19,7 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  final _shuttle = GlobalKey<ShuttleHeroState>();
+  final _shuttle = Shuttle3DController();
   final _phone = TextEditingController();
   final _focus = FocusNode();
   int _okPulse = 0;
@@ -35,6 +37,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   void dispose() {
+    _shuttle.dispose();
     _phone.dispose();
     _focus.dispose();
     super.dispose();
@@ -53,7 +56,7 @@ class _LoginScreenState extends State<LoginScreen> {
     _sending = true;
     final d = _digits;
     FocusScope.of(context).unfocus();
-    _shuttle.currentState?.smash();
+    _shuttle.smash();
     final reduced = MediaQuery.disableAnimationsOf(context);
     Future.delayed(Duration(milliseconds: reduced ? 0 : 600), () {
       _sending = false;
@@ -79,10 +82,10 @@ class _LoginScreenState extends State<LoginScreen> {
         backgroundColor: AppColors.paper,
         body: SingleChildScrollView(
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          child: Column(children: [
-            SizedBox(height: heroH, child: _Hero(shuttle: _shuttle)),
-            Transform.translate(
-              offset: const Offset(0, -28),
+          child: Stack(children: [
+            Positioned(left: 0, right: 0, top: 0, height: heroH, child: _Hero(shuttle: _shuttle)),
+            Padding(
+              padding: EdgeInsets.only(top: heroH - 28),
               child: ConstrainedBox(
                 constraints: BoxConstraints(minHeight: screenH - heroH + 28),
                 child: _sheet(context, mq.padding.bottom),
@@ -108,12 +111,16 @@ class _LoginScreenState extends State<LoginScreen> {
         Row(children: [
           Text('Chào mừng trở lại', style: AppText.h1.copyWith(fontSize: 23, height: 28 / 23)),
           const SizedBox(width: 8),
+          // @keyframes wave (2.4s, delay 1.2s, ×2, origin 70% 80%): 0 → 14° → -8° → 14° → -8° → 0 over the first 60%.
           const Text('👋', style: TextStyle(fontSize: 22))
-              .animate(delay: 1200.ms)
-              .shake(hz: 2.5, rotation: .24, offset: Offset.zero, duration: 1900.ms),
+              .animate(delay: 1200.ms, onPlay: (c) => c.repeat(count: 2))
+              .custom(
+                duration: 2400.ms,
+                builder: (_, v, child) => Transform.rotate(angle: _waveDeg(v) * math.pi / 180, alignment: const Alignment(.4, .6), child: child),
+              ),
         ]),
         const SizedBox(height: 4),
-        Text('Đăng nhập để vào sân cùng CLB của bạn', style: AppText.body.copyWith(fontSize: 13.5, color: AppColors.muted)),
+        Text('Đăng nhập để vào sân cùng CLB của bạn', style: AppText.body.copyWith(fontSize: 13.5, height: 20 / 13.5, color: AppColors.muted)),
         const SizedBox(height: 20),
         Text('SỐ ĐIỆN THOẠI DI ĐỘNG', style: AppText.micro.copyWith(letterSpacing: .84)),
         const SizedBox(height: 6),
@@ -186,17 +193,26 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
           ]),
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: 8),
         Row(children: [
           const Icon(Symbols.info_rounded, size: 14, color: AppColors.muted),
           const SizedBox(width: 4),
           Expanded(child: Text('Nhập 9 số sau +84, bỏ số 0 ở đầu', style: AppText.small)),
         ]),
-        const SizedBox(height: 10),
+        const SizedBox(height: 14),
+        // `.pop` (1 → 1.18 → 1, 450ms spring) each time the number becomes complete; idle = no transform.
         Animate(
           key: ValueKey(_okPulse),
           autoPlay: _okPulse > 0,
-          effects: [ScaleEffect(begin: const Offset(.96, .96), end: const Offset(1, 1), duration: 400.ms, curve: AppMotion.spring)],
+          effects: [
+            CustomEffect(
+              duration: 450.ms,
+              builder: (_, v, child) => Transform.scale(
+                scale: _okPulse == 0 ? 1 : 1 + .18 * (v < .4 ? AppMotion.spring.transform(v / .4) : 1 - AppMotion.spring.transform((v - .4) / .6)),
+                child: child,
+              ),
+            ),
+          ],
           child: RallyButton(
             label: 'Nhận mã OTP',
             trailingIcon: Symbols.arrow_forward_rounded,
@@ -256,7 +272,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
 class _Hero extends StatelessWidget {
   const _Hero({required this.shuttle});
-  final GlobalKey<ShuttleHeroState> shuttle;
+  final Shuttle3DController shuttle;
 
   Widget _in(Widget child, int delayMs) => child
       .animate(delay: delayMs.ms)
@@ -270,16 +286,8 @@ class _Hero extends StatelessWidget {
     return ClipRect(
       child: Stack(fit: StackFit.expand, children: [
         const DecoratedBox(decoration: BoxDecoration(color: AppColors.ink950)),
-        DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: RadialGradient(center: const Alignment(-.6, -1), radius: 1.0, colors: [AppColors.court600.withValues(alpha: .55), Colors.transparent], stops: const [0, .65]),
-          ),
-        ),
-        DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: RadialGradient(center: const Alignment(1, -.1), radius: .85, colors: [AppColors.lime400.withValues(alpha: .16), Colors.transparent], stops: const [0, .65]),
-          ),
-        ),
+        CustomPaint(painter: EllipseGlowPainter(center: const Offset(.2, 0), radii: const Size(360, 260), color: AppColors.court600.withValues(alpha: .55))),
+        CustomPaint(painter: EllipseGlowPainter(center: const Offset(1, .45), radii: const Size(300, 220), color: AppColors.lime400.withValues(alpha: .16))),
         const Opacity(opacity: .16, child: CustomPaint(painter: _HeroCourtPainter())),
         Column(children: [
           Padding(
@@ -305,7 +313,7 @@ class _Hero extends StatelessWidget {
           Expanded(
             child: _in(
               Stack(children: [
-                Positioned(left: 0, right: 0, top: -16, bottom: 64, child: ShuttleHero(key: shuttle)),
+                Positioned(left: 0, right: 0, top: -16, bottom: 64, child: Shuttle3D(variant: ShuttleVariant.hero, interactive: true, controller: shuttle)),
                 Positioned(
                   left: 0,
                   right: 0,
@@ -400,4 +408,17 @@ class _PhoneFormatter extends TextInputFormatter {
     final text = parts.join(' ');
     return TextEditingValue(text: text, selection: TextSelection.collapsed(offset: text.length));
   }
+}
+
+/// Piecewise-linear `@keyframes wave` (ease-in-out per segment): 0%,60%,100% → 0; 10%,30% → 14°; 20%,40% → -8°.
+double _waveDeg(double v) {
+  const stops = [0.0, .1, .2, .3, .4, .6, 1.0];
+  const vals = [0.0, 14.0, -8.0, 14.0, -8.0, 0.0, 0.0];
+  for (var i = 0; i < stops.length - 1; i++) {
+    if (v <= stops[i + 1]) {
+      final t = Curves.easeInOut.transform((v - stops[i]) / (stops[i + 1] - stops[i]));
+      return vals[i] + (vals[i + 1] - vals[i]) * t;
+    }
+  }
+  return 0;
 }

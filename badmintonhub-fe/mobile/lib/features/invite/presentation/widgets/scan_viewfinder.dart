@@ -133,7 +133,7 @@ class ScanFrame extends StatefulWidget {
 }
 
 class _ScanFrameState extends State<ScanFrame> with TickerProviderStateMixin {
-  late final AnimationController _laser = AnimationController(vsync: this, duration: const Duration(milliseconds: 2300));
+  late final AnimationController _laser = AnimationController(vsync: this, duration: const Duration(milliseconds: 1150)); // 2.3s down+up
   late final AnimationController _breathe = AnimationController(vsync: this, duration: const Duration(milliseconds: 1200));
 
   @override
@@ -193,7 +193,8 @@ class _ScanFrameState extends State<ScanFrame> with TickerProviderStateMixin {
                         builder: (_, _) => Positioned(
                           left: 16,
                           right: 16,
-                          top: 12 + Curves.easeInOut.transform(_laser.value) * (fs - 30),
+                          // CSS .laser: the 3px line sits at top 12px and travels fs-30 (glow ::after extends 60px above it).
+                          top: 12 - 60 + const Cubic(.45, 0, .55, 1).transform(_laser.value) * (fs - 30),
                           child: Opacity(opacity: 1 - lock, child: const _Laser()),
                         ),
                       ),

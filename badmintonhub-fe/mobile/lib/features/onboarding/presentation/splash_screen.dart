@@ -1,6 +1,8 @@
 // Splash (J0 start) — mirrors prototype/pages/onboarding/splash.html.
-// Dark stage (allowed by DESIGN-SYSTEM §2.3): perspective court floor, orbit, 2D shuttle (drag / double-tap),
+// Dark stage (allowed by DESIGN-SYSTEM §2.3): perspective court floor, orbit, 3D shuttle (drag / double-tap),
 // staggered wordmark, CTA "Bắt đầu" → smash → /login; Google/Apple → /home.
+import 'dart:math' as math;
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -9,7 +11,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/mock/providers.dart';
 import '../../../core/ui/ui.dart';
 import 'widgets/onboarding_widgets.dart';
-import 'widgets/shuttle_hero.dart';
 import 'widgets/splash_backdrop.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
@@ -20,14 +21,20 @@ class SplashScreen extends ConsumerStatefulWidget {
 }
 
 class _SplashScreenState extends ConsumerState<SplashScreen> {
-  final _shuttle = GlobalKey<ShuttleHeroState>();
+  final _shuttle = Shuttle3DController();
   bool _leaving = false;
+
+  @override
+  void dispose() {
+    _shuttle.dispose();
+    super.dispose();
+  }
 
   void _start() {
     if (_leaving) return;
     _leaving = true;
     final reduced = MediaQuery.disableAnimationsOf(context);
-    _shuttle.currentState?.smash();
+    _shuttle.smash();
     Future.delayed(Duration(milliseconds: reduced ? 0 : 650), () {
       if (!mounted) return;
       _leaving = false;
@@ -59,19 +66,19 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
           Column(children: [
             // Top bar (below the Dynamic Island / status bar)
             Padding(
-              padding: EdgeInsets.fromLTRB(20, pad.top + 20, 12, 0),
+              padding: EdgeInsets.fromLTRB(20, pad.top + 20, 12, 0), // 'Bỏ qua' text ends 20px from the edge
               child: _fadeUp(
                 Row(children: [
-                  Container(
-                    width: 38,
-                    height: 38,
-                    decoration: BoxDecoration(color: Colors.white.withValues(alpha: .1), borderRadius: BorderRadius.circular(12)),
-                    child: const Padding(padding: EdgeInsets.all(2), child: BrandMark(size: 34)),
-                  ),
+                  const GlassBrandMark(),
                   const Spacer(),
                   TextButton(
                     onPressed: () => context.go('/home'),
-                    style: TextButton.styleFrom(foregroundColor: Colors.white70, minimumSize: const Size(44, 44)),
+                    style: TextButton.styleFrom(
+                      foregroundColor: Colors.white70,
+                      minimumSize: const Size(44, 34),
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
                     child: Text('Bỏ qua', style: AppText.label.copyWith(color: Colors.white.withValues(alpha: .7))),
                   ),
                 ]),
@@ -81,7 +88,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
             // Shuttle stage
             Expanded(
               child: Stack(children: [
-                Positioned.fill(child: ShuttleHero(key: _shuttle)),
+                Positioned.fill(child: Shuttle3D(variant: ShuttleVariant.hero, interactive: true, controller: _shuttle)),
                 Positioned(
                   left: 16,
                   top: 0,
@@ -183,8 +190,15 @@ class _StatPill extends StatelessWidget {
             ]),
           ]),
         )
-            .animate(onPlay: (c) => c.repeat(reverse: true))
-            .moveY(begin: 0, end: -6, duration: 3.seconds, curve: Curves.easeInOut)
+            // @keyframes float (6s ease-in-out): translateY(-8px) rotate(2deg) at 50%, starts after the fade-up.
+            .animate(delay: (delayMs + 800).ms, onPlay: (c) => c.repeat())
+            .custom(
+              duration: 6.seconds,
+              builder: (_, v, child) {
+                final k = Curves.easeInOut.transform(v < .5 ? v * 2 : 2 - v * 2);
+                return Transform.translate(offset: Offset(0, -8 * k), child: Transform.rotate(angle: 2 * k * math.pi / 180, child: child));
+              },
+            )
             .animate(delay: delayMs.ms)
             .fadeIn(duration: 800.ms, curve: AppMotion.easeOut)
             .slideY(begin: .4, end: 0, duration: 800.ms, curve: AppMotion.easeOut),

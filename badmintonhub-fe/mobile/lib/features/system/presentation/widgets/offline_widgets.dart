@@ -57,11 +57,17 @@ class HaloDisc extends StatelessWidget {
   final Widget child;
   final double size;
   @override
+  // Halo is `inset: -6px` around the disc: painted outside, takes no layout space.
   Widget build(BuildContext context) => SizedBox(
-        width: size + 12,
-        height: size + 12,
-        child: Stack(alignment: Alignment.center, children: [
-          Container(
+        width: size,
+        height: size,
+        child: Stack(alignment: Alignment.center, clipBehavior: Clip.none, children: [
+          Positioned(
+            left: -6,
+            top: -6,
+            right: -6,
+            bottom: -6,
+            child: Container(
             width: size + 12,
             height: size + 12,
             decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: fg.withValues(alpha: .35), width: 2)),
@@ -69,6 +75,7 @@ class HaloDisc extends StatelessWidget {
               .animate(onPlay: (c) => c.repeat())
               .scaleXY(begin: .85, end: 1.25, duration: 2600.ms, curve: AppMotion.easeOut)
               .fadeOut(duration: 2600.ms, curve: AppMotion.easeOut),
+          ),
           Container(width: size, height: size, alignment: Alignment.center, decoration: BoxDecoration(color: bg, shape: BoxShape.circle), child: child),
         ]),
       );
@@ -154,4 +161,114 @@ class _CopyCodeButtonState extends State<CopyCodeButton> {
           ),
         ),
       );
+}
+
+enum StateGlyph { offline, notFound, server, empty }
+
+/// Line illustrations from prototype/pages/system/states.html (`.state .disc svg`, 48×48 viewBox, stroke = currentColor).
+class StateGlyphPainter extends CustomPainter {
+  const StateGlyphPainter(this.glyph, {required this.color});
+  final StateGlyph glyph;
+  final Color color;
+
+  Paint _stroke(double w, [double opacity = 1, Color? c]) => Paint()
+    ..color = (c ?? color).withValues(alpha: opacity)
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = w
+    ..strokeCap = StrokeCap.round
+    ..strokeJoin = StrokeJoin.round;
+
+  Paint _fill(double opacity, [Color? c]) => Paint()..color = (c ?? color).withValues(alpha: opacity);
+
+  /// SVG stroke-dasharray on an arbitrary path.
+  static Path _dashed(Path src, double on, double off) {
+    final out = Path();
+    for (final m in src.computeMetrics()) {
+      var d = 0.0;
+      while (d < m.length) {
+        out.addPath(m.extractPath(d, (d + on).clamp(0, m.length)), Offset.zero);
+        d += on + off;
+      }
+    }
+    return out;
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width / 48);
+    switch (glyph) {
+      case StateGlyph.offline:
+        final s = _stroke(2);
+        canvas.drawLine(const Offset(15, 14), const Offset(20, 34), s);
+        canvas.drawLine(const Offset(24, 12), const Offset(24, 34), s);
+        canvas.drawLine(const Offset(33, 14), const Offset(28, 34), s);
+        canvas.drawPath(Path()
+          ..moveTo(12, 16)
+          ..cubicTo(16, 13, 32, 13, 36, 16), s);
+        canvas.drawPath(Path()
+          ..moveTo(15, 22)
+          ..cubicTo(18, 20, 30, 20, 33, 22), s);
+        final cork = Path()
+          ..moveTo(20, 34)
+          ..lineTo(28, 34)
+          ..lineTo(28, 38)
+          ..arcToPoint(const Offset(20, 38), radius: const Radius.circular(4))
+          ..close();
+        canvas.drawPath(cork, _fill(.15));
+        canvas.drawPath(cork, s);
+        canvas.drawLine(const Offset(8, 8), const Offset(40, 40), _stroke(2.6));
+      case StateGlyph.notFound:
+        canvas.drawPath(_dashed(Path()..addRRect(RRect.fromLTRBR(8, 26, 40, 42, const Radius.circular(2))), 3, 2), _stroke(2, .5));
+        canvas.drawPath(_dashed(Path()
+          ..moveTo(24, 26)
+          ..lineTo(24, 42), 2, 2), _stroke(2, .4));
+        final s = _stroke(2);
+        canvas.drawLine(const Offset(30, 6), const Offset(36, 14), s);
+        canvas.drawLine(const Offset(39, 10), const Offset(32, 17), s);
+        final cork = Path()
+          ..moveTo(36, 13)
+          ..cubicTo(37, 15, 36, 17, 34, 18)
+          ..cubicTo(32, 19, 30, 18, 29, 16)
+          ..close();
+        canvas.drawPath(cork, _fill(.2));
+        canvas.drawPath(cork, s);
+        canvas.drawPath(_dashed(Path()
+          ..moveTo(26, 20)
+          ..lineTo(18, 26), 2, 2), _stroke(2, 1, AppColors.coral600));
+      case StateGlyph.server:
+        canvas.drawOval(Rect.fromCenter(center: const Offset(24, 19), width: 26, height: 24), _stroke(2));
+        canvas.drawPath(Path()
+          ..moveTo(16, 15)
+          ..lineTo(22, 20)
+          ..lineTo(20, 25)
+          ..lineTo(28, 21)
+          ..lineTo(32, 24), _stroke(2.3));
+        canvas.drawLine(const Offset(24, 31), const Offset(24, 42), _stroke(2.6));
+      case StateGlyph.empty:
+        canvas.drawPath(_dashed(Path()..addRRect(RRect.fromLTRBR(8, 10, 40, 38, const Radius.circular(3))), 2, 2), _stroke(2, .6));
+        canvas.drawLine(const Offset(8, 18), const Offset(40, 18), _stroke(2, .5));
+        final s = _stroke(2);
+        canvas.drawLine(const Offset(19, 22), const Offset(22, 30), s);
+        canvas.drawLine(const Offset(24, 21), const Offset(24, 30), s);
+        canvas.drawLine(const Offset(29, 22), const Offset(26, 30), s);
+        final cork = Path()
+          ..moveTo(21, 30)
+          ..lineTo(27, 30)
+          ..lineTo(27, 33)
+          ..arcToPoint(const Offset(21, 33), radius: const Radius.circular(3))
+          ..close();
+        canvas.drawPath(cork, _fill(.2));
+        canvas.drawPath(cork, s);
+        canvas.drawCircle(const Offset(37, 11), 5, _fill(1, AppColors.court600));
+        canvas.drawCircle(const Offset(37, 11), 5, _stroke(2, 1, AppColors.court600));
+        final plus = _stroke(1.6, 1, Colors.white);
+        canvas.drawLine(const Offset(37, 9), const Offset(37, 13), plus);
+        canvas.drawLine(const Offset(35, 11), const Offset(39, 11), plus);
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(StateGlyphPainter old) => old.glyph != glyph || old.color != color;
 }

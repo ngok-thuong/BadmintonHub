@@ -27,7 +27,7 @@ class StatesScreen extends ConsumerWidget {
         disc: const HaloDisc(
           bg: AppColors.coral100,
           fg: AppColors.coral600,
-          child: SizedBox(width: 40, height: 40, child: CustomPaint(painter: ShuttleGlyphPainter(color: AppColors.coral600, accent: AppColors.coral600, slash: true))),
+          child: SizedBox(width: 40, height: 40, child: CustomPaint(painter: StateGlyphPainter(StateGlyph.offline, color: AppColors.coral600))),
         ),
         chip: const RallyChip(label: 'MẤT KẾT NỐI MẠNG', tone: ChipTone.coral),
         title: 'Không có kết nối Internet',
@@ -49,16 +49,16 @@ class StatesScreen extends ConsumerWidget {
       ),
       // 404
       _StateCard(
-        disc: const HaloDisc(bg: AppColors.court100, fg: AppColors.court600, child: Icon(Symbols.travel_explore_rounded, size: 38, color: AppColors.court600)),
-        chip: const RallyChip(label: 'LỖI 404 · KHÔNG TÌM THẤY', tone: ChipTone.court),
+        disc: const HaloDisc(bg: AppColors.court100, fg: AppColors.court600, child: SizedBox(width: 42, height: 42, child: CustomPaint(painter: StateGlyphPainter(StateGlyph.notFound, color: AppColors.court600)))),
+        chip: const _NumChip(label: 'LỖI 404 · KHÔNG TÌM THẤY', bg: AppColors.court100, fg: AppColors.court700),
         title: 'Không tìm thấy nội dung',
         desc: 'Buổi hoặc CLB này đã bị xoá, hoặc mã mời đã hết hạn.',
         actions: [RallyButton(label: 'Về Trang chủ', icon: Symbols.home_rounded, size: ButtonSize.sm, expand: true, onPressed: () => context.go('/home'))],
       ),
       // 500
       _StateCard(
-        disc: const HaloDisc(bg: AppColors.coral100, fg: AppColors.coral600, child: Icon(Symbols.dns_rounded, size: 36, color: AppColors.coral600)),
-        chip: const RallyChip(label: 'LỖI 500 · MÁY CHỦ', tone: ChipTone.coral),
+        disc: const HaloDisc(bg: AppColors.coral100, fg: AppColors.coral600, child: SizedBox(width: 40, height: 40, child: CustomPaint(painter: StateGlyphPainter(StateGlyph.server, color: AppColors.coral600)))),
+        chip: const _NumChip(label: 'LỖI 500 · MÁY CHỦ', bg: AppColors.coral100, fg: AppColors.coral600),
         title: 'Có lỗi xảy ra',
         desc: 'SmashClub đang gặp sự cố, chúng tôi đã ghi nhận và đang xử lý.',
         extra: const CopyCodeButton(code: OfflineMock.errorCode, prefix: 'Mã lỗi'),
@@ -82,7 +82,7 @@ class StatesScreen extends ConsumerWidget {
       ),
       // Empty
       _StateCard(
-        disc: const HaloDisc(bg: AppColors.lime100, fg: AppColors.limeText, child: Icon(Symbols.event_busy_rounded, size: 36, color: AppColors.limeText)),
+        disc: const HaloDisc(bg: AppColors.lime100, fg: AppColors.limeText, child: SizedBox(width: 42, height: 42, child: CustomPaint(painter: StateGlyphPainter(StateGlyph.empty, color: AppColors.limeText)))),
         chip: const RallyChip(label: 'CHƯA CÓ DỮ LIỆU', tone: ChipTone.limeSoft),
         title: 'Lịch đấu trống tuần này',
         desc: 'Bạn chưa có buổi giao lưu nào tuần này. Tạo buổi mới cho CLB hoặc tham gia kèo đang mở.',
@@ -141,7 +141,7 @@ class _StateCard extends StatelessWidget {
           child: Column(children: [
             ?strip,
             Padding(
-              padding: EdgeInsets.fromLTRB(16, strip == null ? 16 : 8, 16, 16),
+              padding: EdgeInsets.fromLTRB(16, strip == null ? 16 : 14, 16, 16),
               child: Column(children: [
                 disc,
                 const SizedBox(height: 6),
@@ -176,12 +176,7 @@ class _SkeletonDemoState extends State<_SkeletonDemo> {
   bool _loaded = false;
   Timer? _t;
 
-  @override
-  void initState() {
-    super.initState();
-    _cycle();
-  }
-
+  // Like the prototype: the skeleton stays until "Tải lại" is pressed, then real content swaps in after 2.6s.
   void _cycle() {
     _t?.cancel();
     setState(() => _loaded = false);
@@ -204,7 +199,7 @@ class _SkeletonDemoState extends State<_SkeletonDemo> {
             child: Row(children: [
               const LiveDot(color: AppColors.court600, size: 6),
               const SizedBox(width: 4),
-              Expanded(child: Text('SKELETON (SHIMMER)', style: AppText.label.copyWith(letterSpacing: 1))),
+              Expanded(child: Text('SKELETON (SHIMMER)', style: AppText.label.copyWith(fontWeight: FontWeight.w800, letterSpacing: .65))),
               RallyButton(label: 'Tải lại', icon: Symbols.replay_rounded, size: ButtonSize.sm, variant: ButtonVariant.ghost, onPressed: _cycle),
             ]),
           ),
@@ -218,7 +213,14 @@ class _SkeletonDemoState extends State<_SkeletonDemo> {
             child: _loaded ? _Loaded(key: const ValueKey('loaded'), session: widget.session) : const _Skeleton(key: ValueKey('skel')),
           ),
           const SizedBox(height: 8),
-          Text('Dùng widget Skeleton · tự thay bằng nội dung thật khi tải xong', style: AppText.small.copyWith(fontSize: 11), textAlign: TextAlign.center),
+          Text.rich(
+            TextSpan(style: AppText.small.copyWith(fontSize: 11), children: [
+              const TextSpan(text: 'Dùng class '),
+              TextSpan(text: '.skeleton', style: AppText.num(11, weight: FontWeight.w500)),
+              const TextSpan(text: ' · tự thay bằng nội dung thật khi tải xong'),
+            ]),
+            textAlign: TextAlign.center,
+          ),
         ]),
       );
 }
@@ -331,4 +333,19 @@ class _Loaded extends StatelessWidget {
       ),
     );
   }
+}
+
+/// `.chip.num` — chip set in Space Grotesk (error-code chips).
+class _NumChip extends StatelessWidget {
+  const _NumChip({required this.label, required this.bg, required this.fg});
+  final String label;
+  final Color bg, fg;
+  @override
+  Widget build(BuildContext context) => Container(
+        height: 24,
+        padding: const EdgeInsets.symmetric(horizontal: 9),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(AppRadius.pill)),
+        child: Text(label, style: AppText.num(11.5, color: fg).copyWith(letterSpacing: 0)),
+      );
 }

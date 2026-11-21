@@ -20,6 +20,7 @@ class ProfileSetupScreen extends ConsumerStatefulWidget {
 
 class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
   int _level = OnboardingMock.defaultLevel;
+  int _pop = 0; // bumps on every level tap → `.pop` on the tapped card
   final _formats = {...OnboardingMock.defaultFormats};
   final _areas = {...OnboardingMock.defaultAreas};
   final _slots = {...OnboardingMock.defaultSlots};
@@ -38,13 +39,22 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
         const SizedBox(height: 16),
         Text('Bạn chơi cầu thế nào?', style: AppText.h1),
         const SizedBox(height: 6),
-        Text('Giúp SmashClub ghép cặp cân sức và gợi ý kèo, sân hợp với bạn.', style: AppText.body.copyWith(fontSize: 13.5, color: AppColors.muted)),
+        Text('Giúp SmashClub ghép cặp cân sức và gợi ý kèo, sân hợp với bạn.', style: AppText.body.copyWith(fontSize: 13.5, height: 20 / 13.5, color: AppColors.muted)),
       ]),
       // Level
       Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        SectionHeader(
-          title: 'Trình độ tự đánh giá *',
-          trailing: Text('CHỌN 1 MỨC', style: AppText.micro.copyWith(letterSpacing: .84)),
+        // `.section-head` with the court-blue required asterisk.
+        Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: Row(children: [
+            Expanded(
+              child: Text.rich(TextSpan(style: AppText.section, children: const [
+                TextSpan(text: 'Trình độ tự đánh giá '),
+                TextSpan(text: '*', style: TextStyle(color: AppColors.court600)),
+              ])),
+            ),
+            Text('CHỌN 1 MỨC', style: AppText.micro.copyWith(letterSpacing: .84)),
+          ]),
         ),
         for (var row = 0; row < 2; row++) ...[
           if (row > 0) const SizedBox(height: 12),
@@ -56,7 +66,11 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                   child: _LevelCard(
                     level: levels[row * 2 + col],
                     active: _level == row * 2 + col,
-                    onTap: () => setState(() => _level = row * 2 + col),
+                    pop: _level == row * 2 + col ? _pop : 0,
+                    onTap: () => setState(() {
+                      _level = row * 2 + col;
+                      _pop++;
+                    }),
                   ),
                 ),
               ],
@@ -72,7 +86,11 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text('Elo khởi điểm', style: AppText.small),
-                Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 8, runSpacing: 4, children: [
+                // `flex items-baseline gap-2`: number + tier chip always on one line (scale down rather than wrap).
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Row(mainAxisSize: MainAxisSize.min, spacing: 8, children: [
                   TweenAnimationBuilder<double>(
                     tween: Tween(end: elo.toDouble()),
                     duration: 600.ms,
@@ -82,7 +100,8 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                   RallyChip(key: ValueKey(elo), label: tierOf(elo), icon: Symbols.workspace_premium_rounded, tone: _tierTone(elo))
                       .animate()
                       .scaleXY(begin: .8, end: 1, duration: 400.ms, curve: AppMotion.spring),
-                ]),
+                  ]),
+                ),
               ]),
             ),
             const SizedBox(width: 8),
@@ -110,11 +129,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
       // Hand
       Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         SectionHeader(title: 'Tay thuận', trailing: Text('Giúp xếp cặp đôi', style: AppText.small)),
-        RallySegmented<_Hand>(
-          segments: const {_Hand.right: 'Tay phải', _Hand.left: 'Tay trái'},
-          value: _hand,
-          onChanged: (h) => setState(() => _hand = h),
-        ),
+        _HandSegmented(value: _hand, onChanged: (h) => setState(() => _hand = h)),
       ]),
       // Areas
       Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -189,16 +204,17 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
 }
 
 class _LevelCard extends StatelessWidget {
-  const _LevelCard({required this.level, required this.active, required this.onTap});
+  const _LevelCard({required this.level, required this.active, required this.onTap, this.pop = 0});
   final SkillLevel level;
   final bool active;
+  final int pop;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final radius = BorderRadius.circular(AppRadius.card);
     final muted = active ? Colors.white.withValues(alpha: .7) : AppColors.muted;
-    return Semantics(
+    final card = Semantics(
       selected: active,
       button: true,
       child: AnimatedContainer(
@@ -226,8 +242,8 @@ class _LevelCard extends StatelessWidget {
             ),
             Material(
               type: MaterialType.transparency,
-              child: InkWell(
-                onTap: onTap,
+              child: SizedBox(
+                width: double.infinity,
                 child: Padding(
                   padding: const EdgeInsets.all(14),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
@@ -274,6 +290,22 @@ class _LevelCard extends StatelessWidget {
             ),
           ]),
         ),
+      ),
+    );
+    // `.level:active { scale(.97) }` + `.pop` (scale 1 → 1.18 → 1, 450ms spring) on the tapped card.
+    return PressScale(
+      scale: .97,
+      onTap: onTap,
+      child: Animate(
+        key: ValueKey(pop),
+        autoPlay: pop > 0,
+        effects: [
+          CustomEffect(
+            duration: 450.ms,
+            builder: (_, v, child) => Transform.scale(scale: 1 + .18 * (v < .4 ? AppMotion.spring.transform(v / .4) : 1 - AppMotion.spring.transform((v - .4) / .6)), child: child),
+          ),
+        ],
+        child: card,
       ),
     );
   }
@@ -357,4 +389,61 @@ class _SlotTile extends StatelessWidget {
           ),
         ),
       );
+}
+
+/// `.seg` with `!h-11` buttons (52px total) and leading icons, as in the prototype's "Tay thuận" control.
+class _HandSegmented extends StatelessWidget {
+  const _HandSegmented({required this.value, required this.onChanged});
+  final _Hand value;
+  final ValueChanged<_Hand> onChanged;
+  static const _items = [(_Hand.right, 'Tay phải', Symbols.pan_tool_rounded), (_Hand.left, 'Tay trái', Symbols.front_hand_rounded)];
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, c) {
+        final w = (c.maxWidth - 8) / _items.length;
+        final idx = _items.indexWhere((e) => e.$1 == value);
+        return Container(
+          height: 52,
+          padding: const EdgeInsets.all(4),
+          decoration: BoxDecoration(color: const Color(0xFFE9ECF3), borderRadius: BorderRadius.circular(14)),
+          child: Stack(children: [
+            AnimatedPositioned(
+              duration: const Duration(milliseconds: 450),
+              curve: AppMotion.spring,
+              left: idx * w,
+              top: 0,
+              bottom: 0,
+              width: w,
+              child: Container(
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(11),
+                  boxShadow: const [BoxShadow(color: Color(0x2E0B1026), blurRadius: 8, spreadRadius: -2, offset: Offset(0, 2))],
+                ),
+              ),
+            ),
+            Row(children: [
+              for (final (k, label, icon) in _items)
+                Expanded(
+                  child: Semantics(
+                    button: true,
+                    selected: k == value,
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => onChanged(k),
+                      child: TweenAnimationBuilder<Color?>(
+                        tween: ColorTween(end: k == value ? AppColors.ink900 : AppColors.muted),
+                        duration: const Duration(milliseconds: 250),
+                        builder: (context, col, _) => Row(mainAxisAlignment: MainAxisAlignment.center, spacing: 5, children: [
+                          Icon(icon, size: 18, color: col),
+                          Text(label, style: AppText.label.copyWith(color: col)),
+                        ]),
+                      ),
+                    ),
+                  ),
+                ),
+            ]),
+          ]),
+        );
+      });
 }
