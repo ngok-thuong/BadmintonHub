@@ -1,9 +1,28 @@
 from fastapi import APIRouter
 
-from app.api.v1.endpoints import auth, catalog, health, me
+from app.api.v1.endpoints import (
+    auth,
+    catalog,
+    clubs,
+    health,
+    invites,
+    me,
+    members,
+    roles,
+    sessions,
+    venues,
+)
 
 api_router = APIRouter()
 api_router.include_router(health.router, tags=["health"])
 api_router.include_router(auth.router)
 api_router.include_router(me.router)
 api_router.include_router(catalog.router)
+# Sprint 2: clubs, members, roles/audit (F03, F04)
+api_router.include_router(clubs.router)
+api_router.include_router(members.router)
+api_router.include_router(roles.router)
+# Sprint 3: venues catalogue, sessions, invites (F05, F07 core, F10)
+api_router.include_router(venues.router)
+api_router.include_router(sessions.router)
+api_router.include_router(invites.router)

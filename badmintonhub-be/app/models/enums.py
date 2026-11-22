@@ -43,3 +43,58 @@ SELF_ASSESSED_RATINGS = (1000, 1200, 1350, 1500)
 def check_in(column: str, values: tuple[str, ...]) -> str:
     quoted = ", ".join(f"'{v}'" for v in values)
     return f"{column} IN ({quoted})"
+
+
+# --- clubs / rbac / sessions / invites (ERD §4, §6, §9) ---------------------------------
+ClubRole = Literal["chairman", "treasurer", "pro_committee", "member"]
+JoinMode = Literal["open", "approval", "invite_only"]
+MemberStatus = Literal["active", "left", "removed", "banned"]
+Standing = Literal["good", "restricted"]
+JoinRequestStatus = Literal["pending", "approved", "rejected", "withdrawn", "expired"]
+ClubInvitationStatus = Literal["pending", "accepted", "declined", "expired"]
+Audience = Literal["club_members", "members_and_guests", "public"]
+SessionStatus = Literal[
+    "draft", "open", "full", "closed", "ongoing", "finished", "settled", "cancelled"
+]
+CostSplit = Literal["equal_checked_in", "equal_registered", "fixed"]
+RegistrationStatus = Literal[
+    "pending_approval", "registered", "waitlisted", "checked_in", "no_show", "cancelled"
+]
+RegistrationSource = Literal["manual", "invite", "search", "admin"]
+CheckInMethod = Literal["qr", "geo", "manual"]
+ExpenseCategory = Literal["court", "shuttle", "water", "other"]
+InviteTarget = Literal["session", "club"]
+InviteResult = Literal[
+    "scanned",
+    "registered",
+    "waitlisted",
+    "requested",
+    "joined",
+    "already_member",
+    "rejected_elo",
+    "rejected_debt",
+    "rejected_full",
+    "expired",
+    "revoked",
+]
+AuditAuthMethod = Literal["biometric+otp", "biometric", "otp", "system", "none"]
+CourtSurface = Literal["pvc", "wood", "other"]
+
+CLUB_ROLES = get_args(ClubRole)
+ADMIN_ROLES = ("chairman", "treasurer", "pro_committee")
+JOIN_MODES = get_args(JoinMode)
+MEMBER_STATUSES = get_args(MemberStatus)
+STANDINGS = get_args(Standing)
+JOIN_REQUEST_STATUSES = get_args(JoinRequestStatus)
+CLUB_INVITATION_STATUSES = get_args(ClubInvitationStatus)
+AUDIENCES = get_args(Audience)
+SESSION_STATUSES = get_args(SessionStatus)
+COST_SPLITS = get_args(CostSplit)
+REGISTRATION_STATUSES = get_args(RegistrationStatus)
+REGISTRATION_SOURCES = get_args(RegistrationSource)
+CHECK_IN_METHODS = get_args(CheckInMethod)
+EXPENSE_CATEGORIES = get_args(ExpenseCategory)
+INVITE_TARGETS = get_args(InviteTarget)
+INVITE_RESULTS = get_args(InviteResult)
+AUDIT_AUTH_METHODS = get_args(AuditAuthMethod)
+COURT_SURFACES = get_args(CourtSurface)

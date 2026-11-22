@@ -194,3 +194,60 @@ async def phone_login(client, sms, phone="+84901234567", device=None) -> dict:
     j = v.json()
     j["h"] = {"Authorization": f"Bearer {j['access_token']}"}
     return j
+
+
+# ------------------------------------------------------------- Sprint 2-3 helpers
+async def onboarded(client, sms, phone: str, name: str = "Người Chơi", rating: int = 1350) -> dict:
+    """Phone login + onboarding step 2. Returns the auth JSON (with ``h`` header)."""
+    j = await phone_login(client, sms, phone)
+    r = await client.put(
+        "/api/v1/me/onboarding/profile",
+        headers=j["h"],
+        json={"full_name": name, "self_assessed_rating": rating},
+    )
+    assert r.status_code in (200, 409), r.text
+    return j
+
+
+async def make_club(
+    sessionmaker, chairman_id, *, name="CLB Smashers Q7", join_mode="approval", listed=True
+):
+    """Creates a club straight through the services (no API): club + finance policy + chairman."""
+    import uuid as _uuid
+
+    from app.models import Club, ClubFinancePolicy
+    from app.services.clubs.membership import MembershipService, slugify
+    from app.services.rbac.audit import AuditActor
+
+    async with sessionmaker() as s:
+        uid = _uuid.UUID(str(chairman_id))
+        club = Club(
+            name=name,
+            slug=f"{slugify(name)}-{_uuid.uuid4().hex[:4]}",
+            monogram="".join(w[0] for w in name.split()[:3]).upper(),
+            join_mode=join_mode,
+            listed=listed and join_mode != "invite_only",
+            created_by=uid,
+        )
+        s.add(club)
+        await s.flush()
+        s.add(ClubFinancePolicy(club_id=club.id))
+        await MembershipService(s).add_member(
+            club, uid, AuditActor(uid), role="chairman", audit_action="club.create"
+        )
+        await s.commit()
+        return club.id
+
+
+async def add_to_club(sessionmaker, club_id, user_id, role="member"):
+    import uuid as _uuid
+
+    from app.models import Club
+    from app.services.clubs.membership import MembershipService
+    from app.services.rbac.audit import SYSTEM
+
+    async with sessionmaker() as s:
+        club = await s.get(Club, _uuid.UUID(str(club_id)))
+        m = await MembershipService(s).add_member(club, _uuid.UUID(str(user_id)), SYSTEM, role=role)
+        await s.commit()
+        return m.id

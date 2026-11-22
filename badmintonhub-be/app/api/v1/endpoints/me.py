@@ -35,6 +35,7 @@ from app.schemas.me import (
     SettingsOut,
     SettingsPatch,
 )
+from app.services.clubs.membership import MembershipService
 from app.services.identity.auth import AuthService, user_out
 from app.services.identity.devices import DeviceInfo, DeviceService
 from app.services.identity.phone import mask_phone
@@ -269,12 +270,17 @@ async def step_up_complete(
 
 
 # ------------------------------------------------------- account deletion
+async def _deletion_blockers(db: DbSession, auth: Current) -> list[dict[str, str]]:
+    roles = await MembershipService(db).admin_roles_of(auth.user.id)
+    return [{"club_id": str(c.id), "club_name": c.name, "role": r} for c, r in roles]
+
+
 @router.get("/deletion-check", response_model=DeletionCheckOut)
-async def deletion_check(auth: Current) -> DeletionCheckOut:
-    # Blockers (BR-02-23: admin roles in clubs) are contributed by the clubs module.
+async def deletion_check(auth: Current, db: DbSession) -> DeletionCheckOut:
+    blockers = await _deletion_blockers(db, auth)  # BR-02-23
     return DeletionCheckOut(
-        can_delete=True,
-        blockers=[],
+        can_delete=not blockers,
+        blockers=blockers,
         warnings=[],
         requires_step_up=auth.user.phone_e164 is not None,
     )
@@ -291,6 +297,14 @@ async def delete_me(
 ) -> Response:
     if unicodedata.normalize("NFC", body.confirm.strip()).upper() != "XOÁ":
         raise AppError(422, "CONFIRMATION_MISMATCH", "Gõ XOÁ để xác nhận xoá tài khoản.")
+    blockers = await _deletion_blockers(db, auth)
+    if blockers:
+        raise AppError(
+            409,
+            "ROLE_TRANSFER_REQUIRED",
+            "Bạn đang giữ vai trò quản trị ở CLB. Hãy chuyển giao trước khi xoá.",
+            {"clubs": blockers},
+        )
     if auth.user.phone_e164 is not None:
         await StepUpService(db, otp).consume(auth.user, "account.delete", step_up_token)
     await svc.delete_account(auth.user)
