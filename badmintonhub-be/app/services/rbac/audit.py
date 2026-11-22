@@ -74,9 +74,11 @@ class AuditService:
                   'before', before, 'after', after, 'auth_method', auth_method,
                   'step_up_id', step_up_id, 'created_at', created_at)::text, 'UTF8'), 'sha256')
                   AS ok,
-                  prev_hash = COALESCE(lag(hash) OVER (ORDER BY seq), decode(repeat('00', 32), 'hex'))
-                  AS linked
-                FROM audit_logs WHERE club_id = :club AND (CAST(:to_seq AS bigint) IS NULL OR seq <= CAST(:to_seq AS bigint))
+                  prev_hash = COALESCE(
+                    lag(hash) OVER (ORDER BY seq), decode(repeat('00', 32), 'hex')
+                  ) AS linked
+                FROM audit_logs WHERE club_id = :club
+                  AND (CAST(:to_seq AS bigint) IS NULL OR seq <= CAST(:to_seq AS bigint))
                 ORDER BY seq
                 """
             ).bindparams(club=club_id, to_seq=to_seq)
