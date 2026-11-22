@@ -13116,6 +13116,450 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Đã kết thúc'**
   String get homeEnded;
+
+  /// No description provided for @sessionLoading.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang tải…'**
+  String get sessionLoading;
+
+  /// No description provided for @sessionLoadErrorTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tải được dữ liệu'**
+  String get sessionLoadErrorTitle;
+
+  /// No description provided for @sessionLoadErrorBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã có lỗi xảy ra. Thử lại sau ít phút.'**
+  String get sessionLoadErrorBody;
+
+  /// No description provided for @sessionRegisterPendingToast.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã gửi yêu cầu · chờ Ban chuyên môn duyệt'**
+  String get sessionRegisterPendingToast;
+
+  /// No description provided for @sessionRegisteredToast.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã giữ slot #{slot} · hẹn gặp ở sân!'**
+  String sessionRegisteredToast(int slot);
+
+  /// No description provided for @sessionWaitlistedToast.
+  ///
+  /// In vi, this message translates to:
+  /// **'Buổi đã đủ · bạn đang ở hàng chờ #{pos}'**
+  String sessionWaitlistedToast(int pos);
+
+  /// No description provided for @sessionCancelledFree.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã hủy vé · không mất phí'**
+  String get sessionCancelledFree;
+
+  /// No description provided for @sessionCancelledLate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã hủy vé · quá hạn hủy miễn phí nên có thể mất phí'**
+  String get sessionCancelledLate;
+
+  /// No description provided for @sessionFullTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Buổi đã đủ người'**
+  String get sessionFullTitle;
+
+  /// No description provided for @sessionFullWaitlistHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vào hàng chờ để tự động lên slot khi có người hủy.'**
+  String get sessionFullWaitlistHint;
+
+  /// No description provided for @sessionDetailJoinWaitlist.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vào hàng chờ'**
+  String get sessionDetailJoinWaitlist;
+
+  /// No description provided for @sessionDetailRegister.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng ký'**
+  String get sessionDetailRegister;
+
+  /// No description provided for @sessionLeaveWaitlistTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Rời hàng chờ?'**
+  String get sessionLeaveWaitlistTitle;
+
+  /// No description provided for @sessionLeaveWaitlist.
+  ///
+  /// In vi, this message translates to:
+  /// **'Rời hàng chờ'**
+  String get sessionLeaveWaitlist;
+
+  /// No description provided for @sessionCancelBodyFreePrefix.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn đang hủy trước {time} nên '**
+  String sessionCancelBodyFreePrefix(String time);
+
+  /// No description provided for @sessionCancelBodyLatePrefix.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã quá hạn hủy miễn phí ({time}) nên '**
+  String sessionCancelBodyLatePrefix(String time);
+
+  /// No description provided for @sessionCancelBodyLate.
+  ///
+  /// In vi, this message translates to:
+  /// **'có thể mất phí'**
+  String get sessionCancelBodyLate;
+
+  /// No description provided for @sessionCancelBodySuffix.
+  ///
+  /// In vi, this message translates to:
+  /// **'. Slot sẽ mở lại cho người trong hàng chờ.'**
+  String get sessionCancelBodySuffix;
+
+  /// No description provided for @sessionCheckInDone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Check-in thành công'**
+  String get sessionCheckInDone;
+
+  /// No description provided for @sessionTimeToday.
+  ///
+  /// In vi, this message translates to:
+  /// **'{time} hôm nay'**
+  String sessionTimeToday(String time);
+
+  /// No description provided for @sessionCountdownDays.
+  ///
+  /// In vi, this message translates to:
+  /// **'Còn {days} ngày'**
+  String sessionCountdownDays(int days);
+
+  /// No description provided for @sessionStatusFull.
+  ///
+  /// In vi, this message translates to:
+  /// **'ĐÃ ĐỦ NGƯỜI'**
+  String get sessionStatusFull;
+
+  /// No description provided for @sessionStatusClosed.
+  ///
+  /// In vi, this message translates to:
+  /// **'ĐÃ ĐÓNG ĐĂNG KÝ'**
+  String get sessionStatusClosed;
+
+  /// No description provided for @sessionStatusCancelled.
+  ///
+  /// In vi, this message translates to:
+  /// **'ĐÃ HỦY'**
+  String get sessionStatusCancelled;
+
+  /// No description provided for @sessionUnranked.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giao hữu'**
+  String get sessionUnranked;
+
+  /// No description provided for @sessionAudienceMembersOnly.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉ thành viên'**
+  String get sessionAudienceMembersOnly;
+
+  /// No description provided for @sessionAudienceNoGuests.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không nhận khách'**
+  String get sessionAudienceNoGuests;
+
+  /// No description provided for @sessionGuestsAnyElo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mọi trình độ'**
+  String get sessionGuestsAnyElo;
+
+  /// No description provided for @sessionCancelledReason.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lý do hủy: {reason}'**
+  String sessionCancelledReason(String reason);
+
+  /// No description provided for @sessionSlotsLeftChip.
+  ///
+  /// In vi, this message translates to:
+  /// **'Còn {count} slot'**
+  String sessionSlotsLeftChip(int count);
+
+  /// No description provided for @sessionDetailInviteHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã 6 ký tự · người chơi quét và tự giữ slot'**
+  String get sessionDetailInviteHint;
+
+  /// No description provided for @sessionRosterEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có ai đăng ký. Chia sẻ mã mời để mọi người giữ slot.'**
+  String get sessionRosterEmpty;
+
+  /// No description provided for @sessionWaitlistEmptyHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khi đủ {cap} slot, người đăng ký sau sẽ vào hàng chờ (tối đa {max}) và tự động lên theo thứ tự khi có người hủy.'**
+  String sessionWaitlistEmptyHint(int cap, int max);
+
+  /// No description provided for @sessionWaitlistOff.
+  ///
+  /// In vi, this message translates to:
+  /// **'Buổi này không mở hàng chờ.'**
+  String get sessionWaitlistOff;
+
+  /// No description provided for @sessionNoExpenses.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa nhập chi phí cho buổi này.'**
+  String get sessionNoExpenses;
+
+  /// No description provided for @sessionFixedFeeNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phí cố định mỗi người'**
+  String get sessionFixedFeeNote;
+
+  /// No description provided for @sessionSplitSuffix.
+  ///
+  /// In vi, this message translates to:
+  /// **' ({hours} tiếng) không mất phí.'**
+  String sessionSplitSuffix(int hours);
+
+  /// No description provided for @sessionNotRegistered.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa đăng ký'**
+  String get sessionNotRegistered;
+
+  /// No description provided for @sessionWaitlistPos.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hàng chờ #{pos}'**
+  String sessionWaitlistPos(int pos);
+
+  /// No description provided for @sessionGuest.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khách'**
+  String get sessionGuest;
+
+  /// No description provided for @calendarFilterMyClubs.
+  ///
+  /// In vi, this message translates to:
+  /// **'CLB của tôi'**
+  String get calendarFilterMyClubs;
+
+  /// No description provided for @calendarOnWaitlist.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang ở hàng chờ'**
+  String get calendarOnWaitlist;
+
+  /// No description provided for @sessionInviteCostEstimate.
+  ///
+  /// In vi, this message translates to:
+  /// **'ước tính, chốt sau buổi'**
+  String get sessionInviteCostEstimate;
+
+  /// No description provided for @sessionInviteActHeldLive.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giữ slot #{slot}'**
+  String sessionInviteActHeldLive(int slot);
+
+  /// No description provided for @sessionInviteActWaitlistedLive.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vào hàng chờ #{pos}'**
+  String sessionInviteActWaitlistedLive(int pos);
+
+  /// No description provided for @sessionJoinTakenSlot.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã có người'**
+  String get sessionJoinTakenSlot;
+
+  /// No description provided for @sessionJoinExpiredGeneric.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã đã hết hạn, bị huỷ hoặc buổi đã đóng đăng ký.'**
+  String get sessionJoinExpiredGeneric;
+
+  /// No description provided for @sessionJoinOrganiser.
+  ///
+  /// In vi, this message translates to:
+  /// **'người tổ chức'**
+  String get sessionJoinOrganiser;
+
+  /// No description provided for @sessionJoinSlotsLeftCap.
+  ///
+  /// In vi, this message translates to:
+  /// **'CÒN {left}/{cap} SLOT'**
+  String sessionJoinSlotsLeftCap(int left, int cap);
+
+  /// No description provided for @sessionJoinCondSlotsLeftCap.
+  ///
+  /// In vi, this message translates to:
+  /// **'Còn {left}/{cap} slot'**
+  String sessionJoinCondSlotsLeftCap(int left, int cap);
+
+  /// No description provided for @sessionJoinFindClub.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tìm CLB và gửi yêu cầu tham gia'**
+  String get sessionJoinFindClub;
+
+  /// No description provided for @sessionJoinCondSignIn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn chưa đăng nhập'**
+  String get sessionJoinCondSignIn;
+
+  /// No description provided for @sessionJoinCondSignInSub.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng nhập để kiểm tra điều kiện và giữ slot'**
+  String get sessionJoinCondSignInSub;
+
+  /// No description provided for @sessionJoinSignInToHold.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng nhập để giữ slot'**
+  String get sessionJoinSignInToHold;
+
+  /// No description provided for @sessionCreateHostMeta.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} thành viên'**
+  String sessionCreateHostMeta(int count);
+
+  /// No description provided for @sessionCreatePickVenueTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn sân'**
+  String get sessionCreatePickVenueTitle;
+
+  /// No description provided for @sessionCreateNoVenues.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa tìm thấy sân nào gần bạn.'**
+  String get sessionCreateNoVenues;
+
+  /// No description provided for @sessionCreateVenueRequired.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn sân cho buổi chơi'**
+  String get sessionCreateVenueRequired;
+
+  /// No description provided for @sessionCreateNoManagedClubs.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn chưa quản lý CLB nào'**
+  String get sessionCreateNoManagedClubs;
+
+  /// No description provided for @sessionCreateNoManagedClubsHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉ Chủ nhiệm và Ban chuyên môn mới tạo được buổi. Lập CLB mới hoặc tìm kèo để chơi.'**
+  String get sessionCreateNoManagedClubsHint;
+
+  /// No description provided for @sessionCreateCreateClub.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lập CLB'**
+  String get sessionCreateCreateClub;
+
+  /// No description provided for @homeNoSessionTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có buổi nào sắp tới'**
+  String get homeNoSessionTitle;
+
+  /// No description provided for @homeNoSessionBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tìm kèo hợp trình độ gần bạn hoặc tạo buổi cho CLB.'**
+  String get homeNoSessionBody;
+
+  /// No description provided for @homeFindSession.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tìm kèo'**
+  String get homeFindSession;
+
+  /// No description provided for @homeCreateSession.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo buổi'**
+  String get homeCreateSession;
+
+  /// No description provided for @homeCourtsLower.
+  ///
+  /// In vi, this message translates to:
+  /// **'sân {courts}'**
+  String homeCourtsLower(String courts);
+
+  /// No description provided for @homeNextSessionChip.
+  ///
+  /// In vi, this message translates to:
+  /// **'BUỔI SẮP TỚI'**
+  String get homeNextSessionChip;
+
+  /// No description provided for @homePerPersonEstimate.
+  ///
+  /// In vi, this message translates to:
+  /// **'mỗi người · ước tính'**
+  String get homePerPersonEstimate;
+
+  /// No description provided for @exploreNoVenuesTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có sân quanh đây'**
+  String get exploreNoVenuesTitle;
+
+  /// No description provided for @exploreNoVenuesBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thử mở rộng bán kính hoặc tìm theo tên sân.'**
+  String get exploreNoVenuesBody;
+
+  /// No description provided for @scanGenericSession.
+  ///
+  /// In vi, this message translates to:
+  /// **'Buổi giao lưu'**
+  String get scanGenericSession;
+
+  /// No description provided for @scanGenericClub.
+  ///
+  /// In vi, this message translates to:
+  /// **'Câu lạc bộ'**
+  String get scanGenericClub;
+
+  /// No description provided for @scanGenericSub.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã {code}'**
+  String scanGenericSub(String code);
+
+  /// No description provided for @scanCodeChecking.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang kiểm tra mã…'**
+  String get scanCodeChecking;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

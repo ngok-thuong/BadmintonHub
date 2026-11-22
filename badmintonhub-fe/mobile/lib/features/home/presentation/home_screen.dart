@@ -8,6 +8,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/mock/canon.dart';
 import '../../../core/mock/providers.dart';
 import '../../../core/ui/ui.dart';
+import '../../auth/data/auth_providers.dart' show authControllerProvider;
+import '../../sessions/data/session_models.dart';
+import '../../sessions/data/sessions_providers.dart';
+import '../../sessions/presentation/widgets/async_states.dart';
 import 'widgets/home_widgets.dart';
 import '../../../l10n/l10n.dart';
 
@@ -17,11 +21,19 @@ class HomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final me = ref.watch(meProvider);
-    final session = ref.watch(tonightSessionProvider);
+    final next = ref.watch(nextSessionProvider);
     final clubs = ref.watch(myClubsProvider);
+    final today = ref.watch(sessionsTodayProvider);
+    final userName = ref.watch(authControllerProvider.select((s) => s.user?.displayName));
+    final Widget hero = switch (next) {
+      AsyncValue(value: final n?) => _TonightHero(session: n.session, roster: n.roster),
+      AsyncValue(hasValue: true) => const _NoSession(),
+      AsyncValue(:final error?) => SessionsError(error: error, onRetry: () => ref.invalidate(nextSessionProvider)),
+      _ => const Skeleton(key: Key('home_next_loading'), height: 260, radius: AppRadius.card),
+    };
     final sections = <Widget>[
       _EloCard(me: me),
-      _TonightHero(session: session),
+      hero,
       _FundPill(onTopup: () => context.push('/clubs/smashers-q7/fund/topup'), onOpen: () => context.go('/clubs/smashers-q7/fund')),
       const _QuickActions(),
       const _FormCard(),
@@ -30,8 +42,8 @@ class HomeScreen extends ConsumerWidget {
     ];
     return RallyPage(
       appBar: RallyAppBar(
-        kicker: '${fmtWeekday(Canon.today)} · ${fmtDate(Canon.today)}',
-        title: context.l10n.homeGreetingEvening('Kiệt'),
+        kicker: '${fmtWeekday(today)} · ${fmtDate(today)}',
+        title: context.l10n.homeGreetingEvening(userName?.split(' ').last ?? 'Kiệt'),
         actions: [
           RallyIconButton(icon: Symbols.qr_code_scanner_rounded, tooltip: context.l10n.homeScanQr, onPressed: () => context.push('/scan')),
           RallyIconButton(icon: Symbols.notifications_rounded, tooltip: context.l10n.commonNotifications, badge: true, onPressed: () => context.go('/notifications')),
@@ -106,12 +118,44 @@ class _EloCard extends StatelessWidget {
       );
 }
 
+/// No upcoming registered session → "Tìm kèo" / "Tạo buổi".
+class _NoSession extends StatelessWidget {
+  const _NoSession();
+  @override
+  Widget build(BuildContext context) => RallyCard(
+        key: const Key('home_no_session'),
+        child: RallyStateView(
+          icon: Symbols.sports_tennis_rounded,
+          title: context.l10n.homeNoSessionTitle,
+          message: context.l10n.homeNoSessionBody,
+          primaryLabel: context.l10n.homeFindSession,
+          onPrimary: () => context.go('/explore'),
+          secondaryLabel: context.l10n.homeCreateSession,
+          onSecondary: () => context.push('/new/session'),
+        ),
+      );
+}
+
+/// Next session I hold a slot in (`GET /me/sessions?filter=registered`).
 class _TonightHero extends StatelessWidget {
-  const _TonightHero({required this.session});
-  final SessionSummary session;
+  const _TonightHero({required this.session, required this.roster});
+  final SessionDto session;
+  final List<Registration> roster;
   @override
   Widget build(BuildContext context) {
-    final n = session.registered.length;
+    final l = context.l10n;
+    final n = session.registeredCount;
+    final today = dayOf(session.start) == dayOf(DateTime.now()) || session.id == Canon.tonight.id;
+    final holders = [...roster.where((r) => r.holdsSlot)]..sort((a, b) => (a.slotNo ?? 99).compareTo(b.slotNo ?? 99));
+    final shown = holders.take(4).toList();
+    final more = n - shown.length;
+    final venueLine = [
+      session.venue?.shortName ?? '',
+      if (session.courtNumbers.isNotEmpty) l.homeCourtsLower(session.courtNumbers),
+      ?session.venue?.districtCode,
+    ].where((x) => x.isNotEmpty).join(' · ');
+    final timeLine = [fmtTimeRange(session.start, session.end), if (!today) '${fmtWeekdayShort(session.start)} ${fmtDate(session.start)}', ?session.shuttleType].join(' · ');
+    final mine = session.myRegistration;
     return RallyTilt(
       maxDeg: 5,
       child: RallyHeroCard(
@@ -132,12 +176,15 @@ class _TonightHero extends StatelessWidget {
                 Row(
                   children: [
                     RallyChip(
-                      label: context.l10n.homeTonight,
+                      label: mine?.status == RegStatus.waitlisted ? l.sessionWaitlistPos(mine!.waitlistPos ?? 1).toUpperCase() : (today ? l.homeTonight : l.homeNextSessionChip),
                       tone: ChipTone.stripe,
                       leading: const PingDot(),
                     ),
                     const SizedBox(width: 8),
-                    LiveCountdown(startHour: session.start.hour, startMinute: session.start.minute, endHour: session.end.hour, endMinute: session.end.minute),
+                    if (session.id == Canon.tonight.id)
+                      LiveCountdown(startHour: session.start.hour, startMinute: session.start.minute, endHour: session.end.hour, endMinute: session.end.minute)
+                    else
+                      LiveCountdown(startAt: session.start, endAt: session.end),
                   ],
                 ),
                 const SizedBox(height: 12),
@@ -146,23 +193,20 @@ class _TonightHero extends StatelessWidget {
                   child: Text(session.title, style: AppText.h2.copyWith(color: Colors.white)),
                 ),
                 const SizedBox(height: 8),
-                _line(Symbols.location_on_rounded, '${session.venue} · ${session.courts} · Q7'),
+                _line(Symbols.location_on_rounded, venueLine),
                 const SizedBox(height: 4),
-                _line(Symbols.alarm_rounded, '${fmtTimeRange(session.start, session.end)} · ${session.shuttle}'),
+                _line(Symbols.alarm_rounded, timeLine),
                 const SizedBox(height: 16),
                 GlassPanel(
                   child: Column(
                     children: [
                       Row(
                         children: [
-                          const InkRingStack(
+                          InkRingStack(
                             children: [
-                              RallyAvatar(initials: 'MH', tint: 0, size: AvatarSize.sm),
-                              RallyAvatar(initials: 'HN', tint: 1, size: AvatarSize.sm),
-                              RallyAvatar(initials: 'BP', tint: 2, size: AvatarSize.sm),
-                              RallyAvatar(initials: 'TK', me: true, size: AvatarSize.sm),
-                              RallyAvatar(initials: '+3', tint: 3, size: AvatarSize.sm),
-                              DashedAddAvatar(),
+                              for (final r in shown) RallyAvatar(initials: r.initials, tint: r.tint, me: r.me, size: AvatarSize.sm),
+                              if (more > 0) RallyAvatar(initials: '+$more', tint: 3, size: AvatarSize.sm),
+                              if (session.slotsLeft > 0) const DashedAddAvatar(),
                             ],
                           ),
                           const Spacer(),
@@ -170,10 +214,13 @@ class _TonightHero extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
                               Text(
-                                fmtMoney(session.feePerPerson(session.capacity)),
+                                fmtMoney(session.feeEstimate),
                                 style: AppText.num(20, color: AppColors.lime400, height: 24 / 20).copyWith(letterSpacing: -.6),
                               ),
-                              Text(context.l10n.homePerPersonFundCovers('150k'), style: AppText.small.copyWith(color: Colors.white60, fontSize: 11, height: 1.5)),
+                              Text(
+                                session.fundSubsidy > 0 ? l.homePerPersonFundCovers('${session.fundSubsidy ~/ 1000}k') : l.homePerPersonEstimate,
+                                style: AppText.small.copyWith(color: Colors.white60, fontSize: 11, height: 1.5),
+                              ),
                             ],
                           ),
                         ],
@@ -182,7 +229,7 @@ class _TonightHero extends StatelessWidget {
                       Row(
                         children: [
                           Expanded(
-                            child: RallyProgressBar(value: n / session.capacity, color: AppColors.lime400, track: Colors.white.withValues(alpha: .12)),
+                            child: RallyProgressBar(value: session.capacity == 0 ? 0 : (n / session.capacity).clamp(0, 1), color: AppColors.lime400, track: Colors.white.withValues(alpha: .12)),
                           ),
                           const SizedBox(width: 8),
                           Text('$n/${session.capacity}', style: AppText.num(12, color: Colors.white)),

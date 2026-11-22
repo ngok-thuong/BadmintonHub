@@ -4,10 +4,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/mock/canon.dart';
 import '../../../core/ui/ui.dart';
 import '../../../l10n/l10n.dart';
+import '../data/api_error.dart';
+import '../data/session_api.dart';
 import '../data/sessions_mock.dart';
+import '../data/sessions_providers.dart';
+import 'widgets/async_states.dart';
 import 'widgets/session_widgets.dart';
 
 enum _View { week, month, list }
@@ -34,6 +37,16 @@ String _dowF(AppLocalizations l, DateTime d) => switch (d.weekday) {
       _ => l.calendarDowSun,
     };
 DateTime _mondayOf(DateTime d) => DateTime(d.year, d.month, d.day - (d.weekday - 1));
+DateTime _monthStart(DateTime d) => DateTime(d.year, d.month);
+DateTime _monthEnd(DateTime d) => DateTime(d.year, d.month + 1, 0);
+DateTime _min(DateTime a, DateTime b) => a.isBefore(b) ? a : b;
+DateTime _max(DateTime a, DateTime b) => a.isAfter(b) ? a : b;
+
+/// ISO-8601 week number.
+int _isoWeek(DateTime d) {
+  final thursday = DateTime(d.year, d.month, d.day + (4 - d.weekday));
+  return (thursday.difference(DateTime(thursday.year)).inDays ~/ 7) + 1;
+}
 
 bool _match(_Filter f, CalSession s) => switch (f) {
       _Filter.all => true,
@@ -58,24 +71,71 @@ class CalendarScreen extends ConsumerStatefulWidget {
 class _CalendarScreenState extends ConsumerState<CalendarScreen> {
   _View _view = _View.week;
   _Filter _filter = _Filter.all;
-  late DateTime _weekStart = _mondayOf(Canon.today);
-  late DateTime _sel = Canon.today;
+  late DateTime _today = ref.read(sessionsTodayProvider);
+  late DateTime _weekStart = _mondayOf(_today);
+  late DateTime _sel = _today;
   int _renderKey = 0;
+  Map<DateTime, List<CalSession>> _data = const {};
+  final _busy = <String>{};
 
-  List<CalSession> _on(DateTime d) => ref.read(sessionsOnProvider(DateTime(d.year, d.month, d.day)));
+  int _diff(DateTime d) => dayOf(d).difference(_today).inDays;
+  List<CalSession> _on(DateTime d) => _data[dayOf(d)] ?? const [];
+
+  /// Visible window: the week's month(s) + the selected month (week / month views) or the next 7 days (list).
+  DayRange get _range => _view == _View.list
+      ? (from: _today, to: _today.add(const Duration(days: 6)))
+      : (from: _min(_monthStart(_weekStart), _monthStart(_sel)), to: _max(_monthEnd(_weekStart.add(const Duration(days: 6))), _monthEnd(_sel)));
 
   void _shiftWeek(int n) => setState(() {
         _weekStart = DateTime(_weekStart.year, _weekStart.month, _weekStart.day + 7 * n);
         _sel = DateTime(_weekStart.year, _weekStart.month, _weekStart.day + (n > 0 ? 0 : 6));
-        if (_mondayOf(Canon.today) == _weekStart) _sel = Canon.today;
+        if (_mondayOf(_today) == _weekStart) _sel = _today;
         _renderKey++;
       });
 
   void _goToday() => setState(() {
-        _weekStart = _mondayOf(Canon.today);
-        _sel = Canon.today;
+        _weekStart = _mondayOf(_today);
+        _sel = _today;
         _renderKey++;
       });
+
+  Future<void> _register(CalSession s, String when) async {
+    final l = context.l10n;
+    if (!s.live) {
+      if (s.kind == CalKind.full) return showRallyToast(context, l.calendarJoinedWaitlist(s.wait + 1), icon: Symbols.queue_rounded);
+      showConfetti(context);
+      return showRallyToast(context, l.calendarReservedToast(s.title, when), icon: Symbols.celebration_rounded);
+    }
+    if (!_busy.add(s.id)) return;
+    setState(() {});
+    try {
+      final r = await ref.read(sessionActionsProvider).register(s.id);
+      if (!mounted) return;
+      if (r.waitlisted) {
+        showRallyToast(context, l.calendarJoinedWaitlist(r.registration.waitlistPos ?? s.wait + 1), icon: Symbols.queue_rounded);
+      } else if (r.pending) {
+        showRallyToast(context, l.sessionRegisterPendingToast, icon: Symbols.hourglass_top_rounded);
+      } else {
+        showConfetti(context);
+        showRallyToast(context, l.calendarReservedToast(s.title, when), icon: Symbols.celebration_rounded);
+      }
+    } on ApiException catch (e) {
+      if (mounted) showRallyToast(context, e.message, icon: Symbols.error_rounded);
+    } finally {
+      _busy.remove(s.id);
+      if (mounted) setState(() {});
+    }
+  }
+
+  Future<void> _cancelTicket(CalSession s) async {
+    final l = context.l10n;
+    try {
+      final free = await ref.read(sessionActionsProvider).cancelMine(s.id);
+      if (mounted) showRallyToast(context, free ? l.sessionCancelledFree : l.sessionCancelledLate, icon: Symbols.event_busy_rounded);
+    } on ApiException catch (e) {
+      if (mounted) showRallyToast(context, e.message, icon: Symbols.error_rounded);
+    }
+  }
 
   void _select(DateTime d) => setState(() {
         _sel = d;
@@ -85,18 +145,31 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    final today = ref.watch(sessionsTodayProvider);
+    if (today != _today) {
+      // Signed in / out while the tab is alive: jump to the new "today".
+      _today = today;
+      _weekStart = _mondayOf(today);
+      _sel = today;
+    }
+    final live = ref.watch(signedInProvider);
+    final async = ref.watch(calendarProvider(_range));
+    _data = async.value ?? (async.isLoading ? _data : const {});
     final weekAll = [for (var i = 0; i < 7; i++) ..._on(_weekStart.add(Duration(days: i)))];
     int count(_Filter f) => weekAll.where((s) => _match(f, s)).length;
 
+    final Widget? status = async.hasError && !async.isLoading
+        ? SessionsError(error: async.error!, onRetry: () => ref.invalidate(calendarProvider(_range)))
+        : (async.isLoading && async.value == null ? const SessionsLoading(hero: false) : null);
     final body = switch (_view) {
-      _View.week => _weekView(context),
-      _View.month => _monthView(context),
-      _View.list => _listView(context),
+      _View.week => _weekView(context, status),
+      _View.month => Column(children: [_monthView(context), if (status != null) ...[const SizedBox(height: 16), status]]),
+      _View.list => status ?? _listView(context),
     };
 
     return RallyPage(
       appBar: RallyAppBar(
-        kicker: l.calendarKicker('47', '11/2026'),
+        kicker: l.calendarKicker('${_isoWeek(_weekStart)}', '${_weekStart.month}/${_weekStart.year}'),
         title: l.calendarTitle,
         actions: [
           RallyIconButton(icon: Symbols.search_rounded, tooltip: l.commonSearch, onPressed: () => context.push('/search')),
@@ -131,7 +204,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
               minWidth: MediaQuery.sizeOf(context).width.clamp(0, AppSpace.maxAppWidth).toDouble(),
               maxWidth: MediaQuery.sizeOf(context).width.clamp(0, AppSpace.maxAppWidth).toDouble(),
               child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.fromLTRB(16, 0, 16, 4), children: [
-                for (final (f, label) in [(_Filter.all, l.commonAll), (_Filter.club, 'CLB Smashers Q7'), (_Filter.mine, l.calendarFilterReserved), (_Filter.slots, l.calendarFilterSlots)]) ...[
+                for (final (f, label) in [(_Filter.all, l.commonAll), (_Filter.club, live ? l.calendarFilterMyClubs : 'CLB Smashers Q7'), (_Filter.mine, l.calendarFilterReserved), (_Filter.slots, l.calendarFilterSlots)]) ...[
                   SelectChip(
                     label: label,
                     count: '${count(f)}',
@@ -166,11 +239,11 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
   }
 
   // ── Week ──
-  Widget _weekView(BuildContext context) {
+  Widget _weekView(BuildContext context, Widget? status) {
     final l = context.l10n;
     final end = _weekStart.add(const Duration(days: 6));
     final ss = _on(_sel).where((s) => _match(_filter, s)).toList()..sort((a, b) => (b.kind == CalKind.mine ? 1 : 0) - (a.kind == CalKind.mine ? 1 : 0));
-    final diff = diffDays(_sel);
+    final diff = _diff(_sel);
     final label = diff == 0 ? l.commonToday : diff == 1 ? l.calendarTomorrow : diff == -1 ? l.calendarYesterday : _dowF(l, _sel);
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       RallyCard(
@@ -188,7 +261,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
             ]),
           ),
           const SizedBox(height: 8),
-          _WeekStrip(weekStart: _weekStart, sel: _sel, sessionsOn: _on, onSelect: _select),
+          _WeekStrip(weekStart: _weekStart, sel: _sel, today: _today, sessionsOn: _on, onSelect: _select),
           const SizedBox(height: 12),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -218,7 +291,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
       ),
       KeyedSubtree(
         key: ValueKey('day$_renderKey'),
-        child: ss.isEmpty ? _Empty(day: _sel, filtered: _filter != _Filter.all) : Column(children: [for (var i = 0; i < ss.length; i++) _card(context, ss[i], _sel, i)]),
+        child: status ?? (ss.isEmpty ? _Empty(day: _sel, filtered: _filter != _Filter.all) : Column(children: [for (var i = 0; i < ss.length; i++) _card(context, ss[i], _sel, i)])),
       ),
     ]);
   }
@@ -236,15 +309,15 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
   // ── Month ──
   Widget _monthView(BuildContext context) {
     final l = context.l10n;
-    final first = DateTime(2026, 11, 1);
+    final first = _monthStart(_sel);
     final lead = first.weekday - 1;
     var total = 0;
     final cells = <Widget>[for (var i = 0; i < lead; i++) const SizedBox()];
-    for (var day = 1; day <= 30; day++) {
-      final d = DateTime(2026, 11, day);
+    for (var day = 1; day <= _monthEnd(first).day; day++) {
+      final d = DateTime(first.year, first.month, day);
       final ss = _on(d);
       total += ss.length;
-      final diff = diffDays(d);
+      final diff = _diff(d);
       cells.add(_MonthCell(
         day: day,
         today: diff == 0,
@@ -261,7 +334,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
     }
     return RallyCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        SectionHeader(title: l.calendarMonthTitle('11/2026'), icon: Symbols.calendar_month_rounded, trailing: Text(l.calendarSessionCount(total), style: AppText.small.copyWith(fontWeight: FontWeight.w600))),
+        SectionHeader(title: l.calendarMonthTitle('${first.month}/${first.year}'), icon: Symbols.calendar_month_rounded, trailing: Text(l.calendarSessionCount(total), style: AppText.small.copyWith(fontWeight: FontWeight.w600))),
         Row(children: [
           for (final h in _dowShort(l)) Expanded(child: Center(child: Padding(padding: const EdgeInsets.symmetric(vertical: 4), child: Text(h, style: AppText.micro)))),
         ]),
@@ -287,7 +360,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
     final out = <Widget>[];
     var n = 0;
     for (var i = 0; i < 7; i++) {
-      final d = Canon.today.add(Duration(days: i));
+      final d = _today.add(Duration(days: i));
       final ss = _on(d).where((s) => _match(_filter, s)).toList();
       if (ss.isEmpty) continue;
       out.add(Padding(
@@ -304,18 +377,18 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
         out.add(_card(context, s, d, n++));
       }
     }
-    return KeyedSubtree(key: ValueKey('list$_renderKey'), child: Column(children: out.isEmpty ? [_Empty(day: Canon.today, filtered: _filter != _Filter.all)] : out));
+    return KeyedSubtree(key: ValueKey('list$_renderKey'), child: Column(children: out.isEmpty ? [_Empty(day: _today, filtered: _filter != _Filter.all)] : out));
   }
 
   Widget _card(BuildContext context, CalSession s, DateTime d, int idx) {
-    final diff = diffDays(d);
+    final diff = _diff(d);
     final h = s.startHour;
     final l = context.l10n;
     final when = diff == 0 ? (h < 12 ? l.calendarThisMorning : h < 18 ? l.calendarThisAfternoon : l.calendarTonight) : '${fmtWeekdayShort(d)} ${_ddmm(d)}';
     final Widget card = switch (s.kind) {
-      CalKind.mine => _MineCard(s: s, when: when, onMenu: () => _openMenu(context, s)),
+      CalKind.mine => _MineCard(s: s, when: when, onMenu: () => _openMenu(context, s, when)),
       CalKind.past => _PastCard(s: s, when: when),
-      _ => _OtherCard(s: s, when: when),
+      _ => _OtherCard(s: s, when: when, busy: _busy.contains(s.id), onRegister: () => _register(s, when)),
     };
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
@@ -323,12 +396,12 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
     );
   }
 
-  void _openMenu(BuildContext context, CalSession s) {
+  void _openMenu(BuildContext context, CalSession s, String when) {
     final l = context.l10n;
     showRallySheet<void>(
       context,
       title: s.title,
-      subtitle: '${l.commonToday} · ${s.time} · Sân Tân Phong',
+      subtitle: s.live ? '$when · ${s.time} · ${s.venue}' : '${l.commonToday} · ${s.time} · Sân Tân Phong',
       child: Builder(builder: (ctx) {
         void close(String msg, IconData icon) {
           Navigator.of(ctx).pop();
@@ -343,7 +416,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
             trailing: const Icon(Symbols.chevron_right_rounded, color: AppColors.muted),
             onTap: () {
               Navigator.of(ctx).pop();
-              context.push('/sessions/tonight');
+              context.push('/sessions/${s.id}');
             },
           ),
           RallyListRow(leading: const IconTile(icon: Symbols.event_rounded), title: l.calendarMenuAddToCalendar, onTap: () => close(l.calendarMenuAddedToCalendar, Symbols.event_rounded)),
@@ -351,7 +424,11 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
           RallyListRow(
             leading: const IconTile(icon: Symbols.event_busy_rounded, bg: AppColors.coral100, fg: AppColors.coral600),
             title: l.calendarMenuCancelTicket,
-            onTap: () => close(l.calendarMenuCancelTicketHint, Symbols.event_busy_rounded),
+            onTap: () {
+              if (!s.live) return close(l.calendarMenuCancelTicketHint, Symbols.event_busy_rounded);
+              Navigator.of(ctx).pop();
+              _cancelTicket(s);
+            },
           ),
         ]);
       }),
@@ -360,8 +437,8 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
 }
 
 class _WeekStrip extends StatelessWidget {
-  const _WeekStrip({required this.weekStart, required this.sel, required this.sessionsOn, required this.onSelect});
-  final DateTime weekStart, sel;
+  const _WeekStrip({required this.weekStart, required this.sel, required this.today, required this.sessionsOn, required this.onSelect});
+  final DateTime weekStart, sel, today;
   final List<CalSession> Function(DateTime) sessionsOn;
   final ValueChanged<DateTime> onSelect;
 
@@ -409,7 +486,7 @@ class _WeekStrip extends StatelessWidget {
   }
 
   Widget _day(AppLocalizations l, DateTime d, bool selected) {
-    final diff = diffDays(d);
+    final diff = dayOf(d).difference(today).inDays;
     final sun = d.weekday == DateTime.sunday;
     final ss = sessionsOn(d);
     final numColor = selected ? Colors.white : sun ? AppColors.coral500 : diff == 0 ? AppColors.court600 : diff < 0 ? AppColors.ink400 : AppColors.ink900;
@@ -542,13 +619,13 @@ class _MineCard extends StatelessWidget {
               constraints: BoxConstraints(minWidth: c.maxWidth),
               child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                 Row(children: [
-                  RallyChip(label: l.calendarReservedSlot('4'), icon: Symbols.check_circle_rounded, tone: ChipTone.stripe),
+                  RallyChip(label: l.calendarReservedSlot('${s.slotNo ?? 4}'), icon: Symbols.check_circle_rounded, tone: ChipTone.stripe),
                   const SizedBox(width: 8),
                   GlassNumChip(label: '$when · ${s.time}', icon: Symbols.schedule_rounded),
                   const SizedBox(width: 8),
                 ]),
                 Row(children: [
-                  SquareIconBtn(icon: Symbols.qr_code_2_rounded, tooltip: l.calendarInviteQr, size: 32, bg: AppColors.lime400.withValues(alpha: .14), fg: AppColors.lime400, onTap: () => context.push('/sessions/tonight/invite')),
+                  SquareIconBtn(icon: Symbols.qr_code_2_rounded, tooltip: l.calendarInviteQr, size: 32, bg: AppColors.lime400.withValues(alpha: .14), fg: AppColors.lime400, onTap: () => context.push('/sessions/${s.id}/invite')),
                   const SizedBox(width: 8),
                   SquareIconBtn(icon: Symbols.more_vert_rounded, tooltip: l.commonOptions, size: 32, glass: false, onTap: onMenu),
                 ]),
@@ -558,7 +635,7 @@ class _MineCard extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         GestureDetector(
-          onTap: () => context.push('/sessions/tonight'),
+          onTap: () => context.push('/sessions/${s.id}'),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(s.title, style: AppText.h2.copyWith(color: Colors.white, height: 1.2)),
             const SizedBox(height: 4),
@@ -566,7 +643,7 @@ class _MineCard extends StatelessWidget {
               const Icon(Symbols.location_on_rounded, size: 16, color: AppColors.lime400),
               const SizedBox(width: 6),
               Flexible(child: Text(s.venue, style: AppText.body.copyWith(fontSize: 13, color: Colors.white70, height: 1.5), overflow: TextOverflow.ellipsis)),
-              Text(' · ${s.dist}', style: AppText.smallStrong.copyWith(color: AppColors.lime400, fontSize: 13)),
+              if (s.dist.isNotEmpty) Text(' · ${s.dist}', style: AppText.smallStrong.copyWith(color: AppColors.lime400, fontSize: 13)),
             ]),
           ]),
         ),
@@ -591,13 +668,15 @@ class _MineCard extends StatelessWidget {
             FullProgress(value: s.filled / s.cap, color: AppColors.lime400, track: Colors.white.withValues(alpha: .12)),
             const SizedBox(height: 12),
             Row(children: [
-              const AvatarStack(onDark: true, avatars: [
-                RallyAvatar(initials: 'MH', tint: 0, size: AvatarSize.sm),
-                RallyAvatar(initials: 'HN', tint: 1, size: AvatarSize.sm),
-                RallyAvatar(initials: 'BP', tint: 2, size: AvatarSize.sm),
-                RallyAvatar(initials: 'TK', me: true, size: AvatarSize.sm),
-                RallyAvatar(initials: '+3', tint: 3, size: AvatarSize.sm),
-              ]),
+              // TODO(api): /me/sessions has no roster preview; live cards skip the avatar stack.
+              if (!s.live)
+                const AvatarStack(onDark: true, avatars: [
+                  RallyAvatar(initials: 'MH', tint: 0, size: AvatarSize.sm),
+                  RallyAvatar(initials: 'HN', tint: 1, size: AvatarSize.sm),
+                  RallyAvatar(initials: 'BP', tint: 2, size: AvatarSize.sm),
+                  RallyAvatar(initials: 'TK', me: true, size: AvatarSize.sm),
+                  RallyAvatar(initials: '+3', tint: 3, size: AvatarSize.sm),
+                ]),
               const Spacer(),
               Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
                 Text(l.calendarEstimatePerPerson, style: AppText.small.copyWith(color: Colors.white60, fontSize: 11, height: 1.5)),
@@ -608,7 +687,7 @@ class _MineCard extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         Row(children: [
-          Expanded(child: RallyButton(label: l.calendarDetailCheckIn, icon: Symbols.how_to_reg_rounded, variant: ButtonVariant.lime, onPressed: () => context.push('/sessions/tonight'))),
+          Expanded(child: RallyButton(label: l.calendarDetailCheckIn, icon: Symbols.how_to_reg_rounded, variant: ButtonVariant.lime, onPressed: () => context.push('/sessions/${s.id}'))),
           const SizedBox(width: 8),
           SquareIconBtn(icon: Symbols.near_me_rounded, tooltip: l.calendarDirections, onTap: () => showRallyToast(context, l.calendarOpenMaps(s.venue), icon: Symbols.near_me_rounded)),
           const SizedBox(width: 8),
@@ -635,18 +714,20 @@ class _PastCard extends StatelessWidget {
           Text(s.title, style: AppText.h3),
           Text(l.calendarPastMeta(s.club, s.venue, s.filled, s.cap), style: AppText.small),
           const SizedBox(height: 12),
-          RallyButton(label: l.calendarResultsElo, icon: Symbols.leaderboard_rounded, variant: ButtonVariant.ghost, size: ButtonSize.sm, expand: true, onPressed: () => context.go('/clubs/smashers-q7/leaderboard')),
+          RallyButton(label: l.calendarResultsElo, icon: Symbols.leaderboard_rounded, variant: ButtonVariant.ghost, size: ButtonSize.sm, expand: true, onPressed: () => context.go('/clubs/${s.clubId ?? 'smashers-q7'}/leaderboard')),
         ]),
       );
   }
 }
 
 class _OtherCard extends StatelessWidget {
-  const _OtherCard({required this.s, required this.when});
+  const _OtherCard({required this.s, required this.when, required this.onRegister, this.busy = false});
   final CalSession s;
   final String when;
+  final VoidCallback onRegister;
+  final bool busy;
 
-  String get _venueId => s.venue.contains('Thần Sơn') ? 'than-son' : s.venue.contains('Kỳ Hòa') ? 'ky-hoa' : 'tan-phong';
+  String get _venueId => s.venueId ?? (s.venue.contains('Thần Sơn') ? 'than-son' : s.venue.contains('Kỳ Hòa') ? 'ky-hoa' : 'tan-phong');
 
   @override
   Widget build(BuildContext context) {
@@ -684,7 +765,7 @@ class _OtherCard extends StatelessWidget {
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const Padding(padding: EdgeInsets.only(top: 1), child: Icon(Symbols.location_on_rounded, size: 14, color: AppColors.muted)),
           const SizedBox(width: 4),
-          Expanded(child: Text('${s.venue} · ${s.addr} · ${s.dist}', style: AppText.small)),
+          Expanded(child: Text([s.venue, s.addr, s.dist].where((x) => x.isNotEmpty).join(' · '), style: AppText.small)),
         ]),
         const SizedBox(height: 12),
         RallyCard(
@@ -707,27 +788,15 @@ class _OtherCard extends StatelessWidget {
         const SizedBox(height: 12),
         Row(children: [
           Expanded(
-            child: full
-                ? RallyButton(
-                    label: l.calendarJoinWaitlist,
-                    icon: Symbols.queue_rounded,
-                    variant: ButtonVariant.ink,
-                    size: ButtonSize.sm,
-                    onPressed: () => showRallyToast(context, l.calendarJoinedWaitlist(s.wait + 1), icon: Symbols.queue_rounded),
-                  )
-                : RallyButton(
-                    label: l.calendarRegisterFee(fmtMoney(s.fee)),
-                    icon: Symbols.add_task_rounded,
-                    size: ButtonSize.sm,
-                    onPressed: () {
-                      showConfetti(context);
-                      showRallyToast(context, l.calendarReservedToast(s.title, when), icon: Symbols.celebration_rounded);
-                    },
-                  ),
+            child: s.waitlisted
+                ? RallyButton(label: l.calendarOnWaitlist, icon: Symbols.hourglass_top_rounded, variant: ButtonVariant.ghost, size: ButtonSize.sm, onPressed: () => context.push('/sessions/${s.id}'))
+                : full
+                    ? RallyButton(label: l.calendarJoinWaitlist, icon: Symbols.queue_rounded, variant: ButtonVariant.ink, size: ButtonSize.sm, loading: busy, onPressed: onRegister)
+                    : RallyButton(label: l.calendarRegisterFee(fmtMoney(s.fee)), icon: Symbols.add_task_rounded, size: ButtonSize.sm, loading: busy, onPressed: onRegister),
           ),
           const SizedBox(width: 8),
           if (s.isClub && s.kind != CalKind.open)
-            RallyButton(label: l.calendarDetail, variant: ButtonVariant.ghost, size: ButtonSize.sm, onPressed: () => context.push('/sessions/tonight'))
+            RallyButton(label: l.calendarDetail, variant: ButtonVariant.ghost, size: ButtonSize.sm, onPressed: () => context.push('/sessions/${s.id}'))
           else
             RallyButton(label: l.calendarViewVenue, icon: Symbols.stadium_rounded, variant: ButtonVariant.ghost, size: ButtonSize.sm, onPressed: () => context.push('/venues/$_venueId')),
         ]),

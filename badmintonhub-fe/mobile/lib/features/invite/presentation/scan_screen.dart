@@ -1,6 +1,8 @@
 // QR scanner — mirrors prototype/pages/invite/scan.html (dark, full screen; allowed by DESIGN-SYSTEM §2.3).
 // No camera package yet: simulated camera backdrop + "Camera sẽ có ở bản app thật". Simulated scans,
 // 6-char manual code (32-char alphabet). 8QXK2M → /s/8QXK2M; Q7SMSH / PMH6AM / TDCLUB → /c/<code>.
+// Scans accept only https://smashclub.app/s|c/<code> (BR-10-19); manual codes are checked with GET /invites/{code}
+// (CANON demo codes resolve locally when signed out).
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -11,6 +13,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../../core/ui/ui.dart';
+import '../../sessions/data/api_error.dart';
+import '../data/invite_api.dart';
 import '../data/invite_mock.dart';
 import 'widgets/invite_code_field.dart';
 import 'widgets/scan_viewfinder.dart';
@@ -64,7 +68,16 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
 
   // ── Scan results ──
   void _handle(String text) {
-    final target = ref.read(inviteLookupProvider)(text);
+    final link = parseInviteLink(text);
+    final InviteTarget? target = link == null
+        ? null
+        : (InviteMock.targets[link.code] ??
+            InviteTarget(
+              code: link.code,
+              kind: link.kind,
+              name: link.kind == InviteKind.session ? context.l10n.scanGenericSession : context.l10n.scanGenericClub,
+              sub: context.l10n.scanGenericSub(link.code),
+            ));
     if (target == null) {
       showRallyToast(context, context.l10n.scanNotSmashClub, icon: Symbols.qr_code_2_rounded);
       HapticFeedback.heavyImpact();
@@ -117,8 +130,24 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
     HapticFeedback.selectionClick();
   }
 
-  void _lookup(String c) {
-    final hit = InviteMock.targets[c];
+  Future<void> _lookup(String c) async {
+    InviteTarget? hit;
+    setState(() {
+      _msg = context.l10n.scanCodeChecking;
+      _msgColor = null;
+    });
+    try {
+      hit = await ref.read(inviteResolverProvider)(c);
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _msg = e.message;
+        _msgColor = const Color(0xFFFF8A80);
+      });
+      showRallyToast(context, e.message, icon: Symbols.error_rounded);
+      return;
+    }
+    if (!mounted || _code.text.length != 6) return;
     if (hit != null) {
       setState(() {
         _codeState = CodeFieldState.ok;

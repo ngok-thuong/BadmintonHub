@@ -54,9 +54,12 @@ class ExploreVenueCard extends StatelessWidget {
                   Positioned(
                     left: 8,
                     top: 8,
+                    // free < 0: unknown (live catalogue, booking is P1) → no availability chip.
                     child: free > 0
                         ? RallyChip(label: context.l10n.exploreCardFreeTonight(free), tone: ChipTone.lime, leading: const LiveDot(color: AppColors.ink900, size: 5))
-                        : RallyChip(label: context.l10n.exploreCardFullTonight, tone: ChipTone.coral),
+                        : free == 0
+                            ? RallyChip(label: context.l10n.exploreCardFullTonight, tone: ChipTone.coral)
+                            : const SizedBox.shrink(),
                   ),
                   Positioned(right: 8, top: 8, child: RallyChip(label: fmtKm(venue.distanceKm), tone: ChipTone.glass)),
                   if (extra.badge != null)

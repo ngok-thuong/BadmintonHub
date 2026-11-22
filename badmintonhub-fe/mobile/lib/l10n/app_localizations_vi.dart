@@ -7430,4 +7430,262 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get homeEnded => 'Đã kết thúc';
+
+  @override
+  String get sessionLoading => 'Đang tải…';
+
+  @override
+  String get sessionLoadErrorTitle => 'Không tải được dữ liệu';
+
+  @override
+  String get sessionLoadErrorBody => 'Đã có lỗi xảy ra. Thử lại sau ít phút.';
+
+  @override
+  String get sessionRegisterPendingToast => 'Đã gửi yêu cầu · chờ Ban chuyên môn duyệt';
+
+  @override
+  String sessionRegisteredToast(int slot) {
+    return 'Đã giữ slot #$slot · hẹn gặp ở sân!';
+  }
+
+  @override
+  String sessionWaitlistedToast(int pos) {
+    return 'Buổi đã đủ · bạn đang ở hàng chờ #$pos';
+  }
+
+  @override
+  String get sessionCancelledFree => 'Đã hủy vé · không mất phí';
+
+  @override
+  String get sessionCancelledLate => 'Đã hủy vé · quá hạn hủy miễn phí nên có thể mất phí';
+
+  @override
+  String get sessionFullTitle => 'Buổi đã đủ người';
+
+  @override
+  String get sessionFullWaitlistHint => 'Vào hàng chờ để tự động lên slot khi có người hủy.';
+
+  @override
+  String get sessionDetailJoinWaitlist => 'Vào hàng chờ';
+
+  @override
+  String get sessionDetailRegister => 'Đăng ký';
+
+  @override
+  String get sessionLeaveWaitlistTitle => 'Rời hàng chờ?';
+
+  @override
+  String get sessionLeaveWaitlist => 'Rời hàng chờ';
+
+  @override
+  String sessionCancelBodyFreePrefix(String time) {
+    return 'Bạn đang hủy trước $time nên ';
+  }
+
+  @override
+  String sessionCancelBodyLatePrefix(String time) {
+    return 'Đã quá hạn hủy miễn phí ($time) nên ';
+  }
+
+  @override
+  String get sessionCancelBodyLate => 'có thể mất phí';
+
+  @override
+  String get sessionCancelBodySuffix => '. Slot sẽ mở lại cho người trong hàng chờ.';
+
+  @override
+  String get sessionCheckInDone => 'Check-in thành công';
+
+  @override
+  String sessionTimeToday(String time) {
+    return '$time hôm nay';
+  }
+
+  @override
+  String sessionCountdownDays(int days) {
+    return 'Còn $days ngày';
+  }
+
+  @override
+  String get sessionStatusFull => 'ĐÃ ĐỦ NGƯỜI';
+
+  @override
+  String get sessionStatusClosed => 'ĐÃ ĐÓNG ĐĂNG KÝ';
+
+  @override
+  String get sessionStatusCancelled => 'ĐÃ HỦY';
+
+  @override
+  String get sessionUnranked => 'Giao hữu';
+
+  @override
+  String get sessionAudienceMembersOnly => 'Chỉ thành viên';
+
+  @override
+  String get sessionAudienceNoGuests => 'Không nhận khách';
+
+  @override
+  String get sessionGuestsAnyElo => 'Mọi trình độ';
+
+  @override
+  String sessionCancelledReason(String reason) {
+    return 'Lý do hủy: $reason';
+  }
+
+  @override
+  String sessionSlotsLeftChip(int count) {
+    return 'Còn $count slot';
+  }
+
+  @override
+  String get sessionDetailInviteHint => 'Mã 6 ký tự · người chơi quét và tự giữ slot';
+
+  @override
+  String get sessionRosterEmpty => 'Chưa có ai đăng ký. Chia sẻ mã mời để mọi người giữ slot.';
+
+  @override
+  String sessionWaitlistEmptyHint(int cap, int max) {
+    return 'Khi đủ $cap slot, người đăng ký sau sẽ vào hàng chờ (tối đa $max) và tự động lên theo thứ tự khi có người hủy.';
+  }
+
+  @override
+  String get sessionWaitlistOff => 'Buổi này không mở hàng chờ.';
+
+  @override
+  String get sessionNoExpenses => 'Chưa nhập chi phí cho buổi này.';
+
+  @override
+  String get sessionFixedFeeNote => 'Phí cố định mỗi người';
+
+  @override
+  String sessionSplitSuffix(int hours) {
+    return ' ($hours tiếng) không mất phí.';
+  }
+
+  @override
+  String get sessionNotRegistered => 'Chưa đăng ký';
+
+  @override
+  String sessionWaitlistPos(int pos) {
+    return 'Hàng chờ #$pos';
+  }
+
+  @override
+  String get sessionGuest => 'Khách';
+
+  @override
+  String get calendarFilterMyClubs => 'CLB của tôi';
+
+  @override
+  String get calendarOnWaitlist => 'Đang ở hàng chờ';
+
+  @override
+  String get sessionInviteCostEstimate => 'ước tính, chốt sau buổi';
+
+  @override
+  String sessionInviteActHeldLive(int slot) {
+    return 'Giữ slot #$slot';
+  }
+
+  @override
+  String sessionInviteActWaitlistedLive(int pos) {
+    return 'Vào hàng chờ #$pos';
+  }
+
+  @override
+  String get sessionJoinTakenSlot => 'Đã có người';
+
+  @override
+  String get sessionJoinExpiredGeneric => 'Mã đã hết hạn, bị huỷ hoặc buổi đã đóng đăng ký.';
+
+  @override
+  String get sessionJoinOrganiser => 'người tổ chức';
+
+  @override
+  String sessionJoinSlotsLeftCap(int left, int cap) {
+    return 'CÒN $left/$cap SLOT';
+  }
+
+  @override
+  String sessionJoinCondSlotsLeftCap(int left, int cap) {
+    return 'Còn $left/$cap slot';
+  }
+
+  @override
+  String get sessionJoinFindClub => 'Tìm CLB và gửi yêu cầu tham gia';
+
+  @override
+  String get sessionJoinCondSignIn => 'Bạn chưa đăng nhập';
+
+  @override
+  String get sessionJoinCondSignInSub => 'Đăng nhập để kiểm tra điều kiện và giữ slot';
+
+  @override
+  String get sessionJoinSignInToHold => 'Đăng nhập để giữ slot';
+
+  @override
+  String sessionCreateHostMeta(int count) {
+    return '$count thành viên';
+  }
+
+  @override
+  String get sessionCreatePickVenueTitle => 'Chọn sân';
+
+  @override
+  String get sessionCreateNoVenues => 'Chưa tìm thấy sân nào gần bạn.';
+
+  @override
+  String get sessionCreateVenueRequired => 'Chọn sân cho buổi chơi';
+
+  @override
+  String get sessionCreateNoManagedClubs => 'Bạn chưa quản lý CLB nào';
+
+  @override
+  String get sessionCreateNoManagedClubsHint => 'Chỉ Chủ nhiệm và Ban chuyên môn mới tạo được buổi. Lập CLB mới hoặc tìm kèo để chơi.';
+
+  @override
+  String get sessionCreateCreateClub => 'Lập CLB';
+
+  @override
+  String get homeNoSessionTitle => 'Chưa có buổi nào sắp tới';
+
+  @override
+  String get homeNoSessionBody => 'Tìm kèo hợp trình độ gần bạn hoặc tạo buổi cho CLB.';
+
+  @override
+  String get homeFindSession => 'Tìm kèo';
+
+  @override
+  String get homeCreateSession => 'Tạo buổi';
+
+  @override
+  String homeCourtsLower(String courts) {
+    return 'sân $courts';
+  }
+
+  @override
+  String get homeNextSessionChip => 'BUỔI SẮP TỚI';
+
+  @override
+  String get homePerPersonEstimate => 'mỗi người · ước tính';
+
+  @override
+  String get exploreNoVenuesTitle => 'Chưa có sân quanh đây';
+
+  @override
+  String get exploreNoVenuesBody => 'Thử mở rộng bán kính hoặc tìm theo tên sân.';
+
+  @override
+  String get scanGenericSession => 'Buổi giao lưu';
+
+  @override
+  String get scanGenericClub => 'Câu lạc bộ';
+
+  @override
+  String scanGenericSub(String code) {
+    return 'Mã $code';
+  }
+
+  @override
+  String get scanCodeChecking => 'Đang kiểm tra mã…';
 }

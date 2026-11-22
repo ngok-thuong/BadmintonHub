@@ -5782,5 +5782,214 @@
     }
   },
   "homeLive": "Đang diễn ra",
-  "homeEnded": "Đã kết thúc"
+  "homeEnded": "Đã kết thúc",
+  "sessionLoading": "Đang tải…",
+  "sessionLoadErrorTitle": "Không tải được dữ liệu",
+  "sessionLoadErrorBody": "Đã có lỗi xảy ra. Thử lại sau ít phút.",
+  "sessionRegisterPendingToast": "Đã gửi yêu cầu · chờ Ban chuyên môn duyệt",
+  "sessionRegisteredToast": "Đã giữ slot #{slot} · hẹn gặp ở sân!",
+  "@sessionRegisteredToast": {
+    "placeholders": {
+      "slot": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionWaitlistedToast": "Buổi đã đủ · bạn đang ở hàng chờ #{pos}",
+  "@sessionWaitlistedToast": {
+    "placeholders": {
+      "pos": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionCancelledFree": "Đã hủy vé · không mất phí",
+  "sessionCancelledLate": "Đã hủy vé · quá hạn hủy miễn phí nên có thể mất phí",
+  "sessionFullTitle": "Buổi đã đủ người",
+  "sessionFullWaitlistHint": "Vào hàng chờ để tự động lên slot khi có người hủy.",
+  "sessionDetailJoinWaitlist": "Vào hàng chờ",
+  "sessionDetailRegister": "Đăng ký",
+  "sessionLeaveWaitlistTitle": "Rời hàng chờ?",
+  "sessionLeaveWaitlist": "Rời hàng chờ",
+  "sessionCancelBodyFreePrefix": "Bạn đang hủy trước {time} nên ",
+  "@sessionCancelBodyFreePrefix": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionCancelBodyLatePrefix": "Đã quá hạn hủy miễn phí ({time}) nên ",
+  "@sessionCancelBodyLatePrefix": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionCancelBodyLate": "có thể mất phí",
+  "sessionCancelBodySuffix": ". Slot sẽ mở lại cho người trong hàng chờ.",
+  "sessionCheckInDone": "Check-in thành công",
+  "sessionTimeToday": "{time} hôm nay",
+  "@sessionTimeToday": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionCountdownDays": "Còn {days} ngày",
+  "@sessionCountdownDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionStatusFull": "ĐÃ ĐỦ NGƯỜI",
+  "sessionStatusClosed": "ĐÃ ĐÓNG ĐĂNG KÝ",
+  "sessionStatusCancelled": "ĐÃ HỦY",
+  "sessionUnranked": "Giao hữu",
+  "sessionAudienceMembersOnly": "Chỉ thành viên",
+  "sessionAudienceNoGuests": "Không nhận khách",
+  "sessionGuestsAnyElo": "Mọi trình độ",
+  "sessionCancelledReason": "Lý do hủy: {reason}",
+  "@sessionCancelledReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionSlotsLeftChip": "Còn {count} slot",
+  "@sessionSlotsLeftChip": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionDetailInviteHint": "Mã 6 ký tự · người chơi quét và tự giữ slot",
+  "sessionRosterEmpty": "Chưa có ai đăng ký. Chia sẻ mã mời để mọi người giữ slot.",
+  "sessionWaitlistEmptyHint": "Khi đủ {cap} slot, người đăng ký sau sẽ vào hàng chờ (tối đa {max}) và tự động lên theo thứ tự khi có người hủy.",
+  "@sessionWaitlistEmptyHint": {
+    "placeholders": {
+      "cap": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionWaitlistOff": "Buổi này không mở hàng chờ.",
+  "sessionNoExpenses": "Chưa nhập chi phí cho buổi này.",
+  "sessionFixedFeeNote": "Phí cố định mỗi người",
+  "sessionSplitSuffix": " ({hours} tiếng) không mất phí.",
+  "@sessionSplitSuffix": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionNotRegistered": "Chưa đăng ký",
+  "sessionWaitlistPos": "Hàng chờ #{pos}",
+  "@sessionWaitlistPos": {
+    "placeholders": {
+      "pos": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionGuest": "Khách",
+  "calendarFilterMyClubs": "CLB của tôi",
+  "calendarOnWaitlist": "Đang ở hàng chờ",
+  "sessionInviteCostEstimate": "ước tính, chốt sau buổi",
+  "sessionInviteActHeldLive": "Giữ slot #{slot}",
+  "@sessionInviteActHeldLive": {
+    "placeholders": {
+      "slot": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionInviteActWaitlistedLive": "Vào hàng chờ #{pos}",
+  "@sessionInviteActWaitlistedLive": {
+    "placeholders": {
+      "pos": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionJoinTakenSlot": "Đã có người",
+  "sessionJoinExpiredGeneric": "Mã đã hết hạn, bị huỷ hoặc buổi đã đóng đăng ký.",
+  "sessionJoinOrganiser": "người tổ chức",
+  "sessionJoinSlotsLeftCap": "CÒN {left}/{cap} SLOT",
+  "@sessionJoinSlotsLeftCap": {
+    "placeholders": {
+      "left": {
+        "type": "int"
+      },
+      "cap": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionJoinCondSlotsLeftCap": "Còn {left}/{cap} slot",
+  "@sessionJoinCondSlotsLeftCap": {
+    "placeholders": {
+      "left": {
+        "type": "int"
+      },
+      "cap": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionJoinFindClub": "Tìm CLB và gửi yêu cầu tham gia",
+  "sessionJoinCondSignIn": "Bạn chưa đăng nhập",
+  "sessionJoinCondSignInSub": "Đăng nhập để kiểm tra điều kiện và giữ slot",
+  "sessionJoinSignInToHold": "Đăng nhập để giữ slot",
+  "sessionCreateHostMeta": "{count} thành viên",
+  "@sessionCreateHostMeta": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionCreatePickVenueTitle": "Chọn sân",
+  "sessionCreateNoVenues": "Chưa tìm thấy sân nào gần bạn.",
+  "sessionCreateVenueRequired": "Chọn sân cho buổi chơi",
+  "sessionCreateNoManagedClubs": "Bạn chưa quản lý CLB nào",
+  "sessionCreateNoManagedClubsHint": "Chỉ Chủ nhiệm và Ban chuyên môn mới tạo được buổi. Lập CLB mới hoặc tìm kèo để chơi.",
+  "sessionCreateCreateClub": "Lập CLB",
+  "homeNoSessionTitle": "Chưa có buổi nào sắp tới",
+  "homeNoSessionBody": "Tìm kèo hợp trình độ gần bạn hoặc tạo buổi cho CLB.",
+  "homeFindSession": "Tìm kèo",
+  "homeCreateSession": "Tạo buổi",
+  "homeCourtsLower": "sân {courts}",
+  "@homeCourtsLower": {
+    "placeholders": {
+      "courts": {
+        "type": "String"
+      }
+    }
+  },
+  "homeNextSessionChip": "BUỔI SẮP TỚI",
+  "homePerPersonEstimate": "mỗi người · ước tính",
+  "exploreNoVenuesTitle": "Chưa có sân quanh đây",
+  "exploreNoVenuesBody": "Thử mở rộng bán kính hoặc tìm theo tên sân.",
+  "scanGenericSession": "Buổi giao lưu",
+  "scanGenericClub": "Câu lạc bộ",
+  "scanGenericSub": "Mã {code}",
+  "@scanGenericSub": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "scanCodeChecking": "Đang kiểm tra mã…"
 }

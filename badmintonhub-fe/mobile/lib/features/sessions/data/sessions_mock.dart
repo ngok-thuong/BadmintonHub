@@ -20,13 +20,36 @@ class CalSession {
     this.wait = 0,
     this.elo,
     this.note,
+    this.id = 'tonight',
+    this.venueId,
+    this.slotNo,
+    this.clubId,
+    this.clubFlag,
+    this.waitlisted = false,
+    this.live = false,
   });
   final CalKind kind;
   final String club, title, time, venue, addr, dist;
   final int filled, cap, fee, wait;
   final String? elo, note;
 
-  bool get isClub => club == 'CLB Smashers Q7';
+  /// Route id (`/sessions/:id`); CANON mock cards all open the "tonight" session.
+  final String id;
+  final String? venueId, clubId;
+
+  /// My slot number when [kind] is [CalKind.mine].
+  final int? slotNo;
+
+  /// API: belongs to one of my clubs (mock: derived from the club name).
+  final bool? clubFlag;
+
+  /// I'm on this session's waitlist.
+  final bool waitlisted;
+
+  /// Built from the API (actions call the backend instead of the prototype toasts).
+  final bool live;
+
+  bool get isClub => clubFlag ?? club == 'CLB Smashers Q7';
   bool get hasSlot => kind != CalKind.past && filled < cap;
   int get startHour => int.parse(time.split(':').first);
 }

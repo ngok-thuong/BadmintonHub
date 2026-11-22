@@ -1,6 +1,7 @@
 // Chi tiết sân — mirrors prototype/pages/explore/venue-detail.html.
 // 3D court hero, venue info + prices, amenities, booking timeline (courts × 30-min slots) with an animated total,
 // open session at the venue, reviews. Sticky CTA → /new/session.
+// Signed in: venue facts from GET /venues/{id}; slot timeline (booking, P1) and reviews stay mock.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -8,7 +9,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/mock/canon.dart';
 import '../../../core/mock/providers.dart';
 import '../../../core/ui/ui.dart';
+import '../../sessions/presentation/widgets/async_states.dart';
 import '../data/explore_mock.dart';
+import '../data/venue_api.dart';
 import 'widgets/explore_court_hero.dart';
 import 'widgets/explore_slot_timeline.dart';
 import 'widgets/explore_venue_card.dart' show fmtKm, fmtRating;
@@ -26,25 +29,30 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
   int _day = 0;
   SlotSel? _sel;
   bool _saved = false;
+  VenueDetailData? _data;
   late VenueSummary _venue;
   late SlotGrid _slots;
   late List<List<SlotState>> _grid;
   late List<int> _free;
 
-  bool get _isHome => _venue.id == 'tan-phong'; // Smashers Q7 holds courts here
+  bool get _mock => _data?.mock ?? true;
+  bool get _isHome => _mock && _venue.id == 'tan-phong'; // Smashers Q7 holds courts here
 
-  @override
-  void initState() {
-    super.initState();
-    final venues = ref.read(venuesProvider);
-    _venue = venues.firstWhere((v) => v.id == widget.id, orElse: () => venues.first);
+  void _init(VenueDetailData d) {
+    if (identical(d, _data)) return;
+    final first = _data == null;
+    _data = d;
+    _venue = d.venue;
+    // TODO(api): court availability / booking holds are F07 P1 — the timeline is a deterministic mock grid.
     _slots = SlotGrid.forVenue(_venue.peak, _venue.pricePeak, _venue.priceNormal);
-    _grid = _slots.buildDay(0, clubHolds: _isHome);
+    _grid = _slots.buildDay(_day, clubHolds: _isHome);
     _free = [for (var k = 0; k < SlotGrid.days.length; k++) _slots.freeCount(k, clubHolds: _isHome)];
-    // Pre-select Sân 2 · 20:00–21:00 to show the state.
-    Future.delayed(700.ms, () {
-      if (mounted && _sel == null && _day == 0) setState(() => _sel = (c: 1, a: 8, b: 9));
-    });
+    if (first) {
+      // Pre-select Sân 2 · 20:00–21:00 to show the state.
+      Future.delayed(700.ms, () {
+        if (mounted && _sel == null && _day == 0) setState(() => _sel = (c: 1, a: 8, b: 9));
+      });
+    }
   }
 
   void _pickDay(int k) => setState(() {
@@ -86,7 +94,19 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final async = ref.watch(venueDetailProvider(widget.id));
+    final d = async.value;
+    if (d == null) {
+      return RallyPage(
+        appBar: RallyAppBar(title: context.l10n.exploreTitle, showBack: true, onBack: () => context.canPop() ? context.pop() : context.go('/explore')),
+        children: [
+          if (async.hasError) SessionsError(error: async.error!, onRetry: () => ref.invalidate(venueDetailProvider(widget.id))) else const SessionsLoading(cards: 2),
+        ],
+      );
+    }
+    _init(d);
     final v = _venue;
+    final dto = d.dto;
     final session = ref.watch(tonightSessionProvider);
     final reviews = ref.watch(venueReviewsProvider);
     final peakA = SlotGrid.time(_slots.peakFrom), peakB = SlotGrid.time(_slots.peakTo);
@@ -126,7 +146,7 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
             const SizedBox(width: 4),
             Expanded(
               child: Text.rich(TextSpan(style: AppText.small, children: [
-                TextSpan(text: '${v.address}, TP.HCM · '),
+                TextSpan(text: dto == null ? '${v.address}, TP.HCM · ' : '${v.address} · '),
                 TextSpan(text: fmtKm(v.distanceKm), style: AppText.num(12, color: AppColors.ink900)),
                 TextSpan(text: l.venueMotorbikeMinutes((v.distanceKm * 3.3).round().clamp(2, 60))),
               ])),
@@ -150,7 +170,7 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
                 icon: Symbols.call_rounded,
                 variant: ButtonVariant.ghost,
                 size: ButtonSize.sm,
-                onPressed: () => showRallyToast(context, l.venueCallToast(v.name.replaceFirst('Sân Cầu Lông ', 'Sân ')), icon: Symbols.call_rounded),
+                onPressed: () => showRallyToast(context, dto?.phone != null ? '${l.venueCall} · ${dto!.phone}' : l.venueCallToast(v.name.replaceFirst('Sân Cầu Lông ', 'Sân ')), icon: Symbols.call_rounded),
               ),
             ),
           ]),
@@ -193,7 +213,7 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
           ),
         ]),
       ),
-      const _Amenities(),
+      _Amenities(items: dto == null ? _Amenities.mockItems : [for (final a in dto.amenities) (_Amenities.iconFor(a), a)]),
       Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         SectionHeader(title: l.venuePickSlot, icon: Symbols.calendar_month_rounded, trailing: Text(l.venueCellIs30Min, style: AppText.small)),
         ExploreDateStrip(days: SlotGrid.days, freeCounts: _free, selected: _day, onSelect: _pickDay),
@@ -213,6 +233,7 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
           SectionHeader(title: l.venueSessionsHere, icon: Symbols.bolt_rounded, linkLabel: l.commonAll, onLink: () => context.canPop() ? context.pop() : context.go('/explore')),
           _VenueSessionCard(session: session),
         ]),
+      // TODO(api): reviews (F07 UC-07-06) have no endpoint yet — CANON sample reviews.
       _Reviews(venue: v, reviews: reviews),
     ];
 
@@ -272,8 +293,23 @@ class _PriceTile extends StatelessWidget {
 }
 
 class _Amenities extends StatelessWidget {
-  const _Amenities();
-  static const _items = <(IconData, String)>[
+  const _Amenities({required this.items});
+  final List<(IconData, String)> items;
+
+  static IconData iconFor(String a) {
+    final x = a.toLowerCase();
+    if (x.contains('xe') || x.contains('park')) return Symbols.local_parking_rounded;
+    if (x.contains('đèn') || x.contains('light')) return Symbols.light_mode_rounded;
+    if (x.contains('thảm') || x.contains('mat')) return Symbols.grid_on_rounded;
+    if (x.contains('vợt') || x.contains('string')) return Symbols.handyman_rounded;
+    if (x.contains('tắm') || x.contains('shower')) return Symbols.shower_rounded;
+    if (x.contains('lạnh') || x.contains('air')) return Symbols.ac_unit_rounded;
+    if (x.contains('nước') || x.contains('căng tin') || x.contains('cafe')) return Symbols.local_cafe_rounded;
+    if (x.contains('wifi')) return Symbols.wifi_rounded;
+    return Symbols.check_circle_rounded;
+  }
+
+  static const mockItems = <(IconData, String)>[
     (Symbols.grid_on_rounded, 'Thảm PVC 4,5 mm'),
     (Symbols.light_mode_rounded, 'Đèn LED chống lóa'),
     (Symbols.local_parking_rounded, 'Đỗ ô tô & xe máy'),
@@ -286,7 +322,7 @@ class _Amenities extends StatelessWidget {
         SectionHeader(
           title: context.l10n.venueAmenities,
           icon: Symbols.verified_rounded,
-          trailing: Text(context.l10n.venueAmenitiesCount(_items.length), style: AppText.small),
+          trailing: Text(context.l10n.venueAmenitiesCount(items.length), style: AppText.small),
         ),
         GridView.count(
           crossAxisCount: 3,
@@ -296,7 +332,7 @@ class _Amenities extends StatelessWidget {
           crossAxisSpacing: 8,
           childAspectRatio: 1.3,
           children: [
-            for (final (i, a) in _items.indexed)
+            for (final (i, a) in items.indexed)
               RallyCard(
                 padding: const EdgeInsets.all(10),
                 child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [

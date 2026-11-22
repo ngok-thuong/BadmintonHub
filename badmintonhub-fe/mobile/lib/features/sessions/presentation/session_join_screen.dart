@@ -1,17 +1,55 @@
 // Port of prototype/pages/sessions/session-join.html (route /s/:code, optional ?state=…&date=sat).
 // States: default (Gia Bảo, còn slot), full, nonmember (Phúc An), elo, debt (Lê Quốc Anh), registered (Tuấn Kiệt slot #4), expired.
 // Unknown codes always land on "expired". A demo switcher at the bottom swaps state in place.
+// Live mode (any non-demo code, or any code once signed in): GET /invites/{code} drives the state and
+// POST /invites/{code}/accept holds the slot / waitlist / guest request (F10 UC-10-03).
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:uuid/uuid.dart';
+
 import '../../../core/mock/canon.dart';
 import '../../../core/mock/providers.dart';
 import '../../../core/ui/ui.dart';
 import '../../../l10n/l10n.dart';
+import '../../invite/data/invite_api.dart';
+import '../data/api_error.dart';
+import '../data/session_api.dart' show signedInProvider;
+import '../data/session_models.dart';
 import '../data/sessions_mock.dart';
+import '../data/sessions_providers.dart';
+import 'session_detail_screen.dart' show deadlineLabel;
+import 'widgets/async_states.dart';
 import 'widgets/session_widgets.dart';
+
+String _range(int? a, int? b) => '${a != null ? fmtElo(a) : '…'} – ${b != null ? fmtElo(b) : '…'}';
+
+/// Public preview → the per-date model the page renders.
+InviteDate liveJoinDate(AppLocalizations l, SessionPreviewDto s) => InviteDate(
+      key: 'tonight',
+      code: '',
+      title: s.title,
+      kicker: '',
+      dayShort: '${fmtWeekdayShort(s.start)} · ${fmtDate(s.start)}',
+      dayLong: '${fmtWeekday(s.start)}, ${fmtDate(s.start)}',
+      time: '${fmtWeekdayShort(s.start)} ${fmtDate(s.start)} · ${fmtTimeRange(s.start, s.end)}',
+      short: '',
+      court: s.venue ?? '',
+      courtShort: (s.venue ?? '').contains(' · ') ? s.venue!.split(' · ').last : (s.venue ?? '—'),
+      start: s.start,
+      fixedDeadline: s.registrationClosesAt ?? s.start,
+      fixedLabel: fmtTime(s.registrationClosesAt ?? s.start),
+      fixedText: deadlineLabel(l, s.registrationClosesAt ?? s.start),
+      deadlineMode: 'fixed',
+      cap: s.capacity,
+      filled: s.filled,
+      scans: 0,
+      regs: 0,
+      freeUntil: s.cancelFreeUntil != null ? deadlineLabel(l, s.cancelFreeUntil!) : '—',
+      costNote: l.sessionInviteCostEstimate,
+    );
 
 enum _Cond { ok, warn, bad }
 
@@ -32,6 +70,115 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
   bool _demoOpen = true;
   int? _claimedNo;
 
+  // ── Live mode ──
+  InvitePreview? _live;
+  String? _liveSig;
+  String? _expiredMsg;
+  String? _acceptKey;
+  bool _redirecting = false;
+  bool get _isLive => _live != null;
+  SessionPreviewDto get _ls => _live!.session!;
+  int get _cap => _isLive ? _ls.capacity : 8;
+
+  /// State from the server's view of me (BR-10-08 order: membership → Elo → slots).
+  JoinState _derive(InvitePreview p) {
+    final s = p.session!, me = p.me;
+    if (p.status != 'active' || s.status == 'cancelled') return JoinState.expired;
+    if (me?.registration != null && me!.registration!.holdsSlot) return JoinState.registered;
+    if (me != null && !me.isMember && !s.guestsAllowed) return JoinState.nonmember;
+    final r = me?.rating;
+    if (me != null && !me.isMember && r != null && ((s.eloMin != null && r < s.eloMin!) || (s.eloMax != null && r > s.eloMax!))) return JoinState.elo;
+    if (me != null && !me.isMember && s.guestsAllowed) return s.slotsLeft <= 0 ? JoinState.full : JoinState.nonmember;
+    return s.slotsLeft <= 0 ? JoinState.full : JoinState.normal;
+  }
+
+  void _bind(InvitePreview p) {
+    final sig = '${p.code}|${p.session?.slotsLeft}|${p.me?.registration?.status}|${p.me?.isMember}';
+    _live = p;
+    if (sig == _liveSig) return;
+    _liveSig = sig;
+    _date = 'tonight';
+    if (_claimed || _waited || _guestSent) return; // keep the just-done local outcome
+    _state = _derive(p);
+    final reg = p.me?.registration;
+    if (reg != null && reg.status == RegStatus.waitlisted) _waited = true;
+    if (reg != null && reg.status == RegStatus.pendingApproval) _guestSent = true;
+    if (p.me?.pendingRequest ?? false) _guestSent = true;
+  }
+
+  Future<void> _accept({String? message}) async {
+    final l = context.l10n;
+    if (_live?.me == null) {
+      context.push('/login');
+      return;
+    }
+    if (_claiming || _waiting) return;
+    final waitIntent = _state == JoinState.full;
+    setState(() => waitIntent ? _waiting = true : _claiming = true);
+    final key = _acceptKey ??= const Uuid().v4();
+    try {
+      final r = await ref.read(inviteAcceptProvider)(_code, idempotencyKey: key, occurrenceDate: _ls.occurrenceDate, message: message);
+      _acceptKey = null;
+      if (!mounted) return;
+      HapticFeedback.mediumImpact();
+      final reg = r.registration;
+      setState(() {
+        _claiming = _waiting = false;
+        switch (r.result) {
+          case 'waitlisted':
+            _waited = true;
+          case 'requested':
+            _guestSent = true;
+          case 'already_registered':
+            if (reg != null && reg.status == RegStatus.waitlisted) {
+              _waited = true;
+            } else {
+              _state = JoinState.registered;
+            }
+          default:
+            _claimed = true;
+            _claimedNo = reg?.slotNo;
+        }
+      });
+      switch (r.result) {
+        case 'waitlisted':
+          showRallyToast(context, l.sessionJoinWaitlistedToast, icon: Symbols.queue_rounded);
+        case 'requested':
+          showRallyToast(context, l.sessionJoinGuestSentToast(_live?.inviterName ?? _ls.club ?? ''), icon: Symbols.send_rounded);
+        case 'already_registered':
+          showRallyToast(context, l.sessionJoinAlreadyHeld, icon: Symbols.info_rounded);
+        default:
+          showRallyToast(context, l.sessionJoinHeldToast(reg?.slotNo ?? 0, _ls.title), icon: Symbols.confirmation_number_rounded);
+      }
+    } on ApiException catch (e) {
+      if (!e.isNetwork) _acceptKey = null;
+      if (!mounted) return;
+      setState(() {
+        _claiming = _waiting = false;
+        if (e.code == 'ELO_OUT_OF_RANGE') _state = JoinState.elo;
+        if (e.code == 'SESSION_FULL') _state = JoinState.full;
+        if (e.code == 'SESSION_MEMBERS_ONLY') _state = JoinState.nonmember;
+        if (e.code == 'INVITE_EXPIRED') _state = JoinState.expired;
+      });
+      showRallyToast(context, e.message, icon: Symbols.error_rounded);
+    }
+  }
+
+  Future<void> _cancelLive({bool leaveWaitlist = false}) async {
+    final l = context.l10n;
+    try {
+      await ref.read(sessionActionsProvider).cancelMine(_ls.id);
+      if (!mounted) return;
+      ref.invalidate(invitePreviewProvider(_code));
+      showRallyToast(context, leaveWaitlist ? l.sessionJoinLeftWaitlistToast : l.sessionCancelledFree, icon: leaveWaitlist ? Symbols.logout_rounded : Symbols.event_busy_rounded);
+      context.go('/sessions');
+    } on ApiException catch (e) {
+      if (mounted) showRallyToast(context, e.message, icon: Symbols.error_rounded);
+    }
+  }
+
+  int? get _mySlot => _claimedNo ?? _live?.me?.registration?.slotNo;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -43,12 +190,28 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
     _date = q['date'] == 'sat' || knownSessionCodes[_code] == 'sat' ? 'sat' : 'tonight';
   }
 
-  JoinPersona get _p => joinPersonas[_state]!;
-  InviteDate get _d => ref.read(inviteDatesProvider).firstWhere((d) => d.key == _date);
+  JoinPersona get _p {
+    if (!_isLive) return joinPersonas[_state]!;
+    final r = _live!.me?.rating;
+    return JoinPersona('', r ?? 0, tierOf(r), member: _live!.me?.isMember ?? true);
+  }
+
+  InviteDate get _d => _isLive ? liveJoinDate(context.l10n, _ls) : ref.read(inviteDatesProvider).firstWhere((d) => d.key == _date);
   bool get _tonight => _date == 'tonight';
   bool get _registeredHere => _state == JoinState.registered && _tonight;
 
   List<Player> _people() {
+    if (_isLive) {
+      final roster = ref.read(joinRosterProvider(_ls.id)).value;
+      final holders = roster?.where((r) => r.holdsSlot && !(r.me && _claimed)).toList();
+      if (holders != null) {
+        holders.sort((a, b) => (a.slotNo ?? 99).compareTo(b.slotNo ?? 99));
+        return [for (final r in holders) Player(id: r.userId ?? r.id, name: r.name, initials: r.initials, elo: r.rating, tint: r.tint, isMe: r.me)];
+      }
+      // BR-10-14: the public preview hides who is playing — anonymous taken slots.
+      final n = _ls.filled - (_claimed ? 1 : 0);
+      return [for (var i = 0; i < n; i++) Player(id: '_', name: context.l10n.sessionJoinTakenSlot, initials: '•', tint: i % 6)];
+    }
     final list = _tonight ? [for (final id in Canon.tonight.registered) Canon.byId(id)] : [...ref.read(satRosterProvider)];
     if (_state == JoinState.full && _tonight) list.add(Canon.byId('HoN'));
     return list;
@@ -69,6 +232,10 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
   }
 
   void _claim() {
+    if (_isLive) {
+      _accept();
+      return;
+    }
     if (_claiming || _claimed) return;
     setState(() => _claiming = true);
     Future.delayed(750.ms, () {
@@ -85,6 +252,10 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
   }
 
   void _wait() {
+    if (_isLive) {
+      _accept();
+      return;
+    }
     if (_waiting || _waited) return;
     setState(() => _waiting = true);
     Future.delayed(650.ms, () {
@@ -101,7 +272,7 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
   void _openCancel() {
     showRallySheet<void>(
       context,
-      title: context.l10n.sessionJoinCancelTitle(4),
+      title: context.l10n.sessionJoinCancelTitle(_isLive ? (_mySlot ?? 0) : 4),
       child: Builder(
         builder: (ctx) => Column(children: [
           const IconTile(icon: Symbols.event_busy_rounded, bg: AppColors.coral100, fg: AppColors.coral600, size: 56),
@@ -110,7 +281,7 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
             TextSpan(style: AppText.small.copyWith(fontSize: 13, height: 1.45), children: [
               TextSpan(text: context.l10n.sessionJoinCancelBody1),
               TextSpan(text: context.l10n.sessionJoinCancelBodyStrong, style: AppText.smallStrong.copyWith(fontSize: 13)),
-              TextSpan(text: context.l10n.sessionJoinCancelBody2(4)),
+              TextSpan(text: context.l10n.sessionJoinCancelBody2(_isLive ? (_mySlot ?? 0) : 4)),
             ]),
             textAlign: TextAlign.center,
           ),
@@ -124,6 +295,10 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
                 variant: ButtonVariant.danger,
                 onPressed: () {
                   Navigator.of(ctx).pop();
+                  if (_isLive) {
+                    _cancelLive();
+                    return;
+                  }
                   showRallyToast(context, context.l10n.sessionJoinCancelledToast(4), icon: Symbols.event_busy_rounded);
                   context.go('/sessions');
                 },
@@ -136,7 +311,8 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
   }
 
   void _openGuest() {
-    final msg = TextEditingController(text: 'Chào anh Hoàng, mình xin đánh giao lưu tối nay nhé!');
+    final msg = TextEditingController(text: _isLive ? '' : 'Chào anh Hoàng, mình xin đánh giao lưu tối nay nhé!');
+    final range = _isLive ? _range(_ls.eloMin, _ls.eloMax) : '1.250 – 1.650';
     showRallySheet<void>(
       context,
       title: context.l10n.sessionJoinGuestTitle,
@@ -146,7 +322,7 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
           RallyCard(
             tone: CardTone.soft,
             child: Row(children: [
-              const RallyAvatar(initials: 'PA', tint: 4),
+              RallyAvatar(initials: _isLive ? '•' : 'PA', tint: 4),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -154,7 +330,7 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
                   Text.rich(TextSpan(style: AppText.small, children: [
                     TextSpan(text: '${_p.tier} · '),
                     TextSpan(text: 'Elo ${fmtElo(_p.elo)}', style: AppText.num(12, weight: FontWeight.w500, color: AppColors.muted)),
-                    TextSpan(text: context.l10n.sessionJoinInRange('1.250 – 1.650')),
+                    if (!_isLive || _ls.eloMin != null || _ls.eloMax != null) TextSpan(text: context.l10n.sessionJoinInRange(range)),
                   ])),
                 ]),
               ),
@@ -187,6 +363,10 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
                 icon: Symbols.send_rounded,
                 onPressed: () {
                   Navigator.of(ctx).pop();
+                  if (_isLive) {
+                    _accept(message: msg.text.trim().isEmpty ? null : msg.text.trim());
+                    return;
+                  }
                   setState(() => _guestSent = true);
                   showRallyToast(context, context.l10n.sessionJoinGuestSentToast('Minh Hoàng'), icon: Symbols.send_rounded);
                 },
@@ -201,36 +381,69 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
   @override
   Widget build(BuildContext context) {
     ref.watch(inviteDatesProvider);
+    final async = ref.watch(invitePreviewProvider(_code));
+    final l = context.l10n;
+    final err = async.error;
+    if (async.isLoading && !async.hasValue && err == null) {
+      return RallyPage(appBar: RallyAppBar(kicker: l.sessionJoinKicker, title: l.sessionJoinTitle, showBack: true), children: const [SessionsLoading(cards: 2)]);
+    }
+    if (err != null && !async.isLoading) {
+      if (err is ApiException && (err.code == 'INVITE_EXPIRED' || err.code == 'INVITE_NOT_FOUND')) {
+        _state = JoinState.expired;
+        _expiredMsg = err.message;
+      } else {
+        return RallyPage(
+          appBar: RallyAppBar(kicker: l.sessionJoinKicker, title: l.sessionJoinTitle, showBack: true),
+          children: [SessionsError(error: err, onRetry: () => ref.invalidate(invitePreviewProvider(_code)))],
+        );
+      }
+    }
+    final preview = async.value;
+    if (preview != null && !preview.isSession) {
+      // A club code typed into /s/ → the club join page.
+      if (!_redirecting) {
+        _redirecting = true;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) context.pushReplacement('/c/$_code');
+        });
+      }
+      return RallyPage(appBar: RallyAppBar(kicker: l.sessionJoinKicker, title: l.sessionJoinTitle, showBack: true), children: const [SessionsLoading(cards: 1)]);
+    }
+    if (preview != null) {
+      _bind(preview);
+      ref.watch(joinRosterProvider(preview.session!.id));
+    }
+    final liveExpired = err != null;
     final expired = _state == JoinState.expired;
     final sections = <Widget>[
       _inviter(),
       if (expired) _expired() else ...[
         _hero(),
-        _dates(),
+        if (!_isLive) _dates(),
         ?_notice(),
         _slots(),
         _conditions(),
         _cost(),
         RallyCard(
-          onTap: () => context.push('/venues/tan-phong'),
+          onTap: _isLive ? null : () => context.push('/venues/tan-phong'),
           child: Column(children: [
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               const IconTile(icon: Symbols.location_on_rounded, bg: AppColors.court100, fg: AppColors.court600, filled: true),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('Sân Cầu Lông Tân Phong', style: AppText.h3),
-                  Text(ref.read(tonightSessionProvider).address, style: AppText.small),
+                  Text(_isLive ? (_ls.venue ?? '—').split(' · ').first : 'Sân Cầu Lông Tân Phong', style: AppText.h3),
+                  Text(_isLive ? (_ls.districtCode ?? '') : ref.read(tonightSessionProvider).address, style: AppText.small),
                 ]),
               ),
-              const FlatChip(label: '1,2 km', num: true, bg: AppColors.court100, fg: AppColors.court700),
+              if (!_isLive) const FlatChip(label: '1,2 km', num: true, bg: AppColors.court100, fg: AppColors.court700),
             ]),
             const SizedBox(height: 12),
             const MiniMap(height: 120),
           ]),
         ),
       ],
-      _demo(),
+      if (!_isLive && !liveExpired) _demo(),
     ];
     return RallyPage(
       appBar: RallyAppBar(
@@ -242,7 +455,7 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
             icon: Symbols.ios_share_rounded,
             tooltip: context.l10n.commonShare,
             onPressed: () {
-              Clipboard.setData(ClipboardData(text: 'https://smashclub.app/s/$_code'));
+              Clipboard.setData(ClipboardData(text: 'https://$inviteHost/s/$_code'));
               showRallyToast(context, context.l10n.sessionInviteLinkCopied, icon: Symbols.link_rounded);
             },
           ),
@@ -259,15 +472,17 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
     );
   }
 
+  String get _inviterName => _isLive ? (_live!.inviterName ?? _ls.club ?? '—') : 'Minh Hoàng';
+
   Widget _inviter() => Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.line)),
         child: Row(children: [
-          const RallyAvatar(initials: 'MH', tint: 0, size: AvatarSize.sm),
+          RallyAvatar(initials: initialsOf(_inviterName), tint: 0, size: AvatarSize.sm),
           const SizedBox(width: 10),
           Expanded(
             child: Text.rich(TextSpan(style: AppText.small.copyWith(fontSize: 12.5, height: 1.5), children: [
-              TextSpan(text: 'Minh Hoàng', style: AppText.smallStrong.copyWith(fontSize: 12.5)),
+              TextSpan(text: _inviterName, style: AppText.smallStrong.copyWith(fontSize: 12.5)),
               TextSpan(text: context.l10n.sessionJoinInvitedBy),
             ])),
           ),
@@ -307,14 +522,16 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
           const SizedBox(height: 6),
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 310),
-            child: Text.rich(
-              TextSpan(style: AppText.small, children: [
-                TextSpan(text: context.l10n.sessionJoinExpiredBodyPrefix),
-                TextSpan(text: Canon.tonight.title, style: AppText.smallStrong),
-                TextSpan(text: context.l10n.sessionJoinExpiredBodySuffix('18:30')),
-              ]),
-              textAlign: TextAlign.center,
-            ),
+            child: _isLive || _expiredMsg != null
+                ? Text(_expiredMsg ?? context.l10n.sessionJoinExpiredGeneric, style: AppText.small, textAlign: TextAlign.center)
+                : Text.rich(
+                    TextSpan(style: AppText.small, children: [
+                      TextSpan(text: context.l10n.sessionJoinExpiredBodyPrefix),
+                      TextSpan(text: Canon.tonight.title, style: AppText.smallStrong),
+                      TextSpan(text: context.l10n.sessionJoinExpiredBodySuffix('18:30')),
+                    ]),
+                    textAlign: TextAlign.center,
+                  ),
           ),
           const SizedBox(height: 16),
           RallyCard(
@@ -325,7 +542,7 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
               Expanded(
                 child: Text.rich(TextSpan(style: AppText.body.copyWith(fontSize: 12.5, height: 1.5), children: [
                   TextSpan(text: context.l10n.sessionJoinExpiredTipPrefix),
-                  TextSpan(text: 'Minh Hoàng', style: AppText.bodyStrong.copyWith(fontSize: 12.5, height: 1.5)),
+                  TextSpan(text: _isLive || _expiredMsg != null ? context.l10n.sessionJoinOrganiser : 'Minh Hoàng', style: AppText.bodyStrong.copyWith(fontSize: 12.5, height: 1.5)),
                   TextSpan(text: context.l10n.sessionJoinExpiredTipSuffix),
                 ])),
               ),
@@ -336,10 +553,10 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
 
   Widget _hero() {
     final n = _people().length + (_claimed ? 1 : 0);
-    final left = 8 - n;
+    final left = _cap - n;
     final Widget status;
     if (_registeredHere || _claimed) {
-      status = RallyChip(label: context.l10n.sessionJoinHasSlot('${_registeredHere ? 4 : _claimedNo}'), icon: Symbols.check_circle_rounded, tone: ChipTone.stripe);
+      status = RallyChip(label: context.l10n.sessionJoinHasSlot('${_registeredHere ? (_isLive ? _mySlot ?? '' : 4) : _claimedNo}'), icon: Symbols.check_circle_rounded, tone: ChipTone.stripe);
     } else if (left <= 0) {
       status = Container(
         height: 24,
@@ -352,19 +569,19 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
         ]),
       );
     } else {
-      status = RallyChip(label: context.l10n.sessionJoinSlotsLeftBadge(left), tone: ChipTone.stripe, leading: const LiveDot(color: AppColors.ink900, size: 6));
+      status = RallyChip(label: _isLive ? context.l10n.sessionJoinSlotsLeftCap(left, _cap) : context.l10n.sessionJoinSlotsLeftBadge(left), tone: ChipTone.stripe, leading: const LiveDot(color: AppColors.ink900, size: 6));
     }
     final d = _d;
     return RallyHeroCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Wrap(spacing: 8, runSpacing: 6, children: [const RallyChip(label: 'CLB Smashers Q7', icon: Symbols.groups_rounded, tone: ChipTone.glass), status]),
+        Wrap(spacing: 8, runSpacing: 6, children: [RallyChip(label: _isLive ? (_ls.club ?? '—') : 'CLB Smashers Q7', icon: Symbols.groups_rounded, tone: ChipTone.glass), status]),
         const SizedBox(height: 12),
         AnimatedSwitcher(duration: AppMotion.base, child: Text(d.title, key: ValueKey(d.key), style: AppText.h1.copyWith(color: Colors.white))),
         const SizedBox(height: 16),
         Row(children: [
           Expanded(child: GlassInfo(label: context.l10n.sessionJoinTime, value: d.dayLong, sub: d.time.split(' · ').last, subLime: true)),
           const SizedBox(width: 8),
-          Expanded(child: GlassInfo(label: context.l10n.sessionJoinCourt, value: d.courtShort, sub: 'Tân Phong · Q7')),
+          Expanded(child: GlassInfo(label: context.l10n.sessionJoinCourt, value: d.courtShort, sub: _isLive ? [d.court.split(' · ').first, _ls.districtCode].whereType<String>().join(' · ') : 'Tân Phong · Q7')),
         ]),
       ]),
     );
@@ -395,7 +612,7 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
   }
 
   Widget? _notice() {
-    if (_claimed) return _Ticket(no: _claimedNo!, sub: context.l10n.sessionJoinFreeCancelBefore(_d.freeUntil), d: _d);
+    if (_claimed) return _Ticket(no: _claimedNo ?? 0, sub: context.l10n.sessionJoinFreeCancelBefore(_d.freeUntil), d: _d, fee: _fee, venue: _venueShort);
     if (!_tonight) return null;
     return switch (_state) {
       JoinState.full => RallyCard(
@@ -416,24 +633,27 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
           child: Column(children: [
             _noticeHead(Symbols.lock_person_rounded, AppColors.court100, AppColors.court600, context.l10n.sessionJoinMembersOnlyTitle,
                 Text.rich(TextSpan(style: AppText.small.copyWith(fontSize: 12.5, height: 1.5), children: [
-                  TextSpan(text: context.l10n.sessionJoinMembersOnlyBody1('CLB Smashers Q7')),
+                  TextSpan(text: context.l10n.sessionJoinMembersOnlyBody1(_clubName)),
                   TextSpan(text: context.l10n.sessionJoinMembersOnlyBodyStrong, style: AppText.smallStrong.copyWith(fontSize: 12.5)),
-                  TextSpan(text: context.l10n.sessionJoinMembersOnlyBody2('1.250 – 1.650')),
+                  TextSpan(text: _isLive && !_ls.guestsAllowed ? '.' : context.l10n.sessionJoinMembersOnlyBody2(_eloText)),
                 ]))),
             const SizedBox(height: 12),
             RallyCard(
               tone: CardTone.soft,
-              onTap: () => context.push('/c/Q7SMSH'),
+              onTap: () => context.push(_isLive ? '/discover/clubs' : '/c/Q7SMSH'),
               child: Row(children: [
                 const IconTile(icon: Symbols.groups_rounded, bg: AppColors.ink900, fg: AppColors.lime400),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text('CLB Smashers Q7', style: AppText.label),
-                    Text.rich(TextSpan(style: AppText.small.copyWith(fontSize: 11.5, height: 1.5), children: [
-                      TextSpan(text: context.l10n.sessionJoinClubMeta(24)),
-                      TextSpan(text: 'Q7SMSH', style: AppText.num(11.5, color: AppColors.muted)),
-                    ])),
+                    Text(_clubName, style: AppText.label),
+                    if (_isLive)
+                      Text(context.l10n.sessionJoinFindClub, style: AppText.small.copyWith(fontSize: 11.5, height: 1.5))
+                    else
+                      Text.rich(TextSpan(style: AppText.small.copyWith(fontSize: 11.5, height: 1.5), children: [
+                        TextSpan(text: context.l10n.sessionJoinClubMeta(24)),
+                        TextSpan(text: 'Q7SMSH', style: AppText.num(11.5, color: AppColors.muted)),
+                      ])),
                   ]),
                 ),
                 const Icon(Symbols.chevron_right_rounded, color: AppColors.court600),
@@ -446,17 +666,17 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
             _noticeHead(Symbols.trending_down_rounded, AppColors.coral100, AppColors.coral600, context.l10n.sessionJoinEloTitle,
                 Text.rich(TextSpan(style: AppText.small.copyWith(fontSize: 12.5, height: 1.5), children: [
                   TextSpan(text: context.l10n.sessionJoinEloBody1),
-                  TextSpan(text: '1.250 – 1.650', style: AppText.num(12.5, color: AppColors.ink900)),
+                  TextSpan(text: _eloText, style: AppText.num(12.5, color: AppColors.ink900)),
                   TextSpan(text: context.l10n.sessionJoinEloBody2),
                   TextSpan(text: fmtElo(_p.elo), style: AppText.num(12.5, color: AppColors.ink900)),
                   TextSpan(text: context.l10n.sessionJoinEloBody3),
-                  TextSpan(text: '${1250 - _p.elo}', style: AppText.num(12.5, color: AppColors.coral600)),
+                  TextSpan(text: '${(_eloMin - _p.elo).abs()}', style: AppText.num(12.5, color: AppColors.coral600)),
                   TextSpan(text: context.l10n.sessionJoinEloBody4),
                 ]))),
             const SizedBox(height: 16),
-            _Band(me: _p.elo),
+            _Band(me: _p.elo, min: _eloMin, max: _eloMax),
             Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-              for (final t in const ['900', '1.250', '1.650', '2.000']) Text(t, style: AppText.num(10.5, weight: FontWeight.w600, color: AppColors.muted)),
+              for (final t in ['900', fmtElo(_eloMin), fmtElo(_eloMax), '2.000']) Text(t, style: AppText.num(10.5, weight: FontWeight.w600, color: AppColors.muted)),
             ]),
             const SizedBox(height: 12),
             InfoLine(icon: Symbols.info_rounded, child: Text(context.l10n.sessionJoinEloHint, style: AppText.small)),
@@ -486,9 +706,25 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
             ]),
           ),
         ),
-      JoinState.registered => _Ticket(no: 4, sub: context.l10n.sessionJoinRegisteredSub(context.l10n.sessionJoinRegisteredAt('08:12', '17/11'), '15:30'), d: _d),
+      JoinState.registered => _isLive
+          ? _Ticket(no: _mySlot ?? 0, sub: _liveRegisteredSub(), d: _d, fee: _fee, venue: _venueShort)
+          : _Ticket(no: 4, sub: context.l10n.sessionJoinRegisteredSub(context.l10n.sessionJoinRegisteredAt('08:12', '17/11'), '15:30'), d: _d, fee: _fee, venue: _venueShort),
       _ => null,
     };
+  }
+
+  String get _clubName => _isLive ? (_ls.club ?? '—') : 'CLB Smashers Q7';
+  int get _eloMin => _isLive ? (_ls.eloMin ?? 900) : 1250;
+  int get _eloMax => _isLive ? (_ls.eloMax ?? 2000) : 1650;
+  String get _eloText => _isLive ? _range(_ls.eloMin, _ls.eloMax) : '1.250 – 1.650';
+  int get _fee => _isLive ? (_ls.estFee ?? 0) : Canon.tonight.feePerPerson(8);
+  String get _venueShort => _isLive ? (_ls.venue ?? '—').split(' · ').first : 'Sân Tân Phong';
+
+  String _liveRegisteredSub() {
+    final reg = _live?.me?.registration;
+    final at = reg?.createdAt;
+    final registered = at != null ? context.l10n.sessionJoinRegisteredAt(fmtTime(at), fmtDate(at)) : context.l10n.sessionDetailRegistered;
+    return context.l10n.sessionJoinRegisteredSub(registered, _d.freeUntil);
   }
 
   Widget _noticeHead(IconData icon, Color bg, Color fg, String title, Widget body) => Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -513,15 +749,25 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
 
   Widget _slots() {
     final list = _people();
-    final myIdx = _registeredHere ? 3 : -1;
-    final full = list.length >= 8;
+    final myIdx = _isLive ? (_registeredHere ? list.indexWhere((p) => p.isMe) : -1) : (_registeredHere ? 3 : -1);
+    final cap = _cap;
+    final full = list.length >= cap;
     final shown = list.length + (_claimed ? 1 : 0);
     final tiles = <Widget>[
       for (var k = 0; k < list.length; k++)
-        SlotTile(no: k + 1, initials: list[k].initials, name: k == myIdx ? context.l10n.sessionInviteYou : list[k].name.split(' ').last, elo: list[k].elo!, tint: list[k].tint, me: list[k].isMe && k == myIdx, inkAvatar: list[k].isMe),
-      for (var k = list.length; k < 8; k++)
+        SlotTile(
+          no: k + 1,
+          initials: list[k].initials,
+          name: k == myIdx ? context.l10n.sessionInviteYou : list[k].name.split(' ').last,
+          elo: list[k].elo ?? 0,
+          showElo: list[k].elo != null,
+          tint: list[k].tint,
+          me: list[k].isMe && k == myIdx,
+          inkAvatar: list[k].isMe,
+        ),
+      for (var k = list.length; k < cap; k++)
         if (_claimed && k == list.length)
-          SlotTile(no: k + 1, initials: 'GB', name: context.l10n.sessionInviteYou, elo: _p.elo, tint: 5, highlight: true).animate().scaleXY(begin: .7, end: 1, duration: 800.ms, curve: AppMotion.spring)
+          SlotTile(no: k + 1, initials: _isLive ? '•' : 'GB', name: context.l10n.sessionInviteYou, elo: _p.elo, showElo: _p.elo > 0, tint: 5, highlight: true).animate().scaleXY(begin: .7, end: 1, duration: 800.ms, curve: AppMotion.spring)
         else
           EmptySlotTile(no: k + 1, label: k == list.length && _state == JoinState.normal ? context.l10n.sessionJoinSlotYours : context.l10n.sessionJoinSlotEmpty, blink: k == list.length, dim: k != list.length),
     ];
@@ -532,7 +778,7 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
           const Icon(Symbols.grid_view_rounded, color: AppColors.lime400, size: 20),
           const SizedBox(width: 6),
           Expanded(child: Text(context.l10n.sessionJoinSlotHeader, style: AppText.h3.copyWith(color: Colors.white, fontWeight: FontWeight.w800))),
-          RallyChip(label: '$shown/8${full ? context.l10n.sessionJoinWaitlistSuffix(_waited ? 1 : 0) : ''}', tone: ChipTone.glass),
+          RallyChip(label: '$shown/$cap${full ? context.l10n.sessionJoinWaitlistSuffix(_waited ? 1 : 0) : ''}', tone: ChipTone.glass),
         ]),
         const SizedBox(height: 12),
         SlotGrid(
@@ -553,34 +799,41 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
           children: tiles,
         ),
         const SizedBox(height: 12),
-        FullProgress(key: ValueKey('sb$shown$_date'), value: (shown / 8).clamp(0, 1), color: AppColors.lime400, track: Colors.white.withValues(alpha: .12), height: 6),
+        FullProgress(key: ValueKey('sb$shown$_date'), value: cap == 0 ? 0 : (shown / cap).clamp(0, 1), color: AppColors.lime400, track: Colors.white.withValues(alpha: .12), height: 6),
       ]),
     );
   }
 
   Widget _conditions() {
     final n = _people().length;
-    final full = n >= 8;
+    final cap = _cap;
+    final full = n >= cap;
     final p = _p;
     final l = context.l10n;
+    final signedOut = _isLive && _live!.me == null;
     final c = <(_Cond, String, String)>[
-      p.member
-          ? (_Cond.ok, l.sessionJoinCondMember('CLB Smashers Q7'), l.sessionJoinCondMemberSub)
-          : (_Cond.warn, l.sessionJoinCondNotMember('CLB Smashers Q7'), l.sessionJoinCondNotMemberSub),
-      _state == JoinState.elo
-          ? (_Cond.bad, l.sessionJoinCondElo(fmtElo(p.elo), p.tier), l.sessionJoinCondEloLow('1.250', 1250 - p.elo))
-          : (_Cond.ok, l.sessionJoinCondElo(fmtElo(p.elo), p.tier), p.member ? l.sessionJoinCondEloMember : l.sessionJoinCondEloGuest('1.250 – 1.650')),
-      p.debt
-          ? (_Cond.bad, l.sessionJoinCondDebt(fmtMoney(350000)), l.sessionJoinCondDebtSub)
-          : (_Cond.ok, l.sessionJoinCondNoDebt, l.sessionJoinCondNoDebtSub),
+      if (signedOut)
+        (_Cond.warn, l.sessionJoinCondSignIn, l.sessionJoinCondSignInSub)
+      else ...[
+        p.member
+            ? (_Cond.ok, l.sessionJoinCondMember(_clubName), l.sessionJoinCondMemberSub)
+            : (_Cond.warn, l.sessionJoinCondNotMember(_clubName), l.sessionJoinCondNotMemberSub),
+        if (!_isLive || p.elo > 0)
+          _state == JoinState.elo
+              ? (_Cond.bad, l.sessionJoinCondElo(fmtElo(p.elo), p.tier), l.sessionJoinCondEloLow(fmtElo(_eloMin), (_eloMin - p.elo).abs()))
+              : (_Cond.ok, l.sessionJoinCondElo(fmtElo(p.elo), p.tier), p.member ? l.sessionJoinCondEloMember : l.sessionJoinCondEloGuest(_eloText)),
+        // Live: debt is checked by the server on accept (MEMBER_HAS_DEBT) — the public preview doesn't expose it.
+        if (!_isLive)
+          p.debt ? (_Cond.bad, l.sessionJoinCondDebt(fmtMoney(350000)), l.sessionJoinCondDebtSub) : (_Cond.ok, l.sessionJoinCondNoDebt, l.sessionJoinCondNoDebtSub),
+      ],
       if (_claimed)
         (_Cond.ok, l.sessionJoinHasSlot('$_claimedNo'), l.sessionJoinCondJustRegistered(_code))
       else if (_registeredHere)
-        (_Cond.ok, l.sessionJoinHasSlot('4'), l.sessionJoinRegisteredAt('08:12', '17/11'))
+        (_Cond.ok, l.sessionJoinHasSlot('${_isLive ? _mySlot ?? '' : 4}'), _isLive ? _liveRegisteredSub() : l.sessionJoinRegisteredAt('08:12', '17/11'))
       else if (full)
         (_Cond.warn, l.sessionJoinCondFull, l.sessionJoinCondFullSub)
       else
-        (_Cond.ok, l.sessionJoinCondSlotsLeft(8 - n), l.sessionJoinCondSlotsLeftSub),
+        (_Cond.ok, _isLive ? l.sessionJoinCondSlotsLeftCap(cap - n, cap) : l.sessionJoinCondSlotsLeft(8 - n), l.sessionJoinCondSlotsLeftSub),
     ];
     final bad = c.any((x) => x.$1 == _Cond.bad), warn = c.any((x) => x.$1 == _Cond.warn);
     return RallyCard(
@@ -624,7 +877,7 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
 
   Widget _cost() {
     final s = ref.read(tonightSessionProvider);
-    final fee = s.feePerPerson(s.capacity);
+    final fee = _fee;
     return RallyCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         SectionHeader(title: context.l10n.sessionJoinCostTitle, icon: Symbols.receipt_long_rounded, trailing: RallyChip(label: context.l10n.sessionJoinSettleAfter, tone: ChipTone.limeSoft)),
@@ -638,7 +891,8 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
           const IconTile(icon: Symbols.savings_rounded, bg: AppColors.lime100, fg: AppColors.limeText, size: 48),
         ]),
         const SizedBox(height: 12),
-        RallyCard(
+        // Live: the public preview only carries the per-head estimate (BR-10-14), no expense breakdown.
+        if (!_isLive) RallyCard(
           tone: CardTone.soft,
           child: Column(children: [
             _kv(Text.rich(TextSpan(style: AppText.small.copyWith(fontSize: 12.5, height: 1.5), children: [
@@ -661,7 +915,7 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
           icon: Symbols.event_busy_rounded,
           child: Text.rich(TextSpan(children: [
             TextSpan(text: context.l10n.sessionJoinCancelBeforePrefix),
-            TextSpan(text: context.l10n.sessionJoinCancelBeforeHours, style: const TextStyle(fontWeight: FontWeight.w700)),
+            if (!_isLive) TextSpan(text: context.l10n.sessionJoinCancelBeforeHours, style: const TextStyle(fontWeight: FontWeight.w700)),
             TextSpan(text: context.l10n.sessionJoinCancelBeforeSuffix(_d.freeUntil)),
           ])),
         ),
@@ -734,10 +988,24 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
 
   Widget _actionBar() {
     final n = _people().length;
+    final detail = _isLive ? '/sessions/${_ls.id}' : '/sessions/tonight';
     List<Widget> row;
     bool col = false;
-    if (_claimed) {
-      row = [Expanded(child: RallyButton(label: context.l10n.sessionJoinViewDetail, icon: Symbols.confirmation_number_rounded, trailingIcon: Symbols.arrow_forward_rounded, size: ButtonSize.lg, expand: true, onPressed: () => context.push('/sessions/tonight')))];
+    if (_isLive && _live!.me == null && _state != JoinState.expired) {
+      row = [
+        Expanded(
+          child: RallyButton(
+            key: const Key('join_sign_in'),
+            label: context.l10n.sessionJoinSignInToHold,
+            icon: Symbols.login_rounded,
+            size: ButtonSize.lg,
+            expand: true,
+            onPressed: () => context.push(ref.read(signedInProvider) ? detail : '/login'),
+          ),
+        ),
+      ];
+    } else if (_claimed) {
+      row = [Expanded(child: RallyButton(label: context.l10n.sessionJoinViewDetail, icon: Symbols.confirmation_number_rounded, trailingIcon: Symbols.arrow_forward_rounded, size: ButtonSize.lg, expand: true, onPressed: () => context.push(detail)))];
     } else if (_waited) {
       row = [
         RallyButton(
@@ -745,16 +1013,20 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
           variant: ButtonVariant.ghost,
           size: ButtonSize.lg,
           onPressed: () {
+            if (_isLive) {
+              _cancelLive(leaveWaitlist: true);
+              return;
+            }
             showRallyToast(context, context.l10n.sessionJoinLeftWaitlistToast, icon: Symbols.logout_rounded);
             context.go('/sessions');
           },
         ),
-        Expanded(child: RallyButton(label: context.l10n.sessionJoinWaitingPos, icon: Symbols.notifications_active_rounded, variant: ButtonVariant.ink, size: ButtonSize.lg, expand: true, onPressed: () => context.go('/sessions'))),
+        Expanded(child: RallyButton(label: context.l10n.sessionJoinWaitingPos, icon: Symbols.notifications_active_rounded, variant: ButtonVariant.ink, size: ButtonSize.lg, expand: true, onPressed: () => _isLive ? context.push(detail) : context.go('/sessions'))),
       ];
     } else if (_registeredHere) {
       row = [
         RallyButton(label: context.l10n.commonCancel, icon: Symbols.event_busy_rounded, variant: ButtonVariant.ghost, size: ButtonSize.lg, onPressed: _openCancel),
-        Expanded(child: RallyButton(label: context.l10n.sessionJoinViewDetail, icon: Symbols.confirmation_number_rounded, size: ButtonSize.lg, expand: true, onPressed: () => context.push('/sessions/tonight'))),
+        Expanded(child: RallyButton(label: context.l10n.sessionJoinViewDetail, icon: Symbols.confirmation_number_rounded, size: ButtonSize.lg, expand: true, onPressed: () => context.push(detail))),
       ];
     } else if (_state == JoinState.expired) {
       row = [
@@ -765,7 +1037,7 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
             icon: Symbols.chat_rounded,
             size: ButtonSize.lg,
             expand: true,
-            onPressed: () => showRallyToast(context, context.l10n.sessionJoinChatNewCodeToast('Minh Hoàng'), icon: Symbols.chat_rounded),
+            onPressed: () => showRallyToast(context, context.l10n.sessionJoinChatNewCodeToast(_inviterName), icon: Symbols.chat_rounded),
           ),
         ),
       ];
@@ -776,27 +1048,31 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
       ];
     } else if (_state == JoinState.elo) {
       row = [
-        RallyButton(label: context.l10n.sessionJoinMessage, icon: Symbols.chat_rounded, variant: ButtonVariant.outline, size: ButtonSize.lg, onPressed: () => showRallyToast(context, context.l10n.sessionJoinChatAddToast('Minh Hoàng'), icon: Symbols.chat_rounded)),
+        RallyButton(label: context.l10n.sessionJoinMessage, icon: Symbols.chat_rounded, variant: ButtonVariant.outline, size: ButtonSize.lg, onPressed: () => showRallyToast(context, context.l10n.sessionJoinChatAddToast(_inviterName), icon: Symbols.chat_rounded)),
         Expanded(child: RallyButton(label: context.l10n.sessionJoinFindSession, icon: Symbols.search_rounded, size: ButtonSize.lg, expand: true, onPressed: () => context.go('/sessions'))),
       ];
     } else if (_state == JoinState.nonmember) {
       col = true;
       row = _guestSent
           ? [
-              RallyButton(label: context.l10n.sessionJoinJoinClub, variant: ButtonVariant.outline, expand: true, onPressed: () => context.push('/c/Q7SMSH')),
+              RallyButton(label: context.l10n.sessionJoinJoinClub, variant: ButtonVariant.outline, expand: true, onPressed: () => context.push(_isLive ? '/discover/clubs' : '/c/Q7SMSH')),
               RallyButton(label: context.l10n.sessionJoinSentPending, icon: Symbols.hourglass_top_rounded, variant: ButtonVariant.ghost, size: ButtonSize.lg, expand: true, onPressed: () => showRallyToast(context, context.l10n.sessionJoinPendingToast, icon: Symbols.hourglass_top_rounded)),
             ]
           : [
-              RallyButton(label: context.l10n.sessionJoinJoinClub, icon: Symbols.group_add_rounded, size: ButtonSize.lg, expand: true, onPressed: () => context.push('/c/Q7SMSH')),
-              RallyButton(label: context.l10n.sessionJoinGuestPending, icon: Symbols.person_add_rounded, variant: ButtonVariant.outline, expand: true, onPressed: _openGuest),
+              RallyButton(label: context.l10n.sessionJoinJoinClub, icon: Symbols.group_add_rounded, size: ButtonSize.lg, expand: true, onPressed: () => context.push(_isLive ? '/discover/clubs' : '/c/Q7SMSH')),
+              if (!_isLive || _ls.guestsAllowed)
+                RallyButton(label: context.l10n.sessionJoinGuestPending, icon: Symbols.person_add_rounded, variant: ButtonVariant.outline, expand: true, onPressed: _openGuest)
+              else
+                RallyButton(label: context.l10n.sessionJoinFindSession, icon: Symbols.search_rounded, variant: ButtonVariant.outline, expand: true, onPressed: () => context.go('/sessions')),
             ];
-    } else if (n >= 8) {
+    } else if (n >= _cap) {
       row = [Expanded(child: RallyButton(label: _waiting ? context.l10n.sessionJoinQueueing : context.l10n.sessionJoinJoinWaitlist, icon: Symbols.queue_rounded, variant: ButtonVariant.ink, size: ButtonSize.lg, expand: true, loading: _waiting, onPressed: _wait))];
     } else {
       row = [
         Expanded(
           child: RallyButton(
-            label: _claiming ? context.l10n.sessionJoinClaiming : context.l10n.sessionJoinClaim(n + 1, fmtMoney(ref.read(tonightSessionProvider).feePerPerson(8))),
+            key: const Key('join_claim'),
+            label: _claiming ? context.l10n.sessionJoinClaiming : context.l10n.sessionJoinClaim(n + 1, fmtMoney(_fee)),
             icon: Symbols.add_task_rounded,
             size: ButtonSize.lg,
             expand: true,
@@ -820,10 +1096,12 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
 }
 
 class _Ticket extends StatelessWidget {
-  const _Ticket({required this.no, required this.sub, required this.d});
+  const _Ticket({required this.no, required this.sub, required this.d, required this.fee, required this.venue});
   final int no;
   final String sub;
   final InviteDate d;
+  final int fee;
+  final String venue;
   @override
   Widget build(BuildContext context) => ClipRRect(
         borderRadius: BorderRadius.circular(22),
@@ -854,7 +1132,7 @@ class _Ticket extends StatelessWidget {
             Row(children: [
               Expanded(child: _kv(context.l10n.sessionJoinTicketDate, d.dayLong.split(', ').last, false)),
               Expanded(child: _kv(context.l10n.sessionJoinTicketTime, d.time.split(' · ').last.split(' ').first, false)),
-              Expanded(child: _kv(context.l10n.sessionJoinTicketEstimate, fmtMoney(Canon.tonight.feePerPerson(8)), true)),
+              Expanded(child: _kv(context.l10n.sessionJoinTicketEstimate, fmtMoney(fee), true)),
             ]),
             const SizedBox(height: 12),
             Row(children: [
@@ -868,7 +1146,7 @@ class _Ticket extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              RallyButton(label: context.l10n.sessionJoinDirections, icon: Symbols.near_me_rounded, variant: ButtonVariant.glass, size: ButtonSize.sm, onPressed: () => showRallyToast(context, context.l10n.sessionJoinDirectionsToast('Sân Tân Phong'), icon: Symbols.near_me_rounded)),
+              RallyButton(label: context.l10n.sessionJoinDirections, icon: Symbols.near_me_rounded, variant: ButtonVariant.glass, size: ButtonSize.sm, onPressed: () => showRallyToast(context, context.l10n.sessionJoinDirectionsToast(venue), icon: Symbols.near_me_rounded)),
             ]),
           ]),
         ),
@@ -896,8 +1174,8 @@ class _DashLine extends CustomPainter {
 }
 
 class _Band extends StatelessWidget {
-  const _Band({required this.me});
-  final int me;
+  const _Band({required this.me, this.min = 1250, this.max = 1650});
+  final int me, min, max;
   @override
   Widget build(BuildContext context) => LayoutBuilder(builder: (_, c) {
         double x(num v) => (v - 900) / 1100 * c.maxWidth;
@@ -905,15 +1183,15 @@ class _Band extends StatelessWidget {
           height: 40,
           child: Stack(clipBehavior: Clip.none, children: [
             Positioned(left: 0, right: 0, top: 18, child: Container(height: 8, decoration: BoxDecoration(color: AppColors.ink100, borderRadius: BorderRadius.circular(9)))),
-            Positioned(left: x(1250), width: x(1650) - x(1250), top: 18, child: Container(height: 8, decoration: BoxDecoration(color: AppColors.court600, borderRadius: BorderRadius.circular(9)))),
+            Positioned(left: x(min.clamp(900, 2000)), width: (x(max.clamp(900, 2000)) - x(min.clamp(900, 2000))).clamp(0, double.infinity), top: 18, child: Container(height: 8, decoration: BoxDecoration(color: AppColors.court600, borderRadius: BorderRadius.circular(9)))),
             Positioned(
-              left: x(me) - 1.5,
+              left: x(me.clamp(900, 2000)) - 1.5,
               top: 6,
               child: Column(children: [
                 Container(width: 3, height: 32, decoration: BoxDecoration(color: AppColors.coral500, borderRadius: BorderRadius.circular(3))),
               ]),
             ).animate(delay: 300.ms).fadeIn(duration: 300.ms).moveY(begin: -14, end: 0, duration: 900.ms, curve: AppMotion.spring),
-            Positioned(left: x(me) - 30, top: -12, width: 60, child: Center(child: Text(context.l10n.sessionJoinYouElo(fmtElo(me)), style: AppText.num(10.5, color: AppColors.coral600)))),
+            Positioned(left: x(me.clamp(900, 2000)) - 30, top: -12, width: 60, child: Center(child: Text(context.l10n.sessionJoinYouElo(fmtElo(me)), style: AppText.num(10.5, color: AppColors.coral600)))),
           ]),
         );
       });

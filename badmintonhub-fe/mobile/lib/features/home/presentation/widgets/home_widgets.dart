@@ -100,9 +100,11 @@ class CountWhenVisible extends StatelessWidget {
 }
 
 /// Glass chip with a live countdown to [start] ("Còn 02:14:09" → "Đang diễn ra" → "Đã kết thúc").
+/// Either a time of day today (prototype) or absolute [startAt]/[endAt] (API sessions, possibly days ahead).
 class LiveCountdown extends StatefulWidget {
-  const LiveCountdown({super.key, required this.startHour, required this.startMinute, required this.endHour, required this.endMinute});
+  const LiveCountdown({super.key, this.startHour = 0, this.startMinute = 0, this.endHour = 0, this.endMinute = 0, this.startAt, this.endAt});
   final int startHour, startMinute, endHour, endMinute;
+  final DateTime? startAt, endAt;
   @override
   State<LiveCountdown> createState() => _LiveCountdownState();
 }
@@ -123,10 +125,11 @@ class _LiveCountdownState extends State<LiveCountdown> {
 
   String get _label {
     final now = DateTime.now();
-    final start = DateTime(now.year, now.month, now.day, widget.startHour, widget.startMinute);
-    final end = DateTime(now.year, now.month, now.day, widget.endHour, widget.endMinute);
+    final start = widget.startAt ?? DateTime(now.year, now.month, now.day, widget.startHour, widget.startMinute);
+    final end = widget.endAt ?? DateTime(now.year, now.month, now.day, widget.endHour, widget.endMinute);
     if (now.isBefore(start)) {
       final s = start.difference(now).inSeconds;
+      if (s >= 86400) return context.l10n.sessionCountdownDays(s ~/ 86400);
       String p(int n) => n.toString().padLeft(2, '0');
       return context.l10n.homeCountdown('${p(s ~/ 3600)}:${p(s % 3600 ~/ 60)}:${p(s % 60)}');
     }
