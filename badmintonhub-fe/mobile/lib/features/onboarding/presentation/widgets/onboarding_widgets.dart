@@ -12,30 +12,32 @@ class OnboardingSteps extends StatelessWidget {
   final int total;
   @override
   Widget build(BuildContext context) => Semantics(
-        label: 'Bước $step trên $total',
-        child: Row(children: [
-          for (var i = 1; i <= total; i++) ...[
-            if (i > 1) const SizedBox(width: 6),
-            Expanded(
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(9),
-                child: Container(
-                  height: 5,
-                  color: AppColors.line,
-                  alignment: Alignment.centerLeft,
-                  child: i < step
-                      ? Container(color: AppColors.court600)
-                      : i == step
-                          ? Container(color: AppColors.court600)
-                              .animate(delay: 250.ms)
-                              .scaleX(begin: 0, end: 1, alignment: Alignment.centerLeft, duration: 900.ms, curve: AppMotion.easeOut)
-                          : null,
-                ),
+    label: 'Bước $step trên $total',
+    child: Row(
+      children: [
+        for (var i = 1; i <= total; i++) ...[
+          if (i > 1) const SizedBox(width: 6),
+          Expanded(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(9),
+              child: Container(
+                height: 5,
+                color: AppColors.line,
+                alignment: Alignment.centerLeft,
+                child: i < step
+                    ? Container(color: AppColors.court600)
+                    : i == step
+                    ? Container(color: AppColors.court600)
+                          .animate(delay: 250.ms)
+                          .scaleX(begin: 0, end: 1, alignment: Alignment.centerLeft, duration: 900.ms, curve: AppMotion.easeOut)
+                    : null,
               ),
             ),
-          ],
-        ]),
-      );
+          ),
+        ],
+      ],
+    ),
+  );
 }
 
 /// White social sign-in button (Login sheet, `.btn.btn-lg.bg-white.shadow-card`) or glass variant (Splash, `.btn.btn-glass`).
@@ -51,7 +53,8 @@ class SocialLoginButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ios = isIOS(context);
-    final text = label ??
+    final text =
+        label ??
         switch (provider) {
           SocialProvider.google => 'Tiếp tục với Google',
           SocialProvider.apple => 'Tiếp tục với Apple',
@@ -59,9 +62,19 @@ class SocialLoginButton extends StatelessWidget {
         };
     final fg = glass ? Colors.white : AppColors.ink900;
     final logo = switch (provider) {
-      SocialProvider.google => SizedBox.square(dimension: glass ? 18 : 20, child: const CustomPaint(painter: GoogleLogoPainter())),
-      SocialProvider.apple => SizedBox(width: glass ? 16 : 17, height: glass ? 18 : 20, child: CustomPaint(painter: AppleLogoPainter(fg))),
-      SocialProvider.facebook => SizedBox.square(dimension: glass ? 18 : 20, child: const CustomPaint(painter: FacebookLogoPainter())),
+      SocialProvider.google => SizedBox.square(
+        dimension: glass ? 18 : 20,
+        child: const CustomPaint(painter: GoogleLogoPainter()),
+      ),
+      SocialProvider.apple => SizedBox(
+        width: glass ? 16 : 17,
+        height: glass ? 18 : 20,
+        child: CustomPaint(painter: AppleLogoPainter(fg)),
+      ),
+      SocialProvider.facebook => SizedBox.square(
+        dimension: glass ? 18 : 20,
+        child: const CustomPaint(painter: FacebookLogoPainter()),
+      ),
     };
     final radius = BorderRadius.circular(glass ? AppRadius.button : AppRadius.buttonLg);
     return Semantics(
@@ -85,11 +98,20 @@ class SocialLoginButton extends StatelessWidget {
               onTap: onPressed,
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 18),
-                child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  logo,
-                  const SizedBox(width: 8),
-                  Flexible(child: Text(text, overflow: TextOverflow.ellipsis, style: AppText.button.copyWith(color: fg, fontSize: glass ? 14.5 : 15.5))),
-                ]),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    logo,
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        text,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppText.button.copyWith(color: fg, fontSize: glass ? 14.5 : 15.5),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -205,7 +227,12 @@ Path svgPath(String d) {
 class GoogleLogoPainter extends CustomPainter {
   const GoogleLogoPainter();
   static final _parts = [
-    (const Color(0xFFFFC107), svgPath('M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z')),
+    (
+      const Color(0xFFFFC107),
+      svgPath(
+        'M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z',
+      ),
+    ),
     (const Color(0xFFFF3D00), svgPath('m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z')),
     (const Color(0xFF4CAF50), svgPath('M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z')),
     (const Color(0xFF1976D2), svgPath('M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z')),
@@ -229,7 +256,8 @@ class AppleLogoPainter extends CustomPainter {
   const AppleLogoPainter(this.color);
   final Color color;
   static final _path = svgPath(
-      'M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z');
+    'M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z',
+  );
   @override
   void paint(Canvas canvas, Size size) {
     final k = math.min(size.width / 384, size.height / 512);
@@ -249,16 +277,16 @@ class GlassBrandMark extends StatelessWidget {
   const GlassBrandMark({super.key});
   @override
   Widget build(BuildContext context) => Container(
-        width: 34,
-        height: 34,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: .1),
-          borderRadius: BorderRadius.circular(11),
-          border: Border.all(color: Colors.white.withValues(alpha: .06)),
-        ),
-        child: const SizedBox.square(dimension: 22, child: CustomPaint(painter: _BrandGlyphPainter())),
-      );
+    width: 34,
+    height: 34,
+    alignment: Alignment.center,
+    decoration: BoxDecoration(
+      color: Colors.white.withValues(alpha: .1),
+      borderRadius: BorderRadius.circular(11),
+      border: Border.all(color: Colors.white.withValues(alpha: .06)),
+    ),
+    child: const SizedBox.square(dimension: 22, child: CustomPaint(painter: _BrandGlyphPainter())),
+  );
 }
 
 class _BrandGlyphPainter extends CustomPainter {
@@ -271,16 +299,22 @@ class _BrandGlyphPainter extends CustomPainter {
     canvas.save();
     canvas.scale(size.width / 24);
     canvas.drawPath(_cork, Paint()..color = AppColors.lime400);
-    canvas.drawPath(_skirt, Paint()
-      ..color = Colors.white
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.6
-      ..strokeJoin = StrokeJoin.round);
-    canvas.drawPath(_band, Paint()
-      ..color = AppColors.court600
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.6
-      ..strokeCap = StrokeCap.round);
+    canvas.drawPath(
+      _skirt,
+      Paint()
+        ..color = Colors.white
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.6
+        ..strokeJoin = StrokeJoin.round,
+    );
+    canvas.drawPath(
+      _band,
+      Paint()
+        ..color = AppColors.court600
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.6
+        ..strokeCap = StrokeCap.round,
+    );
     canvas.restore();
   }
 
@@ -298,14 +332,14 @@ class GlassPill extends StatelessWidget {
   final Color? color;
   @override
   Widget build(BuildContext context) => Container(
-        padding: padding,
-        decoration: BoxDecoration(
-          color: color ?? Colors.white.withValues(alpha: .08),
-          borderRadius: BorderRadius.circular(radius),
-          border: Border.all(color: Colors.white.withValues(alpha: .1)),
-        ),
-        child: child,
-      );
+    padding: padding,
+    decoration: BoxDecoration(
+      color: color ?? Colors.white.withValues(alpha: .08),
+      borderRadius: BorderRadius.circular(radius),
+      border: Border.all(color: Colors.white.withValues(alpha: .1)),
+    ),
+    child: child,
+  );
 }
 
 /// Facebook "f" in a #1877F2 disc (viewBox 24×24).

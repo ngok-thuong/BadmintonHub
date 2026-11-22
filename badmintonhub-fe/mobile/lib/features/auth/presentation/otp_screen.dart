@@ -1,29 +1,38 @@
 // OTP (J0 step 1/3) — mirrors prototype/pages/auth/otp.html.
-// Custom numeric keypad (+ paste), OtpBoxes, 60s ring countdown, resend via SMS/Zalo, demo chip.
-// Correct code 482916 → "Đã xác thực" overlay → /onboarding/profile. Wrong → shake + coral + clear.
+// Custom numeric keypad (+ paste), OtpBoxes, ring countdown (resend_after_s), resend via SMS/Zalo.
+// Real API: the challenge comes from /login (route extra). Verified → tokens saved → overlay →
+// /onboarding/profile (new user) or /home. Errors (wrong/expired/locked/rate limit) shown in Vietnamese.
+// The demo chip only appears when the backend echoes `debug_code` (development).
 import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/ui/ui.dart';
 import '../../onboarding/presentation/widgets/onboarding_widgets.dart';
+import '../data/auth_api.dart';
+import '../data/auth_models.dart';
+import '../data/auth_providers.dart';
 import 'widgets/otp_boxes.dart';
 
-const _demoCode = '482916';
-const _wait = 60;
-
-class OtpScreen extends StatefulWidget {
-  const OtpScreen({super.key});
+class OtpScreen extends ConsumerStatefulWidget {
+  /// [challenge] is injected by tests; at runtime it arrives as the route `extra` from the login screen.
+  const OtpScreen({super.key, this.challenge});
+  final OtpChallenge? challenge;
 
   @override
-  State<OtpScreen> createState() => _OtpScreenState();
+  ConsumerState<OtpScreen> createState() => _OtpScreenState();
 }
 
-class _OtpScreenState extends State<OtpScreen> with SingleTickerProviderStateMixin {
-  late final AnimationController _countdown = AnimationController(vsync: this, duration: const Duration(seconds: _wait));
+class _OtpScreenState extends ConsumerState<OtpScreen> with SingleTickerProviderStateMixin {
+  late final AnimationController _countdown = AnimationController(vsync: this, duration: const Duration(seconds: 60));
+  OtpChallenge? _challenge;
+  String? _errorText;
+  bool _dead = false; // challenge can no longer be verified or resent -> must request a new one
+  bool _resending = false;
   final _keyFocus = FocusNode();
   String _code = '';
   bool _error = false;
@@ -40,9 +49,31 @@ class _OtpScreenState extends State<OtpScreen> with SingleTickerProviderStateMix
     _countdown.addStatusListener((s) {
       if (s == AnimationStatus.completed) setState(() {});
     });
-    _countdown.forward();
     _later(400, () => setState(() => _focusOn = true));
   }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_challenge != null) return;
+    final extra = widget.challenge ?? GoRouterState.of(context).extra;
+    if (extra is OtpChallenge) {
+      _challenge = extra;
+      _startCountdown(extra.resendAfterS);
+    } else {
+      // Opened without a challenge (deep link / web reload): go back to enter the number.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) context.go('/login');
+      });
+    }
+  }
+
+  void _startCountdown(int seconds) {
+    _countdown.duration = Duration(seconds: seconds < 1 ? 1 : seconds);
+    _countdown.forward(from: 0);
+  }
+
+  int get _waitS => _countdown.duration?.inSeconds ?? 60;
 
   @override
   void dispose() {
@@ -54,18 +85,17 @@ class _OtpScreenState extends State<OtpScreen> with SingleTickerProviderStateMix
     super.dispose();
   }
 
-  void _later(int ms, VoidCallback fn) => _timers.add(Timer(Duration(milliseconds: ms), () {
-        if (mounted) fn();
-      }));
+  void _later(int ms, VoidCallback fn) => _timers.add(
+    Timer(Duration(milliseconds: ms), () {
+      if (mounted) fn();
+    }),
+  );
 
-  String _maskedPhone(BuildContext context) {
-    final raw = (GoRouterState.of(context).uri.queryParameters['phone'] ?? '912345386').replaceAll(RegExp(r'\D'), '');
-    if (raw.length < 6) return '+84 912 ••• 386';
-    return '+84 ${raw.substring(0, 3)} ••• ${raw.substring(raw.length - 3)}';
-  }
+  String _maskedPhone() => _challenge?.masked ?? '';
 
   void _changed() {
     _error = false;
+    _errorText = null;
     if (_code.length == 6) _later(220, _verify);
   }
 
@@ -94,35 +124,49 @@ class _OtpScreenState extends State<OtpScreen> with SingleTickerProviderStateMix
       _error = false;
     });
     for (var i = 0; i < digits.length; i++) {
-      _later(i * 70, () => setState(() {
-            _code = digits.substring(0, i + 1);
-            if (i == digits.length - 1) _changed();
-          }));
+      _later(
+        i * 70,
+        () => setState(() {
+          _code = digits.substring(0, i + 1);
+          if (i == digits.length - 1) _changed();
+        }),
+      );
     }
     return true;
   }
 
-  void _verify() {
-    if (_busy || _code.length != 6) return;
-    if (_code == _demoCode) {
-      setState(() {
-        _busy = true;
-        _ok = true;
-      });
+  static const _terminal = {'OTP_TOO_MANY_ATTEMPTS', 'OTP_CHALLENGE_NOT_FOUND', 'PHONE_LOCKED'};
+
+  Future<void> _verify() async {
+    final ch = _challenge;
+    if (_busy || _code.length != 6 || ch == null) return;
+    setState(() => _busy = true);
+    try {
+      final res = await ref.read(authControllerProvider.notifier).verifyOtp(ch, _code);
+      if (!mounted) return;
+      setState(() => _ok = true);
       HapticFeedback.lightImpact();
       _later(250, () => setState(() => _done = true));
-      _later(1700, () => context.go('/onboarding/profile'));
-    } else {
+      _later(1500, () => context.go(AuthController.landingFor(res)));
+    } catch (e) {
+      if (!mounted) return;
+      final err = toApiException(e);
       HapticFeedback.heavyImpact();
+      final left = err.details['attempts_left'];
       setState(() {
         _error = true;
-        _busy = true;
         _shake++;
+        _errorText = err.code == 'OTP_INVALID' && left is num ? '${err.message} (còn ${left.toInt()} lần)' : err.message;
+        // Exhausted / unknown / locked challenges can't be resent: the user has to start over.
+        _dead = _terminal.contains(err.code);
       });
-      _later(900, () => setState(() {
-            _code = '';
-            _busy = false;
-          }));
+      _later(
+        900,
+        () => setState(() {
+          _code = '';
+          _busy = false;
+        }),
+      );
     }
   }
 
@@ -136,9 +180,40 @@ class _OtpScreenState extends State<OtpScreen> with SingleTickerProviderStateMix
     }
   }
 
-  void _resend(String msg, IconData icon) {
-    showRallyToast(context, msg, icon: icon);
-    setState(() => _countdown.forward(from: 0));
+  Future<void> _resend(String channel) async {
+    final ch = _challenge;
+    if (ch == null || _resending) return;
+    setState(() {
+      _resending = true;
+      _errorText = null;
+    });
+    try {
+      final next = await ref.read(authControllerProvider.notifier).resendOtp(ch, channel: channel);
+      if (!mounted) return;
+      setState(() {
+        _challenge = next;
+        _code = '';
+        _error = false;
+      });
+      _startCountdown(next.resendAfterS);
+      showRallyToast(
+        context,
+        channel == 'zalo' ? 'Đã gửi mã qua Zalo OTP' : 'Đã gửi lại mã qua SMS',
+        icon: channel == 'zalo' ? Symbols.chat_rounded : Symbols.sms_rounded,
+      );
+    } catch (e) {
+      if (!mounted) return;
+      final err = toApiException(e);
+      final wait = err.retryAfterS;
+      setState(() {
+        _errorText = err.message;
+        _error = false;
+        _dead = _terminal.contains(err.code);
+      });
+      if (wait != null && wait > 0) _startCountdown(wait > 600 ? 600 : wait);
+    } finally {
+      if (mounted) setState(() => _resending = false);
+    }
   }
 
   KeyEventResult _onKey(FocusNode _, KeyEvent e) {
@@ -157,127 +232,209 @@ class _OtpScreenState extends State<OtpScreen> with SingleTickerProviderStateMix
 
   @override
   Widget build(BuildContext context) {
-    final canResend = _countdown.isCompleted;
+    final canResend = _countdown.isCompleted && !_resending && !_dead;
     final sections = <Widget>[
       const OnboardingSteps(step: 1),
       // Heading
-      Column(children: [
-        const SizedBox(height: 4),
-        const RallyChip(label: 'Mã gồm 6 số', leading: Icon(Symbols.sms_rounded, size: 16, fill: 1, color: AppColors.court700), tone: ChipTone.court, large: true),
-        const SizedBox(height: 12),
-        Text('Nhập mã xác thực', style: AppText.h1, textAlign: TextAlign.center),
-        const SizedBox(height: 6),
-        Wrap(alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center, children: [
-          Text('Đã gửi tới ', style: AppText.body.copyWith(fontSize: 13.5, height: 20 / 13.5, color: AppColors.muted)),
-          Text(_maskedPhone(context), style: AppText.num(13.5)),
-          Text(' · ', style: AppText.body.copyWith(fontSize: 13.5, height: 20 / 13.5, color: AppColors.muted)),
-          GestureDetector(
-            onTap: () => context.canPop() ? context.pop() : context.go('/login'),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Text('Đổi số', style: AppText.label.copyWith(color: AppColors.court600, fontSize: 13.5)),
-              const Icon(Symbols.chevron_right_rounded, size: 16, color: AppColors.court600),
-            ]),
+      Column(
+        children: [
+          const SizedBox(height: 4),
+          const RallyChip(
+            label: 'Mã gồm 6 số',
+            leading: Icon(Symbols.sms_rounded, size: 16, fill: 1, color: AppColors.court700),
+            tone: ChipTone.court,
+            large: true,
           ),
-        ]),
-      ]),
+          const SizedBox(height: 12),
+          Text('Nhập mã xác thực', style: AppText.h1, textAlign: TextAlign.center),
+          const SizedBox(height: 6),
+          Wrap(
+            alignment: WrapAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(
+                'Đã gửi tới ',
+                style: AppText.body.copyWith(fontSize: 13.5, height: 20 / 13.5, color: AppColors.muted),
+              ),
+              Text(_maskedPhone(), style: AppText.num(13.5)),
+              if (!(_challenge?.isLink ?? false)) ...[
+                Text(
+                  ' · ',
+                  style: AppText.body.copyWith(fontSize: 13.5, height: 20 / 13.5, color: AppColors.muted),
+                ),
+                GestureDetector(
+                  onTap: () => context.canPop() ? context.pop() : context.go('/login'),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text('Đổi số', style: AppText.label.copyWith(color: AppColors.court600, fontSize: 13.5)),
+                      const Icon(Symbols.chevron_right_rounded, size: 16, color: AppColors.court600),
+                    ],
+                  ),
+                ),
+              ],
+            ],
+          ),
+          if (_challenge?.isLink ?? false) ...[
+            const SizedBox(height: 8),
+            Text(
+              'Email này đã thuộc tài khoản dùng số điện thoại trên. Nhập mã để liên kết và đăng nhập.',
+              key: const Key('otp_link_hint'),
+              textAlign: TextAlign.center,
+              style: AppText.small.copyWith(color: AppColors.muted),
+            ),
+          ],
+        ],
+      ),
       // Code boxes
-      Column(children: [
-        Animate(
-          key: ValueKey(_shake),
-          autoPlay: _shake > 0,
-          effects: [ShakeEffect(hz: 10, offset: const Offset(4, 0), rotation: 0, duration: 500.ms)],
-          child: Semantics(label: 'Mã OTP, đã nhập ${_code.length} trên 6 số', child: OtpBoxes(value: _code, error: _error, ok: _ok, focused: _focusOn && !_busy ? math.min(_code.length, 5) : null)),
-        ),
-        const SizedBox(height: 8),
-        SizedBox(
-          height: 16,
-          child: AnimatedSwitcher(
-            duration: AppMotion.fast,
-            child: _error
-                ? Text('Mã không đúng, vui lòng thử lại', key: const ValueKey('err'), style: AppText.smallStrong.copyWith(color: AppColors.coral600))
-                : const SizedBox.shrink(),
-          ),
-        ),
-      ]),
-      // Countdown + resend
-      Column(children: [
-        RallyCard(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          child: AnimatedBuilder(
-            animation: _countdown,
-            builder: (_, _) {
-              final left = (_wait * (1 - _countdown.value)).ceil();
-              return Row(mainAxisSize: MainAxisSize.min, children: [
-                SizedBox(width: 22, height: 22, child: CustomPaint(painter: _RingPainter(1 - _countdown.value))),
-                const SizedBox(width: 8),
-                if (canResend)
-                  Text.rich(TextSpan(style: AppText.body.copyWith(fontSize: 13, color: AppColors.muted), children: [
-                    const TextSpan(text: 'Bạn có thể '),
-                    TextSpan(text: 'gửi lại mã', style: AppText.label),
-                    const TextSpan(text: ' ngay'),
-                  ]))
-                else
-                  Text.rich(TextSpan(style: AppText.body.copyWith(fontSize: 13, color: AppColors.muted), children: [
-                    const TextSpan(text: 'Gửi lại mã sau '),
-                    TextSpan(text: '${(left ~/ 60).toString().padLeft(2, '0')}:${(left % 60).toString().padLeft(2, '0')}', style: AppText.num(13)),
-                  ])),
-              ]);
-            },
-          ),
-        ),
-        const SizedBox(height: 10),
-        Wrap(alignment: WrapAlignment.center, spacing: 8, runSpacing: 8, children: [
-          RallyButton(
-            label: 'Gửi lại',
-            icon: Symbols.refresh_rounded,
-            size: ButtonSize.sm,
-            variant: ButtonVariant.ghost,
-            onPressed: canResend ? () => _resend('Đã gửi lại mã qua SMS', Symbols.sms_rounded) : null,
-          ),
-          _ZaloButton(onPressed: canResend ? () => _resend('Đã gửi mã qua Zalo OTP', Symbols.chat_rounded) : null),
-        ]),
-        const SizedBox(height: 10),
-        GestureDetector(
-          onTap: () => _fill(_demoCode),
-          child: Tooltip(
-            message: 'Bấm để điền nhanh',
-            child: Container(
-              height: 24,
-              padding: const EdgeInsets.symmetric(horizontal: 9),
-              decoration: BoxDecoration(color: AppColors.gold100, borderRadius: BorderRadius.circular(AppRadius.pill)),
-              child: Row(mainAxisSize: MainAxisSize.min, children: [
-                const Icon(Symbols.lightbulb_rounded, size: 14, color: AppColors.goldText),
-                const SizedBox(width: 4),
-                Text('Demo: mã ', style: AppText.smallStrong.copyWith(fontSize: 11.5, color: AppColors.goldText)),
-                Text(_demoCode, style: AppText.num(11.5, color: AppColors.goldText)),
-              ]),
+      Column(
+        children: [
+          Animate(
+            key: ValueKey(_shake),
+            autoPlay: _shake > 0,
+            effects: [ShakeEffect(hz: 10, offset: const Offset(4, 0), rotation: 0, duration: 500.ms)],
+            child: Semantics(
+              label: 'Mã OTP, đã nhập ${_code.length} trên 6 số',
+              child: OtpBoxes(value: _code, error: _error, ok: _ok, focused: _focusOn && !_busy ? math.min(_code.length, 5) : null),
             ),
           ),
-        ),
-      ]),
+          const SizedBox(height: 8),
+          ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 16),
+            child: AnimatedSwitcher(
+              duration: AppMotion.fast,
+              child: _errorText != null
+                  ? Text(
+                      _errorText!,
+                      key: const Key('otp_error'),
+                      textAlign: TextAlign.center,
+                      style: AppText.smallStrong.copyWith(color: AppColors.coral600),
+                    )
+                  : const SizedBox.shrink(),
+            ),
+          ),
+        ],
+      ),
+      // Countdown + resend
+      Column(
+        children: [
+          RallyCard(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            child: AnimatedBuilder(
+              animation: _countdown,
+              builder: (_, _) {
+                final left = (_waitS * (1 - _countdown.value)).ceil();
+                return Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    SizedBox(width: 22, height: 22, child: CustomPaint(painter: _RingPainter(1 - _countdown.value))),
+                    const SizedBox(width: 8),
+                    if (canResend)
+                      Text.rich(
+                        TextSpan(
+                          style: AppText.body.copyWith(fontSize: 13, color: AppColors.muted),
+                          children: [
+                            const TextSpan(text: 'Bạn có thể '),
+                            TextSpan(text: 'gửi lại mã', style: AppText.label),
+                            const TextSpan(text: ' ngay'),
+                          ],
+                        ),
+                      )
+                    else
+                      Text.rich(
+                        TextSpan(
+                          style: AppText.body.copyWith(fontSize: 13, color: AppColors.muted),
+                          children: [
+                            const TextSpan(text: 'Gửi lại mã sau '),
+                            TextSpan(text: '${(left ~/ 60).toString().padLeft(2, '0')}:${(left % 60).toString().padLeft(2, '0')}', style: AppText.num(13)),
+                          ],
+                        ),
+                      ),
+                  ],
+                );
+              },
+            ),
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              RallyButton(
+                label: 'Gửi lại',
+                icon: Symbols.refresh_rounded,
+                size: ButtonSize.sm,
+                variant: ButtonVariant.ghost,
+                onPressed: canResend ? () => _resend('sms') : null,
+              ),
+              _ZaloButton(onPressed: canResend ? () => _resend('zalo') : null),
+            ],
+          ),
+          const SizedBox(height: 10),
+          if (_dead) ...[
+            RallyButton(
+              label: 'Yêu cầu mã mới',
+              icon: Symbols.refresh_rounded,
+              size: ButtonSize.sm,
+              variant: ButtonVariant.ghost,
+              onPressed: () => context.canPop() ? context.pop() : context.go('/login'),
+            ),
+            const SizedBox(height: 10),
+          ],
+          if (_challenge?.debugCode != null)
+            GestureDetector(
+              key: const Key('otp_demo_chip'),
+              onTap: () => _fill(_challenge!.debugCode),
+              child: Tooltip(
+                message: 'Bấm để điền nhanh',
+                child: Container(
+                  height: 24,
+                  padding: const EdgeInsets.symmetric(horizontal: 9),
+                  decoration: BoxDecoration(color: AppColors.gold100, borderRadius: BorderRadius.circular(AppRadius.pill)),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Symbols.lightbulb_rounded, size: 14, color: AppColors.goldText),
+                      const SizedBox(width: 4),
+                      Text('Demo: mã ', style: AppText.smallStrong.copyWith(fontSize: 11.5, color: AppColors.goldText)),
+                      Text(_challenge!.debugCode!, style: AppText.num(11.5, color: AppColors.goldText)),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
       // Security note
       RallyCard(
         tone: CardTone.soft,
         color: AppColors.court50,
         padding: const EdgeInsets.all(14),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const IconTile(icon: Symbols.verified_user_rounded, bg: AppColors.court100, fg: AppColors.court600, size: 36, filled: true),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Bảo mật tài khoản SmashClub', style: AppText.label),
-              const SizedBox(height: 2),
-              Text('Mã có hiệu lực trong 5 phút. Không chia sẻ mã cho bất kỳ ai, kể cả Ban quản trị CLB.', style: AppText.small),
-            ]),
-          ),
-        ]),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const IconTile(icon: Symbols.verified_user_rounded, bg: AppColors.court100, fg: AppColors.court600, size: 36, filled: true),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Bảo mật tài khoản SmashClub', style: AppText.label),
+                  const SizedBox(height: 2),
+                  Text('Mã có hiệu lực trong 5 phút. Không chia sẻ mã cho bất kỳ ai, kể cả Ban quản trị CLB.', style: AppText.small),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
       RallyButton(
         label: 'Xác nhận',
         trailingIcon: Symbols.arrow_forward_rounded,
         size: ButtonSize.lg,
         expand: true,
-        onPressed: _code.length == 6 && !_busy ? _verify : null,
+        onPressed: _code.length == 6 && !_busy && !_dead ? _verify : null,
       ),
       _Keypad(onDigit: _type, onDelete: _backspace, onPaste: _paste),
     ];
@@ -286,18 +443,28 @@ class _OtpScreenState extends State<OtpScreen> with SingleTickerProviderStateMix
       focusNode: _keyFocus,
       autofocus: true,
       onKeyEvent: _onKey,
-      child: Stack(children: [
-        RallyPage(
-          appBar: RallyAppBar(kicker: 'Bước 1/3 · Xác thực', title: 'Nhập mã OTP', showBack: true, onBack: () => context.canPop() ? context.pop() : context.go('/login')),
-          gap: 16,
-          padding: EdgeInsets.fromLTRB(16, 8, 16, MediaQuery.paddingOf(context).bottom + 20),
-          children: [
-            for (var i = 0; i < sections.length; i++)
-              sections[i].animate(delay: AppMotion.stagger * i).fadeIn(duration: 500.ms, curve: AppMotion.easeOut).slideY(begin: .08, end: 0, duration: 600.ms, curve: AppMotion.easeOut),
-          ],
-        ),
-        if (_done) const Positioned.fill(child: _DoneOverlay()),
-      ]),
+      child: Stack(
+        children: [
+          RallyPage(
+            appBar: RallyAppBar(
+              kicker: 'Bước 1/3 · Xác thực',
+              title: 'Nhập mã OTP',
+              showBack: true,
+              onBack: () => context.canPop() ? context.pop() : context.go('/login'),
+            ),
+            gap: 16,
+            padding: EdgeInsets.fromLTRB(16, 8, 16, MediaQuery.paddingOf(context).bottom + 20),
+            children: [
+              for (var i = 0; i < sections.length; i++)
+                sections[i]
+                    .animate(delay: AppMotion.stagger * i)
+                    .fadeIn(duration: 500.ms, curve: AppMotion.easeOut)
+                    .slideY(begin: .08, end: 0, duration: 600.ms, curve: AppMotion.easeOut),
+            ],
+          ),
+          if (_done) const Positioned.fill(child: _DoneOverlay()),
+        ],
+      ),
     );
   }
 }
@@ -313,9 +480,15 @@ class _RingPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 3;
     canvas.drawCircle(c, r, p..color = AppColors.line);
-    canvas.drawArc(Rect.fromCircle(center: c, radius: r), -math.pi / 2, 2 * math.pi * left, false, p
-      ..color = AppColors.court600
-      ..strokeCap = StrokeCap.round);
+    canvas.drawArc(
+      Rect.fromCircle(center: c, radius: r),
+      -math.pi / 2,
+      2 * math.pi * left,
+      false,
+      p
+        ..color = AppColors.court600
+        ..strokeCap = StrokeCap.round,
+    );
   }
 
   @override
@@ -327,34 +500,43 @@ class _ZaloButton extends StatelessWidget {
   final VoidCallback? onPressed;
   @override
   Widget build(BuildContext context) => AnimatedOpacity(
-        duration: AppMotion.fast,
-        opacity: onPressed == null ? .45 : 1,
-        child: Material(
-          color: Colors.transparent,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.buttonSm), side: const BorderSide(color: AppColors.line, width: 1.5)),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: onPressed,
-            child: SizedBox(
-              height: 36,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  Container(
-                    width: 18,
-                    height: 18,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(color: AppColors.court600, borderRadius: BorderRadius.circular(6)),
-                    child: const Text('Z', style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w800)),
+    duration: AppMotion.fast,
+    opacity: onPressed == null ? .45 : 1,
+    child: Material(
+      color: Colors.transparent,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.buttonSm),
+        side: const BorderSide(color: AppColors.line, width: 1.5),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onPressed,
+        child: SizedBox(
+          height: 36,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 18,
+                  height: 18,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(color: AppColors.court600, borderRadius: BorderRadius.circular(6)),
+                  child: const Text(
+                    'Z',
+                    style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w800),
                   ),
-                  const SizedBox(width: 6),
-                  Text('Gửi lại qua Zalo', style: AppText.button.copyWith(fontSize: 13)),
-                ]),
-              ),
+                ),
+                const SizedBox(width: 6),
+                Text('Gửi lại qua Zalo', style: AppText.button.copyWith(fontSize: 13)),
+              ],
             ),
           ),
         ),
-      );
+      ),
+    ),
+  );
 }
 
 class _Keypad extends StatelessWidget {
@@ -372,10 +554,14 @@ class _Keypad extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => RallyCard(
-        padding: const EdgeInsets.all(10),
-        child: LayoutBuilder(builder: (context, c) {
-          final w = (c.maxWidth - 16) / 3;
-          return Wrap(spacing: 8, runSpacing: 8, children: [
+    padding: const EdgeInsets.all(10),
+    child: LayoutBuilder(
+      builder: (context, c) {
+        final w = (c.maxWidth - 16) / 3;
+        return Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
             for (final k in _keys)
               SizedBox(
                 width: w,
@@ -393,23 +579,28 @@ class _Keypad extends StatelessWidget {
                         onDigit(k.$1);
                     }
                   },
-                  child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                    if (k.$1 == 'paste')
-                      const Icon(Symbols.content_paste_rounded, size: 22, color: AppColors.muted)
-                    else if (k.$1 == 'del')
-                      const Icon(Symbols.backspace_rounded, size: 22, color: AppColors.muted)
-                    else
-                      Text(k.$1, style: AppText.num(21, height: 22 / 21)),
-                    SizedBox(
-                      height: 10,
-                      child: Text(k.$2, style: AppText.micro.copyWith(fontSize: 8.5, height: 10 / 8.5, letterSpacing: 1.2)),
-                    ),
-                  ]),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      if (k.$1 == 'paste')
+                        const Icon(Symbols.content_paste_rounded, size: 22, color: AppColors.muted)
+                      else if (k.$1 == 'del')
+                        const Icon(Symbols.backspace_rounded, size: 22, color: AppColors.muted)
+                      else
+                        Text(k.$1, style: AppText.num(21, height: 22 / 21)),
+                      SizedBox(
+                        height: 10,
+                        child: Text(k.$2, style: AppText.micro.copyWith(fontSize: 8.5, height: 10 / 8.5, letterSpacing: 1.2)),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-          ]);
-        }),
-      );
+          ],
+        );
+      },
+    ),
+  );
 }
 
 class _Key extends StatefulWidget {
@@ -426,58 +617,65 @@ class _KeyState extends State<_Key> {
   bool _down = false;
   @override
   Widget build(BuildContext context) => Semantics(
-        button: true,
-        label: widget.label,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTapDown: (_) => setState(() => _down = true),
-          onTapCancel: () => setState(() => _down = false),
-          onTapUp: (_) => setState(() => _down = false),
-          onTap: widget.onTap,
-          child: AnimatedScale(
-            scale: _down ? .92 : 1,
-            duration: const Duration(milliseconds: 150),
-            curve: AppMotion.spring,
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 150),
-              height: 52,
-              decoration: BoxDecoration(
-                color: widget.plain ? (_down ? AppColors.ink100 : Colors.transparent) : (_down ? AppColors.ink100 : AppColors.surface),
-                borderRadius: BorderRadius.circular(14),
-                boxShadow: widget.plain ? null : const [BoxShadow(color: Color(0x0F0B1026), blurRadius: 2, offset: Offset(0, 1))],
-              ),
-              child: widget.child,
-            ),
+    button: true,
+    label: widget.label,
+    child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTapDown: (_) => setState(() => _down = true),
+      onTapCancel: () => setState(() => _down = false),
+      onTapUp: (_) => setState(() => _down = false),
+      onTap: widget.onTap,
+      child: AnimatedScale(
+        scale: _down ? .92 : 1,
+        duration: const Duration(milliseconds: 150),
+        curve: AppMotion.spring,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
+          height: 52,
+          decoration: BoxDecoration(
+            color: widget.plain ? (_down ? AppColors.ink100 : Colors.transparent) : (_down ? AppColors.ink100 : AppColors.surface),
+            borderRadius: BorderRadius.circular(14),
+            boxShadow: widget.plain ? null : const [BoxShadow(color: Color(0x0F0B1026), blurRadius: 2, offset: Offset(0, 1))],
           ),
+          child: widget.child,
         ),
-      );
+      ),
+    ),
+  );
 }
 
 class _DoneOverlay extends StatelessWidget {
   const _DoneOverlay();
   @override
   Widget build(BuildContext context) => Material(
-        color: AppColors.paper.withValues(alpha: .86),
-        child: Center(
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Container(
-              width: 112,
-              height: 112,
-              decoration: BoxDecoration(color: AppColors.court600, shape: BoxShape.circle, boxShadow: [BoxShadow(color: AppColors.court600.withValues(alpha: .7), blurRadius: 50, spreadRadius: -14, offset: const Offset(0, 20))]),
-              child: TweenAnimationBuilder<double>(
-                tween: Tween(begin: 0, end: 1),
-                duration: 550.ms,
-                curve: const Interval(.35, 1, curve: AppMotion.easeOut),
-                builder: (_, v, _) => CustomPaint(painter: _CheckPainter(v)),
-              ),
-            ).animate().scaleXY(begin: .4, end: 1, duration: 500.ms, curve: AppMotion.spring),
-            const SizedBox(height: 20),
-            Text('Đã xác thực', style: AppText.h2),
-            const SizedBox(height: 4),
-            Text('Tiếp tục bước 2/3 · Hồ sơ chơi cầu', style: AppText.small),
-          ]),
-        ),
-      ).animate().fadeIn(duration: 300.ms);
+    color: AppColors.paper.withValues(alpha: .86),
+    child: Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 112,
+            height: 112,
+            decoration: BoxDecoration(
+              color: AppColors.court600,
+              shape: BoxShape.circle,
+              boxShadow: [BoxShadow(color: AppColors.court600.withValues(alpha: .7), blurRadius: 50, spreadRadius: -14, offset: const Offset(0, 20))],
+            ),
+            child: TweenAnimationBuilder<double>(
+              tween: Tween(begin: 0, end: 1),
+              duration: 550.ms,
+              curve: const Interval(.35, 1, curve: AppMotion.easeOut),
+              builder: (_, v, _) => CustomPaint(painter: _CheckPainter(v)),
+            ),
+          ).animate().scaleXY(begin: .4, end: 1, duration: 500.ms, curve: AppMotion.spring),
+          const SizedBox(height: 20),
+          Text('Đã xác thực', style: AppText.h2),
+          const SizedBox(height: 4),
+          Text('Tiếp tục bước 2/3 · Hồ sơ chơi cầu', style: AppText.small),
+        ],
+      ),
+    ),
+  ).animate().fadeIn(duration: 300.ms);
 }
 
 class _CheckPainter extends CustomPainter {

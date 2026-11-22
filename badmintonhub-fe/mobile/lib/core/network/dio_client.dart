@@ -10,17 +10,17 @@ import '../../features/auth/data/session_manager.dart';
 /// `--dart-define=API_BASE_URL=...`.
 const _apiBaseUrl = String.fromEnvironment('API_BASE_URL');
 
-String get apiBaseUrl => _apiBaseUrl.isNotEmpty ? _apiBaseUrl : (kIsWeb ? 'http://localhost:8011/api/v1' : 'http://10.0.2.2:8011/api/v1');
+String get apiBaseUrl => _apiBaseUrl.isNotEmpty ? _apiBaseUrl : (kIsWeb ? 'http://localhost:8010/api/v1' : 'http://10.0.2.2:8010/api/v1');
 
 /// Plain client, no auth handling. Providers (`dioProvider` in auth_providers.dart) add [AuthInterceptor].
 Dio buildBaseDio() => Dio(
-      BaseOptions(
-        baseUrl: apiBaseUrl,
-        connectTimeout: const Duration(seconds: 10),
-        receiveTimeout: const Duration(seconds: 10),
-        headers: {'Content-Type': 'application/json'},
-      ),
-    );
+  BaseOptions(
+    baseUrl: apiBaseUrl,
+    connectTimeout: const Duration(seconds: 10),
+    receiveTimeout: const Duration(seconds: 10),
+    headers: {'Content-Type': 'application/json'},
+  ),
+);
 
 const _retriedKey = 'auth_retried';
 

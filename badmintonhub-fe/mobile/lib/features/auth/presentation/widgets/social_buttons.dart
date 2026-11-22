@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb, TargetPlatform;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -5,9 +6,45 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/ui/ui.dart';
 import '../../../onboarding/presentation/widgets/onboarding_widgets.dart';
 import '../../data/auth_api.dart';
+import '../../data/auth_models.dart';
 import '../../data/auth_providers.dart';
+import '../../data/social_sign_in.dart' show appleServiceId;
 
-/// Google + Facebook buttons wired to the API (provider SDK -> /auth/social). Shared by Login and Register.
+/// BR-01-12: iOS always offers Apple next to Google. Android/web only when the web flow is configured
+/// (BR-01-13, open question F01 §11.6).
+bool get showAppleSignIn => (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) || appleServiceId.isNotEmpty;
+
+/// Runs a provider sign-in and routes the result. Shared by Login, Register and Splash.
+/// - cancelled → nothing; success → onboarding or home;
+/// - `ACCOUNT_LINK_REQUIRED` → OTP to that account's phone, then `/auth/link/confirm` on the OTP screen.
+Future<void> runSocialSignIn(
+  BuildContext context,
+  WidgetRef ref,
+  Future<AuthResult?> Function(AuthController c) action, {
+  ValueChanged<String>? onError,
+}) async {
+  final ctrl = ref.read(authControllerProvider.notifier);
+  void fail(String msg) => onError != null ? onError(msg) : showRallyToast(context, msg, icon: Symbols.error_rounded);
+  try {
+    final res = await action(ctrl);
+    if (!context.mounted || res == null) return; // null = user cancelled the dialog
+    showRallyToast(context, 'Đăng nhập thành công');
+    context.go(AuthController.landingFor(res));
+  } on AccountLinkRequired catch (link) {
+    try {
+      final ch = await ctrl.requestLinkOtp(link.linkToken);
+      if (!context.mounted) return;
+      showRallyToast(context, 'Xác thực ${link.maskedPhone} để liên kết tài khoản', icon: Symbols.link_rounded);
+      context.push('/login/otp', extra: ch);
+    } catch (e) {
+      if (context.mounted) fail(toApiException(e).message);
+    }
+  } catch (e) {
+    if (context.mounted) fail(toApiException(e).message);
+  }
+}
+
+/// Google + Apple (+ Facebook) buttons wired to the API (provider SDK -> /auth/social).
 class SocialAuthButtons extends ConsumerStatefulWidget {
   const SocialAuthButtons({super.key, this.onError});
   final ValueChanged<String>? onError;
@@ -19,18 +56,11 @@ class SocialAuthButtons extends ConsumerStatefulWidget {
 class _SocialAuthButtonsState extends ConsumerState<SocialAuthButtons> {
   bool _busy = false;
 
-  Future<void> _run(Future<dynamic> Function(AuthController c) action) async {
+  Future<void> _run(Future<AuthResult?> Function(AuthController c) action) async {
     if (_busy) return;
     setState(() => _busy = true);
     try {
-      final res = await action(ref.read(authControllerProvider.notifier));
-      if (!mounted || res == null) return; // null = user cancelled the dialog
-      showRallyToast(context, 'Đăng nhập thành công');
-      context.go('/home');
-    } catch (e) {
-      final msg = toApiException(e).message;
-      if (!mounted) return;
-      widget.onError != null ? widget.onError!(msg) : showRallyToast(context, msg, icon: Symbols.error_rounded);
+      await runSocialSignIn(context, ref, action, onError: widget.onError);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -42,11 +72,17 @@ class _SocialAuthButtonsState extends ConsumerState<SocialAuthButtons> {
       ignoring: _busy,
       child: Opacity(
         opacity: _busy ? .6 : 1,
-        child: Column(children: [
-          SocialLoginButton(provider: SocialProvider.google, onPressed: () => _run((c) => c.signInWithGoogle())),
-          const SizedBox(height: 10),
-          SocialLoginButton(provider: SocialProvider.facebook, onPressed: () => _run((c) => c.signInWithFacebook())),
-        ]),
+        child: Column(
+          children: [
+            SocialLoginButton(provider: SocialProvider.google, onPressed: () => _run((c) => c.signInWithGoogle())),
+            if (showAppleSignIn) ...[
+              const SizedBox(height: 10),
+              SocialLoginButton(provider: SocialProvider.apple, onPressed: () => _run((c) => c.signInWithApple())),
+            ],
+            const SizedBox(height: 10),
+            SocialLoginButton(provider: SocialProvider.facebook, onPressed: () => _run((c) => c.signInWithFacebook())),
+          ],
+        ),
       ),
     );
   }

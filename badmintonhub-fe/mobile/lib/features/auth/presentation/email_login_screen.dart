@@ -38,8 +38,8 @@ class _EmailLoginScreenState extends ConsumerState<EmailLoginScreen> {
     if (_emailErr != null || _passErr != null) return;
     setState(() => _busy = true);
     try {
-      await ref.read(authControllerProvider.notifier).login(_email.text.trim(), _password.text);
-      if (mounted) context.go('/home');
+      final res = await ref.read(authControllerProvider.notifier).login(_email.text.trim(), _password.text);
+      if (mounted) context.go(AuthController.landingFor(res));
     } catch (e) {
       if (mounted) setState(() => _serverErr = toApiException(e).message);
     } finally {
@@ -80,15 +80,23 @@ class _EmailLoginScreenState extends ConsumerState<EmailLoginScreen> {
         Center(
           child: TextButton(
             onPressed: () => context.pushReplacement('/register'),
-            child: Text('Chưa có tài khoản? Đăng ký', style: AppText.small.copyWith(fontWeight: FontWeight.w700, color: AppColors.court600)),
+            child: Text(
+              'Chưa có tài khoản? Đăng ký',
+              style: AppText.small.copyWith(fontWeight: FontWeight.w700, color: AppColors.court600),
+            ),
           ),
         ),
         const SizedBox(height: 8),
-        Row(children: [
-          const Expanded(child: Divider(color: AppColors.line, height: 1)),
-          Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: Text('hoặc', style: AppText.small)),
-          const Expanded(child: Divider(color: AppColors.line, height: 1)),
-        ]),
+        Row(
+          children: [
+            const Expanded(child: Divider(color: AppColors.line, height: 1)),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Text('hoặc', style: AppText.small),
+            ),
+            const Expanded(child: Divider(color: AppColors.line, height: 1)),
+          ],
+        ),
         const SizedBox(height: 16),
         SocialAuthButtons(onError: (m) => setState(() => _serverErr = m)),
       ],

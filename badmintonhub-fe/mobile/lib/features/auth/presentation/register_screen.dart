@@ -97,15 +97,23 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         Center(
           child: TextButton(
             onPressed: () => context.pushReplacement('/login/email'),
-            child: Text('Đã có tài khoản? Đăng nhập', style: AppText.small.copyWith(fontWeight: FontWeight.w700, color: AppColors.court600)),
+            child: Text(
+              'Đã có tài khoản? Đăng nhập',
+              style: AppText.small.copyWith(fontWeight: FontWeight.w700, color: AppColors.court600),
+            ),
           ),
         ),
         const SizedBox(height: 8),
-        Row(children: [
-          const Expanded(child: Divider(color: AppColors.line, height: 1)),
-          Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: Text('hoặc', style: AppText.small)),
-          const Expanded(child: Divider(color: AppColors.line, height: 1)),
-        ]),
+        Row(
+          children: [
+            const Expanded(child: Divider(color: AppColors.line, height: 1)),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Text('hoặc', style: AppText.small),
+            ),
+            const Expanded(child: Divider(color: AppColors.line, height: 1)),
+          ],
+        ),
         const SizedBox(height: 16),
         SocialAuthButtons(onError: (m) => setState(() => _serverErr = m)),
       ],

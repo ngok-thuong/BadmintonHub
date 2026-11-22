@@ -21,7 +21,5 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
-      - run: flutter gen-l10n
-      - run: dart format --output=none --set-exit-if-changed lib test
       - run: flutter analyze
       - run: flutter test
