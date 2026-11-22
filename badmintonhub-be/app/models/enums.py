@@ -98,3 +98,56 @@ INVITE_TARGETS = get_args(InviteTarget)
 INVITE_RESULTS = get_args(InviteResult)
 AUDIT_AUTH_METHODS = get_args(AuditAuthMethod)
 COURT_SURFACES = get_args(CourtSurface)
+
+# --- fund (ERD §8, F08 §5) --------------------------------------------------------------
+LedgerAccountType = Literal[
+    "bank",
+    "member_receivable",
+    "member_credit",
+    "expense",
+    "income_dues",
+    "income_session",
+    "income_other",
+    "subsidy",
+    "equity",
+]
+JournalKind = Literal[
+    "opening_balance",
+    "topup",
+    "dues_charge",
+    "session_charge",
+    "expense_payout",
+    "refund",
+    "waiver",
+    "credit_apply",
+    "guarantee_transfer",
+    "write_off",
+    "reversal",
+    "adjust",
+]
+ChargeKind = Literal["monthly_dues", "session_fee", "session_penalty", "other"]
+ChargeStatus = Literal["open", "partially_paid", "paid", "waived", "written_off"]
+GraceStatus = Literal["active", "settled", "expired_guarantor_charged", "cancelled"]
+PaymentIntentStatus = Literal["pending", "paid", "expired", "cancelled", "mismatch"]
+MatchStatus = Literal["matched", "unmatched", "manual", "ignored"]
+TxnDirection = Literal["in", "out"]
+ExpenseStatus = Literal["draft", "pending", "approved", "rejected", "cancelled", "paid"]
+PayoutMode = Literal["direct_payee", "reimburse"]
+ApprovalDecision = Literal["approve", "reject"]
+HoldStatus = Literal["active", "released", "consumed"]
+RejectReason = Literal["missing_receipt", "amount_mismatch", "not_agreed", "other"]
+
+LEDGER_ACCOUNT_TYPES = get_args(LedgerAccountType)
+JOURNAL_KINDS = get_args(JournalKind)
+CHARGE_KINDS = get_args(ChargeKind)
+CHARGE_STATUSES = get_args(ChargeStatus)
+OPEN_CHARGE_STATUSES = ("open", "partially_paid")
+GRACE_STATUSES = get_args(GraceStatus)
+PAYMENT_INTENT_STATUSES = get_args(PaymentIntentStatus)
+MATCH_STATUSES = get_args(MatchStatus)
+TXN_DIRECTIONS = get_args(TxnDirection)
+EXPENSE_STATUSES = get_args(ExpenseStatus)
+PAYOUT_MODES = get_args(PayoutMode)
+APPROVAL_DECISIONS = get_args(ApprovalDecision)
+HOLD_STATUSES = get_args(HoldStatus)
+REJECT_REASONS = get_args(RejectReason)

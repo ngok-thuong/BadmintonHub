@@ -42,6 +42,7 @@ from app.schemas.club import (
 )
 from app.services.clubs.membership import MembershipService, slugify
 from app.services.clubs.queries import ClubQueries, check_version, member_limit
+from app.services.fund.bootstrap import create_fund
 from app.services.invites.codes import create_invite
 from app.services.rbac.audit import AuditActor, AuditService
 from app.services.rbac.permissions import PermissionService, club_not_found
@@ -205,8 +206,7 @@ class ClubService:
         self.db.add(club)
         await self.db.flush()
         self.db.add(ClubFinancePolicy(club_id=club.id))
-        # TODO(Sprint 4, F08): create the club's `funds` row here (BR-03-05) once the fund
-        # module and its ledger tables exist.
+        await create_fund(self.db, club)
         await self._replace_schedules(club.id, data.schedules)
         await self.membership.add_member(
             club, user_id, actor, role="chairman", via="create", audit_action="club.create"

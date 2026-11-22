@@ -41,6 +41,7 @@ from app.schemas.session import (
     SettlementPreviewOut,
     VenueBrief,
 )
+from app.services.fund.holds import sync_session_hold
 from app.services.invites.codes import (
     create_session_invite,
     expire_target_invites,
@@ -327,6 +328,7 @@ class SessionService:
                 closes=closes,
                 court_ids=court_ids,
                 expenses=body.expenses,
+                strict_hold=True,
             )
         await AuditService(self.db).record(
             club_id,
@@ -357,6 +359,7 @@ class SessionService:
         court_ids: Sequence[uuid.UUID],
         expenses: Sequence[ExpenseIn],
         series_id: uuid.UUID | None = None,
+        strict_hold: bool = False,
     ) -> Session:
         s = Session(
             club_id=club_id,
@@ -381,8 +384,9 @@ class SessionService:
         await self.db.flush()
         # BR-10-04: every session gets its own code.
         await create_session_invite(self.db, s, created_by)
-        # TODO(Sprint 4, BR-05-20…22): create the fund_hold (Σ expenses) through LedgerService,
-        # 409 FUND_INSUFFICIENT when the fund's available balance is too low.
+        # BR-05-20…22: hold Σ expenses; a one-off session fails with FUND_INSUFFICIENT_AVAILABLE,
+        # occurrences generated ahead for a series just go without a hold.
+        await sync_session_hold(self.db, s, sum(e.amount for e in expenses), strict=strict_hold)
         publish(
             self.db,
             "session.created",
@@ -812,7 +816,7 @@ class SessionService:
         s.version += 1
         await self.db.flush()
         await revoke_target_invites(self.db, "session", s.id)
-        # TODO(Sprint 4, BR-05-20): release the fund_hold; cancel linked bookings (F07, P1).
+        await sync_session_hold(self.db, s, 0)  # BR-05-20 / EC-06; bookings are F07 (P1)
         await AuditService(self.db).record(
             club_id_of(s),
             actor,
@@ -907,8 +911,7 @@ class SessionService:
         s.fund_subsidy, s.cost_split, s.fixed_fee = body.fund_subsidy, cost_split, fixed_fee
         s.version += 1
         await self.db.flush()
-        # TODO(Sprint 4, BR-05-21/22): release the old hold and create the new one in this
-        # transaction (FUND_INSUFFICIENT when the increase exceeds the available balance).
+        await sync_session_hold(self.db, s, total)  # BR-05-21/22
         await AuditService(self.db).record(
             club_id_of(s),
             actor,

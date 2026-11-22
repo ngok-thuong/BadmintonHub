@@ -217,6 +217,7 @@ async def make_club(
 
     from app.models import Club, ClubFinancePolicy
     from app.services.clubs.membership import MembershipService, slugify
+    from app.services.fund.bootstrap import create_fund
     from app.services.rbac.audit import AuditActor
 
     async with sessionmaker() as s:
@@ -232,6 +233,7 @@ async def make_club(
         s.add(club)
         await s.flush()
         s.add(ClubFinancePolicy(club_id=club.id))
+        await create_fund(s, club)
         await MembershipService(s).add_member(
             club, uid, AuditActor(uid), role="chairman", audit_action="club.create"
         )

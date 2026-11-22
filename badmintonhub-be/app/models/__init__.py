@@ -6,6 +6,20 @@ from app.models.club import (
     ClubMember,
     ClubSchedule,
 )
+from app.models.fund import (
+    BankTransaction,
+    Charge,
+    ExpenseApproval,
+    ExpenseRequest,
+    Fund,
+    FundHold,
+    GracePeriod,
+    GracePeriodCharge,
+    JournalEntry,
+    LedgerAccount,
+    PaymentIntent,
+    Posting,
+)
 from app.models.identity import (
     AuthSession,
     Device,
@@ -29,6 +43,18 @@ from app.models.session import (
 from app.models.venue import Court, Venue
 
 __all__ = [
+    "BankTransaction",
+    "Charge",
+    "ExpenseApproval",
+    "ExpenseRequest",
+    "Fund",
+    "FundHold",
+    "GracePeriod",
+    "GracePeriodCharge",
+    "JournalEntry",
+    "LedgerAccount",
+    "PaymentIntent",
+    "Posting",
     "AuditLog",
     "Club",
     "ClubFinancePolicy",
