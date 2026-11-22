@@ -208,7 +208,8 @@ class MembershipService:
         return req
 
     async def admin_roles_of(self, user_id: uuid.UUID) -> list[tuple[Club, str]]:
-        """Clubs where the user holds chairman/treasurer/pro_committee (deletion blocker, BR-02-23)."""
+        """Clubs where the user holds chairman/treasurer/pro_committee (deletion blocker,
+        BR-02-23)."""
         rows = await self.db.execute(
             select(Club, ClubMemberRole.role)
             .join(ClubMember, ClubMember.club_id == Club.id)
