@@ -9,6 +9,7 @@ from app.core.config import settings
 from app.core.db import SessionLocal
 from app.core.logging import configure_logging
 from app.workers.jobs.accounts import purge_deleted_accounts
+from app.workers.jobs.fund_payments import expire_payment_intents, retry_bank_reconcile
 from app.workers.jobs.platform import purge, relay_outbox
 from app.workers.jobs.sessions import (
     advance_sessions,
@@ -54,6 +55,14 @@ async def invite_expire(ctx: dict[str, Any]) -> int:
     return await expire_invites(SessionLocal)
 
 
+async def payment_intent_expire(ctx: dict[str, Any]) -> int:
+    return await expire_payment_intents(SessionLocal)
+
+
+async def bank_reconcile_retry(ctx: dict[str, Any]) -> dict[str, int]:
+    return await retry_bank_reconcile(SessionLocal)
+
+
 async def startup(ctx: dict[str, Any]) -> None:
     configure_logging(json=settings.log_json)
 
@@ -68,6 +77,8 @@ class WorkerSettings:
         session_mark_no_show,
         session_materialize_series,
         invite_expire,
+        payment_intent_expire,
+        bank_reconcile_retry,
     ]
     cron_jobs = [
         cron(outbox_relay, second=set(range(0, 60, 2)), run_at_startup=True, unique=True),
@@ -79,6 +90,9 @@ class WorkerSettings:
         # 00:05 Asia/Ho_Chi_Minh = 17:05 UTC (the worker clock runs in UTC).
         cron(session_materialize_series, hour={17}, minute={5}, unique=True),
         cron(invite_expire, minute=set(range(0, 60, 5)), second={45}, unique=True),
+        # F08 BR-08-09 / UC-08-03 E2: every minute.
+        cron(payment_intent_expire, second={5}, unique=True),
+        cron(bank_reconcile_retry, second={35}, unique=True),
     ]
     on_startup = startup
     redis_settings = RedisSettings.from_dsn(settings.redis_url)

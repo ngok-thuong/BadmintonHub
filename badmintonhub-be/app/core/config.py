@@ -80,6 +80,10 @@ class Settings(BaseSettings):
     terms_version: str = "2026-11"
     privacy_version: str = "2026-11"
 
+    # --- Bank webhook (F08 BR-08-14) -----------------------------------------
+    # Source IPs of the reconciliation provider; empty = allow any (signature still required).
+    bank_webhook_ip_allowlist: list[str] = []
+
     # --- Account deletion (F02 BR-02-26) -------------------------------------
     account_purge_after_hours: int = 72
 
