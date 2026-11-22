@@ -1,24 +1,26 @@
 // Login — mirrors prototype/pages/auth/login.html.
 // Dark hero (top ~44%, allowed by DESIGN-SYSTEM §2.3) with the real 3D shuttle; light sheet slides up with the phone form.
-// 9 digits after +84 → "Nhận mã OTP" → smash → /login/otp?phone=…; Google/Apple → /home.
+// 9 digits after +84 → "Nhận mã OTP" → smash → /login/otp?phone=… (OTP still mocked);
+// Google/Facebook → /auth/social (real); email → /login/email, /register.
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/ui/ui.dart';
-import '../../onboarding/presentation/widgets/onboarding_widgets.dart';
+import 'widgets/social_buttons.dart';
 import '../../onboarding/presentation/widgets/splash_backdrop.dart' show EllipseGlowPainter;
 
-class LoginScreen extends StatefulWidget {
+class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
 
   @override
-  State<LoginScreen> createState() => _LoginScreenState();
+  ConsumerState<LoginScreen> createState() => _LoginScreenState();
 }
 
-class _LoginScreenState extends State<LoginScreen> {
+class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _shuttle = Shuttle3DController();
   final _phone = TextEditingController();
   final _focus = FocusNode();
@@ -61,13 +63,6 @@ class _LoginScreenState extends State<LoginScreen> {
     Future.delayed(Duration(milliseconds: reduced ? 0 : 600), () {
       _sending = false;
       if (mounted) context.push('/login/otp?phone=$d');
-    });
-  }
-
-  void _social(String provider) {
-    showRallyToast(context, 'Đăng nhập $provider thành công · Chào Kiệt');
-    Future.delayed(const Duration(milliseconds: 1100), () {
-      if (mounted) context.go('/home');
     });
   }
 
@@ -228,10 +223,18 @@ class _LoginScreenState extends State<LoginScreen> {
           const Expanded(child: Divider(color: AppColors.line, height: 1)),
         ]),
         const SizedBox(height: 20),
-        SocialLoginButton(provider: SocialProvider.google, onPressed: () => _social('Google')),
-        const SizedBox(height: 10),
-        SocialLoginButton(provider: SocialProvider.apple, onPressed: () => _social('Apple')),
-        const SizedBox(height: 24),
+        const SocialAuthButtons(),
+        const SizedBox(height: 14),
+        RallyButton(label: 'Dùng email và mật khẩu', icon: Symbols.mail_rounded, variant: ButtonVariant.ghost, expand: true, onPressed: () => context.push('/login/email')),
+        const SizedBox(height: 6),
+        Center(
+          child: TextButton(
+            key: const Key('goto_register'),
+            onPressed: () => context.push('/register'),
+            child: Text('Chưa có tài khoản? Đăng ký bằng email', style: AppText.small.copyWith(fontWeight: FontWeight.w700, color: AppColors.court600)),
+          ),
+        ),
+        const SizedBox(height: 18),
         Center(
           child: Text.rich(
             TextSpan(style: AppText.small.copyWith(fontSize: 11.5, height: 18 / 11.5), children: [

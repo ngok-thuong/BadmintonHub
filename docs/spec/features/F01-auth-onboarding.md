@@ -396,8 +396,10 @@ Tất cả dưới `/api/v1`, JSON, lỗi dạng `{code, message, details}` kèm
 |---|---|---|---|---|
 | POST | `/auth/otp/request` | Khách | Tạo challenge, gửi OTP (`channel`, `purpose`) | `PHONE_INVALID`, `OTP_RATE_LIMITED`, `PHONE_LOCKED`, `CLIENT_ATTESTATION_FAILED`, `SMS_DELIVERY_FAILED` |
 | POST | `/auth/otp/resend` | Khách | Gửi lại mã mới qua `sms`/`zalo` | `OTP_RESEND_TOO_SOON`, `OTP_RATE_LIMITED`, `CHANNEL_UNAVAILABLE`, `OTP_CHALLENGE_NOT_FOUND` |
+| POST | `/auth/register`, `/auth/login` | Khách | Đăng ký / đăng nhập email + mật khẩu (đã làm, ngoài phạm vi gốc) | `EMAIL_TAKEN`, `INVALID_CREDENTIALS` |
+| POST | `/auth/refresh`, `/auth/logout`, `/auth/logout-all` · GET `/auth/me` | Người chơi | Xoay refresh token, đăng xuất, hồ sơ phiên (đã làm) | `TOKEN_INVALID`, `TOKEN_EXPIRED`, `TOKEN_REUSED` |
 | POST | `/auth/otp/verify` | Khách | Xác thực, tạo/đăng nhập user, trả token | `OTP_INVALID`, `OTP_EXPIRED`, `OTP_TOO_MANY_ATTEMPTS`, `ACCOUNT_SUSPENDED` |
-| POST | `/auth/social` | Khách | Đăng nhập Google / Apple | `SOCIAL_TOKEN_INVALID`, `ACCOUNT_LINK_REQUIRED`, `ACCOUNT_SUSPENDED` |
+| POST | `/auth/social` | Khách | Đăng nhập Google / Facebook / Apple (đã làm: Google, Facebook; body `{provider, token, nonce?}`) | `SOCIAL_TOKEN_INVALID`, `ACCOUNT_LINK_REQUIRED`, `ACCOUNT_SUSPENDED` |
 | POST | `/auth/link/confirm` | Khách có `link_token` | Hoàn tất liên kết sau OTP SĐT | `LINK_TOKEN_EXPIRED`, `OTP_INVALID` |
 | POST | `/auth/refresh` | Có refresh token | Xoay vòng token | `REFRESH_TOKEN_INVALID`, `REFRESH_TOKEN_REUSED`, `SESSION_REVOKED`, `ACCOUNT_DELETED` |
 | POST | `/auth/logout` | Người chơi | Thu hồi phiên hiện tại | — |

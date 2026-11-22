@@ -76,6 +76,9 @@ erDiagram
     uuid id PK
     text phone_e164 UK "nullable, +84…"
     citext email UK "nullable"
+    text password_hash "nullable, argon2id (đăng nhập email, v1.2)"
+    text full_name "nullable"
+    text avatar_url "nullable"
     text status "active|suspended|deleted"
     timestamptz last_seen_at
     timestamptz deleted_at
@@ -86,7 +89,7 @@ erDiagram
   user_identities {
     uuid id PK
     uuid user_id FK
-    text provider "phone|google|apple"
+    text provider "phone|google|apple|facebook"
     text provider_uid UK "kèm provider"
     timestamptz linked_at
     citext provider_email
@@ -1004,3 +1007,4 @@ Mỗi file tương ứng với một domain ở trên, kèm schema Pydantic cùn
 |---|---|---|
 | 1.0 | 19/11/2026 | Bản đầu: khoảng 55 bảng, 9 domain |
 | 1.1 | 20/11/2026 | Gộp các đề xuất từ F01–F12. **Bảng mới (7):** `user_consents`, `data_export_requests`, `leaderboard_snapshots`, `club_ownership_transfers`, `grace_period_charges`, `audit_checkpoints`, cùng extension `unaccent`. **Cột mới** ở 30 bảng: phiên và thiết bị (xoay vòng refresh token, khoá thiết bị cho step-up), OTP theo mục đích, xoá tài khoản 72 giờ, `club_member_roles.club_id`, override quyền có hạn, buổi (huỷ miễn phí theo buổi, Elo mặc định, tất toán), khách không tài khoản, undo điểm, khoá ghi điểm, quỹ (miễn giảm, chứng từ, webhook), ân hạn nhiều khoản, thông báo (ưu tiên, gom nhóm, chống trùng), bài viết (hiển thị, ghim có hạn), gói (trạng thái `pending`, base plan, offer). **Enum:** thống nhất `audience` (`public`), bỏ `holds` và thêm `equity` và `income_other` cho tài khoản sổ, thêm `match_void`, `session_penalty`, `switch_ends`; `auth_method` bỏ `password`. **Bất biến mới:** I-15 đến I-22 |
+| 1.2 | 22/11/2026 | Auth email + Facebook (ngoài phạm vi ban đầu của F01, theo yêu cầu): thêm `users.password_hash`, `users.full_name`, `users.avatar_url`; `user_identities.provider` thêm `facebook`. Migration `0001`. `auth_sessions` triển khai trước (chưa có `device_id`) |

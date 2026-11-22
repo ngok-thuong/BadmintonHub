@@ -39,7 +39,7 @@ class OnboardingSteps extends StatelessWidget {
 }
 
 /// White social sign-in button (Login sheet, `.btn.btn-lg.bg-white.shadow-card`) or glass variant (Splash, `.btn.btn-glass`).
-enum SocialProvider { google, apple }
+enum SocialProvider { google, apple, facebook }
 
 class SocialLoginButton extends StatelessWidget {
   const SocialLoginButton({super.key, required this.provider, required this.onPressed, this.glass = false, this.label});
@@ -51,11 +51,18 @@ class SocialLoginButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ios = isIOS(context);
-    final text = label ?? (provider == SocialProvider.google ? 'Tiếp tục với Google' : 'Tiếp tục với Apple');
+    final text = label ??
+        switch (provider) {
+          SocialProvider.google => 'Tiếp tục với Google',
+          SocialProvider.apple => 'Tiếp tục với Apple',
+          SocialProvider.facebook => 'Tiếp tục với Facebook',
+        };
     final fg = glass ? Colors.white : AppColors.ink900;
-    final logo = provider == SocialProvider.google
-        ? SizedBox.square(dimension: glass ? 18 : 20, child: const CustomPaint(painter: GoogleLogoPainter()))
-        : SizedBox(width: glass ? 16 : 17, height: glass ? 18 : 20, child: CustomPaint(painter: AppleLogoPainter(fg)));
+    final logo = switch (provider) {
+      SocialProvider.google => SizedBox.square(dimension: glass ? 18 : 20, child: const CustomPaint(painter: GoogleLogoPainter())),
+      SocialProvider.apple => SizedBox(width: glass ? 16 : 17, height: glass ? 18 : 20, child: CustomPaint(painter: AppleLogoPainter(fg))),
+      SocialProvider.facebook => SizedBox.square(dimension: glass ? 18 : 20, child: const CustomPaint(painter: FacebookLogoPainter())),
+    };
     final radius = BorderRadius.circular(glass ? AppRadius.button : AppRadius.buttonLg);
     return Semantics(
       button: true,
@@ -299,4 +306,23 @@ class GlassPill extends StatelessWidget {
         ),
         child: child,
       );
+}
+
+/// Facebook "f" in a #1877F2 disc (viewBox 24×24).
+class FacebookLogoPainter extends CustomPainter {
+  const FacebookLogoPainter();
+  static final _f = svgPath('M13.5 22v-8h2.7l.4-3.2h-3.1V8.8c0-.9.3-1.5 1.6-1.5h1.7V4.4c-.3 0-1.3-.1-2.4-.1-2.4 0-4.1 1.5-4.1 4.2v2.3H7.6V14h2.7v8z');
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final k = math.min(size.width, size.height) / 24;
+    canvas.save();
+    canvas.scale(k);
+    canvas.drawCircle(const Offset(12, 12), 12, Paint()..color = const Color(0xFF1877F2));
+    canvas.drawPath(_f, Paint()..color = Colors.white);
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

@@ -1,6 +1,6 @@
 // Splash (J0 start) — mirrors prototype/pages/onboarding/splash.html.
 // Dark stage (allowed by DESIGN-SYSTEM §2.3): perspective court floor, orbit, 3D shuttle (drag / double-tap),
-// staggered wordmark, CTA "Bắt đầu" → smash → /login; Google/Apple → /home.
+// staggered wordmark, CTA "Bắt đầu" → smash → /login; Google/Facebook → real /auth/social.
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
@@ -10,6 +10,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/mock/providers.dart';
 import '../../../core/ui/ui.dart';
+import '../../auth/data/auth_api.dart';
+import '../../auth/data/auth_providers.dart';
 import 'widgets/onboarding_widgets.dart';
 import 'widgets/splash_backdrop.dart';
 
@@ -42,11 +44,15 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
     });
   }
 
-  void _social(String provider) {
-    showRallyToast(context, 'Đăng nhập $provider thành công');
-    Future.delayed(const Duration(milliseconds: 1100), () {
-      if (mounted) context.go('/home');
-    });
+  Future<void> _social(Future<dynamic> Function(AuthController c) action) async {
+    try {
+      final res = await action(ref.read(authControllerProvider.notifier));
+      if (!mounted || res == null) return; // null = cancelled
+      showRallyToast(context, 'Đăng nhập thành công');
+      context.go('/home');
+    } catch (e) {
+      if (mounted) showRallyToast(context, toApiException(e).message, icon: Symbols.error_rounded);
+    }
   }
 
   Widget _fadeUp(Widget child, int delayMs) =>
@@ -156,9 +162,9 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                     RallyButton(label: 'Bắt đầu', trailingIcon: Symbols.arrow_forward_rounded, variant: ButtonVariant.lime, size: ButtonSize.lg, expand: true, onPressed: _start),
                     const SizedBox(height: 10),
                     Row(children: [
-                      Expanded(child: SocialLoginButton(provider: SocialProvider.google, glass: true, label: 'Google', onPressed: () => _social('Google'))),
+                      Expanded(child: SocialLoginButton(provider: SocialProvider.google, glass: true, label: 'Google', onPressed: () => _social((c) => c.signInWithGoogle()))),
                       const SizedBox(width: 10),
-                      Expanded(child: SocialLoginButton(provider: SocialProvider.apple, glass: true, label: 'Apple', onPressed: () => _social('Apple'))),
+                      Expanded(child: SocialLoginButton(provider: SocialProvider.facebook, glass: true, label: 'Facebook', onPressed: () => _social((c) => c.signInWithFacebook()))),
                     ]),
                   ]),
                   1250,

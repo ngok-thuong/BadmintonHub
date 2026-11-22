@@ -1,15 +1,15 @@
 import asyncio
 from logging.config import fileConfig
 
-from alembic import context
 from sqlalchemy.ext.asyncio import async_engine_from_config
 from sqlalchemy.pool import NullPool
 
-from app.core.config import settings
-from app.core.db import Base
+from alembic import context
 
 # Import models so that Base.metadata is fully populated for autogenerate.
-# e.g. `from app import models  # noqa`
+from app import models  # noqa: F401,E402
+from app.core.config import settings
+from app.core.db import Base
 
 config = context.config
 config.set_main_option("sqlalchemy.url", settings.database_url)

@@ -47,6 +47,9 @@ dependencies:
   flutter_animate: ^4.5.2
   material_ui: ^1.11.1
   cupertino_ui: ^1.1.7
+  flutter_secure_storage: ^11.2.0
+  google_sign_in: ^7.2.0
+  flutter_facebook_auth: ^7.3.3
 
 dev_dependencies:
   flutter_test:

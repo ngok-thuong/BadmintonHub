@@ -9,8 +9,11 @@ import '../ui/app_shell.dart';
 import '../../features/admin/presentation/audit_detail_screen.dart';
 import '../../features/admin/presentation/member_access_screen.dart';
 import '../../features/admin/presentation/security_log_screen.dart';
+import '../../features/auth/data/auth_providers.dart';
+import '../../features/auth/presentation/email_login_screen.dart';
 import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/otp_screen.dart';
+import '../../features/auth/presentation/register_screen.dart';
 import '../../features/billing/presentation/paywall_screen.dart';
 import '../../features/club/presentation/club_create_screen.dart';
 import '../../features/club/presentation/club_discover_screen.dart';
@@ -53,10 +56,32 @@ import '../../features/wallet/presentation/wallet_screen.dart';
 
 final rootNavigatorKey = GlobalKey<NavigatorState>();
 
+/// Build with `--dart-define=REQUIRE_AUTH=true` to bounce signed-out users to /login. Default off: most
+/// screens are still mock-backed and are previewed by URL without an account.
+const _requireAuth = bool.fromEnvironment('REQUIRE_AUTH');
+
+const _publicPrefixes = ['/splash', '/login', '/register', '/s/', '/c/'];
+
+/// Pure redirect rule (unit-tested).
+String? authRedirect(AuthStatus status, String path, {bool requireAuth = _requireAuth}) {
+  if (status == AuthStatus.unknown) return null; // session restore in flight
+  final isPublic = _publicPrefixes.any(path.startsWith);
+  if (status == AuthStatus.signedIn) {
+    return (path == '/login' || path == '/login/email' || path == '/register') ? '/home' : null;
+  }
+  return (requireAuth && !isPublic) ? '/login' : null;
+}
+
 final appRouterProvider = Provider<GoRouter>((ref) {
+  // Re-run `redirect` whenever the auth state changes (restore finished, login, logout, refresh failure).
+  final authChanges = ValueNotifier<int>(0);
+  ref.listen(authControllerProvider, (_, _) => authChanges.value++);
+  ref.onDispose(authChanges.dispose);
   return GoRouter(
     navigatorKey: rootNavigatorKey,
     initialLocation: '/splash',
+    refreshListenable: authChanges,
+    redirect: (context, state) => authRedirect(ref.read(authControllerProvider).status, state.uri.path),
     routes: [
       StatefulShellRoute.indexedStack(
         builder: (c, s, shell) => AppShell(navigationShell: shell),
@@ -87,6 +112,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(parentNavigatorKey: rootNavigatorKey, path: '/splash', builder: (c, s) => const SplashScreen()),
       GoRoute(parentNavigatorKey: rootNavigatorKey, path: '/login', builder: (c, s) => const LoginScreen()),
+      GoRoute(parentNavigatorKey: rootNavigatorKey, path: '/login/email', builder: (c, s) => const EmailLoginScreen()),
+      GoRoute(parentNavigatorKey: rootNavigatorKey, path: '/register', builder: (c, s) => const RegisterScreen()),
       GoRoute(parentNavigatorKey: rootNavigatorKey, path: '/login/otp', builder: (c, s) => const OtpScreen()),
       GoRoute(parentNavigatorKey: rootNavigatorKey, path: '/onboarding/profile', builder: (c, s) => const ProfileSetupScreen()),
       GoRoute(parentNavigatorKey: rootNavigatorKey, path: '/onboarding/club', builder: (c, s) => const JoinClubOnboardingScreen()),

@@ -1,7 +1,9 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/ui/ui.dart';
+import '../../../auth/data/auth_providers.dart';
 
 /// Logout confirmation sheet (centered: 56px icon tile, title, subtitle, Ở lại / Đăng xuất) → toast → `/login`.
 Future<void> showLogoutSheet(BuildContext context, {String subtitle = 'Lịch đăng ký buổi tối nay của bạn vẫn được giữ.', bool ink = false}) => showModalBottomSheet<void>(
@@ -26,7 +28,10 @@ Future<void> showLogoutSheet(BuildContext context, {String subtitle = 'Lịch đ
                 label: 'Đăng xuất',
                 variant: ink ? ButtonVariant.ink : ButtonVariant.danger,
                 onPressed: () async {
+                  final auth = ProviderScope.containerOf(context).read(authControllerProvider.notifier);
                   Navigator.pop(ctx);
+                  await auth.signOut(); // revokes the session server-side + wipes stored tokens
+                  if (!context.mounted) return;
                   showRallyToast(context, 'Đã đăng xuất', icon: Symbols.logout_rounded);
                   await Future<void>.delayed(const Duration(milliseconds: 700));
                   if (context.mounted) context.go('/login');
