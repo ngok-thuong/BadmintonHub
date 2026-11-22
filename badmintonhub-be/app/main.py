@@ -1,21 +1,45 @@
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+from pathlib import Path
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.v1.router import api_router
 from app.core.config import settings
 from app.core.errors import register_error_handlers
+from app.core.logging import TraceMiddleware, configure_logging
+from app.core.redis import close_redis
 
-app = FastAPI(title=settings.app_name)
+configure_logging(json=settings.log_json)
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    yield
+    await close_redis()
+
+
+app = FastAPI(title=settings.app_name, lifespan=lifespan)
 register_error_handlers(app)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origin_list,
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["X-Trace-Id", "Retry-After"],
 )
+app.add_middleware(TraceMiddleware)
 app.include_router(api_router, prefix=settings.api_v1_prefix)
 
 
 @app.get("/health", tags=["health"])
 async def health() -> dict[str, str]:
     return {"status": "ok", "env": settings.environment}
+
+
+if settings.web_dir and Path(settings.web_dir).is_dir():
+    from fastapi.staticfiles import StaticFiles
+
+    # Mounted last so /api/* and /health keep priority; html=True serves index.html at "/".
+    app.mount("/", StaticFiles(directory=settings.web_dir, html=True), name="web")

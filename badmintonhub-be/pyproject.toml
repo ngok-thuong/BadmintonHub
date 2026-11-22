@@ -19,7 +19,10 @@ dependencies = [
     "argon2-cffi>=25.1.0",
     "google-auth>=2.63.1",
     "requests>=2.34.2",
-    "pyjwt>=2.15.1",
+    "pyjwt[crypto]>=2.15.1",
+    "structlog>=26.1.0",
+    "uuid-utils>=1.2.0",
+    "cryptography>=50.0.2",
 ]
 
 [dependency-groups]
@@ -28,7 +31,8 @@ dev = [
     "mypy>=1.13",
     "pytest>=8.3",
     "pytest-asyncio>=0.24",
-    "aiosqlite>=0.22.1",
+    "fakeredis>=2.40.0",
+    "testcontainers[postgres]>=4.15.0",
 ]
 
 [tool.ruff]
@@ -45,3 +49,6 @@ plugins = ["pydantic.mypy"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
+
+[tool.ruff.lint.per-file-ignores]
+"alembic/versions/*.py" = ["E501"]

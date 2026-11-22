@@ -4,8 +4,12 @@ import hashlib
 import secrets
 import uuid
 from datetime import UTC, datetime, timedelta
+from typing import TYPE_CHECKING
 
 import jwt
+
+if TYPE_CHECKING:
+    from cryptography.fernet import Fernet
 from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerificationError
 
@@ -78,3 +82,25 @@ def new_refresh_token() -> str:
 
 def hash_refresh_token(token: str) -> str:
     return hashlib.sha256(token.encode()).hexdigest()
+
+
+# --- column encryption (provider refresh tokens, bank account numbers…) -------------
+def _fernet() -> "Fernet":
+    import base64
+
+    from cryptography.fernet import Fernet
+
+    key = settings.field_encryption_key
+    if not key:
+        if not settings.is_dev:
+            raise AppError(500, "SERVER_MISCONFIGURED", "FIELD_ENCRYPTION_KEY chưa được cấu hình.")
+        key = base64.urlsafe_b64encode(hashlib.sha256(_secret().encode()).digest()).decode()
+    return Fernet(key.encode())
+
+
+def encrypt_field(value: str) -> str:
+    return _fernet().encrypt(value.encode()).decode()
+
+
+def decrypt_field(value: str) -> str:
+    return _fernet().decrypt(value.encode()).decode()

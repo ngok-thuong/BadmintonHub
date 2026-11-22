@@ -46,11 +46,11 @@ flowchart LR
 |---|---|---|
 | 0001 | `CREATE EXTENSION postgis, btree_gist, pg_trgm, citext, unaccent, pgcrypto`; hàm `set_updated_at()`, `f_unaccent(text) IMMUTABLE` | `pgcrypto` dùng cho `digest()` của chuỗi hash audit |
 | 0002 | `outbox_events`, `idempotency_keys` | §4 |
-| 0003 | `users`, `user_identities`, `auth_sessions`, `devices`, `otp_challenges`, `user_consents`, `player_profiles`, `user_settings` | |
+| 0003 | `users`, `user_identities`, `auth_sessions`, `devices`, `otp_challenges`, `user_consents`, `player_profiles`, `user_settings`, `step_up_challenges` | `step_up_challenges` làm sớm cho xoá tài khoản / gỡ danh tính; FK `club_id` thêm ở 0006 |
 | 0004 | `seasons`, `tier_definitions` (kèm dữ liệu thang hạng), `player_ratings`, `rating_events` | `rating_events.match_id` chưa đặt FK ở bước này, thêm ở 0010 |
 | 0005 | `venues` (GIST), `courts` | Seed 4 venue CANON |
 | 0006 | `clubs`, `club_members`, `club_schedules`, `club_finance_policies`, `club_join_requests`, `club_invitations` | I-02 |
-| 0007 | `club_member_roles` (I-01, I-15), `step_up_challenges`, `audit_logs` (trigger chuỗi hash, `REVOKE UPDATE, DELETE`) | |
+| 0007 | `club_member_roles` (I-01, I-15), `audit_logs` (trigger chuỗi hash, `REVOKE UPDATE, DELETE`) | |
 | 0008 | Toàn bộ 12 bảng quỹ; trigger `ledger_check_balance` (DEFERRABLE INITIALLY DEFERRED), `ledger_immutable`, `fund_balance_cache`, `fund_held_cache` | `fund_holds.session_id` và `expense_requests.session_id` chưa đặt FK ở bước này |
 | 0009 | 5 bảng buổi; `ALTER TABLE fund_holds/expense_requests ADD FOREIGN KEY (session_id)` | I-04, I-16 |
 | 0010 | 5 bảng trận; `ALTER TABLE rating_events ADD FK match_id` | I-09, I-14 |

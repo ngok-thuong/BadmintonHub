@@ -1,3 +1,5 @@
+# Dev stack. Host ports are configurable because the dev machine already runs other
+# Postgres/Redis instances (docs/backend/README.md). Defaults: PG 5435, Redis 6380, API 8010.
 services:
   postgres:
     image: postgis/postgis:16-3.4
@@ -6,19 +8,19 @@ services:
       POSTGRES_PASSWORD: badminton
       POSTGRES_DB: badmintonhub
     ports:
-      - "5432:5432"
+      - "127.0.0.1:${PG_PORT:-5435}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U badminton -d badmintonhub"]
       interval: 5s
       timeout: 5s
-      retries: 5
+      retries: 10
 
   redis:
     image: redis:7-alpine
     ports:
-      - "6379:6379"
+      - "127.0.0.1:${REDIS_PORT:-6380}:6379"
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -27,11 +29,30 @@ services:
 
   api:
     build: .
+    command: sh -c "uv run alembic upgrade head && uv run uvicorn app.main:app --host 0.0.0.0 --port 8000"
+    env_file:
+      - path: .env
+        required: false
     environment:
       DATABASE_URL: postgresql+asyncpg://badminton:badminton@postgres:5432/badmintonhub
       REDIS_URL: redis://redis:6379/0
     ports:
-      - "8000:8000"
+      - "127.0.0.1:${API_PORT:-8010}:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  worker:
+    build: .
+    command: uv run arq app.workers.WorkerSettings
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: postgresql+asyncpg://badminton:badminton@postgres:5432/badmintonhub
+      REDIS_URL: redis://redis:6379/0
     depends_on:
       postgres:
         condition: service_healthy

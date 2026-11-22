@@ -1,14 +1,14 @@
 # Danh mục API (sinh tự động)
 
 > **Không sửa tay.** File này được sinh từ mục `## 7. API` của `docs/spec/features/F*.md` bằng `python3 docs/backend/tools/gen_api_catalog.py`.
-> Tổng **186 endpoint** (đã bỏ trùng), tất cả nằm dưới tiền tố `/api/v1`. Quy ước chung xem [API-CONVENTIONS.md](API-CONVENTIONS.md).
+> Tổng **187 endpoint** (đã bỏ trùng), tất cả nằm dưới tiền tố `/api/v1`. Quy ước chung xem [API-CONVENTIONS.md](API-CONVENTIONS.md).
 
 | Nhóm | Số endpoint |
 |---|---|
 | `/clubs` | 43 |
 | `/me` | 29 |
 | `/sessions` | 22 |
-| `/auth` | 10 |
+| `/auth` | 11 |
 | `/matches` | 10 |
 | `/funds` | 10 |
 | `/venues` | 7 |
@@ -54,14 +54,15 @@
 
 | Module | Method | Endpoint | Quyền | Mô tả | Lỗi chính |
 |---|---|---|---|---|---|
-| F01 | `POST` | `/auth/link/confirm` | Khách có `link_token` | Hoàn tất liên kết sau OTP SĐT | `LINK_TOKEN_EXPIRED`, `OTP_INVALID` |
+| F01 | `POST` | `/auth/link/confirm` | Khách có `link_token` | Hoàn tất liên kết sau OTP SĐT (`/auth/otp/request {link_token}` gửi mã tới SĐT của tài khoản) | `LINK_TOKEN_EXPIRED`, `OTP_INVALID` |
 | F01 | `POST` | `/auth/logout` | Người chơi | Thu hồi phiên hiện tại | — |
 | F01 | `POST` | `/auth/logout-all` | Người chơi | Thu hồi mọi phiên | — |
+| F01 | `GET` | `/auth/me` | Người chơi | Thông tin tài khoản của phiên hiện tại | `TOKEN_EXPIRED`, `SESSION_REVOKED` |
 | F01 | `POST` | `/auth/otp/request` | Khách | Tạo challenge, gửi OTP (`channel`, `purpose`) | `PHONE_INVALID`, `OTP_RATE_LIMITED`, `PHONE_LOCKED`, `CLIENT_ATTESTATION_FAILED`, `SMS_DELIVERY_FAILED` |
 | F01 | `POST` | `/auth/otp/resend` | Khách | Gửi lại mã mới qua `sms`/`zalo` | `OTP_RESEND_TOO_SOON`, `OTP_RATE_LIMITED`, `CHANNEL_UNAVAILABLE`, `OTP_CHALLENGE_NOT_FOUND` |
 | F01 | `POST` | `/auth/otp/verify` | Khách | Xác thực, tạo/đăng nhập user, trả token | `OTP_INVALID`, `OTP_EXPIRED`, `OTP_TOO_MANY_ATTEMPTS`, `ACCOUNT_SUSPENDED` |
 | F01 | `POST` | `/auth/refresh` | Có refresh token | Xoay vòng token | `REFRESH_TOKEN_INVALID`, `REFRESH_TOKEN_REUSED`, `SESSION_REVOKED`, `ACCOUNT_DELETED` |
-| F01 | `POST` | `/auth/social` | Khách | Đăng nhập Google / Apple | `SOCIAL_TOKEN_INVALID`, `ACCOUNT_LINK_REQUIRED`, `ACCOUNT_SUSPENDED` |
+| F01 | `POST` | `/auth/social` | Khách | Đăng nhập Google / Apple / Facebook; body `{provider, token, nonce?, authorization_code?, full_name?, device?}` | `SOCIAL_TOKEN_INVALID`, `ACCOUNT_LINK_REQUIRED`, `ACCOUNT_SUSPENDED` |
 | F04 | `POST` | `/auth/step-up` | Đăng nhập | Body `{purpose, club_id, payload_hash}` → `{challenge_id, level, otp_channel, expires_at}` | `STEP_UP_LOCKED`, `RATE_LIMITED` |
 | F04 | `POST` | `/auth/step-up/{challenge_id}/verify` | Chủ challenge | Body `{otp?, device_signature?}` → `{step_up_token, expires_at}` | `STEP_UP_INVALID`, `STEP_UP_EXPIRED`, `STEP_UP_LOCKED` |
 

@@ -183,7 +183,7 @@ Mức cô lập mặc định là `READ COMMITTED`. Các nghiệp vụ tiền v�
 | Biến | Ví dụ dev | Ghi chú |
 |---|---|---|
 | `APP_ENV` | `development` | `development`, `staging`, `production` |
-| `DATABASE_URL` | `postgresql+asyncpg://badminton:badminton@localhost:5433/badmintonhub` | |
+| `DATABASE_URL` | `postgresql+asyncpg://badminton:badminton@localhost:5435/badmintonhub` | |
 | `REDIS_URL` | `redis://localhost:6380/0` | |
 | `JWT_SECRET` / `JWT_PRIVATE_KEY` | — | HS256 (dev) / ES256 (prod) |
 | `FIELD_ENCRYPTION_KEY` | — | Khoá Fernet |

@@ -10,19 +10,20 @@
 > - ruff, mypy và CI đều xanh.
 
 ## Sprint 0: Nền móng (tuần 1–2)
-- [ ] Docker Compose: postgis:16 (cổng **5433**), redis:7 (**6380**), minio (**9000/9001**); `.env.example` đã có đủ biến (ARCHITECTURE §9).
-- [ ] `core/`: config, db (async engine, UnitOfWork), errors kèm trace id, logging (structlog), pagination, idempotency, outbox `events.publish`.
-- [ ] Migration 0001–0002 (extension, hàm, bảng hạ tầng). `alembic upgrade head` chạy được trong CI.
-- [ ] Hạ tầng test: testcontainers, factories, fixture client có sẵn người dùng đã đăng nhập.
-- [ ] CI (GitHub Actions): ruff, mypy, pytest, xuất openapi, so sánh diff contract.
-- [ ] Khung `workers/` (ARQ), job `outbox_relay`.
+- [x] Docker Compose: postgis:16 (cổng **5435**, đổi bằng `PG_PORT`), redis:7 (**6380**), api (**8010**), worker. *Chưa có minio.*
+- [x] `core/`: config, db (async engine, UUIDv7, naming convention), errors kèm trace id, logging (structlog), pagination, idempotency, outbox `events.publish`, redis + rate-limit sliding window.
+- [x] Migration 0001–0002 (extension, hàm, bảng hạ tầng). `alembic upgrade head`, `alembic check`, downgrade chạy trong CI.
+- [x] Hạ tầng test: testcontainers (PostGIS thật), fakeredis, helper `phone_login`. *Chưa có factory_boy.*
+- [x] CI (GitHub Actions): ruff, mypy, migration, pytest, xuất `openapi.json` và so diff contract.
+- [x] Khung `workers/` (ARQ): `outbox_relay`, `housekeeping` (otp/auth_session/idempotency/outbox purge), `account_purge`.
 
 ## Sprint 1: Danh tính & hồ sơ (F01, F02 lõi)
-- [ ] Migration 0003–0004. Seed `tier_definitions` và mùa 2026.
-- [ ] Đăng nhập OTP (SMS console), Google, Apple; refresh token xoay vòng; thiết bị và push token.
-- [ ] Onboarding gán Elo khởi điểm; `GET/PATCH /me`, `/me/settings`; xem hồ sơ người khác (có lọc quyền riêng tư).
-- [ ] Rate-limit OTP và đăng nhập.
-- [ ] Xoá tài khoản: yêu cầu xoá và job `account_purge`.
+- [x] Migration 0003–0004. Seed `tier_definitions` và mùa 2026.
+- [x] Đăng nhập OTP (SMS console / eSMS / SpeedSMS, Zalo console), Google, Apple, (Facebook, email: ngoài phạm vi gốc); hợp nhất danh tính `ACCOUNT_LINK_REQUIRED` → `/auth/link/confirm`; refresh token xoay vòng + cửa sổ 30 giây; tối đa 10 phiên; thiết bị và push token.
+- [x] Onboarding gán Elo khởi điểm; `GET /me`, `PATCH /me/profile`, `/me/settings`, `/tiers`, `/seasons`; gate `ONBOARDING_REQUIRED`. *Chưa có:* xem hồ sơ người khác (`/players/{id}`) — làm cùng CLB vì cần lọc quyền riêng tư theo CLB chung.
+- [x] Rate-limit OTP (SĐT 5/giờ + 10/ngày, IP 20/giờ, thiết bị 10/giờ), khoá SĐT sau 3 challenge sai. *Chưa có:* App Check / CAPTCHA (BR-01-09), rate-limit đăng nhập email.
+- [x] Step-up bằng OTP (`/me/step-up`), liên kết / gỡ danh tính (`/me/identities`), danh sách phiên.
+- [x] Xoá tài khoản: `GET /me/deletion-check`, `DELETE /me` (step-up) và job `account_purge`. *Chặn theo vai trò CLB* bổ sung ở Sprint 2.
 
 ## Sprint 2: CLB, phân quyền, mời (F03, F04 lõi, F10)
 - [ ] Migration 0005–0007 và 0011. Seed venue CANON.
