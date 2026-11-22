@@ -1,12 +1,18 @@
 // Nhật ký bảo mật — mirrors prototype/pages/admin/security-log.html (chuỗi toàn vẹn, bộ lọc, timeline theo ngày).
+// Signed in: GET /clubs/{id}/audit-logs (newest first, cursor paging); filters apply to the loaded rows.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/ui/ui.dart';
+import '../../club/data/club_providers.dart';
+import '../../club/presentation/widgets/club_async.dart';
 import '../../club/presentation/widgets/club_controls.dart';
 import '../../club/presentation/widgets/feed_parts.dart';
 import '../data/admin_mock.dart';
+import '../data/admin_models.dart';
+import '../data/admin_providers.dart';
+import 'widgets/audit_labels.dart';
 import '../../../l10n/l10n.dart';
 
 class SecurityLogScreen extends ConsumerStatefulWidget {
@@ -33,6 +39,14 @@ class _SecurityLogScreenState extends ConsumerState<SecurityLogScreen> {
     'remind': Symbols.notifications_active_rounded,
   };
 
+  Future<void> _loadMore() async {
+    try {
+      await ref.read(auditLogStateProvider(widget.id).notifier).loadMore();
+    } catch (e) {
+      if (mounted) showRallyToast(context, clubErrorText(context, e), icon: Symbols.error_rounded);
+    }
+  }
+
   Future<void> _doExport() async {
     setState(() => _export = _Export.busy);
     await Future<void>.delayed(1400.ms);
@@ -45,7 +59,10 @@ class _SecurityLogScreenState extends ConsumerState<SecurityLogScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final days = ref.watch(auditLogProvider);
+    final async = ref.watch(auditLogStateProvider(widget.id));
+    final log = async.value;
+    final live = log?.live ?? false;
+    final days = log == null ? const <AuditDay>[] : (log.mockDays ?? auditDaysOf(context.l10n, log.entries));
     final all = days.expand((d) => d.events).toList();
     int count(AuditType? t) => t == null ? all.length : all.where((e) => e.type == t).length;
     final filters = <(AuditType?, IconData?, String)>[
@@ -69,8 +86,12 @@ class _SecurityLogScreenState extends ConsumerState<SecurityLogScreen> {
       }
     }
 
+    final clubName = live ? (ref.watch(clubDetailProvider(widget.id)).value?.name ?? '') : 'CLB Smashers Q7';
     final sections = <Widget>[
-      _hero(),
+      if (log == null)
+        async.hasError ? ClubErrorView(error: async.error!, onRetry: () => ref.invalidate(auditLogStateProvider(widget.id))) : const ClubSkeleton(cards: 2)
+      else ...[
+      _hero(log, all),
       FeedBleedRow(
         height: 36,
         gap: 6,
@@ -87,7 +108,7 @@ class _SecurityLogScreenState extends ConsumerState<SecurityLogScreen> {
           padding: const EdgeInsets.symmetric(vertical: 12),
           child: Text(context.l10n.securityLogEmpty, textAlign: TextAlign.center, style: AppText.small),
         )
-      else
+      else ...[
         Stack(
           children: [
             Positioned(
@@ -105,6 +126,15 @@ class _SecurityLogScreenState extends ConsumerState<SecurityLogScreen> {
             Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: timeline),
           ],
         ),
+        if (log.hasMore)
+          RallyButton(
+            label: context.l10n.auditLoadMore,
+            icon: Symbols.expand_more_rounded,
+            variant: ButtonVariant.ghost,
+            loading: log.loadingMore,
+            onPressed: log.loadingMore ? null : _loadMore,
+          ),
+      ],
       RallyCard(
         tone: CardTone.soft,
         padding: const EdgeInsets.all(12),
@@ -131,11 +161,12 @@ class _SecurityLogScreenState extends ConsumerState<SecurityLogScreen> {
           ],
         ),
       ),
+      ],
     ];
 
     return Scaffold(
       appBar: RallyAppBar(
-        kicker: 'CLB Smashers Q7',
+        kicker: clubName,
         title: context.l10n.securityLogTitle,
         showBack: true,
         onBack: () => context.canPop() ? context.pop() : context.go('/clubs/${widget.id}'),
@@ -159,7 +190,7 @@ class _SecurityLogScreenState extends ConsumerState<SecurityLogScreen> {
             child: RallyButton(
               label: switch (_export) {
                 _Export.idle => context.l10n.securityLogExport,
-                _Export.busy => context.l10n.securityLogExporting(48),
+                _Export.busy => context.l10n.securityLogExporting(live ? all.length : 48),
                 _Export.done => context.l10n.securityLogExported,
               },
               icon: _export == _Export.done ? Symbols.check_circle_rounded : Symbols.download_rounded,
@@ -183,7 +214,12 @@ class _SecurityLogScreenState extends ConsumerState<SecurityLogScreen> {
     );
   }
 
-  Widget _hero() => RallyHeroCard(
+  Widget _hero(AuditLogState log, List<AuditEvent> all) {
+    final live = log.live;
+    final events = live ? all.length : 48;
+    final odd = live ? all.where((e) => e.type == AuditType.login).length : 1;
+    final latest = live ? (log.entries.firstOrNull?.hashShort ?? '—') : '9f2c…a71e';
+    return RallyHeroCard(
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -220,12 +256,12 @@ class _SecurityLogScreenState extends ConsumerState<SecurityLogScreen> {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              for (final (v, l, c, pct) in [
-                (48, context.l10n.securityLogStatEvents, Colors.white, false),
-                (100, context.l10n.securityLogStatHashOk, AppColors.lime400, true),
-                (1, context.l10n.securityLogStatOddLogins, Colors.white, false),
+              for (final (i, v, l, c, pct) in [
+                (0, events, live ? context.l10n.auditStatLoaded : context.l10n.securityLogStatEvents, Colors.white, false),
+                (1, 100, context.l10n.securityLogStatHashOk, AppColors.lime400, true),
+                (2, odd, context.l10n.securityLogStatOddLogins, Colors.white, false),
               ]) ...[
-                if (v != 48) const SizedBox(width: 8),
+                if (i > 0) const SizedBox(width: 8),
                 Expanded(
                   child: GlassPanel(
                     padding: const EdgeInsets.all(10),
@@ -280,7 +316,7 @@ class _SecurityLogScreenState extends ConsumerState<SecurityLogScreen> {
                   children: [
                     TextSpan(text: context.l10n.securityLogLatestPrefix),
                     TextSpan(
-                      text: '9f2c…a71e',
+                      text: latest,
                       style: AppText.num(11, color: AppColors.lime400),
                     ),
                   ],
@@ -293,6 +329,7 @@ class _SecurityLogScreenState extends ConsumerState<SecurityLogScreen> {
       ],
     ),
   );
+  }
 
   Widget _dayHeader(String label, int n) => Padding(
     padding: const EdgeInsets.only(top: 4, bottom: 10),
@@ -418,7 +455,7 @@ class _SecurityLogScreenState extends ConsumerState<SecurityLogScreen> {
               runSpacing: 4,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                const ClubChip(label: 'FaceID', icon: Symbols.face_rounded, tone: ChipTone.limeSoft),
+                if (e.authMethod == null) const ClubChip(label: 'FaceID', icon: Symbols.face_rounded, tone: ChipTone.limeSoft),
                 const ClubChip(label: 'OTP', icon: Symbols.sms_rounded, tone: ChipTone.limeSoft),
                 Text(e.device ?? '', style: AppText.small.copyWith(fontSize: 11.5, fontWeight: FontWeight.w600)),
               ],
@@ -470,7 +507,7 @@ class _SecurityLogScreenState extends ConsumerState<SecurityLogScreen> {
           Expanded(
             child: PressScale(
               scale: .985,
-              onTap: () => context.push('/clubs/${widget.id}/audit/${e.code}'),
+              onTap: () => context.push('/clubs/${widget.id}/audit/${e.id ?? e.code}'),
               child: MouseRegion(cursor: SystemMouseCursors.click, child: card),
             ),
           ),

@@ -7688,4 +7688,256 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get scanCodeChecking => 'Đang kiểm tra mã…';
+
+  @override
+  String get stepUpOtpTitle => 'Xác thực lại';
+
+  @override
+  String get stepUpOtpSubtitle => 'Thao tác nhạy cảm — nhập mã OTP để xác nhận đúng là bạn.';
+
+  @override
+  String stepUpOtpSentTo(String phone) {
+    return 'Nhập mã 6 số đã gửi tới $phone';
+  }
+
+  @override
+  String get stepUpSending => 'Đang gửi mã xác thực…';
+
+  @override
+  String get stepUpVerifying => 'Đang xác minh…';
+
+  @override
+  String stepUpResendIn(int seconds) {
+    return 'Gửi lại sau ${seconds}s';
+  }
+
+  @override
+  String stepUpDemoCode(String code) {
+    return 'Mã demo: $code';
+  }
+
+  @override
+  String get clubLoading => 'Đang tải dữ liệu CLB';
+
+  @override
+  String get clubLoadErrorTitle => 'Không tải được dữ liệu';
+
+  @override
+  String get clubLoadErrorMessage => 'Đã có lỗi xảy ra. Kiểm tra kết nối rồi thử lại.';
+
+  @override
+  String get clubsNoClubsTitle => 'Bạn chưa tham gia CLB nào';
+
+  @override
+  String get clubsNoClubsMessage => 'Tạo CLB của riêng bạn hoặc nhập mã mời 6 ký tự từ bạn bè để bắt đầu.';
+
+  @override
+  String get clubsEnterCode => 'Nhập mã mời';
+
+  @override
+  String get clubOverviewNoJoinRequests => 'Không có yêu cầu nào đang chờ';
+
+  @override
+  String clubOverviewRequestsFrom(String name, int count) {
+    return '$name · $count yêu cầu đang chờ';
+  }
+
+  @override
+  String get clubOverviewSecurityLogSub => 'Thay đổi quyền, duyệt thành viên · không sửa được';
+
+  @override
+  String membersSentToday(String time) {
+    return 'Gửi hôm nay $time';
+  }
+
+  @override
+  String membersSentOn(String date) {
+    return 'Gửi ngày $date';
+  }
+
+  @override
+  String get membersViaInviteSuffix => ' · qua mã mời';
+
+  @override
+  String get membersSetPrimary => 'Đặt làm CLB chính';
+
+  @override
+  String get membersSetPrimarySub => 'Hiện đầu tiên ở Trang chủ và lịch đấu';
+
+  @override
+  String get membersAlreadyPrimary => 'Đây đã là CLB chính của bạn';
+
+  @override
+  String get membersLeaveClub => 'Rời CLB';
+
+  @override
+  String get membersLeaveClubSub => 'Bạn sẽ không còn nhận lịch buổi và thông báo';
+
+  @override
+  String membersLeaveConfirmTitle(String name) {
+    return 'Rời $name?';
+  }
+
+  @override
+  String get membersLeaveConfirmBody => 'Bạn có thể xin vào lại sau. Chủ nhiệm cần chuyển giao vai trò trước khi rời CLB.';
+
+  @override
+  String membersLeftToast(String name) {
+    return 'Đã rời $name';
+  }
+
+  @override
+  String get clubJoinApproveModeShort => 'CLB ở chế độ Duyệt · chủ nhiệm sẽ xem lời nhắn của bạn';
+
+  @override
+  String clubInviteViewRequests(int count) {
+    return 'Xem $count yêu cầu ›';
+  }
+
+  @override
+  String get memberAccessLockedGeneric => 'Không chọn được vai trò này cho thành viên';
+
+  @override
+  String get memberAccessSavedLive => 'Đã lưu thay đổi quyền · ghi vào nhật ký bảo mật';
+
+  @override
+  String get memberAccessNoteAuthOtp => 'mã OTP gửi về điện thoại';
+
+  @override
+  String memberAccessKickerClub(String club) {
+    return '$club · Phân quyền';
+  }
+
+  @override
+  String get memberAccessRemove => 'Mời khỏi CLB';
+
+  @override
+  String memberAccessRemoveTitle(String name) {
+    return 'Mời $name khỏi CLB?';
+  }
+
+  @override
+  String get memberAccessRemoveBody => 'Thành viên sẽ mất quyền truy cập CLB ngay. Thao tác cần xác thực lại và được ghi vào nhật ký bảo mật.';
+
+  @override
+  String get memberAccessRemoveReasonHint => 'Lý do (bắt buộc)';
+
+  @override
+  String get memberAccessRemoveBan => 'Chặn tham gia lại';
+
+  @override
+  String get memberAccessRemoveBanSub => 'Người này không thể gửi yêu cầu hoặc dùng mã mời của CLB';
+
+  @override
+  String memberAccessRemovedToast(String name) {
+    return 'Đã mời $name khỏi CLB';
+  }
+
+  @override
+  String get memberAccessRestrictedTitle => 'Đang bị hạn chế quyền';
+
+  @override
+  String get memberAccessRestrictedSub => 'Chi tiết công nợ sẽ hiện khi sổ quỹ CLB ra mắt';
+
+  @override
+  String get auditActionRoleGrant => 'Cấp vai trò';
+
+  @override
+  String get auditActionRoleRevoke => 'Thu hồi vai trò';
+
+  @override
+  String get auditActionScopeChange => 'Thẩm quyền';
+
+  @override
+  String get auditActionMemberJoin => 'Vào CLB';
+
+  @override
+  String get auditActionMemberLeave => 'Rời CLB';
+
+  @override
+  String get auditActionMemberRemove => 'Mời khỏi CLB';
+
+  @override
+  String get auditActionMemberBan => 'Chặn thành viên';
+
+  @override
+  String get auditActionRequestApprove => 'Duyệt yêu cầu';
+
+  @override
+  String get auditActionRequestReject => 'Từ chối yêu cầu';
+
+  @override
+  String get auditActionInvitationSend => 'Gửi lời mời';
+
+  @override
+  String get auditActionClubCreate => 'Tạo CLB';
+
+  @override
+  String get auditActionClubUpdate => 'Cập nhật CLB';
+
+  @override
+  String get auditActionInvite => 'Mã mời';
+
+  @override
+  String get auditActionDenied => 'Bị từ chối';
+
+  @override
+  String get auditActionOther => 'Thay đổi';
+
+  @override
+  String auditEventTitle(String actor, String action) {
+    return '$actor: $action';
+  }
+
+  @override
+  String get auditSystem => 'Hệ thống';
+
+  @override
+  String get auditYesterday => 'Hôm qua';
+
+  @override
+  String get auditLoadMore => 'Xem bản ghi cũ hơn';
+
+  @override
+  String get auditStatLoaded => 'sự kiện đã tải';
+
+  @override
+  String get auditBlockPrev => 'Trước';
+
+  @override
+  String get auditBlockThis => 'Bản này';
+
+  @override
+  String get auditBlockNext => 'Tiếp';
+
+  @override
+  String get auditBlockPending => 'đang chờ…';
+
+  @override
+  String auditChainBroken(int seq) {
+    return 'Chuỗi bị đứt tại khối #$seq — báo ngay cho Chủ nhiệm';
+  }
+
+  @override
+  String get auditTargetClub => 'CLB';
+
+  @override
+  String get auditActor => 'Người thực hiện';
+
+  @override
+  String get auditTarget => 'Đối tượng';
+
+  @override
+  String auditReason(String reason) {
+    return 'Lý do: $reason';
+  }
+
+  @override
+  String get auditNoDiff => 'Không có trường nào thay đổi';
+
+  @override
+  String get auditAuthOtp => 'Mã OTP qua SMS';
+
+  @override
+  String get auditAuthSession => 'Phiên đăng nhập';
 }

@@ -47,10 +47,13 @@ const clubMonos = <String, (String, MonoPalette)>{
 };
 
 class MyPendingRequest {
-  const MyPendingRequest({required this.id, required this.name, required this.mono, required this.palette, required this.members, required this.place, required this.sentAt, required this.expiresAt});
+  const MyPendingRequest({required this.id, required this.name, required this.mono, required this.palette, required this.members, required this.place, required this.sentAt, required this.expiresAt, this.clubId});
   final String id, name, mono, place, sentAt, expiresAt;
   final MonoPalette palette;
   final int members;
+
+  /// API only: the club the request was sent to.
+  final String? clubId;
 }
 
 class MyInvitation {
@@ -107,6 +110,11 @@ class JoinClubInfo {
     required this.posts,
     this.ownerIsMe = false,
     this.pendingSince,
+    this.clubId,
+    this.isMember = false,
+    this.questions = const [],
+    this.myRoleLabel,
+    this.myRating,
   });
   final String code, name, mono, since, tagline, rank, venue, address, ownerInitials, ownerName, ownerElo, expiry;
   final MonoPalette palette;
@@ -116,6 +124,13 @@ class JoinClubInfo {
   final List<JoinPost> posts;
   final bool ownerIsMe;
   final String? pendingSince;
+
+  /// API only: club behind the code, whether I'm already in it, the club's join questions.
+  final String? clubId;
+  final bool isMember;
+  final List<String> questions;
+  final String? myRoleLabel;
+  final int? myRating;
 }
 
 class ClubInviteInfo {
