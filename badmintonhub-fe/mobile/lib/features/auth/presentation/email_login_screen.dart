@@ -4,11 +4,11 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/ui/ui.dart';
+import '../../../l10n/l10n.dart';
 import '../data/auth_api.dart';
 import '../data/auth_providers.dart';
 import 'widgets/auth_form.dart';
 import 'widgets/social_buttons.dart';
-import '../../../l10n/l10n.dart';
 
 class EmailLoginScreen extends ConsumerStatefulWidget {
   const EmailLoginScreen({super.key});
@@ -39,8 +39,8 @@ class _EmailLoginScreenState extends ConsumerState<EmailLoginScreen> {
     if (_emailErr != null || _passErr != null) return;
     setState(() => _busy = true);
     try {
-      await ref.read(authControllerProvider.notifier).login(_email.text.trim(), _password.text);
-      if (mounted) context.go('/home');
+      final res = await ref.read(authControllerProvider.notifier).login(_email.text.trim(), _password.text);
+      if (mounted) context.go(AuthController.landingFor(res));
     } catch (e) {
       if (mounted) setState(() => _serverErr = toApiException(e).message);
     } finally {
@@ -81,15 +81,23 @@ class _EmailLoginScreenState extends ConsumerState<EmailLoginScreen> {
         Center(
           child: TextButton(
             onPressed: () => context.pushReplacement('/register'),
-            child: Text(context.l10n.emailLoginGotoRegister, style: AppText.small.copyWith(fontWeight: FontWeight.w700, color: AppColors.court600)),
+            child: Text(
+              context.l10n.emailLoginGotoRegister,
+              style: AppText.small.copyWith(fontWeight: FontWeight.w700, color: AppColors.court600),
+            ),
           ),
         ),
         const SizedBox(height: 8),
-        Row(children: [
-          const Expanded(child: Divider(color: AppColors.line, height: 1)),
-          Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: Text(context.l10n.authOr, style: AppText.small)),
-          const Expanded(child: Divider(color: AppColors.line, height: 1)),
-        ]),
+        Row(
+          children: [
+            const Expanded(child: Divider(color: AppColors.line, height: 1)),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Text(context.l10n.authOr, style: AppText.small),
+            ),
+            const Expanded(child: Divider(color: AppColors.line, height: 1)),
+          ],
+        ),
         const SizedBox(height: 16),
         SocialAuthButtons(onError: (m) => setState(() => _serverErr = m)),
       ],

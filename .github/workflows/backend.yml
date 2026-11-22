@@ -1,0 +1,53 @@
+name: backend
+
+on:
+  push:
+    branches: [main]
+    paths: ["badmintonhub-be/**", "docs/backend/**", ".github/workflows/backend.yml"]
+  pull_request:
+    paths: ["badmintonhub-be/**", "docs/backend/**", ".github/workflows/backend.yml"]
+
+defaults:
+  run:
+    working-directory: badmintonhub-be
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_USER: badminton
+          POSTGRES_PASSWORD: badminton
+          POSTGRES_DB: bh_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U badminton -d bh_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql+asyncpg://badminton:badminton@localhost:5432/bh_test
+      DATABASE_URL: postgresql+asyncpg://badminton:badminton@localhost:5432/bh_test
+      JWT_SECRET: ci-only-secret-not-used-anywhere-else-0123456789
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: uv sync --frozen
+      - name: ruff
+        run: uv run ruff check . && uv run ruff format --check .
+      - name: mypy
+        run: uv run mypy app
+      - name: migrations (up, drift check, down, up)
+        run: |
+          uv run alembic upgrade head
+          uv run alembic check
+          uv run alembic downgrade base
+          uv run alembic upgrade head
+      - name: pytest
+        run: uv run pytest -q
+      - name: openapi contract
+        run: |
+          uv run python -m app.scripts.export_openapi openapi.json
+          git diff --exit-code -- openapi.json || (echo "openapi.json is stale: run 'uv run python -m app.scripts.export_openapi openapi.json'" && exit 1)

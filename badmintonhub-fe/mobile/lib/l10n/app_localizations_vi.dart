@@ -171,8 +171,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get registerTitle => 'Tạo tài khoản';
 
   @override
-  String get registerSubtitle =>
-      'Đăng ký bằng email để vào sân cùng CLB của bạn.';
+  String get registerSubtitle => 'Đăng ký bằng email để vào sân cùng CLB của bạn.';
 
   @override
   String get registerNameLabel => 'Họ và tên';
@@ -255,9 +254,6 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get otpWrongCode => 'Mã không đúng, vui lòng thử lại';
-
-  @override
   String get otpCanResendPrefix => 'Bạn có thể ';
 
   @override
@@ -288,8 +284,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get otpSecurityTitle => 'Bảo mật tài khoản SmashClub';
 
   @override
-  String get otpSecurityBody =>
-      'Mã có hiệu lực trong 5 phút. Không chia sẻ mã cho bất kỳ ai, kể cả Ban quản trị CLB.';
+  String get otpSecurityBody => 'Mã có hiệu lực trong 5 phút. Không chia sẻ mã cho bất kỳ ai, kể cả Ban quản trị CLB.';
 
   @override
   String get otpKicker => 'Bước 1/3 · Xác thực';
@@ -323,8 +318,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get joinClubOnboardingInvalidCode =>
-      'Mã chỉ gồm chữ in hoa và số, không có O, I, 0, 1';
+  String get joinClubOnboardingInvalidCode => 'Mã chỉ gồm chữ in hoa và số, không có O, I, 0, 1';
 
   @override
   String get joinClubOnboardingLastStep => 'Bước cuối cùng';
@@ -333,22 +327,19 @@ class AppLocalizationsVi extends AppLocalizations {
   String get joinClubOnboardingHeading => 'Tham gia một CLB';
 
   @override
-  String get joinClubOnboardingIntro =>
-      'Chơi cùng nhóm cố định để được ghép cặp, chia tiền sân minh bạch và leo bảng Elo.';
+  String get joinClubOnboardingIntro => 'Chơi cùng nhóm cố định để được ghép cặp, chia tiền sân minh bạch và leo bảng Elo.';
 
   @override
   String get joinClubOnboardingScanTitle => 'Quét QR / nhập mã mời';
 
   @override
-  String get joinClubOnboardingScanBody =>
-      'Nhận mã 6 ký tự từ Chủ nhiệm hoặc quét mã dán tại sân';
+  String get joinClubOnboardingScanBody => 'Nhận mã 6 ký tự từ Chủ nhiệm hoặc quét mã dán tại sân';
 
   @override
   String get joinClubOnboardingExamplePrefix => 'Ví dụ: ';
 
   @override
-  String get joinClubOnboardingExampleSuffix =>
-      ' · tự mở trang CLB khi đủ 6 ký tự';
+  String get joinClubOnboardingExampleSuffix => ' · tự mở trang CLB khi đủ 6 ký tự';
 
   @override
   String get joinClubOnboardingOpenCamera => 'Mở camera quét QR';
@@ -357,15 +348,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get joinClubOnboardingSuggested => 'Gợi ý CLB cho bạn';
 
   @override
-  String get joinClubOnboardingSuggestedSub =>
-      'TP.HCM · CLB đang mở cửa đón thành viên';
+  String get joinClubOnboardingSuggestedSub => 'TP.HCM · CLB đang mở cửa đón thành viên';
 
   @override
   String get joinClubOnboardingCreateTitle => 'Tạo CLB mới';
 
   @override
-  String get joinClubOnboardingCreateBody =>
-      'Làm Chủ nhiệm, tự xếp lịch sân và mời bạn bè';
+  String get joinClubOnboardingCreateBody => 'Làm Chủ nhiệm, tự xếp lịch sân và mời bạn bè';
 
   @override
   String get joinClubOnboardingKicker => 'Bước 3/3 · Gia nhập CLB';
@@ -377,12 +366,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get joinClubOnboardingFinish => 'Hoàn tất & vào Trang chủ';
 
   @override
-  String get joinClubOnboardingFinishToast =>
-      'Hoàn tất! Chào mừng bạn đến SmashClub';
+  String get joinClubOnboardingFinishToast => 'Hoàn tất! Chào mừng bạn đến SmashClub';
 
   @override
-  String get joinClubOnboardingLaterToast =>
-      'Bạn có thể tham gia CLB sau ở tab CLB';
+  String get joinClubOnboardingLaterToast => 'Bạn có thể tham gia CLB sau ở tab CLB';
 
   @override
   String get joinClubOnboardingLater => 'Để sau, xem Trang chủ trước';
@@ -394,8 +381,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get profileSetupHeading => 'Bạn chơi cầu thế nào?';
 
   @override
-  String get profileSetupIntro =>
-      'Giúp SmashClub ghép cặp cân sức và gợi ý kèo, sân hợp với bạn.';
+  String get profileSetupIntro => 'Giúp SmashClub ghép cặp cân sức và gợi ý kèo, sân hợp với bạn.';
 
   @override
   String get profileSetupLevelTitle => 'Trình độ tự đánh giá ';
@@ -471,8 +457,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get splashDragHint => 'Kéo để xoay · chạm đúp để smash';
 
   @override
-  String get splashTagline =>
-      'Lên kèo, ghép cặp, ghi điểm và quản lý quỹ CLB, gói gọn trong một app.';
+  String get splashTagline => 'Lên kèo, ghép cặp, ghi điểm và quản lý quỹ CLB, gói gọn trong một app.';
 
   @override
   String get splashStart => 'Bắt đầu';
@@ -524,8 +509,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get paywallCtaFree => 'Tiếp tục với gói Miễn phí';
 
   @override
-  String get paywallRestoreNone =>
-      'Không tìm thấy giao dịch trước đây trên tài khoản Google Play này';
+  String get paywallRestoreNone => 'Không tìm thấy giao dịch trước đây trên tài khoản Google Play này';
 
   @override
   String get paywallRestore => 'Khôi phục giao dịch';
@@ -577,12 +561,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get paywallProFeatureMembers => 'Không giới hạn thành viên';
 
   @override
-  String get paywallProFeatureFund =>
-      'Quỹ & VietQR tự đối soát, duyệt chi nhiều cấp';
+  String get paywallProFeatureFund => 'Quỹ & VietQR tự đối soát, duyệt chi nhiều cấp';
 
   @override
-  String get paywallProFeatureTournament =>
-      'Giải nội bộ, nhật ký kiểm toán, xuất Excel/PDF';
+  String get paywallProFeatureTournament => 'Giải nội bộ, nhật ký kiểm toán, xuất Excel/PDF';
 
   @override
   String get paywallFreePlan => 'Miễn phí';
@@ -655,6 +637,37 @@ class AppLocalizationsVi extends AppLocalizations {
   String get paywallSheetSubscribe => 'Đăng ký';
 
   @override
+  String get loginPhoneInvalid => 'Số điện thoại không hợp lệ. Vui lòng nhập số di động Việt Nam.';
+
+  @override
+  String authLinkVerifyToast(String phone) {
+    return 'Xác thực $phone để liên kết tài khoản';
+  }
+
+  @override
+  String get otpLinkHint => 'Email này đã thuộc tài khoản dùng số điện thoại trên. Nhập mã để liên kết và đăng nhập.';
+
+  @override
+  String get otpRequestNewCode => 'Yêu cầu mã mới';
+
+  @override
+  String otpAttemptsLeft(String message, int count) {
+    return '$message (còn $count lần)';
+  }
+
+  @override
+  String get profileSetupNameError => 'Vui lòng nhập họ và tên (2–50 ký tự)';
+
+  @override
+  String get profileSetupFullName => 'Họ và tên ';
+
+  @override
+  String get profileSetupNameHint => 'Ví dụ: Trần Tuấn Kiệt';
+
+  @override
+  String get profileSetupPickLevel => 'Chọn mức';
+
+  @override
   String get clubCreateStepInfo => 'Thông tin';
 
   @override
@@ -722,8 +735,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get clubCreateDescLabel => 'Mô tả';
 
   @override
-  String get clubCreateDescHint =>
-      'Nhóm chơi sáng sớm, ưu tiên đánh đôi, vui là chính…';
+  String get clubCreateDescHint => 'Nhóm chơi sáng sớm, ưu tiên đánh đôi, vui là chính…';
 
   @override
   String get clubCreateAreaLabel => 'Khu vực';
@@ -762,8 +774,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get clubCreateModeOpenDesc =>
-      'Ai có link, QR hoặc tìm thấy CLB đều vào ngay, không cần duyệt.';
+  String get clubCreateModeOpenDesc => 'Ai có link, QR hoặc tìm thấy CLB đều vào ngay, không cần duyệt.';
 
   @override
   String get clubCreateModeApproveDesc =>
@@ -773,8 +784,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get clubCreateModeInvite => 'Chỉ mời';
 
   @override
-  String get clubCreateModeInviteDesc =>
-      'Không hiện trong tìm kiếm. Chỉ vào được bằng QR hoặc mã mời bạn chia sẻ.';
+  String get clubCreateModeInviteDesc => 'Không hiện trong tìm kiếm. Chỉ vào được bằng QR hoặc mã mời bạn chia sẻ.';
 
   @override
   String get clubCreateDefaultName => 'CLB mới';
@@ -813,20 +823,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get clubCreateFeeNone => 'Không thu';
 
   @override
-  String get clubCreateFeeNote =>
-      'Tiền nằm ở tài khoản ngân hàng của CLB. App chỉ ghi sổ và đối soát, không giữ tiền hộ.';
+  String get clubCreateFeeNote => 'Tiền nằm ở tài khoản ngân hàng của CLB. App chỉ ghi sổ và đối soát, không giữ tiền hộ.';
 
   @override
   String get clubCreateSummary => 'TÓM TẮT';
 
   @override
-  String clubCreateSummaryLine(
-    String venue,
-    String days,
-    String time,
-    String mode,
-    String fee,
-  ) {
+  String clubCreateSummaryLine(String venue, String days, String time, String mode, String fee) {
     return '$venue · $days $time · $mode · quỹ $fee/tháng';
   }
 
@@ -874,15 +877,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get clubDiscoverEmptyTitle => 'Không có CLB phù hợp';
 
   @override
-  String get clubDiscoverEmptyBody =>
-      'Thử bỏ bớt bộ lọc, hoặc tự tạo CLB cho nhóm của bạn.';
+  String get clubDiscoverEmptyBody => 'Thử bỏ bớt bộ lọc, hoặc tự tạo CLB cho nhóm của bạn.';
 
   @override
   String get clubDiscoverClearFilters => 'Bỏ lọc';
 
   @override
-  String get clubDiscoverInviteOnlyNote =>
-      'CLB ở chế độ “Chỉ mời” không hiện trong tìm kiếm. Hãy xin mã hoặc QR từ chủ nhiệm.';
+  String get clubDiscoverInviteOnlyNote => 'CLB ở chế độ “Chỉ mời” không hiện trong tìm kiếm. Hãy xin mã hoặc QR từ chủ nhiệm.';
 
   @override
   String get clubDiscoverTitle => 'Tìm CLB';
@@ -917,22 +918,19 @@ class AppLocalizationsVi extends AppLocalizations {
   String get clubInviteModeOpenTitle => 'Chế độ Mở · vào ngay';
 
   @override
-  String get clubInviteModeOpenDesc =>
-      'Ai quét mã hoặc mở link đều vào CLB ngay, không cần duyệt.';
+  String get clubInviteModeOpenDesc => 'Ai quét mã hoặc mở link đều vào CLB ngay, không cần duyệt.';
 
   @override
   String get clubInviteModeApproveTitle => 'Chế độ Duyệt · cần được duyệt';
 
   @override
-  String get clubInviteModeApproveDesc =>
-      'Người quét gửi yêu cầu kèm lời nhắn. Chủ nhiệm hoặc người có quyền duyệt sẽ chấp nhận.';
+  String get clubInviteModeApproveDesc => 'Người quét gửi yêu cầu kèm lời nhắn. Chủ nhiệm hoặc người có quyền duyệt sẽ chấp nhận.';
 
   @override
   String get clubInviteModeInviteTitle => 'Chỉ mời · ẩn khỏi tìm kiếm';
 
   @override
-  String get clubInviteModeInviteDesc =>
-      'CLB không hiện trong tìm kiếm. Chỉ người có QR hoặc mã này mới vào được (vẫn cần duyệt).';
+  String get clubInviteModeInviteDesc => 'CLB không hiện trong tìm kiếm. Chỉ người có QR hoặc mã này mới vào được (vẫn cần duyệt).';
 
   @override
   String get clubInviteNoOneYet => 'Chưa có ai';
@@ -950,12 +948,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get clubInviteRegenStopNow => 'ngừng hoạt động ngay';
 
   @override
-  String get clubInviteRegenTail =>
-      '. Ảnh QR và link đã chia sẻ trước đó sẽ không dùng được nữa.';
+  String get clubInviteRegenTail => '. Ảnh QR và link đã chia sẻ trước đó sẽ không dùng được nữa.';
 
   @override
-  String get clubInviteRegenNote =>
-      'Yêu cầu đang chờ duyệt vẫn giữ nguyên. Thao tác này được ghi vào nhật ký kiểm toán.';
+  String get clubInviteRegenNote => 'Yêu cầu đang chờ duyệt vẫn giữ nguyên. Thao tác này được ghi vào nhật ký kiểm toán.';
 
   @override
   String get clubInviteRegenConfirm => 'Tạo mã mới';
@@ -990,22 +986,19 @@ class AppLocalizationsVi extends AppLocalizations {
   String get clubInvitePrintPoster => 'In poster';
 
   @override
-  String get clubInvitePrintingPoster =>
-      'Đang tạo poster A5 để in và dán ở sân…';
+  String get clubInvitePrintingPoster => 'Đang tạo poster A5 để in và dán ở sân…';
 
   @override
   String get clubInviteCreatedTitle => 'CLB đã được tạo 🎉';
 
   @override
-  String get clubInviteCreatedBody =>
-      'Chia sẻ mã bên dưới để mời thành viên đầu tiên. Bạn là Chủ nhiệm.';
+  String get clubInviteCreatedBody => 'Chia sẻ mã bên dưới để mời thành viên đầu tiên. Bạn là Chủ nhiệm.';
 
   @override
   String get clubInviteNewCode => 'Mã mới';
 
   @override
-  String get clubInviteScanHint =>
-      'Quét bằng camera điện thoại hoặc trong app SmashClub';
+  String get clubInviteScanHint => 'Quét bằng camera điện thoại hoặc trong app SmashClub';
 
   @override
   String get clubInviteCopyCodeLabel => 'Sao chép mã mời';
@@ -1110,8 +1103,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get clubInviteQrSemantics => 'Mã QR mời vào CLB';
 
   @override
-  String get clubJoinMessageRequired =>
-      'Viết vài dòng giới thiệu để chủ nhiệm duyệt nhanh hơn';
+  String get clubJoinMessageRequired => 'Viết vài dòng giới thiệu để chủ nhiệm duyệt nhanh hơn';
 
   @override
   String clubJoinSentToast(String club) {
@@ -1207,8 +1199,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get clubJoinPublicNoteBold => 'thông tin công khai';
 
   @override
-  String get clubJoinPublicNoteTail =>
-      '. Danh sách thành viên, số điện thoại và sổ quỹ chỉ hiện sau khi bạn vào CLB.';
+  String get clubJoinPublicNoteTail => '. Danh sách thành viên, số điện thoại và sổ quỹ chỉ hiện sau khi bạn vào CLB.';
 
   @override
   String get clubJoinClubWillSee => 'CLB sẽ thấy: ';
@@ -1226,8 +1217,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get clubJoinPostQa => 'Hỏi đáp';
 
   @override
-  String get clubJoinPostLocked =>
-      'Vào CLB để xem đầy đủ bài viết và bình luận';
+  String get clubJoinPostLocked => 'Vào CLB để xem đầy đủ bài viết và bình luận';
 
   @override
   String clubJoinApproveModeExpiry(String expiry) {
@@ -1238,8 +1228,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get clubJoinMessageLabel => 'Lời nhắn';
 
   @override
-  String get clubJoinMessageHint =>
-      'Giới thiệu ngắn: bạn chơi bao lâu, hay đánh đôi hay đơn…';
+  String get clubJoinMessageHint => 'Giới thiệu ngắn: bạn chơi bao lâu, hay đánh đôi hay đơn…';
 
   @override
   String get clubJoinQuestionDays => 'Bạn thường chơi được những buổi nào?';
@@ -1278,8 +1267,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get clubJoinStepEnterDesc =>
-      'Nhận vai trò Thành viên, lịch buổi và xem quỹ ở chế độ chỉ đọc';
+  String get clubJoinStepEnterDesc => 'Nhận vai trò Thành viên, lịch buổi và xem quỹ ở chế độ chỉ đọc';
 
   @override
   String clubJoinExpiryNote(String date) {
@@ -1308,12 +1296,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get clubJoinCodePrefix => 'Mã ';
 
   @override
-  String get clubJoinCodeInvalidTail =>
-      ' không đúng hoặc đã bị huỷ. Kiểm tra lại 6 ký tự, hoặc nhờ người mời gửi lại link.';
+  String get clubJoinCodeInvalidTail => ' không đúng hoặc đã bị huỷ. Kiểm tra lại 6 ký tự, hoặc nhờ người mời gửi lại link.';
 
   @override
-  String get clubJoinCodeExpiredTail =>
-      ' đã hết hạn hoặc vừa được chủ nhiệm thay bằng mã mới. Đừng lo, nhắn chủ nhiệm để xin mã mới nhé.';
+  String get clubJoinCodeExpiredTail => ' đã hết hạn hoặc vừa được chủ nhiệm thay bằng mã mới. Đừng lo, nhắn chủ nhiệm để xin mã mới nhé.';
 
   @override
   String get clubJoinScanOther => 'Quét mã khác';
@@ -1346,8 +1332,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get clubOverviewProPitch =>
-      'Không giới hạn thành viên · dùng thử 30 ngày';
+  String get clubOverviewProPitch => 'Không giới hạn thành viên · dùng thử 30 ngày';
 
   @override
   String get clubOverviewUpgrade => 'Nâng cấp';
@@ -1520,8 +1505,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get clubsNewcomerNote =>
-      'Bạn sẽ nhận lịch buổi và xem quỹ ở chế độ chỉ đọc.';
+  String get clubsNewcomerNote => 'Bạn sẽ nhận lịch buổi và xem quỹ ở chế độ chỉ đọc.';
 
   @override
   String clubsPendingToast(String name) {
@@ -1532,8 +1516,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get clubsRequestSent => 'Đã gửi yêu cầu';
 
   @override
-  String get clubsAwaitingChairman =>
-      'Chờ chủ nhiệm hoặc người được uỷ quyền duyệt';
+  String get clubsAwaitingChairman => 'Chờ chủ nhiệm hoặc người được uỷ quyền duyệt';
 
   @override
   String clubsAutoExpire(String date) {
@@ -1598,29 +1581,25 @@ class AppLocalizationsVi extends AppLocalizations {
   String get clubsEmptyManagedTitle => 'Bạn chưa quản lý CLB nào';
 
   @override
-  String get clubsEmptyManagedDesc =>
-      'Tạo CLB riêng, chọn sân nhà, lịch cố định và chia sẻ mã QR để mời bạn bè.';
+  String get clubsEmptyManagedDesc => 'Tạo CLB riêng, chọn sân nhà, lịch cố định và chia sẻ mã QR để mời bạn bè.';
 
   @override
   String get clubsEmptyJoinedTitle => 'Chưa tham gia CLB nào';
 
   @override
-  String get clubsEmptyJoinedDesc =>
-      'Tìm CLB gần bạn, cùng trình độ hoặc hợp lịch chơi.';
+  String get clubsEmptyJoinedDesc => 'Tìm CLB gần bạn, cùng trình độ hoặc hợp lịch chơi.';
 
   @override
   String get clubsEmptyPendingTitle => 'Không có yêu cầu nào đang chờ';
 
   @override
-  String get clubsEmptyPendingDesc =>
-      'Yêu cầu bạn gửi tới CLB ở chế độ Duyệt sẽ hiện ở đây. Bạn có thể rút lại bất cứ lúc nào.';
+  String get clubsEmptyPendingDesc => 'Yêu cầu bạn gửi tới CLB ở chế độ Duyệt sẽ hiện ở đây. Bạn có thể rút lại bất cứ lúc nào.';
 
   @override
   String get clubsEmptyInvitesTitle => 'Chưa có lời mời mới';
 
   @override
-  String get clubsEmptyInvitesDesc =>
-      'Khi CLB mời bạn, lời mời sẽ hiện ở đây. Có mã từ bạn bè? Quét QR hoặc nhập mã.';
+  String get clubsEmptyInvitesDesc => 'Khi CLB mời bạn, lời mời sẽ hiện ở đây. Có mã từ bạn bè? Quét QR hoặc nhập mã.';
 
   @override
   String get feedEmptyFilter => 'Chưa có bài ở mục này';
@@ -1827,26 +1806,22 @@ class AppLocalizationsVi extends AppLocalizations {
   String get leaderboardRulesWinChance => 'Khả năng thắng';
 
   @override
-  String get leaderboardRulesWinChanceFormula =>
-      'E = 1 / (1 + 10^((Elo TB đối thủ − Elo TB đội) / 400))';
+  String get leaderboardRulesWinChanceFormula => 'E = 1 / (1 + 10^((Elo TB đối thủ − Elo TB đội) / 400))';
 
   @override
   String get leaderboardRulesDelta => 'Điểm thay đổi';
 
   @override
-  String get leaderboardRulesDeltaFormula =>
-      'Δ = 32 × (kết quả − E) · thắng = 1, thua = 0';
+  String get leaderboardRulesDeltaFormula => 'Δ = 32 × (kết quả − E) · thắng = 1, thua = 0';
 
   @override
-  String get leaderboardRulesDeltaExample =>
-      'Ví dụ 18/11: đội Tuấn Kiệt (TB 1.396) thắng đội TB 1.443 → E ≈ 0,43 → +18.';
+  String get leaderboardRulesDeltaExample => 'Ví dụ 18/11: đội Tuấn Kiệt (TB 1.396) thắng đội TB 1.443 → E ≈ 0,43 → +18.';
 
   @override
   String get leaderboardRulesRecord => 'Ghi nhận';
 
   @override
-  String get leaderboardRulesRecordBody =>
-      'Kết quả chỉ tính khi đội trưởng hai bên xác nhận hoặc quét mã QR. Trận giao hữu không tính Elo.';
+  String get leaderboardRulesRecordBody => 'Kết quả chỉ tính khi đội trưởng hai bên xác nhận hoặc quét mã QR. Trận giao hữu không tính Elo.';
 
   @override
   String get leaderboardGotIt => 'Đã hiểu';
@@ -1907,8 +1882,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get leaderboardRemainingPrefix => 'còn ';
 
   @override
-  String get leaderboardLadderNote =>
-      'Mỗi hạng chia 3 bậc đều nhau, III thấp → I cao (ví dụ Vàng III 1.300–1.366 · II 1.367–1.433 · I 1.434–1.499).';
+  String get leaderboardLadderNote => 'Mỗi hạng chia 3 bậc đều nhau, III thấp → I cao (ví dụ Vàng III 1.300–1.366 · II 1.367–1.433 · I 1.434–1.499).';
 
   @override
   String get leaderboardRulesShort => 'Quy tắc Elo';
@@ -1945,8 +1919,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get membersNoteOneChairman => '1 Chủ nhiệm';
 
   @override
-  String get membersNoteBody =>
-      '. Người đang nợ quỹ không được giao vai trò quản trị. Mọi thay đổi quyền đều cần xác thực lại và được ghi vào ';
+  String get membersNoteBody => '. Người đang nợ quỹ không được giao vai trò quản trị. Mọi thay đổi quyền đều cần xác thực lại và được ghi vào ';
 
   @override
   String get membersSecurityLog => 'Nhật ký bảo mật';
@@ -2072,8 +2045,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get postCreateAudienceTitle => 'Ai xem được bài này?';
 
   @override
-  String get postCreateAudienceSubtitle =>
-      'Bài luôn thuộc về một CLB. Bạn chọn phạm vi hiển thị.';
+  String get postCreateAudienceSubtitle => 'Bài luôn thuộc về một CLB. Bạn chọn phạm vi hiển thị.';
 
   @override
   String get postCreateAudienceMembers => 'Thành viên CLB';
@@ -2087,15 +2059,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get postCreateAudiencePublic => 'Công khai';
 
   @override
-  String get postCreateAudiencePublicSub =>
-      'Hiện cả ở Khám phá cho người ngoài CLB';
+  String get postCreateAudiencePublicSub => 'Hiện cả ở Khám phá cho người ngoài CLB';
 
   @override
   String get postCreateMatchSheetTitle => 'Gắn trận đấu';
 
   @override
-  String get postCreateMatchSheetSubtitle =>
-      'Trận xếp hạng đã xác nhận của bạn';
+  String get postCreateMatchSheetSubtitle => 'Trận xếp hạng đã xác nhận của bạn';
 
   @override
   String get postCreateTagVenue => 'Gắn sân';
@@ -2226,8 +2196,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get clubWidgetsAddRally => 'Thêm pha cầu của bạn';
 
   @override
-  String get clubWidgetsMediaLimits =>
-      'MP4, MOV · tối đa 200 MB · hoặc tối đa 10 ảnh';
+  String get clubWidgetsMediaLimits => 'MP4, MOV · tối đa 200 MB · hoặc tối đa 10 ảnh';
 
   @override
   String get clubWidgetsPickVideo => 'Chọn video';
@@ -2236,8 +2205,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get clubWidgetsPhoto => 'Ảnh';
 
   @override
-  String get clubWidgetsPhotoLibraryNote =>
-      'Thư viện ảnh sẽ mở trên thiết bị thật';
+  String get clubWidgetsPhotoLibraryNote => 'Thư viện ảnh sẽ mở trên thiết bị thật';
 
   @override
   String get clubWidgetsUploading => 'đang tải lên';
@@ -2373,8 +2341,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get calendarMonthHint =>
-      'Chạm vào một ngày để xem các buổi trong tuần đó.';
+  String get calendarMonthHint => 'Chạm vào một ngày để xem các buổi trong tuần đó.';
 
   @override
   String get calendarThisMorning => 'Sáng nay';
@@ -2392,8 +2359,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get calendarMenuAddToCalendar => 'Thêm vào lịch điện thoại';
 
   @override
-  String get calendarMenuAddedToCalendar =>
-      'Đã thêm vào Lịch Google · nhắc trước 1 giờ';
+  String get calendarMenuAddedToCalendar => 'Đã thêm vào Lịch Google · nhắc trước 1 giờ';
 
   @override
   String get calendarMenuShareInvite => 'Chia sẻ link mời';
@@ -2405,8 +2371,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get calendarMenuCancelTicket => 'Hủy vé';
 
   @override
-  String get calendarMenuCancelTicketHint =>
-      'Hủy trước 15:30 hôm nay để không mất phí — mở chi tiết buổi để hủy vé';
+  String get calendarMenuCancelTicketHint => 'Hủy trước 15:30 hôm nay để không mất phí — mở chi tiết buổi để hủy vé';
 
   @override
   String calendarDaySemantics(String weekday, String date, int count) {
@@ -2470,8 +2435,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get calendarWaitlistAutoPromote =>
-      'Người đầu hàng chờ tự động lên khi có người hủy';
+  String get calendarWaitlistAutoPromote => 'Người đầu hàng chờ tự động lên khi có người hủy';
 
   @override
   String get calendarSettleAfter => 'Tất toán sau buổi theo người check-in';
@@ -2509,12 +2473,10 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get calendarEmptyFiltered =>
-      'Không có buổi phù hợp bộ lọc. Thử chọn \"Tất cả\".';
+  String get calendarEmptyFiltered => 'Không có buổi phù hợp bộ lọc. Thử chọn \"Tất cả\".';
 
   @override
-  String get calendarEmptyHint =>
-      'Rủ anh em CLB một kèo nhé — tạo buổi chỉ mất 1 phút.';
+  String get calendarEmptyHint => 'Rủ anh em CLB một kèo nhé — tạo buổi chỉ mất 1 phút.';
 
   @override
   String get calendarCreateOnDay => 'Tạo buổi ngày này';
@@ -2564,8 +2526,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get sessionCreatePickHostTitle => 'Chọn đơn vị tổ chức';
 
   @override
-  String get sessionCreatePickHostSubtitle =>
-      'Bạn có quyền tạo buổi ở các CLB sau';
+  String get sessionCreatePickHostSubtitle => 'Bạn có quyền tạo buổi ở các CLB sau';
 
   @override
   String sessionCreateHostFund(String role, String amount) {
@@ -2584,15 +2545,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get sessionCreatePickDateTitle => 'Chọn ngày';
 
   @override
-  String get sessionCreatePickDateSubtitle =>
-      'Ngày CLB thường chơi được đánh dấu';
+  String get sessionCreatePickDateSubtitle => 'Ngày CLB thường chơi được đánh dấu';
 
   @override
   String get sessionCreateTimeSlot => 'Khung giờ';
 
   @override
-  String get sessionCreatePickTimeSubtitle =>
-      'Giờ cao điểm 17:00 – 22:00 · 120.000 ₫/h, giờ thường 90.000 ₫/h';
+  String get sessionCreatePickTimeSubtitle => 'Giờ cao điểm 17:00 – 22:00 · 120.000 ₫/h, giờ thường 90.000 ₫/h';
 
   @override
   String get sessionCreatePeak => 'Cao điểm';
@@ -2601,12 +2560,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get sessionCreateOffPeak => 'Giờ thường';
 
   @override
-  String get sessionCreateNameRequired =>
-      'Đặt tên cho buổi giao lưu trước khi tạo';
+  String get sessionCreateNameRequired => 'Đặt tên cho buổi giao lưu trước khi tạo';
 
   @override
-  String get sessionCreateCreated =>
-      'Đã tạo buổi · đã gửi thông báo tới 24 thành viên';
+  String get sessionCreateCreated => 'Đã tạo buổi · đã gửi thông báo tới 24 thành viên';
 
   @override
   String get sessionCreateNotifyPrefix => 'Thông báo sẽ gửi tới ';
@@ -2626,15 +2583,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get sessionCreateSaveDraft => 'Lưu nháp';
 
   @override
-  String get sessionCreateDraftSaved =>
-      'Đã lưu nháp · tiếp tục bất cứ lúc nào từ Lịch đấu';
+  String get sessionCreateDraftSaved => 'Đã lưu nháp · tiếp tục bất cứ lúc nào từ Lịch đấu';
 
   @override
   String get sessionCreatePreview => 'Xem trước';
 
   @override
-  String get sessionCreatePreviewToast =>
-      'Xem trước: thẻ buổi hiển thị như trong Lịch đấu';
+  String get sessionCreatePreviewToast => 'Xem trước: thẻ buổi hiển thị như trong Lịch đấu';
 
   @override
   String get sessionCreateStepHost => 'Đơn vị tổ chức';
@@ -2670,8 +2625,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get sessionCreateRated => 'Tính Elo cho các trận';
 
   @override
-  String get sessionCreateRatedHint =>
-      'Trận xếp hạng · hệ số K = 32 · ghép cặp cân bằng';
+  String get sessionCreateRatedHint => 'Trận xếp hạng · hệ số K = 32 · ghép cặp cân bằng';
 
   @override
   String get sessionCreateStepTimePlace => 'Thời gian & địa điểm';
@@ -2736,8 +2690,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get sessionCreateWaitlist => 'Mở hàng chờ';
 
   @override
-  String get sessionCreateWaitlistHint =>
-      'Tối đa 4 người · tự động lên theo thứ tự khi có người hủy';
+  String get sessionCreateWaitlistHint => 'Tối đa 4 người · tự động lên theo thứ tự khi có người hủy';
 
   @override
   String get sessionCreateFreeCancel => 'Hủy miễn phí trước giờ chơi';
@@ -2809,8 +2762,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get sessionDetailAlreadyCheckedIn => 'Bạn đã check-in lúc này rồi';
 
   @override
-  String get sessionDetailCheckInSuccess =>
-      'Check-in thành công · cách sân 18 m';
+  String get sessionDetailCheckInSuccess => 'Check-in thành công · cách sân 18 m';
 
   @override
   String sessionDetailCancelTitle(String slot) {
@@ -2824,8 +2776,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get sessionDetailCancelBodyFree => 'không mất phí';
 
   @override
-  String get sessionDetailCancelBodySuffix =>
-      '. Slot sẽ mở lại cho người khác đăng ký (hàng chờ hiện trống).';
+  String get sessionDetailCancelBodySuffix => '. Slot sẽ mở lại cho người khác đăng ký (hàng chờ hiện trống).';
 
   @override
   String get sessionDetailKeepSpot => 'Giữ chỗ';
@@ -2842,8 +2793,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get sessionDetailPairing => 'Ghép cặp & tạo trận';
 
   @override
-  String get sessionDetailPairingHint =>
-      'Ban chuyên môn · chọn 4 người đã check-in, cân Elo';
+  String get sessionDetailPairingHint => 'Ban chuyên môn · chọn 4 người đã check-in, cân Elo';
 
   @override
   String get sessionDetailRules => 'Lưu ý & quy định';
@@ -2858,8 +2808,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get sessionDetailRuleShuttlePrefix => 'Dùng quả cầu ';
 
   @override
-  String get sessionDetailRuleShuttleSuffix =>
-      ', CLB mua sẵn (đã tính trong chi phí).';
+  String get sessionDetailRuleShuttleSuffix => ', CLB mua sẵn (đã tính trong chi phí).';
 
   @override
   String get sessionDetailRuleShoesPrefix => 'Bắt buộc giày đế kếp ';
@@ -2963,15 +2912,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get sessionDetailWaitlistEmpty => 'Chưa ai trong hàng chờ';
 
   @override
-  String get sessionDetailWaitlistEmptyHint =>
-      'Khi đủ 8 slot, người đăng ký sau sẽ vào hàng chờ (tối đa 4) và tự động lên theo thứ tự khi có người hủy.';
+  String get sessionDetailWaitlistEmptyHint => 'Khi đủ 8 slot, người đăng ký sau sẽ vào hàng chờ (tối đa 4) và tự động lên theo thứ tự khi có người hủy.';
 
   @override
   String get sessionDetailNotifyMe => 'Báo cho tôi';
 
   @override
-  String get sessionDetailNotifyMeToast =>
-      'Đã bật thông báo khi có người vào hàng chờ';
+  String get sessionDetailNotifyMeToast => 'Đã bật thông báo khi có người vào hàng chờ';
 
   @override
   String get sessionDetailDirections => 'Chỉ đường';
@@ -3013,8 +2960,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get sessionDetailSplitPrefix =>
-      'Chia theo số người đã check-in, trừ vào số dư của bạn trong quỹ hoặc trả qua VietQR. Hủy trước ';
+  String get sessionDetailSplitPrefix => 'Chia theo số người đã check-in, trừ vào số dư của bạn trong quỹ hoặc trả qua VietQR. Hủy trước ';
 
   @override
   String get sessionDetailSplitDeadline => '15:30 hôm nay';
@@ -3110,14 +3056,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String sessionInviteShareText(
-    String title,
-    String time,
-    String court,
-    String slots,
-    String code,
-    String link,
-  ) {
+  String sessionInviteShareText(String title, String time, String court, String slots, String code, String link) {
     return '$title · $time · $court. $slots, quét hoặc mở link để giữ slot (mã $code)\n$link';
   }
 
@@ -3125,8 +3064,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get sessionInviteShareCopied => 'Đã sao chép lời mời kèm link';
 
   @override
-  String get sessionInviteWaitlistFull =>
-      'Hàng chờ đã đầy (4/4) · mã không nhận thêm';
+  String get sessionInviteWaitlistFull => 'Hàng chờ đã đầy (4/4) · mã không nhận thêm';
 
   @override
   String get sessionInviteFullWaitlistOff => 'Đã hết slot và hàng chờ đang tắt';
@@ -3169,16 +3107,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get sessionInviteRegenBodyStrong => 'ngừng hoạt động ngay';
 
   @override
-  String get sessionInviteRegenBody2 =>
-      '. Người đã đăng ký qua mã cũ vẫn giữ slot.';
+  String get sessionInviteRegenBody2 => '. Người đã đăng ký qua mã cũ vẫn giữ slot.';
 
   @override
-  String get sessionInviteRegenAudit =>
-      'Hành động được ghi vào nhật ký kiểm toán';
+  String get sessionInviteRegenAudit => 'Hành động được ghi vào nhật ký kiểm toán';
 
   @override
-  String get sessionInviteRegenKeepSettings =>
-      'Giữ nguyên cài đặt đối tượng, Elo và hạn đăng ký';
+  String get sessionInviteRegenKeepSettings => 'Giữ nguyên cài đặt đối tượng, Elo và hạn đăng ký';
 
   @override
   String get sessionInviteKeepOld => 'Giữ mã cũ';
@@ -3224,8 +3159,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get sessionInvitePerDateHint =>
-      'Mỗi ngày có QR và mã riêng, người quét đăng ký đúng buổi đó.';
+  String get sessionInvitePerDateHint => 'Mỗi ngày có QR và mã riêng, người quét đăng ký đúng buổi đó.';
 
   @override
   String get sessionInviteLeakedTitle => 'Lỡ chia sẻ ra ngoài?';
@@ -3292,8 +3226,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get sessionInvitePoster => 'Poster';
 
   @override
-  String get sessionInvitePosterToast =>
-      'Đang tạo poster A5 có QR · bản sau sẽ có';
+  String get sessionInvitePosterToast => 'Đang tạo poster A5 có QR · bản sau sẽ có';
 
   @override
   String get sessionInviteNewCodeShort => 'Mã mới';
@@ -3346,12 +3279,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get sessionInviteAudienceGuests => 'Thành viên + khách';
 
   @override
-  String get sessionInviteAudienceGuestsToast =>
-      'Mở cho thành viên và khách trong khoảng Elo';
+  String get sessionInviteAudienceGuestsToast => 'Mở cho thành viên và khách trong khoảng Elo';
 
   @override
-  String get sessionInviteAudienceMembersToast =>
-      'Chỉ thành viên CLB quét được mã này';
+  String get sessionInviteAudienceMembersToast => 'Chỉ thành viên CLB quét được mã này';
 
   @override
   String get sessionInviteGuestEloRange => 'Khoảng Elo cho khách';
@@ -3368,8 +3299,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get sessionInviteMembersNoElo =>
-      'Thành viên CLB không bị giới hạn Elo. Quản trị vẫn có thể thêm tay.';
+  String get sessionInviteMembersNoElo => 'Thành viên CLB không bị giới hạn Elo. Quản trị vẫn có thể thêm tay.';
 
   @override
   String get sessionInviteDeadline => 'Hạn đăng ký';
@@ -3384,30 +3314,25 @@ class AppLocalizationsVi extends AppLocalizations {
   String get sessionInviteWaitlistTitle => 'Cho vào hàng chờ khi hết slot';
 
   @override
-  String get sessionInviteWaitlistSub =>
-      'Tối đa 4 người, tự đôn lên khi có người huỷ';
+  String get sessionInviteWaitlistSub => 'Tối đa 4 người, tự đôn lên khi có người huỷ';
 
   @override
-  String get sessionInviteWaitlistOnToast =>
-      'Bật hàng chờ khi hết slot (tối đa 4)';
+  String get sessionInviteWaitlistOnToast => 'Bật hàng chờ khi hết slot (tối đa 4)';
 
   @override
-  String get sessionInviteWaitlistOffToast =>
-      'Tắt hàng chờ · hết slot thì mã báo đầy';
+  String get sessionInviteWaitlistOffToast => 'Tắt hàng chờ · hết slot thì mã báo đầy';
 
   @override
   String get sessionInviteApproveGuests => 'Duyệt khách vãng lai';
 
   @override
-  String get sessionInviteApproveGuestsSub =>
-      'Khách ngoài CLB cần bạn duyệt trước khi giữ slot';
+  String get sessionInviteApproveGuestsSub => 'Khách ngoài CLB cần bạn duyệt trước khi giữ slot';
 
   @override
   String get sessionInviteApproveGuestsOn => 'Khách vãng lai cần bạn duyệt';
 
   @override
-  String get sessionInviteApproveGuestsOff =>
-      'Khách đủ điều kiện được giữ slot ngay';
+  String get sessionInviteApproveGuestsOff => 'Khách đủ điều kiện được giữ slot ngay';
 
   @override
   String get sessionInviteCreatedTitle => 'Buổi đã được tạo';
@@ -3429,12 +3354,10 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get sessionInviteScanHint =>
-      'Mở camera điện thoại hoặc app SmashClub để quét';
+  String get sessionInviteScanHint => 'Mở camera điện thoại hoặc app SmashClub để quét';
 
   @override
-  String get sessionJoinAlreadyHeld =>
-      'Bạn đã giữ slot · mở chi tiết buổi để đổi ngày';
+  String get sessionJoinAlreadyHeld => 'Bạn đã giữ slot · mở chi tiết buổi để đổi ngày';
 
   @override
   String sessionJoinViewingDate(String date) {
@@ -3447,8 +3370,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get sessionJoinWaitlistedToast =>
-      'Đã vào hàng chờ vị trí #1 · sẽ báo khi có slot';
+  String get sessionJoinWaitlistedToast => 'Đã vào hàng chờ vị trí #1 · sẽ báo khi có slot';
 
   @override
   String sessionJoinCancelTitle(int no) {
@@ -3481,8 +3403,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get sessionJoinGuestTitle => 'Đăng ký vãng lai';
 
   @override
-  String get sessionJoinGuestSubtitle =>
-      'Chủ nhiệm duyệt khách trước khi giữ slot. Bạn sẽ nhận thông báo khi được duyệt.';
+  String get sessionJoinGuestSubtitle => 'Chủ nhiệm duyệt khách trước khi giữ slot. Bạn sẽ nhận thông báo khi được duyệt.';
 
   @override
   String get sessionJoinYouGuest => 'Bạn · khách';
@@ -3499,8 +3420,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get sessionJoinOptionalLower => 'tuỳ chọn';
 
   @override
-  String get sessionJoinMessageHint =>
-      'Ví dụ: Mình chơi đôi nam, hay đánh ở sân Tân Phong…';
+  String get sessionJoinMessageHint => 'Ví dụ: Mình chơi đôi nam, hay đánh ở sân Tân Phong…';
 
   @override
   String get sessionJoinLater => 'Để sau';
@@ -3543,8 +3463,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get sessionJoinExpiredTipPrefix => 'Nhắn chủ nhiệm ';
 
   @override
-  String get sessionJoinExpiredTipSuffix =>
-      ' để xin mã mới, hoặc nhờ Ban chuyên môn thêm bạn vào buổi.';
+  String get sessionJoinExpiredTipSuffix => ' để xin mã mới, hoặc nhờ Ban chuyên môn thêm bạn vào buổi.';
 
   @override
   String sessionJoinHasSlot(String no) {
@@ -3600,15 +3519,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get sessionJoinFullBodyStrong => 'vị trí #1';
 
   @override
-  String get sessionJoinFullStep1 =>
-      'Có người huỷ slot → bạn tự được đôn lên, không cần thao tác.';
+  String get sessionJoinFullStep1 => 'Có người huỷ slot → bạn tự được đôn lên, không cần thao tác.';
 
   @override
   String get sessionJoinFullStep2 => 'App gửi thông báo ngay khi bạn có slot.';
 
   @override
-  String get sessionJoinFullStep3 =>
-      'Không được vào thì không mất phí. Rời hàng chờ bất cứ lúc nào.';
+  String get sessionJoinFullStep3 => 'Không được vào thì không mất phí. Rời hàng chờ bất cứ lúc nào.';
 
   @override
   String get sessionJoinMembersOnlyTitle => 'Buổi dành cho thành viên CLB';
@@ -3647,15 +3564,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get sessionJoinEloBody4 => ' điểm.';
 
   @override
-  String get sessionJoinEloHint =>
-      'Quản trị vẫn có thể thêm tay nếu thấy phù hợp. Bạn có thể thử các buổi Bạc – Vàng gần đây.';
+  String get sessionJoinEloHint => 'Quản trị vẫn có thể thêm tay nếu thấy phù hợp. Bạn có thể thử các buổi Bạc – Vàng gần đây.';
 
   @override
   String get sessionJoinDebtTitle => 'Bạn đang nợ quỹ quá hạn';
 
   @override
-  String get sessionJoinDebtBody =>
-      'Quyền đăng ký buổi tạm khoá cho đến khi thanh toán xong.';
+  String get sessionJoinDebtBody => 'Quyền đăng ký buổi tạm khoá cho đến khi thanh toán xong.';
 
   @override
   String get sessionJoinTotalDue => 'Tổng cần trả';
@@ -3709,8 +3624,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get sessionJoinCondNotMemberSub =>
-      'Buổi ưu tiên thành viên · khách cần chủ nhiệm duyệt';
+  String get sessionJoinCondNotMemberSub => 'Buổi ưu tiên thành viên · khách cần chủ nhiệm duyệt';
 
   @override
   String sessionJoinCondElo(String elo, String tier) {
@@ -3811,12 +3725,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get sessionJoinNoChargeYet => 'Chưa trừ tiền khi giữ slot.';
 
   @override
-  String get sessionJoinSplitAfter =>
-      ' Sau buổi, chi phí chia theo người đã check-in.';
+  String get sessionJoinSplitAfter => ' Sau buổi, chi phí chia theo người đã check-in.';
 
   @override
-  String get sessionJoinPayFromFund =>
-      'Trừ vào số dư của bạn trong quỹ, hoặc trả qua VietQR.';
+  String get sessionJoinPayFromFund => 'Trừ vào số dư của bạn trong quỹ, hoặc trả qua VietQR.';
 
   @override
   String get sessionJoinCancelBeforePrefix => 'Huỷ trước ';
@@ -3886,8 +3798,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get sessionJoinSentPending => 'Đã gửi · chờ duyệt';
 
   @override
-  String get sessionJoinPendingToast =>
-      'Yêu cầu đang chờ duyệt · bạn sẽ nhận thông báo';
+  String get sessionJoinPendingToast => 'Yêu cầu đang chờ duyệt · bạn sẽ nhận thông báo';
 
   @override
   String get sessionJoinGuestPending => 'Đăng ký vãng lai · chờ duyệt';
@@ -4086,8 +3997,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get profileNotiOff => 'Đã tắt thông báo';
 
   @override
-  String get accountLogoutSubtitle =>
-      'Lịch đăng ký buổi tối nay của bạn vẫn được giữ.';
+  String get accountLogoutSubtitle => 'Lịch đăng ký buổi tối nay của bạn vẫn được giữ.';
 
   @override
   String get accountLogoutTitle => 'Đăng xuất khỏi SmashClub?';
@@ -4199,8 +4109,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get settingsAllowInvite => 'Cho phép mời vào CLB';
 
   @override
-  String get settingsAllowInviteToast =>
-      'Hiện mọi người đều có thể mời bạn vào CLB';
+  String get settingsAllowInviteToast => 'Hiện mọi người đều có thể mời bạn vào CLB';
 
   @override
   String get settingsBlockList => 'Danh sách chặn';
@@ -4233,8 +4142,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get settingsThemeDark => 'Tối';
 
   @override
-  String get settingsThemeSystemToast =>
-      'Theo hệ thống: nền sáng, tự đổi khi có giao diện tối';
+  String get settingsThemeSystemToast => 'Theo hệ thống: nền sáng, tự đổi khi có giao diện tối';
 
   @override
   String get settingsThemeLightToast => 'Đã chọn giao diện Sáng';
@@ -4270,8 +4178,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get settingsPrivacyPolicy => 'Chính sách quyền riêng tư';
 
   @override
-  String get settingsPrivacyPolicyToast =>
-      'Chính sách quyền riêng tư sẽ có ở bản sau';
+  String get settingsPrivacyPolicyToast => 'Chính sách quyền riêng tư sẽ có ở bản sau';
 
   @override
   String get settingsAppVersion => 'Phiên bản ứng dụng';
@@ -4283,15 +4190,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get settingsAccount => 'Tài khoản';
 
   @override
-  String get settingsLogoutSubtitle =>
-      'Slot của bạn ở buổi tối nay vẫn được giữ.';
+  String get settingsLogoutSubtitle => 'Slot của bạn ở buổi tối nay vẫn được giữ.';
 
   @override
   String get settingsDeleteAccount => 'Xoá tài khoản';
 
   @override
-  String get settingsDeleteAccountSub =>
-      'Xoá vĩnh viễn hồ sơ, lịch sử trận và Elo';
+  String get settingsDeleteAccountSub => 'Xoá vĩnh viễn hồ sơ, lịch sử trận và Elo';
 
   @override
   String get settingsHelpTooltip => 'Trợ giúp';
@@ -4333,15 +4238,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get settingsTransfer => 'Chuyển giao';
 
   @override
-  String get settingsDeleteEffect1 =>
-      'Xoá hồ sơ, Elo 1.420 và lịch sử 16 trận tháng 11';
+  String get settingsDeleteEffect1 => 'Xoá hồ sơ, Elo 1.420 và lịch sử 16 trận tháng 11';
 
   @override
   String get settingsDeleteEffect2 => 'Rời mọi CLB, huỷ slot buổi tối nay';
 
   @override
-  String get settingsDeleteEffect3 =>
-      'Sổ quỹ CLB vẫn giữ các giao dịch của bạn để đối soát';
+  String get settingsDeleteEffect3 => 'Sổ quỹ CLB vẫn giữ các giao dịch của bạn để đối soát';
 
   @override
   String get settingsDeleteTypePrefix => 'Gõ ';
@@ -4415,8 +4318,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get profileEditEloNote =>
-      'Elo chỉ tự cập nhật sau trận xếp hạng, không sửa tay được.';
+  String get profileEditEloNote => 'Elo chỉ tự cập nhật sau trận xếp hạng, không sửa tay được.';
 
   @override
   String get profileEditHand => 'Tay thuận';
@@ -4463,12 +4365,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get profileEditShowPhone => 'Hiện SĐT cho thành viên CLB';
 
   @override
-  String get profileEditShowPhoneOn =>
-      'Đang bật: thành viên CLB Smashers Q7 thấy số của bạn.';
+  String get profileEditShowPhoneOn => 'Đang bật: thành viên CLB Smashers Q7 thấy số của bạn.';
 
   @override
-  String get profileEditShowPhoneOff =>
-      'Đang tắt: chỉ ban quản trị CLB Smashers Q7 thấy số của bạn.';
+  String get profileEditShowPhoneOff => 'Đang tắt: chỉ ban quản trị CLB Smashers Q7 thấy số của bạn.';
 
   @override
   String get profileEditSaveChanges => 'Lưu thay đổi';
@@ -4488,12 +4388,10 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get playerIsMeMessage =>
-      'Xem Elo, thống kê và huy hiệu của bạn ở tab Cá nhân.';
+  String get playerIsMeMessage => 'Xem Elo, thống kê và huy hiệu của bạn ở tab Cá nhân.';
 
   @override
-  String get playerPendingMessage =>
-      'Hồ sơ thi đấu sẽ hiện sau khi được duyệt vào CLB và chơi trận xếp hạng đầu tiên.';
+  String get playerPendingMessage => 'Hồ sơ thi đấu sẽ hiện sau khi được duyệt vào CLB và chơi trận xếp hạng đầu tiên.';
 
   @override
   String get playerOpenProfileTab => 'Mở tab Cá nhân';
@@ -4634,8 +4532,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get playerBlockMessage =>
-      'Hai bạn vẫn ở chung CLB, nhưng sẽ không được ghép cặp chung và không thấy tin nhắn của nhau.';
+  String get playerBlockMessage => 'Hai bạn vẫn ở chung CLB, nhưng sẽ không được ghép cặp chung và không thấy tin nhắn của nhau.';
 
   @override
   String playerBlocked(String name) {
@@ -4648,8 +4545,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get playerReportSubtitle =>
-      'Chọn lý do. Báo cáo được giữ kín danh tính.';
+  String get playerReportSubtitle => 'Chọn lý do. Báo cáo được giữ kín danh tính.';
 
   @override
   String get playerReportSent => 'Đã gửi báo cáo. Cảm ơn bạn!';
@@ -4659,6 +4555,39 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get playerSendReport => 'Gửi báo cáo';
+
+  @override
+  String get settingsLogoutAll => 'Đăng xuất mọi thiết bị';
+
+  @override
+  String get settingsLogoutAllSub => 'Thu hồi mọi phiên đăng nhập, kể cả máy này';
+
+  @override
+  String settingsDeleteOtpPrompt(String phone) {
+    return 'Nhập mã OTP đã gửi tới $phone';
+  }
+
+  @override
+  String settingsDeleteDemoCode(String code) {
+    return 'Mã demo: $code';
+  }
+
+  @override
+  String get accountLogoutAllTitle => 'Đăng xuất khỏi tất cả thiết bị?';
+
+  @override
+  String accountLogoutAllDevices(int count) {
+    return 'Đang đăng nhập trên $count thiết bị. Các thiết bị sẽ phải đăng nhập lại.';
+  }
+
+  @override
+  String get accountLogoutAllGeneric => 'Mọi thiết bị sẽ phải đăng nhập lại.';
+
+  @override
+  String get accountLogoutAllButton => 'Đăng xuất tất cả';
+
+  @override
+  String get accountLoggedOutAll => 'Đã đăng xuất khỏi mọi thiết bị';
 
   @override
   String get debtGraceRemainingFull => 'còn 7 ngày';
@@ -4758,8 +4687,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get debtGracePrivSessions => 'Đăng ký buổi giao lưu';
 
   @override
-  String get debtGracePrivSessionsDesc =>
-      'Tối đa 2 buổi/tuần. Phí buổi mới tính riêng, không nằm trong bảo lãnh.';
+  String get debtGracePrivSessionsDesc => 'Tối đa 2 buổi/tuần. Phí buổi mới tính riêng, không nằm trong bảo lãnh.';
 
   @override
   String get debtGracePrivFeed => 'Bảng tin CLB';
@@ -4875,8 +4803,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get topupQrSemantics => 'Mã VietQR nạp quỹ';
 
   @override
-  String get approvalsDenySelf =>
-      'Bạn là người tạo yêu cầu này, không thể tự duyệt.';
+  String get approvalsDenySelf => 'Bạn là người tạo yêu cầu này, không thể tự duyệt.';
 
   @override
   String get approvalsDenyRole => 'Chỉ Thủ quỹ và Chủ nhiệm được duyệt chi.';
@@ -4978,8 +4905,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get approvalsAttachReceipt => 'Đính kèm biên lai';
 
   @override
-  String get approvalsAttachReceiptToast =>
-      'Đã đính kèm biên lai chuyển khoản (giả lập)';
+  String get approvalsAttachReceiptToast => 'Đã đính kèm biên lai chuyển khoản (giả lập)';
 
   @override
   String get approvalsViewRecord => 'Xem bản ghi';
@@ -5079,8 +5005,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get expenseCreateDualSuffix => ' cùng duyệt.';
 
   @override
-  String get expenseCreateOverBalance =>
-      'Vượt số dư khả dụng. Thủ quỹ chỉ chi được khi quỹ đủ tiền.';
+  String get expenseCreateOverBalance => 'Vượt số dư khả dụng. Thủ quỹ chỉ chi được khi quỹ đủ tiền.';
 
   @override
   String get expenseCreateCatCourt => 'Sân';
@@ -5239,8 +5164,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get topupCustomHint => 'Nhập số tiền, ví dụ 200.000';
 
   @override
-  String get topupCustomHelper =>
-      'Tối thiểu 10.000 ₫. Số tiền được tự định dạng.';
+  String get topupCustomHelper => 'Tối thiểu 10.000 ₫. Số tiền được tự định dạng.';
 
   @override
   String get topupWaitingTransfer => 'Chờ chuyển khoản';
@@ -5329,8 +5253,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get topupThisTopup => 'lần nạp này';
 
   @override
-  String get topupCodeExpiry =>
-      ' và hết hạn sau 15 phút. Giữ nguyên nội dung để hệ thống khớp biến động với khoản nạp của bạn.';
+  String get topupCodeExpiry => ' và hết hạn sau 15 phút. Giữ nguyên nội dung để hệ thống khớp biến động với khoản nạp của bạn.';
 
   @override
   String get walletTitle => 'Quỹ CLB';
@@ -5550,8 +5473,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get matchLiveCancelMatch => 'Hủy trận (không tính Elo)';
 
   @override
-  String get matchLiveCancelled =>
-      'Đã hủy trận · không tính Elo, sân 3 được trả lại';
+  String get matchLiveCancelled => 'Đã hủy trận · không tính Elo, sân 3 được trả lại';
 
   @override
   String matchLiveMatchOver(int wonA, int wonB) {
@@ -5619,8 +5541,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get matchIfTeamBWins => 'Nếu B thắng';
 
   @override
-  String get matchLiveEloNote =>
-      'Elo được ghi khi đội trưởng hai bên xác nhận hoặc quét mã QR sau trận.';
+  String get matchLiveEloNote => 'Elo được ghi khi đội trưởng hai bên xác nhận hoặc quét mã QR sau trận.';
 
   @override
   String matchLiveTitle(String court) {
@@ -5707,8 +5628,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get matchSetupDrawDone => 'Bốc thăm ngẫu nhiên xong';
 
   @override
-  String get matchSetupFewWomen =>
-      'Mới có 2 nữ check-in — cần 4 người cho đôi nữ';
+  String get matchSetupFewWomen => 'Mới có 2 nữ check-in — cần 4 người cho đôi nữ';
 
   @override
   String get matchSetupFormatTitle => 'Thể thức trận';
@@ -5731,8 +5651,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get matchSetupPointsPerGame => 'Điểm mỗi game';
 
   @override
-  String get matchSetupRulesNote =>
-      'Từ 20–20 phải hơn 2 điểm; 29–29 thì ai chạm 30 thắng. Nghỉ 60 giây khi một đội chạm 11.';
+  String get matchSetupRulesNote => 'Từ 20–20 phải hơn 2 điểm; 29–29 thì ai chạm 30 thắng. Nghỉ 60 giây khi một đội chạm 11.';
 
   @override
   String get matchSetupFormatUpdated => 'Đã cập nhật thể thức';
@@ -5749,8 +5668,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get matchSetupRandomDraw => 'Bốc thăm ngẫu nhiên';
 
   @override
-  String get matchSetupAutoHint =>
-      'Chọn 4 người cân Elo nhất, ưu tiên người chờ lâu';
+  String get matchSetupAutoHint => 'Chọn 4 người cân Elo nhất, ưu tiên người chờ lâu';
 
   @override
   String get matchSetupTitle => 'Ghép cặp & tạo trận';
@@ -5818,8 +5736,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get matchSetupForecastTitle => 'Dự kiến biến động Elo';
 
   @override
-  String get matchSetupForecastFormula =>
-      'Δ = 32 × (kết quả − khả năng thắng theo Elo TB đội). Cả hai người cùng đội nhận cùng mức.';
+  String get matchSetupForecastFormula => 'Δ = 32 × (kết quả − khả năng thắng theo Elo TB đội). Cả hai người cùng đội nhận cùng mức.';
 
   @override
   String matchSetupWaited(int count) {
@@ -5863,8 +5780,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get matchResultConfirmCode => 'Mã xác nhận';
 
   @override
-  String get matchResultShowQr =>
-      'Đưa mã QR cho đội trưởng đội B quét để xác nhận';
+  String get matchResultShowQr => 'Đưa mã QR cho đội trưởng đội B quét để xác nhận';
 
   @override
   String get matchResultViewLeaderboard => 'Xem BXH';
@@ -5883,8 +5799,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get auditChainHint =>
-      'Sửa bất kỳ bản ghi nào cũng làm hash không khớp với khối sau và bị phát hiện.';
+  String get auditChainHint => 'Sửa bất kỳ bản ghi nào cũng làm hash không khớp với khối sau và bị phát hiện.';
 
   @override
   String auditRehashing(String block) {
@@ -5897,15 +5812,13 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get adminPrivacyNoteDevicePrefix =>
-      'Nhật ký chỉ lưu thiết bị và IP đã che, ';
+  String get adminPrivacyNoteDevicePrefix => 'Nhật ký chỉ lưu thiết bị và IP đã che, ';
 
   @override
   String get adminPrivacyNoGps => 'không lưu vị trí GPS';
 
   @override
-  String get adminPrivacyNoteMembersSuffix =>
-      '. Thành viên thường xem được bản rút gọn, không thấy IP.';
+  String get adminPrivacyNoteMembersSuffix => '. Thành viên thường xem được bản rút gọn, không thấy IP.';
 
   @override
   String get securityLogTitle => 'Nhật ký bảo mật';
@@ -6046,8 +5959,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get securityLogAdvancedFilter => 'Lọc nâng cao';
 
   @override
-  String get securityLogAdvancedFilterSoon =>
-      'Lọc theo người thực hiện và khoảng ngày — bản sau';
+  String get securityLogAdvancedFilterSoon => 'Lọc theo người thực hiện và khoảng ngày — bản sau';
 
   @override
   String get securityLogExport => 'Xuất báo cáo kiểm toán (PDF)';
@@ -6064,8 +5976,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get securityLogChainIntact => 'Chuỗi nhật ký toàn vẹn';
 
   @override
-  String get securityLogAppendOnly =>
-      'Chỉ ghi thêm · không ai sửa hay xoá được, kể cả Chủ nhiệm';
+  String get securityLogAppendOnly => 'Chỉ ghi thêm · không ai sửa hay xoá được, kể cả Chủ nhiệm';
 
   @override
   String get securityLogStatEvents => 'sự kiện / 30 ngày';
@@ -6146,8 +6057,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get adminRoleReferee => 'Ban chuyên môn';
 
   @override
-  String get memberAccessLockChairmanTransfer =>
-      'Chủ nhiệm phải chuyển giao cho người khác trước khi đổi vai trò';
+  String get memberAccessLockChairmanTransfer => 'Chủ nhiệm phải chuyển giao cho người khác trước khi đổi vai trò';
 
   @override
   String memberAccessLockSingleChairman(String name) {
@@ -6155,8 +6065,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get memberAccessLockCurrentChairman =>
-      'Chủ nhiệm hiện tại · đổi qua luồng chuyển giao';
+  String get memberAccessLockCurrentChairman => 'Chủ nhiệm hiện tại · đổi qua luồng chuyển giao';
 
   @override
   String memberAccessLockDebt(String amount) {
@@ -6214,8 +6123,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get memberAccessNoteMiddle => '. Thay đổi được ghi vào ';
 
   @override
-  String get memberAccessNoteSuffix =>
-      ', nối hash với bản ghi trước; không ai sửa hay xoá được.';
+  String get memberAccessNoteSuffix => ', nối hash với bản ghi trước; không ai sửa hay xoá được.';
 
   @override
   String get memberAccessKicker => 'CLB Smashers Q7 · Phân quyền';
@@ -6227,8 +6135,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get memberAccessHelp => 'Trợ giúp';
 
   @override
-  String get memberAccessHelpToast =>
-      'Chỉ Chủ nhiệm được gán vai trò. Người đang nợ không nhận vai trò quản trị.';
+  String get memberAccessHelpToast => 'Chỉ Chủ nhiệm được gán vai trò. Người đang nợ không nhận vai trò quản trị.';
 
   @override
   String get memberAccessYouSuffix => ' (bạn)';
@@ -6279,8 +6186,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get memberAccessStartTransfer => 'Bắt đầu chuyển giao';
 
   @override
-  String get memberAccessTransferToast =>
-      'Chuyển giao Chủ nhiệm: người nhận phải đồng ý và cả hai cùng xác thực lại';
+  String get memberAccessTransferToast => 'Chuyển giao Chủ nhiệm: người nhận phải đồng ý và cả hai cùng xác thực lại';
 
   @override
   String memberAccessLimitWhyChairman(String amount) {
@@ -6293,8 +6199,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get memberAccessLimitWhyRole =>
-      'Hạn mức duyệt chi chỉ áp dụng cho Thủ quỹ. Đổi vai trò ở tab Vai trò để cấp hạn mức.';
+  String get memberAccessLimitWhyRole => 'Hạn mức duyệt chi chỉ áp dụng cho Thủ quỹ. Đổi vai trò ở tab Vai trò để cấp hạn mức.';
 
   @override
   String get memberAccessNoDebtTitle => 'Không có công nợ';
@@ -6308,8 +6213,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get memberAccessFundDebt => 'CÔNG NỢ QUỸ';
 
   @override
-  String get memberAccessRestrictedSince =>
-      'Bị hạn chế quyền từ 13/11 · tự gỡ khi tất toán';
+  String get memberAccessRestrictedSince => 'Bị hạn chế quyền từ 13/11 · tự gỡ khi tất toán';
 
   @override
   String get memberAccessRemindVietQr => 'Nhắc qua VietQR';
@@ -6332,8 +6236,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get memberAccessRegTitle => 'Đăng ký buổi giao lưu';
 
   @override
-  String get memberAccessRegSubtitle =>
-      'Tắt: không giữ slot của người đã đóng quỹ';
+  String get memberAccessRegSubtitle => 'Tắt: không giữ slot của người đã đóng quỹ';
 
   @override
   String get memberAccessRankedTitle => 'Trận xếp hạng Elo';
@@ -6376,8 +6279,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get memberAccessDualApprovers => '2 người duyệt';
 
   @override
-  String get memberAccessDualSuffix =>
-      ' (Thủ quỹ + Chủ nhiệm). Người tạo yêu cầu không được tự duyệt.';
+  String get memberAccessDualSuffix => ' (Thủ quỹ + Chủ nhiệm). Người tạo yêu cầu không được tự duyệt.';
 
   @override
   String get memberAccessPendingRequests => 'ÁP VÀO YÊU CẦU ĐANG CHỜ';
@@ -6405,8 +6307,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get memberAccessProWhyRole =>
-      'Chỉ Ban chuyên môn và Chủ nhiệm có quyền điều hành giải và chỉnh Elo.';
+  String get memberAccessProWhyRole => 'Chỉ Ban chuyên môn và Chủ nhiệm có quyền điều hành giải và chỉnh Elo.';
 
   @override
   String get memberAccessMaxScale => 'QUY MÔ GIẢI TỐI ĐA ĐƯỢC ĐIỀU HÀNH';
@@ -6420,8 +6321,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get memberAccessProPerms => 'Quyền chuyên môn';
 
   @override
-  String get memberAccessEloAdjSubtitle =>
-      'Cần biên bản xác nhận của cả 2 đội · K = 32';
+  String get memberAccessEloAdjSubtitle => 'Cần biên bản xác nhận của cả 2 đội · K = 32';
 
   @override
   String get memberAccessDrawTitle => 'Bốc thăm & xếp lịch giải';
@@ -6444,8 +6344,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get memberAccessNoChangesHint =>
-      'Chưa có thay đổi. Chọn vai trò, kéo hạn mức hoặc bật tắt quyền để bắt đầu.';
+  String get memberAccessNoChangesHint => 'Chưa có thay đổi. Chọn vai trò, kéo hạn mức hoặc bật tắt quyền để bắt đầu.';
 
   @override
   String memberAccessSaveSemantics(int count) {
@@ -6527,15 +6426,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get scanPickFromGallery => 'Chọn ảnh QR từ thư viện';
 
   @override
-  String get scanPickFromGalleryToast =>
-      'Chọn ảnh chụp màn hình có QR · bản sau sẽ đọc được QR từ ảnh';
+  String get scanPickFromGalleryToast => 'Chọn ảnh chụp màn hình có QR · bản sau sẽ đọc được QR từ ảnh';
 
   @override
   String get scanStatusOpening => 'Đang mở camera…';
 
   @override
-  String get scanStatusSimulated =>
-      'Camera sẽ có ở bản app thật · đang giả lập';
+  String get scanStatusSimulated => 'Camera sẽ có ở bản app thật · đang giả lập';
 
   @override
   String get scanStatusDetecting => 'Đang nhận diện…';
@@ -6585,8 +6482,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get notificationsEmptyTitle => 'Không có thông báo nào';
 
   @override
-  String get notificationsEmptyMessage =>
-      'Mục này đã trống. Thông báo mới sẽ hiện ở đây.';
+  String get notificationsEmptyMessage => 'Mục này đã trống. Thông báo mới sẽ hiện ở đây.';
 
   @override
   String get notificationsAllSeen => 'Bạn đã xem hết thông báo 7 ngày qua';
@@ -6721,8 +6617,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get offlinePendingSubtitle =>
-      'Đã lưu an toàn trên máy, sẽ tự gửi lên khi có mạng.';
+  String get offlinePendingSubtitle => 'Đã lưu an toàn trên máy, sẽ tự gửi lên khi có mạng.';
 
   @override
   String get offlinePendingChip => 'Chờ';
@@ -6761,8 +6656,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get offlineHeadingOffline => 'Không có kết nối Internet';
 
   @override
-  String get offlineBody =>
-      'Kiểm tra Wi-Fi hoặc 4G. Điểm số trận đang ghi vẫn được lưu trên máy và sẽ đồng bộ khi có mạng.';
+  String get offlineBody => 'Kiểm tra Wi-Fi hoặc 4G. Điểm số trận đang ghi vẫn được lưu trên máy và sẽ đồng bộ khi có mạng.';
 
   @override
   String offlineSynced(int count) {
@@ -6782,8 +6676,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get offlineNotFoundTitle => 'Không tìm thấy';
 
   @override
-  String get offlineNotFoundBody =>
-      'Buổi hoặc CLB đã bị xoá, hoặc mã mời đã hết hạn.';
+  String get offlineNotFoundBody => 'Buổi hoặc CLB đã bị xoá, hoặc mã mời đã hết hạn.';
 
   @override
   String get offlineGoHome => 'Về Trang chủ';
@@ -6803,8 +6696,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get offlineServerBusyToast =>
-      'Máy chủ vẫn đang bận, thử lại sau ít phút';
+  String get offlineServerBusyToast => 'Máy chủ vẫn đang bận, thử lại sau ít phút';
 
   @override
   String get offlineSeeAllStates => 'Xem toàn bộ mẫu trạng thái';
@@ -6834,12 +6726,10 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get statesIntro =>
-      'Bộ mẫu cho các trạng thái mất mạng, lỗi, chưa có dữ liệu và khung tải (skeleton) dùng chung trong SmashClub.';
+  String get statesIntro => 'Bộ mẫu cho các trạng thái mất mạng, lỗi, chưa có dữ liệu và khung tải (skeleton) dùng chung trong SmashClub.';
 
   @override
-  String get statesOfflineDesc =>
-      'Kiểm tra Wi-Fi hoặc 4G. Điểm số trận đang ghi vẫn được lưu và sẽ đồng bộ khi có mạng.';
+  String get statesOfflineDesc => 'Kiểm tra Wi-Fi hoặc 4G. Điểm số trận đang ghi vẫn được lưu và sẽ đồng bộ khi có mạng.';
 
   @override
   String get statesScoreOffline => 'Ghi điểm offline';
@@ -6851,15 +6741,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get statesNotFoundTitle => 'Không tìm thấy nội dung';
 
   @override
-  String get statesNotFoundDesc =>
-      'Buổi hoặc CLB này đã bị xoá, hoặc mã mời đã hết hạn.';
+  String get statesNotFoundDesc => 'Buổi hoặc CLB này đã bị xoá, hoặc mã mời đã hết hạn.';
 
   @override
   String get statesServerChip => 'LỖI 500 · MÁY CHỦ';
 
   @override
-  String get statesServerDesc =>
-      'SmashClub đang gặp sự cố, chúng tôi đã ghi nhận và đang xử lý.';
+  String get statesServerDesc => 'SmashClub đang gặp sự cố, chúng tôi đã ghi nhận và đang xử lý.';
 
   @override
   String statesReportedToast(String code) {
@@ -6873,8 +6761,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get statesEmptyTitle => 'Lịch đấu trống tuần này';
 
   @override
-  String get statesEmptyDesc =>
-      'Bạn chưa có buổi giao lưu nào tuần này. Tạo buổi mới cho CLB hoặc tham gia kèo đang mở.';
+  String get statesEmptyDesc => 'Bạn chưa có buổi giao lưu nào tuần này. Tạo buổi mới cho CLB hoặc tham gia kèo đang mở.';
 
   @override
   String get statesCreateSession => 'Tạo buổi';
@@ -6901,8 +6788,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get statesSkeletonHintPrefix => 'Dùng class ';
 
   @override
-  String get statesSkeletonHintSuffix =>
-      ' · tự thay bằng nội dung thật khi tải xong';
+  String get statesSkeletonHintSuffix => ' · tự thay bằng nội dung thật khi tải xong';
 
   @override
   String get statesToday => 'HÔM NAY';
@@ -6959,8 +6845,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get searchNoResultsHintPrefix =>
-      'Thử tên sân, tên thành viên, mã CLB (ví dụ ';
+  String get searchNoResultsHintPrefix => 'Thử tên sân, tên thành viên, mã CLB (ví dụ ';
 
   @override
   String get searchNoResultsHintSuffix => ') hoặc quét mã QR.';
@@ -7160,8 +7045,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get exploreNoMatchTitle => 'Không thấy kèo hợp?';
 
   @override
-  String get exploreNoMatchBody =>
-      'Tạo buổi mới và mở slot cho người ngoài CLB';
+  String get exploreNoMatchBody => 'Tạo buổi mới và mở slot cho người ngoài CLB';
 
   @override
   String venueOpenNow(String hours) {
@@ -7190,8 +7074,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get exploreMapZoomIn => 'Phóng to';
 
   @override
-  String get exploreMapZoomInToast =>
-      'Phóng to — bản đồ thật dùng Google Maps SDK';
+  String get exploreMapZoomInToast => 'Phóng to — bản đồ thật dùng Google Maps SDK';
 
   @override
   String get exploreMapZoomOut => 'Thu nhỏ';
@@ -7307,18 +7190,12 @@ class AppLocalizationsVi extends AppLocalizations {
   String get venueFixedDiscount => 'CLB giữ sân cố định giảm 10%.';
 
   @override
-  String venueClubHolding(
-    String club,
-    String courts,
-    String time,
-    String schedule,
-  ) {
+  String venueClubHolding(String club, String courts, String time, String schedule) {
     return ' $club đang giữ $courts, $time các tối $schedule.';
   }
 
   @override
-  String get venueFixedDiscountRule =>
-      ' Áp dụng khi CLB đặt cùng sân, cùng khung giờ hằng tuần.';
+  String get venueFixedDiscountRule => ' Áp dụng khi CLB đặt cùng sân, cùng khung giờ hằng tuần.';
 
   @override
   String get venuePickSlot => 'Chọn khung giờ';
@@ -7327,8 +7204,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get venueCellIs30Min => 'mỗi ô 30 phút';
 
   @override
-  String get venueNoCourtFee =>
-      'SmashClub không thu tiền sân. Bạn tạo buổi, CLB thanh toán trực tiếp cho sân và ghi sổ vào quỹ.';
+  String get venueNoCourtFee => 'SmashClub không thu tiền sân. Bạn tạo buổi, CLB thanh toán trực tiếp cho sân và ghi sổ vào quỹ.';
 
   @override
   String get venueSessionsHere => 'Kèo tại sân này';
@@ -7373,8 +7249,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get venueReviews => 'Đánh giá';
 
   @override
-  String get venueReviewCheckinOnly =>
-      'Chỉ người đã check-in tại sân mới viết được đánh giá';
+  String get venueReviewCheckinOnly => 'Chỉ người đã check-in tại sân mới viết được đánh giá';
 
   @override
   String get venueWriteReview => 'Viết đánh giá';

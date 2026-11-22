@@ -1,14 +1,22 @@
 import 'package:dio/dio.dart';
 
+import '../../../core/network/device_info.dart';
 import 'auth_models.dart';
 
 /// Converts any Dio failure into an [ApiException] carrying the backend's `code` + Vietnamese `message`.
 ApiException toApiException(Object e) {
   if (e is ApiException) return e;
+  if (e is AccountLinkRequired) return ApiException('ACCOUNT_LINK_REQUIRED', e.message);
   if (e is DioException) {
     final data = e.response?.data;
     if (data is Map && data['code'] is String) {
-      return ApiException(data['code'] as String, (data['message'] as String?) ?? 'Đã có lỗi xảy ra.', status: e.response?.statusCode);
+      final d = data['details'];
+      return ApiException(
+        data['code'] as String,
+        (data['message'] as String?) ?? 'Đã có lỗi xảy ra.',
+        status: e.response?.statusCode,
+        details: d is Map ? Map<String, dynamic>.from(d) : const {},
+      );
     }
     final status = e.response?.statusCode;
     if (status != null) return ApiException('HTTP_$status', 'Máy chủ lỗi ($status). Thử lại sau.', status: status);
@@ -17,45 +25,120 @@ ApiException toApiException(Object e) {
   return ApiException('UNKNOWN', e.toString());
 }
 
-/// Raw /auth endpoints. Uses a bare [Dio] (no auth interceptor) except for [me]/[logout], which get the
-/// authed client, so refresh itself can never recurse through the interceptor.
+/// Raw /auth and /me account endpoints. Uses a bare [Dio] (no auth interceptor) for the guest calls and
+/// the authed client for everything that needs a session, so refresh itself can never recurse.
 class AuthApi {
-  AuthApi({required this.bare, required this.authed});
+  AuthApi({required this.bare, required this.authed, required this.device});
   final Dio bare;
   final Dio authed;
 
-  Future<AuthResult> _post(String path, Map<String, dynamic> body) async {
+  /// Resolves the installation id lazily (secure storage read on first use).
+  final Future<DeviceIdentity> Function() device;
+
+  Future<Map<String, dynamic>> _call(Dio dio, String method, String path, [Object? body]) async {
     try {
-      final r = await bare.post<Map<String, dynamic>>(path, data: body);
-      return AuthResult.fromJson(r.data!);
+      final r = await dio.request<dynamic>(
+        path,
+        data: body,
+        options: Options(method: method),
+      );
+      final d = r.data;
+      return d is Map<String, dynamic> ? d : <String, dynamic>{};
     } catch (e) {
       throw toApiException(e);
     }
   }
 
+  Future<AuthResult> _login(String path, Map<String, dynamic> body) async {
+    final dev = await device();
+    return AuthResult.fromJson(await _call(bare, 'POST', path, {...body, 'device': dev.toJson()}));
+  }
+
+  // ------------------------------------------------------------------ phone OTP
+  /// [phoneE164] must already be `+84…` (see `normalizeVnPhone`).
+  Future<OtpChallenge> otpRequest({required String phoneE164, String channel = 'sms'}) async =>
+      OtpChallenge.fromJson(await _call(bare, 'POST', '/auth/otp/request', {'phone_e164': phoneE164, 'channel': channel}));
+
+  /// Sends the code to the phone of the account behind [linkToken] (after `ACCOUNT_LINK_REQUIRED`).
+  Future<OtpChallenge> otpRequestForLink({required String linkToken, String channel = 'sms'}) async =>
+      OtpChallenge.fromJson(await _call(bare, 'POST', '/auth/otp/request', {'link_token': linkToken, 'channel': channel}), linkToken: linkToken);
+
+  Future<OtpChallenge> otpResend({required String challengeId, String channel = 'sms'}) async =>
+      OtpChallenge.fromJson(await _call(bare, 'POST', '/auth/otp/resend', {'challenge_id': challengeId, 'channel': channel}));
+
+  Future<AuthResult> otpVerify({required String challengeId, required String code}) => _login('/auth/otp/verify', {'challenge_id': challengeId, 'code': code});
+
+  /// Finishes an `ACCOUNT_LINK_REQUIRED` flow.
+  Future<AuthResult> linkConfirm({required String linkToken, required String challengeId, required String code}) =>
+      _login('/auth/link/confirm', {'link_token': linkToken, 'challenge_id': challengeId, 'code': code});
+
+  // ---------------------------------------------------------------- social/email
   Future<AuthResult> register({required String email, required String password, required String fullName}) =>
-      _post('/auth/register', {'email': email, 'password': password, 'full_name': fullName});
+      _login('/auth/register', {'email': email, 'password': password, 'full_name': fullName});
 
-  Future<AuthResult> login({required String email, required String password}) => _post('/auth/login', {'email': email, 'password': password});
+  Future<AuthResult> login({required String email, required String password}) => _login('/auth/login', {'email': email, 'password': password});
 
-  /// [provider] = `google` (token = id_token) | `facebook` (token = access token).
-  Future<AuthResult> social({required String provider, required String token, String? nonce}) =>
-      _post('/auth/social', {'provider': provider, 'token': token, 'nonce': ?nonce});
-
-  Future<AuthResult> refresh(String refreshToken) => _post('/auth/refresh', {'refresh_token': refreshToken});
-
-  Future<AuthUser> me() async {
+  /// [provider] = `google` | `apple` (token = id_token) | `facebook` (token = access token).
+  /// Throws [AccountLinkRequired] when the email matches an account that has a phone.
+  Future<AuthResult> social({required String provider, required String token, String? nonce, String? authorizationCode, String? fullName}) async {
     try {
-      final r = await authed.get<Map<String, dynamic>>('/auth/me');
-      return AuthUser.fromJson(r.data!);
+      return await _login('/auth/social', {
+        'provider': provider,
+        'token': token,
+        'nonce': ?nonce,
+        'authorization_code': ?authorizationCode,
+        'full_name': ?fullName,
+      });
+    } on ApiException catch (e) {
+      if (e.code == 'ACCOUNT_LINK_REQUIRED' && e.details['link_token'] is String) {
+        throw AccountLinkRequired(linkToken: e.details['link_token'] as String, maskedPhone: e.details['masked_phone'] as String? ?? '', message: e.message);
+      }
+      rethrow;
+    }
+  }
+
+  // ------------------------------------------------------------------- session
+  Future<AuthResult> refresh(String refreshToken) async => AuthResult.fromJson(await _call(bare, 'POST', '/auth/refresh', {'refresh_token': refreshToken}));
+
+  Future<AuthUser> me() async => AuthUser.fromJson(await _call(authed, 'GET', '/auth/me'));
+
+  /// GET /me: user + onboarding step (profile/settings/rating are read by the profile feature).
+  Future<AuthUser> account() async {
+    final j = await _call(authed, 'GET', '/me');
+    return AuthUser.fromJson(j['user'] as Map<String, dynamic>, onboardingStep: j['onboarding_step'] as String? ?? 'done');
+  }
+
+  Future<void> logout() async => _call(authed, 'POST', '/auth/logout');
+
+  Future<void> logoutAll() async => _call(authed, 'POST', '/auth/logout-all');
+
+  Future<List<AuthSessionInfo>> sessions() async {
+    try {
+      final r = await authed.get<List<dynamic>>('/me/auth-sessions');
+      return [for (final s in r.data ?? const []) AuthSessionInfo.fromJson(s as Map<String, dynamic>)];
     } catch (e) {
       throw toApiException(e);
     }
   }
 
-  Future<void> logout() async {
+  Future<void> putDevice(DeviceIdentity d) async {
+    final body = d.toJson()..remove('installation_id');
+    await _call(authed, 'PUT', '/me/devices/${d.installationId}', body);
+  }
+
+  // ------------------------------------------------------------ step-up/delete
+  Future<StepUpChallenge> startStepUp(String purpose) async => StepUpChallenge.fromJson(await _call(authed, 'POST', '/me/step-up', {'purpose': purpose}));
+
+  Future<String> completeStepUp(String challengeId, String otp) async =>
+      (await _call(authed, 'POST', '/me/step-up/$challengeId:complete', {'otp': otp}))['step_up_token'] as String;
+
+  Future<void> deleteAccount({required String confirm, String? stepUpToken}) async {
     try {
-      await authed.post<void>('/auth/logout');
+      await authed.delete<void>(
+        '/me',
+        data: {'confirm': confirm},
+        options: Options(headers: {'X-Step-Up-Token': ?stepUpToken}),
+      );
     } catch (e) {
       throw toApiException(e);
     }

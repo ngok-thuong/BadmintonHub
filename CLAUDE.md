@@ -70,7 +70,7 @@ docs/backend/               # Thiết kế BE: ARCHITECTURE, MODULES, DATABASE, 
 - Khoá quyền theo ma trận trong `docs/spec/features/F04-roles-audit.md` §2.2.
 - Backend tuân theo `docs/backend/` (kiến trúc tầng, module sở hữu bảng, thứ tự migration, quy ước API). Tiền **chỉ** đi qua `LedgerService` (sổ kép, chỉ ghi thêm).
 - Sửa bảng API trong F-doc thì chạy lại `python3 docs/backend/tools/gen_api_catalog.py`.
-- Dev cục bộ dùng cổng Postgres **5433**, Redis **6380**, API **8010** (máy đang có dịch vụ khác chiếm 5432/6379/8080).
+- Dev cục bộ dùng cổng Postgres **5435**, Redis **6380**, API **8010** (máy đang có dịch vụ khác chiếm 5432/5433/5434/6379/8080; đổi được qua `PG_PORT`/`REDIS_PORT`/`API_PORT` của docker compose).
 
 ## Quy ước
 - API version hoá dưới `/api/v1`; OpenAPI là nguồn sự thật cho contract FE ↔ BE.

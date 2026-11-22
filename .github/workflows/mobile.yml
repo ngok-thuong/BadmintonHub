@@ -1,0 +1,25 @@
+name: mobile
+
+on:
+  push:
+    branches: [main]
+    paths: ["badmintonhub-fe/mobile/**", ".github/workflows/mobile.yml"]
+  pull_request:
+    paths: ["badmintonhub-fe/mobile/**", ".github/workflows/mobile.yml"]
+
+defaults:
+  run:
+    working-directory: badmintonhub-fe/mobile
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test

@@ -87,7 +87,7 @@ async def test_expired_access_token_rejected(client):
     assert me.status_code == 401 and me.json()["code"] == "TOKEN_EXPIRED"
 
 
-async def test_refresh_rotates_and_old_token_reuse_revokes_session(client):
+async def test_refresh_rotates_and_old_token_reuse_revokes_session(client, redis):
     r1 = (await register(client)).json()
     r2 = await client.post(f"{P}/refresh", json={"refresh_token": r1["refresh_token"]})
     assert r2.status_code == 200
@@ -96,9 +96,14 @@ async def test_refresh_rotates_and_old_token_reuse_revokes_session(client):
     h2 = {"Authorization": f"Bearer {j2['access_token']}"}
     assert (await client.get(f"{P}/me", headers=h2)).status_code == 200
 
-    # Replaying the already-rotated token = theft signal -> whole session revoked.
+    # BR-01-23: replay inside the grace window gets the same successor (concurrent refresh).
+    grace = await client.post(f"{P}/refresh", json={"refresh_token": r1["refresh_token"]})
+    assert grace.status_code == 200 and grace.json()["refresh_token"] == j2["refresh_token"]
+
+    # After the grace window, replaying the rotated token = theft signal -> session revoked.
+    await redis.flushall()
     reuse = await client.post(f"{P}/refresh", json={"refresh_token": r1["refresh_token"]})
-    assert reuse.status_code == 401 and reuse.json()["code"] == "TOKEN_REUSED"
+    assert reuse.status_code == 401 and reuse.json()["code"] == "REFRESH_TOKEN_REUSED"
     again = await client.post(f"{P}/refresh", json={"refresh_token": j2["refresh_token"]})
     assert again.status_code == 401
     assert (await client.get(f"{P}/me", headers=h2)).status_code == 401
@@ -114,7 +119,7 @@ async def test_refresh_unknown_and_expired(client, sessionmaker):
         sess.expires_at = datetime.now(UTC) - timedelta(seconds=1)
         await s.commit()
     e = await client.post(f"{P}/refresh", json={"refresh_token": r["refresh_token"]})
-    assert e.status_code == 401 and e.json()["code"] == "TOKEN_EXPIRED"
+    assert e.status_code == 401 and e.json()["code"] == "REFRESH_TOKEN_INVALID"
 
 
 async def test_logout_revokes_session(client):

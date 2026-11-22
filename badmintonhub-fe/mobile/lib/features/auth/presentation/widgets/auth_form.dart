@@ -22,11 +22,17 @@ class AuthScaffold extends StatelessWidget {
         child: SingleChildScrollView(
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(subtitle, style: AppText.body.copyWith(fontSize: 13.5, height: 20 / 13.5, color: AppColors.muted)),
-            const SizedBox(height: 20),
-            ...children,
-          ]),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                subtitle,
+                style: AppText.body.copyWith(fontSize: 13.5, height: 20 / 13.5, color: AppColors.muted),
+              ),
+              const SizedBox(height: 20),
+              ...children,
+            ],
+          ),
         ),
       ),
     );
@@ -85,65 +91,74 @@ class _AuthFieldState extends State<AuthField> {
     final focused = _focus.hasFocus;
     final hasError = widget.errorText != null;
     final borderColor = hasError ? AppColors.coral600 : (focused ? AppColors.court600 : AppColors.line);
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(widget.label.toUpperCase(), style: AppText.micro.copyWith(letterSpacing: .84)),
-      const SizedBox(height: 6),
-      AnimatedContainer(
-        duration: AppMotion.fast,
-        height: 56,
-        padding: const EdgeInsets.only(left: 16, right: 8),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: borderColor, width: 1.5),
-          boxShadow: focused ? [BoxShadow(color: (hasError ? AppColors.coral600 : AppColors.court600).withValues(alpha: .12), spreadRadius: 4)] : null,
-        ),
-        child: Row(children: [
-          Expanded(
-            child: TextField(
-              key: widget.fieldKey,
-              controller: widget.controller,
-              focusNode: _focus,
-              obscureText: _hidden,
-              keyboardType: widget.keyboardType,
-              autofillHints: widget.autofillHints,
-              textInputAction: widget.textInputAction,
-              autocorrect: false,
-              enableSuggestions: !widget.obscure,
-              onChanged: widget.onChanged,
-              onSubmitted: (_) => widget.onSubmitted?.call(),
-              inputFormatters: widget.keyboardType == TextInputType.emailAddress ? [FilteringTextInputFormatter.deny(RegExp(r'\s'))] : null,
-              style: AppText.body.copyWith(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.ink900),
-              cursorColor: AppColors.court600,
-              decoration: InputDecoration(
-                isCollapsed: true,
-                filled: false,
-                border: InputBorder.none,
-                enabledBorder: InputBorder.none,
-                focusedBorder: InputBorder.none,
-                contentPadding: const EdgeInsets.symmetric(vertical: 16),
-                hintText: widget.hint,
-                hintStyle: AppText.body.copyWith(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.ink300),
-              ),
-            ),
-          ),
-          if (widget.obscure)
-            IconButton(
-              tooltip: _hidden ? context.l10n.authShowPassword : context.l10n.authHidePassword,
-              onPressed: () => setState(() => _hidden = !_hidden),
-              icon: Icon(_hidden ? Symbols.visibility_rounded : Symbols.visibility_off_rounded, size: 20, color: AppColors.muted),
-            ),
-        ]),
-      ),
-      if (hasError) ...[
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(widget.label.toUpperCase(), style: AppText.micro.copyWith(letterSpacing: .84)),
         const SizedBox(height: 6),
-        Row(children: [
-          const Icon(Symbols.error_rounded, size: 14, color: AppColors.coral600),
-          const SizedBox(width: 4),
-          Expanded(child: Text(widget.errorText!, style: AppText.small.copyWith(color: AppColors.coral600))),
-        ]),
+        AnimatedContainer(
+          duration: AppMotion.fast,
+          height: 56,
+          padding: const EdgeInsets.only(left: 16, right: 8),
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: borderColor, width: 1.5),
+            boxShadow: focused ? [BoxShadow(color: (hasError ? AppColors.coral600 : AppColors.court600).withValues(alpha: .12), spreadRadius: 4)] : null,
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  key: widget.fieldKey,
+                  controller: widget.controller,
+                  focusNode: _focus,
+                  obscureText: _hidden,
+                  keyboardType: widget.keyboardType,
+                  autofillHints: widget.autofillHints,
+                  textInputAction: widget.textInputAction,
+                  autocorrect: false,
+                  enableSuggestions: !widget.obscure,
+                  onChanged: widget.onChanged,
+                  onSubmitted: (_) => widget.onSubmitted?.call(),
+                  inputFormatters: widget.keyboardType == TextInputType.emailAddress ? [FilteringTextInputFormatter.deny(RegExp(r'\s'))] : null,
+                  style: AppText.body.copyWith(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.ink900),
+                  cursorColor: AppColors.court600,
+                  decoration: InputDecoration(
+                    isCollapsed: true,
+                    filled: false,
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    contentPadding: const EdgeInsets.symmetric(vertical: 16),
+                    hintText: widget.hint,
+                    hintStyle: AppText.body.copyWith(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.ink300),
+                  ),
+                ),
+              ),
+              if (widget.obscure)
+                IconButton(
+                  tooltip: _hidden ? context.l10n.authShowPassword : context.l10n.authHidePassword,
+                  onPressed: () => setState(() => _hidden = !_hidden),
+                  icon: Icon(_hidden ? Symbols.visibility_rounded : Symbols.visibility_off_rounded, size: 20, color: AppColors.muted),
+                ),
+            ],
+          ),
+        ),
+        if (hasError) ...[
+          const SizedBox(height: 6),
+          Row(
+            children: [
+              const Icon(Symbols.error_rounded, size: 14, color: AppColors.coral600),
+              const SizedBox(width: 4),
+              Expanded(
+                child: Text(widget.errorText!, style: AppText.small.copyWith(color: AppColors.coral600)),
+              ),
+            ],
+          ),
+        ],
       ],
-    ]);
+    );
   }
 }
 
@@ -154,14 +169,23 @@ class AuthErrorBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(color: AppColors.coral100, borderRadius: BorderRadius.circular(12)),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Icon(Symbols.error_rounded, size: 18, color: AppColors.coral600),
-          const SizedBox(width: 8),
-          Expanded(child: Text(message, key: const Key('auth_error'), style: AppText.small.copyWith(color: AppColors.coral600, fontWeight: FontWeight.w600))),
-        ]),
-      );
+    padding: const EdgeInsets.all(12),
+    decoration: BoxDecoration(color: AppColors.coral100, borderRadius: BorderRadius.circular(12)),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Icon(Symbols.error_rounded, size: 18, color: AppColors.coral600),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            message,
+            key: const Key('auth_error'),
+            style: AppText.small.copyWith(color: AppColors.coral600, fontWeight: FontWeight.w600),
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 final _emailRe = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]{2,}$');

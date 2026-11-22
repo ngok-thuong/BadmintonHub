@@ -25,16 +25,19 @@
   5. Mọi thay đổi schema có migration và cập nhật ERD.
 
 ## Chạy cục bộ
-> Máy dev đang có dịch vụ khác chiếm cổng 5432, 6379, 8080 và 8081. Vì vậy dev của BadmintonHub dùng **5433** (Postgres), **6380** (Redis), **8010** (API), **9000/9001** (MinIO).
+> Máy dev đang có dịch vụ khác chiếm cổng 5432–5434, 6379, 8080 và 8081. Vì vậy dev của BadmintonHub dùng **5435** (Postgres), **6380** (Redis), **8010** (API), **9000/9001** (MinIO). Đổi cổng host bằng biến `PG_PORT`, `REDIS_PORT`, `API_PORT` khi chạy `docker compose`.
 
 ```bash
 cd badmintonhub-be
 cp .env.example .env            # rồi chỉnh DATABASE_URL / REDIS_URL theo cổng ở trên
-docker compose up -d postgres redis minio
+docker compose up -d postgres redis
 uv sync
 uv run alembic upgrade head
-uv run python -m app.scripts.seed_canon      # dữ liệu mẫu theo docs/design/CANON.md
 uv run uvicorn app.main:app --reload --port 8010     # http://localhost:8010/docs
 uv run arq app.workers.WorkerSettings              # worker + cron
 ```
-Trạng thái hiện tại (20/11/2026): backend mới có khung (`/health`), chưa có model hay migration. Xem [ROADMAP.md](ROADMAP.md) Sprint 0.
+Test: `uv run pytest` tự bật một container PostGIS tạm (testcontainers, cần Docker). Muốn dùng Postgres có sẵn thì đặt `TEST_DATABASE_URL`. Redis trong test là `fakeredis`.
+
+Dev OTP: `SMS_PROVIDER=console` in mã OTP ra log của API. Đặt thêm `OTP_DEBUG_ECHO=true` (chỉ có hiệu lực khi `ENVIRONMENT=development`) thì `/auth/otp/request` trả kèm `debug_code` để test app.
+
+Trạng thái hiện tại (22/11/2026): xong Sprint 0 (trừ MinIO, realtime) và Sprint 1 (F01 đầy đủ, F02 phần lõi). Xem [ROADMAP.md](ROADMAP.md).

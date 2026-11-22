@@ -16,17 +16,19 @@ class OtpBoxes extends StatelessWidget {
   final ValueChanged<int>? onTapBox;
 
   @override
-  Widget build(BuildContext context) => Row(children: [
-        for (var i = 0; i < 6; i++) ...[
-          if (i > 0) const SizedBox(width: 8),
-          Expanded(
-            child: GestureDetector(
-              onTap: onTapBox == null ? null : () => onTapBox!(i),
-              child: _OtpBox(char: i < value.length ? value[i] : '', focused: focused == i, error: error, ok: ok),
-            ),
+  Widget build(BuildContext context) => Row(
+    children: [
+      for (var i = 0; i < 6; i++) ...[
+        if (i > 0) const SizedBox(width: 8),
+        Expanded(
+          child: GestureDetector(
+            onTap: onTapBox == null ? null : () => onTapBox!(i),
+            child: _OtpBox(char: i < value.length ? value[i] : '', focused: focused == i, error: error, ok: ok),
           ),
-        ],
-      ]);
+        ),
+      ],
+    ],
+  );
 }
 
 class _OtpBox extends StatefulWidget {
@@ -64,8 +66,8 @@ class _OtpBoxState extends State<_OtpBox> with SingleTickerProviderStateMixin {
     final (bg, border, fg) = widget.error
         ? (AppColors.coral100, AppColors.coral500, AppColors.coral600)
         : widget.ok
-            ? (_greenBg, _green, _greenText)
-            : (filled ? AppColors.court50 : AppColors.surface, widget.focused ? AppColors.court600 : Colors.transparent, AppColors.text);
+        ? (_greenBg, _green, _greenText)
+        : (filled ? AppColors.court50 : AppColors.surface, widget.focused ? AppColors.court600 : Colors.transparent, AppColors.text);
     final shadow = widget.focused && !widget.error && !widget.ok
         ? [BoxShadow(color: AppColors.court600.withValues(alpha: .14), spreadRadius: 4)]
         : const [
@@ -79,7 +81,8 @@ class _OtpBoxState extends State<_OtpBox> with SingleTickerProviderStateMixin {
       builder: (context, dy, child) => Transform.translate(offset: Offset(0, dy), child: child),
       child: AnimatedBuilder(
         animation: _bump,
-        builder: (context, child) => Transform.scale(scale: _bump.isAnimating ? _bumpTween.transform(AppMotion.spring.transform(_bump.value).clamp(0, 1)) : 1, child: child),
+        builder: (context, child) =>
+            Transform.scale(scale: _bump.isAnimating ? _bumpTween.transform(AppMotion.spring.transform(_bump.value).clamp(0, 1)) : 1, child: child),
         child: AnimatedContainer(
           duration: AppMotion.fast,
           height: 60,
@@ -90,10 +93,13 @@ class _OtpBoxState extends State<_OtpBox> with SingleTickerProviderStateMixin {
             border: Border.all(color: border, width: 1.5),
             boxShadow: shadow,
           ),
-          child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-            if (filled) Text(widget.char, style: AppText.num(26, color: fg, height: 1)),
-            if (widget.focused && !filled) const _Caret(),
-          ]),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (filled) Text(widget.char, style: AppText.num(26, color: fg, height: 1)),
+              if (widget.focused && !filled) const _Caret(),
+            ],
+          ),
         ),
       ),
     );
@@ -105,5 +111,8 @@ class _Caret extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(width: 2, height: 28, color: AppColors.court600)
       .animate(onPlay: (c) => c.repeat())
-      .custom(duration: 1000.ms, builder: (context, v, child) => Opacity(opacity: v < .5 ? 1 : 0, child: child));
+      .custom(
+        duration: 1000.ms,
+        builder: (context, v, child) => Opacity(opacity: v < .5 ? 1 : 0, child: child),
+      );
 }

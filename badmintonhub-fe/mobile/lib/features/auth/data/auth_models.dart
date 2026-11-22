@@ -7,6 +7,8 @@ class AuthUser {
     required this.fullName,
     required this.avatarUrl,
     required this.providers,
+    this.phoneMasked,
+    this.onboardingStep = 'done',
   });
 
   final String id;
@@ -16,25 +18,51 @@ class AuthUser {
   final String? avatarUrl;
   final List<String> providers;
 
-  factory AuthUser.fromJson(Map<String, dynamic> j) => AuthUser(
-        id: j['id'] as String,
-        email: j['email'] as String?,
-        emailVerified: j['email_verified'] as bool? ?? false,
-        fullName: j['full_name'] as String?,
-        avatarUrl: j['avatar_url'] as String?,
-        providers: [for (final p in (j['providers'] as List? ?? const [])) p as String],
-      );
+  /// `+84 912 ••• 386` (never the full number).
+  final String? phoneMasked;
+
+  /// `profile` until onboarding step 2 is saved (F01 §6), then `done`. Comes from the top level of the
+  /// auth response / GET /me and is cached with the user so a cold start routes correctly offline.
+  final String onboardingStep;
+
+  bool get needsOnboarding => onboardingStep != 'done';
+
+  factory AuthUser.fromJson(Map<String, dynamic> j, {String? onboardingStep}) => AuthUser(
+    id: j['id'] as String,
+    email: j['email'] as String?,
+    emailVerified: j['email_verified'] as bool? ?? false,
+    fullName: j['full_name'] as String?,
+    avatarUrl: j['avatar_url'] as String?,
+    providers: [for (final p in (j['providers'] as List? ?? const [])) p as String],
+    phoneMasked: j['phone_masked'] as String?,
+    onboardingStep: onboardingStep ?? j['onboarding_step'] as String? ?? 'done',
+  );
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'email': email,
-        'email_verified': emailVerified,
-        'full_name': fullName,
-        'avatar_url': avatarUrl,
-        'providers': providers,
-      };
+    'id': id,
+    'email': email,
+    'email_verified': emailVerified,
+    'full_name': fullName,
+    'avatar_url': avatarUrl,
+    'providers': providers,
+    'phone_masked': phoneMasked,
+    'onboarding_step': onboardingStep,
+  };
 
-  String get displayName => (fullName?.trim().isNotEmpty ?? false) ? fullName!.trim() : (email ?? 'Bạn');
+  AuthUser copyWith({String? fullName, String? onboardingStep}) => AuthUser(
+    id: id,
+    email: email,
+    emailVerified: emailVerified,
+    fullName: fullName ?? this.fullName,
+    avatarUrl: avatarUrl,
+    providers: providers,
+    phoneMasked: phoneMasked,
+    onboardingStep: onboardingStep ?? this.onboardingStep,
+  );
+
+  bool get hasName => fullName?.trim().isNotEmpty ?? false;
+
+  String get displayName => hasName ? fullName!.trim() : (phoneMasked ?? email ?? 'Bạn');
 }
 
 class AuthTokens {
@@ -43,27 +71,121 @@ class AuthTokens {
   final String refreshToken;
 }
 
-/// Response of register / login / social / refresh.
+/// Response of POST /auth/otp/request and /auth/otp/resend.
+class OtpChallenge {
+  const OtpChallenge({
+    required this.challengeId,
+    required this.masked,
+    required this.resendAfterS,
+    required this.channel,
+    this.expiresAt,
+    this.debugCode,
+    this.linkToken,
+  });
+  final String challengeId;
+  final String masked;
+  final int resendAfterS;
+  final String channel;
+  final DateTime? expiresAt;
+
+  /// Only present when the backend runs with OTP_DEBUG_ECHO in development; drives the demo chip.
+  final String? debugCode;
+
+  /// Set client-side when this OTP proves the phone of an existing account before a Google/Apple
+  /// identity is linked to it (`ACCOUNT_LINK_REQUIRED` → `/auth/link/confirm`).
+  final String? linkToken;
+
+  bool get isLink => linkToken != null;
+
+  factory OtpChallenge.fromJson(Map<String, dynamic> j, {String? linkToken}) => OtpChallenge(
+    challengeId: j['challenge_id'] as String,
+    masked: j['masked'] as String? ?? '',
+    resendAfterS: (j['resend_after_s'] as num?)?.toInt() ?? 60,
+    channel: j['channel'] as String? ?? 'sms',
+    expiresAt: DateTime.tryParse(j['expires_at'] as String? ?? ''),
+    debugCode: j['debug_code'] as String?,
+    linkToken: linkToken,
+  );
+
+  OtpChallenge renewed(OtpChallenge fresh) => OtpChallenge(
+    challengeId: fresh.challengeId,
+    masked: fresh.masked,
+    resendAfterS: fresh.resendAfterS,
+    channel: fresh.channel,
+    expiresAt: fresh.expiresAt,
+    debugCode: fresh.debugCode,
+    linkToken: linkToken,
+  );
+}
+
+/// Response of login / social / otp verify / link confirm / refresh.
 class AuthResult {
   const AuthResult({required this.tokens, required this.user, required this.isNewUser});
   final AuthTokens tokens;
   final AuthUser user;
   final bool isNewUser;
 
+  bool get needsOnboarding => user.needsOnboarding;
+
   factory AuthResult.fromJson(Map<String, dynamic> j) => AuthResult(
-        tokens: AuthTokens(accessToken: j['access_token'] as String, refreshToken: j['refresh_token'] as String),
-        user: AuthUser.fromJson(j['user'] as Map<String, dynamic>),
-        isNewUser: j['is_new_user'] as bool? ?? false,
-      );
+    tokens: AuthTokens(accessToken: j['access_token'] as String, refreshToken: j['refresh_token'] as String),
+    user: AuthUser.fromJson(j['user'] as Map<String, dynamic>, onboardingStep: j['onboarding_step'] as String? ?? 'done'),
+    isNewUser: j['is_new_user'] as bool? ?? false,
+  );
 }
 
 /// Error surfaced to the UI: `code` follows docs/backend/API-CONVENTIONS.md §2, `message` is user-facing Vietnamese.
 class ApiException implements Exception {
-  const ApiException(this.code, this.message, {this.status});
+  const ApiException(this.code, this.message, {this.status, this.details = const {}});
   final String code;
   final String message;
   final int? status;
+  final Map<String, dynamic> details;
+
+  /// Seconds to wait before retrying (OTP_RATE_LIMITED / OTP_RESEND_TOO_SOON), if the server said so.
+  int? get retryAfterS => details['retry_after_s'] is num ? (details['retry_after_s'] as num).toInt() : null;
 
   @override
   String toString() => 'ApiException($code): $message';
+}
+
+/// Thrown by social sign-in when the provider's verified email belongs to an account that has a phone
+/// (BR-01-10 row 4): the user must prove that phone by OTP before the identity is linked.
+class AccountLinkRequired implements Exception {
+  const AccountLinkRequired({required this.linkToken, required this.maskedPhone, required this.message});
+  final String linkToken;
+  final String maskedPhone;
+  final String message;
+}
+
+/// One row of GET /me/auth-sessions.
+class AuthSessionInfo {
+  const AuthSessionInfo({required this.id, required this.current, required this.platform, required this.lastActiveAt});
+  final String id;
+  final bool current;
+  final String? platform;
+  final DateTime? lastActiveAt;
+
+  factory AuthSessionInfo.fromJson(Map<String, dynamic> j) => AuthSessionInfo(
+    id: j['id'] as String,
+    current: j['current'] as bool? ?? false,
+    platform: j['platform'] as String?,
+    lastActiveAt: DateTime.tryParse(j['last_active_at'] as String? ?? ''),
+  );
+}
+
+/// POST /me/step-up response.
+class StepUpChallenge {
+  const StepUpChallenge({required this.challengeId, required this.maskedPhone, required this.resendAfterS, this.debugCode});
+  final String challengeId;
+  final String maskedPhone;
+  final int resendAfterS;
+  final String? debugCode;
+
+  factory StepUpChallenge.fromJson(Map<String, dynamic> j) => StepUpChallenge(
+    challengeId: j['challenge_id'] as String,
+    maskedPhone: j['masked_phone'] as String? ?? '',
+    resendAfterS: (j['resend_after_s'] as num?)?.toInt() ?? 60,
+    debugCode: j['debug_code'] as String?,
+  );
 }

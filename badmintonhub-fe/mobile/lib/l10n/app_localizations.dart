@@ -61,8 +61,7 @@ import 'app_localizations_vi.dart';
 /// be consistent with the languages listed in the AppLocalizations.supportedLocales
 /// property.
 abstract class AppLocalizations {
-  AppLocalizations(String locale)
-    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  AppLocalizations(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -70,8 +69,7 @@ abstract class AppLocalizations {
     return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
   }
 
-  static const LocalizationsDelegate<AppLocalizations> delegate =
-      _AppLocalizationsDelegate();
+  static const LocalizationsDelegate<AppLocalizations> delegate = _AppLocalizationsDelegate();
 
   /// A list of this localizations delegate along with the default localizations
   /// delegates.
@@ -83,13 +81,12 @@ abstract class AppLocalizations {
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
-  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
-      <LocalizationsDelegate<dynamic>>[
-        delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-      ];
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
+    delegate,
+    GlobalMaterialLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+  ];
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[Locale('vi')];
@@ -573,12 +570,6 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Mã OTP, đã nhập {count} trên 6 số'**
   String otpBoxesSemantics(int count);
-
-  /// No description provided for @otpWrongCode.
-  ///
-  /// In vi, this message translates to:
-  /// **'Mã không đúng, vui lòng thử lại'**
-  String get otpWrongCode;
 
   /// No description provided for @otpCanResendPrefix.
   ///
@@ -1270,6 +1261,60 @@ abstract class AppLocalizations {
   /// **'Đăng ký'**
   String get paywallSheetSubscribe;
 
+  /// No description provided for @loginPhoneInvalid.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số điện thoại không hợp lệ. Vui lòng nhập số di động Việt Nam.'**
+  String get loginPhoneInvalid;
+
+  /// No description provided for @authLinkVerifyToast.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xác thực {phone} để liên kết tài khoản'**
+  String authLinkVerifyToast(String phone);
+
+  /// No description provided for @otpLinkHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Email này đã thuộc tài khoản dùng số điện thoại trên. Nhập mã để liên kết và đăng nhập.'**
+  String get otpLinkHint;
+
+  /// No description provided for @otpRequestNewCode.
+  ///
+  /// In vi, this message translates to:
+  /// **'Yêu cầu mã mới'**
+  String get otpRequestNewCode;
+
+  /// Server error message followed by the remaining OTP attempts
+  ///
+  /// In vi, this message translates to:
+  /// **'{message} (còn {count} lần)'**
+  String otpAttemptsLeft(String message, int count);
+
+  /// No description provided for @profileSetupNameError.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vui lòng nhập họ và tên (2–50 ký tự)'**
+  String get profileSetupNameError;
+
+  /// No description provided for @profileSetupFullName.
+  ///
+  /// In vi, this message translates to:
+  /// **'Họ và tên '**
+  String get profileSetupFullName;
+
+  /// No description provided for @profileSetupNameHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ví dụ: Trần Tuấn Kiệt'**
+  String get profileSetupNameHint;
+
+  /// No description provided for @profileSetupPickLevel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn mức'**
+  String get profileSetupPickLevel;
+
   /// No description provided for @clubCreateStepInfo.
   ///
   /// In vi, this message translates to:
@@ -1574,13 +1619,7 @@ abstract class AppLocalizations {
   ///
   /// In vi, this message translates to:
   /// **'{venue} · {days} {time} · {mode} · quỹ {fee}/tháng'**
-  String clubCreateSummaryLine(
-    String venue,
-    String days,
-    String time,
-    String mode,
-    String fee,
-  );
+  String clubCreateSummaryLine(String venue, String days, String time, String mode, String fee);
 
   /// No description provided for @clubDiscoverFilterNear.
   ///
@@ -5486,14 +5525,7 @@ abstract class AppLocalizations {
   ///
   /// In vi, this message translates to:
   /// **'{title} · {time} · {court}. {slots}, quét hoặc mở link để giữ slot (mã {code})\n{link}'**
-  String sessionInviteShareText(
-    String title,
-    String time,
-    String court,
-    String slots,
-    String code,
-    String link,
-  );
+  String sessionInviteShareText(String title, String time, String court, String slots, String code, String link);
 
   /// No description provided for @sessionInviteShareCopied.
   ///
@@ -8134,6 +8166,60 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Gửi báo cáo'**
   String get playerSendReport;
+
+  /// No description provided for @settingsLogoutAll.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng xuất mọi thiết bị'**
+  String get settingsLogoutAll;
+
+  /// No description provided for @settingsLogoutAllSub.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thu hồi mọi phiên đăng nhập, kể cả máy này'**
+  String get settingsLogoutAllSub;
+
+  /// No description provided for @settingsDeleteOtpPrompt.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập mã OTP đã gửi tới {phone}'**
+  String settingsDeleteOtpPrompt(String phone);
+
+  /// No description provided for @settingsDeleteDemoCode.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã demo: {code}'**
+  String settingsDeleteDemoCode(String code);
+
+  /// No description provided for @accountLogoutAllTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng xuất khỏi tất cả thiết bị?'**
+  String get accountLogoutAllTitle;
+
+  /// No description provided for @accountLogoutAllDevices.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang đăng nhập trên {count} thiết bị. Các thiết bị sẽ phải đăng nhập lại.'**
+  String accountLogoutAllDevices(int count);
+
+  /// No description provided for @accountLogoutAllGeneric.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mọi thiết bị sẽ phải đăng nhập lại.'**
+  String get accountLogoutAllGeneric;
+
+  /// No description provided for @accountLogoutAllButton.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng xuất tất cả'**
+  String get accountLogoutAllButton;
+
+  /// No description provided for @accountLoggedOutAll.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã đăng xuất khỏi mọi thiết bị'**
+  String get accountLoggedOutAll;
 
   /// No description provided for @debtGraceRemainingFull.
   ///
@@ -12639,12 +12725,7 @@ abstract class AppLocalizations {
   ///
   /// In vi, this message translates to:
   /// **' {club} đang giữ {courts}, {time} các tối {schedule}.'**
-  String venueClubHolding(
-    String club,
-    String courts,
-    String time,
-    String schedule,
-  );
+  String venueClubHolding(String club, String courts, String time, String schedule);
 
   /// No description provided for @venueFixedDiscountRule.
   ///
@@ -13037,8 +13118,7 @@ abstract class AppLocalizations {
   String get homeEnded;
 }
 
-class _AppLocalizationsDelegate
-    extends LocalizationsDelegate<AppLocalizations> {
+class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
   const _AppLocalizationsDelegate();
 
   @override
@@ -13047,8 +13127,7 @@ class _AppLocalizationsDelegate
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['vi'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>['vi'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;

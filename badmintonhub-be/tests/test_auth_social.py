@@ -117,7 +117,7 @@ async def test_suspended_user_blocked(client, verifiers, sessionmaker):
 # ---- real verifier classes, with network mocked / config absent -------------
 async def test_google_not_configured_fails_clearly(monkeypatch):
     from app.core.errors import AppError
-    from app.services.social import GoogleVerifier
+    from app.services.identity.social import GoogleVerifier
 
     monkeypatch.setattr(settings, "google_client_id", "")
     try:
@@ -129,7 +129,7 @@ async def test_google_not_configured_fails_clearly(monkeypatch):
 
 
 async def test_google_verifier_maps_claims(monkeypatch):
-    from app.services import social
+    from app.services.identity import social
 
     monkeypatch.setattr(settings, "google_client_id", "cid-1.apps.googleusercontent.com, cid-2")
     seen = {}
@@ -172,7 +172,7 @@ async def test_google_verifier_maps_claims(monkeypatch):
 def _fb_client(monkeypatch, routes):
     import httpx
 
-    from app.services import social
+    from app.services.identity import social
 
     real = _REAL_ASYNC_CLIENT
 
@@ -192,7 +192,7 @@ async def test_facebook_verifier_happy_and_wrong_app(monkeypatch):
     import pytest
 
     from app.core.errors import AppError
-    from app.services.social import FacebookVerifier
+    from app.services.identity.social import FacebookVerifier
 
     monkeypatch.setattr(settings, "facebook_app_id", "APP1")
     monkeypatch.setattr(settings, "facebook_app_secret", "shh")
@@ -239,7 +239,7 @@ async def test_facebook_not_configured(monkeypatch):
     import pytest
 
     from app.core.errors import AppError
-    from app.services.social import FacebookVerifier
+    from app.services.identity.social import FacebookVerifier
 
     monkeypatch.setattr(settings, "facebook_app_id", "")
     with pytest.raises(AppError) as ei:

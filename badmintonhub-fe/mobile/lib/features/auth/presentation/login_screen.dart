@@ -1,6 +1,6 @@
 // Login — mirrors prototype/pages/auth/login.html.
 // Dark hero (top ~44%, allowed by DESIGN-SYSTEM §2.3) with the real 3D shuttle; light sheet slides up with the phone form.
-// 9 digits after +84 → "Nhận mã OTP" → smash → /login/otp?phone=… (OTP still mocked);
+// 9 digits after +84 → "Nhận mã OTP" → POST /auth/otp/request → smash → /login/otp (challenge passed as route extra);
 // Google/Facebook → /auth/social (real); email → /login/email, /register.
 import 'dart:math' as math;
 
@@ -10,9 +10,13 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/ui/ui.dart';
+import '../../../l10n/l10n.dart';
+import '../data/auth_api.dart';
+import '../data/auth_providers.dart';
+import '../data/phone.dart';
+import 'widgets/auth_form.dart' show AuthErrorBanner;
 import 'widgets/social_buttons.dart';
 import '../../onboarding/presentation/widgets/splash_backdrop.dart' show EllipseGlowPainter;
-import '../../../l10n/l10n.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -28,9 +32,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   int _okPulse = 0;
   bool _wasOk = false;
   bool _sending = false;
+  String? _error;
 
   String get _digits => _phone.text.replaceAll(RegExp(r'\D'), '');
   bool get _ok => _digits.length == 9;
+  String? get _e164 => normalizeVnPhone('+84$_digits');
 
   @override
   void initState() {
@@ -54,17 +60,30 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     });
   }
 
-  void _submit() {
+  Future<void> _submit() async {
     if (!_ok || _sending) return;
-    _sending = true;
-    final d = _digits;
-    FocusScope.of(context).unfocus();
-    _shuttle.smash();
-    final reduced = MediaQuery.disableAnimationsOf(context);
-    Future.delayed(Duration(milliseconds: reduced ? 0 : 600), () {
-      _sending = false;
-      if (mounted) context.push('/login/otp?phone=$d');
+    final e164 = _e164;
+    if (e164 == null) {
+      setState(() => _error = context.l10n.loginPhoneInvalid);
+      return;
+    }
+    setState(() {
+      _sending = true;
+      _error = null;
     });
+    FocusScope.of(context).unfocus();
+    try {
+      final challenge = await ref.read(authControllerProvider.notifier).requestOtp(e164);
+      if (!mounted) return;
+      _shuttle.smash();
+      final reduced = MediaQuery.disableAnimationsOf(context);
+      await Future<void>.delayed(Duration(milliseconds: reduced ? 0 : 600));
+      if (mounted) context.push('/login/otp', extra: challenge);
+    } catch (e) {
+      if (mounted) setState(() => _error = toApiException(e).message);
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
   }
 
   @override
@@ -78,16 +97,24 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         backgroundColor: AppColors.paper,
         body: SingleChildScrollView(
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          child: Stack(children: [
-            Positioned(left: 0, right: 0, top: 0, height: heroH, child: _Hero(shuttle: _shuttle)),
-            Padding(
-              padding: EdgeInsets.only(top: heroH - 28),
-              child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: screenH - heroH + 28),
-                child: _sheet(context, mq.padding.bottom),
+          child: Stack(
+            children: [
+              Positioned(
+                left: 0,
+                right: 0,
+                top: 0,
+                height: heroH,
+                child: _Hero(shuttle: _shuttle),
               ),
-            ),
-          ]),
+              Padding(
+                padding: EdgeInsets.only(top: heroH - 28),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: screenH - heroH + 28),
+                  child: _sheet(context, mq.padding.bottom),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -103,175 +130,210 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.sheet)),
         boxShadow: [BoxShadow(color: Color(0x99000000), blurRadius: 50, spreadRadius: -20, offset: Offset(0, -24))],
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Text(context.l10n.loginWelcomeBack, style: AppText.h1.copyWith(fontSize: 23, height: 28 / 23)),
-          const SizedBox(width: 8),
-          // @keyframes wave (2.4s, delay 1.2s, ×2, origin 70% 80%): 0 → 14° → -8° → 14° → -8° → 0 over the first 60%.
-          const Text('👋', style: TextStyle(fontSize: 22))
-              .animate(delay: 1200.ms, onPlay: (c) => c.repeat(count: 2))
-              .custom(
-                duration: 2400.ms,
-                builder: (_, v, child) => Transform.rotate(angle: _waveDeg(v) * math.pi / 180, alignment: const Alignment(.4, .6), child: child),
-              ),
-        ]),
-        const SizedBox(height: 4),
-        Text(context.l10n.loginSubtitle, style: AppText.body.copyWith(fontSize: 13.5, height: 20 / 13.5, color: AppColors.muted)),
-        const SizedBox(height: 20),
-        Text(context.l10n.loginPhoneLabel, style: AppText.micro.copyWith(letterSpacing: .84)),
-        const SizedBox(height: 6),
-        AnimatedContainer(
-          duration: AppMotion.fast,
-          height: 56,
-          padding: const EdgeInsets.symmetric(horizontal: 8),
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: focused ? AppColors.court600 : AppColors.line, width: 1.5),
-            boxShadow: focused ? [BoxShadow(color: AppColors.court600.withValues(alpha: .12), spreadRadius: 4)] : null,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Text(context.l10n.loginWelcomeBack, style: AppText.h1.copyWith(fontSize: 23, height: 28 / 23)),
+              const SizedBox(width: 8),
+              // @keyframes wave (2.4s, delay 1.2s, ×2, origin 70% 80%): 0 → 14° → -8° → 14° → -8° → 0 over the first 60%.
+              const Text('👋', style: TextStyle(fontSize: 22))
+                  .animate(delay: 1200.ms, onPlay: (c) => c.repeat(count: 2))
+                  .custom(
+                    duration: 2400.ms,
+                    builder: (_, v, child) => Transform.rotate(angle: _waveDeg(v) * math.pi / 180, alignment: const Alignment(.4, .6), child: child),
+                  ),
+            ],
           ),
-          child: Row(children: [
-            Container(
-              height: 40,
-              padding: const EdgeInsets.symmetric(horizontal: 10),
-              decoration: BoxDecoration(color: AppColors.ink100, borderRadius: BorderRadius.circular(12)),
-              child: Row(children: [
-                ClipRRect(borderRadius: BorderRadius.circular(2), child: const SizedBox(width: 20, height: 14, child: CustomPaint(painter: _VnFlagPainter()))),
-                const SizedBox(width: 6),
-                Text('+84', style: AppText.num(15)),
-              ]),
+          const SizedBox(height: 4),
+          Text(
+            context.l10n.loginSubtitle,
+            style: AppText.body.copyWith(fontSize: 13.5, height: 20 / 13.5, color: AppColors.muted),
+          ),
+          const SizedBox(height: 20),
+          Text(context.l10n.loginPhoneLabel, style: AppText.micro.copyWith(letterSpacing: .84)),
+          const SizedBox(height: 6),
+          AnimatedContainer(
+            duration: AppMotion.fast,
+            height: 56,
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: focused ? AppColors.court600 : AppColors.line, width: 1.5),
+              boxShadow: focused ? [BoxShadow(color: AppColors.court600.withValues(alpha: .12), spreadRadius: 4)] : null,
             ),
-            Expanded(
-              child: TextField(
-                controller: _phone,
-                focusNode: _focus,
-                keyboardType: TextInputType.phone,
-                autofillHints: const [AutofillHints.telephoneNumberNational],
-                textInputAction: TextInputAction.done,
-                onChanged: _changed,
-                onSubmitted: (_) => _submit(),
-                inputFormatters: const [_PhoneFormatter()],
-                style: AppText.num(18, weight: FontWeight.w600).copyWith(letterSpacing: .36),
-                cursorColor: AppColors.court600,
-                decoration: InputDecoration(
-                  isCollapsed: true,
-                  filled: false,
-                  border: InputBorder.none,
-                  enabledBorder: InputBorder.none,
-                  focusedBorder: InputBorder.none,
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 16),
-                  hintText: '912 345 386',
-                  hintStyle: AppText.num(18, weight: FontWeight.w600, color: AppColors.ink300),
-                  semanticCounterText: context.l10n.loginPhoneSemantics,
-                ),
-              ),
-            ),
-            AnimatedScale(
-              scale: _digits.isEmpty ? .6 : 1,
-              duration: AppMotion.base,
-              curve: AppMotion.spring,
-              child: AnimatedOpacity(
-                opacity: _digits.isEmpty ? 0 : 1,
-                duration: AppMotion.fast,
-                child: IgnorePointer(
-                  ignoring: _digits.isEmpty,
-                  child: IconButton(
-                    tooltip: context.l10n.commonDelete,
-                    onPressed: () {
-                      _phone.clear();
-                      _changed('');
-                      _focus.requestFocus();
-                    },
-                    icon: const Icon(Symbols.cancel_rounded, fill: 1, size: 20, color: AppColors.muted),
+            child: Row(
+              children: [
+                Container(
+                  height: 40,
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  decoration: BoxDecoration(color: AppColors.ink100, borderRadius: BorderRadius.circular(12)),
+                  child: Row(
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(2),
+                        child: const SizedBox(width: 20, height: 14, child: CustomPaint(painter: _VnFlagPainter())),
+                      ),
+                      const SizedBox(width: 6),
+                      Text('+84', style: AppText.num(15)),
+                    ],
                   ),
                 ),
-              ),
+                Expanded(
+                  child: TextField(
+                    controller: _phone,
+                    focusNode: _focus,
+                    keyboardType: TextInputType.phone,
+                    autofillHints: const [AutofillHints.telephoneNumberNational],
+                    textInputAction: TextInputAction.done,
+                    onChanged: (v) {
+                      if (_error != null) setState(() => _error = null);
+                      _changed(v);
+                    },
+                    onSubmitted: (_) => _submit(),
+                    inputFormatters: const [_PhoneFormatter()],
+                    style: AppText.num(18, weight: FontWeight.w600).copyWith(letterSpacing: .36),
+                    cursorColor: AppColors.court600,
+                    decoration: InputDecoration(
+                      isCollapsed: true,
+                      filled: false,
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 16),
+                      hintText: '912 345 386',
+                      hintStyle: AppText.num(18, weight: FontWeight.w600, color: AppColors.ink300),
+                      semanticCounterText: context.l10n.loginPhoneSemantics,
+                    ),
+                  ),
+                ),
+                AnimatedScale(
+                  scale: _digits.isEmpty ? .6 : 1,
+                  duration: AppMotion.base,
+                  curve: AppMotion.spring,
+                  child: AnimatedOpacity(
+                    opacity: _digits.isEmpty ? 0 : 1,
+                    duration: AppMotion.fast,
+                    child: IgnorePointer(
+                      ignoring: _digits.isEmpty,
+                      child: IconButton(
+                        tooltip: context.l10n.commonDelete,
+                        onPressed: () {
+                          _phone.clear();
+                          _changed('');
+                          _focus.requestFocus();
+                        },
+                        icon: const Icon(Symbols.cancel_rounded, fill: 1, size: 20, color: AppColors.muted),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
-          ]),
-        ),
-        const SizedBox(height: 8),
-        Row(children: [
-          const Icon(Symbols.info_rounded, size: 14, color: AppColors.muted),
-          const SizedBox(width: 4),
-          Expanded(child: Text(context.l10n.loginPhoneHelper, style: AppText.small)),
-        ]),
-        const SizedBox(height: 14),
-        // `.pop` (1 → 1.18 → 1, 450ms spring) each time the number becomes complete; idle = no transform.
-        Animate(
-          key: ValueKey(_okPulse),
-          autoPlay: _okPulse > 0,
-          effects: [
-            CustomEffect(
-              duration: 450.ms,
-              builder: (_, v, child) => Transform.scale(
-                scale: _okPulse == 0 ? 1 : 1 + .18 * (v < .4 ? AppMotion.spring.transform(v / .4) : 1 - AppMotion.spring.transform((v - .4) / .6)),
-                child: child,
+          ),
+          if (_error != null) ...[const SizedBox(height: 10), AuthErrorBanner(_error!)],
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              const Icon(Symbols.info_rounded, size: 14, color: AppColors.muted),
+              const SizedBox(width: 4),
+              Expanded(child: Text(context.l10n.loginPhoneHelper, style: AppText.small)),
+            ],
+          ),
+          const SizedBox(height: 14),
+          // `.pop` (1 → 1.18 → 1, 450ms spring) each time the number becomes complete; idle = no transform.
+          Animate(
+            key: ValueKey(_okPulse),
+            autoPlay: _okPulse > 0,
+            effects: [
+              CustomEffect(
+                duration: 450.ms,
+                builder: (_, v, child) => Transform.scale(
+                  scale: _okPulse == 0 ? 1 : 1 + .18 * (v < .4 ? AppMotion.spring.transform(v / .4) : 1 - AppMotion.spring.transform((v - .4) / .6)),
+                  child: child,
+                ),
               ),
+            ],
+            child: RallyButton(
+              label: context.l10n.loginGetOtp,
+              trailingIcon: Symbols.arrow_forward_rounded,
+              size: ButtonSize.lg,
+              expand: true,
+              onPressed: _ok && !_sending ? _submit : null,
             ),
-          ],
-          child: RallyButton(
-            label: context.l10n.loginGetOtp,
-            trailingIcon: Symbols.arrow_forward_rounded,
-            size: ButtonSize.lg,
+          ),
+          const SizedBox(height: 20),
+          Row(
+            children: [
+              const Expanded(child: Divider(color: AppColors.line, height: 1)),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Text(context.l10n.authOr, style: AppText.small),
+              ),
+              const Expanded(child: Divider(color: AppColors.line, height: 1)),
+            ],
+          ),
+          const SizedBox(height: 20),
+          const SocialAuthButtons(),
+          const SizedBox(height: 14),
+          RallyButton(
+            label: context.l10n.loginUseEmail,
+            icon: Symbols.mail_rounded,
+            variant: ButtonVariant.ghost,
             expand: true,
-            onPressed: _ok ? _submit : null,
+            onPressed: () => context.push('/login/email'),
           ),
-        ),
-        const SizedBox(height: 20),
-        Row(children: [
-          const Expanded(child: Divider(color: AppColors.line, height: 1)),
-          Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: Text(context.l10n.authOr, style: AppText.small)),
-          const Expanded(child: Divider(color: AppColors.line, height: 1)),
-        ]),
-        const SizedBox(height: 20),
-        const SocialAuthButtons(),
-        const SizedBox(height: 14),
-        RallyButton(label: context.l10n.loginUseEmail, icon: Symbols.mail_rounded, variant: ButtonVariant.ghost, expand: true, onPressed: () => context.push('/login/email')),
-        const SizedBox(height: 6),
-        Center(
-          child: TextButton(
-            key: const Key('goto_register'),
-            onPressed: () => context.push('/register'),
-            child: Text(context.l10n.loginGotoRegister, style: AppText.small.copyWith(fontWeight: FontWeight.w700, color: AppColors.court600)),
+          const SizedBox(height: 6),
+          Center(
+            child: TextButton(
+              key: const Key('goto_register'),
+              onPressed: () => context.push('/register'),
+              child: Text(
+                context.l10n.loginGotoRegister,
+                style: AppText.small.copyWith(fontWeight: FontWeight.w700, color: AppColors.court600),
+              ),
+            ),
           ),
-        ),
-        const SizedBox(height: 18),
-        Center(
-          child: Text.rich(
-            TextSpan(style: AppText.small.copyWith(fontSize: 11.5, height: 18 / 11.5), children: [
-              TextSpan(text: context.l10n.loginTermsPrefix),
-              _link(context.l10n.loginTerms),
-              TextSpan(text: context.l10n.loginTermsAnd),
-              _link(context.l10n.loginPrivacy),
-              TextSpan(text: context.l10n.loginTermsSuffix),
-            ]),
-            textAlign: TextAlign.center,
+          const SizedBox(height: 18),
+          Center(
+            child: Text.rich(
+              TextSpan(
+                style: AppText.small.copyWith(fontSize: 11.5, height: 18 / 11.5),
+                children: [
+                  TextSpan(text: context.l10n.loginTermsPrefix),
+                  _link(context.l10n.loginTerms),
+                  TextSpan(text: context.l10n.loginTermsAnd),
+                  _link(context.l10n.loginPrivacy),
+                  TextSpan(text: context.l10n.loginTermsSuffix),
+                ],
+              ),
+              textAlign: TextAlign.center,
+            ),
           ),
-        ),
-      ])
-          .animate(delay: 250.ms)
-          .fadeIn(duration: 800.ms, curve: AppMotion.easeOut)
-          .slideY(begin: .08, end: 0, duration: 800.ms, curve: AppMotion.easeOut),
+        ],
+      ).animate(delay: 250.ms).fadeIn(duration: 800.ms, curve: AppMotion.easeOut).slideY(begin: .08, end: 0, duration: 800.ms, curve: AppMotion.easeOut),
     );
   }
 
   WidgetSpan _link(String label) => WidgetSpan(
-        alignment: PlaceholderAlignment.baseline,
-        baseline: TextBaseline.alphabetic,
-        child: GestureDetector(
-          onTap: () => showRallyToast(context, context.l10n.commonComingSoon(label), icon: Symbols.info_rounded),
-          child: Text(
-            label,
-            style: AppText.small.copyWith(
-              fontSize: 11.5,
-              fontWeight: FontWeight.w600,
-              color: AppColors.court600,
-              decoration: TextDecoration.underline,
-              decorationColor: AppColors.court600,
-            ),
-          ),
+    alignment: PlaceholderAlignment.baseline,
+    baseline: TextBaseline.alphabetic,
+    child: GestureDetector(
+      onTap: () => showRallyToast(context, context.l10n.commonComingSoon(label), icon: Symbols.info_rounded),
+      child: Text(
+        label,
+        style: AppText.small.copyWith(
+          fontSize: 11.5,
+          fontWeight: FontWeight.w600,
+          color: AppColors.court600,
+          decoration: TextDecoration.underline,
+          decorationColor: AppColors.court600,
         ),
-      );
+      ),
+    ),
+  );
 }
 
 class _Hero extends StatelessWidget {
@@ -288,60 +350,86 @@ class _Hero extends StatelessWidget {
   Widget build(BuildContext context) {
     final top = MediaQuery.paddingOf(context).top;
     return ClipRect(
-      child: Stack(fit: StackFit.expand, children: [
-        const DecoratedBox(decoration: BoxDecoration(color: AppColors.ink950)),
-        CustomPaint(painter: EllipseGlowPainter(center: const Offset(.2, 0), radii: const Size(360, 260), color: AppColors.court600.withValues(alpha: .55))),
-        CustomPaint(painter: EllipseGlowPainter(center: const Offset(1, .45), radii: const Size(300, 220), color: AppColors.lime400.withValues(alpha: .16))),
-        const Opacity(opacity: .16, child: CustomPaint(painter: _HeroCourtPainter())),
-        Column(children: [
-          Padding(
-            padding: EdgeInsets.fromLTRB(16, top + 16, 20, 0),
-            child: _in(
-              Row(children: [
-                Container(
-                  width: 42,
-                  height: 42,
-                  decoration: BoxDecoration(color: Colors.white.withValues(alpha: .1), shape: BoxShape.circle),
-                  child: IconButton(
-                    tooltip: context.l10n.commonBack,
-                    onPressed: () => context.canPop() ? context.pop() : context.go('/splash'),
-                    icon: Icon(isIOS(context) ? Symbols.arrow_back_ios_new_rounded : Symbols.arrow_back_rounded, color: Colors.white, size: 20),
-                  ),
-                ),
-                const Spacer(),
-                RallyChip(label: 'RALLY', tone: ChipTone.glass, leading: const LiveDot(size: 6)),
-              ]),
-              50,
-            ),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          const DecoratedBox(decoration: BoxDecoration(color: AppColors.ink950)),
+          CustomPaint(
+            painter: EllipseGlowPainter(center: const Offset(.2, 0), radii: const Size(360, 260), color: AppColors.court600.withValues(alpha: .55)),
           ),
-          Expanded(
-            child: _in(
-              Stack(children: [
-                Positioned(left: 0, right: 0, top: -16, bottom: 64, child: Shuttle3D(variant: ShuttleVariant.hero, interactive: true, controller: shuttle)),
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  bottom: 44,
-                  child: IgnorePointer(
-                    child: Column(children: [
-                      Text.rich(
-                        TextSpan(children: [
-                          const TextSpan(text: 'Smash'),
-                          TextSpan(text: 'Club', style: TextStyle(color: AppColors.lime400)),
-                        ]),
-                        style: AppText.display.copyWith(fontSize: 38, height: 40 / 38, letterSpacing: -.05 * 38, color: Colors.white),
+          CustomPaint(
+            painter: EllipseGlowPainter(center: const Offset(1, .45), radii: const Size(300, 220), color: AppColors.lime400.withValues(alpha: .16)),
+          ),
+          const Opacity(opacity: .16, child: CustomPaint(painter: _HeroCourtPainter())),
+          Column(
+            children: [
+              Padding(
+                padding: EdgeInsets.fromLTRB(16, top + 16, 20, 0),
+                child: _in(
+                  Row(
+                    children: [
+                      Container(
+                        width: 42,
+                        height: 42,
+                        decoration: BoxDecoration(color: Colors.white.withValues(alpha: .1), shape: BoxShape.circle),
+                        child: IconButton(
+                          tooltip: context.l10n.commonBack,
+                          onPressed: () => context.canPop() ? context.pop() : context.go('/splash'),
+                          icon: Icon(isIOS(context) ? Symbols.arrow_back_ios_new_rounded : Symbols.arrow_back_rounded, color: Colors.white, size: 20),
+                        ),
                       ),
-                      const SizedBox(height: 4),
-                      Text(context.l10n.loginHeroTagline, style: AppText.small.copyWith(fontSize: 12.5, color: Colors.white.withValues(alpha: .6))),
-                    ]),
+                      const Spacer(),
+                      RallyChip(label: 'RALLY', tone: ChipTone.glass, leading: const LiveDot(size: 6)),
+                    ],
                   ),
+                  50,
                 ),
-              ]),
-              150,
-            ),
+              ),
+              Expanded(
+                child: _in(
+                  Stack(
+                    children: [
+                      Positioned(
+                        left: 0,
+                        right: 0,
+                        top: -16,
+                        bottom: 64,
+                        child: Shuttle3D(variant: ShuttleVariant.hero, interactive: true, controller: shuttle),
+                      ),
+                      Positioned(
+                        left: 0,
+                        right: 0,
+                        bottom: 44,
+                        child: IgnorePointer(
+                          child: Column(
+                            children: [
+                              Text.rich(
+                                TextSpan(
+                                  children: [
+                                    const TextSpan(text: 'Smash'),
+                                    TextSpan(
+                                      text: 'Club',
+                                      style: TextStyle(color: AppColors.lime400),
+                                    ),
+                                  ],
+                                ),
+                                style: AppText.display.copyWith(fontSize: 38, height: 40 / 38, letterSpacing: -.05 * 38, color: Colors.white),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(context.l10n.loginHeroTagline, style: AppText.small.copyWith(fontSize: 12.5, color: Colors.white.withValues(alpha: .6))),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  150,
+                ),
+              ),
+            ],
           ),
-        ]),
-      ]),
+        ],
+      ),
     );
   }
 }
@@ -372,9 +460,13 @@ class _HeroCourtPainter extends CustomPainter {
     canvas.drawLine(p(28, 250), p(362, 250), w);
     canvas.drawLine(p(195, 24), p(195, 130), w);
     canvas.drawLine(p(195, 250), p(195, 364), w);
-    canvas.drawLine(p(24, 190), p(366, 190), Paint()
-      ..color = AppColors.lime400
-      ..strokeWidth = 2.4);
+    canvas.drawLine(
+      p(24, 190),
+      p(366, 190),
+      Paint()
+        ..color = AppColors.lime400
+        ..strokeWidth = 2.4,
+    );
   }
 
   @override
@@ -405,12 +497,15 @@ class _PhoneFormatter extends TextInputFormatter {
   @override
   TextEditingValue formatEditUpdate(TextEditingValue oldValue, TextEditingValue newValue) {
     var d = newValue.text.replaceAll(RegExp(r'\D'), '');
-    if (d.length > 9 && d.startsWith('0')) d = d.substring(1);
+    if (d.startsWith('0')) d = d.substring(1); // national numbers never start with 0: "0901…" == "901…"
     if (d.startsWith('84') && d.length > 9) d = d.substring(2);
     if (d.length > 9) d = d.substring(0, 9);
     final parts = <String>[for (var i = 0; i < d.length; i += 3) d.substring(i, (i + 3).clamp(0, d.length))];
     final text = parts.join(' ');
-    return TextEditingValue(text: text, selection: TextSelection.collapsed(offset: text.length));
+    return TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
+    );
   }
 }
 

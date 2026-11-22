@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/network/device_info.dart';
 import '../../../core/network/dio_client.dart';
 import 'auth_api.dart';
 import 'auth_models.dart';
@@ -12,23 +13,42 @@ import 'token_storage.dart';
 
 final tokenStorageProvider = Provider<TokenStorage>((ref) => SecureTokenStorage());
 
+final installationStoreProvider = Provider<InstallationStore>((ref) => SecureInstallationStore());
+
+/// Installation id + platform, loaded once per app run.
+final deviceIdentityProvider = FutureProvider<DeviceIdentity>((ref) => loadDeviceIdentity(ref.watch(installationStoreProvider)));
+
 final sessionManagerProvider = Provider<SessionManager>((ref) {
   return SessionManager(ref.watch(tokenStorageProvider));
 });
 
 final socialSignInProvider = Provider<SocialSignIn>((ref) => SdkSocialSignIn());
 
-/// Authed client: Bearer header + single 401 → refresh → retry.
+Dio _withDevice(Dio dio, Ref ref) {
+  dio.interceptors.add(
+    InterceptorsWrapper(
+      onRequest: (o, h) async {
+        try {
+          o.headers.addAll((await ref.read(deviceIdentityProvider.future)).headers);
+        } catch (_) {}
+        h.next(o);
+      },
+    ),
+  );
+  return dio;
+}
+
+/// Authed client: device headers + Bearer header + single 401 → refresh → retry.
 final dioProvider = Provider<Dio>((ref) {
   final session = ref.watch(sessionManagerProvider);
-  final dio = buildBaseDio();
+  final dio = _withDevice(buildBaseDio(), ref);
   dio.interceptors.add(AuthInterceptor(dio: dio, session: session));
   return dio;
 });
 
 final authApiProvider = Provider<AuthApi>((ref) {
   final session = ref.watch(sessionManagerProvider);
-  final api = AuthApi(bare: buildBaseDio(), authed: ref.watch(dioProvider));
+  final api = AuthApi(bare: _withDevice(buildBaseDio(), ref), authed: ref.watch(dioProvider), device: () => ref.read(deviceIdentityProvider.future));
   session.refreshCall = api.refresh;
   return api;
 });
@@ -39,6 +59,9 @@ class AuthState {
   const AuthState(this.status, [this.user]);
   final AuthStatus status;
   final AuthUser? user;
+
+  /// Signed in but onboarding step 2 not saved yet → router keeps the user in /onboarding.
+  bool get needsOnboarding => status == AuthStatus.signedIn && (user?.needsOnboarding ?? false);
 }
 
 class AuthController extends Notifier<AuthState> {
@@ -71,7 +94,7 @@ class AuthController extends Notifier<AuthState> {
     final cached = await _session.storage.readUser().catchError((_) => null);
     if (cached != null) state = AuthState(AuthStatus.signedIn, cached);
     try {
-      final user = await _api.me(); // interceptor refreshes the access token if needed
+      final user = await _api.account(); // interceptor refreshes the access token if needed
       await _session.storage.save(_session.tokens!, user);
       state = AuthState(AuthStatus.signedIn, user);
     } on ApiException catch (e) {
@@ -91,16 +114,39 @@ class AuthController extends Notifier<AuthState> {
     return r;
   }
 
+  /// Where to go right after a successful sign-in (F01 UC-01-01 step 9).
+  static String landingFor(AuthResult r) => r.needsOnboarding ? '/onboarding/profile' : '/home';
+
   Future<AuthResult> login(String email, String password) async => _finish(await _api.login(email: email, password: password));
 
   Future<AuthResult> register(String email, String password, String fullName) async =>
       _finish(await _api.register(email: email, password: password, fullName: fullName));
 
-  /// Returns null when the user cancelled the provider dialog.
+  Future<OtpChallenge> requestOtp(String phoneE164, {String channel = 'sms'}) => _api.otpRequest(phoneE164: phoneE164, channel: channel);
+
+  Future<OtpChallenge> requestLinkOtp(String linkToken, {String channel = 'sms'}) => _api.otpRequestForLink(linkToken: linkToken, channel: channel);
+
+  Future<OtpChallenge> resendOtp(OtpChallenge ch, {String channel = 'sms'}) async =>
+      ch.renewed(await _api.otpResend(challengeId: ch.challengeId, channel: channel));
+
+  /// Verifies the code: plain phone login, or the link confirmation when [ch] came from a link token.
+  Future<AuthResult> verifyOtp(OtpChallenge ch, String code) async => _finish(
+    ch.isLink
+        ? await _api.linkConfirm(linkToken: ch.linkToken!, challengeId: ch.challengeId, code: code)
+        : await _api.otpVerify(challengeId: ch.challengeId, code: code),
+  );
+
+  /// Returns null when the user cancelled the provider dialog. Throws [AccountLinkRequired].
   Future<AuthResult?> signInWithGoogle() async {
     final token = await ref.read(socialSignInProvider).googleIdToken();
     if (token == null) return null;
     return _finish(await _api.social(provider: 'google', token: token));
+  }
+
+  Future<AuthResult?> signInWithApple() async {
+    final c = await ref.read(socialSignInProvider).apple();
+    if (c == null) return null;
+    return _finish(await _api.social(provider: 'apple', token: c.idToken, nonce: c.rawNonce, authorizationCode: c.authorizationCode, fullName: c.fullName));
   }
 
   Future<AuthResult?> signInWithFacebook() async {
@@ -109,14 +155,46 @@ class AuthController extends Notifier<AuthState> {
     return _finish(await _api.social(provider: 'facebook', token: token));
   }
 
+  /// Onboarding step 2 saved on the server → stop forcing /onboarding.
+  Future<void> markOnboarded({String? fullName}) async {
+    final u = state.user;
+    if (u == null) return;
+    final next = u.copyWith(onboardingStep: 'done', fullName: fullName);
+    state = AuthState(AuthStatus.signedIn, next);
+    final t = _session.tokens;
+    if (t != null) await _session.storage.save(t, next).catchError((_) {});
+  }
+
+  Future<void> _signedOut() async {
+    await _session.clear();
+    state = const AuthState(AuthStatus.signedOut);
+  }
+
   Future<void> signOut() async {
     try {
       await _api.logout(); // best effort: revoke server-side
     } on ApiException {
       // already invalid / offline -> still drop local session
     }
-    await _session.clear();
-    state = const AuthState(AuthStatus.signedOut);
+    await _signedOut();
+  }
+
+  /// UC-01-06 (c): revokes every session of this account, including this one.
+  Future<void> signOutEverywhere() async {
+    await _api.logoutAll();
+    await _signedOut();
+  }
+
+  Future<List<AuthSessionInfo>> sessions() => _api.sessions();
+
+  /// F02 UC-02-08: step-up OTP (when the account has a phone) then DELETE /me.
+  Future<StepUpChallenge> startDeletionStepUp() => _api.startStepUp('account.delete');
+
+  Future<void> deleteAccount({required String confirm, StepUpChallenge? stepUp, String? otp}) async {
+    String? token;
+    if (stepUp != null && otp != null) token = await _api.completeStepUp(stepUp.challengeId, otp);
+    await _api.deleteAccount(confirm: confirm, stepUpToken: token);
+    await _signedOut();
   }
 }
 

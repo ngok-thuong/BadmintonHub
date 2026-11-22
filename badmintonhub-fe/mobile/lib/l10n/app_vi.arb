@@ -94,7 +94,6 @@
       }
     }
   },
-  "otpWrongCode": "Mã không đúng, vui lòng thử lại",
   "otpCanResendPrefix": "Bạn có thể ",
   "otpCanResendLink": "gửi lại mã",
   "otpCanResendSuffix": " ngay",
@@ -358,6 +357,33 @@
   },
   "paywallSheetProcessing": "Đang xử lý…",
   "paywallSheetSubscribe": "Đăng ký",
+  "loginPhoneInvalid": "Số điện thoại không hợp lệ. Vui lòng nhập số di động Việt Nam.",
+  "authLinkVerifyToast": "Xác thực {phone} để liên kết tài khoản",
+  "@authLinkVerifyToast": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "otpLinkHint": "Email này đã thuộc tài khoản dùng số điện thoại trên. Nhập mã để liên kết và đăng nhập.",
+  "otpRequestNewCode": "Yêu cầu mã mới",
+  "otpAttemptsLeft": "{message} (còn {count} lần)",
+  "@otpAttemptsLeft": {
+    "description": "Server error message followed by the remaining OTP attempts",
+    "placeholders": {
+      "message": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profileSetupNameError": "Vui lòng nhập họ và tên (2–50 ký tự)",
+  "profileSetupFullName": "Họ và tên ",
+  "profileSetupNameHint": "Ví dụ: Trần Tuấn Kiệt",
+  "profileSetupPickLevel": "Chọn mức",
   "clubCreateStepInfo": "Thông tin",
   "clubCreateStepVenue": "Sân & lịch",
   "clubCreateStepJoin": "Gia nhập",
@@ -3347,6 +3373,36 @@
   "playerReportSent": "Đã gửi báo cáo. Cảm ơn bạn!",
   "playerReportHint": "Mô tả thêm (không bắt buộc)",
   "playerSendReport": "Gửi báo cáo",
+  "settingsLogoutAll": "Đăng xuất mọi thiết bị",
+  "settingsLogoutAllSub": "Thu hồi mọi phiên đăng nhập, kể cả máy này",
+  "settingsDeleteOtpPrompt": "Nhập mã OTP đã gửi tới {phone}",
+  "@settingsDeleteOtpPrompt": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsDeleteDemoCode": "Mã demo: {code}",
+  "@settingsDeleteDemoCode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "accountLogoutAllTitle": "Đăng xuất khỏi tất cả thiết bị?",
+  "accountLogoutAllDevices": "Đang đăng nhập trên {count} thiết bị. Các thiết bị sẽ phải đăng nhập lại.",
+  "@accountLogoutAllDevices": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "accountLogoutAllGeneric": "Mọi thiết bị sẽ phải đăng nhập lại.",
+  "accountLogoutAllButton": "Đăng xuất tất cả",
+  "accountLoggedOutAll": "Đã đăng xuất khỏi mọi thiết bị",
   "debtGraceRemainingFull": "còn 7 ngày",
   "debtGraceRemaining": "còn {days} ngày {time}",
   "@debtGraceRemaining": {

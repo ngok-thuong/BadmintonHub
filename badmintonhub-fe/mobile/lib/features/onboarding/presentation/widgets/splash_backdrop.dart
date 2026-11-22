@@ -35,14 +35,25 @@ class _SplashBackdropState extends State<SplashBackdrop> with TickerProviderStat
   }
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(builder: (context, c) {
-        final w = c.maxWidth, h = c.maxHeight;
-        return Stack(clipBehavior: Clip.hardEdge, children: [
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, c) {
+      final w = c.maxWidth, h = c.maxHeight;
+      return Stack(
+        clipBehavior: Clip.hardEdge,
+        children: [
           // Glows: radial-gradient(520px 380px at 50% 30%, court .55, transparent 65%),
           //        radial-gradient(420px 300px at 50% 85%, lime .18, transparent 65%), #070A1A
           const Positioned.fill(child: ColoredBox(color: AppColors.ink950)),
-          Positioned.fill(child: CustomPaint(painter: EllipseGlowPainter(center: const Offset(.5, .30), radii: const Size(520, 380), color: AppColors.court600.withValues(alpha: .55)))),
-          Positioned.fill(child: CustomPaint(painter: EllipseGlowPainter(center: const Offset(.5, .85), radii: const Size(420, 300), color: AppColors.lime400.withValues(alpha: .18)))),
+          Positioned.fill(
+            child: CustomPaint(
+              painter: EllipseGlowPainter(center: const Offset(.5, .30), radii: const Size(520, 380), color: AppColors.court600.withValues(alpha: .55)),
+            ),
+          ),
+          Positioned.fill(
+            child: CustomPaint(
+              painter: EllipseGlowPainter(center: const Offset(.5, .85), radii: const Size(420, 300), color: AppColors.lime400.withValues(alpha: .18)),
+            ),
+          ),
           // 3D court floor
           Positioned(
             left: -w * .4,
@@ -95,10 +106,17 @@ class _SplashBackdropState extends State<SplashBackdrop> with TickerProviderStat
             top: h * .38 - 150,
             width: 300,
             height: 300,
-            child: IgnorePointer(child: RotationTransition(turns: _orbit, child: const CustomPaint(painter: _OrbitPainter()))),
+            child: IgnorePointer(
+              child: RotationTransition(
+                turns: _orbit,
+                child: const CustomPaint(painter: _OrbitPainter()),
+              ),
+            ),
           ),
-        ]);
-      });
+        ],
+      );
+    },
+  );
 }
 
 class _FloorPainter extends CustomPainter {
@@ -130,17 +148,25 @@ class _FloorPainter extends CustomPainter {
         ..strokeWidth = 10
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 9),
     );
-    canvas.drawLine(Offset(w / 2, 0), Offset(w / 2, h), Paint()
-      ..color = AppColors.lime400.withValues(alpha: .75)
-      ..strokeWidth = 3);
+    canvas.drawLine(
+      Offset(w / 2, 0),
+      Offset(w / 2, h),
+      Paint()
+        ..color = AppColors.lime400.withValues(alpha: .75)
+        ..strokeWidth = 3,
+    );
     // Dashed short-service band
     final dash = Paint()..color = Colors.white.withValues(alpha: .55);
     for (var x = w * .12; x < w * .88; x += 10) {
       canvas.drawRect(Rect.fromLTWH(x, h * .46, 2, 10), dash);
     }
-    canvas.drawLine(Offset(w * .12, h * .46 - 40), Offset(w * .88, h * .46 - 40), Paint()
-      ..color = Colors.white.withValues(alpha: .1)
-      ..strokeWidth = 2);
+    canvas.drawLine(
+      Offset(w * .12, h * .46 - 40),
+      Offset(w * .88, h * .46 - 40),
+      Paint()
+        ..color = Colors.white.withValues(alpha: .1)
+        ..strokeWidth = 2,
+    );
   }
 
   @override
@@ -192,9 +218,13 @@ class _OrbitPainter extends CustomPainter {
       canvas.drawArc(Rect.fromCircle(center: c, radius: r), a, math.pi / n, false, dash);
     }
     final dot = Offset(c.dx, c.dy - r);
-    canvas.drawCircle(dot, 9, Paint()
-      ..color = AppColors.lime400.withValues(alpha: .6)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 7));
+    canvas.drawCircle(
+      dot,
+      9,
+      Paint()
+        ..color = AppColors.lime400.withValues(alpha: .6)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 7),
+    );
     canvas.drawCircle(dot, 5, Paint()..color = AppColors.lime400);
   }
 
@@ -219,7 +249,8 @@ class EllipseGlowPainter extends CustomPainter {
     canvas.drawCircle(
       Offset.zero,
       r * stop,
-      Paint()..shader = RadialGradient(colors: [color, color.withValues(alpha: 0)], stops: [0, stop]).createShader(Rect.fromCircle(center: Offset.zero, radius: r)),
+      Paint()
+        ..shader = RadialGradient(colors: [color, color.withValues(alpha: 0)], stops: [0, stop]).createShader(Rect.fromCircle(center: Offset.zero, radius: r)),
     );
     canvas.restore();
   }

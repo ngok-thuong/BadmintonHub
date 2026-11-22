@@ -4,11 +4,11 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/ui/ui.dart';
+import '../../../l10n/l10n.dart';
 import '../data/auth_api.dart';
 import '../data/auth_providers.dart';
 import 'widgets/auth_form.dart';
 import 'widgets/social_buttons.dart';
-import '../../../l10n/l10n.dart';
 
 class RegisterScreen extends ConsumerStatefulWidget {
   const RegisterScreen({super.key});
@@ -98,15 +98,23 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         Center(
           child: TextButton(
             onPressed: () => context.pushReplacement('/login/email'),
-            child: Text(context.l10n.registerGotoLogin, style: AppText.small.copyWith(fontWeight: FontWeight.w700, color: AppColors.court600)),
+            child: Text(
+              context.l10n.registerGotoLogin,
+              style: AppText.small.copyWith(fontWeight: FontWeight.w700, color: AppColors.court600),
+            ),
           ),
         ),
         const SizedBox(height: 8),
-        Row(children: [
-          const Expanded(child: Divider(color: AppColors.line, height: 1)),
-          Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: Text(context.l10n.authOr, style: AppText.small)),
-          const Expanded(child: Divider(color: AppColors.line, height: 1)),
-        ]),
+        Row(
+          children: [
+            const Expanded(child: Divider(color: AppColors.line, height: 1)),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Text(context.l10n.authOr, style: AppText.small),
+            ),
+            const Expanded(child: Divider(color: AppColors.line, height: 1)),
+          ],
+        ),
         const SizedBox(height: 16),
         SocialAuthButtons(onError: (m) => setState(() => _serverErr = m)),
       ],
