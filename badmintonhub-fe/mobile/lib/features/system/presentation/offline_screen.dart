@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/ui/ui.dart';
 import '../data/offline_mock.dart';
 import 'widgets/offline_widgets.dart';
+import 'package:badminton_hub/l10n/l10n.dart';
 
 const _okBg = Color(0xFFE9FBEF);
 const _okFg = Color(0xFF15803D);
@@ -31,7 +32,7 @@ class _OfflineScreenState extends ConsumerState<OfflineScreen> {
     await Future<void>.delayed(const Duration(milliseconds: 1600));
     if (!mounted) return;
     setState(() => _net = _Net.online);
-    showRallyToast(context, 'Đã kết nối lại', icon: Symbols.wifi_rounded);
+    showRallyToast(context, context.l10n.offlineReconnectedToast, icon: Symbols.wifi_rounded);
     await Future<void>.delayed(const Duration(milliseconds: 1400));
     if (!mounted) return;
     context.canPop() ? context.pop() : context.go('/home');
@@ -39,8 +40,8 @@ class _OfflineScreenState extends ConsumerState<OfflineScreen> {
 
   void _openPending(List<PendingChange> items) => showRallySheet<void>(
         context,
-        title: '${items.length} thay đổi chờ đồng bộ',
-        subtitle: 'Đã lưu an toàn trên máy, sẽ tự gửi lên khi có mạng.',
+        title: context.l10n.offlinePendingTitle(items.length),
+        subtitle: context.l10n.offlinePendingSubtitle,
         child: Column(children: [
           for (var i = 0; i < items.length; i++)
             RallyListRow(
@@ -48,10 +49,10 @@ class _OfflineScreenState extends ConsumerState<OfflineScreen> {
               leading: IconTile(icon: items[i].icon, bg: items[i].bg, fg: items[i].fg),
               title: items[i].mono == null ? items[i].title : '${items[i].title}${items[i].mono}',
               subtitle: items[i].sub,
-              trailing: const RallyChip(label: 'Chờ', tone: ChipTone.gold),
+              trailing: RallyChip(label: context.l10n.offlinePendingChip, tone: ChipTone.gold),
             ),
           const SizedBox(height: 12),
-          Builder(builder: (ctx) => RallyButton(label: 'Đóng', variant: ButtonVariant.ghost, expand: true, onPressed: () => Navigator.of(ctx).pop())),
+          Builder(builder: (ctx) => RallyButton(label: ctx.l10n.commonClose, variant: ButtonVariant.ghost, expand: true, onPressed: () => Navigator.of(ctx).pop())),
         ]),
       );
 
@@ -63,7 +64,11 @@ class _OfflineScreenState extends ConsumerState<OfflineScreen> {
       _hero(ok, pending),
       Column(children: [
         RallyButton(
-          label: switch (_net) { _Net.offline => 'Thử lại kết nối', _Net.checking => 'Đang kiểm tra mạng…', _Net.online => 'Đã kết nối' },
+          label: switch (_net) {
+            _Net.offline => context.l10n.offlineRetryConnection,
+            _Net.checking => context.l10n.offlineChecking,
+            _Net.online => context.l10n.offlineConnected,
+          },
           icon: ok ? Symbols.check_circle_rounded : Symbols.refresh_rounded,
           size: ButtonSize.lg,
           expand: true,
@@ -72,18 +77,18 @@ class _OfflineScreenState extends ConsumerState<OfflineScreen> {
         ),
         const SizedBox(height: 10),
         WhiteCardButton(
-          label: 'Tiếp tục ghi điểm offline',
+          label: context.l10n.offlineContinueScoring,
           icon: Symbols.scoreboard_rounded,
           iconColor: AppColors.lime600,
           expand: true,
-          trailing: const RallyChip(label: 'TỰ LƯU', tone: ChipTone.limeSoft),
+          trailing: RallyChip(label: context.l10n.offlineAutoSave, tone: ChipTone.limeSoft),
           onPressed: () => context.push('/matches/tonight-1/live'),
         ),
       ]),
       _otherErrors(context),
     ];
     return RallyPage(
-      appBar: const RallyAppBar(kicker: 'Hệ thống', title: 'Mất kết nối', showBack: true),
+      appBar: RallyAppBar(kicker: context.l10n.offlineKicker, title: context.l10n.offlineTitle, showBack: true),
       top: _Banner(ok: ok, pending: pending.length),
       children: [
         for (var i = 0; i < sections.length; i++)
@@ -158,19 +163,19 @@ class _OfflineScreenState extends ConsumerState<OfflineScreen> {
           duration: AppMotion.base,
           transitionBuilder: (c, a) => ScaleTransition(scale: CurvedAnimation(parent: a, curve: AppMotion.spring), child: c),
           child: ok
-              ? const RallyChip(key: ValueKey('ok'), label: 'ĐÃ KẾT NỐI', icon: Symbols.wifi_rounded, tone: ChipTone.limeSoft)
-              : const RallyChip(key: ValueKey('off'), label: 'MẤT KẾT NỐI MẠNG', icon: Symbols.signal_cellular_nodata_rounded, tone: ChipTone.coral),
+              ? RallyChip(key: const ValueKey('ok'), label: context.l10n.offlineChipConnected, icon: Symbols.wifi_rounded, tone: ChipTone.limeSoft)
+              : RallyChip(key: const ValueKey('off'), label: context.l10n.offlineChipDisconnected, icon: Symbols.signal_cellular_nodata_rounded, tone: ChipTone.coral),
         ),
         const SizedBox(height: 8),
         AnimatedSwitcher(
           duration: AppMotion.base,
-          child: Text(ok ? 'Đã có mạng trở lại' : 'Không có kết nối Internet', key: ValueKey(ok), style: AppText.h1, textAlign: TextAlign.center),
+          child: Text(ok ? context.l10n.offlineHeadingOnline : context.l10n.offlineHeadingOffline, key: ValueKey(ok), style: AppText.h1, textAlign: TextAlign.center),
         ),
         const SizedBox(height: 6),
         ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 320),
           child: Text(
-            'Kiểm tra Wi-Fi hoặc 4G. Điểm số trận đang ghi vẫn được lưu trên máy và sẽ đồng bộ khi có mạng.',
+            context.l10n.offlineBody,
             style: AppText.body.copyWith(fontSize: 13.5, height: 20 / 13.5, color: AppColors.muted),
             textAlign: TextAlign.center,
           ),
@@ -186,12 +191,12 @@ class _OfflineScreenState extends ConsumerState<OfflineScreen> {
                 ? [
                     const Icon(Symbols.cloud_done_rounded, size: 16, color: AppColors.goldText),
                     const SizedBox(width: 4),
-                    Text('Đã đồng bộ ${pending.length} thay đổi', style: AppText.smallStrong.copyWith(fontSize: 13, color: AppColors.goldText)),
+                    Text(context.l10n.offlineSynced(pending.length), style: AppText.smallStrong.copyWith(fontSize: 13, color: AppColors.goldText)),
                   ]
                 : [
                     const LiveDot(color: AppColors.gold600, size: 6),
                     Text('${pending.length}', style: AppText.num(13, color: AppColors.goldText)),
-                    Text(' thay đổi chờ đồng bộ', style: AppText.smallStrong.copyWith(fontSize: 13, color: AppColors.goldText)),
+                    Text(context.l10n.offlinePendingSuffix, style: AppText.smallStrong.copyWith(fontSize: 13, color: AppColors.goldText)),
                     const Icon(Symbols.expand_more_rounded, size: 16, color: AppColors.goldText),
                   ]),
           ),
@@ -207,8 +212,8 @@ class _OfflineScreenState extends ConsumerState<OfflineScreen> {
             child: Row(children: [
               const Icon(Symbols.report_rounded, size: 18, color: AppColors.muted),
               const SizedBox(width: 6),
-              Expanded(child: Text('Lỗi khác', style: AppText.section.copyWith(fontSize: 15))),
-              const RallyChip(label: 'Hỗ trợ sự cố'),
+              Expanded(child: Text(context.l10n.offlineOtherErrors, style: AppText.section.copyWith(fontSize: 15))),
+              RallyChip(label: context.l10n.offlineSupport),
             ]),
           ),
           _ErrRow(
@@ -217,9 +222,9 @@ class _OfflineScreenState extends ConsumerState<OfflineScreen> {
             fg: AppColors.court600,
             code: '404',
             tone: ChipTone.court,
-            title: 'Không tìm thấy',
-            body: Text('Buổi hoặc CLB đã bị xoá, hoặc mã mời đã hết hạn.', style: AppText.small),
-            actions: [WhiteCardButton(label: 'Về Trang chủ', icon: Symbols.home_rounded, small: true, onPressed: () => context.go('/home'))],
+            title: context.l10n.offlineNotFoundTitle,
+            body: Text(context.l10n.offlineNotFoundBody, style: AppText.small),
+            actions: [WhiteCardButton(label: context.l10n.offlineGoHome, icon: Symbols.home_rounded, small: true, onPressed: () => context.go('/home'))],
           ),
           const SizedBox(height: 10),
           _ErrRow(
@@ -228,24 +233,24 @@ class _OfflineScreenState extends ConsumerState<OfflineScreen> {
             fg: AppColors.coral600,
             code: '500',
             tone: ChipTone.coral,
-            title: 'Có lỗi xảy ra',
+            title: context.l10n.offlineErrorTitle,
             body: Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 6, runSpacing: 4, children: [
-              Text('Mã lỗi', style: AppText.small),
+              Text(context.l10n.offlineErrorCode, style: AppText.small),
               const CopyCodeButton(code: OfflineMock.errorCode),
             ]),
             actions: [
               WhiteCardButton(
-                label: 'Báo lỗi',
+                label: context.l10n.offlineReportError,
                 icon: Symbols.flag_rounded,
                 iconColor: AppColors.coral500,
                 small: true,
-                onPressed: () => showRallyToast(context, 'Đã gửi báo lỗi ${OfflineMock.errorCode} cho đội SmashClub', icon: Symbols.flag_rounded),
+                onPressed: () => showRallyToast(context, context.l10n.offlineReportedToast(OfflineMock.errorCode), icon: Symbols.flag_rounded),
               ),
               WhiteCardButton(
-                label: 'Thử lại',
+                label: context.l10n.commonRetry,
                 icon: Symbols.refresh_rounded,
                 small: true,
-                onPressed: () => showRallyToast(context, 'Máy chủ vẫn đang bận, thử lại sau ít phút', icon: Symbols.hourglass_top_rounded),
+                onPressed: () => showRallyToast(context, context.l10n.offlineServerBusyToast, icon: Symbols.hourglass_top_rounded),
               ),
             ],
           ),
@@ -255,7 +260,7 @@ class _OfflineScreenState extends ConsumerState<OfflineScreen> {
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 6),
               child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                Text('Xem toàn bộ mẫu trạng thái', style: AppText.smallStrong.copyWith(color: AppColors.court600)),
+                Text(context.l10n.offlineSeeAllStates, style: AppText.smallStrong.copyWith(color: AppColors.court600)),
                 const Icon(Symbols.chevron_right_rounded, size: 16, color: AppColors.court600),
               ]),
             ),
@@ -282,8 +287,8 @@ class _Banner extends StatelessWidget {
         Expanded(
           child: Text.rich(
             TextSpan(style: AppText.small.copyWith(fontSize: 12.5, height: 20 / 12.5, color: fg), children: [
-              TextSpan(text: ok ? 'Đã kết nối lại' : 'Đang ngoại tuyến', style: const TextStyle(fontWeight: FontWeight.w700)),
-              TextSpan(text: ok ? ' · đang đồng bộ $pending thay đổi' : ' · dữ liệu sẽ đồng bộ khi có mạng'),
+              TextSpan(text: ok ? context.l10n.offlineBannerOnline : context.l10n.offlineBannerOffline, style: const TextStyle(fontWeight: FontWeight.w700)),
+              TextSpan(text: ok ? context.l10n.offlineBannerSyncing(pending) : context.l10n.offlineBannerWillSync),
             ]),
           ),
         ),

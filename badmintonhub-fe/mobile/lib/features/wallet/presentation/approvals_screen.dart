@@ -11,6 +11,7 @@ import '../../../core/ui/ui.dart';
 import '../data/approvals_mock.dart';
 import 'widgets/approval_sheets.dart';
 import 'widgets/wallet_bits.dart';
+import '../../../l10n/l10n.dart';
 
 class ApprovalsScreen extends ConsumerStatefulWidget {
   const ApprovalsScreen({super.key, required this.id});
@@ -41,14 +42,14 @@ class _ApprovalsScreenState extends ConsumerState<ApprovalsScreen> {
 
   String _denyReason(ApprovalRequest? r) {
     if (r == null) return '';
-    if (r.creatorId == _role) return 'Bạn là người tạo yêu cầu này, không thể tự duyệt.';
-    if (_role == 'TK') return 'Chỉ Thủ quỹ và Chủ nhiệm được duyệt chi.';
+    if (r.creatorId == _role) return context.l10n.approvalsDenySelf;
+    if (_role == 'TK') return context.l10n.approvalsDenyRole;
     return '';
   }
 
   void _switchRole() {
     setState(() => _role = _role == 'LN' ? 'TK' : 'LN');
-    showRallyToast(context, _role == 'LN' ? 'Đang xem với vai trò Thủ quỹ' : 'Đang xem với vai trò người tạo #EXP-1042', icon: Symbols.badge_rounded);
+    showRallyToast(context, _role == 'LN' ? context.l10n.approvalsViewAsTreasurer : context.l10n.approvalsViewAsCreator('EXP-1042'), icon: Symbols.badge_rounded);
   }
 
   Future<bool> _confirmApprove(ApprovalRequest r) async {
@@ -56,7 +57,7 @@ class _ApprovalsScreenState extends ConsumerState<ApprovalsScreen> {
     setState(() => _busy = true);
     final ok = await showRallySheet<bool>(
       context,
-      title: 'Xác thực lại để duyệt',
+      title: context.l10n.approvalsReauthTitle,
       subtitle: '#${r.code} · ${fmtMoney(r.amount)}',
       child: const FaceIdSheet(deviceOwner: 'Lan Ngọc'),
     );
@@ -66,7 +67,7 @@ class _ApprovalsScreenState extends ConsumerState<ApprovalsScreen> {
 
   Future<bool> _confirmReject(ApprovalRequest r) async {
     if (_denyReason(r).isNotEmpty) return false;
-    final ok = await showRallySheet<bool>(context, title: 'Từ chối yêu cầu', subtitle: '#${r.code} · ${fmtMoney(r.amount)}', child: const RejectSheet());
+    final ok = await showRallySheet<bool>(context, title: context.l10n.approvalsRejectTitle, subtitle: '#${r.code} · ${fmtMoney(r.amount)}', child: const RejectSheet());
     return ok ?? false;
   }
 
@@ -76,15 +77,15 @@ class _ApprovalsScreenState extends ConsumerState<ApprovalsScreen> {
       _flyDir = 0;
       _drag = 0;
       if (approved) {
-        final step = r.need == 2 ? 'Đủ 2/2 người duyệt' : 'Đủ 1/1 người duyệt';
+        final step = context.l10n.approvalsStepFull(r.need == 2 ? 2 : 1, r.need == 2 ? 2 : 1);
         _available -= r.amount;
         _result = _ApprovedResult(r.code, step, r.amount, r.payeeFull);
       }
     });
     if (approved) {
-      showRallyToast(context, 'Đã duyệt #${r.code} · ${r.need == 2 ? 'Đủ 2/2 người duyệt' : 'Đủ 1/1 người duyệt'}', icon: Symbols.verified_rounded);
+      showRallyToast(context, context.l10n.approvalsApprovedToast(r.code, context.l10n.approvalsStepFull(r.need == 2 ? 2 : 1, r.need == 2 ? 2 : 1)), icon: Symbols.verified_rounded);
     } else {
-      showRallyToast(context, 'Đã từ chối #${r.code} · đã báo người tạo', icon: Symbols.cancel_rounded);
+      showRallyToast(context, context.l10n.approvalsRejectedToast(r.code), icon: Symbols.cancel_rounded);
     }
   }
 
@@ -110,9 +111,9 @@ class _ApprovalsScreenState extends ConsumerState<ApprovalsScreen> {
         children: [
           WalletSeg<String>(
             items: {
-              'pending': WalletSegItem('Chờ duyệt', badge: _CountChip(_queue.length)),
-              'done': const WalletSegItem('Đã duyệt'),
-              'rej': const WalletSegItem('Từ chối'),
+              'pending': WalletSegItem(context.l10n.commonPendingApproval, badge: _CountChip(_queue.length)),
+              'done': WalletSegItem(context.l10n.approvalsTabApproved),
+              'rej': WalletSegItem(context.l10n.commonReject),
             },
             value: _tab,
             onChanged: (v) => setState(() => _tab = v),
@@ -130,10 +131,10 @@ class _ApprovalsScreenState extends ConsumerState<ApprovalsScreen> {
     ];
     return RallyPage(
       appBar: RallyAppBar(
-        kicker: 'Quỹ ${Canon.smashers.name}',
-        title: 'Trung tâm phê duyệt',
+        kicker: context.l10n.approvalsKicker(Canon.smashers.name),
+        title: context.l10n.approvalsTitle,
         showBack: true,
-        actions: [RallyIconButton(icon: Symbols.more_vert_rounded, tooltip: 'Thêm', onPressed: () => context.push('/clubs/${widget.id}/audit'))],
+        actions: [RallyIconButton(icon: Symbols.more_vert_rounded, tooltip: context.l10n.commonMore, onPressed: () => context.push('/clubs/${widget.id}/audit'))],
       ),
       children: [for (var i = 0; i < sections.length; i++) Reveal(index: i, child: sections[i])],
     );
@@ -150,7 +151,7 @@ class _ApprovalsScreenState extends ConsumerState<ApprovalsScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Đang xem với vai trò (bản demo)', style: AppText.small.copyWith(fontSize: 11, fontWeight: FontWeight.w600)),
+              Text(context.l10n.approvalsViewingAsDemo, style: AppText.small.copyWith(fontSize: 11, fontWeight: FontWeight.w600)),
               Text('${p.name} · ${p.role.label}', style: AppText.label.copyWith(fontSize: 13.5)),
             ],
           ),
@@ -197,15 +198,16 @@ class _ApprovalsScreenState extends ConsumerState<ApprovalsScreen> {
             children: [
               const Icon(Symbols.gavel_rounded, size: 15, color: AppColors.court600),
               const SizedBox(width: 4),
-              Text('QUY CHẾ DUYỆT CHI', style: AppText.micro.copyWith(letterSpacing: .84)),
+              Text(context.l10n.approvalsPolicyTitle, style: AppText.micro.copyWith(letterSpacing: .84)),
             ],
           ),
           const SizedBox(height: 8),
           Row(
             children: [
-              box('Dưới ${fmtMoney(Canon.dualApprovalThreshold)}', Symbols.person_rounded, '1 người duyệt', 'Thủ quỹ'),
+              box(context.l10n.approvalsPolicyBelow(fmtMoney(Canon.dualApprovalThreshold)), Symbols.person_rounded, context.l10n.approvalsApproverCount(1), context.l10n.approvalsRoleTreasurer),
               const SizedBox(width: 8),
-              box('Từ ${fmtMoney(Canon.dualApprovalThreshold)}', Symbols.group_rounded, '2 người duyệt', 'Thủ quỹ + Chủ nhiệm', gold: true),
+              box(context.l10n.approvalsPolicyFrom(fmtMoney(Canon.dualApprovalThreshold)), Symbols.group_rounded, context.l10n.approvalsApproverCount(2),
+                  context.l10n.approvalsRoleTreasurerChair, gold: true),
             ],
           ),
           const SizedBox(height: 8),
@@ -213,7 +215,7 @@ class _ApprovalsScreenState extends ConsumerState<ApprovalsScreen> {
             children: [
               const Icon(Symbols.block_rounded, size: 15, color: AppColors.muted),
               const SizedBox(width: 4),
-              Text('Người tạo yêu cầu không được tự duyệt.', style: AppText.small),
+              Text(context.l10n.approvalsNoSelfApprove, style: AppText.small),
             ],
           ),
         ],
@@ -239,11 +241,11 @@ class _ApprovalsScreenState extends ConsumerState<ApprovalsScreen> {
                 children: [
                   const IconTile(icon: Symbols.task_alt_rounded, bg: AppColors.lime100, fg: AppColors.limeText, size: 64, filled: true),
                   const SizedBox(height: 12),
-                  Text('Đã xử lý hết yêu cầu', style: AppText.h3),
-                  Text('Không còn khoản chi nào chờ bạn duyệt.', style: AppText.small),
+                  Text(context.l10n.approvalsEmptyTitle, style: AppText.h3),
+                  Text(context.l10n.approvalsEmptyBody, style: AppText.small),
                   const SizedBox(height: 16),
                   RallyButton(
-                    label: 'Về Quỹ CLB',
+                    label: context.l10n.approvalsBackToFund,
                     icon: Symbols.account_balance_wallet_rounded,
                     variant: ButtonVariant.outline,
                     size: ButtonSize.sm,
@@ -258,7 +260,7 @@ class _ApprovalsScreenState extends ConsumerState<ApprovalsScreen> {
               children: [
                 const Icon(Symbols.swipe_rounded, size: 15, color: AppColors.muted),
                 const SizedBox(width: 4),
-                Text('Vuốt phải để duyệt · vuốt trái để từ chối', style: AppText.small),
+                Text(context.l10n.approvalsSwipeHint, style: AppText.small),
               ],
             ),
             const SizedBox(height: 8),
@@ -294,7 +296,7 @@ class _ApprovalsScreenState extends ConsumerState<ApprovalsScreen> {
               children: [
                 Expanded(
                   child: RallyButton(
-                    label: 'Từ chối',
+                    label: context.l10n.commonReject,
                     icon: Symbols.close_rounded,
                     variant: ButtonVariant.dangerSoft,
                     size: ButtonSize.lg,
@@ -303,7 +305,7 @@ class _ApprovalsScreenState extends ConsumerState<ApprovalsScreen> {
                 ),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: RallyButton(label: 'Duyệt', icon: Symbols.verified_user_rounded, size: ButtonSize.lg, onPressed: why.isEmpty && !_busy ? () => _tap(true) : null),
+                  child: RallyButton(label: context.l10n.commonApprove, icon: Symbols.verified_user_rounded, size: ButtonSize.lg, onPressed: why.isEmpty && !_busy ? () => _tap(true) : null),
                 ),
               ],
             ),
@@ -388,7 +390,7 @@ class _ApprovalsScreenState extends ConsumerState<ApprovalsScreen> {
               children: [
                 Row(
                   children: [
-                    const RallyChip(label: 'Đã duyệt', icon: Symbols.check_rounded, tone: ChipTone.lime),
+                    RallyChip(label: context.l10n.approvalsTabApproved, icon: Symbols.check_rounded, tone: ChipTone.lime),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
@@ -403,17 +405,17 @@ class _ApprovalsScreenState extends ConsumerState<ApprovalsScreen> {
                   TextSpan(
                     style: AppText.body.copyWith(fontSize: 13.5, color: Colors.white.withValues(alpha: .85)),
                     children: [
-                      const TextSpan(text: 'Bước tiếp theo: Thủ quỹ chuyển khoản '),
+                      TextSpan(text: context.l10n.approvalsNextStepPrefix),
                       TextSpan(
                         text: fmtMoney(r.amount),
                         style: AppText.num(13.5, color: AppColors.lime400),
                       ),
-                      TextSpan(text: ' từ ${Canon.bankMasked} tới '),
+                      TextSpan(text: context.l10n.approvalsNextStepFrom(Canon.bankMasked)),
                       TextSpan(
                         text: r.payee,
                         style: const TextStyle(fontWeight: FontWeight.w700),
                       ),
-                      const TextSpan(text: ', rồi đính kèm biên lai để ghi sổ.'),
+                      TextSpan(text: context.l10n.approvalsNextStepSuffix),
                     ],
                   ),
                 ),
@@ -422,17 +424,17 @@ class _ApprovalsScreenState extends ConsumerState<ApprovalsScreen> {
                   children: [
                     Expanded(
                       child: RallyButton(
-                        label: 'Đính kèm biên lai',
+                        label: context.l10n.approvalsAttachReceipt,
                         icon: Symbols.attach_file_rounded,
                         variant: ButtonVariant.lime,
                         size: ButtonSize.sm,
-                        onPressed: () => showRallyToast(context, 'Đã đính kèm biên lai chuyển khoản (giả lập)', icon: Symbols.attach_file_rounded),
+                        onPressed: () => showRallyToast(context, context.l10n.approvalsAttachReceiptToast, icon: Symbols.attach_file_rounded),
                       ),
                     ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: RallyButton(
-                        label: 'Xem bản ghi',
+                        label: context.l10n.approvalsViewRecord,
                         icon: Symbols.history_edu_rounded,
                         variant: ButtonVariant.glass,
                         size: ButtonSize.sm,
@@ -461,14 +463,14 @@ class _ApprovalsScreenState extends ConsumerState<ApprovalsScreen> {
             onTap: () => context.push('/clubs/${widget.id}/audit/EXP-1041'),
             leading: const IconTile(icon: Symbols.water_full_rounded, bg: AppColors.court100, fg: AppColors.court600),
             title: 'Tiền nước buổi 18/11',
-            subtitle: '#EXP-1041 · Lan Ngọc duyệt 18/11 · có biên lai',
+            subtitle: context.l10n.approvalsDoneSubtitle('EXP-1041', 'Lan Ngọc', '18/11'),
             trailing: Text('−${fmtMoney(120000)}', style: AppText.num(14)),
           ),
           RallyListRow(
             onTap: () => context.push('/clubs/${widget.id}/audit/EXP-1040'),
             leading: const IconTile(icon: Symbols.stadium_rounded, bg: AppColors.ink900, fg: AppColors.lime400),
             title: 'Tiền sân buổi 17/11',
-            subtitle: '#EXP-1040 · Lan Ngọc duyệt 17/11 · có biên lai',
+            subtitle: context.l10n.approvalsDoneSubtitle('EXP-1040', 'Lan Ngọc', '17/11'),
             trailing: Text('−${fmtMoney(520000)}', style: AppText.num(14)),
           ),
         ],
@@ -492,7 +494,7 @@ class _ApprovalsScreenState extends ConsumerState<ApprovalsScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text('Mua lưới thi đấu mới', style: AppText.label.copyWith(fontSize: 13.5)),
-                    Text('#EXP-1038 · Văn Đức tạo · 10/11', style: AppText.small),
+                    Text(context.l10n.approvalsCreatedSubtitle('EXP-1038', 'Văn Đức', '10/11'), style: AppText.small),
                   ],
                 ),
               ),
@@ -546,7 +548,7 @@ class _Stamp extends StatelessWidget {
             borderRadius: BorderRadius.circular(10),
           ),
           child: Text(
-            ok ? 'DUYỆT' : 'TỪ CHỐI',
+            ok ? context.l10n.approvalsStampApprove : context.l10n.approvalsStampReject,
             style: AppText.h3.copyWith(fontSize: 18, fontWeight: FontWeight.w800, letterSpacing: 1.08, color: ok ? AppColors.limeText : AppColors.coral600),
           ),
         ),
@@ -611,7 +613,7 @@ class _ReqBody extends StatelessWidget {
                 ],
               ),
             ),
-            RallyChip(label: '${req.need} người duyệt', tone: req.need == 2 ? ChipTone.gold : ChipTone.court),
+            RallyChip(label: context.l10n.approvalsApproverCount(req.need), tone: req.need == 2 ? ChipTone.gold : ChipTone.court),
           ],
         ),
         const SizedBox(height: 12),
@@ -668,7 +670,7 @@ class _ReqBody extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
-        _Timeline(rows: [for (final st in req.steps) _stepRow(st)], dots: [for (final st in req.steps) st.done]),
+        _Timeline(rows: [for (final st in req.steps) _stepRow(context, st)], dots: [for (final st in req.steps) st.done]),
         const SizedBox(height: 8),
         Row(
           children: [
@@ -680,13 +682,13 @@ class _ReqBody extends StatelessWidget {
                       TextSpan(
                         style: AppText.small.copyWith(fontWeight: FontWeight.w600),
                         children: [
-                          const TextSpan(text: 'Khả dụng sau khi chi: '),
+                          TextSpan(text: context.l10n.approvalsAvailableAfter),
                           TextSpan(text: fmtMoney(after), style: AppText.num(12)),
                         ],
                       ),
                     )
                   : Text(
-                      'Thiếu ${fmtMoney(-after)} so với khả dụng · chuyển khoản sau khi thu quỹ T12',
+                      context.l10n.approvalsShortfall(fmtMoney(-after), 'T12'),
                       style: AppText.smallStrong.copyWith(fontWeight: FontWeight.w600, color: AppColors.coral600),
                     ),
             ),
@@ -696,7 +698,7 @@ class _ReqBody extends StatelessWidget {
     );
   }
 
-  Widget _stepRow(ApprovalStep s) {
+  Widget _stepRow(BuildContext context, ApprovalStep s) {
     final p = _p(s.approverId);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 7),
@@ -714,7 +716,7 @@ class _ReqBody extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 10),
-          s.done ? const RallyChip(label: 'Đã duyệt', tone: ChipTone.limeSoft) : const RallyChip(label: 'Đang chờ', tone: ChipTone.gold),
+          s.done ? RallyChip(label: context.l10n.approvalsTabApproved, tone: ChipTone.limeSoft) : RallyChip(label: context.l10n.approvalsWaiting, tone: ChipTone.gold),
         ],
       ),
     );

@@ -8,6 +8,7 @@ import '../data/auth_api.dart';
 import '../data/auth_providers.dart';
 import 'widgets/auth_form.dart';
 import 'widgets/social_buttons.dart';
+import '../../../l10n/l10n.dart';
 
 class EmailLoginScreen extends ConsumerStatefulWidget {
   const EmailLoginScreen({super.key});
@@ -31,8 +32,8 @@ class _EmailLoginScreenState extends ConsumerState<EmailLoginScreen> {
   Future<void> _submit() async {
     if (_busy) return;
     setState(() {
-      _emailErr = validateEmail(_email.text);
-      _passErr = _password.text.isEmpty ? 'Nhập mật khẩu' : null;
+      _emailErr = validateEmail(context.l10n, _email.text);
+      _passErr = _password.text.isEmpty ? context.l10n.authPasswordRequired : null;
       _serverErr = null;
     });
     if (_emailErr != null || _passErr != null) return;
@@ -50,8 +51,8 @@ class _EmailLoginScreenState extends ConsumerState<EmailLoginScreen> {
   @override
   Widget build(BuildContext context) {
     return AuthScaffold(
-      title: 'Đăng nhập bằng email',
-      subtitle: 'Dùng email và mật khẩu bạn đã đăng ký.',
+      title: context.l10n.emailLoginTitle,
+      subtitle: context.l10n.emailLoginSubtitle,
       children: [
         if (_serverErr != null) ...[AuthErrorBanner(_serverErr!), const SizedBox(height: 14)],
         AuthField(
@@ -66,7 +67,7 @@ class _EmailLoginScreenState extends ConsumerState<EmailLoginScreen> {
         const SizedBox(height: 14),
         AuthField(
           fieldKey: const Key('login_password'),
-          label: 'Mật khẩu',
+          label: context.l10n.authPasswordLabel,
           controller: _password,
           obscure: true,
           autofillHints: const [AutofillHints.password],
@@ -75,18 +76,18 @@ class _EmailLoginScreenState extends ConsumerState<EmailLoginScreen> {
           errorText: _passErr,
         ),
         const SizedBox(height: 20),
-        RallyButton(label: 'Đăng nhập', size: ButtonSize.lg, expand: true, loading: _busy, onPressed: _submit),
+        RallyButton(label: context.l10n.loginSubmit, size: ButtonSize.lg, expand: true, loading: _busy, onPressed: _submit),
         const SizedBox(height: 16),
         Center(
           child: TextButton(
             onPressed: () => context.pushReplacement('/register'),
-            child: Text('Chưa có tài khoản? Đăng ký', style: AppText.small.copyWith(fontWeight: FontWeight.w700, color: AppColors.court600)),
+            child: Text(context.l10n.emailLoginGotoRegister, style: AppText.small.copyWith(fontWeight: FontWeight.w700, color: AppColors.court600)),
           ),
         ),
         const SizedBox(height: 8),
         Row(children: [
           const Expanded(child: Divider(color: AppColors.line, height: 1)),
-          Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: Text('hoặc', style: AppText.small)),
+          Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: Text(context.l10n.authOr, style: AppText.small)),
           const Expanded(child: Divider(color: AppColors.line, height: 1)),
         ]),
         const SizedBox(height: 16),

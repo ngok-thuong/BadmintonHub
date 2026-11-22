@@ -8,6 +8,7 @@ import '../data/auth_api.dart';
 import '../data/auth_providers.dart';
 import 'widgets/auth_form.dart';
 import 'widgets/social_buttons.dart';
+import '../../../l10n/l10n.dart';
 
 class RegisterScreen extends ConsumerStatefulWidget {
   const RegisterScreen({super.key});
@@ -34,9 +35,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     if (_busy) return;
     final name = _name.text.trim();
     setState(() {
-      _nameErr = (name.length < 2 || name.length > 50) ? 'Họ tên từ 2 đến 50 ký tự' : null;
-      _emailErr = validateEmail(_email.text);
-      _passErr = validatePassword(_password.text);
+      _nameErr = (name.length < 2 || name.length > 50) ? context.l10n.registerNameLength : null;
+      _emailErr = validateEmail(context.l10n, _email.text);
+      _passErr = validatePassword(context.l10n, _password.text);
       _serverErr = null;
     });
     if (_nameErr != null || _emailErr != null || _passErr != null) return;
@@ -44,7 +45,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     try {
       await ref.read(authControllerProvider.notifier).register(_email.text.trim(), _password.text, name);
       if (mounted) {
-        showRallyToast(context, 'Tạo tài khoản thành công');
+        showRallyToast(context, context.l10n.registerSuccess);
         context.go('/onboarding/profile');
       }
     } catch (e) {
@@ -57,15 +58,15 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   @override
   Widget build(BuildContext context) {
     return AuthScaffold(
-      title: 'Tạo tài khoản',
-      subtitle: 'Đăng ký bằng email để vào sân cùng CLB của bạn.',
+      title: context.l10n.registerTitle,
+      subtitle: context.l10n.registerSubtitle,
       children: [
         if (_serverErr != null) ...[AuthErrorBanner(_serverErr!), const SizedBox(height: 14)],
         AuthField(
           fieldKey: const Key('register_name'),
-          label: 'Họ và tên',
+          label: context.l10n.registerNameLabel,
           controller: _name,
-          hint: 'Nguyễn Văn A',
+          hint: context.l10n.registerNameHint,
           autofillHints: const [AutofillHints.name],
           errorText: _nameErr,
         ),
@@ -82,9 +83,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         const SizedBox(height: 14),
         AuthField(
           fieldKey: const Key('register_password'),
-          label: 'Mật khẩu',
+          label: context.l10n.authPasswordLabel,
           controller: _password,
-          hint: 'Tối thiểu 8 ký tự',
+          hint: context.l10n.registerPasswordHint,
           obscure: true,
           autofillHints: const [AutofillHints.newPassword],
           textInputAction: TextInputAction.done,
@@ -92,18 +93,18 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           errorText: _passErr,
         ),
         const SizedBox(height: 20),
-        RallyButton(label: 'Đăng ký', size: ButtonSize.lg, expand: true, loading: _busy, onPressed: _submit),
+        RallyButton(label: context.l10n.registerSubmit, size: ButtonSize.lg, expand: true, loading: _busy, onPressed: _submit),
         const SizedBox(height: 16),
         Center(
           child: TextButton(
             onPressed: () => context.pushReplacement('/login/email'),
-            child: Text('Đã có tài khoản? Đăng nhập', style: AppText.small.copyWith(fontWeight: FontWeight.w700, color: AppColors.court600)),
+            child: Text(context.l10n.registerGotoLogin, style: AppText.small.copyWith(fontWeight: FontWeight.w700, color: AppColors.court600)),
           ),
         ),
         const SizedBox(height: 8),
         Row(children: [
           const Expanded(child: Divider(color: AppColors.line, height: 1)),
-          Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: Text('hoặc', style: AppText.small)),
+          Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: Text(context.l10n.authOr, style: AppText.small)),
           const Expanded(child: Divider(color: AppColors.line, height: 1)),
         ]),
         const SizedBox(height: 16),

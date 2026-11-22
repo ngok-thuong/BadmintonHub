@@ -11,6 +11,7 @@ import '../../../core/mock/providers.dart';
 import '../../../core/ui/ui.dart';
 import '../data/fund_mock.dart';
 import 'widgets/wallet_bits.dart';
+import '../../../l10n/l10n.dart';
 
 class DebtGraceScreen extends ConsumerStatefulWidget {
   const DebtGraceScreen({super.key, required this.id, required this.mid});
@@ -50,16 +51,16 @@ class _DebtGraceScreenState extends ConsumerState<DebtGraceScreen> {
 
   String _remaining() {
     final ms = FundMock.graceDeadline.difference(DateTime.now());
-    if (ms.isNegative || ms.inDays > 7) return 'còn 7 ngày';
+    if (ms.isNegative || ms.inDays > 7) return context.l10n.debtGraceRemainingFull;
     final h = (ms.inHours % 24).toString().padLeft(2, '0'), m = (ms.inMinutes % 60).toString().padLeft(2, '0');
-    return 'còn ${ms.inDays} ngày $h:$m';
+    return context.l10n.debtGraceRemaining(ms.inDays, '$h:$m');
   }
 
   Future<void> _confirm(Player debtor) async {
     setState(() => _sending = true);
     HapticFeedback.mediumImpact();
     showConfetti(context, count: 40);
-    showRallyToast(context, 'Đã gia hạn cho ${debtor.name} đến 23:59 · 26/11/2026', icon: Symbols.verified_user_rounded);
+    showRallyToast(context, context.l10n.debtGraceExtendedToast(debtor.name, '23:59 · 26/11/2026'), icon: Symbols.verified_user_rounded);
     await Future<void>.delayed(const Duration(milliseconds: 1300));
     if (mounted) context.go('/clubs/${widget.id}/members');
   }
@@ -79,7 +80,7 @@ class _DebtGraceScreenState extends ConsumerState<DebtGraceScreen> {
       Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const FieldLabel('Lý do gia hạn', hint: Text('chỉ Ban chủ nhiệm thấy')),
+          FieldLabel(context.l10n.debtGraceReasonLabel, hint: Text(context.l10n.debtGraceReasonHint)),
           FocusRing(
             child: TextField(controller: _note, minLines: 3, maxLines: 6, style: WalletInput.text, decoration: WalletInput.area()),
           ),
@@ -92,21 +93,21 @@ class _DebtGraceScreenState extends ConsumerState<DebtGraceScreen> {
           children: [
             const Icon(Symbols.history_edu_rounded, size: 15, color: AppColors.muted),
             const SizedBox(width: 6),
-            Expanded(child: Text('Thao tác được ghi vào nhật ký kiểm toán của CLB và gửi thông báo cho ${debtor.name}.', style: AppText.small)),
+            Expanded(child: Text(context.l10n.debtGraceAuditNote(debtor.name), style: AppText.small)),
           ],
         ),
       ),
     ];
     return RallyPage(
-      appBar: const RallyAppBar(kicker: 'Công nợ thành viên', title: 'Gia hạn nợ 7 ngày', showBack: true),
+      appBar: RallyAppBar(kicker: context.l10n.debtGraceKicker, title: context.l10n.debtGraceTitle, showBack: true),
       bottomBar: ActionBar(
         children: [
-          RallyButton(label: 'Huỷ', variant: ButtonVariant.ghost, onPressed: () => context.canPop() ? context.pop() : context.go('/clubs/${widget.id}/members')),
+          RallyButton(label: context.l10n.commonCancel, variant: ButtonVariant.ghost, onPressed: () => context.canPop() ? context.pop() : context.go('/clubs/${widget.id}/members')),
           Expanded(
             child: PopOnChange(
               trigger: _agree ? _agreeTick : 0,
               peak: 1.06,
-              child: RallyButton(label: 'Xác nhận gia hạn', icon: Symbols.shield_with_heart_rounded, size: ButtonSize.lg, loading: _sending, onPressed: _agree ? () => _confirm(debtor) : null),
+              child: RallyButton(label: context.l10n.debtGraceConfirm, icon: Symbols.shield_with_heart_rounded, size: ButtonSize.lg, loading: _sending, onPressed: _agree ? () => _confirm(debtor) : null),
             ),
           ),
         ],
@@ -126,12 +127,12 @@ class _DebtGraceScreenState extends ConsumerState<DebtGraceScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Đang thao tác (bản demo)', style: AppText.small.copyWith(fontSize: 11, fontWeight: FontWeight.w600)),
+              Text(context.l10n.debtGraceActingDemo, style: AppText.small.copyWith(fontSize: 11, fontWeight: FontWeight.w600)),
               Text('${chairman.name} · ${chairman.role.label}', style: AppText.label.copyWith(fontSize: 13.5)),
             ],
           ),
         ),
-        const RallyChip(label: 'Người bảo lãnh', icon: Symbols.shield_person_rounded, tone: ChipTone.gold),
+        RallyChip(label: context.l10n.debtGraceGuarantor, icon: Symbols.shield_person_rounded, tone: ChipTone.gold),
       ],
     ),
   );
@@ -149,11 +150,11 @@ class _DebtGraceScreenState extends ConsumerState<DebtGraceScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(debtor.name, style: AppText.h3),
-                  Text('Thành viên từ 05/2024', style: AppText.small),
+                  Text(context.l10n.debtGraceMemberSince('05/2024'), style: AppText.small),
                 ],
               ),
             ),
-            const RallyChip(label: 'Hạn chế quyền', icon: Symbols.lock_rounded, tone: ChipTone.coral),
+            RallyChip(label: context.l10n.debtGraceRestricted, icon: Symbols.lock_rounded, tone: ChipTone.coral),
           ],
         ),
         const SizedBox(height: 16),
@@ -164,7 +165,7 @@ class _DebtGraceScreenState extends ConsumerState<DebtGraceScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('TỔNG NỢ HIỆN TẠI', style: AppText.micro.copyWith(letterSpacing: .84)),
+                  Text(context.l10n.debtGraceTotalDebt, style: AppText.micro.copyWith(letterSpacing: .84)),
                   CountUpText(
                     value: total,
                     money: true,
@@ -174,11 +175,11 @@ class _DebtGraceScreenState extends ConsumerState<DebtGraceScreen> {
               ),
             ),
             RallyButton(
-              label: 'Nhắc trả',
+              label: context.l10n.debtGraceRemind,
               icon: Symbols.notifications_rounded,
               size: ButtonSize.sm,
               variant: ButtonVariant.ghost,
-              onPressed: () => showRallyToast(context, 'Đã nhắc ${debtor.name} trả nợ qua thông báo trong app', icon: Symbols.send_rounded),
+              onPressed: () => showRallyToast(context, context.l10n.debtGraceRemindToast(debtor.name), icon: Symbols.send_rounded),
             ),
           ],
         ),
@@ -197,7 +198,7 @@ class _DebtGraceScreenState extends ConsumerState<DebtGraceScreen> {
                   child: Text(it.$1, style: AppText.label.copyWith(fontWeight: FontWeight.w600)),
                 ),
                 const SizedBox(width: 10),
-                it.$3 ? const MiniChip(label: 'Quá hạn', tone: ChipTone.coral) : const MiniChip(label: 'Chưa trả'),
+                it.$3 ? MiniChip(label: context.l10n.debtGraceOverdue, tone: ChipTone.coral) : MiniChip(label: context.l10n.debtGraceUnpaid),
                 const SizedBox(width: 10),
                 SizedBox(
                   width: 84,
@@ -218,7 +219,7 @@ class _DebtGraceScreenState extends ConsumerState<DebtGraceScreen> {
         children: [
           Row(
             children: [
-              const RallyChip(label: 'ÂN HẠN 7 NGÀY', icon: Symbols.hourglass_top_rounded, tone: ChipTone.stripe),
+              RallyChip(label: context.l10n.debtGraceGraceChip, icon: Symbols.hourglass_top_rounded, tone: ChipTone.stripe),
               const Spacer(),
               RallyChip(label: _remaining(), icon: Symbols.schedule_rounded, tone: ChipTone.glass),
             ],
@@ -234,14 +235,14 @@ class _DebtGraceScreenState extends ConsumerState<DebtGraceScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Bắt đầu',
+                        context.l10n.debtGraceStart,
                         style: AppText.small.copyWith(fontSize: 11, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: .55)),
                       ),
                       Text(
-                        'Hôm nay · 19/11',
+                        context.l10n.debtGraceStartDate('19/11'),
                         style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w700, color: Colors.white),
                       ),
-                      Text('Thứ Năm, khi bạn xác nhận', style: AppText.small.copyWith(fontSize: 11.5, color: white60)),
+                      Text(context.l10n.debtGraceStartNote('Thứ Năm'), style: AppText.small.copyWith(fontSize: 11.5, color: white60)),
                     ],
                   ),
                 ),
@@ -259,11 +260,11 @@ class _DebtGraceScreenState extends ConsumerState<DebtGraceScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Hạn chót',
+                        context.l10n.debtGraceDeadline,
                         style: AppText.small.copyWith(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.gold400),
                       ),
                       Text('23:59 · 26/11/2026', style: AppText.num(14, color: Colors.white)),
-                      Text('Thứ Năm tuần sau', style: AppText.small.copyWith(fontSize: 11.5, color: white60)),
+                      Text(context.l10n.debtGraceDeadlineNote('Thứ Năm'), style: AppText.small.copyWith(fontSize: 11.5, color: white60)),
                     ],
                   ),
                 ),
@@ -281,15 +282,15 @@ class _DebtGraceScreenState extends ConsumerState<DebtGraceScreen> {
       leading: IconTile(icon: ic, bg: open ? AppColors.lime100 : AppColors.coral100, fg: open ? AppColors.limeText : AppColors.coral600),
       title: t,
       subtitle: s,
-      trailing: RallyChip(label: open ? 'Mở' : 'Khoá', tone: open ? ChipTone.limeSoft : ChipTone.coral),
+      trailing: RallyChip(label: open ? context.l10n.commonOpen : context.l10n.debtGraceLocked, tone: open ? ChipTone.limeSoft : ChipTone.coral),
     );
     return RallyCard(
       child: Column(
         children: [
-          const SectionHeader(title: 'Quyền trong thời gian ân hạn', icon: Symbols.rule_rounded),
-          row(Symbols.event_available_rounded, true, 'Đăng ký buổi giao lưu', 'Tối đa 2 buổi/tuần. Phí buổi mới tính riêng, không nằm trong bảo lãnh.', divider: false),
-          row(Symbols.forum_rounded, true, 'Bảng tin CLB', 'Đăng bài, bình luận, tìm kèo.'),
-          row(Symbols.emoji_events_rounded, false, 'Đăng ký giải nội bộ tháng 12', 'Mở lại khi đã trả đủ ${fmtMoney(total)}.'),
+          SectionHeader(title: context.l10n.debtGracePrivilegesTitle, icon: Symbols.rule_rounded),
+          row(Symbols.event_available_rounded, true, context.l10n.debtGracePrivSessions, context.l10n.debtGracePrivSessionsDesc, divider: false),
+          row(Symbols.forum_rounded, true, context.l10n.debtGracePrivFeed, context.l10n.debtGracePrivFeedDesc),
+          row(Symbols.emoji_events_rounded, false, context.l10n.debtGracePrivTournament(12), context.l10n.debtGracePrivTournamentDesc(fmtMoney(total))),
         ],
       ),
     );
@@ -322,23 +323,23 @@ class _DebtGraceScreenState extends ConsumerState<DebtGraceScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Tôi, ${chairman.name} (${chairman.role.label}), bảo lãnh khoản nợ ${fmtMoney(total)}', style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w800)),
+                    Text(context.l10n.debtGraceCommitTitle(chairman.name, chairman.role.label, fmtMoney(total)), style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w800)),
                     const SizedBox(height: 4),
                     Text.rich(
                       TextSpan(
                         style: AppText.small.copyWith(height: 18 / 12),
                         children: [
-                          const TextSpan(text: 'Nếu đến '),
+                          TextSpan(text: context.l10n.debtGraceCommitIf),
                           TextSpan(
-                            text: '23:59 ngày 26/11/2026',
+                            text: context.l10n.debtGraceCommitDeadline('26/11/2026'),
                             style: AppText.smallStrong.copyWith(height: 18 / 12),
                           ),
-                          TextSpan(text: ' ${debtor.name} chưa trả đủ, tôi sẽ tự chuyển ${fmtMoney(total)} vào tài khoản CLB (VietinBank '),
+                          TextSpan(text: context.l10n.debtGraceCommitBody(debtor.name, fmtMoney(total), 'VietinBank')),
                           TextSpan(
                             text: '•••• 8012',
                             style: AppText.num(12, color: AppColors.muted, weight: FontWeight.w500, height: 18 / 12),
                           ),
-                          const TextSpan(text: '). Khoản này sau đó ghi là Quốc Anh nợ tôi. App không tự trừ tiền của ai.'),
+                          TextSpan(text: context.l10n.debtGraceCommitTail('Quốc Anh')),
                         ],
                       ),
                     ),

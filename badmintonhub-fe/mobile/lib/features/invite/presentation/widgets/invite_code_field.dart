@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/ui/ui.dart';
 import '../../data/invite_mock.dart';
+import 'package:badminton_hub/l10n/l10n.dart';
 
 enum CodeFieldState { idle, ok, error }
 
@@ -100,7 +101,7 @@ class _InviteCodeFieldState extends State<InviteCodeField> {
       ));
     }
     return Semantics(
-      label: 'Mã mời 6 ký tự',
+      label: context.l10n.inviteCodeFieldLabel,
       value: v,
       textField: true,
       child: Stack(children: [

@@ -11,6 +11,7 @@ import '../data/explore_mock.dart';
 import 'widgets/explore_map.dart';
 import 'widgets/explore_segmented.dart';
 import 'widgets/explore_venue_card.dart';
+import '../../../l10n/l10n.dart';
 
 enum _ExSeg { venues, open }
 
@@ -65,39 +66,44 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
     final amen = <int>{};
     showRallySheet<void>(
       context,
-      title: 'Bộ lọc sân',
-      subtitle: 'Áp dụng cho bản đồ và danh sách',
+      title: context.l10n.exploreFilterTitle,
+      subtitle: context.l10n.exploreFilterSubtitle,
       child: StatefulBuilder(
         builder: (ctx, setS) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            Text('Bán kính', style: AppText.label),
+            Text(context.l10n.exploreFilterRadius, style: AppText.label),
             const Spacer(),
             Text('${radius.round()} km', style: AppText.num(14, color: AppColors.court600)),
           ]),
           Slider(value: radius, min: 1, max: 20, divisions: 19, activeColor: AppColors.court600, onChanged: (v) => setS(() => radius = v)),
           const SizedBox(height: 8),
-          Text('Khung giờ', style: AppText.label),
+          Text(context.l10n.exploreFilterTimeSlot, style: AppText.label),
           const SizedBox(height: 8),
           Wrap(spacing: 8, runSpacing: 8, children: [
-            for (final (i, l) in const ['Tối nay', 'Sáng mai', 'Cuối tuần'].indexed) RallyChoiceChip(label: l, selected: slot == i, onTap: () => setS(() => slot = i)),
+            for (final (i, l) in [context.l10n.exploreSlotTonight, context.l10n.exploreSlotTomorrowMorning, context.l10n.exploreSlotWeekend].indexed) RallyChoiceChip(label: l, selected: slot == i, onTap: () => setS(() => slot = i)),
           ]),
           const SizedBox(height: 16),
-          Text('Tiện ích', style: AppText.label),
+          Text(context.l10n.exploreFilterAmenities, style: AppText.label),
           const SizedBox(height: 8),
           Wrap(spacing: 8, runSpacing: 8, children: [
-            for (final (i, l) in const ['Đỗ ô tô', 'Máy lạnh', 'Căng vợt', 'Tắm nóng lạnh'].indexed)
+            for (final (i, l) in [
+              context.l10n.exploreAmenityParking,
+              context.l10n.exploreAmenityAircon,
+              context.l10n.exploreAmenityStringing,
+              context.l10n.exploreAmenityHotShower,
+            ].indexed)
               RallyChoiceChip(label: l, selected: amen.contains(i), onTap: () => setS(() => amen.contains(i) ? amen.remove(i) : amen.add(i))),
           ]),
           const SizedBox(height: 20),
           Row(children: [
-            Expanded(child: RallyButton(label: 'Xoá lọc', variant: ButtonVariant.ghost, onPressed: () => Navigator.of(ctx).pop())),
+            Expanded(child: RallyButton(label: context.l10n.exploreFilterClear, variant: ButtonVariant.ghost, onPressed: () => Navigator.of(ctx).pop())),
             const SizedBox(width: 10),
             Expanded(
               child: RallyButton(
-                label: 'Áp dụng',
+                label: context.l10n.commonApply,
                 onPressed: () {
                   Navigator.of(ctx).pop();
-                  showRallyToast(context, 'Đã áp dụng bộ lọc · 4 sân', icon: Symbols.tune_rounded);
+                  showRallyToast(context, context.l10n.exploreFilterApplied(4), icon: Symbols.tune_rounded);
                 },
               ),
             ),
@@ -125,7 +131,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
             child: Row(children: [
               const Icon(Symbols.search_rounded, color: AppColors.muted),
               const SizedBox(width: 10),
-              Text('Tìm sân, quận, CLB…', style: AppText.body.copyWith(color: AppColors.ink400)),
+              Text(context.l10n.exploreSearchHint, style: AppText.body.copyWith(color: AppColors.ink400)),
             ]),
           ),
         ),
@@ -140,7 +146,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
           child: InkWell(
             borderRadius: BorderRadius.circular(AppRadius.button),
             onTap: _openFilters,
-            child: const Tooltip(message: 'Bộ lọc', child: Icon(Symbols.tune_rounded, color: Colors.white)),
+            child: Tooltip(message: context.l10n.exploreFilterTooltip, child: const Icon(Symbols.tune_rounded, color: Colors.white)),
           ),
         ),
       ),
@@ -150,10 +156,10 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
 
     return RallyPage(
       appBar: RallyAppBar(
-        kicker: 'Khám phá · TP.HCM',
-        title: 'Sân & kèo quanh bạn',
+        kicker: context.l10n.exploreKicker,
+        title: context.l10n.exploreTitle,
         actions: [
-          RallyIconButton(icon: Symbols.notifications_rounded, tooltip: 'Thông báo', badge: true, onPressed: () => context.go('/notifications')),
+          RallyIconButton(icon: Symbols.notifications_rounded, tooltip: context.l10n.commonNotifications, badge: true, onPressed: () => context.go('/notifications')),
           GestureDetector(onTap: () => context.go('/me'), child: const Padding(padding: EdgeInsets.all(5), child: RallyAvatar(initials: 'TK', me: true, size: AvatarSize.sm))),
         ],
       ),
@@ -163,9 +169,9 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
           searchRow,
           const SizedBox(height: 12),
           ExploreSegmented<_ExSeg>(
-            segments: const {
-              _ExSeg.venues: ExploreSegment('Sân', Symbols.location_on_rounded),
-              _ExSeg.open: ExploreSegment('Kèo mở', Symbols.sports_tennis_rounded, badge: '3'),
+            segments: {
+              _ExSeg.venues: ExploreSegment(context.l10n.exploreSegVenues, Symbols.location_on_rounded),
+              _ExSeg.open: ExploreSegment(context.l10n.exploreSegOpen, Symbols.sports_tennis_rounded, badge: '3'),
             },
             value: _seg,
             onChanged: (v) => setState(() => _seg = v),
@@ -204,12 +210,13 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
           semantic: v.name,
         ),
     ];
-    const chips = <(IconData, String)>[
-      (Symbols.near_me_rounded, 'Gần tôi'),
-      (Symbols.event_available_rounded, 'Còn trống tối nay'),
-      (Symbols.payments_rounded, 'Dưới 100.000 ₫'),
-      (Symbols.local_parking_rounded, 'Đỗ ô tô'),
-      (Symbols.star_rounded, 'Từ 4,5'),
+    final l = context.l10n;
+    final chips = <(IconData, String)>[
+      (Symbols.near_me_rounded, l.exploreChipNearMe),
+      (Symbols.event_available_rounded, l.exploreChipFreeTonight),
+      (Symbols.payments_rounded, l.exploreChipUnder100k),
+      (Symbols.local_parking_rounded, l.exploreAmenityParking),
+      (Symbols.star_rounded, l.exploreChipRating45),
     ];
     return _stagger([
       SizedBox(
@@ -227,9 +234,9 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
           ),
         ),
       ),
-      ExploreMap(pins: pins, active: _active, panTo: _panTo, me: mapMe, onPinTap: _onPin, badge: '${venues.length} sân · giá cao điểm'),
+      ExploreMap(pins: pins, active: _active, panTo: _panTo, me: mapMe, onPinTap: _onPin, badge: l.exploreMapBadge(venues.length)),
       Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        SectionHeader(title: 'Gần bạn nhất', icon: Symbols.stadium_rounded, trailing: Text('Kéo để xem · bấm pin để chọn', style: AppText.small)),
+        SectionHeader(title: l.exploreNearest, icon: Symbols.stadium_rounded, trailing: Text(l.exploreNearestHint, style: AppText.small)),
         SizedBox(
           height: 250,
           child: PageView.builder(
@@ -269,14 +276,14 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('CLB giữ sân cố định: giảm 10%', style: AppText.h3),
-              Text('Áp dụng khi CLB đặt cùng sân, cùng khung giờ hằng tuần. Smashers Q7 đang hưởng ưu đãi này tại Tân Phong.', style: AppText.small),
+              Text(l.exploreFixedCourtPromoTitle, style: AppText.h3),
+              Text(l.exploreFixedCourtPromoBody('Smashers Q7', 'Tân Phong'), style: AppText.small),
             ]),
           ),
         ]),
       ),
       Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        SectionHeader(title: 'Kèo đang tìm người', icon: Symbols.bolt_rounded, linkLabel: 'Xem 3 kèo', onLink: () => setState(() => _seg = _ExSeg.open)),
+        SectionHeader(title: l.exploreLookingForPlayers, icon: Symbols.bolt_rounded, linkLabel: l.exploreSeeSessions(3), onLink: () => setState(() => _seg = _ExSeg.open)),
         RallyCard(
           onTap: () => context.go('/sessions/${session.id}'),
           child: Row(children: [
@@ -298,7 +305,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
             ),
             const SizedBox(width: 8),
             Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-              RallyChip(label: 'Còn ${session.capacity - session.registered.length} slot', tone: ChipTone.coral),
+              RallyChip(label: l.exploreSlotsLeft(session.capacity - session.registered.length), tone: ChipTone.coral),
               const SizedBox(height: 4),
               Text(fmtMoney(session.feePerPerson(session.capacity)), style: AppText.num(13, height: 18 / 13).copyWith(letterSpacing: -.03 * 13)),
             ]),
@@ -310,7 +317,8 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
 
   // ───────────────────────── Panel: Kèo mở ─────────────────────────
   Widget _openPanel(SessionSummary s, Player me, List<OpenSession> open) {
-    const chips = ['Hợp Elo của tôi', 'Tối nay', 'Cuối tuần', 'Đôi nam', 'Đôi nam nữ'];
+    final l = context.l10n;
+    final chips = [l.exploreChipMatchMyElo, l.exploreSlotTonight, l.exploreSlotWeekend, l.exploreChipMensDoubles, l.exploreChipMixedDoubles];
     final n = s.registered.length;
     return _stagger([
       SizedBox(
@@ -331,9 +339,9 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
           const SizedBox(width: 10),
           Expanded(
             child: Text.rich(TextSpan(style: AppText.small.copyWith(color: AppColors.ink700), children: [
-              const TextSpan(text: 'Elo của bạn '),
+              TextSpan(text: l.exploreYourElo),
               TextSpan(text: fmtElo(me.elo!), style: AppText.num(12, color: AppColors.ink900)),
-              TextSpan(text: ' · ${me.tier}. Chỉ hiện kèo có khoảng Elo chứa bạn.'),
+              TextSpan(text: l.exploreYourEloNote(me.tier)),
             ])),
           ),
         ]),
@@ -342,7 +350,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
         onTap: () => context.go('/sessions/${s.id}'),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            const RallyChip(label: 'TỐI NAY', tone: ChipTone.stripe, leading: LiveDot(color: AppColors.ink900, size: 6)),
+            RallyChip(label: l.exploreTonightChip, tone: ChipTone.stripe, leading: const LiveDot(color: AppColors.ink900, size: 6)),
             const SizedBox(width: 8),
             const RallyChip(label: 'CLB Smashers Q7', tone: ChipTone.glass),
             const Spacer(),
@@ -353,7 +361,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
           const SizedBox(height: 8),
           _heroLine(Symbols.schedule_rounded, '${fmtTimeRange(s.start, s.end)} · ${fmtWeekday(s.start)} ${fmtDate(s.start)}'),
           _heroLine(Symbols.location_on_rounded, '${s.venue} · ${s.courts} · Q7'),
-          _heroLine(Symbols.military_tech_rounded, 'Elo 1.250 – 1.650 · cầu ${s.shuttle}'),
+          _heroLine(Symbols.military_tech_rounded, l.exploreEloShuttle('Elo 1.250 – 1.650', s.shuttle)),
           const SizedBox(height: 14),
           GlassPanel(
             child: Column(children: [
@@ -367,7 +375,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                 const Spacer(),
                 Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
                   Text(fmtMoney(s.feePerPerson(s.capacity)), style: AppText.num(20, color: AppColors.lime400)),
-                  Text('mỗi người · tất toán sau buổi', style: AppText.small.copyWith(color: Colors.white60, fontSize: 11)),
+                  Text(l.explorePerPersonSettleAfter, style: AppText.small.copyWith(color: Colors.white60, fontSize: 11)),
                 ]),
               ]),
               const SizedBox(height: 12),
@@ -379,7 +387,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
             ]),
           ),
           const SizedBox(height: 14),
-          RallyButton(label: 'Xem & giữ slot cuối', icon: Symbols.how_to_reg_rounded, variant: ButtonVariant.lime, expand: true, onPressed: () => context.go('/sessions/${s.id}')),
+          RallyButton(label: l.exploreHoldLastSlot, icon: Symbols.how_to_reg_rounded, variant: ButtonVariant.lime, expand: true, onPressed: () => context.go('/sessions/${s.id}')),
         ]),
       ),
       for (final o in open) _OpenSessionCard(o: o),
@@ -393,8 +401,8 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('Không thấy kèo hợp?', style: AppText.bodyStrong),
-                Text('Tạo buổi mới và mở slot cho người ngoài CLB', style: AppText.small),
+                Text(l.exploreNoMatchTitle, style: AppText.bodyStrong),
+                Text(l.exploreNoMatchBody, style: AppText.small),
               ]),
             ),
             const Icon(Symbols.chevron_right_rounded, color: AppColors.muted),

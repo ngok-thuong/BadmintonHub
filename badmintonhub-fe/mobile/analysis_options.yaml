@@ -16,6 +16,8 @@ analyzer:
     - ios/**
     - web/**
     - linux/**
+    # gen-l10n output references flutter_localizations' (deprecated) Material/Cupertino delegates; we wire material_ui's instead.
+    - lib/l10n/app_localizations*.dart
 
 linter:
   # The lint rules applied to this project can be customized in the

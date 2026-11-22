@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
+import '../../l10n/l10n.dart';
 import 'platform.dart';
 import 'tokens.dart';
 import 'typography.dart';
@@ -98,5 +99,5 @@ Future<T?> showRallySheet<T>(BuildContext context, {required String title, Strin
 }
 
 /// Placeholder action for features not in this build.
-void comingSoon(BuildContext context, [String what = 'Tính năng']) =>
-    showRallyToast(context, '$what sẽ có ở bản sau', icon: Symbols.construction_rounded);
+void comingSoon(BuildContext context, [String? what]) =>
+    showRallyToast(context, context.l10n.commonComingSoon(what ?? context.l10n.commonFeature), icon: Symbols.construction_rounded);

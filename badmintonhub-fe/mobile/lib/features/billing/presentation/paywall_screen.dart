@@ -10,6 +10,7 @@ import '../../../core/mock/canon.dart';
 import '../../../core/mock/providers.dart';
 import '../../../core/ui/ui.dart';
 import '../data/plans_mock.dart';
+import '../../../l10n/l10n.dart';
 
 class PaywallScreen extends ConsumerStatefulWidget {
   const PaywallScreen({super.key, required this.id});
@@ -27,12 +28,12 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
   ClubSummary get _club => ref.read(myClubsProvider).firstWhere((c) => c.id == widget.id, orElse: () => Canon.smashers);
 
   String _legal(ProPlan p) => _pro
-      ? 'Sau đó ${fmtMoney(p.price(_cycle))}/${_cycle == BillingCycle.year ? 'năm' : 'tháng'}, thanh toán qua Google Play. Huỷ bất cứ lúc nào.'
-      : 'Gói Miễn phí giới hạn ${p.freeMemberLimit} thành viên.';
+      ? context.l10n.paywallLegalPro(fmtMoney(p.price(_cycle)), _cycle == BillingCycle.year ? context.l10n.billingUnitYear : context.l10n.billingUnitMonth)
+      : context.l10n.paywallLegalFree(p.freeMemberLimit);
 
   Future<void> _cta(ProPlan p) async {
     if (!_pro) {
-      showRallyToast(context, 'CLB vẫn ở gói Miễn phí (tối đa ${p.freeMemberLimit} thành viên)', icon: Symbols.info_rounded);
+      showRallyToast(context, context.l10n.paywallStayFreeToast(p.freeMemberLimit), icon: Symbols.info_rounded);
       await Future<void>.delayed(const Duration(milliseconds: 900));
       if (mounted) context.go('/clubs/${widget.id}');
       return;
@@ -46,7 +47,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
     );
     if (ok != true || !mounted) return;
     showConfetti(context);
-    showRallyToast(context, 'Đã kích hoạt CLB Pro · dùng thử ${p.trialDays} ngày', icon: Symbols.workspace_premium_rounded);
+    showRallyToast(context, context.l10n.paywallActivatedToast(p.trialDays), icon: Symbols.workspace_premium_rounded);
     await Future<void>.delayed(const Duration(milliseconds: 1500));
     if (mounted) context.go('/clubs/smashers-q7');
   }
@@ -58,14 +59,14 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
     final sections = <Widget>[
       _hero(p, club),
       RallySegmented<BillingCycle>(
-        segments: const {BillingCycle.month: 'Theo tháng', BillingCycle.year: 'Theo năm'},
+        segments: {BillingCycle.month: context.l10n.paywallCycleMonth, BillingCycle.year: context.l10n.paywallCycleYear},
         trailing: {
           BillingCycle.year: Container(
             height: 20,
             padding: const EdgeInsets.symmetric(horizontal: 9),
             alignment: Alignment.center,
             decoration: BoxDecoration(color: AppColors.lime100, borderRadius: BorderRadius.circular(99)),
-            child: Text('-2 tháng', style: AppText.smallStrong.copyWith(fontSize: 10, height: 1, color: AppColors.limeText)),
+            child: Text(context.l10n.paywallYearDiscount, style: AppText.smallStrong.copyWith(fontSize: 10, height: 1, color: AppColors.limeText)),
           ),
         },
         value: _cycle,
@@ -88,8 +89,8 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
     return Scaffold(
       appBar: RallyAppBar(
         kicker: 'SmashClub Pro',
-        title: 'Nâng cấp CLB',
-        actions: [RallyIconButton(icon: Symbols.close_rounded, tooltip: 'Đóng', onPressed: () => context.canPop() ? context.pop() : context.go('/clubs/${widget.id}'))],
+        title: context.l10n.paywallTitle,
+        actions: [RallyIconButton(icon: Symbols.close_rounded, tooltip: context.l10n.commonClose, onPressed: () => context.canPop() ? context.pop() : context.go('/clubs/${widget.id}'))],
       ),
       body: Stack(
         children: [
@@ -134,7 +135,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
       mainAxisSize: MainAxisSize.min,
       children: [
         RallyButton(
-          label: _pro ? 'Dùng thử miễn phí ${p.trialDays} ngày' : 'Tiếp tục với gói Miễn phí',
+          label: _pro ? context.l10n.paywallCtaTrial(p.trialDays) : context.l10n.paywallCtaFree,
           icon: Symbols.workspace_premium_rounded,
           size: ButtonSize.lg,
           expand: true,
@@ -152,11 +153,11 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
         ),
         const SizedBox(height: 6),
         GestureDetector(
-          onTap: () => showRallyToast(context, 'Không tìm thấy giao dịch trước đây trên tài khoản Google Play này', icon: Symbols.restore_rounded),
+          onTap: () => showRallyToast(context, context.l10n.paywallRestoreNone, icon: Symbols.restore_rounded),
           child: Padding(
             padding: const EdgeInsets.only(bottom: 3),
             child: Text(
-              'Khôi phục giao dịch',
+              context.l10n.paywallRestore,
               style: AppText.small.copyWith(fontSize: 12, fontWeight: FontWeight.w600, decoration: TextDecoration.underline, decorationColor: AppColors.muted),
             ),
           ),
@@ -213,9 +214,9 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
             Text.rich(
               TextSpan(
                 style: AppText.h2.copyWith(fontSize: 23, height: 28 / 23, color: Colors.white),
-                children: const [
-                  TextSpan(text: 'Quản lý CLB chuyên nghiệp hơn với '),
-                  TextSpan(
+                children: [
+                  TextSpan(text: context.l10n.paywallHeroTitle),
+                  const TextSpan(
                     text: 'SmashClub Pro',
                     style: TextStyle(color: AppColors.lime400),
                   ),
@@ -241,7 +242,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                       TextSpan(
                         style: AppText.small.copyWith(fontSize: 12.5, color: Colors.white.withValues(alpha: .85)),
                         children: [
-                          TextSpan(text: '${club.members} thành viên · chỉ '),
+                          TextSpan(text: context.l10n.paywallHeroMembersOnly(club.members)),
                           WidgetSpan(
                             alignment: PlaceholderAlignment.baseline,
                             baseline: TextBaseline.alphabetic,
@@ -252,7 +253,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                               builder: (_, v, _) => Text('~${fmtMoney(v)}', style: AppText.num(14, color: AppColors.lime400)),
                             ),
                           ),
-                          const TextSpan(text: '/người/tháng'),
+                          TextSpan(text: context.l10n.paywallPerHeadMonth),
                         ],
                       ),
                     ),
@@ -268,7 +269,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                   Row(
                     children: [
                       Expanded(
-                        child: Text('Gói Miễn phí đang dùng', style: AppText.small.copyWith(color: Colors.white70)),
+                        child: Text(context.l10n.paywallFreeCurrent, style: AppText.small.copyWith(color: Colors.white70)),
                       ),
                       Text.rich(
                         TextSpan(
@@ -278,7 +279,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                               text: '${club.members}',
                               style: const TextStyle(color: AppColors.coral500),
                             ),
-                            TextSpan(text: '/${p.freeMemberLimit} thành viên'),
+                            TextSpan(text: context.l10n.paywallMemberLimitSuffix(p.freeMemberLimit)),
                           ],
                         ),
                       ),
@@ -287,7 +288,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                   const SizedBox(height: 8),
                   RallyProgressBar(value: 1, color: AppColors.coral500, track: Colors.white.withValues(alpha: .12)),
                   const SizedBox(height: 6),
-                  Text('Đã vượt mức $over người: thành viên mới không thể vào CLB cho tới khi nâng cấp.', style: AppText.small.copyWith(fontSize: 11, color: Colors.white60)),
+                  Text(context.l10n.paywallOverLimit(over), style: AppText.small.copyWith(fontSize: 11, color: Colors.white60)),
                 ],
               ),
             ),
@@ -335,7 +336,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
             children: [
               Row(
                 children: [
-                  const RallyChip(label: 'Khuyên dùng', icon: Symbols.local_fire_department_rounded, tone: ChipTone.stripe),
+                  RallyChip(label: context.l10n.paywallRecommended, icon: Symbols.local_fire_department_rounded, tone: ChipTone.stripe),
                   const Spacer(),
                   _radio(_pro),
                 ],
@@ -348,8 +349,8 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Gói CLB Pro', style: AppText.h3.copyWith(fontWeight: FontWeight.w800)),
-                        Text('Dùng thử ${p.trialDays} ngày miễn phí', style: AppText.small),
+                        Text(context.l10n.paywallProPlan, style: AppText.h3.copyWith(fontWeight: FontWeight.w800)),
+                        Text(context.l10n.paywallProTrial(p.trialDays), style: AppText.small),
                       ],
                     ),
                   ),
@@ -375,7 +376,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                             ),
                           ),
                       Text(
-                        year ? '/năm · ~${fmtMoney(p.yearlyPerMonth)}/tháng' : '/tháng · trả theo tháng',
+                        year ? context.l10n.paywallPriceYearSub(fmtMoney(p.yearlyPerMonth)) : context.l10n.paywallPriceMonthSub,
                         style: AppText.num(11, color: AppColors.muted, weight: FontWeight.w500),
                       ),
                     ],
@@ -385,10 +386,10 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
               const SizedBox(height: 12),
               const Divider(height: 1, thickness: 1, color: AppColors.ink100),
               const SizedBox(height: 12),
-              for (final f in const [
-                (Symbols.group_add_rounded, 'Không giới hạn thành viên', true),
-                (Symbols.qr_code_2_rounded, 'Quỹ & VietQR tự đối soát, duyệt chi nhiều cấp', false),
-                (Symbols.emoji_events_rounded, 'Giải nội bộ, nhật ký kiểm toán, xuất Excel/PDF', false),
+              for (final f in [
+                (Symbols.group_add_rounded, context.l10n.paywallProFeatureMembers, true),
+                (Symbols.qr_code_2_rounded, context.l10n.paywallProFeatureFund, false),
+                (Symbols.emoji_events_rounded, context.l10n.paywallProFeatureTournament, false),
               ])
                 Padding(
                   padding: const EdgeInsets.only(bottom: 6),
@@ -417,13 +418,13 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                   children: [
                     Row(
                       children: [
-                        Text('Miễn phí', style: AppText.bodyStrong.copyWith(fontSize: 15, fontWeight: FontWeight.w700)),
+                        Text(context.l10n.paywallFreePlan, style: AppText.bodyStrong.copyWith(fontSize: 15, fontWeight: FontWeight.w700)),
                         const SizedBox(width: 6),
-                        const RallyChip(label: 'Đang dùng'),
+                        RallyChip(label: context.l10n.paywallInUse),
                       ],
                     ),
                     const SizedBox(height: 2),
-                    Text('Tối đa ${p.freeMemberLimit} thành viên · lịch, điểm danh, ghi điểm, BXH cơ bản', style: AppText.small),
+                    Text(context.l10n.paywallFreeDesc(p.freeMemberLimit), style: AppText.small),
                   ],
                 ),
               ),
@@ -432,7 +433,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Text(fmtMoney(0), style: AppText.num(19, weight: FontWeight.w700).copyWith(letterSpacing: -.57)),
-                  Text('mãi mãi', style: AppText.small.copyWith(fontSize: 10.5)),
+                  Text(context.l10n.paywallForever, style: AppText.small.copyWith(fontSize: 10.5)),
                 ],
               ),
             ],
@@ -488,7 +489,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SectionHeader(title: 'So sánh chi tiết', icon: Symbols.table_chart_rounded),
+        SectionHeader(title: context.l10n.paywallCompareTitle, icon: Symbols.table_chart_rounded),
         ClipRRect(
           borderRadius: BorderRadius.circular(AppRadius.card),
           child: RallyCard(
@@ -496,8 +497,8 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
             child: Column(
               children: [
                 row(
-                  Text('TÍNH NĂNG', style: head),
-                  Text('MIỄN PHÍ', style: head),
+                  Text(context.l10n.paywallCompareFeature, style: head),
+                  Text(context.l10n.paywallCompareFree, style: head),
                   Text('PRO', style: head.copyWith(color: AppColors.court600)),
                   bg: AppColors.ink50,
                   divider: false,
@@ -582,7 +583,7 @@ class _GooglePlaySheetState extends State<_GooglePlaySheet> {
   @override
   Widget build(BuildContext context) {
     final year = widget.cycle == BillingCycle.year;
-    final unit = year ? 'năm' : 'tháng';
+    final unit = year ? context.l10n.billingUnitYear : context.l10n.billingUnitMonth;
     Widget row(String k, Widget v, {bool divider = true}) => Container(
       padding: const EdgeInsets.symmetric(vertical: 11),
       decoration: BoxDecoration(
@@ -612,7 +613,7 @@ class _GooglePlaySheetState extends State<_GooglePlaySheet> {
                 style: AppText.body.copyWith(fontSize: 15, fontWeight: FontWeight.w500, color: AppColors.ink700),
               ),
               const Spacer(),
-              const RallyChip(label: 'Mô phỏng'),
+              RallyChip(label: context.l10n.paywallSimulated),
             ],
           ),
           const SizedBox(height: 12),
@@ -629,7 +630,7 @@ class _GooglePlaySheetState extends State<_GooglePlaySheet> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('SmashClub Pro · ${year ? 'Năm' : 'Tháng'}', style: AppText.bodyStrong.copyWith(fontSize: 15, fontWeight: FontWeight.w700)),
+                    Text(context.l10n.paywallSheetProduct(year ? context.l10n.paywallSheetYear : context.l10n.paywallSheetMonth), style: AppText.bodyStrong.copyWith(fontSize: 15, fontWeight: FontWeight.w700)),
                     Text('${widget.clubName} · SmashClub', style: AppText.small),
                   ],
                 ),
@@ -642,16 +643,16 @@ class _GooglePlaySheetState extends State<_GooglePlaySheet> {
             decoration: BoxDecoration(color: AppColors.paper, borderRadius: BorderRadius.circular(16)),
             child: Column(
               children: [
-                row('Dùng thử miễn phí', Text('${widget.plan.trialDays} ngày · từ hôm nay', style: AppText.label), divider: false),
-                row('Sau đó', Text('${fmtMoney(widget.plan.price(widget.cycle))}/$unit từ ${widget.plan.renewDate}', style: AppText.num(13))),
+                row(context.l10n.paywallSheetTrial, Text(context.l10n.paywallSheetTrialValue(widget.plan.trialDays), style: AppText.label), divider: false),
+                row(context.l10n.paywallSheetThen, Text(context.l10n.paywallSheetThenValue(fmtMoney(widget.plan.price(widget.cycle)), unit, widget.plan.renewDate), style: AppText.num(13))),
                 row(
-                  'Thanh toán',
+                  context.l10n.paywallSheetPayment,
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       const Icon(Symbols.account_balance_wallet_rounded, size: 18, color: AppColors.court600),
                       const SizedBox(width: 4),
-                      Text('Số dư Google Play', style: AppText.label),
+                      Text(context.l10n.paywallSheetPlayBalance, style: AppText.label),
                     ],
                   ),
                 ),
@@ -660,7 +661,7 @@ class _GooglePlaySheetState extends State<_GooglePlaySheet> {
           ),
           const SizedBox(height: 12),
           Text(
-            'Bạn sẽ không bị tính phí nếu huỷ trước ${widget.plan.renewDate}. Quản lý trong Google Play › Thanh toán và gói thuê bao. Đây là màn mô phỏng trong prototype.',
+            context.l10n.paywallSheetDisclaimer(widget.plan.renewDate),
             style: AppText.small.copyWith(fontSize: 11),
           ),
           const SizedBox(height: 16),
@@ -684,7 +685,7 @@ class _GooglePlaySheetState extends State<_GooglePlaySheet> {
                       const SizedBox(width: 8),
                     ],
                     Text(
-                      _busy ? 'Đang xử lý…' : 'Đăng ký',
+                      _busy ? context.l10n.paywallSheetProcessing : context.l10n.paywallSheetSubscribe,
                       style: AppText.button.copyWith(fontSize: 14.5, fontWeight: FontWeight.w700, color: Colors.white),
                     ),
                   ],

@@ -11,6 +11,7 @@ import '../../../core/mock/providers.dart';
 import '../../../core/ui/ui.dart';
 import '../data/offline_mock.dart';
 import 'widgets/offline_widgets.dart';
+import 'package:badminton_hub/l10n/l10n.dart';
 
 class StatesScreen extends ConsumerWidget {
   const StatesScreen({super.key});
@@ -20,7 +21,7 @@ class StatesScreen extends ConsumerWidget {
     final pending = ref.watch(pendingChangesProvider).length;
     final session = ref.watch(tonightSessionProvider);
     final sections = <Widget>[
-      Text('Bộ mẫu cho các trạng thái mất mạng, lỗi, chưa có dữ liệu và khung tải (skeleton) dùng chung trong SmashClub.', style: AppText.small),
+      Text(context.l10n.statesIntro, style: AppText.small),
       // Offline
       _StateCard(
         strip: const _OfflineStrip(),
@@ -29,9 +30,9 @@ class StatesScreen extends ConsumerWidget {
           fg: AppColors.coral600,
           child: SizedBox(width: 40, height: 40, child: CustomPaint(painter: StateGlyphPainter(StateGlyph.offline, color: AppColors.coral600))),
         ),
-        chip: const RallyChip(label: 'MẤT KẾT NỐI MẠNG', tone: ChipTone.coral),
-        title: 'Không có kết nối Internet',
-        desc: 'Kiểm tra Wi-Fi hoặc 4G. Điểm số trận đang ghi vẫn được lưu và sẽ đồng bộ khi có mạng.',
+        chip: RallyChip(label: context.l10n.offlineChipDisconnected, tone: ChipTone.coral),
+        title: context.l10n.offlineHeadingOffline,
+        desc: context.l10n.statesOfflineDesc,
         extra: Container(
           height: 24,
           padding: const EdgeInsets.symmetric(horizontal: 9),
@@ -39,62 +40,62 @@ class StatesScreen extends ConsumerWidget {
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             const LiveDot(color: AppColors.gold600, size: 5),
             Text('$pending', style: AppText.num(11.5, color: AppColors.goldText)),
-            Text(' thay đổi chờ đồng bộ', style: AppText.smallStrong.copyWith(fontSize: 11.5, color: AppColors.goldText)),
+            Text(context.l10n.offlinePendingSuffix, style: AppText.smallStrong.copyWith(fontSize: 11.5, color: AppColors.goldText)),
           ]),
         ),
         actions: [
-          RallyButton(label: 'Thử lại', icon: Symbols.refresh_rounded, size: ButtonSize.sm, expand: true, onPressed: () => context.push('/offline')),
-          RallyButton(label: 'Ghi điểm offline', icon: Symbols.scoreboard_rounded, size: ButtonSize.sm, variant: ButtonVariant.ghost, expand: true, onPressed: () => context.push('/matches/tonight-1/live')),
+          RallyButton(label: context.l10n.commonRetry, icon: Symbols.refresh_rounded, size: ButtonSize.sm, expand: true, onPressed: () => context.push('/offline')),
+          RallyButton(label: context.l10n.statesScoreOffline, icon: Symbols.scoreboard_rounded, size: ButtonSize.sm, variant: ButtonVariant.ghost, expand: true, onPressed: () => context.push('/matches/tonight-1/live')),
         ],
       ),
       // 404
       _StateCard(
         disc: const HaloDisc(bg: AppColors.court100, fg: AppColors.court600, child: SizedBox(width: 42, height: 42, child: CustomPaint(painter: StateGlyphPainter(StateGlyph.notFound, color: AppColors.court600)))),
-        chip: const _NumChip(label: 'LỖI 404 · KHÔNG TÌM THẤY', bg: AppColors.court100, fg: AppColors.court700),
-        title: 'Không tìm thấy nội dung',
-        desc: 'Buổi hoặc CLB này đã bị xoá, hoặc mã mời đã hết hạn.',
-        actions: [RallyButton(label: 'Về Trang chủ', icon: Symbols.home_rounded, size: ButtonSize.sm, expand: true, onPressed: () => context.go('/home'))],
+        chip: _NumChip(label: context.l10n.statesNotFoundChip, bg: AppColors.court100, fg: AppColors.court700),
+        title: context.l10n.statesNotFoundTitle,
+        desc: context.l10n.statesNotFoundDesc,
+        actions: [RallyButton(label: context.l10n.offlineGoHome, icon: Symbols.home_rounded, size: ButtonSize.sm, expand: true, onPressed: () => context.go('/home'))],
       ),
       // 500
       _StateCard(
         disc: const HaloDisc(bg: AppColors.coral100, fg: AppColors.coral600, child: SizedBox(width: 40, height: 40, child: CustomPaint(painter: StateGlyphPainter(StateGlyph.server, color: AppColors.coral600)))),
-        chip: const _NumChip(label: 'LỖI 500 · MÁY CHỦ', bg: AppColors.coral100, fg: AppColors.coral600),
-        title: 'Có lỗi xảy ra',
-        desc: 'SmashClub đang gặp sự cố, chúng tôi đã ghi nhận và đang xử lý.',
-        extra: const CopyCodeButton(code: OfflineMock.errorCode, prefix: 'Mã lỗi'),
+        chip: _NumChip(label: context.l10n.statesServerChip, bg: AppColors.coral100, fg: AppColors.coral600),
+        title: context.l10n.offlineErrorTitle,
+        desc: context.l10n.statesServerDesc,
+        extra: CopyCodeButton(code: OfflineMock.errorCode, prefix: context.l10n.offlineErrorCode),
         actions: [
           RallyButton(
-            label: 'Thử lại',
+            label: context.l10n.commonRetry,
             icon: Symbols.refresh_rounded,
             size: ButtonSize.sm,
             expand: true,
-            onPressed: () => showRallyToast(context, 'Máy chủ vẫn đang bận, thử lại sau ít phút', icon: Symbols.hourglass_top_rounded),
+            onPressed: () => showRallyToast(context, context.l10n.offlineServerBusyToast, icon: Symbols.hourglass_top_rounded),
           ),
           RallyButton(
-            label: 'Báo lỗi',
+            label: context.l10n.offlineReportError,
             icon: Symbols.flag_rounded,
             size: ButtonSize.sm,
             variant: ButtonVariant.ghost,
             expand: true,
-            onPressed: () => showRallyToast(context, 'Đã gửi báo lỗi ${OfflineMock.errorCode}', icon: Symbols.flag_rounded),
+            onPressed: () => showRallyToast(context, context.l10n.statesReportedToast(OfflineMock.errorCode), icon: Symbols.flag_rounded),
           ),
         ],
       ),
       // Empty
       _StateCard(
         disc: const HaloDisc(bg: AppColors.lime100, fg: AppColors.limeText, child: SizedBox(width: 42, height: 42, child: CustomPaint(painter: StateGlyphPainter(StateGlyph.empty, color: AppColors.limeText)))),
-        chip: const RallyChip(label: 'CHƯA CÓ DỮ LIỆU', tone: ChipTone.limeSoft),
-        title: 'Lịch đấu trống tuần này',
-        desc: 'Bạn chưa có buổi giao lưu nào tuần này. Tạo buổi mới cho CLB hoặc tham gia kèo đang mở.',
+        chip: RallyChip(label: context.l10n.statesEmptyChip, tone: ChipTone.limeSoft),
+        title: context.l10n.statesEmptyTitle,
+        desc: context.l10n.statesEmptyDesc,
         actions: [
-          RallyButton(label: 'Tạo buổi', icon: Symbols.add_rounded, size: ButtonSize.sm, variant: ButtonVariant.lime, expand: true, onPressed: () => context.push('/new/session')),
-          RallyButton(label: 'Tìm kèo mở', icon: Symbols.search_rounded, size: ButtonSize.sm, variant: ButtonVariant.ghost, expand: true, onPressed: () => context.go('/explore')),
+          RallyButton(label: context.l10n.statesCreateSession, icon: Symbols.add_rounded, size: ButtonSize.sm, variant: ButtonVariant.lime, expand: true, onPressed: () => context.push('/new/session')),
+          RallyButton(label: context.l10n.statesFindOpenGames, icon: Symbols.search_rounded, size: ButtonSize.sm, variant: ButtonVariant.ghost, expand: true, onPressed: () => context.go('/explore')),
         ],
       ),
       _SkeletonDemo(session: session),
     ];
     return RallyPage(
-      appBar: const RallyAppBar(kicker: 'Mẫu hiển thị', title: 'Trạng thái lỗi & rỗng', showBack: true),
+      appBar: RallyAppBar(kicker: context.l10n.statesKicker, title: context.l10n.statesTitle, showBack: true),
       children: [
         for (var i = 0; i < sections.length; i++)
           sections[i].animate(delay: AppMotion.stagger * i).fadeIn(duration: 500.ms, curve: AppMotion.easeOut).slideY(begin: .08, end: 0, duration: 600.ms, curve: AppMotion.easeOut),
@@ -115,8 +116,8 @@ class _OfflineStrip extends StatelessWidget {
           const SizedBox(width: 4),
           Expanded(
             child: Text.rich(TextSpan(style: AppText.small.copyWith(fontSize: 11.5, color: AppColors.coral600), children: [
-              const TextSpan(text: 'Đang ngoại tuyến', style: TextStyle(fontWeight: FontWeight.w700)),
-              TextSpan(text: ' · dữ liệu lưu trên máy', style: TextStyle(color: AppColors.coral600.withValues(alpha: .8))),
+              TextSpan(text: context.l10n.offlineBannerOffline, style: const TextStyle(fontWeight: FontWeight.w700)),
+              TextSpan(text: context.l10n.statesOfflineStripData, style: TextStyle(color: AppColors.coral600.withValues(alpha: .8))),
             ])),
           ),
           const Icon(Symbols.wifi_off_rounded, size: 14, color: AppColors.coral600),
@@ -199,8 +200,8 @@ class _SkeletonDemoState extends State<_SkeletonDemo> {
             child: Row(children: [
               const LiveDot(color: AppColors.court600, size: 6),
               const SizedBox(width: 4),
-              Expanded(child: Text('SKELETON (SHIMMER)', style: AppText.label.copyWith(fontWeight: FontWeight.w800, letterSpacing: .65))),
-              RallyButton(label: 'Tải lại', icon: Symbols.replay_rounded, size: ButtonSize.sm, variant: ButtonVariant.ghost, onPressed: _cycle),
+              Expanded(child: Text(context.l10n.statesSkeletonHeader, style: AppText.label.copyWith(fontWeight: FontWeight.w800, letterSpacing: .65))),
+              RallyButton(label: context.l10n.statesReload, icon: Symbols.replay_rounded, size: ButtonSize.sm, variant: ButtonVariant.ghost, onPressed: _cycle),
             ]),
           ),
           AnimatedSwitcher(
@@ -215,9 +216,9 @@ class _SkeletonDemoState extends State<_SkeletonDemo> {
           const SizedBox(height: 8),
           Text.rich(
             TextSpan(style: AppText.small.copyWith(fontSize: 11), children: [
-              const TextSpan(text: 'Dùng class '),
+              TextSpan(text: context.l10n.statesSkeletonHintPrefix),
               TextSpan(text: '.skeleton', style: AppText.num(11, weight: FontWeight.w500)),
-              const TextSpan(text: ' · tự thay bằng nội dung thật khi tải xong'),
+              TextSpan(text: context.l10n.statesSkeletonHintSuffix),
             ]),
             textAlign: TextAlign.center,
           ),
@@ -303,19 +304,19 @@ class _Loaded extends StatelessWidget {
           decoration: _flat,
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
-              const RallyChip(label: 'HÔM NAY', tone: ChipTone.court),
+              RallyChip(label: context.l10n.statesToday, tone: ChipTone.court),
               const SizedBox(width: 8),
               Expanded(child: Text(fmtTimeRange(session.start, session.end), style: AppText.num(12, weight: FontWeight.w500, color: AppColors.muted))),
-              RallyChip(label: 'Còn ${session.capacity - n} slot', tone: ChipTone.limeSoft),
+              RallyChip(label: context.l10n.statesSlotsLeft(session.capacity - n), tone: ChipTone.limeSoft),
             ]),
             const SizedBox(height: 8),
             Text(session.title, style: AppText.h3),
             Text(Canon.smashers.name, style: AppText.small),
             const SizedBox(height: 10),
             Row(children: [
-              mini(Symbols.location_on_rounded, AppColors.court100, AppColors.court600, 'Sân', Text('Tân Phong 3 & 4', style: AppText.smallStrong, overflow: TextOverflow.ellipsis)),
+              mini(Symbols.location_on_rounded, AppColors.court100, AppColors.court600, context.l10n.statesCourt, Text('Tân Phong 3 & 4', style: AppText.smallStrong, overflow: TextOverflow.ellipsis)),
               const SizedBox(width: 8),
-              mini(Symbols.payments_rounded, AppColors.gold100, AppColors.goldText, 'Mỗi người', Text(fmtMoney(session.feePerPerson(session.capacity)), style: AppText.num(12))),
+              mini(Symbols.payments_rounded, AppColors.gold100, AppColors.goldText, context.l10n.statesPerPerson, Text(fmtMoney(session.feePerPerson(session.capacity)), style: AppText.num(12))),
             ]),
             const SizedBox(height: 10),
             Row(children: [
@@ -326,7 +327,7 @@ class _Loaded extends StatelessWidget {
                 RallyAvatar(initials: 'TK', me: true, size: AvatarSize.sm),
               ]),
               const Spacer(),
-              Text('$n/${session.capacity} đã đăng ký', style: AppText.num(12)),
+              Text(context.l10n.statesRegistered(n, session.capacity), style: AppText.num(12)),
             ]),
           ]),
         ),

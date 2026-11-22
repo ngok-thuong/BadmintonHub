@@ -5,6 +5,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/ui/ui.dart';
+import '../../../../l10n/l10n.dart';
 
 class MapPinData {
   const MapPinData({required this.x, required this.y, required this.label, required this.full, required this.semantic});
@@ -15,7 +16,7 @@ class MapPinData {
 }
 
 class ExploreMap extends StatefulWidget {
-  const ExploreMap({super.key, required this.pins, required this.active, required this.onPinTap, required this.me, this.panTo, this.badge = '4 sân · giá cao điểm'});
+  const ExploreMap({super.key, required this.pins, required this.active, required this.onPinTap, required this.me, this.panTo, this.badge});
   final List<MapPinData> pins;
   final int active;
   final ValueChanged<int> onPinTap;
@@ -23,7 +24,8 @@ class ExploreMap extends StatefulWidget {
 
   /// Pin index the map should gently pan toward; null = centred on "me".
   final int? panTo;
-  final String badge;
+  /// Defaults to “4 sân · giá cao điểm”.
+  final String? badge;
 
   @override
   State<ExploreMap> createState() => _ExploreMapState();
@@ -56,7 +58,7 @@ class _ExploreMapState extends State<ExploreMap> with TickerProviderStateMixin {
   void _locate() {
     setState(() => _centred = true);
     _meBump.forward(from: 0);
-    showRallyToast(context, 'Đã định vị: gần Nguyễn Thị Thập, Quận 7', icon: Symbols.my_location_rounded);
+    showRallyToast(context, context.l10n.exploreMapLocated('Nguyễn Thị Thập, Quận 7'), icon: Symbols.my_location_rounded);
   }
 
   @override
@@ -115,7 +117,7 @@ class _ExploreMapState extends State<ExploreMap> with TickerProviderStateMixin {
               decoration: BoxDecoration(color: AppColors.ink900.withValues(alpha: .6), borderRadius: BorderRadius.circular(AppRadius.pill), border: Border.all(color: Colors.white.withValues(alpha: .1))),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 const LiveDot(size: 6),
-                Text(widget.badge, style: AppText.smallStrong.copyWith(color: Colors.white, fontSize: 12.5)),
+                Text(widget.badge ?? context.l10n.exploreMapBadge(4), style: AppText.smallStrong.copyWith(color: Colors.white, fontSize: 12.5)),
               ]),
             ),
           ),
@@ -125,9 +127,9 @@ class _ExploreMapState extends State<ExploreMap> with TickerProviderStateMixin {
             child: Container(
               decoration: BoxDecoration(color: Colors.white.withValues(alpha: .1), borderRadius: BorderRadius.circular(12), border: Border.all(color: Colors.white.withValues(alpha: .12))),
               child: Column(children: [
-                _ZoomBtn(icon: Symbols.add_rounded, tooltip: 'Phóng to', onTap: () => showRallyToast(context, 'Phóng to — bản đồ thật dùng Google Maps SDK', icon: Symbols.zoom_in_rounded)),
+                _ZoomBtn(icon: Symbols.add_rounded, tooltip: context.l10n.exploreMapZoomIn, onTap: () => showRallyToast(context, context.l10n.exploreMapZoomInToast, icon: Symbols.zoom_in_rounded)),
                 Container(width: 36, height: 1, color: Colors.white.withValues(alpha: .12)),
-                _ZoomBtn(icon: Symbols.remove_rounded, tooltip: 'Thu nhỏ', onTap: () => showRallyToast(context, 'Thu nhỏ', icon: Symbols.zoom_out_rounded)),
+                _ZoomBtn(icon: Symbols.remove_rounded, tooltip: context.l10n.exploreMapZoomOut, onTap: () => showRallyToast(context, context.l10n.exploreMapZoomOut, icon: Symbols.zoom_out_rounded)),
               ]),
             ),
           ),

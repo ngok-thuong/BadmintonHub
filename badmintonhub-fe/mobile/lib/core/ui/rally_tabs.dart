@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:go_router/go_router.dart';
 
+import '../../l10n/l10n.dart';
 import 'tokens.dart';
 import 'typography.dart';
 
@@ -114,13 +115,13 @@ class ClubTabBar extends StatefulWidget {
 }
 
 class _ClubTabBarState extends State<ClubTabBar> {
-  static const _labels = {
-    ClubTab.overview: 'Tổng quan',
-    ClubTab.feed: 'Bảng tin',
-    ClubTab.fund: 'Quỹ',
-    ClubTab.ranking: 'Xếp hạng',
-    ClubTab.members: 'Thành viên',
-  };
+  String _label(AppLocalizations l, ClubTab t) => switch (t) {
+        ClubTab.overview => l.clubTabOverview,
+        ClubTab.feed => l.clubTabFeed,
+        ClubTab.fund => l.clubTabFund,
+        ClubTab.ranking => l.clubTabRanking,
+        ClubTab.members => l.clubTabMembers,
+      };
   final _scroll = ScrollController();
   final _keys = {for (final t in ClubTab.values) t: GlobalKey()};
   final _rowKey = GlobalKey();
@@ -191,7 +192,7 @@ class _ClubTabBarState extends State<ClubTabBar> {
                     child: AnimatedDefaultTextStyle(
                       duration: const Duration(milliseconds: 250),
                       style: AppText.label.copyWith(fontSize: 13.5, height: 20 / 13.5, color: t == widget.active ? AppColors.ink900 : AppColors.muted),
-                      child: Text(_labels[t]!),
+                      child: Text(_label(context.l10n, t)),
                     ),
                   ),
                 ),

@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/mock/canon.dart';
 import '../../../core/mock/providers.dart';
 import '../../../core/ui/ui.dart';
+import '../../../l10n/l10n.dart';
 import '../data/sessions_mock.dart';
 import 'widgets/session_widgets.dart';
 
@@ -25,6 +26,7 @@ class _SessionDetailScreenState extends ConsumerState<SessionDetailScreen> {
   bool _checking = false, _checkedIn = false;
   String _roster = 'reg';
   Timer? _tick;
+  // Raw countdown: 'hh:mm:ss' before start, or the sentinels 'live' / 'ended' (rendered via l10n in build).
   String _countdown = '';
   final _scroll = ScrollController();
 
@@ -49,17 +51,17 @@ class _SessionDetailScreenState extends ConsumerState<SessionDetailScreen> {
     if (now.isBefore(s)) {
       final x = s.difference(now).inSeconds;
       String p(int n) => n.toString().padLeft(2, '0');
-      l = 'Còn ${p(x ~/ 3600)}:${p(x % 3600 ~/ 60)}:${p(x % 60)}';
+      l = '${p(x ~/ 3600)}:${p(x % 3600 ~/ 60)}:${p(x % 60)}';
     } else if (now.isBefore(e)) {
-      l = 'Đang diễn ra';
+      l = 'live';
     } else {
-      l = 'Đã kết thúc';
+      l = 'ended';
     }
     if (mounted && l != _countdown) setState(() => _countdown = l);
   }
 
   void _checkIn() {
-    if (_checkedIn) return showRallyToast(context, 'Bạn đã check-in lúc này rồi', icon: Symbols.where_to_vote_rounded);
+    if (_checkedIn) return showRallyToast(context, context.l10n.sessionDetailAlreadyCheckedIn, icon: Symbols.where_to_vote_rounded);
     if (_checking) return;
     setState(() => _checking = true);
     Future.delayed(1100.ms, () {
@@ -69,37 +71,38 @@ class _SessionDetailScreenState extends ConsumerState<SessionDetailScreen> {
         _checkedIn = true;
       });
       showConfetti(context, count: 70);
-      showRallyToast(context, 'Check-in thành công · cách sân 18 m', icon: Symbols.where_to_vote_rounded);
+      showRallyToast(context, context.l10n.sessionDetailCheckInSuccess, icon: Symbols.where_to_vote_rounded);
     });
   }
 
   void _cancel() {
+    final l = context.l10n;
     showRallySheet<void>(
       context,
-      title: 'Hủy giữ slot #4?',
+      title: l.sessionDetailCancelTitle('4'),
       child: Builder(
         builder: (ctx) => Column(children: [
           const IconTile(icon: Symbols.event_busy_rounded, bg: AppColors.coral100, fg: AppColors.coral600, size: 56),
           const SizedBox(height: 10),
           Text.rich(
             TextSpan(style: AppText.small.copyWith(fontSize: 13, height: 1.45), children: [
-              const TextSpan(text: 'Bạn đang hủy trước 15:30 nên '),
-              TextSpan(text: 'không mất phí', style: AppText.smallStrong.copyWith(fontSize: 13)),
-              const TextSpan(text: '. Slot sẽ mở lại cho người khác đăng ký (hàng chờ hiện trống).'),
+              TextSpan(text: l.sessionDetailCancelBodyPrefix),
+              TextSpan(text: l.sessionDetailCancelBodyFree, style: AppText.smallStrong.copyWith(fontSize: 13)),
+              TextSpan(text: l.sessionDetailCancelBodySuffix),
             ]),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 20),
           Row(children: [
-            Expanded(child: RallyButton(label: 'Giữ chỗ', variant: ButtonVariant.ghost, onPressed: () => Navigator.of(ctx).pop())),
+            Expanded(child: RallyButton(label: l.sessionDetailKeepSpot, variant: ButtonVariant.ghost, onPressed: () => Navigator.of(ctx).pop())),
             const SizedBox(width: 10),
             Expanded(
               child: RallyButton(
-                label: 'Xác nhận hủy',
+                label: l.sessionDetailConfirmCancel,
                 variant: ButtonVariant.danger,
                 onPressed: () {
                   Navigator.of(ctx).pop();
-                  showRallyToast(context, 'Đã hủy vé · slot #4 đã mở lại', icon: Symbols.event_busy_rounded);
+                  showRallyToast(context, l.sessionDetailCancelled('4'), icon: Symbols.event_busy_rounded);
                   context.go('/sessions');
                 },
               ),
@@ -113,13 +116,19 @@ class _SessionDetailScreenState extends ConsumerState<SessionDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final session = ref.watch(tonightSessionProvider);
+    final l = context.l10n;
+    final countdown = switch (_countdown) {
+      'live' => l.sessionDetailLive,
+      'ended' => l.sessionDetailEnded,
+      final t => l.sessionDetailCountdown(t),
+    };
     final roster = [
       for (final r in ref.watch(tonightRosterProvider)) RosterEntry(r.player, checkedIn: r.checkedIn || (r.player.isMe && _checkedIn)),
     ];
     final inCount = roster.where((r) => r.checkedIn).length;
     final n = session.registered.length;
     final sections = <Widget>[
-      _Hero(session: session, countdown: _countdown),
+      _Hero(session: session, countdown: countdown),
       _Slots(roster: roster, capacity: session.capacity, inCount: inCount),
       const _QrCta(),
       _Roster(roster: roster, tab: _roster, n: n, cap: session.capacity, onTab: (v) => setState(() => _roster = v)),
@@ -132,8 +141,8 @@ class _SessionDetailScreenState extends ConsumerState<SessionDetailScreen> {
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Ghép cặp & tạo trận', style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w800)),
-              Text('Ban chuyên môn · chọn 4 người đã check-in, cân Elo', style: AppText.small),
+              Text(l.sessionDetailPairing, style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w800)),
+              Text(l.sessionDetailPairingHint, style: AppText.small),
             ]),
           ),
           const Icon(Symbols.chevron_right_rounded, color: AppColors.court600),
@@ -142,10 +151,10 @@ class _SessionDetailScreenState extends ConsumerState<SessionDetailScreen> {
       RallyCard(
         tone: CardTone.flat,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const SectionHeader(title: 'Lưu ý & quy định', icon: Symbols.rule_rounded),
-          InfoLine(icon: Symbols.sports_rounded, child: Text.rich(TextSpan(children: [const TextSpan(text: 'Khởi động lúc '), TextSpan(text: '19:20', style: AppText.num(12.5, color: AppColors.ink900)), const TextSpan(text: ', bốc thăm cặp đấu đầu tiên.')]))),
-          InfoLine(icon: Symbols.sports_tennis_rounded, child: Text.rich(TextSpan(children: [const TextSpan(text: 'Dùng quả cầu '), TextSpan(text: session.shuttle, style: const TextStyle(fontWeight: FontWeight.w700)), const TextSpan(text: ', CLB mua sẵn (đã tính trong chi phí).')]))),
-          const InfoLine(icon: Symbols.steps_rounded, child: Text.rich(TextSpan(children: [TextSpan(text: 'Bắt buộc giày đế kếp '), TextSpan(text: 'non-marking', style: TextStyle(fontWeight: FontWeight.w700)), TextSpan(text: ' để bảo vệ thảm.')]))),
+          SectionHeader(title: l.sessionDetailRules, icon: Symbols.rule_rounded),
+          InfoLine(icon: Symbols.sports_rounded, child: Text.rich(TextSpan(children: [TextSpan(text: l.sessionDetailRuleWarmUpPrefix), TextSpan(text: '19:20', style: AppText.num(12.5, color: AppColors.ink900)), TextSpan(text: l.sessionDetailRuleWarmUpSuffix)]))),
+          InfoLine(icon: Symbols.sports_tennis_rounded, child: Text.rich(TextSpan(children: [TextSpan(text: l.sessionDetailRuleShuttlePrefix), TextSpan(text: session.shuttle, style: const TextStyle(fontWeight: FontWeight.w700)), TextSpan(text: l.sessionDetailRuleShuttleSuffix)]))),
+          InfoLine(icon: Symbols.steps_rounded, child: Text.rich(TextSpan(children: [TextSpan(text: l.sessionDetailRuleShoesPrefix), const TextSpan(text: 'non-marking', style: TextStyle(fontWeight: FontWeight.w700)), TextSpan(text: l.sessionDetailRuleShoesSuffix)]))),
         ]),
       ),
     ];
@@ -154,12 +163,12 @@ class _SessionDetailScreenState extends ConsumerState<SessionDetailScreen> {
     return Scaffold(
       appBar: RallyAppBar(
         kicker: 'CLB Smashers Q7',
-        title: 'Chi tiết buổi giao lưu',
+        title: l.sessionDetailTitle,
         showBack: true,
         onBack: () => context.canPop() ? context.pop() : context.go('/sessions'),
         actions: [
-          RallyIconButton(icon: Symbols.ios_share_rounded, tooltip: 'Chia sẻ', onPressed: () => context.push('/sessions/${widget.id}/invite')),
-          RallyIconButton(icon: Symbols.more_vert_rounded, tooltip: 'Tuỳ chọn', onPressed: () => comingSoon(context, 'Sửa buổi')),
+          RallyIconButton(icon: Symbols.ios_share_rounded, tooltip: l.commonShare, onPressed: () => context.push('/sessions/${widget.id}/invite')),
+          RallyIconButton(icon: Symbols.more_vert_rounded, tooltip: l.commonOptions, onPressed: () => comingSoon(context, l.sessionDetailEditSession)),
         ],
       ),
       body: Stack(children: [
@@ -194,12 +203,14 @@ class _Hero extends StatelessWidget {
   final SessionSummary session;
   final String countdown;
   @override
-  Widget build(BuildContext context) => RallyTilt(
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return RallyTilt(
         maxDeg: 4,
         child: RallyHeroCard(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            const RallyChip(label: 'ĐANG MỞ ĐĂNG KÝ', tone: ChipTone.stripe, leading: LiveDot(color: AppColors.ink900, size: 8)),
+            RallyChip(label: l.sessionDetailOpenRegistration, tone: ChipTone.stripe, leading: LiveDot(color: AppColors.ink900, size: 8)),
             const SizedBox(width: 8),
             Flexible(child: GlassNumChip(label: countdown, icon: Symbols.schedule_rounded)),
           ]),
@@ -211,27 +222,28 @@ class _Hero extends StatelessWidget {
             const SizedBox(width: 8),
             Flexible(
               child: Text.rich(TextSpan(style: AppText.small.copyWith(color: Colors.white70, fontSize: 12.5, height: 1.5), children: [
-                const TextSpan(text: 'Tạo bởi '),
+                TextSpan(text: l.sessionDetailCreatedBy),
                 TextSpan(text: 'Minh Hoàng', style: AppText.smallStrong.copyWith(color: Colors.white, fontSize: 12.5)),
-                const TextSpan(text: ' · Chủ nhiệm'),
+                TextSpan(text: l.sessionDetailChairmanSuffix),
               ])),
             ),
           ]),
           const SizedBox(height: 16),
           Row(children: [
-            Expanded(child: GlassInfo(label: 'Thời gian', value: '${fmtWeekday(session.start)}, ${fmtDate(session.start)}', sub: fmtTimeRange(session.start, session.end), subLime: true)),
+            Expanded(child: GlassInfo(label: l.sessionDetailTime, value: '${fmtWeekday(session.start)}, ${fmtDate(session.start)}', sub: fmtTimeRange(session.start, session.end), subLime: true)),
             const SizedBox(width: 8),
-            Expanded(child: GlassInfo(label: 'Sân', value: 'Sân 3 & 4', sub: 'Cầu ${session.shuttle}')),
+            Expanded(child: GlassInfo(label: l.sessionDetailCourt, value: l.sessionDetailCourts('3 & 4'), sub: l.sessionDetailShuttle(session.shuttle))),
           ]),
           const SizedBox(height: 8),
-          const Row(children: [
-            Expanded(child: GlassInfo(label: 'Trận', value: 'Xếp hạng', sub: 'K = 32', subNum: true)),
-            SizedBox(width: 8),
-            Expanded(child: GlassInfo(label: 'Người ngoài CLB', value: 'Elo 1.250 – 1.650', sub: 'Mở đăng ký')),
+          Row(children: [
+            Expanded(child: GlassInfo(label: l.sessionDetailMatch, value: l.sessionDetailRanked, sub: 'K = 32', subNum: true)),
+            const SizedBox(width: 8),
+            Expanded(child: GlassInfo(label: l.sessionDetailGuests, value: 'Elo 1.250 – 1.650', sub: l.sessionDetailRegistrationOpen)),
           ]),
         ]),
         ),
       );
+  }
 }
 
 class _Slots extends StatelessWidget {
@@ -239,14 +251,16 @@ class _Slots extends StatelessWidget {
   final List<RosterEntry> roster;
   final int capacity, inCount;
   @override
-  Widget build(BuildContext context) => RallyHeroCard( // .card-dark !p-4 (court-line motif + glows)
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return RallyHeroCard( // .card-dark !p-4 (court-line motif + glows)
         padding: const EdgeInsets.all(16),
         child: Column(children: [
           Row(children: [
             const Icon(Symbols.grid_view_rounded, color: AppColors.lime400, size: 20),
             const SizedBox(width: 6),
-            Expanded(child: Text('Slot', style: AppText.h3.copyWith(color: Colors.white, fontWeight: FontWeight.w800))),
-            RallyChip(label: '${roster.length}/$capacity · $inCount đã check-in', tone: ChipTone.glass),
+            Expanded(child: Text(l.sessionDetailSlots, style: AppText.h3.copyWith(color: Colors.white, fontWeight: FontWeight.w800))),
+            RallyChip(label: l.sessionDetailSlotsChip(roster.length, capacity, inCount), tone: ChipTone.glass),
           ]),
           const SizedBox(height: 12),
           SlotGrid(children: [
@@ -254,7 +268,7 @@ class _Slots extends StatelessWidget {
               SlotTile(
                 no: k + 1,
                 initials: roster[k].player.initials,
-                name: roster[k].player.isMe ? 'Bạn' : roster[k].player.name.split(' ').last,
+                name: roster[k].player.isMe ? l.sessionDetailYou : roster[k].player.name.split(' ').last,
                 elo: roster[k].player.elo!,
                 tint: roster[k].player.tint,
                 me: roster[k].player.isMe,
@@ -262,27 +276,28 @@ class _Slots extends StatelessWidget {
                 star: roster[k].player.role == ClubRole.chairman,
                 onTap: () {
                   final p = roster[k].player;
-                  showRallyToast(context, '${p.name} · ${p.tier} · ${fmtElo(p.elo!)} Elo${roster[k].checkedIn ? ' · đã check-in' : ''}', icon: Symbols.person_rounded);
+                  showRallyToast(context, '${p.name} · ${p.tier} · ${fmtElo(p.elo!)} Elo${roster[k].checkedIn ? l.sessionDetailCheckedInSuffix : ''}', icon: Symbols.person_rounded);
                 },
               ),
             for (var k = roster.length; k < capacity; k++)
-              EmptySlotTile(no: k + 1, label: 'Mời bạn', onTap: () => showRallyToast(context, 'Đã sao chép link mời vào slot #${k + 1}', icon: Symbols.person_add_rounded)),
+              EmptySlotTile(no: k + 1, label: l.sessionDetailInviteFriend, onTap: () => showRallyToast(context, l.sessionDetailSlotInviteCopied('${k + 1}'), icon: Symbols.person_add_rounded)),
           ]),
           const SizedBox(height: 12),
           DefaultTextStyle.merge(
             style: AppText.small.copyWith(color: Colors.white54, fontSize: 11, height: 1.5),
             child: Wrap(spacing: 12, runSpacing: 4, children: [
-              Row(mainAxisSize: MainAxisSize.min, children: [Container(width: 12, height: 12, decoration: const BoxDecoration(color: AppColors.lime400, shape: BoxShape.circle)), const SizedBox(width: 4), const Text('Đã check-in')]),
-              const Row(mainAxisSize: MainAxisSize.min, children: [Icon(Symbols.star_rounded, size: 14, color: AppColors.gold400, fill: 1), SizedBox(width: 4), Text('Chủ nhiệm')]),
+              Row(mainAxisSize: MainAxisSize.min, children: [Container(width: 12, height: 12, decoration: const BoxDecoration(color: AppColors.lime400, shape: BoxShape.circle)), const SizedBox(width: 4), Text(l.sessionDetailCheckedIn)]),
+              Row(mainAxisSize: MainAxisSize.min, children: [const Icon(Symbols.star_rounded, size: 14, color: AppColors.gold400, fill: 1), const SizedBox(width: 4), Text(l.sessionDetailChairman)]),
               Row(mainAxisSize: MainAxisSize.min, children: [
                 const SizedBox(width: 12, height: 12, child: CustomPaint(painter: DashedRRectPainter(color: AppColors.lime400, radius: 6, strokeWidth: 1, dash: 2, gap: 2))),
                 const SizedBox(width: 4),
-                const Text('Slot trống'),
+                Text(l.sessionDetailEmptySlot),
               ]),
             ]),
           ),
         ]),
       );
+  }
 }
 
 class _QrCta extends StatefulWidget {
@@ -331,14 +346,14 @@ class _QrCtaState extends State<_QrCta> with SingleTickerProviderStateMixin {
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
-                  Text('Mời bằng QR', style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w800)),
+                  Text(context.l10n.sessionDetailInviteQr, style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w800)),
                   const SizedBox(width: 6),
-                  const RallyChip(label: 'Còn 1 slot', tone: ChipTone.limeSoft),
+                  RallyChip(label: context.l10n.sessionDetailOneSlotLeft, tone: ChipTone.limeSoft),
                 ]),
                 Text.rich(TextSpan(style: AppText.small, children: [
-                  const TextSpan(text: 'Mã '),
+                  TextSpan(text: context.l10n.sessionDetailCodePrefix),
                   TextSpan(text: Canon.tonight.inviteCode, style: AppText.num(12, color: AppColors.ink900)),
-                  const TextSpan(text: ' · người chơi quét và tự giữ slot'),
+                  TextSpan(text: context.l10n.sessionDetailCodeSuffix),
                 ])),
               ]),
             ),
@@ -355,12 +370,14 @@ class _Roster extends StatelessWidget {
   final int n, cap;
   final ValueChanged<String> onTab;
   @override
-  Widget build(BuildContext context) => RallyCard(
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return RallyCard(
         child: Column(children: [
           RichSegmented<String>(
             segments: [
-              ('reg', null, 'Đã đăng ký', _CountChip('$n/$cap', court: true)),
-              ('wait', null, 'Hàng chờ', const _CountChip('0')),
+              ('reg', null, l.sessionDetailRegistered, _CountChip('$n/$cap', court: true)),
+              ('wait', null, l.sessionDetailWaitlist, const _CountChip('0')),
             ],
             value: tab,
             onChanged: onTab,
@@ -378,25 +395,26 @@ class _Roster extends StatelessWidget {
                     child: Column(children: [
                       const IconTile(icon: Symbols.hourglass_empty_rounded, bg: AppColors.lime100, fg: AppColors.limeText, size: 56),
                       const SizedBox(height: 8),
-                      Text('Chưa ai trong hàng chờ', style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w700)),
+                      Text(l.sessionDetailWaitlistEmpty, style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w700)),
                       const SizedBox(height: 4),
                       ConstrainedBox(
                         constraints: const BoxConstraints(maxWidth: 280),
-                        child: Text('Khi đủ 8 slot, người đăng ký sau sẽ vào hàng chờ (tối đa 4) và tự động lên theo thứ tự khi có người hủy.', style: AppText.small, textAlign: TextAlign.center),
+                        child: Text(l.sessionDetailWaitlistEmptyHint, style: AppText.small, textAlign: TextAlign.center),
                       ),
                       const SizedBox(height: 10),
                       RallyButton(
-                        label: 'Báo cho tôi',
+                        label: l.sessionDetailNotifyMe,
                         icon: Symbols.notifications_rounded,
                         variant: ButtonVariant.ghost,
                         size: ButtonSize.sm,
-                        onPressed: () => showRallyToast(context, 'Đã bật thông báo khi có người vào hàng chờ', icon: Symbols.notifications_active_rounded),
+                        onPressed: () => showRallyToast(context, l.sessionDetailNotifyMeToast, icon: Symbols.notifications_active_rounded),
                       ),
                     ]),
                   ),
           ),
         ]),
       );
+  }
 }
 
 class _Venue extends StatelessWidget {
@@ -423,11 +441,11 @@ class _Venue extends StatelessWidget {
           const SizedBox(height: 12),
           MiniMap(
             action: RallyButton(
-              label: 'Chỉ đường',
+              label: context.l10n.sessionDetailDirections,
               icon: Symbols.near_me_rounded,
               variant: ButtonVariant.ink,
               size: ButtonSize.sm,
-              onPressed: () => showRallyToast(context, 'Mở Google Maps chỉ đường tới Sân Tân Phong', icon: Symbols.near_me_rounded),
+              onPressed: () => showRallyToast(context, context.l10n.sessionDetailOpenMaps('Sân Tân Phong'), icon: Symbols.near_me_rounded),
             ),
           ),
         ]),
@@ -440,16 +458,17 @@ class _Cost extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final total = session.totalCost;
+    final l = context.l10n;
     final parts = [
-      (AppColors.court600, AppColors.court600, 'Tiền sân', '2 sân × 2 giờ × 120.000', session.costCourt),
-      (AppColors.lime400, AppColors.lime500, 'Cầu ${session.shuttle}', null, session.costShuttle),
-      (AppColors.gold400, AppColors.gold400, 'Nước uống', null, session.costWater),
+      (AppColors.court600, AppColors.court600, l.sessionDetailCourtFee, l.sessionDetailCourtFormula(2, 2, '120.000'), session.costCourt),
+      (AppColors.lime400, AppColors.lime500, l.sessionDetailShuttle(session.shuttle), null, session.costShuttle),
+      (AppColors.gold400, AppColors.gold400, l.sessionDetailWater, null, session.costWater),
     ];
     final maxPart = session.costCourt;
     final n = session.capacity;
     return RallyCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const SectionHeader(title: 'Minh bạch chi phí', icon: Symbols.receipt_long_rounded, trailing: RallyChip(label: 'Tất toán sau buổi', tone: ChipTone.limeSoft)),
+        SectionHeader(title: l.sessionDetailCostTransparency, icon: Symbols.receipt_long_rounded, trailing: RallyChip(label: l.sessionDetailSettleAfter, tone: ChipTone.limeSoft)),
         ClipRRect(
           borderRadius: BorderRadius.circular(99),
           child: Container(
@@ -498,15 +517,15 @@ class _Cost extends StatelessWidget {
         RallyCard(
           tone: CardTone.soft,
           child: Column(children: [
-            _line('Tổng chi phí', Text(fmtMoney(total), style: AppText.num(13))),
+            _line(l.sessionDetailTotalCost, Text(fmtMoney(total), style: AppText.num(13))),
             const SizedBox(height: 6),
-            _line('Quỹ CLB bù', Text('− ${fmtMoney(session.subsidy)}', style: AppText.num(13, color: AppColors.limeText))),
+            _line(l.sessionDetailClubSubsidy, Text('− ${fmtMoney(session.subsidy)}', style: AppText.num(13, color: AppColors.limeText))),
             const Divider(height: 16, color: AppColors.line),
             Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('Mỗi người', style: AppText.bodyStrong.copyWith(fontSize: 13, fontWeight: FontWeight.w700, height: 1.5)),
-                  Text('${fmtInt(total - session.subsidy)} / $n slot', style: AppText.num(11, weight: FontWeight.w500, color: AppColors.muted)),
+                  Text(l.sessionDetailPerPerson, style: AppText.bodyStrong.copyWith(fontSize: 13, fontWeight: FontWeight.w700, height: 1.5)),
+                  Text(l.sessionDetailPerSlot(fmtInt(total - session.subsidy), n), style: AppText.num(11, weight: FontWeight.w500, color: AppColors.muted)),
                 ]),
               ),
               CountUpText(value: session.feePerPerson(n), money: true, style: AppText.num(24, color: AppColors.court600)),
@@ -515,17 +534,17 @@ class _Cost extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         Text.rich(TextSpan(style: AppText.small, children: [
-          const TextSpan(text: 'Chia theo số người đã check-in, trừ vào số dư của bạn trong quỹ hoặc trả qua VietQR. Hủy trước '),
-          TextSpan(text: '15:30 hôm nay', style: AppText.smallStrong),
-          const TextSpan(text: ' (4 tiếng) không mất phí.'),
+          TextSpan(text: l.sessionDetailSplitPrefix),
+          TextSpan(text: l.sessionDetailSplitDeadline, style: AppText.smallStrong),
+          TextSpan(text: l.sessionDetailSplitSuffix),
         ])),
         const SizedBox(height: 12),
-        RallyButton(label: 'Nạp quỹ / Thanh toán VietQR', icon: Symbols.qr_code_2_rounded, variant: ButtonVariant.outline, expand: true, onPressed: () => context.push('/clubs/smashers-q7/fund/topup')),
+        RallyButton(label: l.sessionDetailTopUp, icon: Symbols.qr_code_2_rounded, variant: ButtonVariant.outline, expand: true, onPressed: () => context.push('/clubs/smashers-q7/fund/topup')),
       ]),
     );
   }
 
-  Widget _line(String l, Widget v) => Row(children: [Expanded(child: Text(l, style: AppText.small.copyWith(fontSize: 13, height: 1.5))), v]);
+  Widget _line(String label, Widget v) => Row(children: [Expanded(child: Text(label, style: AppText.small.copyWith(fontSize: 13, height: 1.5))), v]);
 }
 
 class _Dock extends StatelessWidget {
@@ -533,7 +552,9 @@ class _Dock extends StatelessWidget {
   final bool checking, checkedIn;
   final VoidCallback onCancel, onCheckIn;
   @override
-  Widget build(BuildContext context) => Padding(
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return Padding(
         padding: EdgeInsets.zero,
         child: Container(
           padding: const EdgeInsets.all(12),
@@ -545,29 +566,30 @@ class _Dock extends StatelessWidget {
           child: Row(children: [
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                const Kicker('Trạng thái của bạn'),
+                Kicker(l.sessionDetailYourStatus),
                 AnimatedSwitcher(
                   duration: AppMotion.base,
                   child: Row(key: ValueKey(checkedIn), children: [
                     Container(width: 8, height: 8, decoration: BoxDecoration(color: checkedIn ? AppColors.lime500 : AppColors.court600, shape: BoxShape.circle)),
                     const SizedBox(width: 6),
-                    Flexible(child: Text(checkedIn ? 'Có mặt tại sân · slot #4' : 'Đã giữ slot #4', style: AppText.bodyStrong.copyWith(fontSize: 13.5, fontWeight: FontWeight.w800, height: 1.5), overflow: TextOverflow.ellipsis)),
+                    Flexible(child: Text(checkedIn ? l.sessionDetailPresent('4') : l.sessionDetailHeld('4'), style: AppText.bodyStrong.copyWith(fontSize: 13.5, fontWeight: FontWeight.w800, height: 1.5), overflow: TextOverflow.ellipsis)),
                   ]),
                 ),
               ]),
             ),
-            RallyButton(label: 'Hủy vé', variant: ButtonVariant.ghost, size: ButtonSize.sm, onPressed: onCancel),
+            RallyButton(label: l.sessionDetailCancelTicket, variant: ButtonVariant.ghost, size: ButtonSize.sm, onPressed: onCancel),
             const SizedBox(width: 8),
             AnimatedSwitcher(
               duration: AppMotion.base,
               transitionBuilder: (c, a) => ScaleTransition(scale: CurvedAnimation(parent: a, curve: AppMotion.spring), child: c),
               child: checkedIn
-                  ? RallyButton(key: const ValueKey('done'), label: 'Đã check-in', icon: Symbols.where_to_vote_rounded, variant: ButtonVariant.lime, size: ButtonSize.sm, onPressed: onCheckIn)
-                  : RallyButton(key: const ValueKey('ci'), label: checking ? 'Đang định vị…' : 'Check-in', icon: Symbols.near_me_rounded, size: ButtonSize.sm, loading: checking, onPressed: onCheckIn),
+                  ? RallyButton(key: const ValueKey('done'), label: l.sessionDetailCheckedIn, icon: Symbols.where_to_vote_rounded, variant: ButtonVariant.lime, size: ButtonSize.sm, onPressed: onCheckIn)
+                  : RallyButton(key: const ValueKey('ci'), label: checking ? l.sessionDetailLocating : l.sessionDetailCheckIn, icon: Symbols.near_me_rounded, size: ButtonSize.sm, loading: checking, onPressed: onCheckIn),
             ),
           ]),
         ),
       );
+  }
 }
 
 class _CountChip extends StatelessWidget {
@@ -623,7 +645,7 @@ class _RosterRow extends StatelessWidget {
                       width: 40,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(color: AppColors.court100, borderRadius: BorderRadius.circular(99)),
-                      child: Text('Bạn', style: AppText.smallStrong.copyWith(fontSize: 11.5, color: AppColors.court700)),
+                      child: Text(context.l10n.sessionDetailYou, style: AppText.smallStrong.copyWith(fontSize: 11.5, color: AppColors.court700)),
                     ),
                   ],
                   if (role != null) ...[
@@ -644,8 +666,8 @@ class _RosterRow extends StatelessWidget {
             duration: AppMotion.base,
             transitionBuilder: (c, a) => ScaleTransition(scale: CurvedAnimation(parent: a, curve: AppMotion.spring), child: c),
             child: entry.checkedIn
-                ? const FlatChip(key: ValueKey('in'), label: 'Đã check-in', icon: Symbols.where_to_vote_rounded, filledIcon: true, bg: AppColors.lime100, fg: AppColors.limeText)
-                : const FlatChip(key: ValueKey('reg'), label: 'Đã đăng ký'),
+                ? FlatChip(key: const ValueKey('in'), label: context.l10n.sessionDetailCheckedIn, icon: Symbols.where_to_vote_rounded, filledIcon: true, bg: AppColors.lime100, fg: AppColors.limeText)
+                : FlatChip(key: const ValueKey('reg'), label: context.l10n.sessionDetailRegistered),
           ),
         ]),
       ),

@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/mock/canon.dart';
 import '../../../core/mock/providers.dart';
 import '../../../core/ui/ui.dart';
+import '../../../l10n/l10n.dart';
 import '../data/club_mock.dart';
 import 'widgets/club_controls.dart';
 import 'widgets/club_monogram.dart';
@@ -48,7 +49,7 @@ class _ClubsScreenState extends ConsumerState<ClubsScreen> {
   void _setMain(ClubSummary c) {
     HapticFeedback.mediumImpact();
     setState(() => _mainId = c.id);
-    showRallyToast(context, 'Đã đặt ${c.name.replaceFirst('CLB ', '')} làm CLB chính', icon: Symbols.verified_rounded);
+    showRallyToast(context, context.l10n.clubsSetMainToast(c.name.replaceFirst('CLB ', '')), icon: Symbols.verified_rounded);
   }
 
   void _withdraw(MyPendingRequest r) => setState(() => _removing[r.id] = 1);
@@ -71,7 +72,7 @@ class _ClubsScreenState extends ConsumerState<ClubsScreen> {
       _pending.removeWhere((r) => r.id == id);
       _invites.removeWhere((i) => i.id == id);
     });
-    if (req != null) showRallyToast(context, 'Đã rút yêu cầu vào ${req.name}', icon: Symbols.undo_rounded);
+    if (req != null) showRallyToast(context, context.l10n.clubsWithdrawnToast(req.name), icon: Symbols.undo_rounded);
     if (inv != null && _accepting == inv.id) {
       setState(() {
         _accepting = null;
@@ -79,9 +80,9 @@ class _ClubsScreenState extends ConsumerState<ClubsScreen> {
         _joined.insert(0, ClubSummary(id: inv.id, name: inv.name, monogram: inv.mono, members: inv.members + 1, chairman: inv.fromName, schedule: 'Buổi tối', venue: inv.area, fund: 0, myRole: ClubRole.member));
         _tab = _Tab.joined;
       });
-      showRallyToast(context, 'Chào mừng bạn đến ${inv.name}!', icon: Symbols.celebration_rounded);
+      showRallyToast(context, context.l10n.clubsWelcomeToast(inv.name), icon: Symbols.celebration_rounded);
     } else if (inv != null) {
-      showRallyToast(context, 'Đã từ chối lời mời của ${inv.name}', icon: Symbols.close_rounded);
+      showRallyToast(context, context.l10n.clubsDeclinedToast(inv.name), icon: Symbols.close_rounded);
     }
   }
 
@@ -95,7 +96,12 @@ class _ClubsScreenState extends ConsumerState<ClubsScreen> {
       // `section.flex-col.gap-3`: segmented (`.seg-4`) + panel + hint.
       Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         ClubSegmented<_Tab>(
-          segments: const {_Tab.managed: 'Đang quản lý', _Tab.joined: 'Đã tham gia', _Tab.pending: 'Chờ duyệt', _Tab.invites: 'Lời mời'},
+          segments: {
+            _Tab.managed: context.l10n.clubsTabManaged,
+            _Tab.joined: context.l10n.clubsTabJoined,
+            _Tab.pending: context.l10n.commonPendingApproval,
+            _Tab.invites: context.l10n.clubsTabInvites,
+          },
           badges: {_Tab.pending: _pending.length, _Tab.invites: _invites.length},
           value: _tab,
           fontSize: 12,
@@ -108,7 +114,7 @@ class _ClubsScreenState extends ConsumerState<ClubsScreen> {
           Row(mainAxisAlignment: MainAxisAlignment.center, children: [
             const Icon(Symbols.touch_app_rounded, size: 16, color: AppColors.muted),
             const SizedBox(width: 4),
-            Flexible(child: Text('Nhấn giữ thẻ CLB để đặt làm CLB chính', textAlign: TextAlign.center, style: AppText.small.copyWith(fontSize: 11.5))),
+            Flexible(child: Text(context.l10n.clubsLongPressHint, textAlign: TextAlign.center, style: AppText.small.copyWith(fontSize: 11.5))),
           ]),
         ],
       ]),
@@ -119,10 +125,10 @@ class _ClubsScreenState extends ConsumerState<ClubsScreen> {
       child: RallyPage(
       appBar: RallyAppBar(
         kicker: '${me.name} · ${me.tier}',
-        title: 'CLB của tôi',
+        title: context.l10n.clubsTitle,
         actions: [
-          RallyIconButton(icon: Symbols.qr_code_scanner_rounded, tooltip: 'Quét QR', onPressed: () => context.push('/scan')),
-          RallyIconButton(icon: Symbols.notifications_rounded, tooltip: 'Thông báo', badge: true, onPressed: () => context.go('/notifications')),
+          RallyIconButton(icon: Symbols.qr_code_scanner_rounded, tooltip: context.l10n.clubsScanQr, onPressed: () => context.push('/scan')),
+          RallyIconButton(icon: Symbols.notifications_rounded, tooltip: context.l10n.commonNotifications, badge: true, onPressed: () => context.go('/notifications')),
         ],
       ),
       children: [
@@ -219,8 +225,8 @@ class _ClubsScreenState extends ConsumerState<ClubsScreen> {
                 height: 42,
                 child: IconButton(
                   padding: EdgeInsets.zero,
-                  tooltip: 'Tuỳ chọn',
-                  onPressed: () => showRallyToast(context, 'Nhấn giữ thẻ để đặt làm CLB chính', icon: Symbols.touch_app_rounded),
+                  tooltip: context.l10n.commonOptions,
+                  onPressed: () => showRallyToast(context, context.l10n.clubsLongPressCardHint, icon: Symbols.touch_app_rounded),
                   icon: const Icon(Symbols.more_vert_rounded, size: 22, weight: 500, color: AppColors.ink900),
                 ),
               ),
@@ -234,12 +240,12 @@ class _ClubsScreenState extends ConsumerState<ClubsScreen> {
         child: Row(children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Lịch cố định', style: AppText.small.copyWith(fontSize: 11, height: 1.5, fontWeight: FontWeight.w600)),
+              Text(context.l10n.clubsFixedSchedule, style: AppText.small.copyWith(fontSize: 11, height: 1.5, fontWeight: FontWeight.w600)),
               Wrap(crossAxisAlignment: WrapCrossAlignment.center, children: [Text(schedule, style: AppText.label.copyWith(height: 1.5)), scheduleTrail]),
             ]),
           ),
           Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-            Text('Quỹ CLB', style: AppText.small.copyWith(fontSize: 11, height: 1.5, fontWeight: FontWeight.w600)),
+            Text(context.l10n.clubsFund, style: AppText.small.copyWith(fontSize: 11, height: 1.5, fontWeight: FontWeight.w600)),
             Text(fmtMoney(fund), style: AppText.num(15, color: AppColors.court600, height: 1.5)),
           ]),
         ]),
@@ -247,7 +253,7 @@ class _ClubsScreenState extends ConsumerState<ClubsScreen> {
 
   List<Widget> _mainChip(ClubSummary c) => [
         if (c.id == _mainId)
-          const ClubChip(label: 'CLB chính', tone: ChipTone.court, leading: Icon(Symbols.verified_rounded, fill: 1, size: 14, color: AppColors.court600)).animate(key: ValueKey('main-${c.id}')).scaleXY(begin: .5, end: 1, duration: 450.ms, curve: AppMotion.spring),
+          ClubChip(label: context.l10n.clubsMainChip, tone: ChipTone.court, leading: const Icon(Symbols.verified_rounded, fill: 1, size: 14, color: AppColors.court600)).animate(key: ValueKey('main-${c.id}')).scaleXY(begin: .5, end: 1, duration: 450.ms, curve: AppMotion.spring),
       ];
 
   Widget _smashersCard(ClubSummary c) => _shell(
@@ -257,9 +263,9 @@ class _ClubsScreenState extends ConsumerState<ClubsScreen> {
           _head(
             mono: 'SQ7',
             palette: MonoPalettes.lime,
-            chips: [const ClubChip(label: 'Ban chuyên môn', tone: ChipTone.gold, leading: Icon(Symbols.workspace_premium_rounded, fill: 1, size: 14, color: AppColors.goldText)), ..._mainChip(c)],
+            chips: [ClubChip(label: context.l10n.clubsRoleCommittee, tone: ChipTone.gold, leading: const Icon(Symbols.workspace_premium_rounded, fill: 1, size: 14, color: AppColors.goldText)), ..._mainChip(c)],
             name: c.name,
-            meta: [(Symbols.groups_rounded, '${c.members} thành viên'), (Symbols.location_on_rounded, c.venue)],
+            meta: [(Symbols.groups_rounded, context.l10n.clubsMemberCount(c.members)), (Symbols.location_on_rounded, c.venue)],
           ),
           const SizedBox(height: 12),
           _softGrid(c.schedule, const SizedBox.shrink(), c.fund),
@@ -267,12 +273,12 @@ class _ClubsScreenState extends ConsumerState<ClubsScreen> {
           Row(children: [
             Expanded(
               child: Wrap(spacing: 8, runSpacing: 8, children: [
-                _Todo(n: Canon.expenses.length, label: 'phiếu chi', onTap: () => context.push('/clubs/${c.id}/fund/approvals')),
-                _Todo(n: 1, label: 'yêu cầu', court: true, onTap: () => context.go('/clubs/${c.id}/members')),
+                _Todo(n: Canon.expenses.length, label: context.l10n.clubsTodoExpenses, onTap: () => context.push('/clubs/${c.id}/fund/approvals')),
+                _Todo(n: 1, label: context.l10n.clubsTodoRequests, court: true, onTap: () => context.go('/clubs/${c.id}/members')),
               ]),
             ),
             const SizedBox(width: 8),
-            RallyButton(label: 'Mời', icon: Symbols.qr_code_2_rounded, variant: ButtonVariant.ghost, size: ButtonSize.sm, onPressed: () => context.push('/clubs/${c.id}/invite')),
+            RallyButton(label: context.l10n.clubsInvite, icon: Symbols.qr_code_2_rounded, variant: ButtonVariant.ghost, size: ButtonSize.sm, onPressed: () => context.push('/clubs/${c.id}/invite')),
           ]),
         ]),
       );
@@ -281,18 +287,18 @@ class _ClubsScreenState extends ConsumerState<ClubsScreen> {
     final (sched, time) = ('T2 · T4 · T6', '06:00');
     return _shell(
       club: c,
-      onTap: () => showRallyToast(context, '${c.name} — trang CLB này có ở bản sau', icon: Symbols.groups_rounded),
+      onTap: () => showRallyToast(context, context.l10n.clubsPageComingSoon(c.name), icon: Symbols.groups_rounded),
       child: Column(children: [
         _head(
           mono: 'PMH',
           palette: MonoPalettes.gold,
           chips: [
-            const ClubChip(label: 'Chủ nhiệm', tone: ChipTone.ink, leading: Icon(Symbols.shield_person_rounded, fill: 1, size: 14, color: AppColors.lime400)),
+            ClubChip(label: context.l10n.clubsRoleChairman, tone: ChipTone.ink, leading: const Icon(Symbols.shield_person_rounded, fill: 1, size: 14, color: AppColors.lime400)),
             const ClubChip(label: 'Lập 10/2026'),
             ..._mainChip(c),
           ],
           name: c.name,
-          meta: [(Symbols.groups_rounded, '${c.members} thành viên'), (Symbols.location_on_rounded, c.venue)],
+          meta: [(Symbols.groups_rounded, context.l10n.clubsMemberCount(c.members)), (Symbols.location_on_rounded, c.venue)],
         ),
         const SizedBox(height: 12),
         _softGrid(sched, Text(' $time', style: AppText.num(13, color: AppColors.muted, height: 1.5)), c.fund),
@@ -300,12 +306,12 @@ class _ClubsScreenState extends ConsumerState<ClubsScreen> {
         Row(children: [
           Expanded(
             child: Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
-              _Todo(n: 3, label: 'yêu cầu', court: true, onTap: () => showRallyToast(context, '3 yêu cầu vào ${c.name} — duyệt ở trang Thành viên của CLB', icon: Symbols.how_to_reg_rounded)),
-              const ClubChip(label: 'Chế độ Duyệt', icon: Symbols.lock_person_rounded),
+              _Todo(n: 3, label: context.l10n.clubsTodoRequests, court: true, onTap: () => showRallyToast(context, context.l10n.clubsRequestsToast(3, c.name), icon: Symbols.how_to_reg_rounded)),
+              ClubChip(label: context.l10n.clubsApprovalMode, icon: Symbols.lock_person_rounded),
             ]),
           ),
           const SizedBox(width: 8),
-          RallyButton(label: 'Mời', icon: Symbols.qr_code_2_rounded, variant: ButtonVariant.ghost, size: ButtonSize.sm, onPressed: () => context.push('/clubs/${c.id}/invite')),
+          RallyButton(label: context.l10n.clubsInvite, icon: Symbols.qr_code_2_rounded, variant: ButtonVariant.ghost, size: ButtonSize.sm, onPressed: () => context.push('/clubs/${c.id}/invite')),
         ]),
       ]),
     );
@@ -313,14 +319,14 @@ class _ClubsScreenState extends ConsumerState<ClubsScreen> {
 
   Widget _itCard(ClubSummary c) => _shell(
         club: c,
-        onTap: () => showRallyToast(context, '${c.name} — trang CLB này có ở bản sau', icon: Symbols.groups_rounded),
+        onTap: () => showRallyToast(context, context.l10n.clubsPageComingSoon(c.name), icon: Symbols.groups_rounded),
         child: Column(children: [
           _head(
             mono: 'IT',
             palette: MonoPalettes.ink,
-            chips: [const ClubChip(label: 'Thành viên'), const ClubChip(label: 'Quỹ: chỉ xem', tone: ChipTone.outline), ..._mainChip(c)],
+            chips: [ClubChip(label: context.l10n.commonMembers), ClubChip(label: context.l10n.clubsFundReadOnly, tone: ChipTone.outline), ..._mainChip(c)],
             name: c.name,
-            meta: [(Symbols.groups_rounded, '${c.members} thành viên'), (Symbols.person_rounded, 'CN: ${c.chairman}')],
+            meta: [(Symbols.groups_rounded, context.l10n.clubsMemberCount(c.members)), (Symbols.person_rounded, context.l10n.clubsChairmanShort(c.chairman))],
           ),
           const SizedBox(height: 12),
           _softGrid('Thứ 7', Text(' 08:00', style: AppText.num(13, color: AppColors.muted, height: 1.5)), c.fund),
@@ -329,11 +335,11 @@ class _ClubsScreenState extends ConsumerState<ClubsScreen> {
             const Expanded(child: ClubChip(label: 'Buổi tới: Thứ 7 22/11', icon: Symbols.event_available_rounded, tone: ChipTone.limeSoft)),
             const SizedBox(width: 8),
             RallyButton(
-              label: 'Chia sẻ',
+              label: context.l10n.commonShare,
               icon: Symbols.ios_share_rounded,
               variant: ButtonVariant.ghost,
               size: ButtonSize.sm,
-              onPressed: () => showRallyToast(context, 'Đã sao chép link giới thiệu ${c.name}', icon: Symbols.link_rounded),
+              onPressed: () => showRallyToast(context, context.l10n.clubsReferralCopied(c.name), icon: Symbols.link_rounded),
             ),
           ]),
         ]),
@@ -342,14 +348,14 @@ class _ClubsScreenState extends ConsumerState<ClubsScreen> {
   Widget _newJoinedCard(ClubSummary c) => _shell(
         club: c,
         highlightNew: true,
-        onTap: () => showRallyToast(context, '${c.name} — trang CLB này có ở bản sau', icon: Symbols.groups_rounded),
+        onTap: () => showRallyToast(context, context.l10n.clubsPageComingSoon(c.name), icon: Symbols.groups_rounded),
         child: Column(children: [
           _head(
             mono: c.monogram,
             palette: MonoPalettes.night,
-            chips: [const ClubChip(label: 'Thành viên'), const ClubChip(label: 'Mới vào', tone: ChipTone.limeSoft, leading: Icon(Symbols.celebration_rounded, fill: 1, size: 14, color: AppColors.limeText)), ..._mainChip(c)],
+            chips: [ClubChip(label: context.l10n.commonMembers), ClubChip(label: context.l10n.clubsNewcomer, tone: ChipTone.limeSoft, leading: const Icon(Symbols.celebration_rounded, fill: 1, size: 14, color: AppColors.limeText)), ..._mainChip(c)],
             name: c.name,
-            meta: [(Symbols.groups_rounded, '${c.members} thành viên'), (Symbols.person_rounded, 'Mời bởi ${c.chairman}')],
+            meta: [(Symbols.groups_rounded, context.l10n.clubsMemberCount(c.members)), (Symbols.person_rounded, context.l10n.clubsInvitedBy(c.chairman))],
             more: false,
           ),
           const SizedBox(height: 12),
@@ -358,7 +364,7 @@ class _ClubsScreenState extends ConsumerState<ClubsScreen> {
             child: Row(children: [
               const Icon(Symbols.event_repeat_rounded, size: 18, color: AppColors.court600),
               const SizedBox(width: 8),
-              Expanded(child: Text('Bạn sẽ nhận lịch buổi và xem quỹ ở chế độ chỉ đọc.', style: AppText.body.copyWith(fontSize: 12.5, color: AppColors.ink700))),
+              Expanded(child: Text(context.l10n.clubsNewcomerNote, style: AppText.body.copyWith(fontSize: 12.5, color: AppColors.ink700))),
             ]),
           ),
         ]),
@@ -366,14 +372,14 @@ class _ClubsScreenState extends ConsumerState<ClubsScreen> {
 
   Widget _pendingCard(MyPendingRequest r) => _shell(
         club: null,
-        onTap: () => showRallyToast(context, '${r.name} — đang chờ chủ nhiệm duyệt', icon: Symbols.hourglass_top_rounded),
+        onTap: () => showRallyToast(context, context.l10n.clubsPendingToast(r.name), icon: Symbols.hourglass_top_rounded),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           _head(
             mono: r.mono,
             palette: r.palette,
-            chips: const [ClubChip(label: 'Chờ duyệt', icon: Symbols.hourglass_top_rounded, tone: ChipTone.gold)],
+            chips: [ClubChip(label: context.l10n.commonPendingApproval, icon: Symbols.hourglass_top_rounded, tone: ChipTone.gold)],
             name: r.name,
-            meta: [(Symbols.groups_rounded, '${r.members} thành viên'), (Symbols.location_on_rounded, r.place)],
+            meta: [(Symbols.groups_rounded, context.l10n.clubsMemberCount(r.members)), (Symbols.location_on_rounded, r.place)],
             more: false,
           ),
           const SizedBox(height: 12),
@@ -381,16 +387,16 @@ class _ClubsScreenState extends ConsumerState<ClubsScreen> {
             tone: CardTone.soft,
             padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
             child: _MiniTimeline(items: [
-              (_Dot.done, 'Đã gửi yêu cầu', ' · ${r.sentAt}'),
-              (_Dot.now, 'Chờ chủ nhiệm hoặc người được uỷ quyền duyệt', ''),
-              (_Dot.todo, '', 'Tự hết hạn nếu chưa duyệt · ${r.expiresAt}'),
+              (_Dot.done, context.l10n.clubsRequestSent, ' · ${r.sentAt}'),
+              (_Dot.now, context.l10n.clubsAwaitingChairman, ''),
+              (_Dot.todo, '', context.l10n.clubsAutoExpire(r.expiresAt)),
             ]),
           ),
           const SizedBox(height: 12),
           Row(children: [
-            Expanded(child: Text('Chế độ Duyệt', style: AppText.small)),
+            Expanded(child: Text(context.l10n.clubsApprovalMode, style: AppText.small)),
             const SizedBox(width: 8),
-            RallyButton(label: 'Rút yêu cầu', icon: Symbols.undo_rounded, variant: ButtonVariant.dangerSoft, size: ButtonSize.sm, onPressed: () => _withdraw(r)),
+            RallyButton(label: context.l10n.clubsWithdrawRequest, icon: Symbols.undo_rounded, variant: ButtonVariant.dangerSoft, size: ButtonSize.sm, onPressed: () => _withdraw(r)),
           ]),
         ]),
       );
@@ -404,7 +410,7 @@ class _ClubsScreenState extends ConsumerState<ClubsScreen> {
             Expanded(
               child: Text.rich(TextSpan(style: AppText.small.copyWith(fontWeight: FontWeight.w600), children: [
                 TextSpan(text: i.fromName, style: AppText.smallStrong),
-                TextSpan(text: ' mời bạn · ${i.date}'),
+                TextSpan(text: context.l10n.clubsInvitedYouOn(i.date)),
               ])),
             ),
           ]),
@@ -414,19 +420,19 @@ class _ClubsScreenState extends ConsumerState<ClubsScreen> {
             palette: i.palette,
             chips: const [],
             name: i.name,
-            meta: [(Symbols.groups_rounded, '${i.members} thành viên'), (Symbols.dark_mode_rounded, 'Chơi buổi tối'), (Symbols.location_on_rounded, i.area)],
+            meta: [(Symbols.groups_rounded, context.l10n.clubsMemberCount(i.members)), (Symbols.dark_mode_rounded, 'Chơi buổi tối'), (Symbols.location_on_rounded, i.area)],
             more: false,
           ),
           const SizedBox(height: 12),
           RallyCard(tone: CardTone.soft, child: Text(i.quote, style: AppText.body.copyWith(fontSize: 13, color: AppColors.ink700))),
           const SizedBox(height: 12),
           Row(children: [
-            Expanded(flex: 10, child: RallyButton(label: 'Từ chối', icon: Symbols.close_rounded, variant: ButtonVariant.ghost, onPressed: _accepting == null ? () => _decline(i) : null)),
+            Expanded(flex: 10, child: RallyButton(label: context.l10n.commonReject, icon: Symbols.close_rounded, variant: ButtonVariant.ghost, onPressed: _accepting == null ? () => _decline(i) : null)),
             const SizedBox(width: 8),
             Expanded(
               flex: 16,
               child: RallyButton(
-                label: _accepting == i.id ? 'Đang vào…' : 'Chấp nhận',
+                label: _accepting == i.id ? context.l10n.clubsJoining : context.l10n.clubsAccept,
                 icon: Symbols.check_rounded,
                 loading: _accepting == i.id,
                 onPressed: _accepting == null ? () => _accept(i) : null,
@@ -449,10 +455,10 @@ class _Summary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tiles = <(_Tab, String, Color)>[
-      (_Tab.managed, 'Đang\nquản lý', AppColors.lime400),
-      (_Tab.joined, 'Đã\ntham gia', Colors.white),
-      (_Tab.pending, 'Chờ\nduyệt', Colors.white),
-      (_Tab.invites, 'Lời\nmời', AppColors.gold400),
+      (_Tab.managed, context.l10n.clubsSummaryManaged, AppColors.lime400),
+      (_Tab.joined, context.l10n.clubsSummaryJoined, Colors.white),
+      (_Tab.pending, context.l10n.clubsSummaryPending, Colors.white),
+      (_Tab.invites, context.l10n.clubsSummaryInvites, AppColors.gold400),
     ];
     return RallyHeroCard(
       padding: const EdgeInsets.all(16),
@@ -462,11 +468,11 @@ class _Summary extends StatelessWidget {
             flex: 0,
             child: AnimatedSwitcher(
               duration: AppMotion.base,
-              child: ClubChip(key: ValueKey(mainName), label: total == 0 ? 'Chưa chọn CLB chính' : 'CLB chính: $mainName', tone: ChipTone.glass, leading: Icon(total == 0 ? Symbols.info_rounded : Symbols.verified_rounded, fill: 1, size: 14, color: AppColors.lime400)),
+              child: ClubChip(key: ValueKey(mainName), label: total == 0 ? context.l10n.clubsNoMainClub : context.l10n.clubsMainClubName(mainName), tone: ChipTone.glass, leading: Icon(total == 0 ? Symbols.info_rounded : Symbols.verified_rounded, fill: 1, size: 14, color: AppColors.lime400)),
             ),
           ),
           const SizedBox(width: 8),
-          Expanded(child: Text(total > 0 ? 'Bạn đang ở $total CLB' : 'Chưa có CLB nào', textAlign: TextAlign.right, style: AppText.small.copyWith(fontSize: 11.5, fontWeight: FontWeight.w600, color: Colors.white60))),
+          Expanded(child: Text(total > 0 ? context.l10n.clubsYouAreIn(total) : context.l10n.clubsNoneYet, textAlign: TextAlign.right, style: AppText.small.copyWith(fontSize: 11.5, fontWeight: FontWeight.w600, color: Colors.white60))),
         ]),
         const SizedBox(height: 12),
         Row(children: [
@@ -505,9 +511,9 @@ class _Actions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final items = <(IconData, String, Color, Color, String)>[
-      (Symbols.add_circle_rounded, 'Tạo CLB', AppColors.ink900, AppColors.lime400, '/new/club'),
-      (Symbols.travel_explore_rounded, 'Tìm CLB', AppColors.court100, AppColors.court600, '/discover/clubs'),
-      (Symbols.qr_code_scanner_rounded, 'Quét QR /\nNhập mã', AppColors.lime100, AppColors.limeText, '/scan'),
+      (Symbols.add_circle_rounded, context.l10n.clubsCreate, AppColors.ink900, AppColors.lime400, '/new/club'),
+      (Symbols.travel_explore_rounded, context.l10n.clubsFind, AppColors.court100, AppColors.court600, '/discover/clubs'),
+      (Symbols.qr_code_scanner_rounded, context.l10n.clubsScanOrCodeTile, AppColors.lime100, AppColors.limeText, '/scan'),
     ];
     return IntrinsicHeight(
       child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -616,11 +622,12 @@ class _Empty extends StatelessWidget {
   final _Tab tab;
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final (icon, title, desc, cta, ctaIcon, route, primary) = switch (tab) {
-      _Tab.managed => (Symbols.shield_person_rounded, 'Bạn chưa quản lý CLB nào', 'Tạo CLB riêng, chọn sân nhà, lịch cố định và chia sẻ mã QR để mời bạn bè.', 'Tạo CLB', Symbols.add_circle_rounded, '/new/club', true),
-      _Tab.joined => (Symbols.groups_rounded, 'Chưa tham gia CLB nào', 'Tìm CLB gần bạn, cùng trình độ hoặc hợp lịch chơi.', 'Tìm CLB', Symbols.travel_explore_rounded, '/discover/clubs', true),
-      _Tab.pending => (Symbols.hourglass_empty_rounded, 'Không có yêu cầu nào đang chờ', 'Yêu cầu bạn gửi tới CLB ở chế độ Duyệt sẽ hiện ở đây. Bạn có thể rút lại bất cứ lúc nào.', 'Tìm CLB', Symbols.travel_explore_rounded, '/discover/clubs', false),
-      _Tab.invites => (Symbols.mark_email_read_rounded, 'Chưa có lời mời mới', 'Khi CLB mời bạn, lời mời sẽ hiện ở đây. Có mã từ bạn bè? Quét QR hoặc nhập mã.', 'Quét QR / Nhập mã', Symbols.qr_code_scanner_rounded, '/scan', false),
+      _Tab.managed => (Symbols.shield_person_rounded, l.clubsEmptyManagedTitle, l.clubsEmptyManagedDesc, l.clubsCreate, Symbols.add_circle_rounded, '/new/club', true),
+      _Tab.joined => (Symbols.groups_rounded, l.clubsEmptyJoinedTitle, l.clubsEmptyJoinedDesc, l.clubsFind, Symbols.travel_explore_rounded, '/discover/clubs', true),
+      _Tab.pending => (Symbols.hourglass_empty_rounded, l.clubsEmptyPendingTitle, l.clubsEmptyPendingDesc, l.clubsFind, Symbols.travel_explore_rounded, '/discover/clubs', false),
+      _Tab.invites => (Symbols.mark_email_read_rounded, l.clubsEmptyInvitesTitle, l.clubsEmptyInvitesDesc, l.clubsScanOrCode, Symbols.qr_code_scanner_rounded, '/scan', false),
     };
     return ClubCardIn(
       index: 0,

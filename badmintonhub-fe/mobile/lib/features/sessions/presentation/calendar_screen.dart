@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/mock/canon.dart';
 import '../../../core/ui/ui.dart';
+import '../../../l10n/l10n.dart';
 import '../data/sessions_mock.dart';
 import 'widgets/session_widgets.dart';
 
@@ -13,10 +14,25 @@ enum _View { week, month, list }
 
 enum _Filter { all, club, mine, slots }
 
-const _dowShort = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
-const _dowFull = ['Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy', 'Chủ nhật'];
+List<String> _dowShort(AppLocalizations l) => [
+      l.calendarDowShortMon,
+      l.calendarDowShortTue,
+      l.calendarDowShortWed,
+      l.calendarDowShortThu,
+      l.calendarDowShortFri,
+      l.calendarDowShortSat,
+      l.calendarDowShortSun,
+    ];
 String _ddmm(DateTime d) => fmtDate(d);
-String _dowF(DateTime d) => _dowFull[d.weekday - 1];
+String _dowF(AppLocalizations l, DateTime d) => switch (d.weekday) {
+      DateTime.monday => l.calendarDowMon,
+      DateTime.tuesday => l.calendarDowTue,
+      DateTime.wednesday => l.calendarDowWed,
+      DateTime.thursday => l.calendarDowThu,
+      DateTime.friday => l.calendarDowFri,
+      DateTime.saturday => l.calendarDowSat,
+      _ => l.calendarDowSun,
+    };
 DateTime _mondayOf(DateTime d) => DateTime(d.year, d.month, d.day - (d.weekday - 1));
 
 bool _match(_Filter f, CalSession s) => switch (f) {
@@ -68,6 +84,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final weekAll = [for (var i = 0; i < 7; i++) ..._on(_weekStart.add(Duration(days: i)))];
     int count(_Filter f) => weekAll.where((s) => _match(f, s)).length;
 
@@ -79,11 +96,11 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
 
     return RallyPage(
       appBar: RallyAppBar(
-        kicker: 'Tuần 47 · Tháng 11/2026',
-        title: 'Lịch đấu',
+        kicker: l.calendarKicker('47', '11/2026'),
+        title: l.calendarTitle,
         actions: [
-          RallyIconButton(icon: Symbols.search_rounded, tooltip: 'Tìm kiếm', onPressed: () => context.push('/search')),
-          RallyIconButton(icon: Symbols.notifications_rounded, tooltip: 'Thông báo', badge: true, onPressed: () => context.go('/notifications')),
+          RallyIconButton(icon: Symbols.search_rounded, tooltip: l.commonSearch, onPressed: () => context.push('/search')),
+          RallyIconButton(icon: Symbols.notifications_rounded, tooltip: l.commonNotifications, badge: true, onPressed: () => context.go('/notifications')),
           GestureDetector(onTap: () => context.go('/me'), child: const Padding(padding: EdgeInsets.all(5), child: RallyAvatar(initials: 'TK', me: true, size: AvatarSize.sm))),
         ],
       ),
@@ -95,10 +112,10 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
       children: [
         Column(children: [
           RichSegmented<_View>(
-            segments: const [
-              (_View.week, Symbols.view_week_rounded, 'Theo tuần', null),
-              (_View.month, Symbols.calendar_month_rounded, 'Theo tháng', null),
-              (_View.list, Symbols.format_list_bulleted_rounded, 'Danh sách', null),
+            segments: [
+              (_View.week, Symbols.view_week_rounded, l.calendarViewWeek, null),
+              (_View.month, Symbols.calendar_month_rounded, l.calendarViewMonth, null),
+              (_View.list, Symbols.format_list_bulleted_rounded, l.calendarViewList, null),
             ],
             value: _view,
             onChanged: (v) => setState(() {
@@ -114,7 +131,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
               minWidth: MediaQuery.sizeOf(context).width.clamp(0, AppSpace.maxAppWidth).toDouble(),
               maxWidth: MediaQuery.sizeOf(context).width.clamp(0, AppSpace.maxAppWidth).toDouble(),
               child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.fromLTRB(16, 0, 16, 4), children: [
-                for (final (f, label) in const [(_Filter.all, 'Tất cả'), (_Filter.club, 'CLB Smashers Q7'), (_Filter.mine, 'Đã giữ chỗ'), (_Filter.slots, 'Còn slot')]) ...[
+                for (final (f, label) in [(_Filter.all, l.commonAll), (_Filter.club, 'CLB Smashers Q7'), (_Filter.mine, l.calendarFilterReserved), (_Filter.slots, l.calendarFilterSlots)]) ...[
                   SelectChip(
                     label: label,
                     count: '${count(f)}',
@@ -150,10 +167,11 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
 
   // ── Week ──
   Widget _weekView(BuildContext context) {
+    final l = context.l10n;
     final end = _weekStart.add(const Duration(days: 6));
     final ss = _on(_sel).where((s) => _match(_filter, s)).toList()..sort((a, b) => (b.kind == CalKind.mine ? 1 : 0) - (a.kind == CalKind.mine ? 1 : 0));
     final diff = diffDays(_sel);
-    final label = diff == 0 ? 'Hôm nay' : diff == 1 ? 'Ngày mai' : diff == -1 ? 'Hôm qua' : _dowF(_sel);
+    final label = diff == 0 ? l.commonToday : diff == 1 ? l.calendarTomorrow : diff == -1 ? l.calendarYesterday : _dowF(l, _sel);
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       RallyCard(
         padding: const EdgeInsets.fromLTRB(8, 12, 8, 16),
@@ -162,11 +180,11 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 8),
             child: Row(children: [
               Expanded(child: Text('${_ddmm(_weekStart)} – ${_ddmm(end)}/${end.year}', style: AppText.micro.copyWith(color: AppColors.ink900, letterSpacing: .84))),
-              SquareIconBtn(icon: Symbols.chevron_left_rounded, tooltip: 'Tuần trước', size: 32, glass: false, fg: AppColors.ink900, onTap: () => _shiftWeek(-1)),
+              SquareIconBtn(icon: Symbols.chevron_left_rounded, tooltip: l.calendarPrevWeek, size: 32, glass: false, fg: AppColors.ink900, onTap: () => _shiftWeek(-1)),
               const SizedBox(width: 4),
-              PressScale(onTap: _goToday, child: const RallyChip(label: 'Hôm nay', tone: ChipTone.court)),
+              PressScale(onTap: _goToday, child: RallyChip(label: l.commonToday, tone: ChipTone.court)),
               const SizedBox(width: 4),
-              SquareIconBtn(icon: Symbols.chevron_right_rounded, tooltip: 'Tuần sau', size: 32, glass: false, fg: AppColors.ink900, onTap: () => _shiftWeek(1)),
+              SquareIconBtn(icon: Symbols.chevron_right_rounded, tooltip: l.calendarNextWeek, size: 32, glass: false, fg: AppColors.ink900, onTap: () => _shiftWeek(1)),
             ]),
           ),
           const SizedBox(height: 8),
@@ -175,10 +193,10 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8),
             child: Wrap(spacing: 12, runSpacing: 4, children: [
-              _legend(AppColors.lime400, 'Bạn đã giữ chỗ'),
-              _legend(AppColors.court600, 'CLB của bạn'),
-              _legend(AppColors.gold500, 'Kèo mở · CLB khác'),
-              _legend(AppColors.ink300, 'Đã qua'),
+              _legend(AppColors.lime400, l.calendarLegendReserved),
+              _legend(AppColors.court600, l.calendarLegendMyClub),
+              _legend(AppColors.gold500, l.calendarLegendOpen),
+              _legend(AppColors.ink300, l.calendarLegendPast),
             ]),
           ),
         ]),
@@ -192,10 +210,10 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
           Expanded(
             child: Text.rich(TextSpan(style: AppText.section, children: [
               TextSpan(text: '$label '),
-              TextSpan(text: '(${ss.length} buổi)', style: AppText.section.copyWith(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.muted)),
+              TextSpan(text: l.calendarSessionCountParen(ss.length), style: AppText.section.copyWith(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.muted)),
             ])),
           ),
-          Text('${_dowF(_sel)}, ${_ddmm(_sel)}', style: AppText.small.copyWith(fontWeight: FontWeight.w600)),
+          Text('${_dowF(l, _sel)}, ${_ddmm(_sel)}', style: AppText.small.copyWith(fontWeight: FontWeight.w600)),
         ]),
       ),
       KeyedSubtree(
@@ -217,6 +235,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
 
   // ── Month ──
   Widget _monthView(BuildContext context) {
+    final l = context.l10n;
     final first = DateTime(2026, 11, 1);
     final lead = first.weekday - 1;
     var total = 0;
@@ -242,9 +261,9 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
     }
     return RallyCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        SectionHeader(title: 'Tháng 11/2026', icon: Symbols.calendar_month_rounded, trailing: Text('$total buổi', style: AppText.small.copyWith(fontWeight: FontWeight.w600))),
+        SectionHeader(title: l.calendarMonthTitle('11/2026'), icon: Symbols.calendar_month_rounded, trailing: Text(l.calendarSessionCount(total), style: AppText.small.copyWith(fontWeight: FontWeight.w600))),
         Row(children: [
-          for (final h in _dowShort) Expanded(child: Center(child: Padding(padding: const EdgeInsets.symmetric(vertical: 4), child: Text(h, style: AppText.micro)))),
+          for (final h in _dowShort(l)) Expanded(child: Center(child: Padding(padding: const EdgeInsets.symmetric(vertical: 4), child: Text(h, style: AppText.micro)))),
         ]),
         for (var r = 0; r < cells.length; r += 7)
           Padding(
@@ -257,13 +276,14 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
             ]),
           ),
         const SizedBox(height: 12),
-        Text('Chạm vào một ngày để xem các buổi trong tuần đó.', style: AppText.small),
+        Text(l.calendarMonthHint, style: AppText.small),
       ]),
     );
   }
 
   // ── List: next 7 days ──
   Widget _listView(BuildContext context) {
+    final l = context.l10n;
     final out = <Widget>[];
     var n = 0;
     for (var i = 0; i < 7; i++) {
@@ -273,11 +293,11 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
       out.add(Padding(
         padding: const EdgeInsets.only(top: 4, bottom: 10),
         child: Row(children: [
-          Text('${i == 0 ? 'Hôm nay' : i == 1 ? 'Ngày mai' : _dowF(d)} · ${_ddmm(d)}', style: AppText.label.copyWith(fontWeight: FontWeight.w800)),
+          Text('${i == 0 ? l.commonToday : i == 1 ? l.calendarTomorrow : _dowF(l, d)} · ${_ddmm(d)}', style: AppText.label.copyWith(fontWeight: FontWeight.w800)),
           const SizedBox(width: 8),
           const Expanded(child: Divider(color: AppColors.line, height: 1)),
           const SizedBox(width: 8),
-          Text('${ss.length} buổi', style: AppText.small),
+          Text(l.calendarSessionCount(ss.length), style: AppText.small),
         ]),
       ));
       for (final s in ss) {
@@ -290,7 +310,8 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
   Widget _card(BuildContext context, CalSession s, DateTime d, int idx) {
     final diff = diffDays(d);
     final h = s.startHour;
-    final when = diff == 0 ? (h < 12 ? 'Sáng nay' : h < 18 ? 'Chiều nay' : 'Tối nay') : '${fmtWeekdayShort(d)} ${_ddmm(d)}';
+    final l = context.l10n;
+    final when = diff == 0 ? (h < 12 ? l.calendarThisMorning : h < 18 ? l.calendarThisAfternoon : l.calendarTonight) : '${fmtWeekdayShort(d)} ${_ddmm(d)}';
     final Widget card = switch (s.kind) {
       CalKind.mine => _MineCard(s: s, when: when, onMenu: () => _openMenu(context, s)),
       CalKind.past => _PastCard(s: s, when: when),
@@ -303,10 +324,11 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
   }
 
   void _openMenu(BuildContext context, CalSession s) {
+    final l = context.l10n;
     showRallySheet<void>(
       context,
       title: s.title,
-      subtitle: 'Hôm nay · ${s.time} · Sân Tân Phong',
+      subtitle: '${l.commonToday} · ${s.time} · Sân Tân Phong',
       child: Builder(builder: (ctx) {
         void close(String msg, IconData icon) {
           Navigator.of(ctx).pop();
@@ -317,19 +339,19 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
           RallyListRow(
             divider: false,
             leading: const IconTile(icon: Symbols.info_rounded),
-            title: 'Xem chi tiết buổi',
+            title: l.calendarMenuDetail,
             trailing: const Icon(Symbols.chevron_right_rounded, color: AppColors.muted),
             onTap: () {
               Navigator.of(ctx).pop();
               context.push('/sessions/tonight');
             },
           ),
-          RallyListRow(leading: const IconTile(icon: Symbols.event_rounded), title: 'Thêm vào lịch điện thoại', onTap: () => close('Đã thêm vào Lịch Google · nhắc trước 1 giờ', Symbols.event_rounded)),
-          RallyListRow(leading: const IconTile(icon: Symbols.ios_share_rounded), title: 'Chia sẻ link mời', onTap: () => close('Đã sao chép link mời vào buổi', Symbols.link_rounded)),
+          RallyListRow(leading: const IconTile(icon: Symbols.event_rounded), title: l.calendarMenuAddToCalendar, onTap: () => close(l.calendarMenuAddedToCalendar, Symbols.event_rounded)),
+          RallyListRow(leading: const IconTile(icon: Symbols.ios_share_rounded), title: l.calendarMenuShareInvite, onTap: () => close(l.calendarInviteLinkCopied, Symbols.link_rounded)),
           RallyListRow(
             leading: const IconTile(icon: Symbols.event_busy_rounded, bg: AppColors.coral100, fg: AppColors.coral600),
-            title: 'Hủy vé',
-            onTap: () => close('Hủy trước 15:30 hôm nay để không mất phí — mở chi tiết buổi để hủy vé', Symbols.event_busy_rounded),
+            title: l.calendarMenuCancelTicket,
+            onTap: () => close(l.calendarMenuCancelTicketHint, Symbols.event_busy_rounded),
           ),
         ]);
       }),
@@ -379,21 +401,21 @@ class _WeekStrip extends StatelessWidget {
             ),
           ),
           Row(children: [
-            for (var k = 0; k < 7; k++) Expanded(child: _day(weekStart.add(Duration(days: k)), k == i)),
+            for (var k = 0; k < 7; k++) Expanded(child: _day(context.l10n, weekStart.add(Duration(days: k)), k == i)),
           ]),
         ]),
       );
     });
   }
 
-  Widget _day(DateTime d, bool selected) {
+  Widget _day(AppLocalizations l, DateTime d, bool selected) {
     final diff = diffDays(d);
     final sun = d.weekday == DateTime.sunday;
     final ss = sessionsOn(d);
     final numColor = selected ? Colors.white : sun ? AppColors.coral500 : diff == 0 ? AppColors.court600 : diff < 0 ? AppColors.ink400 : AppColors.ink900;
     return Semantics(
       button: true,
-      label: '${_dowF(d)} ${_ddmm(d)} · ${ss.length} buổi',
+      label: l.calendarDaySemantics(_dowF(l, d), _ddmm(d), ss.length),
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: () => onSelect(d),
@@ -506,6 +528,7 @@ class _MineCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final left = s.cap - s.filled;
+    final l = context.l10n;
     return RallyHeroCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         // Chips keep their natural width (white-space: nowrap); QR + menu sit at ml-auto and are clipped by the
@@ -519,15 +542,15 @@ class _MineCard extends StatelessWidget {
               constraints: BoxConstraints(minWidth: c.maxWidth),
               child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                 Row(children: [
-                  const RallyChip(label: 'Đã giữ chỗ · slot #4', icon: Symbols.check_circle_rounded, tone: ChipTone.stripe),
+                  RallyChip(label: l.calendarReservedSlot('4'), icon: Symbols.check_circle_rounded, tone: ChipTone.stripe),
                   const SizedBox(width: 8),
                   GlassNumChip(label: '$when · ${s.time}', icon: Symbols.schedule_rounded),
                   const SizedBox(width: 8),
                 ]),
                 Row(children: [
-                  SquareIconBtn(icon: Symbols.qr_code_2_rounded, tooltip: 'Mời bằng QR', size: 32, bg: AppColors.lime400.withValues(alpha: .14), fg: AppColors.lime400, onTap: () => context.push('/sessions/tonight/invite')),
+                  SquareIconBtn(icon: Symbols.qr_code_2_rounded, tooltip: l.calendarInviteQr, size: 32, bg: AppColors.lime400.withValues(alpha: .14), fg: AppColors.lime400, onTap: () => context.push('/sessions/tonight/invite')),
                   const SizedBox(width: 8),
-                  SquareIconBtn(icon: Symbols.more_vert_rounded, tooltip: 'Tuỳ chọn', size: 32, glass: false, onTap: onMenu),
+                  SquareIconBtn(icon: Symbols.more_vert_rounded, tooltip: l.commonOptions, size: 32, glass: false, onTap: onMenu),
                 ]),
               ]),
             ),
@@ -553,7 +576,7 @@ class _MineCard extends StatelessWidget {
             Row(children: [
               const Icon(Symbols.group_rounded, size: 16, color: Colors.white70),
               const SizedBox(width: 4),
-              Text('Đã đăng ký ', style: AppText.small.copyWith(color: Colors.white70, fontSize: 12.5, height: 1.5)),
+              Text(l.calendarRegistered, style: AppText.small.copyWith(color: Colors.white70, fontSize: 12.5, height: 1.5)),
               Text('${s.filled}/${s.cap}', style: AppText.num(12.5, color: Colors.white)),
               const Spacer(),
               Container(
@@ -561,7 +584,7 @@ class _MineCard extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 9),
                 alignment: Alignment.center,
                 decoration: BoxDecoration(color: AppColors.coral500.withValues(alpha: .18), borderRadius: BorderRadius.circular(99)),
-                child: Text('Còn $left chỗ!', style: AppText.smallStrong.copyWith(color: const Color(0xFFFFB4AD), fontSize: 11.5)),
+                child: Text(l.calendarSpotsLeft(left), style: AppText.smallStrong.copyWith(color: const Color(0xFFFFB4AD), fontSize: 11.5)),
               ),
             ]),
             const SizedBox(height: 8),
@@ -577,7 +600,7 @@ class _MineCard extends StatelessWidget {
               ]),
               const Spacer(),
               Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                Text('Dự kiến / người', style: AppText.small.copyWith(color: Colors.white60, fontSize: 11, height: 1.5)),
+                Text(l.calendarEstimatePerPerson, style: AppText.small.copyWith(color: Colors.white60, fontSize: 11, height: 1.5)),
                 Text(fmtMoney(s.fee), style: AppText.num(18, color: AppColors.lime400)),
               ]),
             ]),
@@ -585,11 +608,11 @@ class _MineCard extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         Row(children: [
-          Expanded(child: RallyButton(label: 'Chi tiết & điểm danh', icon: Symbols.how_to_reg_rounded, variant: ButtonVariant.lime, onPressed: () => context.push('/sessions/tonight'))),
+          Expanded(child: RallyButton(label: l.calendarDetailCheckIn, icon: Symbols.how_to_reg_rounded, variant: ButtonVariant.lime, onPressed: () => context.push('/sessions/tonight'))),
           const SizedBox(width: 8),
-          SquareIconBtn(icon: Symbols.near_me_rounded, tooltip: 'Chỉ đường', onTap: () => showRallyToast(context, 'Mở Google Maps: ${s.venue} · khoảng 4 phút đi xe máy', icon: Symbols.near_me_rounded)),
+          SquareIconBtn(icon: Symbols.near_me_rounded, tooltip: l.calendarDirections, onTap: () => showRallyToast(context, l.calendarOpenMaps(s.venue), icon: Symbols.near_me_rounded)),
           const SizedBox(width: 8),
-          SquareIconBtn(icon: Symbols.ios_share_rounded, tooltip: 'Chia sẻ', onTap: () => showRallyToast(context, 'Đã sao chép link mời vào buổi', icon: Symbols.link_rounded)),
+          SquareIconBtn(icon: Symbols.ios_share_rounded, tooltip: l.commonShare, onTap: () => showRallyToast(context, l.calendarInviteLinkCopied, icon: Symbols.link_rounded)),
         ]),
       ]),
     );
@@ -601,18 +624,21 @@ class _PastCard extends StatelessWidget {
   final CalSession s;
   final String when;
   @override
-  Widget build(BuildContext context) => _AccentCard(
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return _AccentCard(
         accent: AppColors.ink300,
         dim: true,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Wrap(spacing: 8, runSpacing: 6, children: [const FlatChip(label: 'Đã kết thúc'), FlatChip(label: '$when · ${s.time}', outline: true, num: true)]),
+          Wrap(spacing: 8, runSpacing: 6, children: [FlatChip(label: l.calendarEnded), FlatChip(label: '$when · ${s.time}', outline: true, num: true)]),
           const SizedBox(height: 8),
           Text(s.title, style: AppText.h3),
-          Text('${s.club} · ${s.venue} · ${s.filled}/${s.cap} người', style: AppText.small),
+          Text(l.calendarPastMeta(s.club, s.venue, s.filled, s.cap), style: AppText.small),
           const SizedBox(height: 12),
-          RallyButton(label: 'Kết quả & Elo', icon: Symbols.leaderboard_rounded, variant: ButtonVariant.ghost, size: ButtonSize.sm, expand: true, onPressed: () => context.go('/clubs/smashers-q7/leaderboard')),
+          RallyButton(label: l.calendarResultsElo, icon: Symbols.leaderboard_rounded, variant: ButtonVariant.ghost, size: ButtonSize.sm, expand: true, onPressed: () => context.go('/clubs/smashers-q7/leaderboard')),
         ]),
       );
+  }
 }
 
 class _OtherCard extends StatelessWidget {
@@ -627,6 +653,7 @@ class _OtherCard extends StatelessWidget {
     final full = s.kind == CalKind.full;
     final left = s.cap - s.filled;
     final accent = full ? AppColors.coral500 : s.isClub ? AppColors.court600 : AppColors.gold400;
+    final l = context.l10n;
     return _AccentCard(
       accent: accent,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -634,10 +661,10 @@ class _OtherCard extends StatelessWidget {
           Expanded(
             child: Wrap(spacing: 8, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
               if (full)
-                FlatChip(label: 'Hết chỗ ${s.filled}/${s.cap}', bg: AppColors.coral100, fg: AppColors.coral600)
+                FlatChip(label: l.calendarFull(s.filled, s.cap), bg: AppColors.coral100, fg: AppColors.coral600)
               else
                 FlatChip(
-                  label: 'Còn $left/${s.cap} slot',
+                  label: l.calendarSlotsLeft(left, s.cap),
                   icon: Symbols.person_add_rounded,
                   bg: s.kind == CalKind.open ? AppColors.gold100 : AppColors.court100,
                   fg: s.kind == CalKind.open ? AppColors.goldText : AppColors.court700,
@@ -645,7 +672,7 @@ class _OtherCard extends StatelessWidget {
               FlatChip(label: '$when · ${s.time}', outline: true, num: true),
             ]),
           ),
-          if (full) Text('Hàng chờ: ${s.wait} người', style: AppText.small.copyWith(fontWeight: FontWeight.w600)),
+          if (full) Text(l.calendarWaitlist(s.wait), style: AppText.small.copyWith(fontWeight: FontWeight.w600)),
         ]),
         const SizedBox(height: 8),
         Row(children: [
@@ -667,12 +694,12 @@ class _OtherCard extends StatelessWidget {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 FullProgress(value: s.filled / s.cap, color: full ? AppColors.coral500 : AppColors.court600),
                 const SizedBox(height: 6),
-                Text(s.note ?? (full ? 'Người đầu hàng chờ tự động lên khi có người hủy' : 'Tất toán sau buổi theo người check-in'), style: AppText.small.copyWith(fontSize: 11.5, height: 1.5)),
+                Text(s.note ?? (full ? l.calendarWaitlistAutoPromote : l.calendarSettleAfter), style: AppText.small.copyWith(fontSize: 11.5, height: 1.5)),
               ]),
             ),
             const SizedBox(width: 12),
             Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-              Text(s.note != null ? 'Phí cố định' : 'Dự kiến / người', style: AppText.small.copyWith(fontSize: 11, height: 1.5)),
+              Text(s.note != null ? l.calendarFixedFee : l.calendarEstimatePerPerson, style: AppText.small.copyWith(fontSize: 11, height: 1.5)),
               Text(fmtMoney(s.fee), style: AppText.num(16, color: AppColors.court600)),
             ]),
           ]),
@@ -682,27 +709,27 @@ class _OtherCard extends StatelessWidget {
           Expanded(
             child: full
                 ? RallyButton(
-                    label: 'Vào hàng chờ',
+                    label: l.calendarJoinWaitlist,
                     icon: Symbols.queue_rounded,
                     variant: ButtonVariant.ink,
                     size: ButtonSize.sm,
-                    onPressed: () => showRallyToast(context, 'Đã vào hàng chờ · bạn đứng thứ #${s.wait + 1}. Tự động lên khi có người hủy.', icon: Symbols.queue_rounded),
+                    onPressed: () => showRallyToast(context, l.calendarJoinedWaitlist(s.wait + 1), icon: Symbols.queue_rounded),
                   )
                 : RallyButton(
-                    label: 'Đăng ký · ${fmtMoney(s.fee)}',
+                    label: l.calendarRegisterFee(fmtMoney(s.fee)),
                     icon: Symbols.add_task_rounded,
                     size: ButtonSize.sm,
                     onPressed: () {
                       showConfetti(context);
-                      showRallyToast(context, 'Đã giữ chỗ · ${s.title} $when', icon: Symbols.celebration_rounded);
+                      showRallyToast(context, l.calendarReservedToast(s.title, when), icon: Symbols.celebration_rounded);
                     },
                   ),
           ),
           const SizedBox(width: 8),
           if (s.isClub && s.kind != CalKind.open)
-            RallyButton(label: 'Chi tiết', variant: ButtonVariant.ghost, size: ButtonSize.sm, onPressed: () => context.push('/sessions/tonight'))
+            RallyButton(label: l.calendarDetail, variant: ButtonVariant.ghost, size: ButtonSize.sm, onPressed: () => context.push('/sessions/tonight'))
           else
-            RallyButton(label: 'Xem sân', icon: Symbols.stadium_rounded, variant: ButtonVariant.ghost, size: ButtonSize.sm, onPressed: () => context.push('/venues/$_venueId')),
+            RallyButton(label: l.calendarViewVenue, icon: Symbols.stadium_rounded, variant: ButtonVariant.ghost, size: ButtonSize.sm, onPressed: () => context.push('/venues/$_venueId')),
         ]),
       ]),
     );
@@ -714,22 +741,25 @@ class _Empty extends StatelessWidget {
   final DateTime day;
   final bool filtered;
   @override
-  Widget build(BuildContext context) => RallyCard(
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return RallyCard(
         tone: CardTone.flat,
         padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
         child: Column(children: [
           const SizedBox(width: 120, height: 72, child: CustomPaint(painter: _EmptyCourtPainter())),
           const SizedBox(height: 8),
-          Text('${_dowF(day)} ${_ddmm(day)} chưa có buổi nào', style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w700), textAlign: TextAlign.center),
+          Text(l.calendarEmptyDay(_dowF(l, day), _ddmm(day)), style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w700), textAlign: TextAlign.center),
           const SizedBox(height: 4),
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 260),
-            child: Text(filtered ? 'Không có buổi phù hợp bộ lọc. Thử chọn "Tất cả".' : 'Rủ anh em CLB một kèo nhé — tạo buổi chỉ mất 1 phút.', style: AppText.small, textAlign: TextAlign.center),
+            child: Text(filtered ? l.calendarEmptyFiltered : l.calendarEmptyHint, style: AppText.small, textAlign: TextAlign.center),
           ),
           const SizedBox(height: 12),
-          RallyButton(label: 'Tạo buổi ngày này', icon: Symbols.add_rounded, size: ButtonSize.sm, onPressed: () => context.push('/new/session', extra: {'date': day})),
+          RallyButton(label: l.calendarCreateOnDay, icon: Symbols.add_rounded, size: ButtonSize.sm, onPressed: () => context.push('/new/session', extra: {'date': day})),
         ]),
       ).animate().fadeIn(duration: 450.ms).slideY(begin: .06, end: 0);
+  }
 }
 
 class _EmptyCourtPainter extends CustomPainter {
@@ -761,7 +791,7 @@ class _Fab extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
         button: true,
-        label: 'Tạo buổi giao lưu',
+        label: context.l10n.calendarFabSemantics,
         child: PressScale(
           scale: .92,
           onTap: onTap,
@@ -776,7 +806,7 @@ class _Fab extends StatelessWidget {
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               const Icon(Symbols.add_rounded, size: 22, color: Colors.white),
               const SizedBox(width: 8),
-              Text('Tạo buổi', style: AppText.body.copyWith(fontWeight: FontWeight.w800, color: Colors.white)),
+              Text(context.l10n.calendarFab, style: AppText.body.copyWith(fontWeight: FontWeight.w800, color: Colors.white)),
             ]),
           ),
         ),

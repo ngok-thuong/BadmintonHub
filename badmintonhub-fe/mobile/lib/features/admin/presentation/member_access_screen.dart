@@ -15,6 +15,7 @@ import '../../club/presentation/widgets/feed_parts.dart';
 import '../data/admin_mock.dart';
 import 'widgets/admin_diff_line.dart';
 import 'widgets/admin_stepup_sheet.dart';
+import '../../../l10n/l10n.dart';
 
 enum _Tab { role, finance, pro }
 
@@ -79,29 +80,30 @@ class _MemberAccessScreenState extends ConsumerState<MemberAccessScreen> {
   }
 
   _Lock? _lockOf(AccessRole k) {
-    if (_m.role == AccessRole.chairman && k != AccessRole.chairman) return const _Lock('Chủ nhiệm phải chuyển giao cho người khác trước khi đổi vai trò');
-    if (k == AccessRole.chairman && _m.role != AccessRole.chairman) return const _Lock('CLB chỉ có 1 Chủ nhiệm (${AdminMock.chairmanName}). Muốn đổi phải qua luồng chuyển giao.', transfer: true);
-    if (k == AccessRole.chairman) return const _Lock('Chủ nhiệm hiện tại · đổi qua luồng chuyển giao', transfer: true);
-    if (_m.debt > 0 && (k == AccessRole.treasurer || k == AccessRole.referee)) return _Lock('Đang nợ ${fmtMoney(_m.debt)} — tất toán trước khi nhận vai trò quản trị', debt: true);
+    if (_m.role == AccessRole.chairman && k != AccessRole.chairman) return _Lock(context.l10n.memberAccessLockChairmanTransfer);
+    if (k == AccessRole.chairman && _m.role != AccessRole.chairman) return _Lock(context.l10n.memberAccessLockSingleChairman(AdminMock.chairmanName), transfer: true);
+    if (k == AccessRole.chairman) return _Lock(context.l10n.memberAccessLockCurrentChairman, transfer: true);
+    if (_m.debt > 0 && (k == AccessRole.treasurer || k == AccessRole.referee)) return _Lock(context.l10n.memberAccessLockDebt(fmtMoney(_m.debt)), debt: true);
     return null;
   }
 
   bool get _isPro => _st.role == AccessRole.referee || _st.role == AccessRole.chairman;
 
   List<(String, String, String)> get _changes {
-    String onOff(bool b) => b ? 'Bật' : 'Tắt';
+    final l = context.l10n;
+    String onOff(bool b) => b ? l.memberAccessOn : l.memberAccessOff;
     final c = <(String, String, String)>[];
-    if (_st.role != _init.role) c.add(('Vai trò', _init.role.label, _st.role.label));
+    if (_st.role != _init.role) c.add((l.memberAccessFieldRole, _init.role.label, _st.role.label));
     if (_st.role == AccessRole.treasurer && (_init.role != AccessRole.treasurer || _st.limit != _init.limit)) {
-      c.add(('Hạn mức duyệt chi', _init.role == AccessRole.treasurer ? fmtMoney(_init.limit) : 'Không có', fmtMoney(_st.limit)));
+      c.add((l.memberAccessFieldLimit, _init.role == AccessRole.treasurer ? fmtMoney(_init.limit) : l.memberAccessNone, fmtMoney(_st.limit)));
     }
-    if (_isPro && _st.scale != _init.scale) c.add(('Quy mô giải', AdminMock.scales[_init.scale].name, AdminMock.scales[_st.scale].name));
-    if (_isPro && _st.eloAdj != _init.eloAdj) c.add(('Chỉnh Elo sau trận', onOff(_init.eloAdj), onOff(_st.eloAdj)));
-    if (_isPro && _st.draw != _init.draw) c.add(('Bốc thăm & xếp lịch', onOff(_init.draw), onOff(_st.draw)));
+    if (_isPro && _st.scale != _init.scale) c.add((l.memberAccessFieldScale, AdminMock.scales[_init.scale].name, AdminMock.scales[_st.scale].name));
+    if (_isPro && _st.eloAdj != _init.eloAdj) c.add((l.memberAccessFieldEloAdj, onOff(_init.eloAdj), onOff(_st.eloAdj)));
+    if (_isPro && _st.draw != _init.draw) c.add((l.memberAccessFieldDraw, onOff(_init.draw), onOff(_st.draw)));
     if (_m.debt > 0) {
-      if (_st.reg != _init.reg) c.add(('Đăng ký buổi', onOff(_init.reg), onOff(_st.reg)));
-      if (_st.ranked != _init.ranked) c.add(('Trận xếp hạng', onOff(_init.ranked), onOff(_st.ranked)));
-      if (_st.feed != _init.feed) c.add(('Đăng bài & bình luận', onOff(_init.feed), onOff(_st.feed)));
+      if (_st.reg != _init.reg) c.add((l.memberAccessFieldReg, onOff(_init.reg), onOff(_st.reg)));
+      if (_st.ranked != _init.ranked) c.add((l.memberAccessFieldRanked, onOff(_init.ranked), onOff(_st.ranked)));
+      if (_st.feed != _init.feed) c.add((l.memberAccessFieldFeed, onOff(_init.feed), onOff(_st.feed)));
     }
     return c;
   }
@@ -124,13 +126,13 @@ class _MemberAccessScreenState extends ConsumerState<MemberAccessScreen> {
     final c = _changes;
     if (c.isEmpty) {
       setState(() => _diffShake++);
-      showRallyToast(context, 'Chưa có thay đổi nào để lưu', icon: Symbols.info_rounded);
+      showRallyToast(context, context.l10n.memberAccessNoChanges, icon: Symbols.info_rounded);
       return;
     }
     final ok = await showStepUpSheet(context, name: _m.name, diffs: c);
     if (!ok || !mounted) return;
     setState(() => _saving = true);
-    showRallyToast(context, 'Đã lưu · ghi nhật ký #AUD-88220', icon: Symbols.verified_user_rounded);
+    showRallyToast(context, context.l10n.memberAccessSaved('AUD-88220'), icon: Symbols.verified_user_rounded);
     await Future<void>.delayed(1200.ms);
     if (!mounted) return;
     context.pushReplacement('/clubs/${widget.id}/audit');
@@ -166,24 +168,24 @@ class _MemberAccessScreenState extends ConsumerState<MemberAccessScreen> {
         child: Text.rich(
           TextSpan(
             children: [
-              const TextSpan(text: 'Bấm Lưu sẽ yêu cầu '),
-              const TextSpan(
-                text: 'FaceID + mã OTP',
-                style: TextStyle(fontWeight: FontWeight.w700),
+              TextSpan(text: context.l10n.memberAccessNotePrefix),
+              TextSpan(
+                text: context.l10n.memberAccessNoteAuth,
+                style: const TextStyle(fontWeight: FontWeight.w700),
               ),
-              const TextSpan(text: '. Thay đổi được ghi vào '),
+              TextSpan(text: context.l10n.memberAccessNoteMiddle),
               WidgetSpan(
                 alignment: PlaceholderAlignment.baseline,
                 baseline: TextBaseline.alphabetic,
                 child: GestureDetector(
                   onTap: () => context.push('/clubs/${widget.id}/audit'),
                   child: Text(
-                    'Nhật ký bảo mật',
+                    context.l10n.securityLogTitle,
                     style: AppText.body.copyWith(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppColors.court600),
                   ),
                 ),
               ),
-              const TextSpan(text: ', nối hash với bản ghi trước; không ai sửa hay xoá được.'),
+              TextSpan(text: context.l10n.memberAccessNoteSuffix),
             ],
           ),
         ),
@@ -191,21 +193,21 @@ class _MemberAccessScreenState extends ConsumerState<MemberAccessScreen> {
     ];
     return Scaffold(
       appBar: RallyAppBar(
-        kicker: 'CLB Smashers Q7 · Phân quyền',
-        title: 'Quyền của thành viên',
+        kicker: context.l10n.memberAccessKicker,
+        title: context.l10n.memberAccessTitle,
         showBack: true,
         actions: [
           RallyIconButton(
             icon: Symbols.help_rounded,
-            tooltip: 'Trợ giúp',
-            onPressed: () => showRallyToast(context, 'Chỉ Chủ nhiệm được gán vai trò. Người đang nợ không nhận vai trò quản trị.', icon: Symbols.help_rounded),
+            tooltip: context.l10n.memberAccessHelp,
+            onPressed: () => showRallyToast(context, context.l10n.memberAccessHelpToast, icon: Symbols.help_rounded),
           ),
         ],
       ),
       bottomNavigationBar: ActionBar(
         children: [
           Expanded(
-            child: RallyButton(label: 'Huỷ', variant: ButtonVariant.ghost, onPressed: () => context.canPop() ? context.pop() : context.go('/clubs/${widget.id}/members')),
+            child: RallyButton(label: context.l10n.commonCancel, variant: ButtonVariant.ghost, onPressed: () => context.canPop() ? context.pop() : context.go('/clubs/${widget.id}/members')),
           ),
           Expanded(
             flex: 2,
@@ -227,10 +229,10 @@ class _MemberAccessScreenState extends ConsumerState<MemberAccessScreen> {
   }
 
   Widget _roleChip(AccessRole r) => switch (r) {
-    AccessRole.chairman => const ClubChip(label: 'Chủ nhiệm', icon: Symbols.workspace_premium_rounded, tone: ChipTone.gold),
-    AccessRole.treasurer => const ClubChip(label: 'Thủ quỹ', icon: Symbols.account_balance_wallet_rounded, tone: ChipTone.court),
-    AccessRole.referee => const ClubChip(label: 'Ban chuyên môn', icon: Symbols.sports_rounded, tone: ChipTone.ink),
-    AccessRole.member => const ClubChip(label: 'Thành viên'),
+    AccessRole.chairman => ClubChip(label: context.l10n.adminRoleChairman, icon: Symbols.workspace_premium_rounded, tone: ChipTone.gold),
+    AccessRole.treasurer => ClubChip(label: context.l10n.adminRoleTreasurer, icon: Symbols.account_balance_wallet_rounded, tone: ChipTone.court),
+    AccessRole.referee => ClubChip(label: context.l10n.adminRoleReferee, icon: Symbols.sports_rounded, tone: ChipTone.ink),
+    AccessRole.member => ClubChip(label: context.l10n.commonMembers),
   };
 
   Widget _snapshot() => RallyCard(
@@ -269,7 +271,7 @@ class _MemberAccessScreenState extends ConsumerState<MemberAccessScreen> {
                     TextSpan(text: _m.name),
                     if (_m.me)
                       TextSpan(
-                        text: ' (bạn)',
+                        text: context.l10n.memberAccessYouSuffix,
                         style: AppText.h3.copyWith(color: AppColors.muted, fontWeight: FontWeight.w600),
                       ),
                   ],
@@ -293,11 +295,11 @@ class _MemberAccessScreenState extends ConsumerState<MemberAccessScreen> {
                 children: [
                   _roleChip(_m.role),
                   if (_m.debt > 0)
-                    ClubChip(label: 'Bị hạn chế · nợ ${fmtMoney(_m.debt)}', icon: Symbols.block_rounded, tone: ChipTone.coral)
+                    ClubChip(label: context.l10n.memberAccessRestrictedDebt(fmtMoney(_m.debt)), icon: Symbols.block_rounded, tone: ChipTone.coral)
                   else if (_m.isNew)
-                    const ClubChip(label: 'Vừa tham gia', icon: Symbols.fiber_new_rounded, tone: ChipTone.limeSoft)
+                    ClubChip(label: context.l10n.memberAccessJustJoined, icon: Symbols.fiber_new_rounded, tone: ChipTone.limeSoft)
                   else
-                    const ClubChip(label: 'Không nợ', icon: Symbols.check_circle_rounded, tone: ChipTone.limeSoft),
+                    ClubChip(label: context.l10n.memberAccessNoDebtChip, icon: Symbols.check_circle_rounded, tone: ChipTone.limeSoft),
                 ],
               ),
             ],
@@ -346,7 +348,7 @@ class _MemberAccessScreenState extends ConsumerState<MemberAccessScreen> {
                     TextSpan(text: p.name),
                     if (restricted)
                       TextSpan(
-                        text: ' · đang hạn chế do nợ',
+                        text: context.l10n.memberAccessRestrictedByDebt,
                         style: AppText.small.copyWith(fontSize: 11.5, fontWeight: FontWeight.w600, color: AppColors.coral600),
                       ),
                     if (p.note != null)
@@ -358,8 +360,8 @@ class _MemberAccessScreenState extends ConsumerState<MemberAccessScreen> {
                 ),
               ),
             ),
-            if (_permFlash && has && !was) const ClubChip(label: '+ mới', tone: ChipTone.limeSoft),
-            if (_permFlash && !has && was) const ClubChip(label: '− bỏ', tone: ChipTone.coral),
+            if (_permFlash && has && !was) ClubChip(label: context.l10n.memberAccessPermNew, tone: ChipTone.limeSoft),
+            if (_permFlash && !has && was) ClubChip(label: context.l10n.memberAccessPermRemoved, tone: ChipTone.coral),
           ],
         ),
       );
@@ -372,8 +374,8 @@ class _MemberAccessScreenState extends ConsumerState<MemberAccessScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SectionHeader(
-          title: 'Chọn vai trò',
-          trailing: Text('1 vai trò / người', style: AppText.small),
+          title: context.l10n.memberAccessPickRole,
+          trailing: Text(context.l10n.memberAccessOneRole, style: AppText.small),
         ),
         for (final r in AccessRole.values)
           Padding(
@@ -387,10 +389,10 @@ class _MemberAccessScreenState extends ConsumerState<MemberAccessScreen> {
             children: [
               Row(
                 children: [
-                  Expanded(child: Text('Quyền đi kèm vai trò', style: AppText.section.copyWith(fontSize: 15))),
+                  Expanded(child: Text(context.l10n.memberAccessRolePerms, style: AppText.section.copyWith(fontSize: 15))),
                   AnimatedSwitcher(
                     duration: AppMotion.fast,
-                    child: ClubChip(key: ValueKey(n), label: '$n quyền', tone: ChipTone.court),
+                    child: ClubChip(key: ValueKey(n), label: context.l10n.memberAccessPermCount(n), tone: ChipTone.court),
                   ),
                 ],
               ),
@@ -416,7 +418,7 @@ class _MemberAccessScreenState extends ConsumerState<MemberAccessScreen> {
     return Semantics(
       button: true,
       selected: on,
-      label: locked ? '${r.label}, bị khoá: ${lock.text}' : r.label,
+      label: locked ? context.l10n.memberAccessRoleLocked(r.label, lock.text) : r.label,
       child: ClubPressable(
         scale: .985,
         onTap: () => _pickRole(r),
@@ -468,7 +470,7 @@ class _MemberAccessScreenState extends ConsumerState<MemberAccessScreen> {
                                 ),
                                 child: Center(
                                   widthFactor: 1,
-                                  child: Text('Hiện tại', style: AppText.smallStrong.copyWith(fontSize: 10.5, color: on ? Colors.white : AppColors.ink700)),
+                                  child: Text(context.l10n.memberAccessCurrent, style: AppText.smallStrong.copyWith(fontSize: 10.5, color: on ? Colors.white : AppColors.ink700)),
                                 ),
                               ),
                             ],
@@ -509,11 +511,11 @@ class _MemberAccessScreenState extends ConsumerState<MemberAccessScreen> {
                       if (lock != null && lock.transfer) ...[
                         const SizedBox(height: 8),
                         RallyButton(
-                          label: 'Bắt đầu chuyển giao',
+                          label: context.l10n.memberAccessStartTransfer,
                           icon: Symbols.swap_horiz_rounded,
                           size: ButtonSize.sm,
                           variant: on ? ButtonVariant.lime : ButtonVariant.outline,
-                          onPressed: () => showRallyToast(context, 'Chuyển giao Chủ nhiệm: người nhận phải đồng ý và cả hai cùng xác thực lại', icon: Symbols.swap_horiz_rounded),
+                          onPressed: () => showRallyToast(context, context.l10n.memberAccessTransferToast, icon: Symbols.swap_horiz_rounded),
                         ),
                       ],
                     ],
@@ -540,15 +542,15 @@ class _MemberAccessScreenState extends ConsumerState<MemberAccessScreen> {
       children: [
         if (_m.debt > 0) ..._debtBox() else _noDebt(),
         const SizedBox(height: 16),
-        if (isT) _limitBox() else _lockedCard('Hạn mức duyệt chi', _limitWhy(), showGoto: _st.role != AccessRole.chairman && _m.debt == 0),
+        if (isT) _limitBox() else _lockedCard(context.l10n.memberAccessFieldLimit, _limitWhy(), showGoto: _st.role != AccessRole.chairman && _m.debt == 0),
       ],
     );
   }
 
   String _limitWhy() {
-    if (_st.role == AccessRole.chairman) return 'Chủ nhiệm không có hạn mức riêng: là người duyệt thứ hai cho mọi khoản từ ${fmtMoney(Canon.dualApprovalThreshold)}.';
-    if (_m.debt > 0) return 'Hạn mức chỉ dành cho Thủ quỹ. ${_m.name} đang nợ nên không thể nhận vai trò này.';
-    return 'Hạn mức duyệt chi chỉ áp dụng cho Thủ quỹ. Đổi vai trò ở tab Vai trò để cấp hạn mức.';
+    if (_st.role == AccessRole.chairman) return context.l10n.memberAccessLimitWhyChairman(fmtMoney(Canon.dualApprovalThreshold));
+    if (_m.debt > 0) return context.l10n.memberAccessLimitWhyDebt(_m.name);
+    return context.l10n.memberAccessLimitWhyRole;
   }
 
   Widget _noDebt() => RallyCard(
@@ -560,8 +562,8 @@ class _MemberAccessScreenState extends ConsumerState<MemberAccessScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Không có công nợ', style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w700)),
-              Text('Đã đóng quỹ tháng 11 · ${fmtMoney(Canon.monthlyDues)}', style: AppText.small),
+              Text(context.l10n.memberAccessNoDebtTitle, style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w700)),
+              Text(context.l10n.memberAccessDuesPaid(fmtMoney(Canon.monthlyDues)), style: AppText.small),
             ],
           ),
         ),
@@ -587,13 +589,13 @@ class _MemberAccessScreenState extends ConsumerState<MemberAccessScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('CÔNG NỢ QUỸ', style: AppText.micro.copyWith(color: AppColors.coral600)),
+                    Text(context.l10n.memberAccessFundDebt, style: AppText.micro.copyWith(color: AppColors.coral600)),
                     CountUpText(
                       value: _m.debt,
                       money: true,
                       style: AppText.num(30, color: AppColors.coral600, height: 36 / 30),
                     ),
-                    Text('Bị hạn chế quyền từ 13/11 · tự gỡ khi tất toán', style: AppText.small),
+                    Text(context.l10n.memberAccessRestrictedSince, style: AppText.small),
                   ],
                 ),
               ),
@@ -626,18 +628,18 @@ class _MemberAccessScreenState extends ConsumerState<MemberAccessScreen> {
               Expanded(
                 child: _FitButton(
                   RallyButton(
-                    label: 'Nhắc qua VietQR',
+                    label: context.l10n.memberAccessRemindVietQr,
                     icon: Symbols.qr_code_2_rounded,
                     variant: ButtonVariant.outline,
                     size: ButtonSize.sm,
-                    onPressed: () => showRallyToast(context, 'Đã gửi VietQR nhắc nợ ${fmtMoney(_m.debt)} cho ${_m.name} (nội dung SMQ7 Q4N7XB)', icon: Symbols.qr_code_2_rounded),
+                    onPressed: () => showRallyToast(context, context.l10n.memberAccessReminderSent(fmtMoney(_m.debt), _m.name, 'SMQ7 Q4N7XB'), icon: Symbols.qr_code_2_rounded),
                   ),
                 ),
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: _FitButton(
-                  RallyButton(label: 'Gia hạn nợ 7 ngày', icon: Symbols.event_upcoming_rounded, size: ButtonSize.sm, onPressed: () => context.push('/clubs/${widget.id}/members/${widget.mid}/grace')),
+                  RallyButton(label: context.l10n.memberAccessGrace7, icon: Symbols.event_upcoming_rounded, size: ButtonSize.sm, onPressed: () => context.push('/clubs/${widget.id}/members/${widget.mid}/grace')),
                 ),
               ),
             ],
@@ -651,23 +653,23 @@ class _MemberAccessScreenState extends ConsumerState<MemberAccessScreen> {
         children: [
           Row(
             children: [
-              Expanded(child: Text('Hạn chế khi đang nợ', style: AppText.section.copyWith(fontSize: 15))),
+              Expanded(child: Text(context.l10n.memberAccessDebtRestrictions, style: AppText.section.copyWith(fontSize: 15))),
               const SizedBox(width: 8),
-              const ClubChip(label: 'tạm thời', tone: ChipTone.coral),
+              ClubChip(label: context.l10n.memberAccessTemporary, tone: ChipTone.coral),
             ],
           ),
           const SizedBox(height: 6),
           _ToggleRow(
             divider: false,
             icon: Symbols.event_available_rounded,
-            title: 'Đăng ký buổi giao lưu',
-            subtitle: 'Tắt: không giữ slot của người đã đóng quỹ',
+            title: context.l10n.memberAccessRegTitle,
+            subtitle: context.l10n.memberAccessRegSubtitle,
             value: _st.reg,
             onChanged: (v) => setState(() => _st.reg = v),
           ),
-          _ToggleRow(icon: Symbols.stars_rounded, title: 'Trận xếp hạng Elo', subtitle: 'Vẫn được ghép khi có người mời', value: _st.ranked, onChanged: (v) => setState(() => _st.ranked = v)),
-          _ToggleRow(icon: Symbols.forum_rounded, title: 'Đăng bài & bình luận', subtitle: 'Trên Bảng tin CLB', value: _st.feed, onChanged: (v) => setState(() => _st.feed = v)),
-          const _ToggleRow(icon: Symbols.lock_clock_rounded, title: 'Giữ sân giờ cao điểm', subtitle: 'Tự khoá khi nợ trên 300.000 ₫', value: false, subtitleColor: AppColors.coral600, dimTitle: true),
+          _ToggleRow(icon: Symbols.stars_rounded, title: context.l10n.memberAccessRankedTitle, subtitle: context.l10n.memberAccessRankedSubtitle, value: _st.ranked, onChanged: (v) => setState(() => _st.ranked = v)),
+          _ToggleRow(icon: Symbols.forum_rounded, title: context.l10n.memberAccessFieldFeed, subtitle: context.l10n.memberAccessFeedSubtitle, value: _st.feed, onChanged: (v) => setState(() => _st.feed = v)),
+          _ToggleRow(icon: Symbols.lock_clock_rounded, title: context.l10n.memberAccessPeakTitle, subtitle: context.l10n.memberAccessPeakSubtitle, value: false, subtitleColor: AppColors.coral600, dimTitle: true),
         ],
       ),
     ),
@@ -687,7 +689,7 @@ class _MemberAccessScreenState extends ConsumerState<MemberAccessScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('HẠN MỨC TỰ DUYỆT / KHOẢN', style: AppText.micro),
+                    Text(context.l10n.memberAccessLimitHeader, style: AppText.micro),
                     const SizedBox(height: 4),
                     TweenAnimationBuilder<double>(
                       tween: Tween(end: _st.limit.toDouble()),
@@ -699,13 +701,14 @@ class _MemberAccessScreenState extends ConsumerState<MemberAccessScreen> {
                       ),
                     ),
                     Text(
-                      _st.limit != _init.limit || _init.role != AccessRole.treasurer ? 'Trước: ${_init.role == AccessRole.treasurer ? fmtMoney(_init.limit) : 'Không có'}' : 'Đang áp dụng',
+                      _st.limit != _init.limit || _init.role != AccessRole.treasurer ? context.l10n.memberAccessBefore(_init.role == AccessRole.treasurer ? fmtMoney(_init.limit) : context.l10n.memberAccessNone)
+                          : context.l10n.memberAccessActive,
                       style: AppText.small,
                     ),
                   ],
                 ),
               ),
-              const ClubChip(label: 'Thủ quỹ', icon: Symbols.account_balance_wallet_rounded, tone: ChipTone.court),
+              ClubChip(label: context.l10n.adminRoleTreasurer, icon: Symbols.account_balance_wallet_rounded, tone: ChipTone.court),
             ],
           ),
           const SizedBox(height: 8),
@@ -737,7 +740,7 @@ class _MemberAccessScreenState extends ConsumerState<MemberAccessScreen> {
               children: [
                 for (var i = 0; i <= 5; i++)
                   Text(
-                    i == 0 ? '0' : '${i}tr',
+                    i == 0 ? '0' : context.l10n.memberAccessMillionShort(i),
                     style: AppText.small.copyWith(fontSize: 10.5, fontWeight: FontWeight.w700, color: _st.limit >= i * 1000000 ? AppColors.court600 : AppColors.muted),
                   ),
               ],
@@ -764,17 +767,17 @@ class _MemberAccessScreenState extends ConsumerState<MemberAccessScreen> {
                     TextSpan(
                       style: AppText.body.copyWith(fontSize: 12.5, height: 1.55),
                       children: [
-                        const TextSpan(text: 'Khoản từ '),
+                        TextSpan(text: context.l10n.memberAccessDualPrefix),
                         TextSpan(
                           text: fmtMoney(Canon.dualApprovalThreshold),
                           style: const TextStyle(fontWeight: FontWeight.w700),
                         ),
-                        const TextSpan(text: ' luôn cần '),
-                        const TextSpan(
-                          text: '2 người duyệt',
-                          style: TextStyle(fontWeight: FontWeight.w700),
+                        TextSpan(text: context.l10n.memberAccessDualMiddle),
+                        TextSpan(
+                          text: context.l10n.memberAccessDualApprovers,
+                          style: const TextStyle(fontWeight: FontWeight.w700),
                         ),
-                        const TextSpan(text: ' (Thủ quỹ + Chủ nhiệm). Người tạo yêu cầu không được tự duyệt.'),
+                        TextSpan(text: context.l10n.memberAccessDualSuffix),
                       ],
                     ),
                   ),
@@ -783,7 +786,7 @@ class _MemberAccessScreenState extends ConsumerState<MemberAccessScreen> {
             ),
           ),
           const SizedBox(height: 16),
-          Text('ÁP VÀO YÊU CẦU ĐANG CHỜ', style: AppText.micro),
+          Text(context.l10n.memberAccessPendingRequests, style: AppText.micro),
           const SizedBox(height: 6),
           for (final e in expenses) Padding(padding: const EdgeInsets.only(bottom: 6), child: _expensePreview(e)),
         ],
@@ -793,10 +796,10 @@ class _MemberAccessScreenState extends ConsumerState<MemberAccessScreen> {
 
   Widget _expensePreview(ExpenseSummary e) {
     final (text, tone) = e.amount >= Canon.dualApprovalThreshold
-        ? ('Cần 2 người duyệt: Thủ quỹ + Chủ nhiệm', ChipTone.gold)
+        ? (context.l10n.memberAccessNeedsDual, ChipTone.gold)
         : e.amount <= _st.limit
-        ? ('${_m.name} tự duyệt được', ChipTone.limeSoft)
-        : ('Vượt hạn mức → chuyển Chủ nhiệm', ChipTone.coral);
+        ? (context.l10n.memberAccessSelfApprove(_m.name), ChipTone.limeSoft)
+        : (context.l10n.memberAccessOverLimit, ChipTone.coral);
     final (bg, fg) = switch (tone) {
       ChipTone.gold => (AppColors.gold100, AppColors.goldText),
       ChipTone.limeSoft => (AppColors.lime100, AppColors.limeText),
@@ -844,7 +847,7 @@ class _MemberAccessScreenState extends ConsumerState<MemberAccessScreen> {
         Text(why, style: AppText.small),
         if (showGoto) ...[
           const SizedBox(height: 12),
-          RallyButton(label: 'Sang tab Vai trò', icon: Symbols.badge_rounded, variant: ButtonVariant.outline, size: ButtonSize.sm, onPressed: () => setState(() => _tab = _Tab.role)),
+          RallyButton(label: context.l10n.memberAccessGotoRoleTab, icon: Symbols.badge_rounded, variant: ButtonVariant.outline, size: ButtonSize.sm, onPressed: () => setState(() => _tab = _Tab.role)),
         ],
         if (extra != null) ...[const SizedBox(height: 12), extra],
       ],
@@ -855,12 +858,12 @@ class _MemberAccessScreenState extends ConsumerState<MemberAccessScreen> {
   Widget _proPanel() {
     if (!_isPro) {
       return _lockedCard(
-        'Thẩm quyền chuyên môn',
-        _m.debt > 0 ? '${_m.name} đang nợ ${fmtMoney(_m.debt)} nên không thể nhận vai trò Ban chuyên môn.' : 'Chỉ Ban chuyên môn và Chủ nhiệm có quyền điều hành giải và chỉnh Elo.',
+        context.l10n.memberAccessProAuthority,
+        _m.debt > 0 ? context.l10n.memberAccessProWhyDebt(_m.name, fmtMoney(_m.debt)) : context.l10n.memberAccessProWhyRole,
         showGoto: _m.debt == 0,
         extra: _m.debt > 0
             ? RallyButton(
-                label: 'Gia hạn nợ 7 ngày',
+                label: context.l10n.memberAccessGrace7,
                 icon: Symbols.event_upcoming_rounded,
                 variant: ButtonVariant.outline,
                 size: ButtonSize.sm,
@@ -880,7 +883,7 @@ class _MemberAccessScreenState extends ConsumerState<MemberAccessScreen> {
               Row(
                 children: [
                   Expanded(
-                    child: Text('QUY MÔ GIẢI TỐI ĐA ĐƯỢC ĐIỀU HÀNH', style: AppText.micro.copyWith(color: AppColors.lime400)),
+                    child: Text(context.l10n.memberAccessMaxScale, style: AppText.micro.copyWith(color: AppColors.lime400)),
                   ),
                   const ClubChip(label: 'Giải T12', icon: Symbols.emoji_events_rounded, tone: ChipTone.glass),
                 ],
@@ -902,7 +905,7 @@ class _MemberAccessScreenState extends ConsumerState<MemberAccessScreen> {
                   style: AppText.h1.copyWith(color: Colors.white, fontSize: 28),
                 ),
               ),
-              Text('tối đa ${s.pairs} cặp · ${s.pairs * 2} VĐV', style: AppText.small.copyWith(color: Colors.white.withValues(alpha: .65))),
+              Text(context.l10n.memberAccessScalePairs(s.pairs, s.pairs * 2), style: AppText.small.copyWith(color: Colors.white.withValues(alpha: .65))),
               const SizedBox(height: 8),
               SliderTheme(
                 data: SliderTheme.of(context).copyWith(
@@ -941,26 +944,26 @@ class _MemberAccessScreenState extends ConsumerState<MemberAccessScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('Quyền chuyên môn', style: AppText.section.copyWith(fontSize: 15)),
+              Text(context.l10n.memberAccessProPerms, style: AppText.section.copyWith(fontSize: 15)),
               const SizedBox(height: 6),
               _ToggleRow(
                 divider: false,
                 icon: Symbols.tune_rounded,
                 iconColor: AppColors.court600,
-                title: 'Chỉnh Elo sau trận',
-                subtitle: 'Cần biên bản xác nhận của cả 2 đội · K = 32',
+                title: context.l10n.memberAccessFieldEloAdj,
+                subtitle: context.l10n.memberAccessEloAdjSubtitle,
                 value: _st.eloAdj,
                 onChanged: (v) => setState(() => _st.eloAdj = v),
               ),
               _ToggleRow(
                 icon: Symbols.shuffle_rounded,
                 iconColor: AppColors.court600,
-                title: 'Bốc thăm & xếp lịch giải',
-                subtitle: 'Chia bảng cân bằng theo Elo',
+                title: context.l10n.memberAccessDrawTitle,
+                subtitle: context.l10n.memberAccessDrawSubtitle,
                 value: _st.draw,
                 onChanged: (v) => setState(() => _st.draw = v),
               ),
-              const _ToggleRow(icon: Symbols.groups_rounded, iconColor: AppColors.court600, title: 'Ghép cặp buổi giao lưu', subtitle: 'Luôn bật với Ban chuyên môn', value: true),
+              _ToggleRow(icon: Symbols.groups_rounded, iconColor: AppColors.court600, title: context.l10n.memberAccessPairingTitle, subtitle: context.l10n.memberAccessPairingSubtitle, value: true),
             ],
           ),
         ),
@@ -973,12 +976,12 @@ class _MemberAccessScreenState extends ConsumerState<MemberAccessScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SectionHeader(
-          title: 'Thay đổi chưa lưu',
+          title: context.l10n.memberAccessUnsaved,
           icon: Symbols.difference_rounded,
-          trailing: Text(c.isEmpty ? '' : '${c.length} mục', style: AppText.small),
+          trailing: Text(c.isEmpty ? '' : context.l10n.memberAccessItemCount(c.length), style: AppText.small),
         ),
         if (c.isEmpty)
-          Text('Chưa có thay đổi. Chọn vai trò, kéo hạn mức hoặc bật tắt quyền để bắt đầu.', style: AppText.small)
+          Text(context.l10n.memberAccessNoChangesHint, style: AppText.small)
         else
           for (final d in c)
             Padding(
@@ -1000,7 +1003,7 @@ class _SaveButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
     button: true,
-    label: 'Lưu thay đổi, $count mục',
+    label: context.l10n.memberAccessSaveSemantics(count),
     child: PressScale(
       scale: .965,
       onTap: loading ? null : onPressed,
@@ -1017,7 +1020,7 @@ class _SaveButton extends StatelessWidget {
             const SizedBox(width: 8),
             Flexible(
               child: Text(
-                'Lưu thay đổi',
+                context.l10n.memberAccessSaveChanges,
                 overflow: TextOverflow.ellipsis,
                 style: AppText.button.copyWith(color: Colors.white),
               ),
@@ -1052,10 +1055,15 @@ class _TabSeg extends StatelessWidget {
   const _TabSeg({required this.value, required this.onChanged});
   final _Tab value;
   final ValueChanged<_Tab> onChanged;
-  static const _items = [(_Tab.role, Symbols.badge_rounded, 'Vai trò'), (_Tab.finance, Symbols.payments_rounded, 'Tài chính'), (_Tab.pro, Symbols.sports_rounded, 'Chuyên môn')];
+  static List<(_Tab, IconData, String)> _itemsOf(AppLocalizations l) => [
+    (_Tab.role, Symbols.badge_rounded, l.memberAccessTabRole),
+    (_Tab.finance, Symbols.payments_rounded, l.memberAccessTabFinance),
+    (_Tab.pro, Symbols.sports_rounded, l.memberAccessTabPro),
+  ];
   @override
   Widget build(BuildContext context) {
-    final idx = _items.indexWhere((e) => e.$1 == value);
+    final items = _itemsOf(context.l10n);
+    final idx = items.indexWhere((e) => e.$1 == value);
     return Container(
       height: 44,
       padding: const EdgeInsets.all(4),
@@ -1081,7 +1089,7 @@ class _TabSeg extends StatelessWidget {
           ),
           Row(
             children: [
-              for (final (t, icon, label) in _items)
+              for (final (t, icon, label) in items)
                 Expanded(
                   child: Semantics(
                     button: true,

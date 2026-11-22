@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/mock/canon.dart';
 import '../../../../core/ui/ui.dart';
+import '../../../../l10n/l10n.dart';
 import '../../data/feed_mock.dart';
 
 /// Renders `**bold**` segments in bold.
@@ -69,10 +70,10 @@ class FeedRoleChip extends StatelessWidget {
 }
 
 /// Role chips for a player as shown in the feed.
-List<Widget> feedRoleChips(Player p, {bool showTier = true, bool withElo = false}) => [
-  if (p.isMe) const FeedRoleChip('Bạn'),
-  if (p.role == ClubRole.chairman) const FeedRoleChip('Chủ nhiệm', tone: ChipTone.gold, icon: Symbols.shield_person_rounded),
-  if (p.role == ClubRole.proCommittee) const FeedRoleChip('Ban chuyên môn', tone: ChipTone.court),
+List<Widget> feedRoleChips(BuildContext context, Player p, {bool showTier = true, bool withElo = false}) => [
+  if (p.isMe) FeedRoleChip(context.l10n.clubWidgetsYou),
+  if (p.role == ClubRole.chairman) FeedRoleChip(context.l10n.clubsRoleChairman, tone: ChipTone.gold, icon: Symbols.shield_person_rounded),
+  if (p.role == ClubRole.proCommittee) FeedRoleChip(context.l10n.clubsRoleCommittee, tone: ChipTone.court),
   if (showTier && p.role != ClubRole.chairman && !p.isMe) FeedRoleChip(withElo ? '${p.tier} · ${fmtElo(p.elo ?? 0)}' : p.tier, tone: feedTierTone(p.tier)),
 ];
 
@@ -110,7 +111,7 @@ class FeedAuthorRow extends StatelessWidget {
                   style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w700, fontSize: nameSize),
                 ),
                 ...?chips,
-                if (chips == null) ...feedRoleChips(player),
+                if (chips == null) ...feedRoleChips(context, player),
               ],
             ),
             const SizedBox(height: 1),
@@ -132,7 +133,7 @@ class FeedMoreButton extends StatelessWidget {
   Widget build(BuildContext context) => FeedIconBtn(
     icon: Symbols.more_horiz_rounded,
     size: 36,
-    tooltip: 'Thêm',
+    tooltip: context.l10n.commonMore,
     onTap: () => showRallyToast(context, actions, icon: icon),
   );
 }
@@ -289,10 +290,10 @@ class FeedMatchCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              const RallyChip(label: 'Đôi nam · Xếp hạng', tone: ChipTone.court),
+              RallyChip(label: context.l10n.clubWidgetsDoublesRanked, tone: ChipTone.court),
               const SizedBox(width: 8),
               Expanded(
-                child: Text('${match.when} · ${detailed ? 'Sân ' : ''}${match.venue}', style: AppText.small.copyWith(fontSize: 11.5), overflow: TextOverflow.ellipsis),
+                child: Text('${match.when} · ${detailed ? context.l10n.clubWidgetsVenuePrefix : ''}${match.venue}', style: AppText.small.copyWith(fontSize: 11.5), overflow: TextOverflow.ellipsis),
               ),
               RallyChip(label: '${fmtSigned(match.eloDelta)} Elo', icon: Symbols.arrow_upward_rounded, tone: ChipTone.limeSoft),
             ],
@@ -318,7 +319,7 @@ class FeedMatchCard extends StatelessWidget {
                       ],
                     ),
                     Text(name(match.teamA[1]), style: AppText.small),
-                    if (detailed) Text('THẮNG', style: AppText.micro.copyWith(color: AppColors.court600)),
+                    if (detailed) Text(context.l10n.clubWidgetsWin, style: AppText.micro.copyWith(color: AppColors.court600)),
                   ],
                 ),
               ),
@@ -373,8 +374,8 @@ class FeedMatchCard extends StatelessWidget {
             const SizedBox(height: 6),
             Row(
               children: [
-                Expanded(child: Text('Kỳ vọng thắng ${match.expectedWin}% · K = 32', style: AppText.small.copyWith(fontSize: 11.5))),
-                Text('Xem bảng xếp hạng ›', style: AppText.smallStrong.copyWith(color: AppColors.court600)),
+                Expanded(child: Text(context.l10n.clubWidgetsExpectedWin('${match.expectedWin}'), style: AppText.small.copyWith(fontSize: 11.5))),
+                Text(context.l10n.clubWidgetsViewLeaderboard, style: AppText.smallStrong.copyWith(color: AppColors.court600)),
               ],
             ),
           ] else
@@ -444,10 +445,10 @@ class FeedMatchHero extends StatelessWidget {
           children: [
             Row(
               children: [
-                const RallyChip(label: 'Đôi nam · Xếp hạng', tone: ChipTone.glass),
+                RallyChip(label: context.l10n.clubWidgetsDoublesRanked, tone: ChipTone.glass),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: Text('${match.when} · Sân ${match.venue}', style: AppText.small.copyWith(fontSize: 11.5, color: w60)),
+                  child: Text('${match.when} · ${context.l10n.clubWidgetsVenuePrefix}${match.venue}', style: AppText.small.copyWith(fontSize: 11.5, color: w60)),
                 ),
                 RallyChip(label: '${fmtSigned(match.eloDelta)} Elo', icon: Symbols.arrow_upward_rounded, tone: ChipTone.lime),
               ],
@@ -479,7 +480,7 @@ class FeedMatchHero extends StatelessWidget {
                       ),
                       Padding(
                         padding: const EdgeInsets.only(left: 12, top: 2),
-                        child: Text('THẮNG', style: AppText.micro.copyWith(color: AppColors.lime400)),
+                        child: Text(context.l10n.clubWidgetsWin, style: AppText.micro.copyWith(color: AppColors.lime400)),
                       ),
                     ],
                   ),
@@ -540,9 +541,9 @@ class FeedMatchHero extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: Text('Kỳ vọng thắng ${match.expectedWin}% · K = 32', style: AppText.small.copyWith(color: Colors.white.withValues(alpha: .7))),
+                  child: Text(context.l10n.clubWidgetsExpectedWin('${match.expectedWin}'), style: AppText.small.copyWith(color: Colors.white.withValues(alpha: .7))),
                 ),
-                Text('Xem bảng xếp hạng ›', style: AppText.smallStrong.copyWith(color: AppColors.lime400)),
+                Text(context.l10n.clubWidgetsViewLeaderboard, style: AppText.smallStrong.copyWith(color: AppColors.lime400)),
               ],
             ),
           ],

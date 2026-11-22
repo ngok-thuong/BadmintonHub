@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../../../core/ui/ui.dart';
+import '../../../../l10n/l10n.dart';
 
 /// VietQR card (`.qr-wrap`, 224px): real VietQR matrix drawn in the prototype style — rounded ink modules,
 /// ringed finders with court-blue centres, a hole for the brand mark — plus the court-blue scan beam
@@ -55,7 +56,7 @@ class VietQrBox extends StatelessWidget {
                             ),
                     ),
                     child: Semantics(
-                      label: 'Mã VietQR nạp quỹ',
+                      label: context.l10n.topupQrSemantics,
                       image: true,
                       child: CustomPaint(size: Size.square(inner), painter: _QrPainter(_matrix(data))),
                     ),

@@ -17,6 +17,7 @@ import 'widgets/flip_score.dart';
 import 'widgets/live_court.dart';
 import 'widgets/match_toggle.dart';
 import 'widgets/match_result_sheet.dart';
+import '../../../l10n/l10n.dart';
 
 class MatchLiveScreen extends ConsumerStatefulWidget {
   const MatchLiveScreen({super.key, required this.id});
@@ -119,13 +120,14 @@ class _MatchLiveScreenState extends ConsumerState<MatchLiveScreen> {
     }
     switch (ev.type) {
       case ScoreEventType.interval:
-        showRallyToast(context, ev.switchEnds ? 'Đội ${w.label} chạm 11 · nghỉ 60 giây và đổi sân!' : 'Đội ${w.label} chạm 11 · nghỉ 60 giây', icon: Symbols.hourglass_top_rounded);
-        _startBreak(60, label: ev.switchEnds ? 'Nghỉ & đổi sân' : 'Nghỉ giữa game');
+        final l = context.l10n;
+        showRallyToast(context, ev.switchEnds ? l.matchLiveIntervalSwitch(w.label) : l.matchLiveInterval(w.label), icon: Symbols.hourglass_top_rounded);
+        _startBreak(60, label: ev.switchEnds ? l.matchLiveBreakSwitch : l.matchLiveBreakInGame);
       case ScoreEventType.gameEnd:
-        showRallyToast(context, 'Đội ${ev.winner.label} thắng game ${_engine.state.games.length} · ${ev.game!.a}–${ev.game!.b}. Đổi sân!', icon: Symbols.sports_score_rounded);
-        _startBreak(120, label: 'Nghỉ giữa hai game');
+        showRallyToast(context, context.l10n.matchLiveGameWon(ev.winner.label, _engine.state.games.length, ev.game!.a, ev.game!.b), icon: Symbols.sports_score_rounded);
+        _startBreak(120, label: context.l10n.matchLiveBreakBetweenGames);
       case ScoreEventType.matchEnd:
-        showRallyToast(context, 'Đội ${ev.winner.label} thắng trận!', icon: Symbols.emoji_events_rounded);
+        showRallyToast(context, context.l10n.matchLiveMatchWon(ev.winner.label), icon: Symbols.emoji_events_rounded);
         Future.delayed(900.ms, _openResult);
       case ScoreEventType.point:
         break;
@@ -138,7 +140,7 @@ class _MatchLiveScreenState extends ConsumerState<MatchLiveScreen> {
     _courtKey.currentState?.finishFlight();
     _engine.undo();
     _sync();
-    showRallyToast(context, 'Đã hoàn tác · ${_engine.state.scoreA}–${_engine.state.scoreB}', icon: Symbols.undo_rounded);
+    showRallyToast(context, context.l10n.matchLiveUndone(_engine.state.scoreA, _engine.state.scoreB), icon: Symbols.undo_rounded);
   }
 
   void _swap() {
@@ -148,11 +150,11 @@ class _MatchLiveScreenState extends ConsumerState<MatchLiveScreen> {
     _sync();
     final e = _engine;
     final name = (e.state.server == Team.a ? _info.teamA : _info.teamB)[e.serverIndex].name;
-    showRallyToast(context, 'Đã sửa quyền giao: Đội ${e.state.server.label} · $name giao', icon: Symbols.swap_horiz_rounded);
+    showRallyToast(context, context.l10n.matchLiveServeFixed(e.state.server.label, name), icon: Symbols.swap_horiz_rounded);
   }
 
-  String _breakLabel = 'Nghỉ giữa game';
-  void _startBreak(int secs, {String label = 'Nghỉ giữa game'}) {
+  String? _breakLabel; // null → matchLiveBreakInGame (resolved in build)
+  void _startBreak(int secs, {String? label}) {
     _break?.cancel();
     setState(() {
       _breakLeft = secs;
@@ -172,7 +174,7 @@ class _MatchLiveScreenState extends ConsumerState<MatchLiveScreen> {
 
   void _toggleWake(bool v) {
     setState(() => _wake = v);
-    showRallyToast(context, v ? 'Màn hình sẽ luôn sáng trong lúc ghi điểm' : 'Đã tắt giữ màn hình sáng', icon: Symbols.light_mode_rounded);
+    showRallyToast(context, v ? context.l10n.matchLiveWakeOn : context.l10n.matchLiveWakeOff, icon: Symbols.light_mode_rounded);
   }
 
   void _openResult() {
@@ -217,21 +219,21 @@ class _MatchLiveScreenState extends ConsumerState<MatchLiveScreen> {
             child: const Icon(Symbols.flag_rounded, size: 28, color: AppColors.goldText),
           ),
           const SizedBox(height: 8),
-          Text('Trận chưa kết thúc', style: AppText.h2, textAlign: TextAlign.center),
+          Text(context.l10n.matchLiveNotFinishedTitle, style: AppText.h2, textAlign: TextAlign.center),
           const SizedBox(height: 8),
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 300),
             child: Text(
-              'Đang game ${_engine.gameNumber} · ${s.scoreA}–${s.scoreB} (game ${s.gamesWon(Team.a)}–${s.gamesWon(Team.b)}). Một đội cần thắng 2 game thì kết quả mới được ghi Elo.',
+              context.l10n.matchLiveNotFinishedBody(_engine.gameNumber, s.scoreA, s.scoreB, s.gamesWon(Team.a), s.gamesWon(Team.b)),
               style: AppText.small,
               textAlign: TextAlign.center,
             ),
           ),
           const SizedBox(height: 20),
-          RallyButton(label: 'Tiếp tục ghi điểm', expand: true, onPressed: () => Navigator.of(ctx).pop()),
+          RallyButton(label: context.l10n.matchLiveKeepScoring, expand: true, onPressed: () => Navigator.of(ctx).pop()),
           const SizedBox(height: 8),
           RallyButton(
-            label: 'Mô phỏng nhanh đến hết trận',
+            label: context.l10n.matchLiveSimulate,
             icon: Symbols.fast_forward_rounded,
             variant: ButtonVariant.ghost,
             expand: true,
@@ -242,12 +244,12 @@ class _MatchLiveScreenState extends ConsumerState<MatchLiveScreen> {
           ),
           const SizedBox(height: 8),
           RallyButton(
-            label: 'Hủy trận (không tính Elo)',
+            label: context.l10n.matchLiveCancelMatch,
             variant: ButtonVariant.dangerSoft,
             expand: true,
             onPressed: () {
               Navigator.of(ctx).pop();
-              showRallyToast(context, 'Đã hủy trận · không tính Elo, sân 3 được trả lại', icon: Symbols.cancel_rounded);
+              showRallyToast(context, context.l10n.matchLiveCancelled, icon: Symbols.cancel_rounded);
             },
           ),
         ]),
@@ -269,7 +271,7 @@ class _MatchLiveScreenState extends ConsumerState<MatchLiveScreen> {
     final rallies = done ? s.lastGameRallies : s.rallies;
 
     final sections = <Widget>[
-      _MetaRow(clock: '${_secs ~/ 60}:${(_secs % 60).toString().padLeft(2, '0')}', game: done ? 'Hết trận · ${s.gamesWon(Team.a)}–${s.gamesWon(Team.b)}' : 'Game $gameNo · chạm 21', games: s.games),
+      _MetaRow(clock: '${_secs ~/ 60}:${(_secs % 60).toString().padLeft(2, '0')}', game: done ? context.l10n.matchLiveMatchOver(s.gamesWon(Team.a), s.gamesWon(Team.b)) : context.l10n.matchLiveGameTo21(gameNo), games: s.games),
       _Scoreboard(info: info, scoreA: scoreA, scoreB: scoreB, server: done ? null : s.server, games: s.games, shakeA: _shakeA, shakeB: _shakeB),
       SizedBox(height: 26, child: Center(child: _Status(engine: view, done: done, info: info))),
       RallyCard(
@@ -280,9 +282,11 @@ class _MatchLiveScreenState extends ConsumerState<MatchLiveScreen> {
             child: Row(children: [
               const Icon(Symbols.grid_on_rounded, size: 18, color: AppColors.court600),
               const SizedBox(width: 6),
-              Expanded(child: Text('Sơ đồ giao cầu', style: AppText.smallStrong.copyWith(fontSize: 12.5, fontWeight: FontWeight.w800))),
+              Expanded(child: Text(context.l10n.matchLiveServeDiagram, style: AppText.smallStrong.copyWith(fontSize: 12.5, fontWeight: FontWeight.w800))),
               RallyChip(
-                label: done ? 'Trận đã kết thúc' : '${s.server.label} giao · ô ${view.serveBox == ServeBox.right ? 'phải (chẵn)' : 'trái (lẻ)'}',
+                label: done
+                    ? context.l10n.matchLiveFinished
+                    : context.l10n.matchLiveServeBox(s.server.label, view.serveBox == ServeBox.right ? context.l10n.matchLiveBoxRight : context.l10n.matchLiveBoxLeft),
                 tone: ChipTone.court,
               ),
             ]),
@@ -300,10 +304,10 @@ class _MatchLiveScreenState extends ConsumerState<MatchLiveScreen> {
                     color: AppColors.paper.withValues(alpha: .88),
                     alignment: Alignment.center,
                     child: Column(mainAxisSize: MainAxisSize.min, children: [
-                      Text(_breakLabel.toUpperCase(), style: AppText.micro.copyWith(color: AppColors.court600, letterSpacing: .8)),
+                      Text((_breakLabel ?? context.l10n.matchLiveBreakInGame).toUpperCase(), style: AppText.micro.copyWith(color: AppColors.court600, letterSpacing: .8)),
                       Text('${_breakLeft ~/ 60}:${(_breakLeft % 60).toString().padLeft(2, '0')}', style: AppText.num(44, height: 48 / 44)),
                       const SizedBox(height: 6),
-                      RallyButton(label: 'Bỏ qua', variant: ButtonVariant.ink, size: ButtonSize.sm, onPressed: _skipBreak),
+                      RallyButton(label: context.l10n.commonSkip, variant: ButtonVariant.ink, size: ButtonSize.sm, onPressed: _skipBreak),
                     ]),
                   ).animate().fadeIn(duration: 250.ms),
                 ),
@@ -312,11 +316,11 @@ class _MatchLiveScreenState extends ConsumerState<MatchLiveScreen> {
         ]),
       ),
       Row(children: [
-        Expanded(child: _PlusButton(label: 'Đội A', color: AppColors.court600, shadow: AppShadows.court, enabled: !_engine.isFinished, onTap: () => _point(Team.a))),
+        Expanded(child: _PlusButton(label: context.l10n.matchTeamName(Team.a.label), color: AppColors.court600, shadow: AppShadows.court, enabled: !_engine.isFinished, onTap: () => _point(Team.a))),
         const SizedBox(width: 10),
         Expanded(
           child: _PlusButton(
-            label: 'Đội B',
+            label: context.l10n.matchTeamName(Team.b.label),
             color: AppColors.ink900,
             shadow: const [BoxShadow(color: Color(0x990B1026), blurRadius: 24, spreadRadius: -10, offset: Offset(0, 10))],
             enabled: !_engine.isFinished,
@@ -325,11 +329,11 @@ class _MatchLiveScreenState extends ConsumerState<MatchLiveScreen> {
         ),
       ]),
       Row(children: [
-        Expanded(child: _Tool(icon: Symbols.undo_rounded, label: 'Hoàn tác', onTap: _engine.canUndo ? _undo : null)),
+        Expanded(child: _Tool(icon: Symbols.undo_rounded, label: context.l10n.matchLiveUndo, onTap: _engine.canUndo ? _undo : null)),
         const SizedBox(width: 8),
-        Expanded(child: _Tool(icon: Symbols.swap_horiz_rounded, label: 'Đổi giao cầu', onTap: _engine.isFinished ? null : _swap)),
+        Expanded(child: _Tool(icon: Symbols.swap_horiz_rounded, label: context.l10n.matchLiveSwitchServe, onTap: _engine.isFinished ? null : _swap)),
         const SizedBox(width: 8),
-        Expanded(child: _Tool(icon: Symbols.hourglass_top_rounded, iconColor: AppColors.gold600, label: 'Nghỉ 60s', onTap: () => _startBreak(60))),
+        Expanded(child: _Tool(icon: Symbols.hourglass_top_rounded, iconColor: AppColors.gold600, label: context.l10n.matchLiveBreak60, onTap: () => _startBreak(60))),
       ]),
       RallyCard(
         tone: CardTone.flat,
@@ -340,11 +344,11 @@ class _MatchLiveScreenState extends ConsumerState<MatchLiveScreen> {
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Giữ màn hình sáng', style: AppText.label),
-              Text(_wake ? 'Đang bật · màn hình không tự tắt' : 'Không tự tắt màn hình khi đang ghi điểm', style: AppText.small.copyWith(fontSize: 11)),
+              Text(context.l10n.matchLiveKeepScreenOn, style: AppText.label),
+              Text(_wake ? context.l10n.matchLiveWakeOnHint : context.l10n.matchLiveWakeOffHint, style: AppText.small.copyWith(fontSize: 11)),
             ]),
           ),
-          MatchToggle(value: _wake, onChanged: _toggleWake, semanticLabel: 'Giữ màn hình sáng'),
+          MatchToggle(value: _wake, onChanged: _toggleWake, semanticLabel: context.l10n.matchLiveKeepScreenOn),
         ]),
       ),
       RallyCard(
@@ -352,17 +356,17 @@ class _MatchLiveScreenState extends ConsumerState<MatchLiveScreen> {
           Row(children: [
             const Icon(Symbols.timeline_rounded, size: 18, color: AppColors.court600),
             const SizedBox(width: 6),
-            Expanded(child: Text('Diễn biến game $gameNo', style: AppText.smallStrong.copyWith(fontSize: 12.5, fontWeight: FontWeight.w800))),
+            Expanded(child: Text(context.l10n.matchLiveTimeline(gameNo), style: AppText.smallStrong.copyWith(fontSize: 12.5, fontWeight: FontWeight.w800))),
             Text.rich(TextSpan(style: AppText.small.copyWith(fontSize: 11), children: [
               TextSpan(text: '${rallies.length}', style: AppText.num(11, color: AppColors.muted)),
-              const TextSpan(text: ' điểm · mới nhất bên phải'),
+              TextSpan(text: context.l10n.matchLiveTimelineSuffix),
             ])),
           ]),
           const SizedBox(height: 8),
           SizedBox(
             height: 46,
             child: rallies.isEmpty
-                ? Align(alignment: Alignment.centerLeft, child: Text('Game mới · chưa có điểm', style: AppText.small))
+                ? Align(alignment: Alignment.centerLeft, child: Text(context.l10n.matchLiveNoPoints, style: AppText.small))
                 : ListView.separated(
                     controller: _tl,
                     scrollDirection: Axis.horizontal,
@@ -384,7 +388,7 @@ class _MatchLiveScreenState extends ConsumerState<MatchLiveScreen> {
           Row(children: [
             const Icon(Symbols.trending_up_rounded, size: 18, color: AppColors.court600),
             const SizedBox(width: 6),
-            Expanded(child: Text('Elo đang chờ', style: AppText.smallStrong.copyWith(fontSize: 12.5, fontWeight: FontWeight.w800))),
+            Expanded(child: Text(context.l10n.matchLiveEloPending, style: AppText.smallStrong.copyWith(fontSize: 12.5, fontWeight: FontWeight.w800))),
             Text('A ${fmtPercent(eA)} · B ${fmtPercent(1 - eA)}', style: AppText.num(11, weight: FontWeight.w500, color: AppColors.muted)),
           ]),
           const SizedBox(height: 8),
@@ -394,9 +398,9 @@ class _MatchLiveScreenState extends ConsumerState<MatchLiveScreen> {
             defaultVerticalAlignment: TableCellVerticalAlignment.intrinsicHeight,
             children: [
               TableRow(children: [
-                _Stake(title: 'Nếu A thắng', titleColor: AppColors.court600, bg: const Color(0xFFEEF3FF), winners: info.teamA, losers: info.teamB, d: winA),
+                _Stake(title: context.l10n.matchIfTeamAWins, titleColor: AppColors.court600, bg: const Color(0xFFEEF3FF), winners: info.teamA, losers: info.teamB, d: winA),
                 const SizedBox(),
-                _Stake(title: 'Nếu B thắng', titleColor: AppColors.ink900, bg: AppColors.surfaceSoft, winners: info.teamB, losers: info.teamA, d: winB),
+                _Stake(title: context.l10n.matchIfTeamBWins, titleColor: AppColors.ink900, bg: AppColors.surfaceSoft, winners: info.teamB, losers: info.teamA, d: winB),
               ]),
             ],
           ),
@@ -404,7 +408,7 @@ class _MatchLiveScreenState extends ConsumerState<MatchLiveScreen> {
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             const Icon(Symbols.verified_user_rounded, size: 14, color: AppColors.court600),
             const SizedBox(width: 6),
-            Expanded(child: Text('Elo được ghi khi đội trưởng hai bên xác nhận hoặc quét mã QR sau trận.', style: AppText.small.copyWith(fontSize: 11))),
+            Expanded(child: Text(context.l10n.matchLiveEloNote, style: AppText.small.copyWith(fontSize: 11))),
           ]),
         ]),
       ),
@@ -414,27 +418,27 @@ class _MatchLiveScreenState extends ConsumerState<MatchLiveScreen> {
       gap: 14,
       appBar: RallyAppBar(
         kicker: info.kind,
-        title: '${info.court} · Trực tiếp',
+        title: context.l10n.matchLiveTitle(info.court),
         showBack: true,
         actions: [
-          RallyIconButton(icon: Symbols.ios_share_rounded, tooltip: 'Chia sẻ', onPressed: () => showRallyToast(context, 'Đã sao chép link livescore cho khán giả', icon: Symbols.live_tv_rounded)),
-          RallyIconButton(icon: Symbols.more_horiz_rounded, tooltip: 'Tuỳ chọn', onPressed: () => comingSoon(context, 'Tuỳ chọn trận')),
+          RallyIconButton(icon: Symbols.ios_share_rounded, tooltip: context.l10n.commonShare, onPressed: () => showRallyToast(context, context.l10n.matchLiveLinkCopied, icon: Symbols.live_tv_rounded)),
+          RallyIconButton(icon: Symbols.more_horiz_rounded, tooltip: context.l10n.commonOptions, onPressed: () => comingSoon(context, context.l10n.matchOptions)),
         ],
       ),
       bottomBar: ActionBar(children: [
         SizedBox(
           width: 56,
           child: Tooltip(
-            message: 'Chia sẻ livescore',
-            child: RallyButton(label: '', icon: Symbols.live_tv_rounded, variant: ButtonVariant.ghost, size: ButtonSize.lg, onPressed: () => showRallyToast(context, 'Đã sao chép link livescore cho khán giả', icon: Symbols.live_tv_rounded)),
+            message: context.l10n.matchLiveShareLivescore,
+            child: RallyButton(label: '', icon: Symbols.live_tv_rounded, variant: ButtonVariant.ghost, size: ButtonSize.lg, onPressed: () => showRallyToast(context, context.l10n.matchLiveLinkCopied, icon: Symbols.live_tv_rounded)),
           ),
         ),
         Expanded(
           child: AnimatedSwitcher(
             duration: AppMotion.base,
             child: _engine.isFinished
-                ? RallyButton(key: const ValueKey('done'), label: 'Kết thúc & xem Elo', icon: Symbols.emoji_events_rounded, size: ButtonSize.lg, expand: true, onPressed: _finish)
-                : RallyButton(key: const ValueKey('live'), label: 'Kết thúc trận', icon: Symbols.flag_rounded, variant: ButtonVariant.outline, size: ButtonSize.lg, expand: true, onPressed: _finish),
+                ? RallyButton(key: const ValueKey('done'), label: context.l10n.matchLiveFinishAndElo, icon: Symbols.emoji_events_rounded, size: ButtonSize.lg, expand: true, onPressed: _finish)
+                : RallyButton(key: const ValueKey('live'), label: context.l10n.matchLiveFinishMatch, icon: Symbols.flag_rounded, variant: ButtonVariant.outline, size: ButtonSize.lg, expand: true, onPressed: _finish),
           ),
         ),
       ]),
@@ -459,7 +463,7 @@ class _MetaRow extends StatelessWidget {
       scrollDirection: Axis.horizontal,
       clipBehavior: Clip.none,
       child: Row(children: [
-        const RallyChip(label: 'TRỰC TIẾP', tone: ChipTone.coral, leading: LiveDot(color: AppColors.coral500, size: 6)),
+        RallyChip(label: context.l10n.matchLiveBadge, tone: ChipTone.coral, leading: LiveDot(color: AppColors.coral500, size: 6)),
         const SizedBox(width: 8),
         white(Container(
           height: 24,
@@ -507,7 +511,7 @@ class _Scoreboard extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8),
               child: Semantics(
-                label: 'Số game thắng',
+                label: context.l10n.matchLiveGamesWon,
                 child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                   for (var i = 0; i < 3; i++) ...[
                     if (i > 0) const SizedBox(height: 6),
@@ -546,7 +550,7 @@ class _Side extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isA = team == Team.a;
-    final label = Text('ĐỘI ${team.label}', style: AppText.micro.copyWith(fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 1, color: isA ? AppColors.court600 : AppColors.ink900));
+    final label = Text(context.l10n.matchTeamUpper(team.label), style: AppText.micro.copyWith(fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 1, color: isA ? AppColors.court600 : AppColors.ink900));
     final serve = AnimatedScale(
       scale: serving ? 1 : .6,
       duration: AppMotion.base,
@@ -554,7 +558,7 @@ class _Side extends StatelessWidget {
       child: AnimatedOpacity(
         opacity: serving ? 1 : 0,
         duration: AppMotion.fast,
-        child: const RallyChip(label: 'GIAO', icon: Symbols.sports_tennis_rounded, tone: ChipTone.lime),
+        child: RallyChip(label: context.l10n.matchLiveServing, icon: Symbols.sports_tennis_rounded, tone: ChipTone.lime),
       ),
     );
     Widget nameLine(Player p, bool strong) {
@@ -604,26 +608,26 @@ class _Status extends StatelessWidget {
     Widget w;
     if (done) {
       final win = engine.matchWinner!;
-      w = RallyChip(label: 'Đội ${win.label} thắng trận ${s.gamesWon(Team.a)}–${s.gamesWon(Team.b)}', icon: Symbols.emoji_events_rounded, tone: ChipTone.lime);
+      w = RallyChip(label: context.l10n.matchLiveTeamWonMatch(win.label, s.gamesWon(Team.a), s.gamesWon(Team.b)), icon: Symbols.emoji_events_rounded, tone: ChipTone.lime);
     } else {
       switch (engine.phase) {
         case MatchPhase.goldenPoint:
-          w = const RallyChip(label: 'ĐIỂM VÀNG · AI CHẠM 30 THẮNG', tone: ChipTone.stripe);
+          w = RallyChip(label: context.l10n.matchLiveGoldenPoint, tone: ChipTone.stripe);
         case MatchPhase.deuce:
-          w = const RallyChip(label: 'DEUCE · phải hơn 2 điểm', icon: Symbols.balance_rounded, tone: ChipTone.gold);
+          w = RallyChip(label: context.l10n.matchLiveDeuce, icon: Symbols.balance_rounded, tone: ChipTone.gold);
         case MatchPhase.matchPoint:
-          w = RallyChip(label: 'MATCH POINT · Đội ${engine.pointHolder!.label}', icon: Symbols.bolt_rounded, tone: ChipTone.stripe);
+          w = RallyChip(label: context.l10n.matchLiveMatchPoint(engine.pointHolder!.label), icon: Symbols.bolt_rounded, tone: ChipTone.stripe);
         case MatchPhase.gamePoint:
-          w = RallyChip(label: 'GAME POINT · Đội ${engine.pointHolder!.label}', icon: Symbols.bolt_rounded, tone: ChipTone.lime);
+          w = RallyChip(label: context.l10n.matchLiveGamePoint(engine.pointHolder!.label), icon: Symbols.bolt_rounded, tone: ChipTone.lime);
         case MatchPhase.normal || MatchPhase.finished:
           final srv = (s.server == Team.a ? info.teamA : info.teamB)[engine.serverIndex];
           final rcv = (s.server == Team.a ? info.teamB : info.teamA)[engine.receiverIndex];
           w = Text.rich(
             TextSpan(style: AppText.small.copyWith(fontSize: 11.5), children: [
-              const TextSpan(text: 'Giao: '),
+              TextSpan(text: context.l10n.matchLiveServerPrefix),
               TextSpan(text: srv.name, style: AppText.smallStrong.copyWith(fontSize: 11.5)),
               const WidgetSpan(alignment: PlaceholderAlignment.middle, child: Padding(padding: EdgeInsets.symmetric(horizontal: 3), child: Icon(Symbols.arrow_right_alt_rounded, size: 14, color: AppColors.muted))),
-              const TextSpan(text: 'nhận: '),
+              TextSpan(text: context.l10n.matchLiveReceiverPrefix),
               TextSpan(text: rcv.name, style: AppText.smallStrong.copyWith(fontSize: 11.5)),
             ]),
           );

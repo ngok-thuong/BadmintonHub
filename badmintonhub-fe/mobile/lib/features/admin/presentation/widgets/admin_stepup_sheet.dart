@@ -6,12 +6,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/ui/ui.dart';
 import 'admin_diff_line.dart';
+import '../../../../l10n/l10n.dart';
 
 Future<bool> showStepUpSheet(BuildContext context, {required String name, required List<(String, String, String)> diffs}) async {
   final ok = await showRallySheet<bool>(
     context,
-    title: 'Xác thực lại để lưu',
-    subtitle: 'Thay đổi quyền của $name là thao tác nhạy cảm. Cần xác nhận đúng là bạn.',
+    title: context.l10n.stepUpTitle,
+    subtitle: context.l10n.stepUpSubtitle(name),
     child: _StepUp(diffs: diffs),
   );
   return ok ?? false;
@@ -102,7 +103,7 @@ class _StepUpState extends State<_StepUp> {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      Row(children: [_dot(1, 'FaceID'), _bar(), _dot(2, 'Mã OTP'), _bar(), _dot(3, 'Ghi nhật ký')]),
+      Row(children: [_dot(1, 'FaceID'), _bar(), _dot(2, context.l10n.stepUpStepOtp), _bar(), _dot(3, context.l10n.stepUpStepLog)]),
       const SizedBox(height: 20),
       _face(),
       const SizedBox(height: 20),
@@ -122,7 +123,7 @@ class _StepUpState extends State<_StepUp> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('SẼ GHI VÀO NHẬT KÝ', style: AppText.micro),
+            Text(context.l10n.stepUpWillLog, style: AppText.micro),
             const SizedBox(height: 6),
             for (final d in widget.diffs)
               Padding(
@@ -133,7 +134,7 @@ class _StepUpState extends State<_StepUp> {
         ),
       ),
       const SizedBox(height: 12),
-      RallyButton(label: 'Để sau', variant: ButtonVariant.ghost, expand: true, onPressed: () => Navigator.of(context).pop(false)),
+      RallyButton(label: context.l10n.stepUpLater, variant: ButtonVariant.ghost, expand: true, onPressed: () => Navigator.of(context).pop(false)),
     ],
   );
 
@@ -214,8 +215,8 @@ class _StepUpState extends State<_StepUp> {
         ),
       ),
       const SizedBox(height: 12),
-      Text(_faceOk ? 'FaceID khớp' : 'Đang quét khuôn mặt…', style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w700)),
-      Text('iPhone 15 · thiết bị tin cậy', style: AppText.small),
+      Text(_faceOk ? context.l10n.stepUpFaceOk : context.l10n.stepUpFaceScanning, style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w700)),
+      Text(context.l10n.stepUpTrustedDevice('iPhone 15'), style: AppText.small),
     ],
   );
 
@@ -227,11 +228,11 @@ class _StepUpState extends State<_StepUp> {
         Row(
           children: [
             Expanded(
-              child: Text('Nhập mã 6 số đã gửi qua Zalo', style: AppText.bodyStrong.copyWith(fontSize: 13.5, fontWeight: FontWeight.w700)),
+              child: Text(context.l10n.stepUpEnterOtp, style: AppText.bodyStrong.copyWith(fontSize: 13.5, fontWeight: FontWeight.w700)),
             ),
             TextButton(
               onPressed: _demo,
-              child: Text('Điền mã demo', style: AppText.smallStrong.copyWith(color: AppColors.court600)),
+              child: Text(context.l10n.stepUpFillDemo, style: AppText.smallStrong.copyWith(color: AppColors.court600)),
             ),
           ],
         ),
@@ -266,12 +267,12 @@ class _StepUpState extends State<_StepUp> {
           children: [
             const Icon(Symbols.timer_rounded, size: 14, color: AppColors.muted),
             const SizedBox(width: 4),
-            Text('Mã hết hạn sau ', style: AppText.small),
+            Text(context.l10n.stepUpExpiresIn, style: AppText.small),
             Text(_timer, style: AppText.num(12)),
             Text(' · ', style: AppText.small),
             GestureDetector(
-              onTap: () => showRallyToast(context, 'Đã gửi lại mã OTP qua Zalo', icon: Symbols.sms_rounded),
-              child: Text('Gửi lại', style: AppText.smallStrong.copyWith(color: AppColors.court600)),
+              onTap: () => showRallyToast(context, context.l10n.stepUpResent, icon: Symbols.sms_rounded),
+              child: Text(context.l10n.stepUpResend, style: AppText.smallStrong.copyWith(color: AppColors.court600)),
             ),
           ],
         ),

@@ -3,10 +3,11 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/ui/ui.dart';
+import '../../../../l10n/l10n.dart';
 import '../../../auth/data/auth_providers.dart';
 
 /// Logout confirmation sheet (centered: 56px icon tile, title, subtitle, Ở lại / Đăng xuất) → toast → `/login`.
-Future<void> showLogoutSheet(BuildContext context, {String subtitle = 'Lịch đăng ký buổi tối nay của bạn vẫn được giữ.', bool ink = false}) => showModalBottomSheet<void>(
+Future<void> showLogoutSheet(BuildContext context, {String? subtitle, bool ink = false}) => showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       useRootNavigator: true,
@@ -16,23 +17,23 @@ Future<void> showLogoutSheet(BuildContext context, {String subtitle = 'Lịch đ
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           IconTile(icon: Symbols.logout_rounded, bg: ink ? AppColors.ink100 : AppColors.coral100, fg: ink ? AppColors.ink700 : AppColors.coral600, size: 56),
           const SizedBox(height: 12),
-          Text('Đăng xuất khỏi SmashClub?', textAlign: TextAlign.center, style: AppText.h2.copyWith(fontSize: 19, height: 24 / 19, fontWeight: FontWeight.w800)),
+          Text(context.l10n.accountLogoutTitle, textAlign: TextAlign.center, style: AppText.h2.copyWith(fontSize: 19, height: 24 / 19, fontWeight: FontWeight.w800)),
           const SizedBox(height: 4),
-          Text(subtitle, textAlign: TextAlign.center, style: AppText.small),
+          Text(subtitle ?? context.l10n.accountLogoutSubtitle, textAlign: TextAlign.center, style: AppText.small),
           const SizedBox(height: 20),
           Row(children: [
-            Expanded(child: RallyButton(label: 'Ở lại', variant: ButtonVariant.ghost, onPressed: () => Navigator.pop(ctx))),
+            Expanded(child: RallyButton(label: context.l10n.accountStay, variant: ButtonVariant.ghost, onPressed: () => Navigator.pop(ctx))),
             const SizedBox(width: 8),
             Expanded(
               child: RallyButton(
-                label: 'Đăng xuất',
+                label: context.l10n.profileLogout,
                 variant: ink ? ButtonVariant.ink : ButtonVariant.danger,
                 onPressed: () async {
                   final auth = ProviderScope.containerOf(context).read(authControllerProvider.notifier);
                   Navigator.pop(ctx);
                   await auth.signOut(); // revokes the session server-side + wipes stored tokens
                   if (!context.mounted) return;
-                  showRallyToast(context, 'Đã đăng xuất', icon: Symbols.logout_rounded);
+                  showRallyToast(context, context.l10n.accountLoggedOut, icon: Symbols.logout_rounded);
                   await Future<void>.delayed(const Duration(milliseconds: 700));
                   if (context.mounted) context.go('/login');
                 },
@@ -46,8 +47,8 @@ Future<void> showLogoutSheet(BuildContext context, {String subtitle = 'Lịch đ
 /// Language picker sheet. Returns the chosen language label.
 Future<String?> showLanguageSheet(BuildContext context, String current) => showRallySheet<String>(
       context,
-      title: 'Ngôn ngữ',
-      subtitle: 'Áp dụng cho toàn bộ app',
+      title: context.l10n.profileLanguage,
+      subtitle: context.l10n.accountLanguageSubtitle,
       child: Builder(
         builder: (ctx) => Column(children: [
           for (final (flag, name) in const [('🇻🇳', 'Tiếng Việt'), ('🇬🇧', 'English')]) ...[
@@ -56,7 +57,7 @@ Future<String?> showLanguageSheet(BuildContext context, String current) => showR
               padding: const EdgeInsets.all(14),
               onTap: () {
                 Navigator.pop(ctx, name);
-                showRallyToast(context, name == 'English' ? 'Bản tiếng Anh sẽ có ở bản sau' : 'Đã chọn Tiếng Việt', icon: Symbols.translate_rounded);
+                showRallyToast(context, name == 'English' ? context.l10n.accountEnglishLater : context.l10n.accountVietnameseChosen, icon: Symbols.translate_rounded);
               },
               child: Row(children: [
                 Text(flag, style: const TextStyle(fontSize: 20)),

@@ -5,6 +5,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/ui/ui.dart';
+import '../../../../l10n/l10n.dart';
 import 'leaderboard_data.dart';
 
 class LeaderboardPodium extends StatefulWidget {
@@ -130,7 +131,7 @@ class _LeaderboardPodiumState extends State<LeaderboardPodium> with SingleTicker
                 Text.rich(
                   TextSpan(children: [
                     TextSpan(text: p.tier),
-                    if (rank == 1) TextSpan(text: ' · Dẫn đầu', style: TextStyle(color: AppColors.goldText, fontWeight: FontWeight.w800)),
+                    if (rank == 1) TextSpan(text: context.l10n.leaderboardLeading, style: TextStyle(color: AppColors.goldText, fontWeight: FontWeight.w800)),
                   ]),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,

@@ -5,6 +5,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/ui/ui.dart';
+import '../../../../l10n/l10n.dart';
 
 class ExploreCourtHero extends StatefulWidget {
   const ExploreCourtHero({super.key, required this.courts, required this.rating, required this.reviews, required this.onPhotos});
@@ -131,7 +132,7 @@ class _ExploreCourtHeroState extends State<ExploreCourtHero> with SingleTickerPr
           right: 16,
           top: 16,
           child: Row(children: [
-            const RallyChip(label: 'Đang mở · 05:00 – 23:00', tone: ChipTone.lime, leading: LiveDot(color: AppColors.ink900, size: 5)),
+            RallyChip(label: context.l10n.venueOpenNow('05:00 – 23:00'), tone: ChipTone.lime, leading: const LiveDot(color: AppColors.ink900, size: 5)),
             const Spacer(),
             Container(
               height: 24,
@@ -140,7 +141,7 @@ class _ExploreCourtHeroState extends State<ExploreCourtHero> with SingleTickerPr
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 const Icon(Symbols.star_rounded, size: 14, fill: 1, color: AppColors.gold400),
                 const SizedBox(width: 4),
-                Text('${widget.rating} · ${widget.reviews} đánh giá', style: AppText.smallStrong.copyWith(fontSize: 11.5, color: Colors.white)),
+                Text(context.l10n.venueRatingReviews(widget.rating, widget.reviews), style: AppText.smallStrong.copyWith(fontSize: 11.5, color: Colors.white)),
               ]),
             ),
           ]),
@@ -153,10 +154,10 @@ class _ExploreCourtHeroState extends State<ExploreCourtHero> with SingleTickerPr
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text('THẢM PVC · TRẦN 10 M', style: AppText.micro.copyWith(color: Colors.white60)),
-                Text('${widget.courts} sân thi đấu', style: AppText.h2.copyWith(color: Colors.white)),
+                Text(context.l10n.venueCompetitionCourts(widget.courts), style: AppText.h2.copyWith(color: Colors.white)),
               ]),
             ),
-            RallyButton(label: 'Xem ảnh', icon: Symbols.photo_library_rounded, variant: ButtonVariant.glass, size: ButtonSize.sm, onPressed: widget.onPhotos),
+            RallyButton(label: context.l10n.venueViewPhotos, icon: Symbols.photo_library_rounded, variant: ButtonVariant.glass, size: ButtonSize.sm, onPressed: widget.onPhotos),
           ]),
         ),
       ]),

@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/ui/ui.dart';
+import '../../../../l10n/l10n.dart';
 
 /// `.steps`: 3 progress pills. Pills before [step] are full; pill [step] fills in after a short delay.
 class OnboardingSteps extends StatelessWidget {
@@ -12,7 +13,7 @@ class OnboardingSteps extends StatelessWidget {
   final int total;
   @override
   Widget build(BuildContext context) => Semantics(
-        label: 'Bước $step trên $total',
+        label: context.l10n.onboardingStepOf(step, total),
         child: Row(children: [
           for (var i = 1; i <= total; i++) ...[
             if (i > 1) const SizedBox(width: 6),
@@ -53,9 +54,9 @@ class SocialLoginButton extends StatelessWidget {
     final ios = isIOS(context);
     final text = label ??
         switch (provider) {
-          SocialProvider.google => 'Tiếp tục với Google',
-          SocialProvider.apple => 'Tiếp tục với Apple',
-          SocialProvider.facebook => 'Tiếp tục với Facebook',
+          SocialProvider.google => context.l10n.onboardingContinueWith('Google'),
+          SocialProvider.apple => context.l10n.onboardingContinueWith('Apple'),
+          SocialProvider.facebook => context.l10n.onboardingContinueWith('Facebook'),
         };
     final fg = glass ? Colors.white : AppColors.ink900;
     final logo = switch (provider) {

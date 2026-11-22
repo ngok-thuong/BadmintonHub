@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/ui/ui.dart';
 import '../../domain/scoring_engine.dart';
+import '../../../../l10n/l10n.dart';
 
 /// What the court shows (derived from the engine after each landed rally).
 class CourtView {
@@ -158,7 +159,7 @@ class LiveCourtState extends State<LiveCourt> with TickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) => Semantics(
-        label: 'Sân cầu lông nhìn từ trên xuống',
+        label: context.l10n.matchCourtSemantics,
         child: AspectRatio(
           aspectRatio: _vbW / _vbH,
           child: AnimatedBuilder(
@@ -176,6 +177,8 @@ class LiveCourtState extends State<LiveCourt> with TickerProviderStateMixin {
                 ripple: _ripple.isAnimating ? _ripple.value : null,
                 rippleAt: _rippleAt,
                 isLeft: (t) => _isLeft(t, widget.view),
+                labelA: context.l10n.matchTeamUpper(Team.a.label),
+                labelB: context.l10n.matchTeamUpper(Team.b.label),
               ),
             ),
           ),
@@ -196,7 +199,10 @@ class _CourtPainter extends CustomPainter {
     required this.ripple,
     required this.rippleAt,
     required this.isLeft,
+    required this.labelA,
+    required this.labelB,
   });
+  final String labelA, labelB;
   final CourtView view;
   final Map<String, Offset> pos;
   final double glow;
@@ -270,8 +276,8 @@ class _CourtPainter extends CustomPainter {
     canvas.drawCircle(const Offset(670, 640), 14, Paint()..color = _ink);
 
     // Team labels follow the ends.
-    _text(canvas, 'ĐỘI A', Offset(isLeft(Team.a) ? 236 : 1104, -52), AppColors.court600);
-    _text(canvas, 'ĐỘI B', Offset(isLeft(Team.b) ? 236 : 1104, -52), _ink);
+    _text(canvas, labelA, Offset(isLeft(Team.a) ? 236 : 1104, -52), AppColors.court600);
+    _text(canvas, labelB, Offset(isLeft(Team.b) ? 236 : 1104, -52), _ink);
 
     // Players.
     final serverId = view.done ? null : (view.server == Team.a ? view.teamA : view.teamB)[view.serverIndex];

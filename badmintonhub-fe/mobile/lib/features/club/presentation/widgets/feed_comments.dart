@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/ui/ui.dart';
+import '../../../../l10n/l10n.dart';
 import '../../data/feed_mock.dart';
 import 'feed_parts.dart';
 
@@ -31,8 +32,8 @@ class _FeedCommentTileState extends State<FeedCommentTile> {
     final isAuthor = c.badge == 'author';
     final isFresh = widget.fresh.contains(c);
     final chip = switch (c.badge) {
-      'author' => const FeedRoleChip('Tác giả', tone: ChipTone.ink, icon: Symbols.edit_rounded),
-      'chairman' => const FeedRoleChip('Chủ nhiệm', tone: ChipTone.gold, icon: Symbols.shield_person_rounded),
+      'author' => FeedRoleChip(context.l10n.clubWidgetsAuthor, tone: ChipTone.ink, icon: Symbols.edit_rounded),
+      'chairman' => FeedRoleChip(context.l10n.clubsRoleChairman, tone: ChipTone.gold, icon: Symbols.shield_person_rounded),
       _ => FeedRoleChip(p.tier, tone: feedTierTone(p.tier)),
     };
     Widget bubble = Container(
@@ -95,7 +96,7 @@ class _FeedCommentTileState extends State<FeedCommentTile> {
                   children: [
                     _LikeButton(comment: c, onToggle: () => setState(() => c.liked = !c.liked)),
                     const SizedBox(width: 14),
-                    _MetaLink(label: 'Trả lời', onTap: () => widget.onReply(c)),
+                    _MetaLink(label: context.l10n.clubWidgetsReply, onTap: () => widget.onReply(c)),
                   ],
                 ),
               ),
@@ -184,7 +185,7 @@ class _LikeButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final on = comment.liked;
-    return _MetaLink(label: '${on ? 'Đã thích' : 'Thích'} · ${comment.likes + (on ? 1 : 0)}', active: on, onTap: onToggle)
+    return _MetaLink(label: '${on ? context.l10n.clubWidgetsLiked : context.l10n.clubWidgetsLike} · ${comment.likes + (on ? 1 : 0)}', active: on, onTap: onToggle)
         .animate(key: ValueKey(on), autoPlay: on, value: on ? 0 : 1)
         .custom(
           duration: 300.ms,

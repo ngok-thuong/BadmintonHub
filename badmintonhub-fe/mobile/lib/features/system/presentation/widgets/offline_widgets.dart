@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/ui/ui.dart';
+import 'package:badminton_hub/l10n/l10n.dart';
 
 /// Shuttle line icon from the offline prototype (48×48 viewBox). [slash] adds the "no signal" stroke.
 class ShuttleGlyphPainter extends CustomPainter {
@@ -132,11 +133,11 @@ class _CopyCodeButtonState extends State<CopyCodeButton> {
   @override
   Widget build(BuildContext context) => Semantics(
         button: true,
-        label: 'Sao chép mã lỗi ${widget.code}',
+        label: context.l10n.offlineCopyErrorCode(widget.code),
         child: GestureDetector(
           onTap: () {
             Clipboard.setData(ClipboardData(text: widget.code));
-            showRallyToast(context, 'Đã sao chép mã lỗi ${widget.code}', icon: Symbols.content_copy_rounded);
+            showRallyToast(context, context.l10n.offlineErrorCodeCopied(widget.code), icon: Symbols.content_copy_rounded);
             setState(() => _pop++);
           },
           child: Animate(

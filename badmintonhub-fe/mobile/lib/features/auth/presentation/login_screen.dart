@@ -12,6 +12,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/ui/ui.dart';
 import 'widgets/social_buttons.dart';
 import '../../onboarding/presentation/widgets/splash_backdrop.dart' show EllipseGlowPainter;
+import '../../../l10n/l10n.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -104,7 +105,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Text('Chào mừng trở lại', style: AppText.h1.copyWith(fontSize: 23, height: 28 / 23)),
+          Text(context.l10n.loginWelcomeBack, style: AppText.h1.copyWith(fontSize: 23, height: 28 / 23)),
           const SizedBox(width: 8),
           // @keyframes wave (2.4s, delay 1.2s, ×2, origin 70% 80%): 0 → 14° → -8° → 14° → -8° → 0 over the first 60%.
           const Text('👋', style: TextStyle(fontSize: 22))
@@ -115,9 +116,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               ),
         ]),
         const SizedBox(height: 4),
-        Text('Đăng nhập để vào sân cùng CLB của bạn', style: AppText.body.copyWith(fontSize: 13.5, height: 20 / 13.5, color: AppColors.muted)),
+        Text(context.l10n.loginSubtitle, style: AppText.body.copyWith(fontSize: 13.5, height: 20 / 13.5, color: AppColors.muted)),
         const SizedBox(height: 20),
-        Text('SỐ ĐIỆN THOẠI DI ĐỘNG', style: AppText.micro.copyWith(letterSpacing: .84)),
+        Text(context.l10n.loginPhoneLabel, style: AppText.micro.copyWith(letterSpacing: .84)),
         const SizedBox(height: 6),
         AnimatedContainer(
           duration: AppMotion.fast,
@@ -161,7 +162,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 16),
                   hintText: '912 345 386',
                   hintStyle: AppText.num(18, weight: FontWeight.w600, color: AppColors.ink300),
-                  semanticCounterText: 'Số điện thoại',
+                  semanticCounterText: context.l10n.loginPhoneSemantics,
                 ),
               ),
             ),
@@ -175,7 +176,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 child: IgnorePointer(
                   ignoring: _digits.isEmpty,
                   child: IconButton(
-                    tooltip: 'Xoá',
+                    tooltip: context.l10n.commonDelete,
                     onPressed: () {
                       _phone.clear();
                       _changed('');
@@ -192,7 +193,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         Row(children: [
           const Icon(Symbols.info_rounded, size: 14, color: AppColors.muted),
           const SizedBox(width: 4),
-          Expanded(child: Text('Nhập 9 số sau +84, bỏ số 0 ở đầu', style: AppText.small)),
+          Expanded(child: Text(context.l10n.loginPhoneHelper, style: AppText.small)),
         ]),
         const SizedBox(height: 14),
         // `.pop` (1 → 1.18 → 1, 450ms spring) each time the number becomes complete; idle = no transform.
@@ -209,7 +210,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             ),
           ],
           child: RallyButton(
-            label: 'Nhận mã OTP',
+            label: context.l10n.loginGetOtp,
             trailingIcon: Symbols.arrow_forward_rounded,
             size: ButtonSize.lg,
             expand: true,
@@ -219,30 +220,30 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         const SizedBox(height: 20),
         Row(children: [
           const Expanded(child: Divider(color: AppColors.line, height: 1)),
-          Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: Text('hoặc', style: AppText.small)),
+          Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: Text(context.l10n.authOr, style: AppText.small)),
           const Expanded(child: Divider(color: AppColors.line, height: 1)),
         ]),
         const SizedBox(height: 20),
         const SocialAuthButtons(),
         const SizedBox(height: 14),
-        RallyButton(label: 'Dùng email và mật khẩu', icon: Symbols.mail_rounded, variant: ButtonVariant.ghost, expand: true, onPressed: () => context.push('/login/email')),
+        RallyButton(label: context.l10n.loginUseEmail, icon: Symbols.mail_rounded, variant: ButtonVariant.ghost, expand: true, onPressed: () => context.push('/login/email')),
         const SizedBox(height: 6),
         Center(
           child: TextButton(
             key: const Key('goto_register'),
             onPressed: () => context.push('/register'),
-            child: Text('Chưa có tài khoản? Đăng ký bằng email', style: AppText.small.copyWith(fontWeight: FontWeight.w700, color: AppColors.court600)),
+            child: Text(context.l10n.loginGotoRegister, style: AppText.small.copyWith(fontWeight: FontWeight.w700, color: AppColors.court600)),
           ),
         ),
         const SizedBox(height: 18),
         Center(
           child: Text.rich(
             TextSpan(style: AppText.small.copyWith(fontSize: 11.5, height: 18 / 11.5), children: [
-              const TextSpan(text: 'Bằng việc tiếp tục, bạn đồng ý với '),
-              _link('Điều khoản sử dụng'),
-              const TextSpan(text: ' và '),
-              _link('Chính sách quyền riêng tư'),
-              const TextSpan(text: ' của SmashClub.'),
+              TextSpan(text: context.l10n.loginTermsPrefix),
+              _link(context.l10n.loginTerms),
+              TextSpan(text: context.l10n.loginTermsAnd),
+              _link(context.l10n.loginPrivacy),
+              TextSpan(text: context.l10n.loginTermsSuffix),
             ]),
             textAlign: TextAlign.center,
           ),
@@ -258,7 +259,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         alignment: PlaceholderAlignment.baseline,
         baseline: TextBaseline.alphabetic,
         child: GestureDetector(
-          onTap: () => showRallyToast(context, '$label sẽ có ở bản sau', icon: Symbols.info_rounded),
+          onTap: () => showRallyToast(context, context.l10n.commonComingSoon(label), icon: Symbols.info_rounded),
           child: Text(
             label,
             style: AppText.small.copyWith(
@@ -302,7 +303,7 @@ class _Hero extends StatelessWidget {
                   height: 42,
                   decoration: BoxDecoration(color: Colors.white.withValues(alpha: .1), shape: BoxShape.circle),
                   child: IconButton(
-                    tooltip: 'Quay lại',
+                    tooltip: context.l10n.commonBack,
                     onPressed: () => context.canPop() ? context.pop() : context.go('/splash'),
                     icon: Icon(isIOS(context) ? Symbols.arrow_back_ios_new_rounded : Symbols.arrow_back_rounded, color: Colors.white, size: 20),
                   ),
@@ -331,7 +332,7 @@ class _Hero extends StatelessWidget {
                         style: AppText.display.copyWith(fontSize: 38, height: 40 / 38, letterSpacing: -.05 * 38, color: Colors.white),
                       ),
                       const SizedBox(height: 4),
-                      Text('Lên kèo, ghép cặp, ghi điểm, quản lý quỹ CLB', style: AppText.small.copyWith(fontSize: 12.5, color: Colors.white.withValues(alpha: .6))),
+                      Text(context.l10n.loginHeroTagline, style: AppText.small.copyWith(fontSize: 12.5, color: Colors.white.withValues(alpha: .6))),
                     ]),
                   ),
                 ),

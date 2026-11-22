@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/mock/canon.dart';
 import '../../../../core/ui/ui.dart';
 import '../../data/explore_mock.dart';
+import '../../../../l10n/l10n.dart';
 
 String fmtKm(double km) => '${km.toStringAsFixed(1).replaceAll('.', ',')} km';
 String fmtRating(double r) => r.toStringAsFixed(1).replaceAll('.', ',');
@@ -54,8 +55,8 @@ class ExploreVenueCard extends StatelessWidget {
                     left: 8,
                     top: 8,
                     child: free > 0
-                        ? RallyChip(label: 'Còn $free sân tối nay', tone: ChipTone.lime, leading: const LiveDot(color: AppColors.ink900, size: 5))
-                        : const RallyChip(label: 'Hết sân tối nay', tone: ChipTone.coral),
+                        ? RallyChip(label: context.l10n.exploreCardFreeTonight(free), tone: ChipTone.lime, leading: const LiveDot(color: AppColors.ink900, size: 5))
+                        : RallyChip(label: context.l10n.exploreCardFullTonight, tone: ChipTone.coral),
                   ),
                   Positioned(right: 8, top: 8, child: RallyChip(label: fmtKm(venue.distanceKm), tone: ChipTone.glass)),
                   if (extra.badge != null)
@@ -80,7 +81,7 @@ class ExploreVenueCard extends StatelessWidget {
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(venue.name, style: AppText.h3.copyWith(fontWeight: FontWeight.w800), maxLines: 1, overflow: TextOverflow.ellipsis),
-                    Text('${venue.address} · ${venue.courts} sân', style: AppText.small, maxLines: 1, overflow: TextOverflow.ellipsis),
+                    Text(context.l10n.exploreCardAddressCourts(venue.address, venue.courts), style: AppText.small, maxLines: 1, overflow: TextOverflow.ellipsis),
                   ]),
                 ),
                 const SizedBox(width: 8),
@@ -100,9 +101,9 @@ class ExploreVenueCard extends StatelessWidget {
               ]),
               const SizedBox(height: 8),
               Row(children: [
-                Expanded(child: _PriceBox(kicker: 'GIỜ THƯỜNG', price: venue.priceNormal)),
+                Expanded(child: _PriceBox(kicker: context.l10n.venuePriceNormal, price: venue.priceNormal)),
                 const SizedBox(width: 8),
-                Expanded(child: _PriceBox(kicker: 'CAO ĐIỂM ${venue.peak.toUpperCase()}', price: venue.pricePeak, peak: true)),
+                Expanded(child: _PriceBox(kicker: context.l10n.venuePricePeakHours(venue.peak.toUpperCase()), price: venue.pricePeak, peak: true)),
               ]),
             ]),
           ),

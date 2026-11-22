@@ -6,6 +6,7 @@ import '../../../../core/ui/ui.dart';
 import '../../../onboarding/presentation/widgets/onboarding_widgets.dart';
 import '../../data/auth_api.dart';
 import '../../data/auth_providers.dart';
+import '../../../../l10n/l10n.dart';
 
 /// Google + Facebook buttons wired to the API (provider SDK -> /auth/social). Shared by Login and Register.
 class SocialAuthButtons extends ConsumerStatefulWidget {
@@ -25,7 +26,7 @@ class _SocialAuthButtonsState extends ConsumerState<SocialAuthButtons> {
     try {
       final res = await action(ref.read(authControllerProvider.notifier));
       if (!mounted || res == null) return; // null = user cancelled the dialog
-      showRallyToast(context, 'Đăng nhập thành công');
+      showRallyToast(context, context.l10n.authLoginSuccess);
       context.go('/home');
     } catch (e) {
       final msg = toApiException(e).message;

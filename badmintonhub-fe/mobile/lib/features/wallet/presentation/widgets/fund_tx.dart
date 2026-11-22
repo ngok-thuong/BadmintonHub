@@ -4,6 +4,7 @@ import '../../../../core/mock/canon.dart';
 import '../../../../core/ui/ui.dart';
 import '../../data/fund_mock.dart';
 import 'wallet_bits.dart';
+import '../../../../l10n/l10n.dart';
 
 /// Leading tile for a ledger row: member avatar for top-ups, semantic icon tile otherwise.
 Widget txLeading(FundTx t) {
@@ -96,9 +97,9 @@ Future<void> showTxSheet(BuildContext context, FundTx t) => showRallySheet<void>
             ),
           ),
           const SizedBox(height: 8),
-          row('Mã tham chiếu', Text(t.ref, style: AppText.num(13)), divider: false),
+          row(context.l10n.fundTxRef, Text(t.ref, style: AppText.num(13)), divider: false),
           row(
-            'Tài khoản CLB',
+            context.l10n.fundTxClubAccount,
             Text.rich(
               TextSpan(
                 style: AppText.label,
@@ -109,30 +110,30 @@ Future<void> showTxSheet(BuildContext context, FundTx t) => showRallySheet<void>
               ),
             ),
           ),
-          row('Ghi sổ bởi', Text('Hệ thống đối soát', style: AppText.label)),
+          row(context.l10n.fundTxRecordedBy, Text(context.l10n.fundTxReconSystem, style: AppText.label)),
           const SizedBox(height: 16),
           Row(
             children: [
               Expanded(
                 child: RallyButton(
-                  label: 'Biên lai',
+                  label: context.l10n.fundTxReceipt,
                   icon: Symbols.download_rounded,
                   variant: ButtonVariant.ghost,
                   onPressed: () {
                     Navigator.pop(ctx);
-                    showRallyToast(context, 'Đã tải biên lai về máy', icon: Symbols.download_rounded);
+                    showRallyToast(context, context.l10n.fundTxReceiptToast, icon: Symbols.download_rounded);
                   },
                 ),
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: RallyButton(
-                  label: 'Báo sai lệch',
+                  label: context.l10n.fundTxReport,
                   icon: Symbols.flag_rounded,
                   variant: ButtonVariant.ink,
                   onPressed: () {
                     Navigator.pop(ctx);
-                    showRallyToast(context, 'Đã báo sai lệch cho Thủ quỹ ${Canon.members[4].name}', icon: Symbols.flag_rounded);
+                    showRallyToast(context, context.l10n.fundTxReportToast(Canon.members[4].name), icon: Symbols.flag_rounded);
                   },
                 ),
               ),

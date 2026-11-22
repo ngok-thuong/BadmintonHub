@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/mock/canon.dart';
 import '../../../core/mock/providers.dart';
 import '../../../core/ui/ui.dart';
+import '../../../l10n/l10n.dart';
 import '../data/feed_mock.dart';
 import 'widgets/feed_media_zone.dart';
 import 'widgets/feed_parts.dart';
@@ -82,10 +83,10 @@ class _PostCreateScreenState extends ConsumerState<PostCreateScreen> {
   void _post() {
     if (_text.text.trim().isEmpty) {
       setState(() => _shake++);
-      showRallyToast(context, 'Viết vài dòng trước khi đăng nhé', icon: Symbols.edit_rounded);
+      showRallyToast(context, context.l10n.postCreateEmptyToast, icon: Symbols.edit_rounded);
       return;
     }
-    showRallyToast(context, 'Đã đăng lên Bảng tin ${Canon.smashers.name}', icon: Symbols.send_rounded);
+    showRallyToast(context, context.l10n.postCreatePostedToast(Canon.smashers.name), icon: Symbols.send_rounded);
     context.canPop() ? context.pop() : context.go('/clubs/${widget.id}/feed');
   }
 
@@ -93,8 +94,8 @@ class _PostCreateScreenState extends ConsumerState<PostCreateScreen> {
 
   void _openAudienceSheet() => showRallySheet<void>(
     context,
-    title: 'Ai xem được bài này?',
-    subtitle: 'Bài luôn thuộc về một CLB. Bạn chọn phạm vi hiển thị.',
+    title: context.l10n.postCreateAudienceTitle,
+    subtitle: context.l10n.postCreateAudienceSubtitle,
     child: StatefulBuilder(
       builder: (ctx, setSheet) {
         Widget option(bool public, IconData icon, String title, String sub) => Padding(
@@ -112,10 +113,10 @@ class _PostCreateScreenState extends ConsumerState<PostCreateScreen> {
         );
         return Column(
           children: [
-            option(false, Symbols.groups_rounded, 'Thành viên CLB', '${Canon.smashers.members} người trong Smashers Q7'),
-            option(true, Symbols.public_rounded, 'Công khai', 'Hiện cả ở Khám phá cho người ngoài CLB'),
+            option(false, Symbols.groups_rounded, context.l10n.postCreateAudienceMembers, context.l10n.postCreateAudienceMembersSub(Canon.smashers.members, 'Smashers Q7')),
+            option(true, Symbols.public_rounded, context.l10n.postCreateAudiencePublic, context.l10n.postCreateAudiencePublicSub),
             const SizedBox(height: 6),
-            RallyButton(label: 'Xong', expand: true, variant: ButtonVariant.ink, onPressed: () => Navigator.pop(ctx)),
+            RallyButton(label: context.l10n.commonDone, expand: true, variant: ButtonVariant.ink, onPressed: () => Navigator.pop(ctx)),
           ],
         );
       },
@@ -124,8 +125,8 @@ class _PostCreateScreenState extends ConsumerState<PostCreateScreen> {
 
   void _openMatchSheet() => showRallySheet<void>(
     context,
-    title: 'Gắn trận đấu',
-    subtitle: 'Trận xếp hạng đã xác nhận của bạn',
+    title: context.l10n.postCreateMatchSheetTitle,
+    subtitle: context.l10n.postCreateMatchSheetSubtitle,
     child: Builder(
       builder: (ctx) => Column(
         children: [
@@ -154,8 +155,8 @@ class _PostCreateScreenState extends ConsumerState<PostCreateScreen> {
     final venues = ref.read(venuesProvider);
     showRallySheet<void>(
       context,
-      title: 'Gắn sân',
-      subtitle: 'Gần bạn nhất',
+      title: context.l10n.postCreateTagVenue,
+      subtitle: context.l10n.postCreateNearest,
       child: Builder(
         builder: (ctx) => Column(
           children: [
@@ -181,7 +182,7 @@ class _PostCreateScreenState extends ConsumerState<PostCreateScreen> {
     var query = '';
     showRallySheet<void>(
       context,
-      title: 'Gắn bạn bè',
+      title: context.l10n.postCreateTagFriends,
       child: StatefulBuilder(
         builder: (ctx, setSheet) {
           final list = feedTaggableIds.map(Canon.byId).where((p) => p.name.toLowerCase().contains(query.toLowerCase())).toList();
@@ -190,7 +191,7 @@ class _PostCreateScreenState extends ConsumerState<PostCreateScreen> {
               TextField(
                 onChanged: (v) => setSheet(() => query = v),
                 decoration: InputDecoration(
-                  hintText: 'Tìm thành viên CLB',
+                  hintText: context.l10n.postCreateFriendSearchHint,
                   prefixIcon: const Icon(Symbols.search_rounded, color: AppColors.muted),
                   filled: true,
                   fillColor: AppColors.ink100,
@@ -221,10 +222,10 @@ class _PostCreateScreenState extends ConsumerState<PostCreateScreen> {
               if (list.isEmpty)
                 Padding(
                   padding: const EdgeInsets.all(16),
-                  child: Text('Không tìm thấy thành viên', style: AppText.small),
+                  child: Text(context.l10n.postCreateNoMemberFound, style: AppText.small),
                 ),
               const SizedBox(height: 10),
-              RallyButton(label: 'Gắn ${_tagged.length} người', expand: true, onPressed: () => Navigator.pop(ctx)),
+              RallyButton(label: context.l10n.postCreateTagCount(_tagged.length), expand: true, onPressed: () => Navigator.pop(ctx)),
             ],
           );
         },
@@ -241,7 +242,7 @@ class _PostCreateScreenState extends ConsumerState<PostCreateScreen> {
     return RallyPage(
       appBar: RallyAppBar(
         kicker: Canon.smashers.name,
-        title: 'Tạo bài viết',
+        title: context.l10n.postCreateTitle,
         showBack: true,
         onBack: () => context.canPop() ? context.pop() : context.go('/clubs/${widget.id}/feed'),
         actions: [
@@ -250,8 +251,8 @@ class _PostCreateScreenState extends ConsumerState<PostCreateScreen> {
             child: AnimatedSwitcher(
               duration: AppMotion.fast,
               child: _saving
-                  ? const RallyChip(key: ValueKey('saving'), label: 'Đang lưu…', icon: Symbols.progress_activity_rounded)
-                  : const RallyChip(key: ValueKey('saved'), label: 'Đã lưu nháp', icon: Symbols.cloud_done_rounded, tone: ChipTone.limeSoft),
+                  ? RallyChip(key: const ValueKey('saving'), label: context.l10n.postCreateSaving, icon: Symbols.progress_activity_rounded)
+                  : RallyChip(key: const ValueKey('saved'), label: context.l10n.postCreateDraftSaved, icon: Symbols.cloud_done_rounded, tone: ChipTone.limeSoft),
             ),
           ),
         ],
@@ -259,7 +260,7 @@ class _PostCreateScreenState extends ConsumerState<PostCreateScreen> {
       bottomBar: ActionBar(
         children: [
           Expanded(
-            child: RallyButton(label: 'Đăng', icon: Symbols.send_rounded, size: ButtonSize.lg, onPressed: _post),
+            child: RallyButton(label: context.l10n.postCreatePublish, icon: Symbols.send_rounded, size: ButtonSize.lg, onPressed: _post),
           ),
         ],
       ),
@@ -296,7 +297,7 @@ class _PostCreateScreenState extends ConsumerState<PostCreateScreen> {
                     const SizedBox(width: 4),
                     Flexible(
                       child: Text(
-                        _publicAudience ? 'Công khai trong Khám phá' : 'Thành viên ${Canon.smashers.name}',
+                        _publicAudience ? context.l10n.postCreatePublicInExplore : context.l10n.postCreateMembersOf(Canon.smashers.name),
                         overflow: TextOverflow.ellipsis,
                         style: AppText.label.copyWith(color: AppColors.court700),
                       ),
@@ -316,7 +317,7 @@ class _PostCreateScreenState extends ConsumerState<PostCreateScreen> {
   Widget _typePicker() => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Text('LOẠI BÀI', style: AppText.micro),
+      Text(context.l10n.postCreateTypeLabel, style: AppText.micro),
       const SizedBox(height: 8),
       FeedBleedRow(
         height: 32,
@@ -410,18 +411,18 @@ class _PostCreateScreenState extends ConsumerState<PostCreateScreen> {
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       SectionHeader(
-        title: 'Ảnh & video',
+        title: context.l10n.postCreateMedia,
         icon: Symbols.movie_rounded,
-        trailing: Text('Video tối đa 60 giây', style: AppText.small),
+        trailing: Text(context.l10n.postCreateVideoLimit(60), style: AppText.small),
       ),
       FeedMediaZone(autoStart: _autoVideo),
       const SizedBox(height: 8),
       Row(
         children: [
-          const RallyChip(label: 'Đo tốc độ smash · Sắp có', icon: Symbols.speed_rounded, tone: ChipTone.gold),
+          RallyChip(label: context.l10n.postCreateSmashSpeedSoon, icon: Symbols.speed_rounded, tone: ChipTone.gold),
           const SizedBox(width: 8),
           Flexible(
-            child: Text('Ngoài phạm vi bản đầu', style: AppText.small.copyWith(fontSize: 11.5), overflow: TextOverflow.ellipsis),
+            child: Text(context.l10n.postCreateOutOfScope, style: AppText.small.copyWith(fontSize: 11.5), overflow: TextOverflow.ellipsis),
           ),
         ],
       ),
@@ -445,7 +446,7 @@ class _PostCreateScreenState extends ConsumerState<PostCreateScreen> {
             IconTile(icon: icon, bg: bg, fg: fg, filled: true),
             const SizedBox(width: 12),
             Expanded(child: body),
-            FeedIconBtn(icon: Symbols.close_rounded, size: 36, iconSize: 20, tooltip: 'Bỏ gắn', onTap: onRemove),
+            FeedIconBtn(icon: Symbols.close_rounded, size: 36, iconSize: 20, tooltip: context.l10n.postCreateUntag, onTap: onRemove),
           ],
         ),
       ),
@@ -471,7 +472,7 @@ class _PostCreateScreenState extends ConsumerState<PostCreateScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SectionHeader(title: 'Gắn kèm', icon: Symbols.attach_file_rounded),
+        SectionHeader(title: context.l10n.postCreateAttachments, icon: Symbols.attach_file_rounded),
         AnimatedSize(
           duration: AppMotion.fast,
           curve: AppMotion.easeOut,
@@ -531,11 +532,11 @@ class _PostCreateScreenState extends ConsumerState<PostCreateScreen> {
         ),
         Row(
           children: [
-            tool(Symbols.scoreboard_rounded, AppColors.gold600, 'Gắn trận', _openMatchSheet),
+            tool(Symbols.scoreboard_rounded, AppColors.gold600, context.l10n.feedAttachMatch, _openMatchSheet),
             const SizedBox(width: 8),
-            tool(Symbols.location_on_rounded, AppColors.court600, 'Gắn sân', _openVenueSheet),
+            tool(Symbols.location_on_rounded, AppColors.court600, context.l10n.postCreateTagVenue, _openVenueSheet),
             const SizedBox(width: 8),
-            tool(Symbols.person_add_rounded, AppColors.lime600, 'Gắn bạn bè', _openFriendSheet),
+            tool(Symbols.person_add_rounded, AppColors.lime600, context.l10n.postCreateTagFriends, _openFriendSheet),
           ],
         ),
         if (_tagged.isNotEmpty) ...[
@@ -563,7 +564,7 @@ class _PostCreateScreenState extends ConsumerState<PostCreateScreen> {
                       const SizedBox(width: 6),
                       Text('@${Canon.byId(id).name}', style: AppText.smallStrong.copyWith(fontSize: 12.5)),
                       const SizedBox(width: 6),
-                      FeedIconBtn(icon: Symbols.close_rounded, size: 24, iconSize: 16, tooltip: 'Bỏ gắn', onTap: () => setState(() => _tagged.remove(id))),
+                      FeedIconBtn(icon: Symbols.close_rounded, size: 24, iconSize: 16, tooltip: context.l10n.postCreateUntag, onTap: () => setState(() => _tagged.remove(id))),
                     ],
                   ),
                 ).animate().fadeIn(duration: 300.ms).scaleXY(begin: .92, end: 1, duration: 400.ms, curve: AppMotion.spring),
@@ -578,8 +579,8 @@ class _PostCreateScreenState extends ConsumerState<PostCreateScreen> {
     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
     child: Column(
       children: [
-        _toggle(Symbols.notifications_active_rounded, 'Báo cho thành viên', 'Gửi thông báo tới ${Canon.smashers.members} thành viên', _notify, (v) => setState(() => _notify = v), divider: false),
-        _toggle(Symbols.forum_rounded, 'Cho phép bình luận', 'Tắt nếu chỉ là thông báo', _allowComments, (v) => setState(() => _allowComments = v)),
+        _toggle(Symbols.notifications_active_rounded, context.l10n.postCreateNotifyMembers, context.l10n.postCreateNotifyMembersSub(Canon.smashers.members), _notify, (v) => setState(() => _notify = v), divider: false),
+        _toggle(Symbols.forum_rounded, context.l10n.postCreateAllowComments, context.l10n.postCreateAllowCommentsSub, _allowComments, (v) => setState(() => _allowComments = v)),
       ],
     ),
   );

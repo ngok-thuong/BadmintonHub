@@ -1,14 +1,15 @@
 // Mock leaderboard for CLB Smashers Q7 (mirrors prototype/pages/club/leaderboard.html + docs/design/CANON.md).
 // UI-only until the ranking API lands; swap for a repository-backed provider later.
 import '../../../../core/mock/canon.dart';
+import '../../../../l10n/l10n.dart';
 
 enum LbPeriod { month, season, all }
 
 extension LbPeriodInfo on LbPeriod {
-  String get tab => switch (this) { LbPeriod.month => 'Tháng', LbPeriod.season => 'Mùa', LbPeriod.all => 'Tất cả' };
+  String tab(AppLocalizations l) => switch (this) { LbPeriod.month => l.leaderboardPeriodMonth, LbPeriod.season => l.leaderboardPeriodSeason, LbPeriod.all => l.commonAll };
   String get label => switch (this) { LbPeriod.month => 'Tháng 11/2026', LbPeriod.season => 'Mùa Thu 2026 · 09–11', LbPeriod.all => 'Từ 03/2024' };
-  String get ends => switch (this) { LbPeriod.month => 'Còn 11 ngày', LbPeriod.season => 'Kết thúc 30/11', LbPeriod.all => 'Toàn thời gian' };
-  String get head => switch (this) { LbPeriod.month => 'Elo · thay đổi tháng', LbPeriod.season => 'Elo · thay đổi mùa', LbPeriod.all => 'Elo · tổng trận' };
+  String ends(AppLocalizations l) => switch (this) { LbPeriod.month => l.leaderboardDaysLeft(11), LbPeriod.season => l.leaderboardEndsOn('30/11'), LbPeriod.all => l.leaderboardAllTime };
+  String head(AppLocalizations l) => switch (this) { LbPeriod.month => l.leaderboardHeadMonth, LbPeriod.season => l.leaderboardHeadSeason, LbPeriod.all => l.leaderboardHeadAll };
 }
 
 /// Matches played, wins, Elo delta, rank movement for one period.

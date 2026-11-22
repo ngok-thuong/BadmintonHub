@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/mock/providers.dart';
 import '../../../core/ui/ui.dart';
+import '../../../l10n/l10n.dart';
 import '../data/profile_mock.dart';
 import 'widgets/rich_segmented.dart';
 
@@ -40,10 +41,10 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
 
   Future<void> _save() async {
     if (_name.text.trim().length < 2) {
-      showRallyToast(context, 'Họ và tên cần ít nhất 2 ký tự', icon: Symbols.error_rounded);
+      showRallyToast(context, context.l10n.profileEditNameTooShort, icon: Symbols.error_rounded);
       return;
     }
-    showRallyToast(context, 'Đã lưu hồ sơ', icon: Symbols.save_rounded);
+    showRallyToast(context, context.l10n.profileEditSaved, icon: Symbols.save_rounded);
     await Future<void>.delayed(const Duration(milliseconds: 600));
     if (!mounted) return;
     context.canPop() ? context.pop() : context.go('/me');
@@ -79,7 +80,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
   @override
   Widget build(BuildContext context) {
     final me = ref.watch(meProvider);
-    void photo() => showRallyToast(context, 'Chọn ảnh từ thư viện hoặc chụp mới', icon: Symbols.photo_camera_rounded);
+    void photo() => showRallyToast(context, context.l10n.profileEditPickPhoto, icon: Symbols.photo_camera_rounded);
     final sections = <Widget>[
       Column(children: [
         const SizedBox(height: 8),
@@ -129,7 +130,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
             bottom: 0,
             child: Semantics(
               button: true,
-              label: 'Đổi ảnh đại diện',
+              label: context.l10n.profileEditChangeAvatar,
               child: GestureDetector(
                 onTap: photo,
                 child: Container(
@@ -149,14 +150,14 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             const Icon(Symbols.cached_rounded, size: 18, color: AppColors.court600),
             const SizedBox(width: 4),
-            Text('Đổi ảnh đại diện', style: AppText.label.copyWith(fontSize: 13.5, color: AppColors.court600)),
+            Text(context.l10n.profileEditChangeAvatar, style: AppText.label.copyWith(fontSize: 13.5, color: AppColors.court600)),
           ]),
         ),
       ]),
       RallyCard(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          _cardHeader(Symbols.badge_rounded, AppColors.court100, AppColors.court600, 'Thông tin cá nhân', trailing: const RallyChip(label: 'Bắt buộc *')),
-          _label('Họ và tên *'),
+          _cardHeader(Symbols.badge_rounded, AppColors.court100, AppColors.court600, context.l10n.profileEditPersonalInfo, trailing: RallyChip(label: context.l10n.profileEditRequiredChip)),
+          _label(context.l10n.profileEditFullName),
           ValueListenableBuilder(
             valueListenable: _name,
             builder: (_, v, _) {
@@ -171,24 +172,24 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
             },
           ),
           const SizedBox(height: 16),
-          _label('Tên hiển thị', hint: _counter(_nick, 20)),
+          _label(context.l10n.profileEditNickname, hint: _counter(_nick, 20)),
           TextField(controller: _nick, maxLength: 20, buildCounter: _noCounter, style: AppText.bodyStrong),
           const SizedBox(height: 16),
-          _label('Giới thiệu ngắn', hint: _counter(_bio, 150)),
+          _label(context.l10n.profileEditBio, hint: _counter(_bio, 150)),
           TextField(controller: _bio, maxLength: 150, buildCounter: _noCounter, minLines: 3, maxLines: 4, style: AppText.body),
           const SizedBox(height: 16),
-          _label('Ngày sinh'),
+          _label(context.l10n.profileEditBirthday),
           TextField(controller: _dob, keyboardType: TextInputType.datetime, style: AppText.num(14.5, weight: FontWeight.w600), decoration: const InputDecoration(prefixIcon: Icon(Symbols.calendar_today_rounded, size: 18, color: AppColors.court600))),
           const SizedBox(height: 16),
-          _label('Giới tính'),
-          RichSegmented<String>(items: const [SegItem('Nam', 'Nam'), SegItem('Nữ', 'Nữ'), SegItem('Khác', 'Khác')], value: _gender, onChanged: (v) => setState(() => _gender = v)),
+          _label(context.l10n.profileEditGender),
+          RichSegmented<String>(items: [SegItem('Nam', context.l10n.profileEditGenderMale), SegItem('Nữ', context.l10n.profileEditGenderFemale), SegItem('Khác', context.l10n.commonOther)], value: _gender, onChanged: (v) => setState(() => _gender = v)),
         ]),
       ),
       RallyCard(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          _cardHeader(Symbols.sports_tennis_rounded, AppColors.lime100, AppColors.limeText, 'Hồ sơ chơi cầu'),
+          _cardHeader(Symbols.sports_tennis_rounded, AppColors.lime100, AppColors.limeText, context.l10n.profileEditPlayerProfile),
           Semantics(
-            label: 'Elo chỉ đọc',
+            label: context.l10n.profileEditEloReadOnlySemantics,
             child: RallyCard(
               tone: CardTone.soft,
               padding: const EdgeInsets.all(14),
@@ -202,43 +203,46 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text('ELO XẾP HẠNG · CHỈ ĐỌC', style: AppText.micro.copyWith(fontSize: 10.5, height: 14 / 10.5, fontWeight: FontWeight.w700, color: AppColors.muted, letterSpacing: .84)),
+                    Text(context.l10n.profileEditEloReadOnlyKicker, style: AppText.micro.copyWith(fontSize: 10.5, height: 14 / 10.5, fontWeight: FontWeight.w700, color: AppColors.muted, letterSpacing: .84)),
                     Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
                       Text(fmtElo(me.elo!), style: AppText.num(24, height: 28 / 24)),
                       const SizedBox(width: 8),
                       RallyChip(label: me.tier, icon: Symbols.military_tech_rounded, tone: ChipTone.gold),
                       const SizedBox(width: 8),
-                      const RallyChip(label: '+18 hôm qua', tone: ChipTone.limeSoft),
+                      RallyChip(label: context.l10n.profileEditEloYesterday('+18'), tone: ChipTone.limeSoft),
                     ]),
                     const SizedBox(height: 2),
-                    Text('Elo chỉ tự cập nhật sau trận xếp hạng, không sửa tay được.', style: AppText.small.copyWith(fontSize: 11.5)),
+                    Text(context.l10n.profileEditEloNote, style: AppText.small.copyWith(fontSize: 11.5)),
                   ]),
                 ),
               ]),
             ),
           ),
           const SizedBox(height: 16),
-          _label('Tay thuận'),
+          _label(context.l10n.profileEditHand),
           RichSegmented<String>(
-            items: const [SegItem('right', 'Tay phải', icon: Symbols.front_hand_rounded), SegItem('left', 'Tay trái', icon: Symbols.back_hand_rounded)],
+            items: [
+              SegItem('right', context.l10n.profileEditHandRight, icon: Symbols.front_hand_rounded),
+              SegItem('left', context.l10n.profileEditHandLeft, icon: Symbols.back_hand_rounded),
+            ],
             value: _hand,
             onChanged: (v) => setState(() => _hand = v),
           ),
           const SizedBox(height: 16),
-          _label('Nội dung thi đấu', hint: Text('chọn nhiều', style: AppText.small)),
+          _label(context.l10n.profileEditEvents, hint: Text(context.l10n.profileEditMultiHint, style: AppText.small)),
           _multi(const ['Đơn nam', 'Đôi nam', 'Đơn nữ', 'Đôi nữ', 'Đôi nam nữ'], _events, Symbols.check_rounded),
           const SizedBox(height: 16),
-          _label('Khu vực chơi thường xuyên', hint: Text('chọn nhiều', style: AppText.small)),
+          _label(context.l10n.profileEditAreas, hint: Text(context.l10n.profileEditMultiHint, style: AppText.small)),
           _multi(const ['Quận 7', 'Tân Bình', 'Phú Nhuận', 'Quận 10', 'TP. Thủ Đức'], _areas, Symbols.location_on_rounded),
           const SizedBox(height: 16),
-          _label('Vợt chính đang dùng', hint: _counter(_racket, 40)),
+          _label(context.l10n.profileEditRacket, hint: _counter(_racket, 40)),
           TextField(controller: _racket, maxLength: 40, buildCounter: _noCounter, style: AppText.bodyStrong, decoration: const InputDecoration(prefixIcon: Icon(Symbols.sports_tennis_rounded, size: 18, color: AppColors.court600))),
         ]),
       ),
       RallyCard(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          _cardHeader(Symbols.shield_person_rounded, AppColors.ink100, AppColors.ink700, 'Liên hệ & quyền riêng tư'),
-          _label('Số điện thoại'),
+          _cardHeader(Symbols.shield_person_rounded, AppColors.ink100, AppColors.ink700, context.l10n.profileEditContactPrivacy),
+          _label(context.l10n.profileEditPhone),
           _readOnly(
             Row(children: [
               const Icon(Symbols.smartphone_rounded, size: 18, color: AppColors.muted),
@@ -252,12 +256,12 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 const Icon(Symbols.verified_rounded, fill: 1, size: 14, color: Color(0xFF0E8C6B)),
                 const SizedBox(width: 4),
-                Text('Đã xác thực', style: AppText.smallStrong.copyWith(fontSize: 11.5, color: const Color(0xFF0E8C6B))),
+                Text(context.l10n.profileEditVerified, style: AppText.smallStrong.copyWith(fontSize: 11.5, color: const Color(0xFF0E8C6B))),
               ]),
             ),
           ),
           const SizedBox(height: 16),
-          _label('Email liên lạc'),
+          _label(context.l10n.profileEditEmail),
           _readOnly(
             Row(children: [
               const Icon(Symbols.mail_rounded, size: 18, color: AppColors.muted),
@@ -265,8 +269,8 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
               Flexible(child: Text(ProfileMock.emailMasked, style: AppText.bodyStrong.copyWith(fontSize: 14.5, fontWeight: FontWeight.w600), overflow: TextOverflow.ellipsis)),
             ]),
             GestureDetector(
-              onTap: () => showRallyToast(context, 'Đã gửi email xác minh tới ${ProfileMock.emailMasked}', icon: Symbols.mail_rounded),
-              child: Text('Xác minh', style: AppText.label.copyWith(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.court600)),
+              onTap: () => showRallyToast(context, context.l10n.profileEditVerifyEmailSent(ProfileMock.emailMasked), icon: Symbols.mail_rounded),
+              child: Text(context.l10n.profileEditVerify, style: AppText.label.copyWith(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.court600)),
             ),
           ),
           const SizedBox(height: 16),
@@ -277,10 +281,10 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('Hiện SĐT cho thành viên CLB', style: AppText.label.copyWith(fontSize: 13.5, fontWeight: FontWeight.w700)),
+                  Text(context.l10n.profileEditShowPhone, style: AppText.label.copyWith(fontSize: 13.5, fontWeight: FontWeight.w700)),
                   const SizedBox(height: 2),
                   Text(
-                    _phoneVisible ? 'Đang bật: thành viên CLB Smashers Q7 thấy số của bạn.' : 'Đang tắt: chỉ ban quản trị CLB Smashers Q7 thấy số của bạn.',
+                    _phoneVisible ? context.l10n.profileEditShowPhoneOn : context.l10n.profileEditShowPhoneOff,
                     style: AppText.small,
                   ),
                 ]),
@@ -293,8 +297,8 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
     ];
     return RallyPage(
       appBar: RallyAppBar(
-        kicker: 'Cá nhân',
-        title: 'Sửa hồ sơ',
+        kicker: context.l10n.profileKicker,
+        title: context.l10n.profileEdit,
         showBack: true,
         actions: [
           PressScale(
@@ -303,12 +307,12 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
               height: 36,
               padding: const EdgeInsets.symmetric(horizontal: 12),
               alignment: Alignment.center,
-              child: Text('Lưu', style: AppText.label.copyWith(fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.court600)),
+              child: Text(context.l10n.commonSave, style: AppText.label.copyWith(fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.court600)),
             ),
           ),
         ],
       ),
-      bottomBar: ActionBar(children: [Expanded(child: RallyButton(label: 'Lưu thay đổi', icon: Symbols.save_rounded, size: ButtonSize.lg, onPressed: _save))]),
+      bottomBar: ActionBar(children: [Expanded(child: RallyButton(label: context.l10n.profileEditSaveChanges, icon: Symbols.save_rounded, size: ButtonSize.lg, onPressed: _save))]),
       children: [
         for (var i = 0; i < sections.length; i++)
           sections[i].animate(delay: AppMotion.stagger * i).fadeIn(duration: 500.ms, curve: AppMotion.easeOut).slideY(begin: .08, end: 0, duration: 600.ms, curve: AppMotion.easeOut),

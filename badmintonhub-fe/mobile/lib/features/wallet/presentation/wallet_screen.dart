@@ -10,6 +10,7 @@ import '../data/fund_mock.dart';
 import 'widgets/fund_charts.dart';
 import 'widgets/fund_tx.dart';
 import 'widgets/wallet_bits.dart';
+import '../../../l10n/l10n.dart';
 
 class WalletScreen extends ConsumerWidget {
   const WalletScreen({super.key, required this.id});
@@ -30,12 +31,12 @@ class WalletScreen extends ConsumerWidget {
     return RallyPage(
       appBar: RallyAppBar(
         kicker: Canon.smashers.name,
-        title: 'Quỹ CLB',
+        title: context.l10n.walletTitle,
         showBack: true,
         onBack: () => context.go('/clubs/$id'),
         actions: [
-          RallyIconButton(icon: Symbols.notifications_rounded, tooltip: 'Thông báo', badge: true, onPressed: () => context.go('/notifications')),
-          RallyIconButton(icon: Symbols.more_vert_rounded, tooltip: 'Thêm', onPressed: () => _moreSheet(context)),
+          RallyIconButton(icon: Symbols.notifications_rounded, tooltip: context.l10n.commonNotifications, badge: true, onPressed: () => context.go('/notifications')),
+          RallyIconButton(icon: Symbols.more_vert_rounded, tooltip: context.l10n.commonMore, onPressed: () => _moreSheet(context)),
         ],
       ),
       padding: EdgeInsets.fromLTRB(0, 8, 0, StatefulNavigationShell.maybeOf(context) != null && isIOS(context) ? 100 : 24),
@@ -52,23 +53,23 @@ class WalletScreen extends ConsumerWidget {
 
   void _moreSheet(BuildContext context) => showRallySheet<void>(
     context,
-    title: 'Quỹ CLB',
+    title: context.l10n.walletTitle,
     child: Column(
       children: [
         RallyListRow(
           divider: false,
           leading: const IconTile(icon: Symbols.download_rounded, bg: AppColors.court100, fg: AppColors.court600),
-          title: 'Xuất sao kê tháng 11',
-          subtitle: 'PDF · đối soát VietinBank •••• 8012',
+          title: context.l10n.walletExportStatement(11),
+          subtitle: context.l10n.walletExportStatementSub('VietinBank •••• 8012'),
           onTap: () {
             Navigator.pop(context);
-            showRallyToast(context, 'Đang xuất sao kê tháng 11 (PDF)', icon: Symbols.download_rounded);
+            showRallyToast(context, context.l10n.walletExportingToast(11), icon: Symbols.download_rounded);
           },
         ),
         RallyListRow(
           leading: const IconTile(icon: Symbols.workspace_premium_rounded, bg: AppColors.gold100, fg: AppColors.goldText),
-          title: 'Nâng cấp CLB Pro',
-          subtitle: 'VietQR tự đối soát · duyệt chi nhiều cấp',
+          title: context.l10n.walletUpgradePro,
+          subtitle: context.l10n.walletUpgradeProSub,
           onTap: () {
             Navigator.pop(context);
             context.push('/clubs/$id/upgrade');
@@ -115,14 +116,14 @@ class _BalanceHeroState extends State<_BalanceHero> {
             const Icon(Symbols.account_balance_rounded, size: 18, color: AppColors.lime400),
             const SizedBox(width: 6),
             Expanded(
-              child: Text('TỔNG QUỸ ĐÃ GHI SỔ', style: AppText.micro.copyWith(color: white60, letterSpacing: .8)),
+              child: Text(context.l10n.walletTotalBooked, style: AppText.micro.copyWith(color: white60, letterSpacing: .8)),
             ),
             Semantics(
               button: true,
-              label: 'Ẩn hoặc hiện số dư',
+              label: context.l10n.walletToggleBalance,
               child: GestureDetector(
                 onTap: () => setState(() => _hidden = !_hidden),
-                child: RallyChip(label: _hidden ? 'Hiện' : 'Ẩn', icon: _hidden ? Symbols.visibility_off_rounded : Symbols.visibility_rounded, tone: ChipTone.glass),
+                child: RallyChip(label: _hidden ? context.l10n.walletShow : context.l10n.walletHide, icon: _hidden ? Symbols.visibility_off_rounded : Symbols.visibility_rounded, tone: ChipTone.glass),
               ),
             ),
           ],
@@ -135,13 +136,13 @@ class _BalanceHeroState extends State<_BalanceHero> {
             const TightLiveDot(),
             const SizedBox(width: 6),
             Expanded(
-              child: Text('Đối soát với VietinBank lúc 09:12 hôm nay', style: AppText.small.copyWith(color: white60)),
+              child: Text(context.l10n.walletReconciledAt('VietinBank', '09:12'), style: AppText.small.copyWith(color: white60)),
             ),
           ],
         ),
         const SizedBox(height: 16),
         Semantics(
-          label: 'Khả dụng 81%, tạm giữ 19%',
+          label: context.l10n.walletSplitSemantics('81%', '19%'),
           child: const FundSplitBar(available: Canon.fundAvailable, held: Canon.fundHeld),
         ),
         const SizedBox(height: 12),
@@ -152,7 +153,7 @@ class _BalanceHeroState extends State<_BalanceHero> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _legend('Khả dụng', AppColors.lime400, white60),
+                  _legend(context.l10n.walletAvailable, AppColors.lime400, white60),
                   _money(Canon.fundAvailable, AppText.num(18, color: AppColors.lime400)),
                 ],
               ),
@@ -161,7 +162,7 @@ class _BalanceHeroState extends State<_BalanceHero> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  _legend('Tạm giữ · buổi tối nay', AppColors.gold400, white60),
+                  _legend(context.l10n.walletHeldTonight, AppColors.gold400, white60),
                   _money(Canon.fundHeld, AppText.num(18, color: AppColors.gold400)),
                 ],
               ),
@@ -172,15 +173,15 @@ class _BalanceHeroState extends State<_BalanceHero> {
         Row(
           children: [
             Expanded(
-              child: _HeroAction(icon: Symbols.qr_code_2_rounded, label: 'Nạp quỹ', lime: true, onTap: () => context.push('/clubs/${widget.clubId}/fund/topup')),
+              child: _HeroAction(icon: Symbols.qr_code_2_rounded, label: context.l10n.walletTopup, lime: true, onTap: () => context.push('/clubs/${widget.clubId}/fund/topup')),
             ),
             const SizedBox(width: 8),
             Expanded(
-              child: _HeroAction(icon: Symbols.outbox_rounded, label: 'Yêu cầu chi', onTap: () => context.push('/clubs/${widget.clubId}/fund/expenses/new')),
+              child: _HeroAction(icon: Symbols.outbox_rounded, label: context.l10n.walletRequestExpense, onTap: () => context.push('/clubs/${widget.clubId}/fund/expenses/new')),
             ),
             const SizedBox(width: 8),
             Expanded(
-              child: _HeroAction(icon: Symbols.fact_check_rounded, label: 'Duyệt chi', badge: widget.pendingCount, onTap: () => context.push('/clubs/${widget.clubId}/fund/approvals')),
+              child: _HeroAction(icon: Symbols.fact_check_rounded, label: context.l10n.walletApproveExpenses, badge: widget.pendingCount, onTap: () => context.push('/clubs/${widget.clubId}/fund/approvals')),
             ),
           ],
         ),
@@ -284,13 +285,13 @@ class _PendingCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('${expenses.length} yêu cầu chi đang chờ duyệt', style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w700)),
+                Text(context.l10n.walletPendingCount(expenses.length), style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w700)),
                 Text.rich(
                   TextSpan(
                     style: AppText.small,
                     children: [
                       const TextSpan(text: '#EXP-1042 cầu AS40 · #EXP-1043 sân giải T12 '),
-                      TextSpan(text: '(cần 2 người)', style: AppText.smallStrong),
+                      TextSpan(text: context.l10n.walletNeedsTwo, style: AppText.smallStrong),
                     ],
                   ),
                   maxLines: 1,
@@ -338,9 +339,9 @@ class _FlowCardState extends State<_FlowCard> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SectionHeader(
-            title: 'Thu chi 6 tháng',
+            title: context.l10n.walletCashflowTitle,
             icon: Symbols.bar_chart_rounded,
-            trailing: Row(children: [_key('Thu', AppColors.court600), const SizedBox(width: 12), _key('Chi', AppColors.coral500)]),
+            trailing: Row(children: [_key(context.l10n.walletIncome, AppColors.court600), const SizedBox(width: 12), _key(context.l10n.walletExpense, AppColors.coral500)]),
           ),
           RallyCard(
             tone: CardTone.soft,
@@ -354,17 +355,17 @@ class _FlowCardState extends State<_FlowCard> {
                       key: ValueKey(_sel),
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(last ? 'Tháng 11 (đến 19/11)' : 'Tháng ${m.label.substring(1)}/2026', style: AppText.small.copyWith(fontSize: 11, fontWeight: FontWeight.w600)),
+                        Text(last ? context.l10n.walletMonthToDate(11, '19/11') : context.l10n.walletMonthYear(m.label.substring(1), 2026), style: AppText.small.copyWith(fontSize: 11, fontWeight: FontWeight.w600)),
                         Text.rich(
                           TextSpan(
                             style: AppText.smallStrong.copyWith(fontSize: 12.5),
                             children: [
-                              const TextSpan(text: 'Thu '),
+                              TextSpan(text: context.l10n.walletIncomePrefix),
                               TextSpan(
                                 text: fmtMoney(m.income),
                                 style: AppText.num(12.5, color: AppColors.court600),
                               ),
-                              const TextSpan(text: ' · Chi '),
+                              TextSpan(text: context.l10n.walletExpensePrefix),
                               TextSpan(
                                 text: fmtMoney(m.expense),
                                 style: AppText.num(12.5, color: AppColors.coral600),
@@ -382,7 +383,7 @@ class _FlowCardState extends State<_FlowCard> {
           ),
           const SizedBox(height: 8),
           Semantics(
-            label: 'Biểu đồ thu chi 6 tháng',
+            label: context.l10n.walletCashflowSemantics,
             child: CashflowChart(months: widget.months, selected: _sel, onSelect: (i) => setState(() => _sel = i)),
           ),
         ],
@@ -411,9 +412,9 @@ class _MixCard extends StatelessWidget {
     child: Column(
       children: [
         SectionHeader(
-          title: 'Cơ cấu chi tháng 11',
+          title: context.l10n.walletMixTitle(11),
           icon: Symbols.donut_large_rounded,
-          trailing: Text('${slices.length} hạng mục', style: AppText.small),
+          trailing: Text(context.l10n.walletCategoryCount(slices.length), style: AppText.small),
         ),
         Row(
           children: [
@@ -472,10 +473,10 @@ class _DebtCard extends StatelessWidget {
             children: [
               const Icon(Symbols.running_with_errors_rounded, size: 20, color: AppColors.coral500),
               const SizedBox(width: 6),
-              Expanded(child: Text('Công nợ thành viên', style: AppText.section)),
+              Expanded(child: Text(context.l10n.walletDebtTitle, style: AppText.section)),
               GestureDetector(
-                onTap: () => showRallyToast(context, 'Đã gửi nhắc đóng quỹ T11 cho 5 thành viên', icon: Symbols.send_rounded),
-                child: Text('Nhắc đóng quỹ', style: AppText.smallStrong.copyWith(color: AppColors.court600, fontSize: 12.5)),
+                onTap: () => showRallyToast(context, context.l10n.walletRemindDuesToast('T11', 5), icon: Symbols.send_rounded),
+                child: Text(context.l10n.walletRemindDues, style: AppText.smallStrong.copyWith(color: AppColors.court600, fontSize: 12.5)),
               ),
             ],
           ),
@@ -498,7 +499,7 @@ class _DebtCard extends StatelessWidget {
                           child: Text(debtor.name, style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w700)),
                         ),
                         const SizedBox(width: 6),
-                        const MiniChip(label: 'Hạn chế quyền', tone: ChipTone.coral),
+                        MiniChip(label: context.l10n.debtGraceRestricted, tone: ChipTone.coral),
                       ],
                     ),
                     Text('Quỹ T10 + T11 · buổi 12/11', style: AppText.small),
@@ -511,7 +512,7 @@ class _DebtCard extends StatelessWidget {
                   Text(fmtMoney(debtor.debt), style: AppText.num(16, color: AppColors.coral600)),
                   Row(
                     children: [
-                      Text('Gia hạn', style: AppText.smallStrong.copyWith(fontSize: 11.5, color: AppColors.court600)),
+                      Text(context.l10n.walletExtend, style: AppText.smallStrong.copyWith(fontSize: 11.5, color: AppColors.court600)),
                       const Icon(Symbols.chevron_right_rounded, size: 18, color: AppColors.court600),
                     ],
                   ),
@@ -524,7 +525,7 @@ class _DebtCard extends StatelessWidget {
         Row(
           children: [
             Expanded(
-              child: Text('Quỹ tháng 11 · ${fmtMoney(Canon.monthlyDues)}/người', style: AppText.small.copyWith(fontWeight: FontWeight.w600)),
+              child: Text(context.l10n.walletDuesPerPerson(11, fmtMoney(Canon.monthlyDues)), style: AppText.small.copyWith(fontWeight: FontWeight.w600)),
             ),
             Text('19/24', style: AppText.num(12)),
           ],
@@ -561,16 +562,16 @@ class _LedgerState extends State<_Ledger> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SectionHeader(
-          title: 'Sổ giao dịch',
+          title: context.l10n.walletLedger,
           icon: Symbols.receipt_long_rounded,
-          linkLabel: 'Xuất sao kê',
-          onLink: () => showRallyToast(context, 'Đang xuất sao kê tháng 11 (PDF)', icon: Symbols.download_rounded),
+          linkLabel: context.l10n.walletExport,
+          onLink: () => showRallyToast(context, context.l10n.walletExportingToast(11), icon: Symbols.download_rounded),
         ),
         WalletSeg<String>(
-          items: const {
-            'all': WalletSegItem('Tất cả'),
-            'in': WalletSegItem('Thu', icon: Symbols.south_west_rounded),
-            'out': WalletSegItem('Chi', icon: Symbols.north_east_rounded),
+          items: {
+            'all': WalletSegItem(context.l10n.commonAll),
+            'in': WalletSegItem(context.l10n.walletIncome, icon: Symbols.south_west_rounded),
+            'out': WalletSegItem(context.l10n.walletExpense, icon: Symbols.north_east_rounded),
           },
           value: _filter,
           onChanged: (v) => setState(() => _filter = v),
@@ -620,7 +621,7 @@ class _BankNote extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Tiền nằm ở tài khoản ngân hàng của CLB', style: AppText.label.copyWith(fontSize: 13.5)),
+              Text(context.l10n.walletBankNoteTitle, style: AppText.label.copyWith(fontSize: 13.5)),
               const SizedBox(height: 2),
               Text.rich(
                 TextSpan(
@@ -628,9 +629,9 @@ class _BankNote extends StatelessWidget {
                   children: [
                     const TextSpan(text: 'VietinBank '),
                     TextSpan(text: '•••• 8012', style: AppText.num(12)),
-                    const TextSpan(text: ' · chủ TK '),
+                    TextSpan(text: context.l10n.walletBankHolderPrefix),
                     TextSpan(text: Canon.bankHolder, style: AppText.smallStrong),
-                    const TextSpan(text: '. SmashClub chỉ ghi sổ và đối soát biến động, không giữ tiền hộ. Chi dưới 2.000.000 ₫ cần 1 người duyệt, từ 2.000.000 ₫ cần 2 người.'),
+                    TextSpan(text: context.l10n.walletBankNoteBody),
                   ],
                 ),
               ),

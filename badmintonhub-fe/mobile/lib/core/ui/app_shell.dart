@@ -2,22 +2,23 @@ import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
+import '../../l10n/l10n.dart';
 import 'platform.dart';
 import 'tokens.dart';
 import 'typography.dart';
 
 class _Tab {
   const _Tab(this.label, this.icon);
-  final String label;
+  final String Function(AppLocalizations) label;
   final IconData icon;
 }
 
-const _tabs = [
-  _Tab('Trang chủ', Symbols.home_rounded),
-  _Tab('Lịch đấu', Symbols.calendar_month_rounded),
-  _Tab('Khám phá', Symbols.explore_rounded),
-  _Tab('CLB', Symbols.groups_rounded),
-  _Tab('Cá nhân', Symbols.person_rounded),
+final _tabs = [
+  _Tab((l) => l.navHome, Symbols.home_rounded),
+  _Tab((l) => l.navSchedule, Symbols.calendar_month_rounded),
+  _Tab((l) => l.navExplore, Symbols.explore_rounded),
+  _Tab((l) => l.navClub, Symbols.groups_rounded),
+  _Tab((l) => l.navProfile, Symbols.person_rounded),
 ];
 
 /// Root scaffold for the 5 tabs (StatefulShellRoute). Adaptive bottom navigation:
@@ -66,7 +67,7 @@ class _AndroidNavBar extends StatelessWidget {
                 NavigationDestination(
                   icon: Badge(isLabelVisible: i == 3, backgroundColor: AppColors.coral500, smallSize: 7, child: Icon(_tabs[i].icon, color: const Color(0xFF4A5170))),
                   selectedIcon: Icon(_tabs[i].icon, fill: 1, color: AppColors.ink900),
-                  label: _tabs[i].label,
+                  label: _tabs[i].label(context.l10n),
                 ),
             ],
           ),
@@ -129,7 +130,7 @@ class _IosNavBar extends StatelessWidget {
                           Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                             Icon(_tabs[i].icon, size: 23, fill: i == index ? 1 : 0, color: i == index ? AppColors.ink900 : Colors.white.withValues(alpha: .62)),
                             const SizedBox(height: 2),
-                            Text(_tabs[i].label, style: AppText.small.copyWith(fontSize: 10, fontWeight: FontWeight.w600, color: i == index ? AppColors.ink900 : Colors.white.withValues(alpha: .62))),
+                            Text(_tabs[i].label(context.l10n), style: AppText.small.copyWith(fontSize: 10, fontWeight: FontWeight.w600, color: i == index ? AppColors.ink900 : Colors.white.withValues(alpha: .62))),
                           ]),
                           if (i == 3)
                             Positioned(

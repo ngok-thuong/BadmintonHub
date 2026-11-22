@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/ui/ui.dart';
 import '../../onboarding/presentation/widgets/onboarding_widgets.dart';
 import 'widgets/otp_boxes.dart';
+import '../../../l10n/l10n.dart';
 
 const _demoCode = '482916';
 const _wait = 60;
@@ -130,9 +131,9 @@ class _OtpScreenState extends State<OtpScreen> with SingleTickerProviderStateMix
     try {
       final data = await Clipboard.getData(Clipboard.kTextPlain);
       if (!mounted) return;
-      if (!_fill(data?.text)) showRallyToast(context, 'Bộ nhớ tạm không có mã 6 số', icon: Symbols.content_paste_off_rounded);
+      if (!_fill(data?.text)) showRallyToast(context, context.l10n.otpClipboardNoCode, icon: Symbols.content_paste_off_rounded);
     } catch (_) {
-      if (mounted) showRallyToast(context, 'Không đọc được bộ nhớ tạm, hãy dán vào ô mã', icon: Symbols.content_paste_off_rounded);
+      if (mounted) showRallyToast(context, context.l10n.otpClipboardError, icon: Symbols.content_paste_off_rounded);
     }
   }
 
@@ -163,18 +164,18 @@ class _OtpScreenState extends State<OtpScreen> with SingleTickerProviderStateMix
       // Heading
       Column(children: [
         const SizedBox(height: 4),
-        const RallyChip(label: 'Mã gồm 6 số', leading: Icon(Symbols.sms_rounded, size: 16, fill: 1, color: AppColors.court700), tone: ChipTone.court, large: true),
+        RallyChip(label: context.l10n.otpCodeChip, leading: const Icon(Symbols.sms_rounded, size: 16, fill: 1, color: AppColors.court700), tone: ChipTone.court, large: true),
         const SizedBox(height: 12),
-        Text('Nhập mã xác thực', style: AppText.h1, textAlign: TextAlign.center),
+        Text(context.l10n.otpHeading, style: AppText.h1, textAlign: TextAlign.center),
         const SizedBox(height: 6),
         Wrap(alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center, children: [
-          Text('Đã gửi tới ', style: AppText.body.copyWith(fontSize: 13.5, height: 20 / 13.5, color: AppColors.muted)),
+          Text(context.l10n.otpSentTo, style: AppText.body.copyWith(fontSize: 13.5, height: 20 / 13.5, color: AppColors.muted)),
           Text(_maskedPhone(context), style: AppText.num(13.5)),
           Text(' · ', style: AppText.body.copyWith(fontSize: 13.5, height: 20 / 13.5, color: AppColors.muted)),
           GestureDetector(
             onTap: () => context.canPop() ? context.pop() : context.go('/login'),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Text('Đổi số', style: AppText.label.copyWith(color: AppColors.court600, fontSize: 13.5)),
+              Text(context.l10n.otpChangeNumber, style: AppText.label.copyWith(color: AppColors.court600, fontSize: 13.5)),
               const Icon(Symbols.chevron_right_rounded, size: 16, color: AppColors.court600),
             ]),
           ),
@@ -186,7 +187,7 @@ class _OtpScreenState extends State<OtpScreen> with SingleTickerProviderStateMix
           key: ValueKey(_shake),
           autoPlay: _shake > 0,
           effects: [ShakeEffect(hz: 10, offset: const Offset(4, 0), rotation: 0, duration: 500.ms)],
-          child: Semantics(label: 'Mã OTP, đã nhập ${_code.length} trên 6 số', child: OtpBoxes(value: _code, error: _error, ok: _ok, focused: _focusOn && !_busy ? math.min(_code.length, 5) : null)),
+          child: Semantics(label: context.l10n.otpBoxesSemantics(_code.length), child: OtpBoxes(value: _code, error: _error, ok: _ok, focused: _focusOn && !_busy ? math.min(_code.length, 5) : null)),
         ),
         const SizedBox(height: 8),
         SizedBox(
@@ -194,7 +195,7 @@ class _OtpScreenState extends State<OtpScreen> with SingleTickerProviderStateMix
           child: AnimatedSwitcher(
             duration: AppMotion.fast,
             child: _error
-                ? Text('Mã không đúng, vui lòng thử lại', key: const ValueKey('err'), style: AppText.smallStrong.copyWith(color: AppColors.coral600))
+                ? Text(context.l10n.otpWrongCode, key: const ValueKey('err'), style: AppText.smallStrong.copyWith(color: AppColors.coral600))
                 : const SizedBox.shrink(),
           ),
         ),
@@ -212,13 +213,13 @@ class _OtpScreenState extends State<OtpScreen> with SingleTickerProviderStateMix
                 const SizedBox(width: 8),
                 if (canResend)
                   Text.rich(TextSpan(style: AppText.body.copyWith(fontSize: 13, color: AppColors.muted), children: [
-                    const TextSpan(text: 'Bạn có thể '),
-                    TextSpan(text: 'gửi lại mã', style: AppText.label),
-                    const TextSpan(text: ' ngay'),
+                    TextSpan(text: context.l10n.otpCanResendPrefix),
+                    TextSpan(text: context.l10n.otpCanResendLink, style: AppText.label),
+                    TextSpan(text: context.l10n.otpCanResendSuffix),
                   ]))
                 else
                   Text.rich(TextSpan(style: AppText.body.copyWith(fontSize: 13, color: AppColors.muted), children: [
-                    const TextSpan(text: 'Gửi lại mã sau '),
+                    TextSpan(text: context.l10n.otpResendIn),
                     TextSpan(text: '${(left ~/ 60).toString().padLeft(2, '0')}:${(left % 60).toString().padLeft(2, '0')}', style: AppText.num(13)),
                   ])),
               ]);
@@ -228,19 +229,19 @@ class _OtpScreenState extends State<OtpScreen> with SingleTickerProviderStateMix
         const SizedBox(height: 10),
         Wrap(alignment: WrapAlignment.center, spacing: 8, runSpacing: 8, children: [
           RallyButton(
-            label: 'Gửi lại',
+            label: context.l10n.otpResend,
             icon: Symbols.refresh_rounded,
             size: ButtonSize.sm,
             variant: ButtonVariant.ghost,
-            onPressed: canResend ? () => _resend('Đã gửi lại mã qua SMS', Symbols.sms_rounded) : null,
+            onPressed: canResend ? () => _resend(context.l10n.otpResentSms, Symbols.sms_rounded) : null,
           ),
-          _ZaloButton(onPressed: canResend ? () => _resend('Đã gửi mã qua Zalo OTP', Symbols.chat_rounded) : null),
+          _ZaloButton(onPressed: canResend ? () => _resend(context.l10n.otpSentZalo, Symbols.chat_rounded) : null),
         ]),
         const SizedBox(height: 10),
         GestureDetector(
           onTap: () => _fill(_demoCode),
           child: Tooltip(
-            message: 'Bấm để điền nhanh',
+            message: context.l10n.otpDemoTooltip,
             child: Container(
               height: 24,
               padding: const EdgeInsets.symmetric(horizontal: 9),
@@ -248,7 +249,7 @@ class _OtpScreenState extends State<OtpScreen> with SingleTickerProviderStateMix
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 const Icon(Symbols.lightbulb_rounded, size: 14, color: AppColors.goldText),
                 const SizedBox(width: 4),
-                Text('Demo: mã ', style: AppText.smallStrong.copyWith(fontSize: 11.5, color: AppColors.goldText)),
+                Text(context.l10n.otpDemoPrefix, style: AppText.smallStrong.copyWith(fontSize: 11.5, color: AppColors.goldText)),
                 Text(_demoCode, style: AppText.num(11.5, color: AppColors.goldText)),
               ]),
             ),
@@ -265,15 +266,15 @@ class _OtpScreenState extends State<OtpScreen> with SingleTickerProviderStateMix
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Bảo mật tài khoản SmashClub', style: AppText.label),
+              Text(context.l10n.otpSecurityTitle, style: AppText.label),
               const SizedBox(height: 2),
-              Text('Mã có hiệu lực trong 5 phút. Không chia sẻ mã cho bất kỳ ai, kể cả Ban quản trị CLB.', style: AppText.small),
+              Text(context.l10n.otpSecurityBody, style: AppText.small),
             ]),
           ),
         ]),
       ),
       RallyButton(
-        label: 'Xác nhận',
+        label: context.l10n.commonConfirm,
         trailingIcon: Symbols.arrow_forward_rounded,
         size: ButtonSize.lg,
         expand: true,
@@ -288,7 +289,7 @@ class _OtpScreenState extends State<OtpScreen> with SingleTickerProviderStateMix
       onKeyEvent: _onKey,
       child: Stack(children: [
         RallyPage(
-          appBar: RallyAppBar(kicker: 'Bước 1/3 · Xác thực', title: 'Nhập mã OTP', showBack: true, onBack: () => context.canPop() ? context.pop() : context.go('/login')),
+          appBar: RallyAppBar(kicker: context.l10n.otpKicker, title: context.l10n.otpTitle, showBack: true, onBack: () => context.canPop() ? context.pop() : context.go('/login')),
           gap: 16,
           padding: EdgeInsets.fromLTRB(16, 8, 16, MediaQuery.paddingOf(context).bottom + 20),
           children: [
@@ -348,7 +349,7 @@ class _ZaloButton extends StatelessWidget {
                     child: const Text('Z', style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w800)),
                   ),
                   const SizedBox(width: 6),
-                  Text('Gửi lại qua Zalo', style: AppText.button.copyWith(fontSize: 13)),
+                  Text(context.l10n.otpResendZalo, style: AppText.button.copyWith(fontSize: 13)),
                 ]),
               ),
             ),
@@ -367,7 +368,7 @@ class _Keypad extends StatelessWidget {
     ('1', ''), ('2', 'ABC'), ('3', 'DEF'), //
     ('4', 'GHI'), ('5', 'JKL'), ('6', 'MNO'),
     ('7', 'PQRS'), ('8', 'TUV'), ('9', 'WXYZ'),
-    ('paste', 'DÁN'), ('0', '+'), ('del', ''),
+    ('paste', ''), ('0', '+'), ('del', ''),
   ];
 
   @override
@@ -381,7 +382,7 @@ class _Keypad extends StatelessWidget {
                 width: w,
                 child: _Key(
                   plain: k.$1 == 'paste' || k.$1 == 'del',
-                  label: k.$1 == 'paste' ? 'Dán mã' : (k.$1 == 'del' ? 'Xoá' : k.$1),
+                  label: k.$1 == 'paste' ? context.l10n.otpPasteCode : (k.$1 == 'del' ? context.l10n.commonDelete : k.$1),
                   onTap: () {
                     HapticFeedback.selectionClick();
                     switch (k.$1) {
@@ -402,7 +403,7 @@ class _Keypad extends StatelessWidget {
                       Text(k.$1, style: AppText.num(21, height: 22 / 21)),
                     SizedBox(
                       height: 10,
-                      child: Text(k.$2, style: AppText.micro.copyWith(fontSize: 8.5, height: 10 / 8.5, letterSpacing: 1.2)),
+                      child: Text(k.$1 == 'paste' ? context.l10n.otpPasteKeyHint : k.$2, style: AppText.micro.copyWith(fontSize: 8.5, height: 10 / 8.5, letterSpacing: 1.2)),
                     ),
                   ]),
                 ),
@@ -472,9 +473,9 @@ class _DoneOverlay extends StatelessWidget {
               ),
             ).animate().scaleXY(begin: .4, end: 1, duration: 500.ms, curve: AppMotion.spring),
             const SizedBox(height: 20),
-            Text('Đã xác thực', style: AppText.h2),
+            Text(context.l10n.otpVerified, style: AppText.h2),
             const SizedBox(height: 4),
-            Text('Tiếp tục bước 2/3 · Hồ sơ chơi cầu', style: AppText.small),
+            Text(context.l10n.otpVerifiedNext, style: AppText.small),
           ]),
         ),
       ).animate().fadeIn(duration: 300.ms);

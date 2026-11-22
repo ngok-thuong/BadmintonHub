@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/mock/canon.dart';
 import '../../../../core/ui/ui.dart';
+import '../../../../l10n/l10n.dart';
 
 /// Numeric keypad sheet body (`#keypad`). Calls [onChanged] on every key.
 class AmountKeypad extends StatefulWidget {
@@ -32,13 +33,13 @@ class _AmountKeypadState extends State<AmountKeypad> {
   @override
   Widget build(BuildContext context) {
     final dual = _v >= Canon.dualApprovalThreshold;
-    final hint = dual ? 'Cần 2 người duyệt' : (_v > 0 ? '1 người duyệt · Lan Ngọc' : '');
+    final hint = dual ? context.l10n.expenseCreateNeedsTwo : (_v > 0 ? context.l10n.expenseCreateOneApprover('Lan Ngọc') : '');
     const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '000', '0', 'del'];
     return Column(
       children: [
         Align(
           alignment: Alignment.centerRight,
-          child: Text('Khả dụng ${fmtMoney(Canon.fundAvailable)}', style: AppText.small),
+          child: Text(context.l10n.expenseCreateAvailable(fmtMoney(Canon.fundAvailable)), style: AppText.small),
         ),
         const SizedBox(height: 4),
         Row(
@@ -101,7 +102,7 @@ class _KeyState extends State<_Key> {
   @override
   Widget build(BuildContext context) => Semantics(
     button: true,
-    label: widget.label == 'del' ? 'Xoá' : widget.label,
+    label: widget.label == 'del' ? context.l10n.commonDelete : widget.label,
     child: GestureDetector(
       onTapDown: (_) => setState(() => _down = true),
       onTapUp: (_) => setState(() => _down = false),

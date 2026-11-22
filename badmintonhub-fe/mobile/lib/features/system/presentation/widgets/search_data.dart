@@ -2,16 +2,17 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/ui/ui.dart';
+import 'package:badminton_hub/l10n/l10n.dart';
 
 enum SearchType { all, venue, session, player, club }
 
 extension SearchTypeInfo on SearchType {
-  String get chip => switch (this) {
-        SearchType.all => 'Tất cả',
-        SearchType.venue => 'Sân',
-        SearchType.session => 'Kèo mở',
-        SearchType.player => 'Người chơi',
-        SearchType.club => 'CLB',
+  String chip(AppLocalizations l) => switch (this) {
+        SearchType.all => l.commonAll,
+        SearchType.venue => l.searchTypeVenue,
+        SearchType.session => l.searchTypeSession,
+        SearchType.player => l.searchTypePlayer,
+        SearchType.club => l.searchTypeClub,
       };
   IconData get icon => switch (this) {
         SearchType.all => Symbols.filter_list_rounded,
@@ -23,20 +24,36 @@ extension SearchTypeInfo on SearchType {
 }
 
 class SearchGroupInfo {
-  const SearchGroupInfo(this.type, this.title, this.icon, this.linkLabel, this.route, {this.tab = false});
+  const SearchGroupInfo(this.type, this.icon, this.route, {this.tab = false});
   final SearchType type;
-  final String title, linkLabel, route;
+  final String route;
   final IconData icon;
+
+  String title(AppLocalizations l) => switch (type) {
+        SearchType.venue => l.searchGroupVenue,
+        SearchType.session => l.searchGroupSession,
+        SearchType.player => l.searchTypePlayer,
+        SearchType.club => l.searchGroupClub,
+        SearchType.all => l.commonAll,
+      };
+
+  String linkLabel(AppLocalizations l) => switch (type) {
+        SearchType.venue => l.navExplore,
+        SearchType.session => l.navSchedule,
+        SearchType.player => l.searchLinkLeaderboard,
+        SearchType.club => l.searchLinkFindClub,
+        SearchType.all => l.commonAll,
+      };
 
   /// Route is a bottom-nav tab (use `go`).
   final bool tab;
 }
 
 const searchGroups = [
-  SearchGroupInfo(SearchType.venue, 'Sân cầu lông', Symbols.stadium_rounded, 'Khám phá', '/explore', tab: true),
-  SearchGroupInfo(SearchType.session, 'Kèo giao lưu đang mở', Symbols.local_fire_department_rounded, 'Lịch đấu', '/sessions', tab: true),
-  SearchGroupInfo(SearchType.player, 'Người chơi', Symbols.group_rounded, 'BXH', '/clubs/smashers-q7/leaderboard', tab: true),
-  SearchGroupInfo(SearchType.club, 'Câu lạc bộ', Symbols.diversity_3_rounded, 'Tìm CLB', '/discover/clubs'),
+  SearchGroupInfo(SearchType.venue, Symbols.stadium_rounded, '/explore', tab: true),
+  SearchGroupInfo(SearchType.session, Symbols.local_fire_department_rounded, '/sessions', tab: true),
+  SearchGroupInfo(SearchType.player, Symbols.group_rounded, '/clubs/smashers-q7/leaderboard', tab: true),
+  SearchGroupInfo(SearchType.club, Symbols.diversity_3_rounded, '/discover/clubs'),
 ];
 
 class SearchHit {

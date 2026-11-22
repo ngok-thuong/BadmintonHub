@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/mock/canon.dart';
 import '../../../core/mock/providers.dart';
 import '../../../core/ui/ui.dart';
+import '../../../l10n/l10n.dart';
 import '../domain/session_cost.dart';
 import 'widgets/session_widgets.dart';
 
@@ -22,9 +23,15 @@ const _hosts = [
   _Host('Hội Cầu Lông IT SG', '18 thành viên · T7 08:00', 1200000, 'Thành viên', 'IT', 4),
 ];
 
-const _levels = [('Mọi hạng', 'Không giới hạn'), ('Bạc – Vàng', '1.100 – 1.499'), ('Vàng – Bạch Kim', '1.300 – 1.699'), ('Bạch Kim trở lên', '≥ 1.500')];
+List<(String, String)> _levels(AppLocalizations l) => [
+      (l.sessionCreateLevelAny, l.sessionCreateLevelUnlimited),
+      (l.sessionCreateLevelSilverGold, '1.100 – 1.499'),
+      (l.sessionCreateLevelGoldPlatinum, '1.300 – 1.699'),
+      (l.sessionCreateLevelPlatinumUp, '≥ 1.500'),
+    ];
 const _times = [('06:00 – 08:00', 90000), ('17:30 – 19:30', 120000), ('19:30 – 21:30', 120000), ('20:00 – 22:00', 120000), ('19:30 – 22:30', 120000), ('21:00 – 23:00', 90000)];
-const _noteTags = ['Có máy bắn cầu', 'Ăn tối sau buổi', 'Tự túc vợt', 'Khởi động kỹ'];
+List<String> _noteTags(AppLocalizations l) =>
+    [l.sessionCreateTagShuttleMachine, l.sessionCreateTagDinner, l.sessionCreateTagOwnRacket, l.sessionCreateTagWarmUp];
 const _clubDays = [DateTime.tuesday, DateTime.thursday, DateTime.saturday, DateTime.sunday];
 
 class SessionCreateScreen extends ConsumerStatefulWidget {
@@ -45,6 +52,8 @@ class _SessionCreateScreenState extends ConsumerState<SessionCreateScreen> {
   final _usedTags = <String>{};
   int _bumpCourt = 0, _bumpSlots = 0, _bumpHost = 0;
   bool _initDate = false;
+
+  AppLocalizations get _l => context.l10n;
 
   @override
   void didChangeDependencies() {
@@ -74,7 +83,7 @@ class _SessionCreateScreenState extends ConsumerState<SessionCreateScreen> {
 
   void _toggleCourt(int c) {
     if (c == 1) return;
-    if (_courts.contains(c) && _courts.length == 1) return showRallyToast(context, 'Cần chọn ít nhất 1 sân', icon: Symbols.info_rounded);
+    if (_courts.contains(c) && _courts.length == 1) return showRallyToast(context, _l.sessionCreateMinOneCourt, icon: Symbols.info_rounded);
     setState(() {
       _courts.contains(c) ? _courts.remove(c) : _courts.add(c);
       if (_slots < _courts.length * 4) _slots = _courts.length * 4;
@@ -85,7 +94,7 @@ class _SessionCreateScreenState extends ConsumerState<SessionCreateScreen> {
   void _slotDelta(int d) {
     if (d > 0 && _slots >= 24) return;
     if (d < 0 && _slots <= _courts.length * 2) {
-      return showRallyToast(context, 'Tối thiểu ${_courts.length * 2} người cho ${_courts.length} sân', icon: Symbols.info_rounded);
+      return showRallyToast(context, _l.sessionCreateMinPlayers(_courts.length * 2, _courts.length), icon: Symbols.info_rounded);
     }
     setState(() {
       _slots += d;
@@ -96,8 +105,8 @@ class _SessionCreateScreenState extends ConsumerState<SessionCreateScreen> {
   void _pickHost() {
     showRallySheet<void>(
       context,
-      title: 'Chọn đơn vị tổ chức',
-      subtitle: 'Bạn có quyền tạo buổi ở các CLB sau',
+      title: _l.sessionCreatePickHostTitle,
+      subtitle: _l.sessionCreatePickHostSubtitle,
       child: Builder(
         builder: (ctx) => Column(children: [
           for (var i = 0; i < _hosts.length; i++)
@@ -105,7 +114,7 @@ class _SessionCreateScreenState extends ConsumerState<SessionCreateScreen> {
               divider: i > 0,
               leading: RallyAvatar(initials: _hosts[i].mono, tint: _hosts[i].tint < 0 ? 0 : _hosts[i].tint, me: _hosts[i].tint < 0),
               title: _hosts[i].name,
-              subtitle: '${_hosts[i].role} · quỹ ${fmtMoney(_hosts[i].fund)}${i == 0 ? ' khả dụng' : ''}',
+              subtitle: '${_l.sessionCreateHostFund(_hosts[i].role, fmtMoney(_hosts[i].fund))}${i == 0 ? _l.sessionCreateHostFundAvailableSuffix : ''}',
               trailing: Icon(i == _host ? Symbols.radio_button_checked_rounded : Symbols.radio_button_unchecked_rounded, color: i == _host ? AppColors.court600 : AppColors.muted, fill: i == _host ? 1 : 0),
               onTap: () {
                 Navigator.of(ctx).pop();
@@ -113,7 +122,7 @@ class _SessionCreateScreenState extends ConsumerState<SessionCreateScreen> {
                   _host = i;
                   _bumpHost++;
                 });
-                showRallyToast(context, 'Tổ chức bởi ${_hosts[i].name}', icon: Symbols.groups_rounded);
+                showRallyToast(context, _l.sessionCreateHostPicked(_hosts[i].name), icon: Symbols.groups_rounded);
               },
             ),
         ]),
@@ -124,8 +133,8 @@ class _SessionCreateScreenState extends ConsumerState<SessionCreateScreen> {
   void _pickDate() {
     showRallySheet<void>(
       context,
-      title: 'Chọn ngày',
-      subtitle: 'Ngày CLB thường chơi được đánh dấu',
+      title: _l.sessionCreatePickDateTitle,
+      subtitle: _l.sessionCreatePickDateSubtitle,
       child: Builder(
         builder: (ctx) => GridView.count(
           crossAxisCount: 4,
@@ -164,8 +173,8 @@ class _SessionCreateScreenState extends ConsumerState<SessionCreateScreen> {
   void _pickTime() {
     showRallySheet<void>(
       context,
-      title: 'Khung giờ',
-      subtitle: 'Giờ cao điểm 17:00 – 22:00 · 120.000 ₫/h, giờ thường 90.000 ₫/h',
+      title: _l.sessionCreateTimeSlot,
+      subtitle: _l.sessionCreatePickTimeSubtitle,
       child: Builder(
         builder: (ctx) => GridView.count(
           crossAxisCount: 2,
@@ -186,7 +195,7 @@ class _SessionCreateScreenState extends ConsumerState<SessionCreateScreen> {
                   decoration: BoxDecoration(color: AppColors.surfaceSoft, borderRadius: BorderRadius.circular(AppRadius.soft), border: Border.all(color: i == _time ? AppColors.court600 : Colors.transparent, width: 2)),
                   child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(_times[i].$1, style: AppText.num(15)),
-                    Text('${_times[i].$2 == 120000 ? 'Cao điểm' : 'Giờ thường'} · ${fmtMoney(_times[i].$2)}/h', style: AppText.small.copyWith(fontSize: 11, height: 1.5)),
+                    Text('${_times[i].$2 == 120000 ? _l.sessionCreatePeak : _l.sessionCreateOffPeak} · ${fmtMoney(_times[i].$2)}/h', style: AppText.small.copyWith(fontSize: 11, height: 1.5)),
                   ]),
                 ),
               ),
@@ -197,12 +206,12 @@ class _SessionCreateScreenState extends ConsumerState<SessionCreateScreen> {
   }
 
   Future<void> _create() async {
-    if (_title.text.trim().isEmpty) return showRallyToast(context, 'Đặt tên cho buổi giao lưu trước khi tạo', icon: Symbols.edit_note_rounded);
+    if (_title.text.trim().isEmpty) return showRallyToast(context, _l.sessionCreateNameRequired, icon: Symbols.edit_note_rounded);
     setState(() => _creating = true);
     await Future<void>.delayed(1300.ms);
     if (!mounted) return;
     setState(() => _creating = false);
-    showRallyToast(context, 'Đã tạo buổi · đã gửi thông báo tới 24 thành viên', icon: Symbols.celebration_rounded);
+    showRallyToast(context, _l.sessionCreateCreated, icon: Symbols.celebration_rounded);
     context.push('/sessions/tonight/invite', extra: {'new': true});
   }
 
@@ -222,9 +231,9 @@ class _SessionCreateScreenState extends ConsumerState<SessionCreateScreen> {
         const SizedBox(width: 6),
         Flexible(
           child: Text.rich(TextSpan(style: AppText.small, children: [
-            const TextSpan(text: 'Thông báo sẽ gửi tới '),
-            TextSpan(text: '${host.meta.split(' ').first} thành viên', style: AppText.smallStrong),
-            const TextSpan(text: ' CLB'),
+            TextSpan(text: _l.sessionCreateNotifyPrefix),
+            TextSpan(text: _l.sessionCreateNotifyMembers(host.meta.split(' ').first), style: AppText.smallStrong),
+            TextSpan(text: _l.sessionCreateNotifySuffix),
           ])),
         ),
       ]),
@@ -232,12 +241,12 @@ class _SessionCreateScreenState extends ConsumerState<SessionCreateScreen> {
     return RallyPage(
       appBar: RallyAppBar(
         kicker: host.name,
-        title: 'Tạo buổi giao lưu',
+        title: _l.sessionCreateTitle,
         showBack: true,
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 4),
-            child: RallyButton(label: 'Lưu nháp', icon: Symbols.save_rounded, variant: ButtonVariant.ghost, size: ButtonSize.sm, onPressed: () => showRallyToast(context, 'Đã lưu nháp · tiếp tục bất cứ lúc nào từ Lịch đấu', icon: Symbols.save_rounded)),
+            child: RallyButton(label: _l.sessionCreateSaveDraft, icon: Symbols.save_rounded, variant: ButtonVariant.ghost, size: ButtonSize.sm, onPressed: () => showRallyToast(context, _l.sessionCreateDraftSaved, icon: Symbols.save_rounded)),
           ),
         ],
       ),
@@ -245,11 +254,11 @@ class _SessionCreateScreenState extends ConsumerState<SessionCreateScreen> {
         SizedBox(
           width: 56,
           child: Tooltip(
-            message: 'Xem trước',
-            child: RallyButton(label: '', icon: Symbols.visibility_rounded, variant: ButtonVariant.outline, size: ButtonSize.lg, onPressed: () => showRallyToast(context, 'Xem trước: thẻ buổi hiển thị như trong Lịch đấu', icon: Symbols.visibility_rounded)),
+            message: _l.sessionCreatePreview,
+            child: RallyButton(label: '', icon: Symbols.visibility_rounded, variant: ButtonVariant.outline, size: ButtonSize.lg, onPressed: () => showRallyToast(context, _l.sessionCreatePreviewToast, icon: Symbols.visibility_rounded)),
           ),
         ),
-        Expanded(child: RallyButton(label: 'Tạo buổi giao lưu', icon: Symbols.bolt_rounded, size: ButtonSize.lg, expand: true, loading: _creating, onPressed: _create)),
+        Expanded(child: RallyButton(label: _l.sessionCreateTitle, icon: Symbols.bolt_rounded, size: ButtonSize.lg, expand: true, loading: _creating, onPressed: _create)),
       ]),
       children: [
         for (var i = 0; i < sections.length; i++)
@@ -277,7 +286,7 @@ class _SessionCreateScreenState extends ConsumerState<SessionCreateScreen> {
   Widget _bump(int tick, Widget child) => tick == 0 ? child : child.animate(key: ValueKey(tick)).scaleXY(begin: 1.15, end: 1, duration: 450.ms, curve: AppMotion.spring);
 
   Widget _step1(_Host host) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        _stepTitle(1, 'Đơn vị tổ chức', trailing: Text('Bắt buộc', style: AppText.small)),
+        _stepTitle(1, _l.sessionCreateStepHost, trailing: Text(_l.sessionCreateRequired, style: AppText.small)),
         _bump(
           _bumpHost,
           RallyHeroCard(
@@ -296,14 +305,14 @@ class _SessionCreateScreenState extends ConsumerState<SessionCreateScreen> {
                     Text(host.meta, style: AppText.small.copyWith(color: Colors.white.withValues(alpha: .65))),
                   ]),
                 ),
-                RallyButton(label: 'Đổi', icon: Symbols.swap_horiz_rounded, variant: ButtonVariant.glass, size: ButtonSize.sm, onPressed: _pickHost),
+                RallyButton(label: _l.sessionCreateChange, icon: Symbols.swap_horiz_rounded, variant: ButtonVariant.glass, size: ButtonSize.sm, onPressed: _pickHost),
               ]),
               const SizedBox(height: 12),
               GlassPanel(
                 child: Row(children: [
                   const Icon(Symbols.account_balance_wallet_rounded, size: 18, color: AppColors.lime400),
                   const SizedBox(width: 6),
-                  Expanded(child: Text('Quỹ khả dụng', style: AppText.small.copyWith(color: Colors.white70))),
+                  Expanded(child: Text(_l.sessionCreateAvailableFund, style: AppText.small.copyWith(color: Colors.white70))),
                   Text(fmtMoney(host.fund), style: AppText.num(17, color: Colors.white)),
                 ]),
               ),
@@ -318,9 +327,9 @@ class _SessionCreateScreenState extends ConsumerState<SessionCreateScreen> {
             icon: Symbols.public_rounded,
             iconBg: AppColors.gold100,
             iconFg: AppColors.goldText,
-            title: 'Mở cho người ngoài CLB',
+            title: _l.sessionCreateOpenToGuests,
             subtitleWidget: Text.rich(TextSpan(style: AppText.small.copyWith(fontSize: 11.5, height: 1.5), children: [
-              const TextSpan(text: 'Hiện ở Khám phá · giới hạn Elo '),
+              TextSpan(text: _l.sessionCreateOpenToGuestsHint),
               TextSpan(text: '1.250 – 1.650', style: AppText.num(11.5, color: AppColors.ink900)),
             ])),
             value: _guests,
@@ -331,9 +340,9 @@ class _SessionCreateScreenState extends ConsumerState<SessionCreateScreen> {
 
   Widget _step2() => RallyCard(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          _stepTitle(2, 'Thông tin buổi'),
+          _stepTitle(2, _l.sessionCreateStepInfo),
           Row(children: [
-            Expanded(child: Text('Tên buổi giao lưu', style: AppText.label)),
+            Expanded(child: Text(_l.sessionCreateNameLabel, style: AppText.label)),
             ValueListenableBuilder(valueListenable: _title, builder: (_, v, _) => Text('${v.text.length}/60', style: AppText.num(11.5, weight: FontWeight.w500, color: AppColors.muted))),
           ]),
           const SizedBox(height: 6),
@@ -352,14 +361,14 @@ class _SessionCreateScreenState extends ConsumerState<SessionCreateScreen> {
             ),
           ),
           const SizedBox(height: 16),
-          Row(children: [Expanded(child: Text('Hạng khuyến nghị', style: AppText.label)), Text('theo Elo CLB', style: AppText.small)]),
+          Row(children: [Expanded(child: Text(_l.sessionCreateRecommendedLevel, style: AppText.label)), Text(_l.sessionCreateByClubElo, style: AppText.small)]),
           const SizedBox(height: 8),
           for (var r = 0; r < 4; r += 2) ...[
             if (r > 0) const SizedBox(height: 8),
             Row(children: [
               for (var i = r; i < r + 2; i++) ...[
                 if (i > r) const SizedBox(width: 8),
-                Expanded(child: _bump(i == _level ? _level + 1 : 0, _Level(title: _levels[i].$1, range: _levels[i].$2, active: i == _level, onTap: () => setState(() => _level = i)))),
+                Expanded(child: _bump(i == _level ? _level + 1 : 0, _Level(title: _levels(_l)[i].$1, range: _levels(_l)[i].$2, active: i == _level, onTap: () => setState(() => _level = i)))),
               ],
             ]),
           ],
@@ -368,8 +377,8 @@ class _SessionCreateScreenState extends ConsumerState<SessionCreateScreen> {
             icon: Symbols.military_tech_rounded,
             iconBg: AppColors.lime100,
             iconFg: AppColors.limeText,
-            title: 'Tính Elo cho các trận',
-            subtitle: 'Trận xếp hạng · hệ số K = 32 · ghép cặp cân bằng',
+            title: _l.sessionCreateRated,
+            subtitle: _l.sessionCreateRatedHint,
             value: _rated,
             onChanged: (v) => setState(() => _rated = v),
           ),
@@ -380,11 +389,11 @@ class _SessionCreateScreenState extends ConsumerState<SessionCreateScreen> {
     final (time, rate) = _times[_time];
     return RallyCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        _stepTitle(3, 'Thời gian & địa điểm'),
+        _stepTitle(3, _l.sessionCreateStepTimePlace),
         Row(children: [
-          Expanded(child: _PickBox(icon: Symbols.event_rounded, label: 'Ngày', value: '${fmtWeekday(_date)}, ${fmtDate(_date)}', onTap: _pickDate)),
+          Expanded(child: _PickBox(icon: Symbols.event_rounded, label: _l.sessionCreateDate, value: '${fmtWeekday(_date)}, ${fmtDate(_date)}', onTap: _pickDate)),
           const SizedBox(width: 8),
-          Expanded(child: _PickBox(icon: Symbols.schedule_rounded, label: 'Khung giờ', value: time, num: true, onTap: _pickTime)),
+          Expanded(child: _PickBox(icon: Symbols.schedule_rounded, label: _l.sessionCreateTimeSlot, value: time, num: true, onTap: _pickTime)),
         ]),
         const SizedBox(height: 4),
         Row(children: [
@@ -392,7 +401,7 @@ class _SessionCreateScreenState extends ConsumerState<SessionCreateScreen> {
           const SizedBox(width: 10),
           Expanded(
             child: Text.rich(TextSpan(style: AppText.body.copyWith(fontSize: 13, fontWeight: FontWeight.w600, height: 1.5), children: [
-              const TextSpan(text: 'Lặp lại hằng tuần vào '),
+              TextSpan(text: _l.sessionCreateRepeatWeekly),
               TextSpan(text: fmtWeekday(_date), style: const TextStyle(fontWeight: FontWeight.w800)),
             ])),
           ),
@@ -413,12 +422,12 @@ class _SessionCreateScreenState extends ConsumerState<SessionCreateScreen> {
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Row(children: [
-                    const FlatChip(label: 'Sân quen', icon: Symbols.favorite_rounded, filledIcon: true, bg: AppColors.lime100, fg: AppColors.limeText),
+                    FlatChip(label: _l.sessionCreateFavoriteVenue, icon: Symbols.favorite_rounded, filledIcon: true, bg: AppColors.lime100, fg: AppColors.limeText),
                     const Spacer(),
                     GestureDetector(
                       onTap: () => context.go('/explore'),
                       child: Row(children: [
-                        Text('Đổi sân', style: AppText.smallStrong.copyWith(color: AppColors.court600, fontSize: 12.5)),
+                        Text(_l.sessionCreateChangeVenue, style: AppText.smallStrong.copyWith(color: AppColors.court600, fontSize: 12.5)),
                         const Icon(Symbols.chevron_right_rounded, size: 18, color: AppColors.court600),
                       ]),
                     ),
@@ -430,17 +439,17 @@ class _SessionCreateScreenState extends ConsumerState<SessionCreateScreen> {
                     const WidgetSpan(child: Icon(Symbols.star_rounded, size: 13, color: AppColors.gold500, fill: 1)),
                     const TextSpan(text: ' 4,7 (312) · '),
                     TextSpan(text: '${fmtMoney(rate)}/h', style: AppText.num(11.5, color: AppColors.ink900)),
-                    TextSpan(text: rate == 120000 ? ' giờ cao điểm' : ' giờ thường'),
+                    TextSpan(text: rate == 120000 ? _l.sessionCreateRatePeakSuffix : _l.sessionCreateRateOffPeakSuffix),
                   ])),
                 ]),
               ),
             ]),
             const SizedBox(height: 12),
             Row(children: [
-              Text('Chọn sân ', style: AppText.label.copyWith(fontSize: 12.5)),
-              Text('(${_courts.length} sân)', style: AppText.small.copyWith(fontWeight: FontWeight.w600)),
+              Text(_l.sessionCreatePickCourts, style: AppText.label.copyWith(fontSize: 12.5)),
+              Text(_l.sessionCreateCourtCount(_courts.length), style: AppText.small.copyWith(fontWeight: FontWeight.w600)),
               const Spacer(),
-              Text('Sân 1 đã có người đặt', style: AppText.small.copyWith(fontSize: 11, height: 1.5)),
+              Text(_l.sessionCreateCourtBusy(1), style: AppText.small.copyWith(fontSize: 11, height: 1.5)),
             ]),
             const SizedBox(height: 8),
             Row(children: [
@@ -460,33 +469,33 @@ class _SessionCreateScreenState extends ConsumerState<SessionCreateScreen> {
     final pc = perCourt == perCourt.roundToDouble() ? perCourt.toInt().toString() : perCourt.toStringAsFixed(1).replaceAll('.', ',');
     return RallyCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        _stepTitle(4, 'Người chơi & đăng ký'),
+        _stepTitle(4, _l.sessionCreateStepPlayers),
         Row(children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Số slot', style: AppText.bodyStrong.copyWith(fontSize: 13.5, fontWeight: FontWeight.w700, height: 1.5)),
-              Text('$pc người/sân · nên 5–6 để luân phiên', style: AppText.small.copyWith(fontSize: 11.5, height: 1.5)),
+              Text(_l.sessionCreateSlots, style: AppText.bodyStrong.copyWith(fontSize: 13.5, fontWeight: FontWeight.w700, height: 1.5)),
+              Text(_l.sessionCreatePerCourtHint(pc), style: AppText.small.copyWith(fontSize: 11.5, height: 1.5)),
             ]),
           ),
           Container(
             padding: const EdgeInsets.all(4),
             decoration: BoxDecoration(color: AppColors.ink100, borderRadius: BorderRadius.circular(14)),
             child: Row(children: [
-              _StepBtn(icon: Symbols.remove_rounded, tooltip: 'Giảm', onTap: () => _slotDelta(-1)),
+              _StepBtn(icon: Symbols.remove_rounded, tooltip: _l.sessionCreateDecrease, onTap: () => _slotDelta(-1)),
               SizedBox(width: 38, child: Center(child: _bump(_bumpSlots, Text('$_slots', style: AppText.num(18))))),
-              _StepBtn(icon: Symbols.add_rounded, tooltip: 'Tăng', onTap: () => _slotDelta(1)),
+              _StepBtn(icon: Symbols.add_rounded, tooltip: _l.sessionCreateIncrease, onTap: () => _slotDelta(1)),
             ]),
           ),
         ]),
         const Divider(height: 24, color: AppColors.line),
-        ToggleRow(title: 'Mở hàng chờ', subtitle: 'Tối đa 4 người · tự động lên theo thứ tự khi có người hủy', value: _waitlist, onChanged: (v) => setState(() => _waitlist = v)),
+        ToggleRow(title: _l.sessionCreateWaitlist, subtitle: _l.sessionCreateWaitlistHint, value: _waitlist, onChanged: (v) => setState(() => _waitlist = v)),
         const Divider(height: 24, color: AppColors.line),
-        Text('Hủy miễn phí trước giờ chơi', style: AppText.bodyStrong.copyWith(fontSize: 13.5, fontWeight: FontWeight.w700, height: 1.5)),
+        Text(_l.sessionCreateFreeCancel, style: AppText.bodyStrong.copyWith(fontSize: 13.5, fontWeight: FontWeight.w700, height: 1.5)),
         const SizedBox(height: 8),
         Row(children: [
           for (final h in const [2, 4, 12, 24]) ...[
             if (h != 2) const SizedBox(width: 8),
-            SelectChip(label: '$h tiếng', selected: _cancelH == h, onTap: () => setState(() => _cancelH = h)),
+            SelectChip(label: _l.sessionCreateHours(h), selected: _cancelH == h, onTap: () => setState(() => _cancelH = h)),
           ],
         ]),
       ]),
@@ -495,29 +504,29 @@ class _SessionCreateScreenState extends ConsumerState<SessionCreateScreen> {
 
   Widget _step5(SessionCost c, _Host host) => RallyCard(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          _stepTitle(5, 'Dự toán chi phí', trailing: const RallyChip(label: 'Tự tính', icon: Symbols.bolt_rounded, tone: ChipTone.court)),
+          _stepTitle(5, _l.sessionCreateStepCost, trailing: RallyChip(label: _l.sessionCreateAutoCalc, icon: Symbols.bolt_rounded, tone: ChipTone.court)),
           _costRow(Text.rich(TextSpan(style: AppText.small.copyWith(fontSize: 13, height: 1.5), children: [
-            const TextSpan(text: 'Tiền sân · '),
-            TextSpan(text: '${c.courts} sân × ${c.hours} giờ × ${fmtInt(c.rate)}', style: AppText.num(13, weight: FontWeight.w500, color: AppColors.muted)),
+            TextSpan(text: _l.sessionCreateCourtFee),
+            TextSpan(text: _l.sessionCreateCourtFormula(c.courts, c.hours, fmtInt(c.rate)), style: AppText.num(13, weight: FontWeight.w500, color: AppColors.muted)),
           ])), fmtMoney(c.courtCost)),
           const SizedBox(height: 10),
           _costRow(Text('Cầu Yonex AS40', style: AppText.small.copyWith(fontSize: 13, height: 1.5)), fmtMoney(c.shuttle)),
           const SizedBox(height: 10),
-          _costRow(Text('Nước uống', style: AppText.small.copyWith(fontSize: 13, height: 1.5)), fmtMoney(c.water)),
+          _costRow(Text(_l.sessionCreateWater, style: AppText.small.copyWith(fontSize: 13, height: 1.5)), fmtMoney(c.water)),
           const Divider(height: 20, color: AppColors.line),
           Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
-            Expanded(child: Text('Tổng chi phí', style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w700))),
+            Expanded(child: Text(_l.sessionCreateTotalCost, style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w700))),
             _animMoney(c.total, AppText.num(18)),
           ]),
           const SizedBox(height: 16),
           Row(children: [
-            Expanded(child: Text('Quỹ CLB bù', style: AppText.bodyStrong.copyWith(fontSize: 13, fontWeight: FontWeight.w700, height: 1.5))),
+            Expanded(child: Text(_l.sessionCreateClubSubsidy, style: AppText.bodyStrong.copyWith(fontSize: 13, fontWeight: FontWeight.w700, height: 1.5))),
             Text(fmtMoney(c.appliedSubsidy), style: AppText.num(13, color: AppColors.court600)),
           ]),
           const SizedBox(height: 8),
           RallyRange(value: _subsidy.toDouble(), min: 0, max: 300000, step: 10000, onChanged: (v) => setState(() => _subsidy = v.round())),
           const SizedBox(height: 4),
-          Text('Quỹ khả dụng ${fmtMoney(host.fund)} · tạm giữ khi buổi được tạo', style: AppText.small.copyWith(fontSize: 11, height: 1.5)),
+          Text(_l.sessionCreateFundHold(fmtMoney(host.fund)), style: AppText.small.copyWith(fontSize: 11, height: 1.5)),
           const SizedBox(height: 16),
           // .card-dark !p-4 !rounded-[18px] — court-line motif + glows, clipped to 18px.
           Container(
@@ -529,14 +538,14 @@ class _SessionCreateScreenState extends ConsumerState<SessionCreateScreen> {
                 child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  const Kicker('Mỗi người trả', color: AppColors.lime400),
+                  Kicker(_l.sessionCreatePerPerson, color: AppColors.lime400),
                   _bump(c.perHead, _animMoney(c.perHead, AppText.money.copyWith(color: AppColors.lime400))),
                 ]),
               ),
               Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
                 Text('(${fmtInt(c.total)} − ${fmtInt(c.appliedSubsidy)}) / ${c.slots}', style: AppText.num(11.5, weight: FontWeight.w500, color: Colors.white.withValues(alpha: .65))),
                 Text.rich(TextSpan(style: AppText.small.copyWith(fontSize: 11.5, color: Colors.white.withValues(alpha: .65), height: 1.5), children: [
-                  const TextSpan(text: 'Không bù: '),
+                  TextSpan(text: _l.sessionCreateNoSubsidy),
                   TextSpan(text: fmtMoney(c.perHeadNoSubsidy), style: AppText.num(11.5, color: Colors.white)),
                 ])),
               ]),
@@ -550,8 +559,8 @@ class _SessionCreateScreenState extends ConsumerState<SessionCreateScreen> {
             const SizedBox(width: 10),
             Expanded(
               child: Text.rich(TextSpan(style: AppText.small, children: [
-                TextSpan(text: 'Tất toán sau buổi', style: AppText.smallStrong),
-                const TextSpan(text: ' theo số người đã check-in: trừ vào số dư cá nhân trong quỹ hoặc trả qua VietQR. App chỉ ghi sổ, tiền nằm ở tài khoản VietinBank của CLB.'),
+                TextSpan(text: _l.sessionCreateSettleAfter, style: AppText.smallStrong),
+                TextSpan(text: _l.sessionCreateSettleAfterDetail),
               ])),
             ),
           ]),
@@ -569,7 +578,7 @@ class _SessionCreateScreenState extends ConsumerState<SessionCreateScreen> {
 
   Widget _step6() => RallyCard(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          _stepTitle(6, 'Quy định & lưu ý', trailing: Text('Không bắt buộc', style: AppText.small)),
+          _stepTitle(6, _l.sessionCreateStepRules, trailing: Text(_l.sessionCreateNotRequired, style: AppText.small)),
           TextField(
             controller: _notes,
             minLines: 3,
@@ -585,7 +594,7 @@ class _SessionCreateScreenState extends ConsumerState<SessionCreateScreen> {
           ),
           const SizedBox(height: 8),
           Wrap(spacing: 6, runSpacing: 6, children: [
-            for (final t in _noteTags)
+            for (final t in _noteTags(_l))
               GestureDetector(
                 onTap: () => setState(() {
                   _notes.text = '${_notes.text.trim()} $t.'.trim();
@@ -651,7 +660,7 @@ class _CourtChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
         button: true,
-        label: 'Sân $n${busy ? ' đã có người đặt' : ''}',
+        label: '${context.l10n.sessionCreateCourtLabel(n)}${busy ? context.l10n.sessionCreateCourtBusySuffix : ''}',
         child: GestureDetector(
           onTap: onTap,
           child: AnimatedOpacity(

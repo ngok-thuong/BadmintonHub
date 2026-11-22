@@ -9,6 +9,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/ui/ui.dart';
+import '../../../../l10n/l10n.dart';
 
 /// Builds [builder] with `visible = false` until the widget's top edge enters the viewport (−6% bottom margin, like
 /// the prototype's reveal observer), then `true` forever.
@@ -127,9 +128,9 @@ class _LiveCountdownState extends State<LiveCountdown> {
     if (now.isBefore(start)) {
       final s = start.difference(now).inSeconds;
       String p(int n) => n.toString().padLeft(2, '0');
-      return 'Còn ${p(s ~/ 3600)}:${p(s % 3600 ~/ 60)}:${p(s % 60)}';
+      return context.l10n.homeCountdown('${p(s ~/ 3600)}:${p(s % 3600 ~/ 60)}:${p(s % 60)}');
     }
-    return now.isBefore(end) ? 'Đang diễn ra' : 'Đã kết thúc';
+    return now.isBefore(end) ? context.l10n.homeLive : context.l10n.homeEnded;
   }
 
   @override

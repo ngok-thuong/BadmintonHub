@@ -10,6 +10,7 @@ import '../../../core/ui/ui.dart';
 import '../../invite/presentation/widgets/invite_code_field.dart';
 import '../data/onboarding_mock.dart';
 import 'widgets/onboarding_widgets.dart';
+import '../../../l10n/l10n.dart';
 
 class JoinClubOnboardingScreen extends ConsumerStatefulWidget {
   const JoinClubOnboardingScreen({super.key});
@@ -39,7 +40,7 @@ class _JoinClubOnboardingScreenState extends ConsumerState<JoinClubOnboardingScr
   void _rejected() {
     HapticFeedback.heavyImpact();
     setState(() => _shake++);
-    showRallyToast(context, 'Mã chỉ gồm chữ in hoa và số, không có O, I, 0, 1', icon: Symbols.error_rounded);
+    showRallyToast(context, context.l10n.joinClubOnboardingInvalidCode, icon: Symbols.error_rounded);
   }
 
   void _open() {
@@ -67,7 +68,7 @@ class _JoinClubOnboardingScreenState extends ConsumerState<JoinClubOnboardingScr
         const OnboardingSteps(step: 3),
         const SizedBox(height: 6),
         Row(children: [
-          Text('Bước cuối cùng', style: AppText.smallStrong.copyWith(fontSize: 11, color: AppColors.court600)),
+          Text(context.l10n.joinClubOnboardingLastStep, style: AppText.smallStrong.copyWith(fontSize: 11, color: AppColors.court600)),
           const Spacer(),
           TweenAnimationBuilder<double>(
             tween: Tween(begin: 67, end: 100),
@@ -77,9 +78,9 @@ class _JoinClubOnboardingScreenState extends ConsumerState<JoinClubOnboardingScr
           ),
         ]),
         const SizedBox(height: 12),
-        Text('Tham gia một CLB', style: AppText.h1),
+        Text(context.l10n.joinClubOnboardingHeading, style: AppText.h1),
         const SizedBox(height: 6),
-        Text('Chơi cùng nhóm cố định để được ghép cặp, chia tiền sân minh bạch và leo bảng Elo.', style: AppText.body.copyWith(fontSize: 13.5, height: 20 / 13.5, color: AppColors.muted)),
+        Text(context.l10n.joinClubOnboardingIntro, style: AppText.body.copyWith(fontSize: 13.5, height: 20 / 13.5, color: AppColors.muted)),
       ]),
       // Invite code / QR (the one dark hero of this screen)
       RallyHeroCard(
@@ -95,11 +96,11 @@ class _JoinClubOnboardingScreenState extends ConsumerState<JoinClubOnboardingScr
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                  Text('Quét QR / nhập mã mời', style: AppText.h3.copyWith(color: Colors.white)),
+                  Text(context.l10n.joinClubOnboardingScanTitle, style: AppText.h3.copyWith(color: Colors.white)),
                   const RallyChip(label: 'NHANH', tone: ChipTone.lime),
                 ]),
                 const SizedBox(height: 2),
-                Text('Nhận mã 6 ký tự từ Chủ nhiệm hoặc quét mã dán tại sân', style: AppText.small.copyWith(color: Colors.white.withValues(alpha: .65))),
+                Text(context.l10n.joinClubOnboardingScanBody, style: AppText.small.copyWith(color: Colors.white.withValues(alpha: .65))),
               ]),
             ),
           ]),
@@ -124,23 +125,23 @@ class _JoinClubOnboardingScreenState extends ConsumerState<JoinClubOnboardingScr
             const SizedBox(width: 4),
             Expanded(
               child: Text.rich(TextSpan(style: AppText.small.copyWith(fontSize: 11.5, color: Colors.white.withValues(alpha: .5)), children: [
-                const TextSpan(text: 'Ví dụ: '),
+                TextSpan(text: context.l10n.joinClubOnboardingExamplePrefix),
                 TextSpan(text: 'Q7SMSH', style: AppText.num(11.5, color: Colors.white.withValues(alpha: .8))),
-                const TextSpan(text: ' · tự mở trang CLB khi đủ 6 ký tự'),
+                TextSpan(text: context.l10n.joinClubOnboardingExampleSuffix),
               ])),
             ),
           ]),
           const SizedBox(height: 16),
           Row(children: [
             Expanded(
-              child: RallyButton(label: 'Mở camera quét QR', icon: Symbols.photo_camera_rounded, variant: ButtonVariant.lime, expand: true, onPressed: () => context.push('/scan')),
+              child: RallyButton(label: context.l10n.joinClubOnboardingOpenCamera, icon: Symbols.photo_camera_rounded, variant: ButtonVariant.lime, expand: true, onPressed: () => context.push('/scan')),
             ),
             const SizedBox(width: 8),
             Animate(
               key: ValueKey(full),
               autoPlay: full,
               effects: [ScaleEffect(begin: const Offset(.9, .9), end: const Offset(1, 1), duration: 400.ms, curve: AppMotion.spring)],
-              child: RallyButton(label: 'Xác nhận', variant: ButtonVariant.glass, onPressed: full ? _open : null),
+              child: RallyButton(label: context.l10n.commonConfirm, variant: ButtonVariant.glass, onPressed: full ? _open : null),
             ),
           ]),
         ]),
@@ -155,15 +156,15 @@ class _JoinClubOnboardingScreenState extends ConsumerState<JoinClubOnboardingScr
               const SizedBox(width: 10),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('Gợi ý CLB cho bạn', style: AppText.section.copyWith(fontSize: 15)),
-                  Text('TP.HCM · CLB đang mở cửa đón thành viên', style: AppText.small.copyWith(fontSize: 11.5)),
+                  Text(context.l10n.joinClubOnboardingSuggested, style: AppText.section.copyWith(fontSize: 15)),
+                  Text(context.l10n.joinClubOnboardingSuggestedSub, style: AppText.small.copyWith(fontSize: 11.5)),
                 ]),
               ),
               GestureDetector(
                 onTap: () => context.push('/discover/clubs'),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 8),
-                  child: Text('Tất cả', style: AppText.smallStrong.copyWith(color: AppColors.court600, fontSize: 12.5)),
+                  child: Text(context.l10n.commonAll, style: AppText.smallStrong.copyWith(color: AppColors.court600, fontSize: 12.5)),
                 ),
               ),
             ]),
@@ -182,8 +183,8 @@ class _JoinClubOnboardingScreenState extends ConsumerState<JoinClubOnboardingScr
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Tạo CLB mới', style: AppText.bodyStrong.copyWith(fontSize: 14.5, fontWeight: FontWeight.w700)),
-              Text('Làm Chủ nhiệm, tự xếp lịch sân và mời bạn bè', style: AppText.small),
+              Text(context.l10n.joinClubOnboardingCreateTitle, style: AppText.bodyStrong.copyWith(fontSize: 14.5, fontWeight: FontWeight.w700)),
+              Text(context.l10n.joinClubOnboardingCreateBody, style: AppText.small),
             ]),
           ),
           Container(
@@ -197,22 +198,22 @@ class _JoinClubOnboardingScreenState extends ConsumerState<JoinClubOnboardingScr
     ];
 
     return RallyPage(
-      appBar: const RallyAppBar(kicker: 'Bước 3/3 · Gia nhập CLB', title: 'Vào sân cùng CLB', showBack: true),
+      appBar: RallyAppBar(kicker: context.l10n.joinClubOnboardingKicker, title: context.l10n.joinClubOnboardingTitle, showBack: true),
       bottomBar: ActionBar(children: [
         Expanded(
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             RallyButton(
-              label: 'Hoàn tất & vào Trang chủ',
+              label: context.l10n.joinClubOnboardingFinish,
               trailingIcon: Symbols.arrow_forward_rounded,
               size: ButtonSize.lg,
               expand: true,
-              onPressed: () => _finish('Hoàn tất! Chào mừng bạn đến SmashClub', Symbols.celebration_rounded, 1500),
+              onPressed: () => _finish(context.l10n.joinClubOnboardingFinishToast, Symbols.celebration_rounded, 1500),
             ),
             const SizedBox(height: 6),
             TextButton(
-              onPressed: () => _finish('Bạn có thể tham gia CLB sau ở tab CLB', Symbols.schedule_rounded, 1100),
+              onPressed: () => _finish(context.l10n.joinClubOnboardingLaterToast, Symbols.schedule_rounded, 1100),
               style: TextButton.styleFrom(foregroundColor: AppColors.muted, minimumSize: const Size(44, 36)),
-              child: Text('Để sau, xem Trang chủ trước', style: AppText.label.copyWith(color: AppColors.muted, fontWeight: FontWeight.w600)),
+              child: Text(context.l10n.joinClubOnboardingLater, style: AppText.label.copyWith(color: AppColors.muted, fontWeight: FontWeight.w600)),
             ),
           ]),
         ),
@@ -264,7 +265,7 @@ class _ClubRow extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(horizontal: 6),
                       alignment: Alignment.center,
                       decoration: BoxDecoration(color: AppColors.lime100, borderRadius: BorderRadius.circular(AppRadius.pill)),
-                      child: Text('MỞ', style: AppText.smallStrong.copyWith(fontSize: 10, color: AppColors.limeText)),
+                      child: Text(context.l10n.joinClubOnboardingOpenBadge, style: AppText.smallStrong.copyWith(fontSize: 10, color: AppColors.limeText)),
                     ),
                   ]),
                 ]),

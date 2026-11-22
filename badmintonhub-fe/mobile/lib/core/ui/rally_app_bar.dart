@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
+import '../../l10n/l10n.dart';
 import 'platform.dart';
 import 'tokens.dart';
 import 'typography.dart';
@@ -39,7 +40,7 @@ class RallyAppBar extends StatelessWidget implements PreferredSizeWidget {
     );
     final lead = showBack
         ? IconButton(
-            tooltip: 'Quay lại',
+            tooltip: context.l10n.commonBack,
             onPressed: onBack ?? () => context.canPop() ? context.pop() : context.go('/home'),
             icon: Icon(ios ? Symbols.arrow_back_ios_new_rounded : Symbols.arrow_back_rounded, color: fg, size: 22),
           )

@@ -5,6 +5,7 @@ import 'dart:ui' as ui;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/ui/ui.dart';
+import '../../../../l10n/l10n.dart';
 
 class FeedVideoFrame extends StatefulWidget {
   const FeedVideoFrame({super.key, required this.seconds, required this.caption, this.onFinished});
@@ -139,7 +140,7 @@ class _PlayButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
         button: true,
-        label: 'Phát video',
+        label: context.l10n.clubWidgetsPlayVideo,
         child: GestureDetector(
           onTap: onTap,
           child: SizedBox(

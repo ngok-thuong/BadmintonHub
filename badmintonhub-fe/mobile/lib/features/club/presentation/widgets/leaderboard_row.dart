@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/ui/ui.dart';
+import '../../../../l10n/l10n.dart';
 import 'leaderboard_data.dart';
 
 /// Tier pill colours (Bạch Kim = court, Vàng = gold, Bạc/Đồng = ink).
@@ -54,7 +55,7 @@ class LeaderboardRow extends StatelessWidget {
       move = Text('–', style: AppText.smallStrong.copyWith(fontSize: 10, color: sub));
     }
     final right = period == LbPeriod.all
-        ? Text('${s.played} trận', style: AppText.small.copyWith(fontSize: 11, fontWeight: FontWeight.w700, color: sub))
+        ? Text(context.l10n.leaderboardMatches(s.played), style: AppText.small.copyWith(fontSize: 11, fontWeight: FontWeight.w700, color: sub))
         : Text(fmtSigned(s.delta),
             style: AppText.num(11.5, color: s.delta >= 0 ? (me ? AppColors.lime400 : AppColors.limeText) : AppColors.coral500));
     return Container(
@@ -87,11 +88,11 @@ class LeaderboardRow extends StatelessWidget {
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
-                  Flexible(child: Text(me ? 'Bạn · ${entry.name}' : entry.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.bodyStrong.copyWith(color: fg, fontWeight: FontWeight.w700))),
+                  Flexible(child: Text(me ? context.l10n.leaderboardYouName(entry.name) : entry.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.bodyStrong.copyWith(color: fg, fontWeight: FontWeight.w700))),
                   const SizedBox(width: 6),
                   LbTierPill(entry.tier, dark: me),
                 ]),
-                Text('${s.played} trận · ${s.wins}T – ${s.played - s.wins}B · $rate%', style: AppText.small.copyWith(fontSize: 11.5, color: sub)),
+                Text(context.l10n.leaderboardRecord(s.played, s.wins, s.played - s.wins, rate), style: AppText.small.copyWith(fontSize: 11.5, color: sub)),
               ]),
             ),
             const SizedBox(width: 8),

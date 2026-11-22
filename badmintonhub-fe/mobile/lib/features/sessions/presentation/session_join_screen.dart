@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/mock/canon.dart';
 import '../../../core/mock/providers.dart';
 import '../../../core/ui/ui.dart';
+import '../../../l10n/l10n.dart';
 import '../data/sessions_mock.dart';
 import 'widgets/session_widgets.dart';
 
@@ -61,10 +62,10 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
       });
 
   void _switchDate(String k) {
-    if (_claimed || _waited) return showRallyToast(context, 'Bạn đã giữ slot · mở chi tiết buổi để đổi ngày', icon: Symbols.info_rounded);
+    if (_claimed || _waited) return showRallyToast(context, context.l10n.sessionJoinAlreadyHeld, icon: Symbols.info_rounded);
     if (k == _date) return;
     setState(() => _date = k);
-    showRallyToast(context, 'Đang xem buổi ${k == 'tonight' ? 'tối nay 19/11' : 'Thứ 7 22/11 · 07:00'}', icon: Symbols.event_repeat_rounded);
+    showRallyToast(context, context.l10n.sessionJoinViewingDate(k == 'tonight' ? 'tối nay 19/11' : 'Thứ 7 22/11 · 07:00'), icon: Symbols.event_repeat_rounded);
   }
 
   void _claim() {
@@ -79,7 +80,7 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
         _claimed = true;
         _claimedNo = no;
       });
-      showRallyToast(context, 'Đã giữ slot #$no · ${_d.title}', icon: Symbols.confirmation_number_rounded);
+      showRallyToast(context, context.l10n.sessionJoinHeldToast(no, _d.title), icon: Symbols.confirmation_number_rounded);
     });
   }
 
@@ -93,37 +94,37 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
         _waiting = false;
         _waited = true;
       });
-      showRallyToast(context, 'Đã vào hàng chờ vị trí #1 · sẽ báo khi có slot', icon: Symbols.queue_rounded);
+      showRallyToast(context, context.l10n.sessionJoinWaitlistedToast, icon: Symbols.queue_rounded);
     });
   }
 
   void _openCancel() {
     showRallySheet<void>(
       context,
-      title: 'Huỷ slot #4?',
+      title: context.l10n.sessionJoinCancelTitle(4),
       child: Builder(
         builder: (ctx) => Column(children: [
           const IconTile(icon: Symbols.event_busy_rounded, bg: AppColors.coral100, fg: AppColors.coral600, size: 56),
           const SizedBox(height: 10),
           Text.rich(
             TextSpan(style: AppText.small.copyWith(fontSize: 13, height: 1.45), children: [
-              const TextSpan(text: 'Còn hơn 4 giờ trước giờ đấu nên '),
-              TextSpan(text: 'huỷ miễn phí', style: AppText.smallStrong.copyWith(fontSize: 13)),
-              const TextSpan(text: '. Slot #4 sẽ mở lại; nếu có người trong hàng chờ, họ được tự đôn lên.'),
+              TextSpan(text: context.l10n.sessionJoinCancelBody1),
+              TextSpan(text: context.l10n.sessionJoinCancelBodyStrong, style: AppText.smallStrong.copyWith(fontSize: 13)),
+              TextSpan(text: context.l10n.sessionJoinCancelBody2(4)),
             ]),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 20),
           Row(children: [
-            Expanded(child: RallyButton(label: 'Giữ slot', variant: ButtonVariant.ghost, onPressed: () => Navigator.of(ctx).pop())),
+            Expanded(child: RallyButton(label: context.l10n.sessionJoinKeepSlot, variant: ButtonVariant.ghost, onPressed: () => Navigator.of(ctx).pop())),
             const SizedBox(width: 10),
             Expanded(
               child: RallyButton(
-                label: 'Xác nhận huỷ',
+                label: context.l10n.sessionJoinConfirmCancel,
                 variant: ButtonVariant.danger,
                 onPressed: () {
                   Navigator.of(ctx).pop();
-                  showRallyToast(context, 'Đã huỷ slot #4 · không mất phí', icon: Symbols.event_busy_rounded);
+                  showRallyToast(context, context.l10n.sessionJoinCancelledToast(4), icon: Symbols.event_busy_rounded);
                   context.go('/sessions');
                 },
               ),
@@ -138,8 +139,8 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
     final msg = TextEditingController(text: 'Chào anh Hoàng, mình xin đánh giao lưu tối nay nhé!');
     showRallySheet<void>(
       context,
-      title: 'Đăng ký vãng lai',
-      subtitle: 'Chủ nhiệm duyệt khách trước khi giữ slot. Bạn sẽ nhận thông báo khi được duyệt.',
+      title: context.l10n.sessionJoinGuestTitle,
+      subtitle: context.l10n.sessionJoinGuestSubtitle,
       child: Builder(
         builder: (ctx) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           RallyCard(
@@ -149,11 +150,11 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('Bạn · khách', style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w700)),
+                  Text(context.l10n.sessionJoinYouGuest, style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w700)),
                   Text.rich(TextSpan(style: AppText.small, children: [
                     TextSpan(text: '${_p.tier} · '),
                     TextSpan(text: 'Elo ${fmtElo(_p.elo)}', style: AppText.num(12, weight: FontWeight.w500, color: AppColors.muted)),
-                    const TextSpan(text: ' · trong khoảng 1.250 – 1.650'),
+                    TextSpan(text: context.l10n.sessionJoinInRange('1.250 – 1.650')),
                   ])),
                 ]),
               ),
@@ -161,7 +162,7 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
             ]),
           ),
           const SizedBox(height: 12),
-          Row(children: [Expanded(child: Text('Lời nhắn cho chủ nhiệm', style: AppText.label)), Text('tuỳ chọn', style: AppText.small)]),
+          Row(children: [Expanded(child: Text(context.l10n.sessionJoinMessageLabel, style: AppText.label)), Text(context.l10n.sessionJoinOptionalLower, style: AppText.small)]),
           const SizedBox(height: 6),
           TextField(
             controller: msg,
@@ -169,7 +170,7 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
             maxLines: 4,
             style: AppText.body,
             decoration: InputDecoration(
-              hintText: 'Ví dụ: Mình chơi đôi nam, hay đánh ở sân Tân Phong…',
+              hintText: context.l10n.sessionJoinMessageHint,
               filled: true,
               fillColor: AppColors.surface,
               enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.button), borderSide: const BorderSide(color: AppColors.line, width: 1.5)),
@@ -178,16 +179,16 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
           ),
           const SizedBox(height: 16),
           Row(children: [
-            Expanded(child: RallyButton(label: 'Để sau', variant: ButtonVariant.ghost, onPressed: () => Navigator.of(ctx).pop())),
+            Expanded(child: RallyButton(label: context.l10n.sessionJoinLater, variant: ButtonVariant.ghost, onPressed: () => Navigator.of(ctx).pop())),
             const SizedBox(width: 10),
             Expanded(
               child: RallyButton(
-                label: 'Gửi yêu cầu',
+                label: context.l10n.sessionJoinSendRequest,
                 icon: Symbols.send_rounded,
                 onPressed: () {
                   Navigator.of(ctx).pop();
                   setState(() => _guestSent = true);
-                  showRallyToast(context, 'Đã gửi yêu cầu vãng lai · chờ Minh Hoàng duyệt', icon: Symbols.send_rounded);
+                  showRallyToast(context, context.l10n.sessionJoinGuestSentToast('Minh Hoàng'), icon: Symbols.send_rounded);
                 },
               ),
             ),
@@ -233,16 +234,16 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
     ];
     return RallyPage(
       appBar: RallyAppBar(
-        kicker: 'Lời mời qua QR',
-        title: expired ? 'Mã mời không còn hiệu lực' : 'Đăng ký buổi giao lưu',
+        kicker: context.l10n.sessionJoinKicker,
+        title: expired ? context.l10n.sessionJoinTitleExpired : context.l10n.sessionJoinTitle,
         showBack: true,
         actions: [
           RallyIconButton(
             icon: Symbols.ios_share_rounded,
-            tooltip: 'Chia sẻ',
+            tooltip: context.l10n.commonShare,
             onPressed: () {
               Clipboard.setData(ClipboardData(text: 'https://smashclub.app/s/$_code'));
-              showRallyToast(context, 'Đã sao chép link mời', icon: Symbols.link_rounded);
+              showRallyToast(context, context.l10n.sessionInviteLinkCopied, icon: Symbols.link_rounded);
             },
           ),
         ],
@@ -267,7 +268,7 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
           Expanded(
             child: Text.rich(TextSpan(style: AppText.small.copyWith(fontSize: 12.5, height: 1.5), children: [
               TextSpan(text: 'Minh Hoàng', style: AppText.smallStrong.copyWith(fontSize: 12.5)),
-              const TextSpan(text: ' · Chủ nhiệm mời bạn đăng ký'),
+              TextSpan(text: context.l10n.sessionJoinInvitedBy),
             ])),
           ),
           RallyChip(label: _code, icon: Symbols.qr_code_2_rounded, tone: ChipTone.court),
@@ -296,7 +297,11 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
           ),
           const SizedBox(height: 20),
           Text.rich(
-            TextSpan(style: AppText.h2, children: [const TextSpan(text: 'Mã '), TextSpan(text: _code, style: AppText.num(20)), const TextSpan(text: ' đã hết hạn')]),
+            TextSpan(style: AppText.h2, children: [
+              TextSpan(text: context.l10n.sessionJoinExpiredCodePrefix),
+              TextSpan(text: _code, style: AppText.num(20)),
+              TextSpan(text: context.l10n.sessionJoinExpiredCodeSuffix),
+            ]),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 6),
@@ -304,9 +309,9 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
             constraints: const BoxConstraints(maxWidth: 310),
             child: Text.rich(
               TextSpan(style: AppText.small, children: [
-                const TextSpan(text: 'Buổi '),
+                TextSpan(text: context.l10n.sessionJoinExpiredBodyPrefix),
                 TextSpan(text: Canon.tonight.title, style: AppText.smallStrong),
-                const TextSpan(text: ' đã đóng đăng ký lúc 18:30, hoặc chủ nhiệm đã tạo mã mới nên mã cũ không còn dùng được.'),
+                TextSpan(text: context.l10n.sessionJoinExpiredBodySuffix('18:30')),
               ]),
               textAlign: TextAlign.center,
             ),
@@ -319,9 +324,9 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
               const SizedBox(width: 12),
               Expanded(
                 child: Text.rich(TextSpan(style: AppText.body.copyWith(fontSize: 12.5, height: 1.5), children: [
-                  const TextSpan(text: 'Nhắn chủ nhiệm '),
+                  TextSpan(text: context.l10n.sessionJoinExpiredTipPrefix),
                   TextSpan(text: 'Minh Hoàng', style: AppText.bodyStrong.copyWith(fontSize: 12.5, height: 1.5)),
-                  const TextSpan(text: ' để xin mã mới, hoặc nhờ Ban chuyên môn thêm bạn vào buổi.'),
+                  TextSpan(text: context.l10n.sessionJoinExpiredTipSuffix),
                 ])),
               ),
             ]),
@@ -334,7 +339,7 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
     final left = 8 - n;
     final Widget status;
     if (_registeredHere || _claimed) {
-      status = RallyChip(label: 'Bạn đã có slot #${_registeredHere ? 4 : _claimedNo}', icon: Symbols.check_circle_rounded, tone: ChipTone.stripe);
+      status = RallyChip(label: context.l10n.sessionJoinHasSlot('${_registeredHere ? 4 : _claimedNo}'), icon: Symbols.check_circle_rounded, tone: ChipTone.stripe);
     } else if (left <= 0) {
       status = Container(
         height: 24,
@@ -343,11 +348,11 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           const Icon(Symbols.block_rounded, size: 14, color: Color(0xFFFFB4AD)),
           const SizedBox(width: 4),
-          Text('Hết slot · mở hàng chờ', style: AppText.smallStrong.copyWith(fontSize: 11.5, color: const Color(0xFFFFB4AD))),
+          Text(context.l10n.sessionJoinFullOpenWaitlist, style: AppText.smallStrong.copyWith(fontSize: 11.5, color: const Color(0xFFFFB4AD))),
         ]),
       );
     } else {
-      status = RallyChip(label: 'CÒN $left/8 SLOT', tone: ChipTone.stripe, leading: const LiveDot(color: AppColors.ink900, size: 6));
+      status = RallyChip(label: context.l10n.sessionJoinSlotsLeftBadge(left), tone: ChipTone.stripe, leading: const LiveDot(color: AppColors.ink900, size: 6));
     }
     final d = _d;
     return RallyHeroCard(
@@ -357,9 +362,9 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
         AnimatedSwitcher(duration: AppMotion.base, child: Text(d.title, key: ValueKey(d.key), style: AppText.h1.copyWith(color: Colors.white))),
         const SizedBox(height: 16),
         Row(children: [
-          Expanded(child: GlassInfo(label: 'Thời gian', value: d.dayLong, sub: d.time.split(' · ').last, subLime: true)),
+          Expanded(child: GlassInfo(label: context.l10n.sessionJoinTime, value: d.dayLong, sub: d.time.split(' · ').last, subLime: true)),
           const SizedBox(width: 8),
-          Expanded(child: GlassInfo(label: 'Sân', value: d.courtShort, sub: 'Tân Phong · Q7')),
+          Expanded(child: GlassInfo(label: context.l10n.sessionJoinCourt, value: d.courtShort, sub: 'Tân Phong · Q7')),
         ]),
       ]),
     );
@@ -369,49 +374,51 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
     final n = _people().length + (_claimed && _tonight ? 1 : 0);
     final left = 8 - n;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      const SectionHeader(title: 'Chọn ngày đăng ký', icon: Symbols.event_repeat_rounded, trailing: RallyChip(label: 'Hằng tuần', tone: ChipTone.court)),
+      SectionHeader(title: context.l10n.sessionJoinPickDate, icon: Symbols.event_repeat_rounded, trailing: RallyChip(label: context.l10n.sessionJoinWeekly, tone: ChipTone.court)),
       Row(children: [
         Expanded(
           child: DateOption(
             compact: true,
-            kicker: 'Tối nay',
+            kicker: context.l10n.sessionJoinTonight,
             title: 'Thứ 5 · 19/11',
-            sub: _tonight ? '19:30 · ${left <= 0 ? 'đủ 8/8' : 'còn $left/8'}' : '19:30 · còn ${8 - Canon.tonight.registered.length - (_state == JoinState.full ? 1 : 0)}/8',
+            sub: _tonight
+                ? '19:30 · ${left <= 0 ? context.l10n.sessionJoinDateFull : context.l10n.sessionJoinDateLeft(left)}'
+                : '19:30 · ${context.l10n.sessionJoinDateLeft(8 - Canon.tonight.registered.length - (_state == JoinState.full ? 1 : 0))}',
             active: _tonight,
             onTap: () => _switchDate('tonight'),
           ),
         ),
         const SizedBox(width: 10),
-        Expanded(child: DateOption(compact: true, kicker: 'Buổi sau', title: 'Thứ 7 · 22/11', sub: '07:00 · còn 5/8', active: !_tonight, onTap: () => _switchDate('sat'))),
+        Expanded(child: DateOption(compact: true, kicker: context.l10n.sessionJoinNextSession, title: 'Thứ 7 · 22/11', sub: '07:00 · ${context.l10n.sessionJoinDateLeft(5)}', active: !_tonight, onTap: () => _switchDate('sat'))),
       ]),
     ]);
   }
 
   Widget? _notice() {
-    if (_claimed) return _Ticket(no: _claimedNo!, sub: 'Huỷ miễn phí trước ${_d.freeUntil}', d: _d);
+    if (_claimed) return _Ticket(no: _claimedNo!, sub: context.l10n.sessionJoinFreeCancelBefore(_d.freeUntil), d: _d);
     if (!_tonight) return null;
     return switch (_state) {
       JoinState.full => RallyCard(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            _noticeHead(Symbols.hourglass_top_rounded, AppColors.gold100, AppColors.goldText, 'Buổi đã đủ 8/8 slot',
+            _noticeHead(Symbols.hourglass_top_rounded, AppColors.gold100, AppColors.goldText, context.l10n.sessionJoinFullTitle,
                 Text.rich(TextSpan(style: AppText.small.copyWith(fontSize: 12.5, height: 1.5), children: [
-                  const TextSpan(text: 'Hàng chờ đang trống, bạn sẽ đứng '),
-                  TextSpan(text: 'vị trí #1', style: AppText.smallStrong.copyWith(fontSize: 12.5)),
+                  TextSpan(text: context.l10n.sessionJoinFullBody1),
+                  TextSpan(text: context.l10n.sessionJoinFullBodyStrong, style: AppText.smallStrong.copyWith(fontSize: 12.5)),
                   const TextSpan(text: '.'),
                 ]))),
             const SizedBox(height: 12),
-            _step(1, 'Có người huỷ slot → bạn tự được đôn lên, không cần thao tác.'),
-            _step(2, 'App gửi thông báo ngay khi bạn có slot.'),
-            _step(3, 'Không được vào thì không mất phí. Rời hàng chờ bất cứ lúc nào.'),
+            _step(1, context.l10n.sessionJoinFullStep1),
+            _step(2, context.l10n.sessionJoinFullStep2),
+            _step(3, context.l10n.sessionJoinFullStep3),
           ]),
         ),
       JoinState.nonmember => RallyCard(
           child: Column(children: [
-            _noticeHead(Symbols.lock_person_rounded, AppColors.court100, AppColors.court600, 'Buổi dành cho thành viên CLB',
+            _noticeHead(Symbols.lock_person_rounded, AppColors.court100, AppColors.court600, context.l10n.sessionJoinMembersOnlyTitle,
                 Text.rich(TextSpan(style: AppText.small.copyWith(fontSize: 12.5, height: 1.5), children: [
-                  const TextSpan(text: 'Tham gia CLB Smashers Q7 để đăng ký mọi buổi T3 · T5 · T7 · CN. Buổi này cũng nhận '),
-                  TextSpan(text: 'khách vãng lai', style: AppText.smallStrong.copyWith(fontSize: 12.5)),
-                  const TextSpan(text: ' có Elo 1.250 – 1.650, cần chủ nhiệm duyệt.'),
+                  TextSpan(text: context.l10n.sessionJoinMembersOnlyBody1('CLB Smashers Q7')),
+                  TextSpan(text: context.l10n.sessionJoinMembersOnlyBodyStrong, style: AppText.smallStrong.copyWith(fontSize: 12.5)),
+                  TextSpan(text: context.l10n.sessionJoinMembersOnlyBody2('1.250 – 1.650')),
                 ]))),
             const SizedBox(height: 12),
             RallyCard(
@@ -424,7 +431,7 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text('CLB Smashers Q7', style: AppText.label),
                     Text.rich(TextSpan(style: AppText.small.copyWith(fontSize: 11.5, height: 1.5), children: [
-                      const TextSpan(text: '24 thành viên · chế độ Duyệt · mã '),
+                      TextSpan(text: context.l10n.sessionJoinClubMeta(24)),
                       TextSpan(text: 'Q7SMSH', style: AppText.num(11.5, color: AppColors.muted)),
                     ])),
                   ]),
@@ -436,15 +443,15 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
         ),
       JoinState.elo => RallyCard(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            _noticeHead(Symbols.trending_down_rounded, AppColors.coral100, AppColors.coral600, 'Ngoài khoảng Elo của buổi',
+            _noticeHead(Symbols.trending_down_rounded, AppColors.coral100, AppColors.coral600, context.l10n.sessionJoinEloTitle,
                 Text.rich(TextSpan(style: AppText.small.copyWith(fontSize: 12.5, height: 1.5), children: [
-                  const TextSpan(text: 'Buổi mở cho khách có Elo '),
+                  TextSpan(text: context.l10n.sessionJoinEloBody1),
                   TextSpan(text: '1.250 – 1.650', style: AppText.num(12.5, color: AppColors.ink900)),
-                  const TextSpan(text: ' để các trận cân sức. Elo của bạn là '),
+                  TextSpan(text: context.l10n.sessionJoinEloBody2),
                   TextSpan(text: fmtElo(_p.elo), style: AppText.num(12.5, color: AppColors.ink900)),
-                  const TextSpan(text: ', thấp hơn mức tối thiểu '),
+                  TextSpan(text: context.l10n.sessionJoinEloBody3),
                   TextSpan(text: '${1250 - _p.elo}', style: AppText.num(12.5, color: AppColors.coral600)),
-                  const TextSpan(text: ' điểm.'),
+                  TextSpan(text: context.l10n.sessionJoinEloBody4),
                 ]))),
             const SizedBox(height: 16),
             _Band(me: _p.elo),
@@ -452,14 +459,14 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
               for (final t in const ['900', '1.250', '1.650', '2.000']) Text(t, style: AppText.num(10.5, weight: FontWeight.w600, color: AppColors.muted)),
             ]),
             const SizedBox(height: 12),
-            InfoLine(icon: Symbols.info_rounded, child: Text('Quản trị vẫn có thể thêm tay nếu thấy phù hợp. Bạn có thể thử các buổi Bạc – Vàng gần đây.', style: AppText.small)),
+            InfoLine(icon: Symbols.info_rounded, child: Text(context.l10n.sessionJoinEloHint, style: AppText.small)),
           ]),
         ),
       JoinState.debt => Container(
           decoration: BoxDecoration(borderRadius: BorderRadius.circular(AppRadius.card), border: Border.all(color: AppColors.coral200, width: 1.5)),
           child: RallyCard(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              _noticeHead(Symbols.account_balance_wallet_rounded, AppColors.coral100, AppColors.coral600, 'Bạn đang nợ quỹ quá hạn', Text('Quyền đăng ký buổi tạm khoá cho đến khi thanh toán xong.', style: AppText.small.copyWith(fontSize: 12.5, height: 1.5))),
+              _noticeHead(Symbols.account_balance_wallet_rounded, AppColors.coral100, AppColors.coral600, context.l10n.sessionJoinDebtTitle, Text(context.l10n.sessionJoinDebtBody, style: AppText.small.copyWith(fontSize: 12.5, height: 1.5))),
               const SizedBox(height: 12),
               RallyCard(
                 tone: CardTone.soft,
@@ -469,17 +476,17 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
                   _moneyRow('Buổi 12/11', 50000),
                   const Divider(height: 14, color: AppColors.line),
                   Row(children: [
-                    Expanded(child: Text('Tổng cần trả', style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w700))),
+                    Expanded(child: Text(context.l10n.sessionJoinTotalDue, style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w700))),
                     Text(fmtMoney(350000), style: AppText.num(22, color: AppColors.coral600)),
                   ]),
                 ]),
               ),
               const SizedBox(height: 8),
-              Text('Thanh toán qua VietQR vào tài khoản CLB (${Canon.bankMasked}). Slot #8 vẫn còn trống tới khi có người khác giữ.', style: AppText.small.copyWith(fontSize: 11.5, height: 1.5)),
+              Text(context.l10n.sessionJoinDebtPayHint(Canon.bankMasked), style: AppText.small.copyWith(fontSize: 11.5, height: 1.5)),
             ]),
           ),
         ),
-      JoinState.registered => _Ticket(no: 4, sub: 'Đăng ký lúc 08:12 ngày 17/11 · huỷ miễn phí trước 15:30', d: _d),
+      JoinState.registered => _Ticket(no: 4, sub: context.l10n.sessionJoinRegisteredSub(context.l10n.sessionJoinRegisteredAt('08:12', '17/11'), '15:30'), d: _d),
       _ => null,
     };
   }
@@ -511,12 +518,12 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
     final shown = list.length + (_claimed ? 1 : 0);
     final tiles = <Widget>[
       for (var k = 0; k < list.length; k++)
-        SlotTile(no: k + 1, initials: list[k].initials, name: k == myIdx ? 'Bạn' : list[k].name.split(' ').last, elo: list[k].elo!, tint: list[k].tint, me: list[k].isMe && k == myIdx, inkAvatar: list[k].isMe),
+        SlotTile(no: k + 1, initials: list[k].initials, name: k == myIdx ? context.l10n.sessionInviteYou : list[k].name.split(' ').last, elo: list[k].elo!, tint: list[k].tint, me: list[k].isMe && k == myIdx, inkAvatar: list[k].isMe),
       for (var k = list.length; k < 8; k++)
         if (_claimed && k == list.length)
-          SlotTile(no: k + 1, initials: 'GB', name: 'Bạn', elo: _p.elo, tint: 5, highlight: true).animate().scaleXY(begin: .7, end: 1, duration: 800.ms, curve: AppMotion.spring)
+          SlotTile(no: k + 1, initials: 'GB', name: context.l10n.sessionInviteYou, elo: _p.elo, tint: 5, highlight: true).animate().scaleXY(begin: .7, end: 1, duration: 800.ms, curve: AppMotion.spring)
         else
-          EmptySlotTile(no: k + 1, label: k == list.length && _state == JoinState.normal ? 'Slot của bạn' : 'Trống', blink: k == list.length, dim: k != list.length),
+          EmptySlotTile(no: k + 1, label: k == list.length && _state == JoinState.normal ? context.l10n.sessionJoinSlotYours : context.l10n.sessionJoinSlotEmpty, blink: k == list.length, dim: k != list.length),
     ];
     return RallyHeroCard( // .card-dark !p-4 (court-line motif + glows)
       padding: const EdgeInsets.all(16),
@@ -524,8 +531,8 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
         Row(children: [
           const Icon(Symbols.grid_view_rounded, color: AppColors.lime400, size: 20),
           const SizedBox(width: 6),
-          Expanded(child: Text('Slot', style: AppText.h3.copyWith(color: Colors.white, fontWeight: FontWeight.w800))),
-          RallyChip(label: '$shown/8${full ? ' · hàng chờ ${_waited ? 1 : 0}' : ''}', tone: ChipTone.glass),
+          Expanded(child: Text(context.l10n.sessionJoinSlotHeader, style: AppText.h3.copyWith(color: Colors.white, fontWeight: FontWeight.w800))),
+          RallyChip(label: '$shown/8${full ? context.l10n.sessionJoinWaitlistSuffix(_waited ? 1 : 0) : ''}', tone: ChipTone.glass),
         ]),
         const SizedBox(height: 12),
         SlotGrid(
@@ -538,7 +545,7 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
                     child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                       Icon(Symbols.hourglass_top_rounded, size: 18, color: AppColors.gold400, fill: _waited ? 1 : 0),
                       const SizedBox(width: 6),
-                      Text(_waited ? 'Hàng chờ 1/4 · Bạn ở vị trí #1' : 'Hàng chờ 0/4 · bạn sẽ ở vị trí #1', style: AppText.smallStrong.copyWith(color: AppColors.gold400, fontSize: 11.5)),
+                      Text(_waited ? context.l10n.sessionJoinWaitlistedFooter : context.l10n.sessionJoinWaitlistFooter, style: AppText.smallStrong.copyWith(color: AppColors.gold400, fontSize: 11.5)),
                     ]),
                   ),
                 )
@@ -555,32 +562,37 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
     final n = _people().length;
     final full = n >= 8;
     final p = _p;
+    final l = context.l10n;
     final c = <(_Cond, String, String)>[
-      p.member ? (_Cond.ok, 'Thành viên CLB Smashers Q7', 'Được đăng ký trực tiếp') : (_Cond.warn, 'Bạn chưa thuộc CLB Smashers Q7', 'Buổi ưu tiên thành viên · khách cần chủ nhiệm duyệt'),
+      p.member
+          ? (_Cond.ok, l.sessionJoinCondMember('CLB Smashers Q7'), l.sessionJoinCondMemberSub)
+          : (_Cond.warn, l.sessionJoinCondNotMember('CLB Smashers Q7'), l.sessionJoinCondNotMemberSub),
       _state == JoinState.elo
-          ? (_Cond.bad, 'Elo của bạn ${fmtElo(p.elo)} · ${p.tier}', 'Thấp hơn mức tối thiểu 1.250 là ${1250 - p.elo} điểm')
-          : (_Cond.ok, 'Elo của bạn ${fmtElo(p.elo)} · ${p.tier}', p.member ? 'Thành viên không giới hạn Elo' : 'Trong khoảng mở cho khách 1.250 – 1.650'),
-      p.debt ? (_Cond.bad, 'Đang nợ quỹ 350.000 ₫ quá hạn', 'Thanh toán để mở lại quyền đăng ký') : (_Cond.ok, 'Không nợ quỹ', 'Đã thanh toán đủ đến hôm nay'),
+          ? (_Cond.bad, l.sessionJoinCondElo(fmtElo(p.elo), p.tier), l.sessionJoinCondEloLow('1.250', 1250 - p.elo))
+          : (_Cond.ok, l.sessionJoinCondElo(fmtElo(p.elo), p.tier), p.member ? l.sessionJoinCondEloMember : l.sessionJoinCondEloGuest('1.250 – 1.650')),
+      p.debt
+          ? (_Cond.bad, l.sessionJoinCondDebt(fmtMoney(350000)), l.sessionJoinCondDebtSub)
+          : (_Cond.ok, l.sessionJoinCondNoDebt, l.sessionJoinCondNoDebtSub),
       if (_claimed)
-        (_Cond.ok, 'Bạn đã có slot #$_claimedNo', 'Vừa đăng ký qua mã $_code')
+        (_Cond.ok, l.sessionJoinHasSlot('$_claimedNo'), l.sessionJoinCondJustRegistered(_code))
       else if (_registeredHere)
-        (_Cond.ok, 'Bạn đã có slot #4', 'Đăng ký lúc 08:12 ngày 17/11')
+        (_Cond.ok, l.sessionJoinHasSlot('4'), l.sessionJoinRegisteredAt('08:12', '17/11'))
       else if (full)
-        (_Cond.warn, 'Hết slot (8/8)', 'Có thể vào hàng chờ, tối đa 4 người')
+        (_Cond.warn, l.sessionJoinCondFull, l.sessionJoinCondFullSub)
       else
-        (_Cond.ok, 'Còn ${8 - n}/8 slot', 'Đăng ký xong là giữ slot ngay'),
+        (_Cond.ok, l.sessionJoinCondSlotsLeft(8 - n), l.sessionJoinCondSlotsLeftSub),
     ];
     final bad = c.any((x) => x.$1 == _Cond.bad), warn = c.any((x) => x.$1 == _Cond.warn);
     return RallyCard(
       child: Column(children: [
         SectionHeader(
-          title: 'Điều kiện đăng ký',
+          title: context.l10n.sessionJoinConditionsTitle,
           icon: Symbols.verified_user_rounded,
           trailing: bad
-              ? const RallyChip(label: 'Chưa đủ điều kiện', icon: Symbols.block_rounded, tone: ChipTone.coral)
+              ? RallyChip(label: context.l10n.sessionJoinNotEligible, icon: Symbols.block_rounded, tone: ChipTone.coral)
               : warn
-                  ? const RallyChip(label: 'Cần lưu ý', icon: Symbols.info_rounded, tone: ChipTone.gold)
-                  : const RallyChip(label: 'Đủ điều kiện', icon: Symbols.check_rounded, tone: ChipTone.limeSoft),
+                  ? RallyChip(label: context.l10n.sessionJoinNeedsAttention, icon: Symbols.info_rounded, tone: ChipTone.gold)
+                  : RallyChip(label: context.l10n.sessionJoinEligible, icon: Symbols.check_rounded, tone: ChipTone.limeSoft),
         ),
         for (var i = 0; i < c.length; i++) _condRow(c[i], i > 0),
       ]),
@@ -615,12 +627,12 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
     final fee = s.feePerPerson(s.capacity);
     return RallyCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const SectionHeader(title: 'Chi phí dự kiến', icon: Symbols.receipt_long_rounded, trailing: RallyChip(label: 'Tất toán sau buổi', tone: ChipTone.limeSoft)),
+        SectionHeader(title: context.l10n.sessionJoinCostTitle, icon: Symbols.receipt_long_rounded, trailing: RallyChip(label: context.l10n.sessionJoinSettleAfter, tone: ChipTone.limeSoft)),
         Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               CountUpText(value: fee, money: true, style: AppText.money.copyWith(color: AppColors.court600)),
-              Text('mỗi người · ${_d.costNote}', style: AppText.small),
+              Text(context.l10n.sessionJoinPerPerson(_d.costNote), style: AppText.small),
             ]),
           ),
           const IconTile(icon: Symbols.savings_rounded, bg: AppColors.lime100, fg: AppColors.limeText, size: 48),
@@ -630,24 +642,27 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
           tone: CardTone.soft,
           child: Column(children: [
             _kv(Text.rich(TextSpan(style: AppText.small.copyWith(fontSize: 12.5, height: 1.5), children: [
-              const TextSpan(text: 'Sân '),
-              TextSpan(text: '2 sân × 2 giờ × 120.000', style: AppText.num(12.5, weight: FontWeight.w500, color: AppColors.muted)),
+              TextSpan(text: context.l10n.sessionJoinCostCourtPrefix),
+              TextSpan(text: context.l10n.sessionJoinCostCourtCalc(2, 2, '120.000'), style: AppText.num(12.5, weight: FontWeight.w500, color: AppColors.muted)),
             ])), fmtMoney(s.costCourt)),
-            _kv(Text('Cầu ${s.shuttle} · nước', style: AppText.small.copyWith(fontSize: 12.5, height: 1.5)), fmtMoney(s.costShuttle + s.costWater)),
-            _kv(Text('Quỹ CLB bù', style: AppText.small.copyWith(fontSize: 12.5, height: 1.5)), '− ${fmtMoney(s.subsidy)}', color: AppColors.limeText),
+            _kv(Text(context.l10n.sessionJoinCostShuttle(s.shuttle), style: AppText.small.copyWith(fontSize: 12.5, height: 1.5)), fmtMoney(s.costShuttle + s.costWater)),
+            _kv(Text(context.l10n.sessionJoinCostSubsidy, style: AppText.small.copyWith(fontSize: 12.5, height: 1.5)), '− ${fmtMoney(s.subsidy)}', color: AppColors.limeText),
             const Divider(height: 12, color: AppColors.line),
-            _kv(Text('Chia ${s.capacity} slot', style: AppText.bodyStrong.copyWith(fontSize: 12.5, fontWeight: FontWeight.w700, height: 1.5)), '${fmtInt(s.totalCost - s.subsidy)} / ${s.capacity}'),
+            _kv(Text(context.l10n.sessionJoinCostSplit(s.capacity), style: AppText.bodyStrong.copyWith(fontSize: 12.5, fontWeight: FontWeight.w700, height: 1.5)), '${fmtInt(s.totalCost - s.subsidy)} / ${s.capacity}'),
           ]),
         ),
         const SizedBox(height: 12),
-        InfoLine(icon: Symbols.how_to_reg_rounded, child: Text.rich(TextSpan(children: [const TextSpan(text: 'Chưa trừ tiền khi giữ slot.', style: TextStyle(fontWeight: FontWeight.w700)), const TextSpan(text: ' Sau buổi, chi phí chia theo người đã check-in.')]))),
-        const InfoLine(icon: Symbols.account_balance_wallet_rounded, child: Text('Trừ vào số dư của bạn trong quỹ, hoặc trả qua VietQR.')),
+        InfoLine(icon: Symbols.how_to_reg_rounded, child: Text.rich(TextSpan(children: [
+          TextSpan(text: context.l10n.sessionJoinNoChargeYet, style: const TextStyle(fontWeight: FontWeight.w700)),
+          TextSpan(text: context.l10n.sessionJoinSplitAfter),
+        ]))),
+        InfoLine(icon: Symbols.account_balance_wallet_rounded, child: Text(context.l10n.sessionJoinPayFromFund)),
         InfoLine(
           icon: Symbols.event_busy_rounded,
           child: Text.rich(TextSpan(children: [
-            const TextSpan(text: 'Huỷ trước '),
-            const TextSpan(text: '4 tiếng', style: TextStyle(fontWeight: FontWeight.w700)),
-            TextSpan(text: ' (trước ${_d.freeUntil}) thì không mất phí.'),
+            TextSpan(text: context.l10n.sessionJoinCancelBeforePrefix),
+            TextSpan(text: context.l10n.sessionJoinCancelBeforeHours, style: const TextStyle(fontWeight: FontWeight.w700)),
+            TextSpan(text: context.l10n.sessionJoinCancelBeforeSuffix(_d.freeUntil)),
           ])),
         ),
       ]),
@@ -672,7 +687,7 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
                 child: Row(children: [
                   const Icon(Symbols.science_rounded, size: 18, color: AppColors.court600),
                   const SizedBox(width: 8),
-                  Text('Xem trạng thái khác', style: AppText.label.copyWith(fontWeight: FontWeight.w800)),
+                  Text(context.l10n.sessionJoinDemoToggle, style: AppText.label.copyWith(fontWeight: FontWeight.w800)),
                   const SizedBox(width: 6),
                   const RallyChip(label: 'demo'),
                   const Spacer(),
@@ -707,7 +722,7 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
                         Row(children: [
                           const Icon(Symbols.person_rounded, size: 14, color: AppColors.muted),
                           const SizedBox(width: 4),
-                          Expanded(child: Text('Đang giả lập: ${_p.label}', style: AppText.small.copyWith(fontSize: 11, height: 1.5))),
+                          Expanded(child: Text(context.l10n.sessionJoinDemoSimulating(_p.label), style: AppText.small.copyWith(fontSize: 11, height: 1.5))),
                         ]),
                       ]),
                     )
@@ -722,66 +737,66 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
     List<Widget> row;
     bool col = false;
     if (_claimed) {
-      row = [Expanded(child: RallyButton(label: 'Xem chi tiết buổi', icon: Symbols.confirmation_number_rounded, trailingIcon: Symbols.arrow_forward_rounded, size: ButtonSize.lg, expand: true, onPressed: () => context.push('/sessions/tonight')))];
+      row = [Expanded(child: RallyButton(label: context.l10n.sessionJoinViewDetail, icon: Symbols.confirmation_number_rounded, trailingIcon: Symbols.arrow_forward_rounded, size: ButtonSize.lg, expand: true, onPressed: () => context.push('/sessions/tonight')))];
     } else if (_waited) {
       row = [
         RallyButton(
-          label: 'Rời hàng chờ',
+          label: context.l10n.sessionJoinLeaveWaitlist,
           variant: ButtonVariant.ghost,
           size: ButtonSize.lg,
           onPressed: () {
-            showRallyToast(context, 'Đã rời hàng chờ', icon: Symbols.logout_rounded);
+            showRallyToast(context, context.l10n.sessionJoinLeftWaitlistToast, icon: Symbols.logout_rounded);
             context.go('/sessions');
           },
         ),
-        Expanded(child: RallyButton(label: 'Đang chờ · vị trí #1', icon: Symbols.notifications_active_rounded, variant: ButtonVariant.ink, size: ButtonSize.lg, expand: true, onPressed: () => context.go('/sessions'))),
+        Expanded(child: RallyButton(label: context.l10n.sessionJoinWaitingPos, icon: Symbols.notifications_active_rounded, variant: ButtonVariant.ink, size: ButtonSize.lg, expand: true, onPressed: () => context.go('/sessions'))),
       ];
     } else if (_registeredHere) {
       row = [
-        RallyButton(label: 'Huỷ', icon: Symbols.event_busy_rounded, variant: ButtonVariant.ghost, size: ButtonSize.lg, onPressed: _openCancel),
-        Expanded(child: RallyButton(label: 'Xem chi tiết buổi', icon: Symbols.confirmation_number_rounded, size: ButtonSize.lg, expand: true, onPressed: () => context.push('/sessions/tonight'))),
+        RallyButton(label: context.l10n.commonCancel, icon: Symbols.event_busy_rounded, variant: ButtonVariant.ghost, size: ButtonSize.lg, onPressed: _openCancel),
+        Expanded(child: RallyButton(label: context.l10n.sessionJoinViewDetail, icon: Symbols.confirmation_number_rounded, size: ButtonSize.lg, expand: true, onPressed: () => context.push('/sessions/tonight'))),
       ];
     } else if (_state == JoinState.expired) {
       row = [
-        RallyButton(label: 'Quét mã khác', icon: Symbols.qr_code_scanner_rounded, variant: ButtonVariant.outline, size: ButtonSize.lg, onPressed: () => context.push('/scan')),
+        RallyButton(label: context.l10n.sessionJoinScanOther, icon: Symbols.qr_code_scanner_rounded, variant: ButtonVariant.outline, size: ButtonSize.lg, onPressed: () => context.push('/scan')),
         Expanded(
           child: RallyButton(
-            label: 'Nhắn chủ nhiệm',
+            label: context.l10n.sessionJoinMessageOwner,
             icon: Symbols.chat_rounded,
             size: ButtonSize.lg,
             expand: true,
-            onPressed: () => showRallyToast(context, 'Đã mở chat với Minh Hoàng · gợi ý: “Anh gửi em mã mới buổi tối nay nhé”', icon: Symbols.chat_rounded),
+            onPressed: () => showRallyToast(context, context.l10n.sessionJoinChatNewCodeToast('Minh Hoàng'), icon: Symbols.chat_rounded),
           ),
         ),
       ];
     } else if (_state == JoinState.debt) {
       row = [
-        RallyButton(label: 'Xin gia hạn', variant: ButtonVariant.ghost, size: ButtonSize.lg, onPressed: () => context.push('/clubs/smashers-q7/members/QA/grace')),
-        Expanded(child: RallyButton(label: 'Thanh toán ${fmtMoney(350000)}', icon: Symbols.qr_code_2_rounded, variant: ButtonVariant.danger, size: ButtonSize.lg, expand: true, onPressed: () => context.push('/clubs/smashers-q7/fund/topup'))),
+        RallyButton(label: context.l10n.sessionJoinRequestGrace, variant: ButtonVariant.ghost, size: ButtonSize.lg, onPressed: () => context.push('/clubs/smashers-q7/members/QA/grace')),
+        Expanded(child: RallyButton(label: context.l10n.sessionJoinPay(fmtMoney(350000)), icon: Symbols.qr_code_2_rounded, variant: ButtonVariant.danger, size: ButtonSize.lg, expand: true, onPressed: () => context.push('/clubs/smashers-q7/fund/topup'))),
       ];
     } else if (_state == JoinState.elo) {
       row = [
-        RallyButton(label: 'Nhắn', icon: Symbols.chat_rounded, variant: ButtonVariant.outline, size: ButtonSize.lg, onPressed: () => showRallyToast(context, 'Đã mở chat với Minh Hoàng để xin thêm tay vào buổi', icon: Symbols.chat_rounded)),
-        Expanded(child: RallyButton(label: 'Tìm buổi phù hợp', icon: Symbols.search_rounded, size: ButtonSize.lg, expand: true, onPressed: () => context.go('/sessions'))),
+        RallyButton(label: context.l10n.sessionJoinMessage, icon: Symbols.chat_rounded, variant: ButtonVariant.outline, size: ButtonSize.lg, onPressed: () => showRallyToast(context, context.l10n.sessionJoinChatAddToast('Minh Hoàng'), icon: Symbols.chat_rounded)),
+        Expanded(child: RallyButton(label: context.l10n.sessionJoinFindSession, icon: Symbols.search_rounded, size: ButtonSize.lg, expand: true, onPressed: () => context.go('/sessions'))),
       ];
     } else if (_state == JoinState.nonmember) {
       col = true;
       row = _guestSent
           ? [
-              RallyButton(label: 'Tham gia CLB để đăng ký', variant: ButtonVariant.outline, expand: true, onPressed: () => context.push('/c/Q7SMSH')),
-              RallyButton(label: 'Đã gửi · chờ duyệt', icon: Symbols.hourglass_top_rounded, variant: ButtonVariant.ghost, size: ButtonSize.lg, expand: true, onPressed: () => showRallyToast(context, 'Yêu cầu đang chờ duyệt · bạn sẽ nhận thông báo', icon: Symbols.hourglass_top_rounded)),
+              RallyButton(label: context.l10n.sessionJoinJoinClub, variant: ButtonVariant.outline, expand: true, onPressed: () => context.push('/c/Q7SMSH')),
+              RallyButton(label: context.l10n.sessionJoinSentPending, icon: Symbols.hourglass_top_rounded, variant: ButtonVariant.ghost, size: ButtonSize.lg, expand: true, onPressed: () => showRallyToast(context, context.l10n.sessionJoinPendingToast, icon: Symbols.hourglass_top_rounded)),
             ]
           : [
-              RallyButton(label: 'Tham gia CLB để đăng ký', icon: Symbols.group_add_rounded, size: ButtonSize.lg, expand: true, onPressed: () => context.push('/c/Q7SMSH')),
-              RallyButton(label: 'Đăng ký vãng lai · chờ duyệt', icon: Symbols.person_add_rounded, variant: ButtonVariant.outline, expand: true, onPressed: _openGuest),
+              RallyButton(label: context.l10n.sessionJoinJoinClub, icon: Symbols.group_add_rounded, size: ButtonSize.lg, expand: true, onPressed: () => context.push('/c/Q7SMSH')),
+              RallyButton(label: context.l10n.sessionJoinGuestPending, icon: Symbols.person_add_rounded, variant: ButtonVariant.outline, expand: true, onPressed: _openGuest),
             ];
     } else if (n >= 8) {
-      row = [Expanded(child: RallyButton(label: _waiting ? 'Đang xếp hàng…' : 'Vào hàng chờ (vị trí #1)', icon: Symbols.queue_rounded, variant: ButtonVariant.ink, size: ButtonSize.lg, expand: true, loading: _waiting, onPressed: _wait))];
+      row = [Expanded(child: RallyButton(label: _waiting ? context.l10n.sessionJoinQueueing : context.l10n.sessionJoinJoinWaitlist, icon: Symbols.queue_rounded, variant: ButtonVariant.ink, size: ButtonSize.lg, expand: true, loading: _waiting, onPressed: _wait))];
     } else {
       row = [
         Expanded(
           child: RallyButton(
-            label: _claiming ? 'Đang giữ slot…' : 'Giữ slot #${n + 1} · ${fmtMoney(ref.read(tonightSessionProvider).feePerPerson(8))} dự kiến',
+            label: _claiming ? context.l10n.sessionJoinClaiming : context.l10n.sessionJoinClaim(n + 1, fmtMoney(ref.read(tonightSessionProvider).feePerPerson(8))),
             icon: Symbols.add_task_rounded,
             size: ButtonSize.lg,
             expand: true,
@@ -822,14 +837,14 @@ class _Ticket extends StatelessWidget {
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  const Kicker('Đã giữ chỗ', color: AppColors.lime400),
-                  Text('Bạn đã có slot #$no', style: AppText.h2.copyWith(color: Colors.white)),
+                  Kicker(context.l10n.sessionJoinTicketKicker, color: AppColors.lime400),
+                  Text(context.l10n.sessionJoinHasSlot('$no'), style: AppText.h2.copyWith(color: Colors.white)),
                   Text(sub, style: AppText.small.copyWith(color: Colors.white70, fontSize: 12.5, height: 1.5)),
                 ]),
               ),
               Column(children: [
                 Text('#$no', style: AppText.num(44, color: AppColors.lime400, height: 1)),
-                Text('SLOT', style: AppText.micro.copyWith(color: Colors.white54)),
+                Text(context.l10n.sessionJoinTicketSlot, style: AppText.micro.copyWith(color: Colors.white54)),
               ]),
             ]),
             Padding(
@@ -837,23 +852,23 @@ class _Ticket extends StatelessWidget {
               child: SizedBox(height: 2, width: double.infinity, child: CustomPaint(painter: _DashLine())),
             ),
             Row(children: [
-              Expanded(child: _kv('Ngày', d.dayLong.split(', ').last, false)),
-              Expanded(child: _kv('Giờ', d.time.split(' · ').last.split(' ').first, false)),
-              Expanded(child: _kv('Dự kiến', fmtMoney(Canon.tonight.feePerPerson(8)), true)),
+              Expanded(child: _kv(context.l10n.sessionJoinTicketDate, d.dayLong.split(', ').last, false)),
+              Expanded(child: _kv(context.l10n.sessionJoinTicketTime, d.time.split(' · ').last.split(' ').first, false)),
+              Expanded(child: _kv(context.l10n.sessionJoinTicketEstimate, fmtMoney(Canon.tonight.feePerPerson(8)), true)),
             ]),
             const SizedBox(height: 12),
             Row(children: [
               Expanded(
                 child: RallyButton(
-                  label: 'Thêm vào lịch',
+                  label: context.l10n.sessionJoinAddToCalendar,
                   icon: Symbols.calendar_add_on_rounded,
                   variant: ButtonVariant.lime,
                   size: ButtonSize.sm,
-                  onPressed: () => showRallyToast(context, 'Đã thêm ‘${d.title}’ vào Lịch Google · nhắc trước 1 giờ', icon: Symbols.event_available_rounded),
+                  onPressed: () => showRallyToast(context, context.l10n.sessionJoinAddedToCalendar(d.title), icon: Symbols.event_available_rounded),
                 ),
               ),
               const SizedBox(width: 8),
-              RallyButton(label: 'Chỉ đường', icon: Symbols.near_me_rounded, variant: ButtonVariant.glass, size: ButtonSize.sm, onPressed: () => showRallyToast(context, 'Mở Google Maps: Sân Tân Phong · khoảng 4 phút', icon: Symbols.near_me_rounded)),
+              RallyButton(label: context.l10n.sessionJoinDirections, icon: Symbols.near_me_rounded, variant: ButtonVariant.glass, size: ButtonSize.sm, onPressed: () => showRallyToast(context, context.l10n.sessionJoinDirectionsToast('Sân Tân Phong'), icon: Symbols.near_me_rounded)),
             ]),
           ]),
         ),
@@ -898,7 +913,7 @@ class _Band extends StatelessWidget {
                 Container(width: 3, height: 32, decoration: BoxDecoration(color: AppColors.coral500, borderRadius: BorderRadius.circular(3))),
               ]),
             ).animate(delay: 300.ms).fadeIn(duration: 300.ms).moveY(begin: -14, end: 0, duration: 900.ms, curve: AppMotion.spring),
-            Positioned(left: x(me) - 30, top: -12, width: 60, child: Center(child: Text('Bạn ${fmtElo(me)}', style: AppText.num(10.5, color: AppColors.coral600)))),
+            Positioned(left: x(me) - 30, top: -12, width: 60, child: Center(child: Text(context.l10n.sessionJoinYouElo(fmtElo(me)), style: AppText.num(10.5, color: AppColors.coral600)))),
           ]),
         );
       });

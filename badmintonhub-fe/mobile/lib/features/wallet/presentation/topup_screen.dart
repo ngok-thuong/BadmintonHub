@@ -12,6 +12,7 @@ import '../../../core/ui/ui.dart';
 import '../data/fund_mock.dart';
 import 'widgets/topup_widgets.dart';
 import 'widgets/wallet_bits.dart';
+import '../../../l10n/l10n.dart';
 
 class TopupScreen extends ConsumerStatefulWidget {
   const TopupScreen({super.key, required this.id});
@@ -30,7 +31,6 @@ class _TopupScreenState extends ConsumerState<TopupScreen> {
   final _payKey = GlobalKey();
   final _copied = <String, int>{};
   int _amount = FundMock.topupAmount;
-  String _purpose = 'Quỹ tháng 11';
   final _custom = TextEditingController();
   final _customFocus = FocusNode();
   bool _sending = false;
@@ -46,7 +46,7 @@ class _TopupScreenState extends ConsumerState<TopupScreen> {
         setState(() => _left--);
         if (_left == 0) {
           _timer?.cancel();
-          showRallyToast(context, 'Mã đã hết hạn, đang tạo mã mới', icon: Symbols.refresh_rounded);
+          showRallyToast(context, context.l10n.topupCodeExpiredToast, icon: Symbols.refresh_rounded);
         }
       }
     });
@@ -67,12 +67,9 @@ class _TopupScreenState extends ConsumerState<TopupScreen> {
       switch (i) {
         case 0:
           _amount = Canon.monthlyDues;
-          _purpose = 'Quỹ tháng 11';
         case 1:
           _amount = ref.read(tonightSessionProvider).feePerPerson(8);
-          _purpose = 'Buổi tối nay 19/11';
         default:
-          _purpose = 'Khoản tuỳ chọn';
           final v = int.tryParse(_custom.text.replaceAll(RegExp(r'\D'), ''));
           if (v != null && v >= 10000) _amount = v;
       }
@@ -115,8 +112,14 @@ class _TopupScreenState extends ConsumerState<TopupScreen> {
       if (mounted && ctx != null) Scrollable.ensureVisible(ctx, alignment: .5, duration: AppMotion.slow, curve: AppMotion.easeOut);
     });
     showConfetti(context);
-    showRallyToast(context, 'Đã nhận ${fmtMoney(_amount)} vào quỹ CLB', icon: Symbols.savings_rounded);
+    showRallyToast(context, context.l10n.topupReceivedToast(fmtMoney(_amount)), icon: Symbols.savings_rounded);
   }
+
+  String _purposeLabel(AppLocalizations l) => switch (_choice) {
+        0 => l.topupPurposeMonthly(11),
+        1 => l.topupPurposeTonightDate('19/11'),
+        _ => l.topupPurposeCustom,
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -151,13 +154,13 @@ class _TopupScreenState extends ConsumerState<TopupScreen> {
                 TextSpan(
                   style: AppText.small.copyWith(height: 1.5),
                   children: [
-                    const TextSpan(text: 'Tiền chuyển thẳng vào tài khoản VietinBank của CLB. SmashClub chỉ đọc biến động để ghi sổ, không giữ tiền hộ. Chuyển sai nội dung? '),
+                    TextSpan(text: context.l10n.topupSafetyNote('VietinBank')),
                     WidgetSpan(
                       alignment: PlaceholderAlignment.baseline,
                       baseline: TextBaseline.alphabetic,
                       child: GestureDetector(
-                        onTap: () => showRallyToast(context, 'Đã nhắn Thủ quỹ Lan Ngọc để đối soát thủ công', icon: Symbols.support_agent_rounded),
-                        child: Text('Báo Thủ quỹ', style: AppText.smallStrong.copyWith(color: AppColors.court600)),
+                        onTap: () => showRallyToast(context, context.l10n.topupReportTreasurerToast('Lan Ngọc'), icon: Symbols.support_agent_rounded),
+                        child: Text(context.l10n.topupReportTreasurer, style: AppText.smallStrong.copyWith(color: AppColors.court600)),
                       ),
                     ),
                     const TextSpan(text: '.'),
@@ -172,16 +175,16 @@ class _TopupScreenState extends ConsumerState<TopupScreen> {
     return RallyPage(
       appBar: RallyAppBar(
         kicker: Canon.smashers.name,
-        title: 'Nạp quỹ QR',
+        title: context.l10n.topupTitle,
         showBack: true,
-        actions: [RallyIconButton(icon: Symbols.more_vert_rounded, tooltip: 'Thêm', onPressed: () => comingSoon(context, 'Lịch sử nạp'))],
+        actions: [RallyIconButton(icon: Symbols.more_vert_rounded, tooltip: context.l10n.commonMore, onPressed: () => comingSoon(context, context.l10n.topupHistory))],
       ),
       bottomBar: ActionBar(
         children: [
           if (_done)
             Expanded(
               child: RallyButton(
-                label: 'Về Quỹ CLB',
+                label: context.l10n.approvalsBackToFund,
                 icon: Symbols.account_balance_wallet_rounded,
                 variant: ButtonVariant.lime,
                 size: ButtonSize.lg,
@@ -190,20 +193,20 @@ class _TopupScreenState extends ConsumerState<TopupScreen> {
             )
           else ...[
             Tooltip(
-              message: 'Lưu ảnh QR',
+              message: context.l10n.topupSaveQr,
               child: Material(
                 color: AppColors.ink100,
                 borderRadius: BorderRadius.circular(AppRadius.buttonLg),
                 child: InkWell(
                   borderRadius: BorderRadius.circular(AppRadius.buttonLg),
-                  onTap: () => showRallyToast(context, 'Đã lưu ảnh mã QR vào thư viện', icon: Symbols.download_rounded),
+                  onTap: () => showRallyToast(context, context.l10n.topupSaveQrToast, icon: Symbols.download_rounded),
                   child: const SizedBox(width: 56, height: 56, child: Icon(Symbols.download_rounded, color: AppColors.ink900)),
                 ),
               ),
             ),
             Expanded(
               child: RallyButton(
-                label: _sending ? 'Đang chờ VietinBank báo có…' : 'Giả lập: ngân hàng báo có',
+                label: _sending ? context.l10n.topupWaitingBank('VietinBank') : context.l10n.topupSimulate,
                 icon: Symbols.notifications_active_rounded,
                 size: ButtonSize.lg,
                 loading: _sending,
@@ -219,15 +222,15 @@ class _TopupScreenState extends ConsumerState<TopupScreen> {
 
   Widget _amountSection(Player me) {
     final items = [
-      (fmtInt(Canon.monthlyDues), 'Quỹ tháng 11', null),
-      (fmtInt(ref.read(tonightSessionProvider).feePerPerson(8)), 'Buổi tối nay', null),
-      ('Tuỳ chọn', 'Nhập số tiền', Symbols.edit_rounded),
+      (fmtInt(Canon.monthlyDues), context.l10n.topupPurposeMonthly(11), null),
+      (fmtInt(ref.read(tonightSessionProvider).feePerPerson(8)), context.l10n.topupPurposeTonight, null),
+      (context.l10n.commonOptions, context.l10n.topupEnterAmount, Symbols.edit_rounded),
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SectionHeader(
-          title: 'Bạn nạp cho khoản nào?',
+          title: context.l10n.topupWhichPurpose,
           trailing: Text(me.name, style: AppText.small),
         ),
         Row(
@@ -307,11 +310,11 @@ class _TopupScreenState extends ConsumerState<TopupScreen> {
                           keyboardType: TextInputType.number,
                           onChanged: _onCustom,
                           style: AppText.num(18),
-                          decoration: const InputDecoration(prefixIcon: Icon(Symbols.payments_rounded), hintText: 'Nhập số tiền, ví dụ 200.000'),
+                          decoration: InputDecoration(prefixIcon: const Icon(Symbols.payments_rounded), hintText: context.l10n.topupCustomHint),
                         ),
                       ),
                       const SizedBox(height: 6),
-                      Text('Tối thiểu 10.000 ₫. Số tiền được tự định dạng.', style: AppText.small),
+                      Text(context.l10n.topupCustomHelper, style: AppText.small),
                     ],
                   ),
                 ),
@@ -323,16 +326,16 @@ class _TopupScreenState extends ConsumerState<TopupScreen> {
   Widget _waiting(String mm, String ss) => Column(
     key: const ValueKey('wait'),
     children: [
-      const Row(
+      Row(
         children: [
-          RallyChip(label: 'VietQR', tone: ChipTone.ink),
-          SizedBox(width: 6),
-          RallyChip(label: 'napas 247', tone: ChipTone.court),
-          Spacer(),
+          const RallyChip(label: 'VietQR', tone: ChipTone.ink),
+          const SizedBox(width: 6),
+          const RallyChip(label: 'napas 247', tone: ChipTone.court),
+          const Spacer(),
           RallyChip(
-            label: 'Chờ chuyển khoản',
+            label: context.l10n.topupWaitingTransfer,
             tone: ChipTone.gold,
-            leading: TightLiveDot(color: AppColors.gold600),
+            leading: const TightLiveDot(color: AppColors.gold600),
           ),
         ],
       ),
@@ -348,7 +351,7 @@ class _TopupScreenState extends ConsumerState<TopupScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('Mã hết hạn sau', style: AppText.small.copyWith(fontWeight: FontWeight.w600)),
+              Text(context.l10n.topupExpiresIn, style: AppText.small.copyWith(fontWeight: FontWeight.w600)),
               Text('$mm:$ss', style: AppText.num(26, height: 28 / 26)),
             ],
           ),
@@ -362,7 +365,7 @@ class _TopupScreenState extends ConsumerState<TopupScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text('Số tiền', style: AppText.small.copyWith(fontWeight: FontWeight.w600)),
+                Text(context.l10n.topupAmount, style: AppText.small.copyWith(fontWeight: FontWeight.w600)),
                 Text(
                   fmtMoney(_amount),
                   style: AppText.num(20, height: 28 / 20, color: AppColors.court600),
@@ -377,9 +380,9 @@ class _TopupScreenState extends ConsumerState<TopupScreen> {
         TextSpan(
           style: AppText.small,
           children: [
-            const TextSpan(text: 'Mở app ngân hàng bất kỳ, chọn '),
-            TextSpan(text: 'Quét mã QR', style: AppText.smallStrong),
-            const TextSpan(text: '. Thông tin bên dưới sẽ tự điền.'),
+            TextSpan(text: context.l10n.topupScanPrefix),
+            TextSpan(text: context.l10n.topupScanQr, style: AppText.smallStrong),
+            TextSpan(text: context.l10n.topupScanSuffix),
           ],
         ),
         textAlign: TextAlign.center,
@@ -394,28 +397,28 @@ class _TopupScreenState extends ConsumerState<TopupScreen> {
       children: [
         const DrawnCheck(),
         const SizedBox(height: 12),
-        Text('VIETINBANK ĐÃ BÁO CÓ', style: AppText.micro.copyWith(color: AppColors.limeText, letterSpacing: .8)),
+        Text(context.l10n.topupBankConfirmed('VIETINBANK'), style: AppText.micro.copyWith(color: AppColors.limeText, letterSpacing: .8)),
         const SizedBox(height: 4),
         Text.rich(
           TextSpan(
             style: AppText.h1,
             children: [
-              const TextSpan(text: 'Đã nhận '),
+              TextSpan(text: context.l10n.topupReceivedPrefix),
               TextSpan(text: fmtMoney(_amount), style: AppText.num(26)),
             ],
           ),
         ),
         const SizedBox(height: 4),
-        Text('$_purpose · ${me.name} · khớp nội dung ${FundMock.topupCode}', style: AppText.small, textAlign: TextAlign.center),
+        Text(context.l10n.topupSuccessLine(_purposeLabel(context.l10n), me.name, FundMock.topupCode), style: AppText.small, textAlign: TextAlign.center),
         const SizedBox(height: 16),
         RallyCard(
           tone: CardTone.soft,
           child: Column(
             children: [
-              _kv('Thời điểm', Text(_doneTime, style: AppText.num(12.5))),
+              _kv(context.l10n.topupTime, Text(_doneTime, style: AppText.num(12.5))),
               const SizedBox(height: 6),
               _kv(
-                'Vào tài khoản',
+                context.l10n.topupToAccount,
                 Text.rich(
                   TextSpan(
                     style: AppText.smallStrong.copyWith(fontSize: 12.5),
@@ -427,7 +430,7 @@ class _TopupScreenState extends ConsumerState<TopupScreen> {
                 ),
               ),
               const SizedBox(height: 6),
-              _kv('Ghi sổ quỹ', Text('Đã đối soát tự động', style: AppText.smallStrong.copyWith(fontSize: 12.5, color: AppColors.court600))),
+              _kv(context.l10n.topupLedger, Text(context.l10n.topupAutoReconciled, style: AppText.smallStrong.copyWith(fontSize: 12.5, color: AppColors.court600))),
             ],
           ),
         ),
@@ -470,7 +473,7 @@ class _TopupScreenState extends ConsumerState<TopupScreen> {
           // `.btn-ink` with a lime icon (`ms text-lime-400`), which RallyButton cannot tint separately.
           ? Semantics(
               button: true,
-              label: 'Chép',
+              label: context.l10n.topupCopy,
               child: PressScale(
                 scale: .97,
                 onTap: () {
@@ -486,14 +489,14 @@ class _TopupScreenState extends ConsumerState<TopupScreen> {
                     children: [
                       const Icon(Symbols.content_copy_rounded, size: 18, color: AppColors.lime400),
                       const SizedBox(width: 6),
-                      Text('Chép', style: AppText.button.copyWith(fontSize: 13, color: Colors.white)),
+                      Text(context.l10n.topupCopy, style: AppText.button.copyWith(fontSize: 13, color: Colors.white)),
                     ],
                   ),
                 ),
               ),
             )
           : RallyButton(
-              label: 'Chép',
+              label: context.l10n.topupCopy,
               icon: Symbols.content_copy_rounded,
               size: ButtonSize.sm,
               variant: ButtonVariant.ghost,
@@ -511,24 +514,24 @@ class _TopupScreenState extends ConsumerState<TopupScreen> {
           row(
             divider: false,
             leading: const IconTile(icon: Symbols.account_balance_rounded, bg: AppColors.court100, fg: AppColors.court600),
-            label: 'Ngân hàng',
+            label: context.l10n.topupBank,
             value: Text('VietinBank', style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w700)),
-            trailing: const RallyChip(label: 'Tài khoản thật của CLB'),
+            trailing: RallyChip(label: context.l10n.topupRealAccount),
           ),
           row(
-            label: 'Số tài khoản',
+            label: context.l10n.topupAccountNo,
             value: Text(FundMock.bankAccountDisplay, style: AppText.num(18).copyWith(letterSpacing: .5)),
-            trailing: copyBtn(FundMock.bankAccountNo, 'Đã sao chép số tài khoản •••• 8012'),
+            trailing: copyBtn(FundMock.bankAccountNo, context.l10n.topupAccountNoCopied('•••• 8012')),
           ),
           row(
-            label: 'Chủ tài khoản',
+            label: context.l10n.topupAccountHolder,
             value: Text(Canon.bankHolder, style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w700)),
             trailing: const Icon(Symbols.verified_rounded, fill: 1, color: AppColors.court600),
           ),
           row(
-            label: 'Số tiền',
+            label: context.l10n.topupAmount,
             value: Text(fmtMoney(_amount), style: AppText.num(17)),
-            trailing: copyBtn('$_amount', 'Đã sao chép số tiền'),
+            trailing: copyBtn('$_amount', context.l10n.topupAmountCopied),
           ),
           row(
             label: '',
@@ -539,9 +542,9 @@ class _TopupScreenState extends ConsumerState<TopupScreen> {
                   TextSpan(
                     style: AppText.small,
                     children: [
-                      const TextSpan(text: 'Nội dung chuyển khoản '),
+                      TextSpan(text: context.l10n.topupTransferNote),
                       TextSpan(
-                        text: '(bắt buộc)',
+                        text: context.l10n.topupRequired,
                         style: AppText.smallStrong.copyWith(color: AppColors.coral600),
                       ),
                     ],
@@ -561,7 +564,7 @@ class _TopupScreenState extends ConsumerState<TopupScreen> {
                 ),
               ],
             ),
-            trailing: copyBtn(FundMock.topupCode, 'Đã sao chép nội dung ${FundMock.topupCode}', ink: true),
+            trailing: copyBtn(FundMock.topupCode, context.l10n.topupNoteCopied(FundMock.topupCode), ink: true),
           ),
           Container(
             padding: const EdgeInsets.all(12),
@@ -576,17 +579,17 @@ class _TopupScreenState extends ConsumerState<TopupScreen> {
                     TextSpan(
                       style: AppText.body.copyWith(fontSize: 12.5, height: 18 / 12.5),
                       children: [
-                        const TextSpan(text: 'Mã '),
+                        TextSpan(text: context.l10n.topupCodePrefix),
                         TextSpan(
                           text: code[1],
                           style: const TextStyle(fontWeight: FontWeight.w700),
                         ),
-                        const TextSpan(text: ' chỉ dùng cho '),
-                        const TextSpan(
-                          text: 'lần nạp này',
-                          style: TextStyle(fontWeight: FontWeight.w700),
+                        TextSpan(text: context.l10n.topupCodeOnlyFor),
+                        TextSpan(
+                          text: context.l10n.topupThisTopup,
+                          style: const TextStyle(fontWeight: FontWeight.w700),
                         ),
-                        const TextSpan(text: ' và hết hạn sau 15 phút. Giữ nguyên nội dung để hệ thống khớp biến động với khoản nạp của bạn.'),
+                        TextSpan(text: context.l10n.topupCodeExpiry),
                       ],
                     ),
                   ),

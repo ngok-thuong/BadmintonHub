@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/mock/canon.dart';
 import '../../../core/ui/ui.dart';
+import '../../../l10n/l10n.dart';
 import '../data/feed_mock.dart';
 import 'widgets/feed_comments.dart';
 import 'widgets/feed_parts.dart';
@@ -63,7 +64,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
   void _send() {
     final txt = _input.text.trim();
     if (txt.isEmpty) return;
-    final c = FeedComment(authorId: Canon.me.id, time: 'Vừa xong', text: txt, likes: 0);
+    final c = FeedComment(authorId: Canon.me.id, time: context.l10n.postJustNow, text: txt, likes: 0);
     setState(() {
       if (_replyTo != null) {
         _replyTo!.replies.add(c);
@@ -110,7 +111,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            FeedAuthorRow(player: author, nameSize: 14.5, gap: 12, meta: 'Hôm nay 18:52 · ${post.type.label} · Thành viên CLB', chips: feedRoleChips(author, withElo: true)),
+            FeedAuthorRow(player: author, nameSize: 14.5, gap: 12, meta: context.l10n.postDetailMeta('${context.l10n.commonToday} 18:52', post.type.label), chips: feedRoleChips(context, author, withElo: true)),
             const SizedBox(height: 12),
             FeedRichText(
               post.body,
@@ -124,9 +125,9 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
               children: [
                 const Text('👍🔥🏸', style: TextStyle(fontSize: 15, height: 1)),
                 const SizedBox(width: 6),
-                _Bumping(value: post.reactions + (_mine != null ? 1 : 0), suffix: ' lượt thích'),
+                _Bumping(value: post.reactions + (_mine != null ? 1 : 0), suffix: context.l10n.postLikesSuffix),
                 const Spacer(),
-                _Bumping(value: _count, suffix: ' bình luận', key: ValueKey('c$_bump')),
+                _Bumping(value: _count, suffix: context.l10n.postCommentsSuffix, key: ValueKey('c$_bump')),
               ],
             ),
             const SizedBox(height: 12),
@@ -149,7 +150,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
           children: [
             Row(
               children: [
-                Text('Bình luận', style: AppText.section),
+                Text(context.l10n.postComments, style: AppText.section),
                 const SizedBox(width: 6),
                 RallyChip(label: '$_count')
                     .animate(key: ValueKey('chip$_bump'), autoPlay: _bump > 0, value: _bump > 0 ? 0 : 1)
@@ -179,17 +180,17 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
     ];
     return RallyPage(
       appBar: RallyAppBar(
-        kicker: 'Bảng tin · Smashers Q7',
-        title: 'Bài viết',
+        kicker: context.l10n.postDetailKicker('Smashers Q7'),
+        title: context.l10n.postDetailTitle,
         showBack: true,
         onBack: () => context.canPop() ? context.pop() : context.go('/clubs/smashers-q7/feed'),
         actions: [
           RallyIconButton(
             icon: Symbols.ios_share_rounded,
-            tooltip: 'Chia sẻ',
-            onPressed: () => showRallyToast(context, 'Đã sao chép liên kết bài viết', icon: Symbols.link_rounded),
+            tooltip: context.l10n.commonShare,
+            onPressed: () => showRallyToast(context, context.l10n.feedLinkCopied, icon: Symbols.link_rounded),
           ),
-          FeedMoreButton(actions: 'Lưu · Ẩn · Báo cáo'),
+          FeedMoreButton(actions: context.l10n.feedMoreActionsOther),
         ],
       ),
       bottomBar: _CommentComposer(controller: _input, focus: _focus, replyName: _replyName, onCancelReply: _cancelReply, onSend: _send, sent: _sent),
@@ -229,7 +230,7 @@ class _SortSeg extends StatelessWidget {
         ),
         Row(
           children: [
-            for (final (s, l) in const [(_Sort.top, 'Nổi bật'), (_Sort.latest, 'Mới nhất')])
+            for (final (s, l) in [(_Sort.top, context.l10n.postSortTop), (_Sort.latest, context.l10n.postSortLatest)])
               Expanded(
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
@@ -352,7 +353,7 @@ class _CommentComposer extends StatelessWidget {
                               TextSpan(
                                 style: AppText.small,
                                 children: [
-                                  const TextSpan(text: 'Đang trả lời '),
+                                  TextSpan(text: context.l10n.postReplyingTo),
                                   TextSpan(text: replyName, style: AppText.smallStrong),
                                 ],
                               ),
@@ -383,7 +384,7 @@ class _CommentComposer extends StatelessWidget {
                       onSubmitted: (_) => onSend(),
                       style: AppText.body,
                       decoration: InputDecoration(
-                        hintText: 'Viết bình luận…',
+                        hintText: context.l10n.postCommentHint,
                         counterText: '',
                         isDense: true,
                         filled: true,

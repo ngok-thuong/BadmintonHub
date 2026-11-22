@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/mock/canon.dart';
 import '../../../core/mock/providers.dart';
 import '../../../core/ui/ui.dart';
+import '../../../l10n/l10n.dart';
 import '../data/profile_mock.dart';
 import 'widgets/account_sheets.dart';
 import 'widgets/rich_segmented.dart';
@@ -20,8 +21,8 @@ class SettingsScreen extends ConsumerStatefulWidget {
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   final _noti = [true, true, false];
   bool _discover = true;
-  String _remind = '2 giờ';
-  String _eloVis = 'Thành viên CLB';
+  String? _remind; // null → default (2 giờ)
+  String? _eloVis; // null → default (Thành viên CLB)
   String _theme = 'light';
 
   void _toast(String m, IconData i) => showRallyToast(context, m, icon: i);
@@ -66,7 +67,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 padding: const EdgeInsets.all(14),
                 onTap: () {
                   onPick(o.$1);
-                  _toast('Đã lưu: ${o.$1}', Symbols.check_circle_rounded);
+                  _toast(context.l10n.settingsSaved(o.$1), Symbols.check_circle_rounded);
                   Future.delayed(const Duration(milliseconds: 220), () {
                     if (ctx.mounted) Navigator.pop(ctx);
                   });
@@ -91,16 +92,19 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final me = ref.watch(meProvider);
-    const notiMeta = [
-      (Symbols.sports_tennis_rounded, AppColors.court100, AppColors.court600, 'Buổi & trận đấu', 'Slot trống, ghép cặp, kết quả & Elo'),
-      (Symbols.account_balance_wallet_rounded, AppColors.gold100, AppColors.goldText, 'Quỹ & thanh toán', 'Nhắc đóng quỹ, phiếu chi được duyệt'),
-      (Symbols.forum_rounded, AppColors.court100, AppColors.court600, 'Bảng tin CLB', 'Bài mới, nhắc tên, bình luận'),
+    final l = context.l10n;
+    final remind = _remind ?? l.settingsRemind2h;
+    final eloVis = _eloVis ?? l.settingsEloVisMembers;
+    final notiMeta = [
+      (Symbols.sports_tennis_rounded, AppColors.court100, AppColors.court600, l.settingsNotiSessions, l.settingsNotiSessionsSub),
+      (Symbols.account_balance_wallet_rounded, AppColors.gold100, AppColors.goldText, l.settingsNotiFund, l.settingsNotiFundSub),
+      (Symbols.forum_rounded, AppColors.court100, AppColors.court600, l.settingsNotiFeed, l.settingsNotiFeedSub),
     ];
     final sections = <Widget>[
       _accountCard(me),
       _group(
-        'Thông báo',
-        trailing: Text('Đã bật ${_noti.where((e) => e).length}/3', style: AppText.num(11, color: AppColors.court600)),
+        l.commonNotifications,
+        trailing: Text(l.settingsNotiEnabledCount(_noti.where((e) => e).length), style: AppText.num(11, color: AppColors.court600)),
         [
           for (var i = 0; i < 3; i++)
             SettingRow(
@@ -118,38 +122,38 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             icon: Symbols.alarm_rounded,
             bg: AppColors.court100,
             fg: AppColors.court600,
-            title: 'Nhắc trước giờ đấu',
-            trailing: _val(_remind, chip: true),
-            onTap: () => _options('Nhắc trước giờ đấu', 'Áp dụng cho mọi buổi bạn đã đăng ký', [
-              ('30 phút', null, null, null, null),
-              ('1 giờ', null, null, null, null),
-              ('2 giờ', null, null, null, null),
-              ('4 giờ', null, null, null, 'trùng hạn huỷ miễn phí'),
-            ], _remind, (v) => setState(() => _remind = v)),
+            title: l.settingsRemindTitle,
+            trailing: _val(remind, chip: true),
+            onTap: () => _options(l.settingsRemindTitle, l.settingsRemindSub, [
+              (l.settingsRemind30m, null, null, null, null),
+              (l.settingsRemind1h, null, null, null, null),
+              (l.settingsRemind2h, null, null, null, null),
+              (l.settingsRemind4h, null, null, null, l.settingsRemind4hNote),
+            ], remind, (v) => setState(() => _remind = v)),
           ),
         ],
       ),
-      _group('Quyền riêng tư', [
+      _group(l.settingsPrivacy, [
         SettingRow(
           tileSize: 36,
           icon: Symbols.workspace_premium_rounded,
           bg: AppColors.ink100,
           fg: AppColors.ink700,
-          title: 'Ai xem được Elo của tôi',
-          trailing: _val(_eloVis),
-          onTap: () => _options('Ai xem được Elo của tôi', 'BXH trong CLB luôn hiện Elo của thành viên', [
-            ('Mọi người', Symbols.public_rounded, AppColors.court100, AppColors.court600, null),
-            ('Thành viên CLB', Symbols.groups_rounded, AppColors.lime100, AppColors.limeText, null),
-            ('Chỉ mình tôi', Symbols.lock_rounded, AppColors.ink100, AppColors.ink700, null),
-          ], _eloVis, (v) => setState(() => _eloVis = v)),
+          title: l.settingsEloVisTitle,
+          trailing: _val(eloVis),
+          onTap: () => _options(l.settingsEloVisTitle, l.settingsEloVisSub, [
+            (l.settingsEloVisEveryone, Symbols.public_rounded, AppColors.court100, AppColors.court600, null),
+            (l.settingsEloVisMembers, Symbols.groups_rounded, AppColors.lime100, AppColors.limeText, null),
+            (l.settingsEloVisOnlyMe, Symbols.lock_rounded, AppColors.ink100, AppColors.ink700, null),
+          ], eloVis, (v) => setState(() => _eloVis = v)),
         ),
         SettingRow(
           tileSize: 36,
           icon: Symbols.person_search_rounded,
           bg: AppColors.ink100,
           fg: AppColors.ink700,
-          title: 'Hiện tôi trong tìm kiếm',
-          subtitle: 'Cho người khác tìm & mời vào kèo',
+          title: l.settingsDiscoverTitle,
+          subtitle: l.settingsDiscoverSub,
           onTap: () => _setDiscover(!_discover),
           trailing: RallyToggle(value: _discover, onChanged: _setDiscover),
         ),
@@ -158,29 +162,29 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           icon: Symbols.group_add_rounded,
           bg: AppColors.ink100,
           fg: AppColors.ink700,
-          title: 'Cho phép mời vào CLB',
-          trailing: _val('Mọi người'),
-          onTap: () => _toast('Hiện mọi người đều có thể mời bạn vào CLB', Symbols.group_add_rounded),
+          title: l.settingsAllowInvite,
+          trailing: _val(l.settingsEloVisEveryone),
+          onTap: () => _toast(l.settingsAllowInviteToast, Symbols.group_add_rounded),
         ),
         SettingRow(
           tileSize: 36,
           icon: Symbols.block_rounded,
           bg: AppColors.ink100,
           fg: AppColors.ink700,
-          title: 'Danh sách chặn',
-          trailing: const Row(mainAxisSize: MainAxisSize.min, children: [RallyChip(label: '0 người'), SizedBox(width: 2), Icon(Symbols.chevron_right_rounded, size: 18, color: AppColors.ink300)]),
-          onTap: () => _toast('Bạn chưa chặn ai', Symbols.block_rounded),
+          title: l.settingsBlockList,
+          trailing: Row(mainAxisSize: MainAxisSize.min, children: [RallyChip(label: l.settingsBlockedCount), const SizedBox(width: 2), const Icon(Symbols.chevron_right_rounded, size: 18, color: AppColors.ink300)]),
+          onTap: () => _toast(l.settingsNoBlocked, Symbols.block_rounded),
         ),
       ]),
-      _group('Ứng dụng', [
+      _group(l.settingsApp, [
         SettingRow(
           tileSize: 36,
           icon: Symbols.language_rounded,
           bg: AppColors.lime100,
           fg: AppColors.limeText,
-          title: 'Ngôn ngữ',
-          trailing: _val('Tiếng Việt', color: AppColors.ink900),
-          onTap: () => _toast('Bản tiếng Anh sẽ có ở bản sau', Symbols.translate_rounded),
+          title: l.profileLanguage,
+          trailing: _val(l.settingsLanguageValue, color: AppColors.ink900),
+          onTap: () => _toast(l.accountEnglishLater, Symbols.translate_rounded),
         ),
         Container(
           padding: const EdgeInsets.symmetric(vertical: 12),
@@ -191,23 +195,23 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('Giao diện', style: AppText.bodyStrong.copyWith(fontSize: 14, fontWeight: FontWeight.w700)),
-                  Text('Nền sáng như sân trong nhà', style: AppText.small),
+                  Text(l.settingsTheme, style: AppText.bodyStrong.copyWith(fontSize: 14, fontWeight: FontWeight.w700)),
+                  Text(l.settingsThemeSub, style: AppText.small),
                 ]),
               ),
             ]),
             const SizedBox(height: 10),
             RichSegmented<String>(
               items: [
-                const SegItem('light', 'Sáng', icon: Symbols.light_mode_rounded),
-                const SegItem('system', 'Theo hệ thống', icon: Symbols.brightness_auto_rounded),
-                SegItem('dark', 'Tối', icon: Symbols.dark_mode_rounded, disabled: true, trailing: _soonChip()),
+                SegItem('light', l.settingsThemeLight, icon: Symbols.light_mode_rounded),
+                SegItem('system', l.settingsThemeSystem, icon: Symbols.brightness_auto_rounded),
+                SegItem('dark', l.settingsThemeDark, icon: Symbols.dark_mode_rounded, disabled: true, trailing: _soonChip()),
               ],
               value: _theme,
               onChanged: (v) {
                 if (v == _theme) return;
                 setState(() => _theme = v);
-                _toast(v == 'system' ? 'Theo hệ thống: nền sáng, tự đổi khi có giao diện tối' : 'Đã chọn giao diện Sáng', Symbols.contrast_rounded);
+                _toast(v == 'system' ? l.settingsThemeSystemToast : l.settingsThemeLightToast, Symbols.contrast_rounded);
               },
             ),
           ]),
@@ -217,42 +221,42 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           icon: Symbols.payments_rounded,
           bg: AppColors.court100,
           fg: AppColors.court600,
-          title: 'Đơn vị tiền tệ',
+          title: l.settingsCurrency,
           trailing: _val('VND (₫)', color: AppColors.ink900, num: true),
-          onTap: () => _toast('App chỉ dùng VND (₫)', Symbols.payments_rounded),
+          onTap: () => _toast(l.settingsCurrencyToast, Symbols.payments_rounded),
         ),
       ]),
-      _group('Hỗ trợ', [
-        for (final s in const [
-          (Symbols.help_center_rounded, 'Trung tâm trợ giúp', 'Trung tâm trợ giúp sẽ có ở bản sau'),
-          (Symbols.bug_report_rounded, 'Báo lỗi hoặc góp ý', 'Cảm ơn bạn! Form góp ý sẽ có ở bản sau'),
-          (Symbols.description_rounded, 'Điều khoản sử dụng', 'Điều khoản sử dụng sẽ có ở bản sau'),
-          (Symbols.shield_rounded, 'Chính sách quyền riêng tư', 'Chính sách quyền riêng tư sẽ có ở bản sau'),
+      _group(l.settingsSupport, [
+        for (final s in [
+          (Symbols.help_center_rounded, l.settingsHelpCenter, l.settingsHelpCenterToast),
+          (Symbols.bug_report_rounded, l.settingsFeedback, l.settingsFeedbackToast),
+          (Symbols.description_rounded, l.settingsTerms, l.settingsTermsToast),
+          (Symbols.shield_rounded, l.settingsPrivacyPolicy, l.settingsPrivacyPolicyToast),
         ])
           SettingRow(tileSize: 36, icon: s.$1, bg: AppColors.ink100, fg: AppColors.ink700, title: s.$2, onTap: () => _toast(s.$3, s.$1)),
         Container(
           padding: const EdgeInsets.symmetric(vertical: 12),
           decoration: const BoxDecoration(border: Border(top: BorderSide(color: AppColors.ink100))),
-          child: Row(children: [Expanded(child: Text('Phiên bản ứng dụng', style: AppText.small)), Text('bản prototype 0.1', style: AppText.num(12, color: AppColors.muted, weight: FontWeight.w600))]),
+          child: Row(children: [Expanded(child: Text(l.settingsAppVersion, style: AppText.small)), Text(l.settingsAppVersionValue, style: AppText.num(12, color: AppColors.muted, weight: FontWeight.w600))]),
         ),
       ]),
-      _group('Tài khoản', color: AppColors.coral600, [
+      _group(l.settingsAccount, color: AppColors.coral600, [
         SettingRow(
           tileSize: 36,
           icon: Symbols.logout_rounded,
           bg: AppColors.ink100,
           fg: AppColors.ink700,
-          title: 'Đăng xuất',
-          onTap: () => showLogoutSheet(context, subtitle: 'Slot của bạn ở buổi tối nay vẫn được giữ.', ink: true),
+          title: l.profileLogout,
+          onTap: () => showLogoutSheet(context, subtitle: l.settingsLogoutSubtitle, ink: true),
         ),
         SettingRow(
           tileSize: 36,
           icon: Symbols.delete_forever_rounded,
           bg: AppColors.coral100,
           fg: AppColors.coral600,
-          title: 'Xoá tài khoản',
+          title: l.settingsDeleteAccount,
           titleColor: AppColors.coral600,
-          subtitle: 'Xoá vĩnh viễn hồ sơ, lịch sử trận và Elo',
+          subtitle: l.settingsDeleteAccountSub,
           trailing: const Icon(Symbols.chevron_right_rounded, size: 18, color: AppColors.coral200),
           onTap: () => _deleteSheet(me),
         ),
@@ -261,10 +265,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     return RallyPage(
       appBar: RallyAppBar(
         kicker: 'SmashClub',
-        title: 'Cài đặt',
+        title: l.profileSettings,
         showBack: true,
         onBack: () => context.canPop() ? context.pop() : context.go('/me'),
-        actions: [RallyIconButton(icon: Symbols.help_outline_rounded, tooltip: 'Trợ giúp', onPressed: () => _toast('Trung tâm trợ giúp sẽ có ở bản sau', Symbols.help_rounded))],
+        actions: [RallyIconButton(icon: Symbols.help_outline_rounded, tooltip: l.settingsHelpTooltip, onPressed: () => _toast(l.settingsHelpCenterToast, Symbols.help_rounded))],
       ),
       children: [
         for (var i = 0; i < sections.length; i++)
@@ -273,22 +277,22 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
   }
 
-  static Widget _soonChip() => Container(
+  Widget _soonChip() => Container(
         height: 18,
         padding: const EdgeInsets.symmetric(horizontal: 6),
         alignment: Alignment.center,
         decoration: BoxDecoration(color: AppColors.gold100, borderRadius: BorderRadius.circular(99)),
-        child: Text('Sắp có', style: AppText.smallStrong.copyWith(fontSize: 9.5, height: 1, color: AppColors.goldText)),
+        child: Text(context.l10n.settingsSoon, style: AppText.smallStrong.copyWith(fontSize: 9.5, height: 1, color: AppColors.goldText)),
       );
 
   void _setNoti(int i, bool v) {
     setState(() => _noti[i] = v);
-    _toast(v ? 'Đã bật thông báo' : 'Đã tắt thông báo', v ? Symbols.notifications_active_rounded : Symbols.notifications_off_rounded);
+    _toast(v ? context.l10n.profileNotiOn : context.l10n.profileNotiOff, v ? Symbols.notifications_active_rounded : Symbols.notifications_off_rounded);
   }
 
   void _setDiscover(bool v) {
     setState(() => _discover = v);
-    _toast(v ? 'Người khác có thể tìm thấy bạn' : 'Bạn đã ẩn khỏi tìm kiếm', v ? Symbols.visibility_rounded : Symbols.visibility_off_rounded);
+    _toast(v ? context.l10n.settingsDiscoverOn : context.l10n.settingsDiscoverOff, v ? Symbols.visibility_rounded : Symbols.visibility_off_rounded);
   }
 
   // `.card.court-lines` + `active:scale-[.99]`
@@ -343,7 +347,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 10),
             decoration: BoxDecoration(color: AppColors.court100, borderRadius: BorderRadius.circular(99)),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Text('Sửa hồ sơ', style: AppText.smallStrong.copyWith(fontSize: 13, color: AppColors.court700)),
+              Text(context.l10n.profileEdit, style: AppText.smallStrong.copyWith(fontSize: 13, color: AppColors.court700)),
               const SizedBox(width: 4),
               const Icon(Symbols.chevron_right_rounded, size: 18, color: AppColors.court700),
             ]),
@@ -357,8 +361,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   void _deleteSheet(Player me) => showRallySheet<void>(
         context,
-        title: 'Xoá tài khoản ${me.name}',
-        subtitle: 'Không thể hoàn tác',
+        title: context.l10n.settingsDeleteTitle(me.name),
+        subtitle: context.l10n.settingsDeleteIrreversible,
         child: _DeleteAccount(clubs: [Canon.smashers, Canon.phuMyHung]),
       );
 }
@@ -391,9 +395,9 @@ class _DeleteAccountState extends State<_DeleteAccount> {
               const SizedBox(width: 8),
               Expanded(
                 child: Text.rich(TextSpan(style: AppText.body.copyWith(fontSize: 12.5), children: [
-                  const TextSpan(text: 'Bạn đang giữ vai trò quản trị ở '),
-                  TextSpan(text: '${widget.clubs.length} CLB', style: const TextStyle(fontWeight: FontWeight.w700)),
-                  const TextSpan(text: '. Hãy chuyển giao trước khi xoá:'),
+                  TextSpan(text: context.l10n.settingsDeleteAdminPrefix),
+                  TextSpan(text: context.l10n.settingsDeleteAdminClubs(widget.clubs.length), style: const TextStyle(fontWeight: FontWeight.w700)),
+                  TextSpan(text: context.l10n.settingsDeleteAdminSuffix),
                 ])),
               ),
             ]),
@@ -422,10 +426,10 @@ class _DeleteAccountState extends State<_DeleteAccount> {
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                           Text(c.name, style: AppText.label),
-                          Text('${c.myRole.label} · ${c.members} thành viên', style: AppText.small.copyWith(fontSize: 11.5)),
+                          Text(context.l10n.settingsClubRoleMembers(c.myRole.label, c.members), style: AppText.small.copyWith(fontSize: 11.5)),
                         ]),
                       ),
-                      Text('Chuyển giao', style: AppText.smallStrong.copyWith(color: AppColors.court600)),
+                      Text(context.l10n.settingsTransfer, style: AppText.smallStrong.copyWith(color: AppColors.court600)),
                       const Icon(Symbols.chevron_right_rounded, size: 18, color: AppColors.court600),
                     ]),
                   ),
@@ -437,9 +441,9 @@ class _DeleteAccountState extends State<_DeleteAccount> {
         ),
         const SizedBox(height: 12),
         for (final l in [
-          (Symbols.close_rounded, AppColors.coral500, 'Xoá hồ sơ, Elo 1.420 và lịch sử 16 trận tháng 11'),
-          (Symbols.close_rounded, AppColors.coral500, 'Rời mọi CLB, huỷ slot buổi tối nay'),
-          (Symbols.info_rounded, AppColors.ink400, 'Sổ quỹ CLB vẫn giữ các giao dịch của bạn để đối soát'),
+          (Symbols.close_rounded, AppColors.coral500, context.l10n.settingsDeleteEffect1),
+          (Symbols.close_rounded, AppColors.coral500, context.l10n.settingsDeleteEffect2),
+          (Symbols.info_rounded, AppColors.ink400, context.l10n.settingsDeleteEffect3),
         ])
           Padding(
             padding: const EdgeInsets.only(bottom: 4),
@@ -451,8 +455,8 @@ class _DeleteAccountState extends State<_DeleteAccount> {
           ),
         const SizedBox(height: 12),
         Row(children: [
-          Expanded(child: Text.rich(TextSpan(style: AppText.label, children: [const TextSpan(text: 'Gõ '), TextSpan(text: 'XOÁ', style: AppText.label.copyWith(color: AppColors.coral600)), const TextSpan(text: ' để xác nhận')]))),
-          Text('bắt buộc', style: AppText.small),
+          Expanded(child: Text.rich(TextSpan(style: AppText.label, children: [TextSpan(text: context.l10n.settingsDeleteTypePrefix), TextSpan(text: context.l10n.settingsDeleteConfirmWord, style: AppText.label.copyWith(color: AppColors.coral600)), TextSpan(text: context.l10n.settingsDeleteTypeSuffix)]))),
+          Text(context.l10n.settingsRequired, style: AppText.small),
         ]),
         const SizedBox(height: 6),
         TextField(
@@ -461,18 +465,18 @@ class _DeleteAccountState extends State<_DeleteAccount> {
           textCapitalization: TextCapitalization.characters,
           style: AppText.bodyStrong.copyWith(letterSpacing: 2),
           decoration: InputDecoration(
-            hintText: 'XOÁ',
+            hintText: context.l10n.settingsDeleteConfirmWord,
             suffixIcon: _ok ? const Icon(Symbols.check_circle_rounded, fill: 1, color: AppColors.coral500) : null,
           ),
-          onChanged: (v) => setState(() => _ok = v.trim().toUpperCase() == 'XOÁ'),
+          onChanged: (v) => setState(() => _ok = v.trim().toUpperCase() == context.l10n.settingsDeleteConfirmWord),
         ),
         const SizedBox(height: 16),
         Row(children: [
-          Expanded(child: RallyButton(label: 'Huỷ', variant: ButtonVariant.ghost, onPressed: () => Navigator.pop(context))),
+          Expanded(child: RallyButton(label: context.l10n.commonCancel, variant: ButtonVariant.ghost, onPressed: () => Navigator.pop(context))),
           const SizedBox(width: 8),
           Expanded(
             child: RallyButton(
-              label: 'Xoá vĩnh viễn',
+              label: context.l10n.settingsDeleteForever,
               icon: Symbols.delete_rounded,
               variant: ButtonVariant.danger,
               onPressed: _ok
@@ -480,7 +484,7 @@ class _DeleteAccountState extends State<_DeleteAccount> {
                       final router = GoRouter.of(context);
                       final messengerCtx = Navigator.of(context, rootNavigator: true).context;
                       Navigator.pop(context);
-                      showRallyToast(messengerCtx, 'Đã xoá tài khoản. Hẹn gặp lại!', icon: Symbols.delete_forever_rounded);
+                      showRallyToast(messengerCtx, context.l10n.settingsDeletedToast, icon: Symbols.delete_forever_rounded);
                       Future.delayed(const Duration(milliseconds: 700), () => router.go('/splash'));
                     }
                   : null,

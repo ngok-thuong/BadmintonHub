@@ -14,6 +14,7 @@ import '../../../core/ui/ui.dart';
 import '../data/invite_mock.dart';
 import 'widgets/invite_code_field.dart';
 import 'widgets/scan_viewfinder.dart';
+import 'package:badminton_hub/l10n/l10n.dart';
 
 enum _Status { opening, simulated, detecting, locked }
 
@@ -30,7 +31,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
   final _timers = <Timer>[];
   _Status _status = _Status.opening;
   CodeFieldState _codeState = CodeFieldState.idle;
-  String _msg = 'Không có chữ O, I, số 0, 1';
+  String? _msg; // null → l10n.scanCodeHint
   Color? _msgColor;
   InviteTarget? _locked;
   String? _simLink;
@@ -65,7 +66,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
   void _handle(String text) {
     final target = ref.read(inviteLookupProvider)(text);
     if (target == null) {
-      showRallyToast(context, 'QR không thuộc SmashClub', icon: Symbols.qr_code_2_rounded);
+      showRallyToast(context, context.l10n.scanNotSmashClub, icon: Symbols.qr_code_2_rounded);
       HapticFeedback.heavyImpact();
       setState(() => _frameErr = true);
       _later(700, () => setState(() => _frameErr = false));
@@ -100,7 +101,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
     setState(() {
       _codeState = CodeFieldState.idle;
       if (!(_msgColor == AppColors.gold400 && v.isEmpty)) {
-        _msg = '${v.length}/6 ký tự';
+        _msg = context.l10n.scanCodeLength(v.length);
         _msgColor = null;
       }
     });
@@ -109,7 +110,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
 
   void _rejected() {
     setState(() {
-      _msg = 'Không dùng O, I, 0, 1 trong mã';
+      _msg = context.l10n.scanCodeRejected;
       _msgColor = AppColors.gold400;
       _shake++;
     });
@@ -121,7 +122,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
     if (hit != null) {
       setState(() {
         _codeState = CodeFieldState.ok;
-        _msg = 'Đã tìm thấy';
+        _msg = context.l10n.scanCodeFound;
         _msgColor = AppColors.lime400;
       });
       _focus.unfocus();
@@ -132,15 +133,15 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
     setState(() {
       _codeState = CodeFieldState.error;
       _shake++;
-      _msg = 'Không tìm thấy mã $c';
+      _msg = context.l10n.scanCodeNotFound(c);
       _msgColor = const Color(0xFFFF8A80);
     });
-    showRallyToast(context, 'Mã $c không tồn tại hoặc đã hết hạn', icon: Symbols.error_rounded);
+    showRallyToast(context, context.l10n.scanCodeInvalidToast(c), icon: Symbols.error_rounded);
     _later(1100, () {
       _code.clear();
       setState(() {
         _codeState = CodeFieldState.idle;
-        _msg = 'Thử lại · kiểm tra mã trên lời mời';
+        _msg = context.l10n.scanCodeRetry;
         _msgColor = null;
       });
     });
@@ -148,7 +149,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
 
   void _toggleTorch() {
     setState(() => _torch = !_torch);
-    showRallyToast(context, 'Giả lập: đèn flash ${_torch ? 'bật' : 'tắt'}', icon: _torch ? Symbols.flashlight_on_rounded : Symbols.flashlight_off_rounded);
+    showRallyToast(context, _torch ? context.l10n.scanTorchOnToast : context.l10n.scanTorchOffToast, icon: _torch ? Symbols.flashlight_on_rounded : Symbols.flashlight_off_rounded);
   }
 
   @override
@@ -166,16 +167,16 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
             Padding(
               padding: EdgeInsets.fromLTRB(14, pad.top + 12, 14, 6),
               child: Row(children: [
-                _RoundButton(icon: Symbols.close_rounded, tooltip: 'Đóng', onPressed: _close),
+                _RoundButton(icon: Symbols.close_rounded, tooltip: context.l10n.commonClose, onPressed: _close),
                 Expanded(
                   child: Column(children: [
-                    Text('Quét mã QR', style: AppText.h3.copyWith(color: Colors.white, fontWeight: FontWeight.w800, height: 20 / 16)),
-                    Text('Buổi giao lưu hoặc lời mời vào CLB', style: AppText.small.copyWith(fontSize: 11.5, color: Colors.white.withValues(alpha: .6))),
+                    Text(context.l10n.scanTitle, style: AppText.h3.copyWith(color: Colors.white, fontWeight: FontWeight.w800, height: 20 / 16)),
+                    Text(context.l10n.scanSubtitle, style: AppText.small.copyWith(fontSize: 11.5, color: Colors.white.withValues(alpha: .6))),
                   ]),
                 ),
                 _RoundButton(
                   icon: _torch ? Symbols.flashlight_on_rounded : Symbols.flashlight_off_rounded,
-                  tooltip: 'Đèn flash',
+                  tooltip: context.l10n.scanTorch,
                   active: _torch,
                   onPressed: _toggleTorch,
                 ),
@@ -253,7 +254,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
           border: Border.all(color: Colors.white.withValues(alpha: .1)),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-          Text('GIẢ LẬP QUÉT (DEMO)', style: AppText.micro.copyWith(color: Colors.white.withValues(alpha: .5), letterSpacing: .84)),
+          Text(context.l10n.scanSimHeader, style: AppText.micro.copyWith(color: Colors.white.withValues(alpha: .5), letterSpacing: .84)),
           const SizedBox(height: 8),
           Row(children: [
             Expanded(
@@ -261,7 +262,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                 icon: Symbols.sports_tennis_rounded,
                 bg: AppColors.lime400,
                 fg: AppColors.ink900,
-                title: 'Quét QR buổi tối nay',
+                title: context.l10n.scanSimSession,
                 code: '8QXK2M',
                 onTap: () => _simulate(true),
               ),
@@ -272,7 +273,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                 icon: Symbols.groups_rounded,
                 bg: AppColors.court600,
                 fg: Colors.white,
-                title: 'Quét QR CLB Smashers Q7',
+                title: context.l10n.scanSimClub('Smashers Q7'),
                 code: 'Q7SMSH',
                 onTap: () => _simulate(false),
               ),
@@ -280,14 +281,14 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
           ]),
           const SizedBox(height: 12),
           Row(children: [
-            Text('Hoặc nhập mã 6 ký tự', style: AppText.label.copyWith(fontSize: 12.5, color: Colors.white)),
+            Text(context.l10n.scanOrEnterCode, style: AppText.label.copyWith(fontSize: 12.5, color: Colors.white)),
             const SizedBox(width: 8),
             Expanded(
               child: AnimatedDefaultTextStyle(
                 duration: AppMotion.fast,
                 style: AppText.small.copyWith(fontSize: 11, color: _msgColor ?? Colors.white.withValues(alpha: .5)),
                 textAlign: TextAlign.right,
-                child: Text(_msg, maxLines: 1, overflow: TextOverflow.ellipsis),
+                child: Text(_msg ?? context.l10n.scanCodeHint, maxLines: 1, overflow: TextOverflow.ellipsis),
               ),
             ),
           ]),
@@ -307,11 +308,11 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
           ),
           const SizedBox(height: 12),
           RallyButton(
-            label: 'Chọn ảnh QR từ thư viện',
+            label: context.l10n.scanPickFromGallery,
             icon: Symbols.photo_library_rounded,
             variant: ButtonVariant.glass,
             expand: true,
-            onPressed: () => showRallyToast(context, 'Chọn ảnh chụp màn hình có QR · bản sau sẽ đọc được QR từ ảnh', icon: Symbols.photo_library_rounded),
+            onPressed: () => showRallyToast(context, context.l10n.scanPickFromGalleryToast, icon: Symbols.photo_library_rounded),
           ),
         ]),
       );
@@ -329,7 +330,7 @@ class _RoundButton extends StatelessWidget {
         child: Semantics(
           button: true,
           label: tooltip,
-          toggled: tooltip == 'Đèn flash' ? active : null,
+          toggled: tooltip == context.l10n.scanTorch ? active : null,
           child: GestureDetector(
             onTap: onPressed,
             child: AnimatedContainer(
@@ -357,10 +358,10 @@ class _StatusHint extends StatelessWidget {
     final warn = status == _Status.simulated;
     final spinner = const Icon(Symbols.progress_activity_rounded, size: 18, color: Colors.white).animate(onPlay: (c) => c.repeat()).rotate(duration: 900.ms);
     final (Widget icon, String text) = switch (status) {
-      _Status.opening => (spinner, 'Đang mở camera…'),
-      _Status.simulated => (const Icon(Symbols.videocam_off_rounded, size: 18, color: Color(0xFFFFE08A)), 'Camera sẽ có ở bản app thật · đang giả lập'),
-      _Status.detecting => (spinner, 'Đang nhận diện…'),
-      _Status.locked => (const Icon(Symbols.check_circle_rounded, fill: 1, size: 18, color: AppColors.lime400), 'Đã nhận mã'),
+      _Status.opening => (spinner, context.l10n.scanStatusOpening),
+      _Status.simulated => (const Icon(Symbols.videocam_off_rounded, size: 18, color: Color(0xFFFFE08A)), context.l10n.scanStatusSimulated),
+      _Status.detecting => (spinner, context.l10n.scanStatusDetecting),
+      _Status.locked => (const Icon(Symbols.check_circle_rounded, fill: 1, size: 18, color: AppColors.lime400), context.l10n.scanStatusLocked),
     };
     return Column(mainAxisSize: MainAxisSize.min, children: [
       AnimatedSwitcher(
@@ -382,7 +383,7 @@ class _StatusHint extends StatelessWidget {
       ),
       if (status == _Status.simulated) ...[
         const SizedBox(height: 8),
-        Text('Dùng nút giả lập hoặc nhập mã bên dưới', style: AppText.small.copyWith(fontSize: 11.5, color: Colors.white.withValues(alpha: .6))).animate().fadeIn(),
+        Text(context.l10n.scanSimulatedHint, style: AppText.small.copyWith(fontSize: 11.5, color: Colors.white.withValues(alpha: .6))).animate().fadeIn(),
       ],
     ]);
   }
@@ -411,7 +412,7 @@ class _ResultCard extends StatelessWidget {
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text.rich(TextSpan(style: AppText.micro.copyWith(color: AppColors.lime400, letterSpacing: .84), children: [
-              TextSpan(text: session ? 'BUỔI GIAO LƯU · ' : 'LỜI MỜI VÀO CLB · '),
+              TextSpan(text: session ? context.l10n.scanResultSession : context.l10n.scanResultClub),
               TextSpan(text: target.code, style: AppText.num(10.5, color: AppColors.lime400)),
             ])),
             Text(target.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.bodyStrong.copyWith(color: Colors.white, fontWeight: FontWeight.w800)),

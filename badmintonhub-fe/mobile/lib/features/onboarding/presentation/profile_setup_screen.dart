@@ -8,6 +8,7 @@ import '../../../core/mock/canon.dart' show tierOf;
 import '../../../core/ui/ui.dart';
 import '../data/onboarding_mock.dart';
 import 'widgets/onboarding_widgets.dart';
+import '../../../l10n/l10n.dart';
 
 enum _Hand { right, left }
 
@@ -37,9 +38,9 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
       Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         const OnboardingSteps(step: 2),
         const SizedBox(height: 16),
-        Text('Bạn chơi cầu thế nào?', style: AppText.h1),
+        Text(context.l10n.profileSetupHeading, style: AppText.h1),
         const SizedBox(height: 6),
-        Text('Giúp SmashClub ghép cặp cân sức và gợi ý kèo, sân hợp với bạn.', style: AppText.body.copyWith(fontSize: 13.5, height: 20 / 13.5, color: AppColors.muted)),
+        Text(context.l10n.profileSetupIntro, style: AppText.body.copyWith(fontSize: 13.5, height: 20 / 13.5, color: AppColors.muted)),
       ]),
       // Level
       Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -48,12 +49,12 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
           padding: const EdgeInsets.only(bottom: 10),
           child: Row(children: [
             Expanded(
-              child: Text.rich(TextSpan(style: AppText.section, children: const [
-                TextSpan(text: 'Trình độ tự đánh giá '),
-                TextSpan(text: '*', style: TextStyle(color: AppColors.court600)),
+              child: Text.rich(TextSpan(style: AppText.section, children: [
+                TextSpan(text: context.l10n.profileSetupLevelTitle),
+                const TextSpan(text: '*', style: TextStyle(color: AppColors.court600)),
               ])),
             ),
-            Text('CHỌN 1 MỨC', style: AppText.micro.copyWith(letterSpacing: .84)),
+            Text(context.l10n.profileSetupPickOne, style: AppText.micro.copyWith(letterSpacing: .84)),
           ]),
         ),
         for (var row = 0; row < 2; row++) ...[
@@ -85,7 +86,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('Elo khởi điểm', style: AppText.small),
+                Text(context.l10n.profileSetupStartElo, style: AppText.small),
                 // `flex items-baseline gap-2`: number + tier chip always on one line (scale down rather than wrap).
                 FittedBox(
                   fit: BoxFit.scaleDown,
@@ -109,9 +110,9 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
               constraints: const BoxConstraints(maxWidth: 140),
               child: Text.rich(
                 TextSpan(style: AppText.small.copyWith(fontSize: 11.5), children: [
-                  const TextSpan(text: 'Tự điều chỉnh sau '),
-                  TextSpan(text: '5 trận xếp hạng', style: AppText.smallStrong.copyWith(fontSize: 11.5)),
-                  const TextSpan(text: ' đầu tiên'),
+                  TextSpan(text: context.l10n.profileSetupEloAdjustPrefix),
+                  TextSpan(text: context.l10n.profileSetupEloAdjustMatches, style: AppText.smallStrong.copyWith(fontSize: 11.5)),
+                  TextSpan(text: context.l10n.profileSetupEloAdjustSuffix),
                 ]),
                 textAlign: TextAlign.right,
               ),
@@ -121,20 +122,20 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
       ]),
       // Formats
       Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        SectionHeader(title: 'Nội dung thi đấu', trailing: Text('Chọn nhiều', style: AppText.small)),
+        SectionHeader(title: context.l10n.profileSetupFormats, trailing: Text(context.l10n.profileSetupMultiSelect, style: AppText.small)),
         Wrap(spacing: 8, runSpacing: 8, children: [
           for (final f in OnboardingMock.formats) _SelectChip(label: f, selected: _formats.contains(f), onTap: () => _toggle(_formats, f)),
         ]),
       ]),
       // Hand
       Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        SectionHeader(title: 'Tay thuận', trailing: Text('Giúp xếp cặp đôi', style: AppText.small)),
+        SectionHeader(title: context.l10n.profileSetupHand, trailing: Text(context.l10n.profileSetupHandHint, style: AppText.small)),
         _HandSegmented(value: _hand, onChanged: (h) => setState(() => _hand = h)),
       ]),
       // Areas
       Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         SectionHeader(
-          title: 'Khu vực hay chơi',
+          title: context.l10n.profileSetupAreas,
           trailing: Row(mainAxisSize: MainAxisSize.min, children: [
             const Icon(Symbols.near_me_rounded, size: 14, color: AppColors.court600),
             const SizedBox(width: 2),
@@ -144,16 +145,16 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
         Wrap(spacing: 8, runSpacing: 8, children: [
           for (final a in OnboardingMock.areas) _SelectChip(label: a, selected: _areas.contains(a), onTap: () => _toggle(_areas, a)),
           _SelectChip(
-            label: 'Khu vực khác',
+            label: context.l10n.profileSetupOtherArea,
             selected: false,
             outline: true,
-            onTap: () => showRallyToast(context, 'Danh sách quận/huyện sẽ có ở bản sau', icon: Symbols.info_rounded),
+            onTap: () => showRallyToast(context, context.l10n.commonComingSoon(context.l10n.profileSetupDistrictList), icon: Symbols.info_rounded),
           ),
         ]),
       ]),
       // Time slots
       Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        SectionHeader(title: 'Khung giờ rảnh', trailing: Text('Gợi ý kèo đúng giờ', style: AppText.small)),
+        SectionHeader(title: context.l10n.profileSetupSlots, trailing: Text(context.l10n.profileSetupSlotsHint, style: AppText.small)),
         for (var row = 0; row < 2; row++) ...[
           if (row > 0) const SizedBox(height: 10),
           Row(children: [
@@ -173,13 +174,13 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
     ];
 
     return RallyPage(
-      appBar: const RallyAppBar(kicker: 'Bước 2/3 · Hồ sơ', title: 'Hồ sơ chơi cầu', showBack: true),
+      appBar: RallyAppBar(kicker: context.l10n.profileSetupKicker, title: context.l10n.profileSetupTitle, showBack: true),
       bottomBar: ActionBar(children: [
-        Expanded(child: RallyButton(label: 'Bỏ qua', variant: ButtonVariant.ghost, size: ButtonSize.lg, expand: true, onPressed: () => context.go('/home'))),
+        Expanded(child: RallyButton(label: context.l10n.commonSkip, variant: ButtonVariant.ghost, size: ButtonSize.lg, expand: true, onPressed: () => context.go('/home'))),
         Expanded(
           flex: 2,
           child: RallyButton(
-            label: 'Tiếp tục',
+            label: context.l10n.commonContinue,
             trailingIcon: Symbols.arrow_forward_rounded,
             size: ButtonSize.lg,
             expand: true,
@@ -396,7 +397,8 @@ class _HandSegmented extends StatelessWidget {
   const _HandSegmented({required this.value, required this.onChanged});
   final _Hand value;
   final ValueChanged<_Hand> onChanged;
-  static const _items = [(_Hand.right, 'Tay phải', Symbols.pan_tool_rounded), (_Hand.left, 'Tay trái', Symbols.front_hand_rounded)];
+  static const _items = [(_Hand.right, Symbols.pan_tool_rounded), (_Hand.left, Symbols.front_hand_rounded)];
+  static String _label(AppLocalizations l, _Hand h) => h == _Hand.right ? l.profileSetupHandRight : l.profileSetupHandLeft;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(builder: (context, c) {
@@ -423,7 +425,7 @@ class _HandSegmented extends StatelessWidget {
               ),
             ),
             Row(children: [
-              for (final (k, label, icon) in _items)
+              for (final (k, icon) in _items)
                 Expanded(
                   child: Semantics(
                     button: true,
@@ -436,7 +438,7 @@ class _HandSegmented extends StatelessWidget {
                         duration: const Duration(milliseconds: 250),
                         builder: (context, col, _) => Row(mainAxisAlignment: MainAxisAlignment.center, spacing: 5, children: [
                           Icon(icon, size: 18, color: col),
-                          Text(label, style: AppText.label.copyWith(color: col)),
+                          Text(_label(context.l10n, k), style: AppText.label.copyWith(color: col)),
                         ]),
                       ),
                     ),

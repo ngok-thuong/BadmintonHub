@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/mock/canon.dart';
 import '../../../core/mock/providers.dart';
 import '../../../core/ui/ui.dart';
+import '../../../l10n/l10n.dart';
 import '../data/club_mock.dart';
 import 'widgets/club_controls.dart';
 import 'widgets/club_motion.dart';
@@ -40,14 +41,14 @@ class _MembersScreenState extends ConsumerState<MembersScreen> {
   Future<void> _approve() async {
     setState(() => _req = _Req.approved);
     showClubConfetti(context, count: 40);
-    showRallyToast(context, 'Đã duyệt Lê Mai Trang vào CLB · ghi nhật ký', icon: Symbols.how_to_reg_rounded);
+    showRallyToast(context, context.l10n.membersApprovedToast('Lê Mai Trang'), icon: Symbols.how_to_reg_rounded);
     await Future<void>.delayed(900.ms);
     if (mounted) setState(() => _collapsing = true);
   }
 
   Future<void> _reject() async {
     setState(() => _shake++);
-    showRallyToast(context, 'Đã từ chối yêu cầu của Lê Mai Trang', icon: Symbols.person_remove_rounded);
+    showRallyToast(context, context.l10n.membersRejectedToast('Lê Mai Trang'), icon: Symbols.person_remove_rounded);
     await Future<void>.delayed(380.ms);
     if (!mounted) return;
     setState(() {
@@ -93,10 +94,10 @@ class _MembersScreenState extends ConsumerState<MembersScreen> {
       _summary(total, counts, plain),
       _planBanner(total),
       Column(children: [
-        TextField(controller: _q, onChanged: (_) => setState(() {}), decoration: const InputDecoration(hintText: 'Tìm theo tên, vai trò, Elo…', prefixIcon: Icon(Symbols.search_rounded, color: AppColors.muted))),
+        TextField(controller: _q, onChanged: (_) => setState(() {}), decoration: InputDecoration(hintText: context.l10n.membersSearchHint, prefixIcon: const Icon(Symbols.search_rounded, color: AppColors.muted))),
         const SizedBox(height: 12),
         ClubSegmented<_F>(
-          segments: const {_F.all: 'Tất cả', _F.admin: 'Quản trị', _F.debt: 'Đang nợ', _F.pending: 'Chờ duyệt'},
+          segments: {_F.all: context.l10n.commonAll, _F.admin: context.l10n.membersFilterAdmin, _F.debt: context.l10n.membersFilterDebt, _F.pending: context.l10n.commonPendingApproval},
           value: _f,
           onChanged: (v) => setState(() => _f = v),
         ),
@@ -108,22 +109,22 @@ class _MembersScreenState extends ConsumerState<MembersScreen> {
           child: Column(children: [
             const Icon(Symbols.inbox_rounded, color: AppColors.ink300),
             const SizedBox(height: 4),
-            Text('Không còn yêu cầu nào chờ duyệt', style: AppText.small, textAlign: TextAlign.center),
+            Text(context.l10n.membersNoPendingRequests, style: AppText.small, textAlign: TextAlign.center),
           ]),
         ),
       if (_f != _F.pending) _list(shown, all.length, total, q),
       ClubNote(
         icon: Symbols.info_rounded,
         child: Text.rich(TextSpan(children: [
-          const TextSpan(text: 'CLB chỉ có '),
-          const TextSpan(text: '1 Chủ nhiệm', style: TextStyle(fontWeight: FontWeight.w700)),
-          const TextSpan(text: '. Người đang nợ quỹ không được giao vai trò quản trị. Mọi thay đổi quyền đều cần xác thực lại và được ghi vào '),
+          TextSpan(text: context.l10n.membersNotePrefix),
+          TextSpan(text: context.l10n.membersNoteOneChairman, style: const TextStyle(fontWeight: FontWeight.w700)),
+          TextSpan(text: context.l10n.membersNoteBody),
           WidgetSpan(
             alignment: PlaceholderAlignment.baseline,
             baseline: TextBaseline.alphabetic,
             child: GestureDetector(
               onTap: () => context.push('/clubs/${widget.id}/audit'),
-              child: Text('Nhật ký bảo mật', style: AppText.body.copyWith(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppColors.court600)),
+              child: Text(context.l10n.membersSecurityLog, style: AppText.body.copyWith(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppColors.court600)),
             ),
           ),
           const TextSpan(text: '.'),
@@ -137,14 +138,14 @@ class _MembersScreenState extends ConsumerState<MembersScreen> {
       child: RallyPage(
       appBar: RallyAppBar(
         kicker: club.name,
-        title: 'Thành viên',
+        title: context.l10n.commonMembers,
         actions: [
           RallyIconButton(
             icon: Symbols.person_add_rounded,
-            tooltip: 'Mời thành viên',
-            onPressed: () => showRallyToast(context, 'Đã sao chép link mời vào ${club.name}', icon: Symbols.link_rounded),
+            tooltip: context.l10n.membersInviteTooltip,
+            onPressed: () => showRallyToast(context, context.l10n.membersInviteLinkCopied(club.name), icon: Symbols.link_rounded),
           ),
-          RallyIconButton(icon: Symbols.more_horiz_rounded, tooltip: 'Thêm', onPressed: () => showRallyToast(context, 'Tuỳ chọn thêm', icon: Symbols.more_horiz_rounded)),
+          RallyIconButton(icon: Symbols.more_horiz_rounded, tooltip: context.l10n.commonMore, onPressed: () => showRallyToast(context, context.l10n.membersMoreOptions, icon: Symbols.more_horiz_rounded)),
         ],
       ),
       children: [for (var i = 0; i < sections.length; i++) Reveal(index: i, child: sections[i])],
@@ -165,10 +166,10 @@ class _MembersScreenState extends ConsumerState<MembersScreen> {
         Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('TỔNG SỐ', style: AppText.micro),
+              Text(context.l10n.membersTotal, style: AppText.micro),
               Wrap(spacing: 4, crossAxisAlignment: WrapCrossAlignment.end, children: [
                 CountUpText(key: ValueKey(total), value: total, style: AppText.num(26)),
-                Padding(padding: const EdgeInsets.only(bottom: 4), child: Text('thành viên', style: AppText.smallStrong.copyWith(color: AppColors.muted))),
+                Padding(padding: const EdgeInsets.only(bottom: 4), child: Text(context.l10n.membersUnit, style: AppText.smallStrong.copyWith(color: AppColors.muted))),
               ]),
             ]),
           ),
@@ -176,8 +177,8 @@ class _MembersScreenState extends ConsumerState<MembersScreen> {
             AnimatedSwitcher(
               duration: AppMotion.base,
               child: _pendingLeft
-                  ? const ClubChip(key: ValueKey('p'), label: '1 chờ duyệt', icon: Symbols.hourglass_top_rounded, tone: ChipTone.court)
-                  : const ClubChip(key: ValueKey('d'), label: 'Không còn chờ', icon: Symbols.done_all_rounded, tone: ChipTone.court),
+                  ? ClubChip(key: const ValueKey('p'), label: context.l10n.membersPendingCount(1), icon: Symbols.hourglass_top_rounded, tone: ChipTone.court)
+                  : ClubChip(key: const ValueKey('d'), label: context.l10n.membersNoneWaiting, icon: Symbols.done_all_rounded, tone: ChipTone.court),
             ),
             const SizedBox(height: 6),
             _InkQrButton(onTap: () => context.push('/clubs/${widget.id}/invite')),
@@ -201,13 +202,13 @@ class _MembersScreenState extends ConsumerState<MembersScreen> {
         ),
         const SizedBox(height: 10),
         Row(children: [
-          stat(counts[ClubRole.chairman]!, 'Chủ nhiệm', AppColors.text),
+          stat(counts[ClubRole.chairman]!, context.l10n.clubsRoleChairman, AppColors.text),
           const SizedBox(width: 4),
-          stat(counts[ClubRole.treasurer]!, 'Thủ quỹ', AppColors.court600),
+          stat(counts[ClubRole.treasurer]!, context.l10n.membersRoleTreasurer, AppColors.court600),
           const SizedBox(width: 4),
-          stat(counts[ClubRole.proCommittee]!, 'Ban chuyên môn', AppColors.text),
+          stat(counts[ClubRole.proCommittee]!, context.l10n.clubsRoleCommittee, AppColors.text),
           const SizedBox(width: 4),
-          stat(plain, 'Thành viên', AppColors.muted),
+          stat(plain, context.l10n.commonMembers, AppColors.muted),
         ]),
       ]),
     );
@@ -227,20 +228,20 @@ class _MembersScreenState extends ConsumerState<MembersScreen> {
                   Expanded(
                     child: Text.rich(
                       TextSpan(style: AppText.label, children: [
-                        const TextSpan(text: 'Gói Miễn phí · '),
+                        TextSpan(text: context.l10n.membersFreePlanPrefix),
                         TextSpan(text: '$total/20', style: AppText.num(13, color: AppColors.coral600)),
-                        const TextSpan(text: ' thành viên'),
+                        TextSpan(text: context.l10n.membersUnitSuffix),
                       ]),
                       softWrap: false,
                       overflow: TextOverflow.visible,
                     ),
                   ),
                 ]),
-                Text('Đã vượt mức 20 người', style: AppText.small.copyWith(fontSize: 11.5)),
+                Text(context.l10n.membersOverLimit(20), style: AppText.small.copyWith(fontSize: 11.5)),
               ]),
             ),
             const SizedBox(width: 12),
-            RallyButton(label: 'Nâng cấp Pro', icon: Symbols.workspace_premium_rounded, size: ButtonSize.sm, onPressed: () => context.push('/clubs/${widget.id}/upgrade')),
+            RallyButton(label: context.l10n.membersUpgradePro, icon: Symbols.workspace_premium_rounded, size: ButtonSize.sm, onPressed: () => context.push('/clubs/${widget.id}/upgrade')),
           ]),
         ),
       );
@@ -266,9 +267,9 @@ class _MembersScreenState extends ConsumerState<MembersScreen> {
                 Text(r.player.name, style: AppText.h3),
                 Text(r.sentLine, style: AppText.small),
                 const SizedBox(height: 6),
-                const Wrap(spacing: 6, runSpacing: 4, children: [
-                  ClubChip(label: 'SĐT đã xác minh', icon: Symbols.verified_rounded, tone: ChipTone.limeSoft),
-                  ClubChip(label: 'Chưa có Elo'),
+                Wrap(spacing: 6, runSpacing: 4, children: [
+                  ClubChip(label: context.l10n.membersPhoneVerified, icon: Symbols.verified_rounded, tone: ChipTone.limeSoft),
+                  ClubChip(label: context.l10n.membersNoElo),
                 ]),
               ]),
             ),
@@ -280,9 +281,9 @@ class _MembersScreenState extends ConsumerState<MembersScreen> {
             duration: AppMotion.fast,
             opacity: _req == _Req.idle ? 1 : 0,
             child: Row(children: [
-              Expanded(flex: 10, child: RallyButton(label: 'Từ chối', icon: Symbols.close_rounded, variant: ButtonVariant.ghost, onPressed: _req == _Req.idle ? _reject : null)),
+              Expanded(flex: 10, child: RallyButton(label: context.l10n.commonReject, icon: Symbols.close_rounded, variant: ButtonVariant.ghost, onPressed: _req == _Req.idle ? _reject : null)),
               const SizedBox(width: 8),
-              Expanded(flex: 16, child: RallyButton(label: 'Duyệt vào CLB', icon: Symbols.check_rounded, onPressed: _req == _Req.idle ? _approve : null)),
+              Expanded(flex: 16, child: RallyButton(label: context.l10n.membersApproveIntoClub, icon: Symbols.check_rounded, onPressed: _req == _Req.idle ? _approve : null)),
             ]),
           ),
         ]),
@@ -293,7 +294,7 @@ class _MembersScreenState extends ConsumerState<MembersScreen> {
                 angle: -.1,
                 child: Container(
                   decoration: BoxDecoration(borderRadius: BorderRadius.circular(99), boxShadow: AppShadows.lime),
-                  child: const ClubChip(label: 'ĐÃ DUYỆT', tone: ChipTone.lime, large: true, leading: Icon(Symbols.check_circle_rounded, fill: 1, size: 16, color: AppColors.ink900)),
+                  child: ClubChip(label: context.l10n.membersApprovedStamp, tone: ChipTone.lime, large: true, leading: const Icon(Symbols.check_circle_rounded, fill: 1, size: 16, color: AppColors.ink900)),
                 ),
               ).animate().scaleXY(begin: 1.6, end: 1, duration: 450.ms, curve: AppMotion.spring).fadeIn(duration: 250.ms).rotate(begin: -.01, end: 0),
             ),
@@ -301,7 +302,7 @@ class _MembersScreenState extends ConsumerState<MembersScreen> {
       ]),
     );
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      SectionHeader(title: 'Yêu cầu tham gia', icon: Symbols.how_to_reg_rounded, trailing: const ClubChip(label: '1', tone: ChipTone.court)),
+      SectionHeader(title: context.l10n.membersJoinRequests, icon: Symbols.how_to_reg_rounded, trailing: const ClubChip(label: '1', tone: ChipTone.court)),
       ClubRemovable(
         removing: _collapsing,
         direction: _req == _Req.rejected ? -1 : 0,
@@ -314,9 +315,9 @@ class _MembersScreenState extends ConsumerState<MembersScreen> {
   Widget _list(List<Player> shown, int loaded, int total, String q) {
     final filtered = _f != _F.all || q.isNotEmpty;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      SectionHeader(title: 'Danh sách', icon: Symbols.group_rounded, trailing: Text(filtered ? '${shown.length} kết quả' : '${shown.length} / $total', style: AppText.small)),
+      SectionHeader(title: context.l10n.membersList, icon: Symbols.group_rounded, trailing: Text(filtered ? context.l10n.membersResults(shown.length) : '${shown.length} / $total', style: AppText.small)),
       if (shown.isEmpty)
-        RallyCard(tone: CardTone.flat, child: Center(child: Text('Không có thành viên khớp bộ lọc', style: AppText.small)))
+        RallyCard(tone: CardTone.flat, child: Center(child: Text(context.l10n.membersNoMatch, style: AppText.small)))
       else
         RallyCard(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
@@ -324,13 +325,13 @@ class _MembersScreenState extends ConsumerState<MembersScreen> {
             for (var i = 0; i < shown.length; i++) _row(shown[i], i > 0),
             if (!filtered)
               InkWell(
-                onTap: () => showRallyToast(context, 'Thu Hà, Đức Thịnh, Gia Bảo, Khánh Linh, Phúc An… — tải thêm ở bản sau', icon: Symbols.group_rounded),
+                onTap: () => showRallyToast(context, context.l10n.membersLoadMoreToast('Thu Hà, Đức Thịnh, Gia Bảo, Khánh Linh, Phúc An…'), icon: Symbols.group_rounded),
                 child: Container(
                   width: double.infinity,
                   padding: const EdgeInsets.symmetric(vertical: 12),
                   decoration: const BoxDecoration(border: Border(top: BorderSide(color: AppColors.ink100))),
                   alignment: Alignment.center,
-                  child: Text('Xem thêm ${total - loaded} thành viên', style: AppText.label.copyWith(fontSize: 13, color: AppColors.court600)),
+                  child: Text(context.l10n.membersShowMore(total - loaded), style: AppText.label.copyWith(fontSize: 13, color: AppColors.court600)),
                 ),
               ),
           ]),
@@ -341,11 +342,11 @@ class _MembersScreenState extends ConsumerState<MembersScreen> {
   Widget _row(Player p, bool divider) {
     final isNew = _newMember && p.id == Canon.pendingMember.id;
     final (chip, tab) = switch (p.role) {
-      ClubRole.chairman => (const ClubChip(label: 'Chủ nhiệm', tone: ChipTone.gold, leading: Icon(Symbols.workspace_premium_rounded, fill: 1, size: 14, color: AppColors.goldText)), 'role'),
-      ClubRole.treasurer => (const ClubChip(label: 'Thủ quỹ', icon: Symbols.account_balance_wallet_rounded, tone: ChipTone.court), 'finance'),
-      ClubRole.proCommittee => (const ClubChip(label: 'Chuyên môn', icon: Symbols.sports_rounded, tone: ChipTone.ink), 'pro'),
-      _ when isNew => (const ClubChip(label: 'Mới', icon: Symbols.fiber_new_rounded, tone: ChipTone.limeSoft), 'role'),
-      _ => (const ClubChip(label: 'Thành viên'), 'role'),
+      ClubRole.chairman => (ClubChip(label: context.l10n.clubsRoleChairman, tone: ChipTone.gold, leading: const Icon(Symbols.workspace_premium_rounded, fill: 1, size: 14, color: AppColors.goldText)), 'role'),
+      ClubRole.treasurer => (ClubChip(label: context.l10n.membersRoleTreasurer, icon: Symbols.account_balance_wallet_rounded, tone: ChipTone.court), 'finance'),
+      ClubRole.proCommittee => (ClubChip(label: context.l10n.membersRolePro, icon: Symbols.sports_rounded, tone: ChipTone.ink), 'pro'),
+      _ when isNew => (ClubChip(label: context.l10n.membersNew, icon: Symbols.fiber_new_rounded, tone: ChipTone.limeSoft), 'role'),
+      _ => (ClubChip(label: context.l10n.commonMembers), 'role'),
     };
     void openProfile() => p.isMe ? context.go('/me') : context.push('/players/${p.id}');
     final row = _HoverRow(
@@ -363,19 +364,19 @@ class _MembersScreenState extends ConsumerState<MembersScreen> {
               Text.rich(
                 TextSpan(style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w700), children: [
                   TextSpan(text: p.name),
-                  if (p.isMe) TextSpan(text: ' (bạn)', style: AppText.bodyStrong.copyWith(color: AppColors.muted)),
+                  if (p.isMe) TextSpan(text: context.l10n.membersYouSuffix, style: AppText.bodyStrong.copyWith(color: AppColors.muted)),
                 ]),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
               Text.rich(
                 TextSpan(style: AppText.small, children: [
-                  if (p.elo == null) const TextSpan(text: 'Chưa có hạng · vừa tham gia') else ...[
+                  if (p.elo == null) TextSpan(text: context.l10n.membersUnrankedNew) else ...[
                     TextSpan(text: '${p.tier} · '),
                     TextSpan(text: fmtElo(p.elo!), style: AppText.num(12)),
                   ],
-                  if (p.role == ClubRole.treasurer) const TextSpan(text: ' · duyệt ≤ 2tr'),
-                  if (p.debt > 0) TextSpan(text: ' · bị hạn chế', style: AppText.small.copyWith(color: AppColors.coral600, fontWeight: FontWeight.w600)),
+                  if (p.role == ClubRole.treasurer) TextSpan(text: context.l10n.membersTreasurerLimit),
+                  if (p.debt > 0) TextSpan(text: context.l10n.membersRestricted, style: AppText.small.copyWith(color: AppColors.coral600, fontWeight: FontWeight.w600)),
                 ]),
               ),
             ]),
@@ -385,12 +386,12 @@ class _MembersScreenState extends ConsumerState<MembersScreen> {
         if (p.debt > 0)
           Semantics(
             button: true,
-            label: 'Xem công nợ ${p.name}',
+            label: context.l10n.membersViewDebt(p.name),
             child: GestureDetector(
               onTap: () => _openAccess(p, tab: 'finance'),
               child: Container(
                 decoration: BoxDecoration(borderRadius: BorderRadius.circular(99)),
-                child: ClubChip(label: 'Nợ ${fmtMoney(p.debt)}', tone: ChipTone.coral, leading: const Icon(Symbols.error_rounded, fill: 1, size: 14, color: AppColors.coral600)),
+                child: ClubChip(label: context.l10n.membersDebt(fmtMoney(p.debt)), tone: ChipTone.coral, leading: const Icon(Symbols.error_rounded, fill: 1, size: 14, color: AppColors.coral600)),
               )
                   .animate(onPlay: (c) => c.repeat(reverse: true))
                   .boxShadow(begin: BoxShadow(color: AppColors.coral500.withValues(alpha: 0)), end: BoxShadow(color: AppColors.coral500.withValues(alpha: .16), spreadRadius: 4), borderRadius: BorderRadius.circular(99), duration: 1200.ms),
@@ -442,7 +443,7 @@ class _InkQrButtonState extends State<_InkQrButton> {
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
                   const Icon(Symbols.qr_code_2_rounded, size: 18, color: AppColors.lime400),
                   const SizedBox(width: 6),
-                  Text('Mời bằng QR', style: AppText.button.copyWith(fontSize: 13, color: Colors.white)),
+                  Text(context.l10n.membersInviteByQr, style: AppText.button.copyWith(fontSize: 13, color: Colors.white)),
                 ]),
               ),
             ),

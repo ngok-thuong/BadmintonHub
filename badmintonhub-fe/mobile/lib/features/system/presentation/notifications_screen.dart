@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/ui/ui.dart';
 import 'widgets/notifications_data.dart';
 import 'widgets/notifications_widgets.dart';
+import 'package:badminton_hub/l10n/l10n.dart';
 
 enum _Decision { pending, yes, no }
 
@@ -46,7 +47,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   void _readAll() {
     final ids = _items.where((n) => _unread.contains(n.id)).map((n) => n.id).toList();
     if (ids.isEmpty) {
-      showRallyToast(context, 'Không còn thông báo chưa đọc', icon: Symbols.done_all_rounded);
+      showRallyToast(context, context.l10n.notificationsNoneUnread, icon: Symbols.done_all_rounded);
       return;
     }
     for (var i = 0; i < ids.length; i++) {
@@ -55,7 +56,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       }));
     }
     setState(() => _readAllDone = true);
-    showRallyToast(context, 'Đã đánh dấu ${ids.length} thông báo là đã đọc', icon: Symbols.done_all_rounded);
+    showRallyToast(context, context.l10n.notificationsMarkedRead(ids.length), icon: Symbols.done_all_rounded);
   }
 
   void _open(NotifItem n) {
@@ -72,7 +73,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       _summary(total),
       NotificationsSegment(value: _filter, counts: {for (final c in NotifCat.values) c: _count(c)}, onChanged: (c) => setState(() => _filter = c)),
       if (visible.isEmpty)
-        const RallyStateView(icon: Symbols.notifications_off_rounded, title: 'Không có thông báo nào', message: 'Mục này đã trống. Thông báo mới sẽ hiện ở đây.')
+        RallyStateView(icon: Symbols.notifications_off_rounded, title: context.l10n.notificationsEmptyTitle, message: context.l10n.notificationsEmptyMessage)
             .animate()
             .fadeIn(duration: 300.ms),
       if (visible.isNotEmpty)
@@ -92,14 +93,14 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             child: const Icon(Symbols.verified_rounded, size: 18, color: AppColors.muted),
           ),
           const SizedBox(height: 6),
-          Text('Bạn đã xem hết thông báo 7 ngày qua', style: AppText.small.copyWith(fontWeight: FontWeight.w500)),
+          Text(context.l10n.notificationsAllSeen, style: AppText.small.copyWith(fontWeight: FontWeight.w500)),
         ]),
       ),
     ];
     return RallyPage(
       appBar: RallyAppBar(
-        kicker: 'Trung tâm',
-        title: 'Thông báo',
+        kicker: context.l10n.notificationsKicker,
+        title: context.l10n.commonNotifications,
         showBack: true,
         onBack: () => context.canPop() ? context.pop() : context.go('/home'),
         actions: [
@@ -117,7 +118,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
                     const Icon(Symbols.done_all_rounded, size: 18, color: AppColors.court700),
                     const SizedBox(width: 6),
-                    Text(_readAllDone ? 'Đã đọc hết' : 'Đánh dấu đã đọc', style: AppText.button.copyWith(fontSize: 13, color: AppColors.court700)),
+                    Text(_readAllDone ? context.l10n.notificationsAllRead : context.l10n.notificationsMarkAllRead, style: AppText.button.copyWith(fontSize: 13, color: AppColors.court700)),
                   ]),
                 ),
               ),
@@ -160,20 +161,24 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('HỘP THƯ · CLB SMASHERS Q7', style: AppText.micro.copyWith(color: AppColors.court600, letterSpacing: .84)),
+              Text(context.l10n.notificationsInboxHeader('SMASHERS Q7'), style: AppText.micro.copyWith(color: AppColors.court600, letterSpacing: .84)),
               AnimatedSwitcher(
                 duration: AppMotion.fast,
                 child: Text.rich(
                   key: ValueKey(n),
                   n > 0
-                      ? TextSpan(children: [const TextSpan(text: 'Bạn có '), TextSpan(text: '$n thông báo mới', style: TextStyle(color: AppColors.court600, fontWeight: FontWeight.w800)), const TextSpan(text: ' hôm nay')])
-                      : const TextSpan(text: 'Bạn đã đọc hết thông báo 🎉'),
+                      ? TextSpan(children: [
+                          TextSpan(text: context.l10n.notificationsSummaryPrefix),
+                          TextSpan(text: context.l10n.notificationsSummaryCount(n), style: TextStyle(color: AppColors.court600, fontWeight: FontWeight.w800)),
+                          TextSpan(text: context.l10n.notificationsSummarySuffix),
+                        ])
+                      : TextSpan(text: context.l10n.notificationsSummaryAllRead),
                   style: AppText.bodyStrong.copyWith(fontSize: 13.5),
                 ),
               ),
             ]),
           ),
-          const RallyChip(label: 'Vuốt để xoá', icon: Symbols.swipe_left_rounded, tone: ChipTone.limeSoft),
+          RallyChip(label: context.l10n.notificationsSwipeToDelete, icon: Symbols.swipe_left_rounded, tone: ChipTone.limeSoft),
         ]),
       );
 
@@ -186,7 +191,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             else
               Container(width: 8, height: 8, decoration: BoxDecoration(color: g == notifWeek ? AppColors.coral500 : AppColors.ink300, shape: BoxShape.circle)),
             const SizedBox(width: 6),
-            Expanded(child: Text(g.title.toUpperCase(), style: AppText.micro.copyWith(letterSpacing: .84))),
+            Expanded(child: Text(notifGroupTitle(context.l10n, g).toUpperCase(), style: AppText.micro.copyWith(letterSpacing: .84))),
             if (g.caption != null)
               Text(g.caption!, style: AppText.num(11, weight: g == notifToday ? FontWeight.w700 : FontWeight.w600, color: g == notifToday ? AppColors.court600 : AppColors.muted)),
           ]),
@@ -205,7 +210,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 const Icon(Symbols.delete_rounded, color: Colors.white, size: 20),
                 const SizedBox(width: 6),
-                Text('Xoá', style: AppText.label.copyWith(color: Colors.white, fontWeight: FontWeight.w800)),
+                Text(context.l10n.commonDelete, style: AppText.label.copyWith(color: Colors.white, fontWeight: FontWeight.w800)),
               ]),
             ),
             onDismissed: (_) {
@@ -213,7 +218,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 _items.removeWhere((x) => x.id == n.id);
                 _unread.remove(n.id);
               });
-              showRallyToast(context, 'Đã xoá thông báo', icon: Symbols.delete_rounded);
+              showRallyToast(context, context.l10n.notificationsDeleted, icon: Symbols.delete_rounded);
             },
             child: _card(n),
           ),
@@ -228,7 +233,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           item: n,
           unread: unread,
           onTap: () => _markRead(n.id),
-          kicker: const NfPill(label: 'TỐI NAY 19:30', bg: AppColors.ink900, fg: Colors.white, leading: SizedBox(width: 6, height: 6, child: OverflowBox(maxWidth: 16, maxHeight: 16, child: LiveDot(color: AppColors.lime400, size: 6)))),
+          kicker: NfPill(label: context.l10n.notificationsTonightAt('19:30'), bg: AppColors.ink900, fg: Colors.white, leading: const SizedBox(width: 6, height: 6, child: OverflowBox(maxWidth: 16, maxHeight: 16, child: LiveDot(color: AppColors.lime400, size: 6)))),
           footer: Row(children: [
             const NfAvatarStack(avatars: [
               RallyAvatar(initials: 'MH', tint: 0, size: AvatarSize.sm),
@@ -237,9 +242,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               RallyAvatar(initials: 'VĐ', tint: 5, size: AvatarSize.sm),
             ]),
             const SizedBox(width: 8),
-            Expanded(child: Text.rich(TextSpan(children: [TextSpan(text: '7/8', style: AppText.num(12, color: AppColors.ink900)), const TextSpan(text: ' đã đăng ký')]), style: AppText.small.copyWith(fontWeight: FontWeight.w600))),
+            Expanded(child: Text.rich(TextSpan(children: [TextSpan(text: '7/8', style: AppText.num(12, color: AppColors.ink900)), TextSpan(text: context.l10n.notificationsRegisteredSuffix)]), style: AppText.small.copyWith(fontWeight: FontWeight.w600))),
             NfButton(
-              label: 'Xem buổi',
+              label: context.l10n.notificationsViewSession,
               tone: NfBtnTone.ink,
               trailingIcon: Symbols.arrow_forward_rounded,
               iconColor: AppColors.lime400,
@@ -277,13 +282,13 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           kicker: Row(mainAxisSize: MainAxisSize.min, children: [
             const NfPill(label: '+18 Elo', bg: AppColors.lime100, fg: AppColors.limeText, height: 24, fontSize: 11.5, numeric: true),
             const SizedBox(width: 6),
-            Text('THẮNG 2–1', style: AppText.smallStrong.copyWith(fontSize: 11, fontWeight: FontWeight.w800)),
+            Text(context.l10n.notificationsWonScore('2–1'), style: AppText.smallStrong.copyWith(fontSize: 11, fontWeight: FontWeight.w800)),
           ]),
           extra: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text.rich(TextSpan(children: richSpans(n.body!, const TextStyle(fontWeight: FontWeight.w700))), style: AppText.body.copyWith(fontSize: 13, fontWeight: FontWeight.w500)),
             const SizedBox(height: 6),
             Row(children: [
-              Text('Elo mới', style: AppText.small),
+              Text(context.l10n.notificationsNewElo, style: AppText.small),
               const SizedBox(width: 6),
               const NfPill(label: '1.420 · Vàng II', bg: AppColors.court100, fg: AppColors.court700, height: 24, fontSize: 11.5, numeric: true),
               const Spacer(),
@@ -324,10 +329,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         return NotificationCard(
           item: n,
           unread: unread,
-          kicker: const NfPill(label: 'NHẮC ĐÓNG QUỸ', bg: AppColors.coral100, fg: AppColors.coral600),
+          kicker: NfPill(label: context.l10n.notificationsDuesReminder, bg: AppColors.coral100, fg: AppColors.coral600),
           footer: Row(children: [
-            Expanded(child: Text.rich(TextSpan(children: [const TextSpan(text: 'Còn '), TextSpan(text: '6 ngày', style: AppText.num(12, color: AppColors.ink900))]), style: AppText.small)),
-            NfButton(label: 'Đóng ngay', icon: Symbols.qr_code_2_rounded, tone: NfBtnTone.danger, onTap: () => context.push('/clubs/smashers-q7/fund/topup')),
+            Expanded(child: Text.rich(TextSpan(children: [TextSpan(text: context.l10n.notificationsDaysLeftPrefix), TextSpan(text: context.l10n.notificationsDays(6), style: AppText.num(12, color: AppColors.ink900))]), style: AppText.small)),
+            NfButton(label: context.l10n.notificationsPayNow, icon: Symbols.qr_code_2_rounded, tone: NfBtnTone.danger, onTap: () => context.push('/clubs/smashers-q7/fund/topup')),
           ]),
         );
       case 'invite':
@@ -342,21 +347,21 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       _Decision.pending => Row(key: const ValueKey('p'), children: [
           Expanded(
             child: NfButton(
-              label: 'Từ chối',
+              label: context.l10n.commonReject,
               expand: true,
               onTap: () {
                 setState(() {
                   _join = _Decision.no;
                   _unread.remove(n.id);
                 });
-                showRallyToast(context, 'Đã từ chối yêu cầu của Lê Mai Trang', icon: Symbols.person_remove_rounded);
+                showRallyToast(context, context.l10n.notificationsJoinRejectedToast('Lê Mai Trang'), icon: Symbols.person_remove_rounded);
               },
             ),
           ),
           const SizedBox(width: 8),
           Expanded(
             child: NfButton(
-              label: 'Duyệt vào CLB',
+              label: context.l10n.notificationsApproveIntoClub,
               icon: Symbols.check_rounded,
               tone: NfBtnTone.primary,
               expand: true,
@@ -366,20 +371,20 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                   _join = _Decision.yes;
                   _unread.remove(n.id);
                 });
-                showRallyToast(context, 'Đã duyệt Lê Mai Trang vào CLB Smashers Q7', icon: Symbols.how_to_reg_rounded);
+                showRallyToast(context, context.l10n.notificationsJoinApprovedToast('Lê Mai Trang', 'Smashers Q7'), icon: Symbols.how_to_reg_rounded);
               },
             ),
           ),
         ]),
       _Decision.yes => Row(key: const ValueKey('y'), children: [
-          const Flexible(child: NfPill(label: 'Đã duyệt · CLB có 25 thành viên', icon: Symbols.check_circle_rounded, bg: AppColors.lime100, fg: AppColors.limeText, height: 32, fontSize: 13)),
+          Flexible(child: NfPill(label: context.l10n.notificationsJoinApproved(25), icon: Symbols.check_circle_rounded, bg: AppColors.lime100, fg: AppColors.limeText, height: 32, fontSize: 13)),
           const Spacer(),
-          NfButton(label: 'Thành viên', onTap: () => context.push('/clubs/smashers-q7/members')),
+          NfButton(label: context.l10n.commonMembers, onTap: () => context.push('/clubs/smashers-q7/members')),
         ]),
       _Decision.no => Row(key: const ValueKey('n'), children: [
-          const NfPill(label: 'Đã từ chối yêu cầu', icon: Symbols.block_rounded, bg: AppColors.ink100, fg: AppColors.ink700, height: 32, fontSize: 13),
+          NfPill(label: context.l10n.notificationsJoinRejected, icon: Symbols.block_rounded, bg: AppColors.ink100, fg: AppColors.ink700, height: 32, fontSize: 13),
           const Spacer(),
-          NfButton(label: 'Hoàn tác', onTap: () => setState(() => _join = _Decision.pending)),
+          NfButton(label: context.l10n.notificationsUndo, onTap: () => setState(() => _join = _Decision.pending)),
         ]),
     };
     Widget card = NotificationCard(
@@ -388,10 +393,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       background: _join == _Decision.yes ? const Color(0xFFFBFFEC) : AppColors.surface,
       onTap: () => _markRead(n.id),
       flash: _joinFlash,
-      kicker: const NfPill(label: 'YÊU CẦU GIA NHẬP', bg: AppColors.gold100, fg: AppColors.goldText),
-      extra: const Wrap(spacing: 6, runSpacing: 4, children: [
-        RallyChip(label: 'Chưa có Elo'),
-        RallyChip(label: 'link mời của Bích Phương', icon: Symbols.link_rounded, tone: ChipTone.court),
+      kicker: NfPill(label: context.l10n.notificationsJoinRequest, bg: AppColors.gold100, fg: AppColors.goldText),
+      extra: Wrap(spacing: 6, runSpacing: 4, children: [
+        RallyChip(label: context.l10n.notificationsNoElo),
+        RallyChip(label: context.l10n.notificationsInviteLinkOf('Bích Phương'), icon: Symbols.link_rounded, tone: ChipTone.court),
       ]),
       footer: footer,
     );
@@ -404,28 +409,28 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   Widget _inviteCard(NotifItem n, bool unread) {
     final Widget footer = switch (_invite) {
       _Decision.pending => Row(key: const ValueKey('p'), mainAxisAlignment: MainAxisAlignment.end, children: [
-          NfButton(label: 'Bỏ qua', onTap: () => setState(() => _invite = _Decision.no)),
+          NfButton(label: context.l10n.commonSkip, onTap: () => setState(() => _invite = _Decision.no)),
           const SizedBox(width: 8),
           NfButton(
-            label: 'Chấp nhận',
+            label: context.l10n.notificationsAccept,
             icon: Symbols.group_add_rounded,
             tone: NfBtnTone.primary,
             onTap: () {
               setState(() => _invite = _Decision.yes);
               showConfetti(context);
-              showRallyToast(context, 'Chào mừng bạn đến Smash Đêm Bình Thạnh!', icon: Symbols.celebration_rounded);
+              showRallyToast(context, context.l10n.notificationsWelcomeToast('Smash Đêm Bình Thạnh'), icon: Symbols.celebration_rounded);
             },
           ),
         ]),
       _Decision.yes => Row(key: const ValueKey('y'), children: [
-          const Flexible(child: NfPill(label: 'Đã vào Smash Đêm Bình Thạnh', icon: Symbols.celebration_rounded, bg: AppColors.lime100, fg: AppColors.limeText, height: 32, fontSize: 13)),
+          Flexible(child: NfPill(label: context.l10n.notificationsJoinedClub('Smash Đêm Bình Thạnh'), icon: Symbols.celebration_rounded, bg: AppColors.lime100, fg: AppColors.limeText, height: 32, fontSize: 13)),
           const Spacer(),
-          NfButton(label: 'CLB của tôi', onTap: () => context.go('/clubs')),
+          NfButton(label: context.l10n.notificationsMyClubs, onTap: () => context.go('/clubs')),
         ]),
-      _Decision.no => const Align(
-          key: ValueKey('n'),
+      _Decision.no => Align(
+          key: const ValueKey('n'),
           alignment: Alignment.centerLeft,
-          child: NfPill(label: 'Đã bỏ qua lời mời', bg: AppColors.ink100, fg: AppColors.ink700, height: 32, fontSize: 13),
+          child: NfPill(label: context.l10n.notificationsInviteSkipped, bg: AppColors.ink100, fg: AppColors.ink700, height: 32, fontSize: 13),
         ),
     };
     return AnimatedOpacity(

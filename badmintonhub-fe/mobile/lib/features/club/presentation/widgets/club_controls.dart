@@ -5,6 +5,7 @@ import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/ui/ui.dart';
+import '../../../../l10n/l10n.dart';
 
 /// Segmented control (`.seg`) with optional count badges and icons; compact 12.5px labels fit 4 segments.
 class ClubSegmented<T> extends StatelessWidget {
@@ -219,11 +220,11 @@ class ClubDayPills extends StatelessWidget {
   Widget build(BuildContext context) => Row(children: [
         for (var i = 0; i < week.length; i++) ...[
           if (i > 0) const SizedBox(width: 6),
-          Expanded(child: _pill(week[i])),
+          Expanded(child: _pill(context, week[i])),
         ],
       ]);
 
-  Widget _pill(String d) {
+  Widget _pill(BuildContext context, String d) {
     final isToday = d == today;
     final on = days.containsKey(d);
     final (bg, fg) = isToday
@@ -242,7 +243,7 @@ class ClubDayPills extends StatelessWidget {
       ),
       child: Column(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
         FittedBox(fit: BoxFit.scaleDown, child: Text(d, style: AppText.label.copyWith(fontWeight: FontWeight.w800, color: fg))),
-        if (isToday || on) FittedBox(fit: BoxFit.scaleDown, child: Text(isToday ? 'Hôm nay' : days[d]!, style: AppText.num(9.5, weight: FontWeight.w600, color: fg.withValues(alpha: .85)))),
+        if (isToday || on) FittedBox(fit: BoxFit.scaleDown, child: Text(isToday ? context.l10n.commonToday : days[d]!, style: AppText.num(9.5, weight: FontWeight.w600, color: fg.withValues(alpha: .85)))),
       ]),
     );
   }
@@ -256,7 +257,7 @@ class ClubMatchRing extends StatelessWidget {
   Color get color => percent >= 85 ? AppColors.lime600 : percent >= 75 ? AppColors.court600 : AppColors.gold600;
   @override
   Widget build(BuildContext context) => Semantics(
-        label: 'Độ khớp $percent%',
+        label: context.l10n.clubWidgetsMatchPercent(percent),
         child: SizedBox(
           width: size,
           height: size + 12,
@@ -274,7 +275,7 @@ class ClubMatchRing extends StatelessWidget {
                 ),
               ),
             ),
-            Text('khớp', style: AppText.small.copyWith(fontSize: 9.5, fontWeight: FontWeight.w700, height: 1.2)),
+            Text(context.l10n.clubWidgetsMatch, style: AppText.small.copyWith(fontSize: 9.5, fontWeight: FontWeight.w700, height: 1.2)),
           ]),
         ),
       );

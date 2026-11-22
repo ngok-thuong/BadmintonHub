@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/mock/canon.dart';
 import '../../../core/mock/providers.dart';
 import '../../../core/ui/ui.dart';
+import '../../../l10n/l10n.dart';
 import '../data/players_mock.dart';
 import 'widgets/profile_widgets.dart';
 import 'widgets/rich_segmented.dart';
@@ -37,13 +38,13 @@ class PlayerScreen extends ConsumerWidget {
     final d = ref.watch(playerDetailProvider(p.id)) ?? ref.watch(playerDetailProvider('HN'))!;
     if (p.isMe || p.elo == null) {
       return RallyPage(
-        appBar: const RallyAppBar(kicker: 'Hồ sơ', title: 'Người chơi', showBack: true),
+        appBar: RallyAppBar(kicker: context.l10n.playerKicker, title: context.l10n.playerTitle, showBack: true),
         children: [
           RallyStateView(
             icon: p.isMe ? Symbols.person_rounded : Symbols.hourglass_top_rounded,
-            title: p.isMe ? 'Đây là hồ sơ của bạn' : '${p.name} đang chờ duyệt',
-            message: p.isMe ? 'Xem Elo, thống kê và huy hiệu của bạn ở tab Cá nhân.' : 'Hồ sơ thi đấu sẽ hiện sau khi được duyệt vào CLB và chơi trận xếp hạng đầu tiên.',
-            primaryLabel: p.isMe ? 'Mở tab Cá nhân' : 'Về danh sách thành viên',
+            title: p.isMe ? context.l10n.playerIsMeTitle : context.l10n.playerPendingTitle(p.name),
+            message: p.isMe ? context.l10n.playerIsMeMessage : context.l10n.playerPendingMessage,
+            primaryLabel: p.isMe ? context.l10n.playerOpenProfileTab : context.l10n.playerBackToMembers,
             onPrimary: () => context.go(p.isMe ? '/me' : '/clubs/smashers-q7/members'),
           ),
         ],
@@ -57,30 +58,30 @@ class PlayerScreen extends ConsumerWidget {
     final pMe = eloWinProbability(me.elo!, elo);
     final sections = <Widget>[
       _hero(context, p, d, band.$1, next, pct),
-      _stats(d),
-      _h2h(me, p, d, pMe),
+      _stats(context, d),
+      _h2h(context, me, p, d, pMe),
       _chart(context, d),
       _recent(context, d),
-      _badges(d),
+      _badges(context, d),
       Center(
         child: PressScale(
           onTap: () => _more(context, p),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             const Icon(Symbols.flag_rounded, size: 18, color: AppColors.muted),
             const SizedBox(width: 4),
-            Text('Báo cáo hoặc chặn người chơi này', style: AppText.small.copyWith(fontWeight: FontWeight.w600)),
+            Text(context.l10n.playerReportOrBlock, style: AppText.small.copyWith(fontWeight: FontWeight.w600)),
           ]),
         ),
       ),
     ];
     return RallyPage(
       appBar: RallyAppBar(
-        kicker: 'Hồ sơ',
-        title: 'Người chơi',
+        kicker: context.l10n.playerKicker,
+        title: context.l10n.playerTitle,
         showBack: true,
         actions: [
-          RallyIconButton(icon: Symbols.more_horiz_rounded, tooltip: 'Tuỳ chọn khác', onPressed: () => _more(context, p)),
-          RallyIconButton(icon: Symbols.ios_share_rounded, tooltip: 'Chia sẻ', onPressed: () => showRallyToast(context, 'Đã sao chép liên kết hồ sơ', icon: Symbols.link_rounded)),
+          RallyIconButton(icon: Symbols.more_horiz_rounded, tooltip: context.l10n.playerMoreOptions, onPressed: () => _more(context, p)),
+          RallyIconButton(icon: Symbols.ios_share_rounded, tooltip: context.l10n.commonShare, onPressed: () => showRallyToast(context, context.l10n.playerLinkCopied, icon: Symbols.link_rounded)),
         ],
       ),
       children: [
@@ -131,7 +132,7 @@ class PlayerScreen extends ConsumerWidget {
                   Text('Elo', style: AppText.smallStrong.copyWith(color: Colors.white60)),
                 ]),
                 Text(
-                  next == null ? 'Hạng cao nhất' : '${fmtPercent(pct)} đường lên ${next.$1} (${fmtElo(next.$2)})',
+                  next == null ? context.l10n.playerTopTier : context.l10n.playerTierProgress(fmtPercent(pct), next.$1, fmtElo(next.$2)),
                   style: AppText.small.copyWith(color: Colors.white.withValues(alpha: .65)),
                 ),
               ]),
@@ -147,14 +148,14 @@ class PlayerScreen extends ConsumerWidget {
           Wrap(spacing: 6, runSpacing: 6, children: [for (final t in d.tags) RallyChip(label: t, tone: ChipTone.glass)]),
           const SizedBox(height: 16),
           Row(children: [
-            Expanded(child: RallyButton(label: 'Mời vào kèo', icon: Symbols.bolt_rounded, variant: ButtonVariant.lime, onPressed: () => context.push('/sessions/tonight/invite'))),
+            Expanded(child: RallyButton(label: context.l10n.playerInvite, icon: Symbols.bolt_rounded, variant: ButtonVariant.lime, onPressed: () => context.push('/sessions/tonight/invite'))),
             const SizedBox(width: 8),
             Expanded(
               child: RallyButton(
-                label: 'Nhắn tin',
+                label: context.l10n.playerMessage,
                 icon: Symbols.chat_bubble_rounded,
                 variant: ButtonVariant.glass,
-                onPressed: () => showRallyToast(context, 'Tin nhắn với ${p.name} sẽ có ở bản sau', icon: Symbols.chat_bubble_rounded),
+                onPressed: () => showRallyToast(context, context.l10n.playerMessageLater(p.name), icon: Symbols.chat_bubble_rounded),
               ),
             ),
           ]),
@@ -162,7 +163,7 @@ class PlayerScreen extends ConsumerWidget {
         ),
       );
 
-  Widget _stats(PlayerDetail d) {
+  Widget _stats(BuildContext context, PlayerDetail d) {
     final rate = d.wins / d.matches;
     Widget tile(String label, Widget value, Widget foot) => Expanded(
           child: RallyCard(
@@ -172,20 +173,20 @@ class PlayerScreen extends ConsumerWidget {
         );
     return IntrinsicHeight(
       child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        tile('Trận 2026', CountUpText(value: d.matches, style: AppText.num(24, height: 32 / 24)), Text('${d.wins} thắng · ${d.matches - d.wins} thua', style: AppText.small.copyWith(fontSize: 10.5))),
+        tile(context.l10n.playerStatMatches, CountUpText(value: d.matches, style: AppText.num(24, height: 32 / 24)), Text(context.l10n.playerWinsLosses(d.wins, d.matches - d.wins), style: AppText.small.copyWith(fontSize: 10.5))),
         const SizedBox(width: 10),
-        tile('Tỉ lệ thắng', Text(fmtPercent(rate), style: AppText.num(24, height: 32 / 24, color: AppColors.court600)), Padding(padding: const EdgeInsets.only(top: 4), child: RallyProgressBar(value: rate, height: 6))),
+        tile(context.l10n.playerStatWinRate, Text(fmtPercent(rate), style: AppText.num(24, height: 32 / 24, color: AppColors.court600)), Padding(padding: const EdgeInsets.only(top: 4), child: RallyProgressBar(value: rate, height: 6))),
         const SizedBox(width: 10),
-        tile('Elo cao nhất', Text(fmtElo(d.peak), style: AppText.num(24, height: 32 / 24)), Text(tierBands[tierIndex(d.peak)].$1, style: AppText.small.copyWith(fontSize: 10.5, fontWeight: FontWeight.w600, color: AppColors.gold600))),
+        tile(context.l10n.playerStatPeakElo, Text(fmtElo(d.peak), style: AppText.num(24, height: 32 / 24)), Text(tierBands[tierIndex(d.peak)].$1, style: AppText.small.copyWith(fontSize: 10.5, fontWeight: FontWeight.w600, color: AppColors.gold600))),
       ]),
     );
   }
 
-  Widget _h2h(Player me, Player p, PlayerDetail d, double pMe) {
+  Widget _h2h(BuildContext context, Player me, Player p, PlayerDetail d, double pMe) {
     final meP = (pMe * 100).round();
     return RallyCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        SectionHead(title: 'Đối đầu với bạn', icon: Symbols.swords_rounded, trailing: RallyChip(label: '${d.h2hMe + d.h2hThem} lần chạm trán'), size: 15),
+        SectionHead(title: context.l10n.playerH2hTitle, icon: Symbols.swords_rounded, trailing: RallyChip(label: context.l10n.playerH2hCount(d.h2hMe + d.h2hThem)), size: 15),
         RallyCard(
           tone: CardTone.soft,
           padding: const EdgeInsets.all(12),
@@ -195,7 +196,7 @@ class PlayerScreen extends ConsumerWidget {
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(me.name, style: AppText.label),
-                Text('${fmtElo(me.elo!)} · bạn', style: AppText.num(10.5, color: AppColors.muted, weight: FontWeight.w500)),
+                Text(context.l10n.playerEloYou(fmtElo(me.elo!)), style: AppText.num(10.5, color: AppColors.muted, weight: FontWeight.w500)),
               ]),
             ),
             Container(
@@ -219,7 +220,7 @@ class PlayerScreen extends ConsumerWidget {
         ),
         const SizedBox(height: 12),
         Row(children: [
-          Expanded(child: Text('Bạn $meP%', style: AppText.num(11.5, weight: FontWeight.w700))),
+          Expanded(child: Text(context.l10n.playerYouPercent(meP), style: AppText.num(11.5, weight: FontWeight.w700))),
           Text('${p.name} ${100 - meP}%', style: AppText.num(11.5, color: AppColors.court600, weight: FontWeight.w700)),
         ]),
         const SizedBox(height: 6),
@@ -241,7 +242,7 @@ class PlayerScreen extends ConsumerWidget {
         ),
         const SizedBox(height: 6),
         Text.rich(TextSpan(style: AppText.small.copyWith(fontSize: 11), children: [
-          const TextSpan(text: 'Xác suất thắng trận đơn theo Elo: '),
+          TextSpan(text: context.l10n.playerWinProbability),
           TextSpan(text: '1 / (1 + 10^((${fmtElo(p.elo!)} − ${fmtElo(me.elo!)})/400)) ≈ $meP%', style: AppText.num(11, color: AppColors.muted, weight: FontWeight.w500)),
         ])),
         const SizedBox(height: 12),
@@ -265,17 +266,17 @@ class PlayerScreen extends ConsumerWidget {
               Row(children: [
                 const Icon(Symbols.show_chart_rounded, size: 20, color: AppColors.court600),
                 const SizedBox(width: 6),
-                Text('Biến động Elo · 90 ngày', style: AppText.section.copyWith(fontSize: 15)),
+                Text(context.l10n.playerEloTrend90d, style: AppText.section.copyWith(fontSize: 15)),
               ]),
               const SizedBox(height: 2),
-              Text('Từ ${fmtElo(s.first)} ${delta >= 0 ? 'lên' : 'xuống'} ${fmtElo(s.last)} · đỉnh ${fmtElo(d.peak)}', style: AppText.small),
+              Text((delta >= 0 ? context.l10n.playerEloTrendUp : context.l10n.playerEloTrendDown)(fmtElo(s.first), fmtElo(s.last), fmtElo(d.peak)), style: AppText.small),
             ]),
           ),
           RallyChip(label: '${fmtSigned(delta)} Elo', tone: delta >= 0 ? ChipTone.limeSoft : ChipTone.coral),
         ]),
         const SizedBox(height: 10),
         Semantics(
-          label: 'Biểu đồ Elo 90 ngày',
+          label: context.l10n.playerEloChart90dSemantics,
           child: SizedBox(
             height: 144,
             width: double.infinity,
@@ -296,7 +297,7 @@ class PlayerScreen extends ConsumerWidget {
           ),
         ),
         Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-          for (final l in ['21/08', 'Tháng 10', 'Hôm nay']) Text(l, style: AppText.small.copyWith(fontSize: 10.5, fontWeight: FontWeight.w600)),
+          for (final l in ['21/08', context.l10n.playerAxisOctober, context.l10n.commonToday]) Text(l, style: AppText.small.copyWith(fontSize: 10.5, fontWeight: FontWeight.w600)),
         ]),
       ]),
     );
@@ -304,7 +305,7 @@ class PlayerScreen extends ConsumerWidget {
 
   Widget _recent(BuildContext context, PlayerDetail d) => RallyCard(
         child: Column(children: [
-          SectionHead(title: 'Trận gần đây', icon: Symbols.scoreboard_rounded, size: 15, linkLabel: 'BXH', onLink: () => context.go('/clubs/smashers-q7/leaderboard')),
+          SectionHead(title: context.l10n.playerRecentMatches, icon: Symbols.scoreboard_rounded, size: 15, linkLabel: context.l10n.playerLeaderboardLink, onLink: () => context.go('/clubs/smashers-q7/leaderboard')),
           for (final (i, m) in d.recent.indexed)
             Container(
               padding: const EdgeInsets.symmetric(vertical: 12),
@@ -315,13 +316,13 @@ class PlayerScreen extends ConsumerWidget {
                   height: 34,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(color: m.win ? AppColors.lime100 : AppColors.coral100, borderRadius: BorderRadius.circular(10)),
-                  child: Text(m.win ? 'T' : 'B', style: AppText.num(13, color: m.win ? AppColors.limeText : AppColors.coral600, weight: FontWeight.w800)),
+                  child: Text(m.win ? context.l10n.playerWinShort : context.l10n.playerLossShort, style: AppText.num(13, color: m.win ? AppColors.limeText : AppColors.coral600, weight: FontWeight.w800)),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Row(children: [
-                      Expanded(child: Text('${m.win ? 'Thắng' : 'Thua'} ${m.score} · Đôi nam', style: AppText.label.copyWith(fontSize: 13, fontWeight: FontWeight.w700))),
+                      Expanded(child: Text(m.win ? context.l10n.playerMatchWin(m.score) : context.l10n.playerMatchLoss(m.score), style: AppText.label.copyWith(fontSize: 13, fontWeight: FontWeight.w700))),
                       Text('${fmtSigned(m.delta)} Elo', style: AppText.num(12, color: m.delta > 0 ? AppColors.limeText : AppColors.coral600)),
                     ]),
                     Text(m.who, style: AppText.small.copyWith(fontSize: 12, color: AppColors.ink700)),
@@ -333,9 +334,9 @@ class PlayerScreen extends ConsumerWidget {
         ]),
       );
 
-  Widget _badges(PlayerDetail d) => RallyCard(
+  Widget _badges(BuildContext context, PlayerDetail d) => RallyCard(
         child: Column(children: [
-          SectionHead(title: 'Huy hiệu', icon: Symbols.military_tech_rounded, iconColor: AppColors.gold500, iconFill: true, size: 15, trailing: Text('${d.badges.length} huy hiệu', style: AppText.small)),
+          SectionHead(title: context.l10n.profileBadges, icon: Symbols.military_tech_rounded, iconColor: AppColors.gold500, iconFill: true, size: 15, trailing: Text(context.l10n.playerBadgeCount(d.badges.length), style: AppText.small)),
           GridView.count(
             padding: EdgeInsets.zero,
             crossAxisCount: 4,
@@ -365,7 +366,7 @@ class PlayerScreen extends ConsumerWidget {
   void _more(BuildContext context, Player p) => showRallySheet<void>(
         context,
         title: p.name,
-        subtitle: 'Tuỳ chọn với người chơi này',
+        subtitle: context.l10n.playerOptionsSubtitle,
         child: Builder(
           builder: (ctx) {
             Widget opt(IconData ic, Color c, String t, String? s, VoidCallback onTap, {Color? tc}) => Padding(
@@ -388,17 +389,17 @@ class PlayerScreen extends ConsumerWidget {
                   ),
                 );
             return Column(children: [
-              opt(Symbols.link_rounded, AppColors.court600, 'Sao chép liên kết hồ sơ', null, () {
+              opt(Symbols.link_rounded, AppColors.court600, context.l10n.playerCopyLink, null, () {
                 Navigator.pop(ctx);
-                showRallyToast(context, 'Đã sao chép liên kết hồ sơ', icon: Symbols.link_rounded);
+                showRallyToast(context, context.l10n.playerLinkCopied, icon: Symbols.link_rounded);
               }),
-              opt(Symbols.block_rounded, AppColors.ink700, 'Chặn', 'Không thấy nhau trong tìm kiếm & kèo', () {
+              opt(Symbols.block_rounded, AppColors.ink700, context.l10n.playerBlock, context.l10n.playerBlockSub, () {
                 Navigator.pop(ctx);
                 Future.delayed(const Duration(milliseconds: 250), () {
                   if (context.mounted) _block(context, p);
                 });
               }),
-              opt(Symbols.flag_rounded, AppColors.coral500, 'Báo cáo', 'Gửi ban quản trị CLB và SmashClub', () {
+              opt(Symbols.flag_rounded, AppColors.coral500, context.l10n.playerReport, context.l10n.playerReportSub, () {
                 Navigator.pop(ctx);
                 Future.delayed(const Duration(milliseconds: 250), () {
                   if (context.mounted) _report(context, p);
@@ -411,19 +412,19 @@ class PlayerScreen extends ConsumerWidget {
 
   void _block(BuildContext context, Player p) => showRallySheet<void>(
         context,
-        title: 'Chặn ${p.name}?',
-        subtitle: 'Hai bạn vẫn ở chung CLB, nhưng sẽ không được ghép cặp chung và không thấy tin nhắn của nhau.',
+        title: context.l10n.playerBlockTitle(p.name),
+        subtitle: context.l10n.playerBlockMessage,
         child: Builder(
           builder: (ctx) => Row(children: [
-            Expanded(child: RallyButton(label: 'Huỷ', variant: ButtonVariant.ghost, onPressed: () => Navigator.pop(ctx))),
+            Expanded(child: RallyButton(label: context.l10n.commonCancel, variant: ButtonVariant.ghost, onPressed: () => Navigator.pop(ctx))),
             const SizedBox(width: 8),
             Expanded(
               child: RallyButton(
-                label: 'Chặn',
+                label: context.l10n.playerBlock,
                 variant: ButtonVariant.ink,
                 onPressed: () {
                   Navigator.pop(ctx);
-                  showRallyToast(context, 'Đã chặn ${p.name}', icon: Symbols.block_rounded);
+                  showRallyToast(context, context.l10n.playerBlocked(p.name), icon: Symbols.block_rounded);
                 },
               ),
             ),
@@ -433,9 +434,9 @@ class PlayerScreen extends ConsumerWidget {
 
   void _report(BuildContext context, Player p) => showRallySheet<void>(
         context,
-        title: 'Báo cáo ${p.name}',
-        subtitle: 'Chọn lý do. Báo cáo được giữ kín danh tính.',
-        child: _ReportForm(onSent: () => showRallyToast(context, 'Đã gửi báo cáo. Cảm ơn bạn!', icon: Symbols.flag_rounded)),
+        title: context.l10n.playerReportTitle(p.name),
+        subtitle: context.l10n.playerReportSubtitle,
+        child: _ReportForm(onSent: () => showRallyToast(context, context.l10n.playerReportSent, icon: Symbols.flag_rounded)),
       );
 }
 
@@ -454,14 +455,14 @@ class _ReportFormState extends State<_ReportForm> {
           for (final r in reportReasons) SelectChip(label: r, activeColor: AppColors.ink900, selected: _sel.contains(r), onTap: () => setState(() => _sel.contains(r) ? _sel.remove(r) : _sel.add(r))),
         ]),
         const SizedBox(height: 12),
-        const TextField(minLines: 3, maxLines: 4, decoration: InputDecoration(hintText: 'Mô tả thêm (không bắt buộc)')),
+        TextField(minLines: 3, maxLines: 4, decoration: InputDecoration(hintText: context.l10n.playerReportHint)),
         const SizedBox(height: 16),
         Row(children: [
-          Expanded(child: RallyButton(label: 'Huỷ', variant: ButtonVariant.ghost, onPressed: () => Navigator.pop(context))),
+          Expanded(child: RallyButton(label: context.l10n.commonCancel, variant: ButtonVariant.ghost, onPressed: () => Navigator.pop(context))),
           const SizedBox(width: 8),
           Expanded(
             child: RallyButton(
-              label: 'Gửi báo cáo',
+              label: context.l10n.playerSendReport,
               icon: Symbols.send_rounded,
               variant: ButtonVariant.danger,
               onPressed: _sel.isEmpty

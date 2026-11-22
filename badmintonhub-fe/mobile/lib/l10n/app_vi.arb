@@ -1,0 +1,5730 @@
+{
+  "@@locale": "vi",
+  "commonCancel": "Huỷ",
+  "commonClose": "Đóng",
+  "commonSave": "Lưu",
+  "commonContinue": "Tiếp tục",
+  "commonConfirm": "Xác nhận",
+  "commonBack": "Quay lại",
+  "commonRetry": "Thử lại",
+  "commonDone": "Xong",
+  "commonSkip": "Bỏ qua",
+  "commonDelete": "Xoá",
+  "commonAdd": "Thêm",
+  "commonMore": "Thêm",
+  "commonShare": "Chia sẻ",
+  "commonAll": "Tất cả",
+  "commonApprove": "Duyệt",
+  "commonReject": "Từ chối",
+  "commonApply": "Áp dụng",
+  "commonSearch": "Tìm kiếm",
+  "commonCopy": "Sao chép",
+  "commonToday": "Hôm nay",
+  "commonOptions": "Tuỳ chọn",
+  "commonOther": "Khác",
+  "commonOpen": "Mở",
+  "commonNotifications": "Thông báo",
+  "commonMembers": "Thành viên",
+  "commonPendingApproval": "Chờ duyệt",
+  "commonFeature": "Tính năng",
+  "commonComingSoon": "{feature} sẽ có ở bản sau",
+  "@commonComingSoon": {
+    "placeholders": {
+      "feature": {
+        "type": "String"
+      }
+    }
+  },
+  "navHome": "Trang chủ",
+  "navSchedule": "Lịch đấu",
+  "navExplore": "Khám phá",
+  "navClub": "CLB",
+  "navProfile": "Cá nhân",
+  "clubTabOverview": "Tổng quan",
+  "clubTabFeed": "Bảng tin",
+  "clubTabFund": "Quỹ",
+  "clubTabRanking": "Xếp hạng",
+  "clubTabMembers": "Thành viên",
+  "authShowPassword": "Hiện mật khẩu",
+  "authHidePassword": "Ẩn mật khẩu",
+  "authEmailInvalid": "Email không hợp lệ",
+  "authPasswordMin": "Mật khẩu tối thiểu 8 ký tự",
+  "authPasswordRequired": "Nhập mật khẩu",
+  "authPasswordLabel": "Mật khẩu",
+  "authOr": "hoặc",
+  "authLoginSuccess": "Đăng nhập thành công",
+  "emailLoginTitle": "Đăng nhập bằng email",
+  "emailLoginSubtitle": "Dùng email và mật khẩu bạn đã đăng ký.",
+  "emailLoginGotoRegister": "Chưa có tài khoản? Đăng ký",
+  "loginSubmit": "Đăng nhập",
+  "registerNameLength": "Họ tên từ 2 đến 50 ký tự",
+  "registerSuccess": "Tạo tài khoản thành công",
+  "registerTitle": "Tạo tài khoản",
+  "registerSubtitle": "Đăng ký bằng email để vào sân cùng CLB của bạn.",
+  "registerNameLabel": "Họ và tên",
+  "registerNameHint": "Nguyễn Văn A",
+  "registerPasswordHint": "Tối thiểu 8 ký tự",
+  "registerSubmit": "Đăng ký",
+  "registerGotoLogin": "Đã có tài khoản? Đăng nhập",
+  "loginWelcomeBack": "Chào mừng trở lại",
+  "loginSubtitle": "Đăng nhập để vào sân cùng CLB của bạn",
+  "loginPhoneLabel": "SỐ ĐIỆN THOẠI DI ĐỘNG",
+  "loginPhoneSemantics": "Số điện thoại",
+  "loginPhoneHelper": "Nhập 9 số sau +84, bỏ số 0 ở đầu",
+  "loginGetOtp": "Nhận mã OTP",
+  "loginUseEmail": "Dùng email và mật khẩu",
+  "loginGotoRegister": "Chưa có tài khoản? Đăng ký bằng email",
+  "loginTermsPrefix": "Bằng việc tiếp tục, bạn đồng ý với ",
+  "loginTerms": "Điều khoản sử dụng",
+  "loginTermsAnd": " và ",
+  "loginPrivacy": "Chính sách quyền riêng tư",
+  "loginTermsSuffix": " của SmashClub.",
+  "loginHeroTagline": "Lên kèo, ghép cặp, ghi điểm, quản lý quỹ CLB",
+  "otpClipboardNoCode": "Bộ nhớ tạm không có mã 6 số",
+  "otpClipboardError": "Không đọc được bộ nhớ tạm, hãy dán vào ô mã",
+  "otpCodeChip": "Mã gồm 6 số",
+  "otpHeading": "Nhập mã xác thực",
+  "otpSentTo": "Đã gửi tới ",
+  "otpChangeNumber": "Đổi số",
+  "otpBoxesSemantics": "Mã OTP, đã nhập {count} trên 6 số",
+  "@otpBoxesSemantics": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "otpWrongCode": "Mã không đúng, vui lòng thử lại",
+  "otpCanResendPrefix": "Bạn có thể ",
+  "otpCanResendLink": "gửi lại mã",
+  "otpCanResendSuffix": " ngay",
+  "otpResendIn": "Gửi lại mã sau ",
+  "otpResend": "Gửi lại",
+  "otpResentSms": "Đã gửi lại mã qua SMS",
+  "otpSentZalo": "Đã gửi mã qua Zalo OTP",
+  "otpDemoTooltip": "Bấm để điền nhanh",
+  "otpDemoPrefix": "Demo: mã ",
+  "otpSecurityTitle": "Bảo mật tài khoản SmashClub",
+  "otpSecurityBody": "Mã có hiệu lực trong 5 phút. Không chia sẻ mã cho bất kỳ ai, kể cả Ban quản trị CLB.",
+  "otpKicker": "Bước 1/3 · Xác thực",
+  "otpTitle": "Nhập mã OTP",
+  "otpResendZalo": "Gửi lại qua Zalo",
+  "otpPasteCode": "Dán mã",
+  "otpPasteKeyHint": "DÁN",
+  "otpVerified": "Đã xác thực",
+  "otpVerifiedNext": "Tiếp tục bước 2/3 · Hồ sơ chơi cầu",
+  "onboardingStepOf": "Bước {step} trên {total}",
+  "@onboardingStepOf": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingContinueWith": "Tiếp tục với {provider}",
+  "@onboardingContinueWith": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "joinClubOnboardingInvalidCode": "Mã chỉ gồm chữ in hoa và số, không có O, I, 0, 1",
+  "joinClubOnboardingLastStep": "Bước cuối cùng",
+  "joinClubOnboardingHeading": "Tham gia một CLB",
+  "joinClubOnboardingIntro": "Chơi cùng nhóm cố định để được ghép cặp, chia tiền sân minh bạch và leo bảng Elo.",
+  "joinClubOnboardingScanTitle": "Quét QR / nhập mã mời",
+  "joinClubOnboardingScanBody": "Nhận mã 6 ký tự từ Chủ nhiệm hoặc quét mã dán tại sân",
+  "joinClubOnboardingExamplePrefix": "Ví dụ: ",
+  "joinClubOnboardingExampleSuffix": " · tự mở trang CLB khi đủ 6 ký tự",
+  "joinClubOnboardingOpenCamera": "Mở camera quét QR",
+  "joinClubOnboardingSuggested": "Gợi ý CLB cho bạn",
+  "joinClubOnboardingSuggestedSub": "TP.HCM · CLB đang mở cửa đón thành viên",
+  "joinClubOnboardingCreateTitle": "Tạo CLB mới",
+  "joinClubOnboardingCreateBody": "Làm Chủ nhiệm, tự xếp lịch sân và mời bạn bè",
+  "joinClubOnboardingKicker": "Bước 3/3 · Gia nhập CLB",
+  "joinClubOnboardingTitle": "Vào sân cùng CLB",
+  "joinClubOnboardingFinish": "Hoàn tất & vào Trang chủ",
+  "joinClubOnboardingFinishToast": "Hoàn tất! Chào mừng bạn đến SmashClub",
+  "joinClubOnboardingLaterToast": "Bạn có thể tham gia CLB sau ở tab CLB",
+  "joinClubOnboardingLater": "Để sau, xem Trang chủ trước",
+  "joinClubOnboardingOpenBadge": "MỞ",
+  "profileSetupHeading": "Bạn chơi cầu thế nào?",
+  "profileSetupIntro": "Giúp SmashClub ghép cặp cân sức và gợi ý kèo, sân hợp với bạn.",
+  "profileSetupLevelTitle": "Trình độ tự đánh giá ",
+  "profileSetupPickOne": "CHỌN 1 MỨC",
+  "profileSetupStartElo": "Elo khởi điểm",
+  "profileSetupEloAdjustPrefix": "Tự điều chỉnh sau ",
+  "profileSetupEloAdjustMatches": "5 trận xếp hạng",
+  "profileSetupEloAdjustSuffix": " đầu tiên",
+  "profileSetupFormats": "Nội dung thi đấu",
+  "profileSetupMultiSelect": "Chọn nhiều",
+  "profileSetupHand": "Tay thuận",
+  "profileSetupHandHint": "Giúp xếp cặp đôi",
+  "profileSetupHandRight": "Tay phải",
+  "profileSetupHandLeft": "Tay trái",
+  "profileSetupAreas": "Khu vực hay chơi",
+  "profileSetupOtherArea": "Khu vực khác",
+  "profileSetupDistrictList": "Danh sách quận/huyện",
+  "profileSetupSlots": "Khung giờ rảnh",
+  "profileSetupSlotsHint": "Gợi ý kèo đúng giờ",
+  "profileSetupKicker": "Bước 2/3 · Hồ sơ",
+  "profileSetupTitle": "Hồ sơ chơi cầu",
+  "splashYourElo": "Elo của bạn",
+  "splashCheckedIn": "{registered}/{capacity} đã vào sân",
+  "@splashCheckedIn": {
+    "placeholders": {
+      "registered": {
+        "type": "int"
+      },
+      "capacity": {
+        "type": "int"
+      }
+    }
+  },
+  "splashTonightAt": "Tối nay · {time}",
+  "@splashTonightAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "splashDragHint": "Kéo để xoay · chạm đúp để smash",
+  "splashTagline": "Lên kèo, ghép cặp, ghi điểm và quản lý quỹ CLB, gói gọn trong một app.",
+  "splashStart": "Bắt đầu",
+  "billingUnitYear": "năm",
+  "billingUnitMonth": "tháng",
+  "paywallLegalPro": "Sau đó {price}/{unit}, thanh toán qua Google Play. Huỷ bất cứ lúc nào.",
+  "@paywallLegalPro": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "paywallLegalFree": "Gói Miễn phí giới hạn {limit} thành viên.",
+  "@paywallLegalFree": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "paywallStayFreeToast": "CLB vẫn ở gói Miễn phí (tối đa {limit} thành viên)",
+  "@paywallStayFreeToast": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "paywallActivatedToast": "Đã kích hoạt CLB Pro · dùng thử {days} ngày",
+  "@paywallActivatedToast": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "paywallCycleMonth": "Theo tháng",
+  "paywallCycleYear": "Theo năm",
+  "paywallYearDiscount": "-2 tháng",
+  "paywallTitle": "Nâng cấp CLB",
+  "paywallCtaTrial": "Dùng thử miễn phí {days} ngày",
+  "@paywallCtaTrial": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "paywallCtaFree": "Tiếp tục với gói Miễn phí",
+  "paywallRestoreNone": "Không tìm thấy giao dịch trước đây trên tài khoản Google Play này",
+  "paywallRestore": "Khôi phục giao dịch",
+  "paywallHeroTitle": "Quản lý CLB chuyên nghiệp hơn với ",
+  "paywallHeroMembersOnly": "{members} thành viên · chỉ ",
+  "@paywallHeroMembersOnly": {
+    "placeholders": {
+      "members": {
+        "type": "int"
+      }
+    }
+  },
+  "paywallPerHeadMonth": "/người/tháng",
+  "paywallFreeCurrent": "Gói Miễn phí đang dùng",
+  "paywallMemberLimitSuffix": "/{limit} thành viên",
+  "@paywallMemberLimitSuffix": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "paywallOverLimit": "Đã vượt mức {over} người: thành viên mới không thể vào CLB cho tới khi nâng cấp.",
+  "@paywallOverLimit": {
+    "placeholders": {
+      "over": {
+        "type": "int"
+      }
+    }
+  },
+  "paywallRecommended": "Khuyên dùng",
+  "paywallProPlan": "Gói CLB Pro",
+  "paywallProTrial": "Dùng thử {days} ngày miễn phí",
+  "@paywallProTrial": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "paywallPriceYearSub": "/năm · ~{perMonth}/tháng",
+  "@paywallPriceYearSub": {
+    "placeholders": {
+      "perMonth": {
+        "type": "String"
+      }
+    }
+  },
+  "paywallPriceMonthSub": "/tháng · trả theo tháng",
+  "paywallProFeatureMembers": "Không giới hạn thành viên",
+  "paywallProFeatureFund": "Quỹ & VietQR tự đối soát, duyệt chi nhiều cấp",
+  "paywallProFeatureTournament": "Giải nội bộ, nhật ký kiểm toán, xuất Excel/PDF",
+  "paywallFreePlan": "Miễn phí",
+  "paywallInUse": "Đang dùng",
+  "paywallFreeDesc": "Tối đa {limit} thành viên · lịch, điểm danh, ghi điểm, BXH cơ bản",
+  "@paywallFreeDesc": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "paywallForever": "mãi mãi",
+  "paywallCompareTitle": "So sánh chi tiết",
+  "paywallCompareFeature": "TÍNH NĂNG",
+  "paywallCompareFree": "MIỄN PHÍ",
+  "paywallSimulated": "Mô phỏng",
+  "paywallSheetProduct": "SmashClub Pro · {cycle}",
+  "@paywallSheetProduct": {
+    "placeholders": {
+      "cycle": {
+        "type": "String"
+      }
+    }
+  },
+  "paywallSheetYear": "Năm",
+  "paywallSheetMonth": "Tháng",
+  "paywallSheetTrial": "Dùng thử miễn phí",
+  "paywallSheetTrialValue": "{days} ngày · từ hôm nay",
+  "@paywallSheetTrialValue": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "paywallSheetThen": "Sau đó",
+  "paywallSheetThenValue": "{price}/{unit} từ {date}",
+  "@paywallSheetThenValue": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "paywallSheetPayment": "Thanh toán",
+  "paywallSheetPlayBalance": "Số dư Google Play",
+  "paywallSheetDisclaimer": "Bạn sẽ không bị tính phí nếu huỷ trước {date}. Quản lý trong Google Play › Thanh toán và gói thuê bao. Đây là màn mô phỏng trong prototype.",
+  "@paywallSheetDisclaimer": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "paywallSheetProcessing": "Đang xử lý…",
+  "paywallSheetSubscribe": "Đăng ký",
+  "clubCreateStepInfo": "Thông tin",
+  "clubCreateStepVenue": "Sân & lịch",
+  "clubCreateStepJoin": "Gia nhập",
+  "clubCreateNameTooShort": "Tên CLB cần ít nhất 3 ký tự",
+  "clubCreateDaysRequired": "Chọn ít nhất 1 ngày chơi cố định",
+  "clubCreateCreatedToast": "Đã tạo {name} · bạn là Chủ nhiệm",
+  "@clubCreateCreatedToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clubCreateKicker": "Bước {step}/3 · {label}",
+  "@clubCreateKicker": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "clubCreateTitle": "Tạo CLB mới",
+  "clubCreatePrevStep": "Bước trước",
+  "clubCreateCreating": "Đang tạo…",
+  "clubCreateSubmit": "Tạo CLB",
+  "clubCreatePreview": "XEM TRƯỚC",
+  "clubCreateNamePlaceholder": "Tên CLB của bạn",
+  "clubCreateDescPlaceholder": "Mô tả ngắn sẽ hiện ở đây",
+  "clubCreateYouOwner": "Bạn: Chủ nhiệm",
+  "clubCreateOneMember": "1 thành viên",
+  "clubCreateNameLabel": "Tên CLB",
+  "clubCreateNameHint": "VD: Cầu Lông Sáng Phú Mỹ Hưng",
+  "clubCreateMonoLabel": "Monogram & màu",
+  "clubCreateMonoHint": "tối đa 3 ký tự",
+  "clubCreateDescLabel": "Mô tả",
+  "clubCreateDescHint": "Nhóm chơi sáng sớm, ưu tiên đánh đôi, vui là chính…",
+  "clubCreateAreaLabel": "Khu vực",
+  "clubCreateHomeVenueLabel": "Sân nhà",
+  "clubCreateHomeVenueHint": "giữ sân cố định được giảm 10%",
+  "clubCreateVenueMeta": "{address} · {courts} sân · ★ {rating}",
+  "@clubCreateVenueMeta": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      },
+      "courts": {
+        "type": "int"
+      },
+      "rating": {
+        "type": "String"
+      }
+    }
+  },
+  "clubCreateScheduleLabel": "Lịch cố định",
+  "clubCreateScheduleHintEmpty": "Chọn ít nhất 1 ngày",
+  "clubCreateScheduleHint": "{count} buổi/tuần · {time}",
+  "@clubCreateScheduleHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "clubCreateEloOpen": "Khoảng Elo mở cho người ngoài",
+  "clubCreateEloUnlimited": "Không giới hạn",
+  "clubCreateYourElo": "Elo của bạn {elo}",
+  "@clubCreateYourElo": {
+    "placeholders": {
+      "elo": {
+        "type": "String"
+      }
+    }
+  },
+  "clubCreateModeOpenDesc": "Ai có link, QR hoặc tìm thấy CLB đều vào ngay, không cần duyệt.",
+  "clubCreateModeApproveDesc": "Người chơi gửi yêu cầu kèm lời nhắn. Chủ nhiệm hoặc người có quyền duyệt sẽ chấp nhận. Yêu cầu tự hết hạn sau 14 ngày.",
+  "clubCreateModeInvite": "Chỉ mời",
+  "clubCreateModeInviteDesc": "Không hiện trong tìm kiếm. Chỉ vào được bằng QR hoặc mã mời bạn chia sẻ.",
+  "clubCreateDefaultName": "CLB mới",
+  "clubCreateJoinModeLabel": "Chế độ gia nhập",
+  "clubCreateRecommended": "Khuyên dùng",
+  "clubCreateVisibleInSearch": "Hiện trong tìm kiếm",
+  "clubCreateHiddenFromSearch": "Ẩn khỏi tìm kiếm",
+  "clubCreateQuestionsTitle": "Câu hỏi khi xin vào",
+  "clubCreateQuestionsOptional": "Tuỳ chọn · tối đa 2 câu",
+  "clubCreateQuestionsApproveOnly": "Chỉ dùng cho chế độ Duyệt",
+  "clubCreateQuestion2Hint": "Câu hỏi 2 (không bắt buộc)",
+  "clubCreateFeeLabel": "Quỹ tháng mỗi người",
+  "clubCreateFeeHint": "có thể đổi sau",
+  "clubCreateFeeNone": "Không thu",
+  "clubCreateFeeNote": "Tiền nằm ở tài khoản ngân hàng của CLB. App chỉ ghi sổ và đối soát, không giữ tiền hộ.",
+  "clubCreateSummary": "TÓM TẮT",
+  "clubCreateSummaryLine": "{venue} · {days} {time} · {mode} · quỹ {fee}/tháng",
+  "@clubCreateSummaryLine": {
+    "placeholders": {
+      "venue": {
+        "type": "String"
+      },
+      "days": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      },
+      "mode": {
+        "type": "String"
+      },
+      "fee": {
+        "type": "String"
+      }
+    }
+  },
+  "clubDiscoverFilterNear": "Gần tôi",
+  "clubDiscoverFilterLevel": "Cùng trình độ",
+  "clubDiscoverFilterMorning": "Sáng",
+  "clubDiscoverFilterEvening": "Tối",
+  "clubDiscoverFilterWeekend": "Cuối tuần",
+  "clubDiscoverFilterOpen": "Mở tự do",
+  "clubDiscoverCodeInvalidChars": "Mã mời không dùng 0, O, 1, I",
+  "clubDiscoverOpeningCode": "Đang mở mã {code}…",
+  "@clubDiscoverOpeningCode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "clubDiscoverSearchHint": "Tên CLB, quận, sân…",
+  "clubDiscoverSuggested": "Gợi ý cho bạn",
+  "clubDiscoverResultCount": "{count} CLB",
+  "@clubDiscoverResultCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clubDiscoverMatchBasis": "Độ khớp tính theo Elo của bạn ",
+  "clubDiscoverEmptyTitle": "Không có CLB phù hợp",
+  "clubDiscoverEmptyBody": "Thử bỏ bớt bộ lọc, hoặc tự tạo CLB cho nhóm của bạn.",
+  "clubDiscoverClearFilters": "Bỏ lọc",
+  "clubDiscoverInviteOnlyNote": "CLB ở chế độ “Chỉ mời” không hiện trong tìm kiếm. Hãy xin mã hoặc QR từ chủ nhiệm.",
+  "clubDiscoverTitle": "Tìm CLB",
+  "clubDiscoverScanQr": "Quét QR",
+  "clubDiscoverHaveCode": "Có mã mời?",
+  "clubDiscoverCodeLength": "6 ký tự",
+  "clubDiscoverOpenJoinNow": "Mở · vào ngay",
+  "clubDiscoverRequestSent": "Đã gửi yêu cầu",
+  "clubDiscoverMembersShort": "{count} TV",
+  "@clubDiscoverMembersShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clubDiscoverSchedule": "Lịch",
+  "clubDiscoverAvgElo": "Elo trung bình",
+  "clubInviteModeOpenTitle": "Chế độ Mở · vào ngay",
+  "clubInviteModeOpenDesc": "Ai quét mã hoặc mở link đều vào CLB ngay, không cần duyệt.",
+  "clubInviteModeApproveTitle": "Chế độ Duyệt · cần được duyệt",
+  "clubInviteModeApproveDesc": "Người quét gửi yêu cầu kèm lời nhắn. Chủ nhiệm hoặc người có quyền duyệt sẽ chấp nhận.",
+  "clubInviteModeInviteTitle": "Chỉ mời · ẩn khỏi tìm kiếm",
+  "clubInviteModeInviteDesc": "CLB không hiện trong tìm kiếm. Chỉ người có QR hoặc mã này mới vào được (vẫn cần duyệt).",
+  "clubInviteNoOneYet": "Chưa có ai",
+  "clubInviteRegenTitle": "Tạo mã mới?",
+  "clubInviteRegenOldCode": "Mã cũ ",
+  "clubInviteRegenWill": " sẽ ",
+  "clubInviteRegenStopNow": "ngừng hoạt động ngay",
+  "clubInviteRegenTail": ". Ảnh QR và link đã chia sẻ trước đó sẽ không dùng được nữa.",
+  "clubInviteRegenNote": "Yêu cầu đang chờ duyệt vẫn giữ nguyên. Thao tác này được ghi vào nhật ký kiểm toán.",
+  "clubInviteRegenConfirm": "Tạo mã mới",
+  "clubInviteRegenToast": "Mã mới {code} đã sẵn sàng · {old} đã bị huỷ",
+  "@clubInviteRegenToast": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      },
+      "old": {
+        "type": "String"
+      }
+    }
+  },
+  "clubInviteModeChanged": "Đã đổi sang chế độ {mode}",
+  "@clubInviteModeChanged": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "clubInvitePrivacyNote": "QR chỉ chứa link, không chứa dữ liệu cá nhân. Mọi thao tác tạo mã, huỷ mã, duyệt và từ chối đều được ghi vào nhật ký kiểm toán.",
+  "clubInviteTitle": "Mời vào CLB",
+  "clubInviteShareLinkCopied": "Đã sao chép link chia sẻ",
+  "clubInviteSaveImage": "Lưu ảnh",
+  "clubInviteImageSaved": "Đã lưu ảnh QR vào thư viện",
+  "clubInvitePrintPoster": "In poster",
+  "clubInvitePrintingPoster": "Đang tạo poster A5 để in và dán ở sân…",
+  "clubInviteCreatedTitle": "CLB đã được tạo 🎉",
+  "clubInviteCreatedBody": "Chia sẻ mã bên dưới để mời thành viên đầu tiên. Bạn là Chủ nhiệm.",
+  "clubInviteNewCode": "Mã mới",
+  "clubInviteScanHint": "Quét bằng camera điện thoại hoặc trong app SmashClub",
+  "clubInviteCopyCodeLabel": "Sao chép mã mời",
+  "clubInviteCodeCopied": "Đã sao chép mã {code}",
+  "@clubInviteCodeCopied": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "clubInviteTapToCopy": "Chạm để sao chép mã",
+  "clubInviteLinkCopied": "Đã sao chép link mời",
+  "clubInviteCopied": "Đã chép",
+  "clubInviteOpeningApp": "Đang mở {app} để gửi link mời…",
+  "@clubInviteOpeningApp": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "clubInvitePendingToast": "{count} yêu cầu vào {club} — duyệt ở trang Thành viên của CLB",
+  "@clubInvitePendingToast": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "club": {
+        "type": "String"
+      }
+    }
+  },
+  "clubInviteNoRequests": "Chưa có yêu cầu nào",
+  "clubInviteStatUsed": "Đã dùng",
+  "clubInviteStatTimesSuffix": " lần",
+  "clubInviteUnlimitedLower": "không giới hạn",
+  "clubInviteMaxUses": "tối đa {count} lượt",
+  "@clubInviteMaxUses": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clubInviteStatExpires": "Hết hạn",
+  "clubInviteExpiryNone": "Không",
+  "clubInviteNoExpiryLower": "không hết hạn",
+  "clubInvite24hLeft": "còn 24 giờ",
+  "clubInviteDaysLeft": "còn {count} ngày",
+  "@clubInviteDaysLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clubInviteStatRequestsSuffix": " yêu cầu",
+  "clubInviteSettingsTitle": "Cài đặt mã mời",
+  "clubInviteExpiryLabel": "Hạn dùng",
+  "clubInvite24h": "24 giờ",
+  "clubInviteDays": "{count} ngày",
+  "@clubInviteDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clubInviteNoExpiry": "Không hết hạn",
+  "clubInviteMaxUsesLabel": "Số lượt tối đa",
+  "clubInviteMaxUsesHint": "đếm cả lượt gửi yêu cầu",
+  "clubInviteListedOffInviteOnly": "Tắt vì CLB ở chế độ Chỉ mời",
+  "clubInviteListedDesc": "Người chơi gần đây có thể tìm thấy CLB",
+  "clubInviteListedOnToast": "CLB sẽ hiện trong tìm kiếm",
+  "clubInviteListedOffToast": "Đã ẩn CLB khỏi tìm kiếm",
+  "clubInviteQrSemantics": "Mã QR mời vào CLB",
+  "clubJoinMessageRequired": "Viết vài dòng giới thiệu để chủ nhiệm duyệt nhanh hơn",
+  "clubJoinSentToast": "Đã gửi yêu cầu tới {club}",
+  "@clubJoinSentToast": {
+    "placeholders": {
+      "club": {
+        "type": "String"
+      }
+    }
+  },
+  "clubJoinWithdrawnToast": "Đã rút yêu cầu vào {club}",
+  "@clubJoinWithdrawnToast": {
+    "placeholders": {
+      "club": {
+        "type": "String"
+      }
+    }
+  },
+  "clubJoinWelcomeToast": "Chào mừng bạn đến {club}!",
+  "@clubJoinWelcomeToast": {
+    "placeholders": {
+      "club": {
+        "type": "String"
+      }
+    }
+  },
+  "clubJoinTitle": "Lời mời vào CLB",
+  "clubJoinJoined": "Đã vào CLB",
+  "clubJoinJoining": "Đang vào…",
+  "clubJoinJoinNow": "Tham gia ngay",
+  "clubJoinSending": "Đang gửi…",
+  "clubJoinSendRequest": "Gửi yêu cầu tham gia",
+  "clubJoinWithdraw": "Rút yêu cầu",
+  "clubJoinMyClubs": "CLB của tôi",
+  "clubJoinEnterClub": "Vào CLB",
+  "clubJoinMessageOwner": "Nhắn chủ nhiệm",
+  "clubJoinOwnerChatOpened": "Đã mở tin nhắn với chủ nhiệm",
+  "clubJoinFindOtherClub": "Tìm CLB khác",
+  "clubJoinNeedsApproval": "Cần duyệt",
+  "clubJoinFounded": "Lập {since}",
+  "@clubJoinFounded": {
+    "placeholders": {
+      "since": {
+        "type": "String"
+      }
+    }
+  },
+  "clubJoinSchedule": "Lịch chơi",
+  "clubJoinPerWeek": "buổi/tuần",
+  "clubJoinMonthlyFee": "Quỹ tháng",
+  "clubJoinOwner": "Chủ nhiệm",
+  "clubJoinMessage": "Nhắn",
+  "clubJoinMessageOwnerHint": "Vào CLB để nhắn {owner}, hoặc gửi lời nhắn kèm yêu cầu",
+  "@clubJoinMessageOwnerHint": {
+    "placeholders": {
+      "owner": {
+        "type": "String"
+      }
+    }
+  },
+  "clubJoinFeaturedPosts": "Bài nổi bật",
+  "clubJoinPublicPosts": "{count} bài công khai",
+  "@clubJoinPublicPosts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clubJoinPublicNotePrefix": "Bạn đang xem ",
+  "clubJoinPublicNoteBold": "thông tin công khai",
+  "clubJoinPublicNoteTail": ". Danh sách thành viên, số điện thoại và sổ quỹ chỉ hiện sau khi bạn vào CLB.",
+  "clubJoinClubWillSee": "CLB sẽ thấy: ",
+  "clubJoinPostPinned": "Thông báo · ghim",
+  "clubJoinPostMoment": "Khoảnh khắc",
+  "clubJoinPostFindGame": "Tìm kèo",
+  "clubJoinPostQa": "Hỏi đáp",
+  "clubJoinPostLocked": "Vào CLB để xem đầy đủ bài viết và bình luận",
+  "clubJoinApproveModeExpiry": "CLB ở chế độ Duyệt · {expiry}",
+  "@clubJoinApproveModeExpiry": {
+    "placeholders": {
+      "expiry": {
+        "type": "String"
+      }
+    }
+  },
+  "clubJoinMessageLabel": "Lời nhắn",
+  "clubJoinMessageHint": "Giới thiệu ngắn: bạn chơi bao lâu, hay đánh đôi hay đơn…",
+  "clubJoinQuestionDays": "Bạn thường chơi được những buổi nào?",
+  "clubJoinQuestionReferrer": "Bạn biết CLB qua ai?",
+  "clubJoinOptionalLower": "không bắt buộc",
+  "clubJoinReferrerHint": "VD: Bích Phương",
+  "clubJoinToPrefix": "tới ",
+  "clubJoinAwaitingApproval": "Đang chờ duyệt",
+  "clubJoinStepSend": "Gửi yêu cầu",
+  "clubJoinViaSearch": "{since} · qua tìm kiếm",
+  "@clubJoinViaSearch": {
+    "placeholders": {
+      "since": {
+        "type": "String"
+      }
+    }
+  },
+  "clubJoinViaCode": "Hôm nay {date} · qua mã {code}",
+  "@clubJoinViaCode": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "clubJoinStepWaitDesc": "{owner} (Chủ nhiệm) hoặc người có quyền duyệt sẽ xem lời nhắn của bạn",
+  "@clubJoinStepWaitDesc": {
+    "placeholders": {
+      "owner": {
+        "type": "String"
+      }
+    }
+  },
+  "clubJoinStepEnterDesc": "Nhận vai trò Thành viên, lịch buổi và xem quỹ ở chế độ chỉ đọc",
+  "clubJoinExpiryNote": "Yêu cầu tự hết hạn sau 14 ngày ({date}). Mỗi CLB bạn chỉ có 1 yêu cầu đang chờ.",
+  "@clubJoinExpiryNote": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "clubJoinAlreadyMember": "Bạn đã là thành viên",
+  "clubJoinOfPrefix": "của ",
+  "clubJoinRole": "Vai trò",
+  "clubJoinNextSession": "Buổi tới",
+  "clubJoinCodeNotFound": "Không tìm thấy mã",
+  "clubJoinCodeExpired": "Mã mời đã hết hạn",
+  "clubJoinCodePrefix": "Mã ",
+  "clubJoinCodeInvalidTail": " không đúng hoặc đã bị huỷ. Kiểm tra lại 6 ký tự, hoặc nhờ người mời gửi lại link.",
+  "clubJoinCodeExpiredTail": " đã hết hạn hoặc vừa được chủ nhiệm thay bằng mã mới. Đừng lo, nhắn chủ nhiệm để xin mã mới nhé.",
+  "clubJoinScanOther": "Quét mã khác",
+  "clubJoinScanOtherSub": "Hoặc nhập mã 6 ký tự",
+  "clubJoinFindOtherSub": "Gần bạn, cùng trình độ",
+  "clubOverviewKicker": "CLB · Lập {since}",
+  "@clubOverviewKicker": {
+    "placeholders": {
+      "since": {
+        "type": "String"
+      }
+    }
+  },
+  "clubOverviewMainClub": "CLB chính",
+  "clubOverviewYouRole": "Bạn: {role}",
+  "@clubOverviewYouRole": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "clubOverviewClubFund": "Quỹ CLB",
+  "clubOverviewMemberCap": "{count}/{max} thành viên",
+  "@clubOverviewMemberCap": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "clubOverviewProPitch": "Không giới hạn thành viên · dùng thử 30 ngày",
+  "clubOverviewUpgrade": "Nâng cấp",
+  "clubOverviewTonightSession": "Buổi tối nay",
+  "clubOverviewTonightChip": "TỐI NAY",
+  "clubOverviewPerPersonSettle": "mỗi người · tất toán sau buổi",
+  "clubOverviewSlotsLeft": "Còn {count} slot",
+  "@clubOverviewSlotsLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clubOverviewPinnedPost": "Bài ghim",
+  "clubOverviewComments": "{count} bình luận",
+  "@clubOverviewComments": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clubOverviewRegister": "Đăng ký",
+  "clubOverviewRegisteredToast": "Đã đăng ký {event}",
+  "@clubOverviewRegisteredToast": {
+    "placeholders": {
+      "event": {
+        "type": "String"
+      }
+    }
+  },
+  "clubOverviewYourRankPrefix": "Bạn đang hạng ",
+  "clubOverviewAdmin": "Quản trị",
+  "clubOverviewExpenseApprovals": "Phê duyệt chi",
+  "clubOverviewExpensesPending": "{codes} đang chờ",
+  "@clubOverviewExpensesPending": {
+    "placeholders": {
+      "codes": {
+        "type": "String"
+      }
+    }
+  },
+  "clubOverviewPendingCount": "{count} chờ",
+  "@clubOverviewPendingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clubOverviewJoinRequests": "Yêu cầu tham gia",
+  "clubOverviewInviteMembers": "Mời thành viên",
+  "clubOverviewInviteSub": "QR · link · đã dùng {count} lần",
+  "@clubOverviewInviteSub": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clubOverviewSecurityLog": "Nhật ký bảo mật",
+  "clubsSetMainToast": "Đã đặt {name} làm CLB chính",
+  "@clubsSetMainToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clubsWithdrawnToast": "Đã rút yêu cầu vào {name}",
+  "@clubsWithdrawnToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clubsWelcomeToast": "Chào mừng bạn đến {name}!",
+  "@clubsWelcomeToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clubsDeclinedToast": "Đã từ chối lời mời của {name}",
+  "@clubsDeclinedToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clubsTabManaged": "Đang quản lý",
+  "clubsTabJoined": "Đã tham gia",
+  "clubsTabInvites": "Lời mời",
+  "clubsLongPressHint": "Nhấn giữ thẻ CLB để đặt làm CLB chính",
+  "clubsLongPressCardHint": "Nhấn giữ thẻ để đặt làm CLB chính",
+  "clubsTitle": "CLB của tôi",
+  "clubsScanQr": "Quét QR",
+  "clubsFixedSchedule": "Lịch cố định",
+  "clubsFund": "Quỹ CLB",
+  "clubsMainChip": "CLB chính",
+  "clubsRoleCommittee": "Ban chuyên môn",
+  "clubsRoleChairman": "Chủ nhiệm",
+  "clubsMemberCount": "{count} thành viên",
+  "@clubsMemberCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clubsTodoExpenses": "phiếu chi",
+  "clubsTodoRequests": "yêu cầu",
+  "clubsInvite": "Mời",
+  "clubsPageComingSoon": "{name} — trang CLB này có ở bản sau",
+  "@clubsPageComingSoon": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clubsRequestsToast": "{count} yêu cầu vào {name} — duyệt ở trang Thành viên của CLB",
+  "@clubsRequestsToast": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clubsApprovalMode": "Chế độ Duyệt",
+  "clubsFundReadOnly": "Quỹ: chỉ xem",
+  "clubsChairmanShort": "CN: {name}",
+  "@clubsChairmanShort": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clubsReferralCopied": "Đã sao chép link giới thiệu {name}",
+  "@clubsReferralCopied": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clubsNewcomer": "Mới vào",
+  "clubsInvitedBy": "Mời bởi {name}",
+  "@clubsInvitedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clubsNewcomerNote": "Bạn sẽ nhận lịch buổi và xem quỹ ở chế độ chỉ đọc.",
+  "clubsPendingToast": "{name} — đang chờ chủ nhiệm duyệt",
+  "@clubsPendingToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clubsRequestSent": "Đã gửi yêu cầu",
+  "clubsAwaitingChairman": "Chờ chủ nhiệm hoặc người được uỷ quyền duyệt",
+  "clubsAutoExpire": "Tự hết hạn nếu chưa duyệt · {date}",
+  "@clubsAutoExpire": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "clubsWithdrawRequest": "Rút yêu cầu",
+  "clubsInvitedYouOn": " mời bạn · {date}",
+  "@clubsInvitedYouOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "clubsJoining": "Đang vào…",
+  "clubsAccept": "Chấp nhận",
+  "clubsSummaryManaged": "Đang\nquản lý",
+  "clubsSummaryJoined": "Đã\ntham gia",
+  "clubsSummaryPending": "Chờ\nduyệt",
+  "clubsSummaryInvites": "Lời\nmời",
+  "clubsNoMainClub": "Chưa chọn CLB chính",
+  "clubsMainClubName": "CLB chính: {name}",
+  "@clubsMainClubName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clubsYouAreIn": "Bạn đang ở {count} CLB",
+  "@clubsYouAreIn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clubsNoneYet": "Chưa có CLB nào",
+  "clubsCreate": "Tạo CLB",
+  "clubsFind": "Tìm CLB",
+  "clubsScanOrCodeTile": "Quét QR /\nNhập mã",
+  "clubsScanOrCode": "Quét QR / Nhập mã",
+  "clubsEmptyManagedTitle": "Bạn chưa quản lý CLB nào",
+  "clubsEmptyManagedDesc": "Tạo CLB riêng, chọn sân nhà, lịch cố định và chia sẻ mã QR để mời bạn bè.",
+  "clubsEmptyJoinedTitle": "Chưa tham gia CLB nào",
+  "clubsEmptyJoinedDesc": "Tìm CLB gần bạn, cùng trình độ hoặc hợp lịch chơi.",
+  "clubsEmptyPendingTitle": "Không có yêu cầu nào đang chờ",
+  "clubsEmptyPendingDesc": "Yêu cầu bạn gửi tới CLB ở chế độ Duyệt sẽ hiện ở đây. Bạn có thể rút lại bất cứ lúc nào.",
+  "clubsEmptyInvitesTitle": "Chưa có lời mời mới",
+  "clubsEmptyInvitesDesc": "Khi CLB mời bạn, lời mời sẽ hiện ở đây. Có mã từ bạn bè? Quét QR hoặc nhập mã.",
+  "feedEmptyFilter": "Chưa có bài ở mục này",
+  "feedWriteFirst": "Viết bài đầu tiên ›",
+  "feedAllCaughtUp": "Bạn đã xem hết bài trong tuần",
+  "feedWritePost": "Viết bài",
+  "feedSoon": "Sắp có",
+  "feedNextRelease": "Bản sau",
+  "feedStoryComingSoon": "Story 24 giờ sẽ có ở bản sau",
+  "feedYourStory": "Tin của bạn",
+  "feedComposerHint": "Chia sẻ khoảnh khắc, tìm kèo…",
+  "feedAttachMatch": "Gắn trận",
+  "feedFindGame": "Tìm kèo",
+  "feedMoreActionsPinned": "Lưu · Bỏ ghim · Báo cáo",
+  "feedMoreActionsMine": "Sửa · Xoá bài",
+  "feedMoreActionsOther": "Lưu · Ẩn · Báo cáo",
+  "feedPinnedLabel": "Bài ghim · {type}",
+  "@feedPinnedLabel": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "feedVideoEnded": "Hết video · chạm để xem lại",
+  "feedLinkCopied": "Đã sao chép liên kết bài viết",
+  "feedDeadline": "HẠN",
+  "feedEventProgress": "Còn {days} ngày · {count}/{total} đã đăng ký",
+  "@feedEventProgress": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "feedRegistered": "Đã đăng ký",
+  "feedRegister": "Đăng ký",
+  "feedRegisteredToast": "Đã đăng ký {event}",
+  "@feedRegisteredToast": {
+    "placeholders": {
+      "event": {
+        "type": "String"
+      }
+    }
+  },
+  "feedTonight": "TỐI NAY",
+  "feedVotedToast": "Đã bình chọn {option}",
+  "@feedVotedToast": {
+    "placeholders": {
+      "option": {
+        "type": "String"
+      }
+    }
+  },
+  "feedPollVotes": "{percent} · {votes} phiếu",
+  "@feedPollVotes": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "votes": {
+        "type": "int"
+      }
+    }
+  },
+  "postJustNow": "Vừa xong",
+  "postDetailMeta": "{time} · {type} · Thành viên CLB",
+  "@postDetailMeta": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "postLikesSuffix": " lượt thích",
+  "postCommentsSuffix": " bình luận",
+  "postComments": "Bình luận",
+  "postDetailKicker": "Bảng tin · {club}",
+  "@postDetailKicker": {
+    "placeholders": {
+      "club": {
+        "type": "String"
+      }
+    }
+  },
+  "postDetailTitle": "Bài viết",
+  "postSortTop": "Nổi bật",
+  "postSortLatest": "Mới nhất",
+  "postReplyingTo": "Đang trả lời ",
+  "postCommentHint": "Viết bình luận…",
+  "leaderboardPeriodMonth": "Tháng",
+  "leaderboardPeriodSeason": "Mùa",
+  "leaderboardDaysLeft": "Còn {days} ngày",
+  "@leaderboardDaysLeft": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "leaderboardEndsOn": "Kết thúc {date}",
+  "@leaderboardEndsOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "leaderboardAllTime": "Toàn thời gian",
+  "leaderboardHeadMonth": "Elo · thay đổi tháng",
+  "leaderboardHeadSeason": "Elo · thay đổi mùa",
+  "leaderboardHeadAll": "Elo · tổng trận",
+  "leaderboardMatches": "{count} trận",
+  "@leaderboardMatches": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "leaderboardYouName": "Bạn · {name}",
+  "@leaderboardYouName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "leaderboardRecord": "{played} trận · {wins}T – {losses}B · {rate}%",
+  "@leaderboardRecord": {
+    "placeholders": {
+      "played": {
+        "type": "int"
+      },
+      "wins": {
+        "type": "int"
+      },
+      "losses": {
+        "type": "int"
+      },
+      "rate": {
+        "type": "int"
+      }
+    }
+  },
+  "leaderboardLeading": " · Dẫn đầu",
+  "leaderboardProfileComingSoon": "Hồ sơ {name} sẽ có ở bản sau",
+  "@leaderboardProfileComingSoon": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "leaderboardByCurrentElo": "theo Elo hiện tại",
+  "leaderboardTitle": "Bảng xếp hạng Elo",
+  "leaderboardDetailTable": "Bảng chi tiết",
+  "leaderboardShowMore": "Xem thêm thành viên",
+  "leaderboardCollapse": "Thu gọn",
+  "leaderboardShowingToast": "Hiện {shown}/{total} thành viên đã có trận xếp hạng",
+  "@leaderboardShowingToast": {
+    "placeholders": {
+      "shown": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "leaderboardRulesTitle": "Quy tắc Elo CLB",
+  "leaderboardRulesSubtitle": "Áp dụng cho mọi trận xếp hạng trong CLB {club}",
+  "@leaderboardRulesSubtitle": {
+    "placeholders": {
+      "club": {
+        "type": "String"
+      }
+    }
+  },
+  "leaderboardRulesWinChance": "Khả năng thắng",
+  "leaderboardRulesWinChanceFormula": "E = 1 / (1 + 10^((Elo TB đối thủ − Elo TB đội) / 400))",
+  "leaderboardRulesDelta": "Điểm thay đổi",
+  "leaderboardRulesDeltaFormula": "Δ = 32 × (kết quả − E) · thắng = 1, thua = 0",
+  "leaderboardRulesDeltaExample": "Ví dụ 18/11: đội Tuấn Kiệt (TB 1.396) thắng đội TB 1.443 → E ≈ 0,43 → +18.",
+  "leaderboardRulesRecord": "Ghi nhận",
+  "leaderboardRulesRecordBody": "Kết quả chỉ tính khi đội trưởng hai bên xác nhận hoặc quét mã QR. Trận giao hữu không tính Elo.",
+  "leaderboardGotIt": "Đã hiểu",
+  "leaderboardHeroTitle": "{club} · Xếp hạng Elo",
+  "@leaderboardHeroTitle": {
+    "placeholders": {
+      "club": {
+        "type": "String"
+      }
+    }
+  },
+  "leaderboardHeroMeta": "{count} thành viên · cập nhật {minutes} phút trước",
+  "@leaderboardHeroMeta": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "leaderboardKFactorPrefix": "Hệ số ",
+  "leaderboardKFactorSuffix": " mọi trận xếp hạng",
+  "leaderboardRecordLong": "{played} trận · {wins}T – {losses}B · thắng {rate}%",
+  "@leaderboardRecordLong": {
+    "placeholders": {
+      "played": {
+        "type": "int"
+      },
+      "wins": {
+        "type": "int"
+      },
+      "losses": {
+        "type": "int"
+      },
+      "rate": {
+        "type": "int"
+      }
+    }
+  },
+  "leaderboardDeltaYesterday": "{delta} hôm qua",
+  "@leaderboardDeltaYesterday": {
+    "placeholders": {
+      "delta": {
+        "type": "String"
+      }
+    }
+  },
+  "leaderboardStreak": "Chuỗi {count}",
+  "@leaderboardStreak": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "leaderboardTierBronze": "Đồng",
+  "leaderboardTierSilver": "Bạc",
+  "leaderboardTierGold": "Vàng",
+  "leaderboardTierPlatinum": "Bạch Kim",
+  "leaderboardTierDiamond": "Kim Cương",
+  "leaderboardLadderTitle": "Thang hạng Elo",
+  "leaderboardLadderContinuous": "liên tục · III → I",
+  "leaderboardRemainingPrefix": "còn ",
+  "leaderboardLadderNote": "Mỗi hạng chia 3 bậc đều nhau, III thấp → I cao (ví dụ Vàng III 1.300–1.366 · II 1.367–1.433 · I 1.434–1.499).",
+  "leaderboardRulesShort": "Quy tắc Elo",
+  "leaderboardHistory": "Lịch sử điểm",
+  "membersApprovedToast": "Đã duyệt {name} vào CLB · ghi nhật ký",
+  "@membersApprovedToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "membersRejectedToast": "Đã từ chối yêu cầu của {name}",
+  "@membersRejectedToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "membersSearchHint": "Tìm theo tên, vai trò, Elo…",
+  "membersFilterAdmin": "Quản trị",
+  "membersFilterDebt": "Đang nợ",
+  "membersNoPendingRequests": "Không còn yêu cầu nào chờ duyệt",
+  "membersNotePrefix": "CLB chỉ có ",
+  "membersNoteOneChairman": "1 Chủ nhiệm",
+  "membersNoteBody": ". Người đang nợ quỹ không được giao vai trò quản trị. Mọi thay đổi quyền đều cần xác thực lại và được ghi vào ",
+  "membersSecurityLog": "Nhật ký bảo mật",
+  "membersInviteTooltip": "Mời thành viên",
+  "membersInviteLinkCopied": "Đã sao chép link mời vào {name}",
+  "@membersInviteLinkCopied": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "membersMoreOptions": "Tuỳ chọn thêm",
+  "membersTotal": "TỔNG SỐ",
+  "membersUnit": "thành viên",
+  "membersPendingCount": "{count} chờ duyệt",
+  "@membersPendingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "membersNoneWaiting": "Không còn chờ",
+  "membersRoleTreasurer": "Thủ quỹ",
+  "membersFreePlanPrefix": "Gói Miễn phí · ",
+  "membersUnitSuffix": " thành viên",
+  "membersOverLimit": "Đã vượt mức {limit} người",
+  "@membersOverLimit": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "membersUpgradePro": "Nâng cấp Pro",
+  "membersPhoneVerified": "SĐT đã xác minh",
+  "membersNoElo": "Chưa có Elo",
+  "membersApproveIntoClub": "Duyệt vào CLB",
+  "membersApprovedStamp": "ĐÃ DUYỆT",
+  "membersJoinRequests": "Yêu cầu tham gia",
+  "membersList": "Danh sách",
+  "membersResults": "{count} kết quả",
+  "@membersResults": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "membersNoMatch": "Không có thành viên khớp bộ lọc",
+  "membersLoadMoreToast": "{names} — tải thêm ở bản sau",
+  "@membersLoadMoreToast": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "membersShowMore": "Xem thêm {count} thành viên",
+  "@membersShowMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "membersRolePro": "Chuyên môn",
+  "membersNew": "Mới",
+  "membersYouSuffix": " (bạn)",
+  "membersUnrankedNew": "Chưa có hạng · vừa tham gia",
+  "membersTreasurerLimit": " · duyệt ≤ 2tr",
+  "membersRestricted": " · bị hạn chế",
+  "membersViewDebt": "Xem công nợ {name}",
+  "@membersViewDebt": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "membersDebt": "Nợ {amount}",
+  "@membersDebt": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "membersInviteByQr": "Mời bằng QR",
+  "postCreateEmptyToast": "Viết vài dòng trước khi đăng nhé",
+  "postCreatePostedToast": "Đã đăng lên Bảng tin {club}",
+  "@postCreatePostedToast": {
+    "placeholders": {
+      "club": {
+        "type": "String"
+      }
+    }
+  },
+  "postCreateAudienceTitle": "Ai xem được bài này?",
+  "postCreateAudienceSubtitle": "Bài luôn thuộc về một CLB. Bạn chọn phạm vi hiển thị.",
+  "postCreateAudienceMembers": "Thành viên CLB",
+  "postCreateAudienceMembersSub": "{count} người trong {club}",
+  "@postCreateAudienceMembersSub": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "club": {
+        "type": "String"
+      }
+    }
+  },
+  "postCreateAudiencePublic": "Công khai",
+  "postCreateAudiencePublicSub": "Hiện cả ở Khám phá cho người ngoài CLB",
+  "postCreateMatchSheetTitle": "Gắn trận đấu",
+  "postCreateMatchSheetSubtitle": "Trận xếp hạng đã xác nhận của bạn",
+  "postCreateTagVenue": "Gắn sân",
+  "postCreateNearest": "Gần bạn nhất",
+  "postCreateTagFriends": "Gắn bạn bè",
+  "postCreateFriendSearchHint": "Tìm thành viên CLB",
+  "postCreateNoMemberFound": "Không tìm thấy thành viên",
+  "postCreateTagCount": "Gắn {count} người",
+  "@postCreateTagCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "postCreateTitle": "Tạo bài viết",
+  "postCreateSaving": "Đang lưu…",
+  "postCreateDraftSaved": "Đã lưu nháp",
+  "postCreatePublish": "Đăng",
+  "postCreatePublicInExplore": "Công khai trong Khám phá",
+  "postCreateMembersOf": "Thành viên {club}",
+  "@postCreateMembersOf": {
+    "placeholders": {
+      "club": {
+        "type": "String"
+      }
+    }
+  },
+  "postCreateTypeLabel": "LOẠI BÀI",
+  "postCreateMedia": "Ảnh & video",
+  "postCreateVideoLimit": "Video tối đa {seconds} giây",
+  "@postCreateVideoLimit": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "postCreateSmashSpeedSoon": "Đo tốc độ smash · Sắp có",
+  "postCreateOutOfScope": "Ngoài phạm vi bản đầu",
+  "postCreateUntag": "Bỏ gắn",
+  "postCreateAttachments": "Gắn kèm",
+  "postCreateNotifyMembers": "Báo cho thành viên",
+  "postCreateNotifyMembersSub": "Gửi thông báo tới {count} thành viên",
+  "@postCreateNotifyMembersSub": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "postCreateAllowComments": "Cho phép bình luận",
+  "postCreateAllowCommentsSub": "Tắt nếu chỉ là thông báo",
+  "clubWidgetsMatchPercent": "Độ khớp {percent}%",
+  "@clubWidgetsMatchPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "clubWidgetsMatch": "khớp",
+  "clubWidgetsYou": "Bạn",
+  "clubWidgetsDoublesRanked": "Đôi nam · Xếp hạng",
+  "clubWidgetsVenuePrefix": "Sân ",
+  "clubWidgetsWin": "THẮNG",
+  "clubWidgetsExpectedWin": "Kỳ vọng thắng {percent}% · K = 32",
+  "@clubWidgetsExpectedWin": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "clubWidgetsViewLeaderboard": "Xem bảng xếp hạng ›",
+  "clubWidgetsAuthor": "Tác giả",
+  "clubWidgetsReply": "Trả lời",
+  "clubWidgetsLiked": "Đã thích",
+  "clubWidgetsLike": "Thích",
+  "clubWidgetsVideoUploaded": "Tải video xong · {duration}",
+  "@clubWidgetsVideoUploaded": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "clubWidgetsUploadCancelled": "Đã huỷ tải lên",
+  "clubWidgetsAddRally": "Thêm pha cầu của bạn",
+  "clubWidgetsMediaLimits": "MP4, MOV · tối đa 200 MB · hoặc tối đa 10 ảnh",
+  "clubWidgetsPickVideo": "Chọn video",
+  "clubWidgetsPhoto": "Ảnh",
+  "clubWidgetsPhotoLibraryNote": "Thư viện ảnh sẽ mở trên thiết bị thật",
+  "clubWidgetsUploading": "đang tải lên",
+  "clubWidgetsProcessing": "đang xử lý",
+  "clubWidgetsReady": "Sẵn sàng",
+  "clubWidgetsDeleteVideo": "Xoá video",
+  "clubWidgetsPickCover": "Chọn ảnh bìa",
+  "clubWidgetsCoverPicked": "Đã chọn khung hình {time} làm ảnh bìa",
+  "@clubWidgetsCoverPicked": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "clubWidgetsTrim": "Cắt đoạn",
+  "clubWidgetsTrimComingSoon": "Cắt đoạn video sẽ có ở bản sau",
+  "clubWidgetsPlayVideo": "Phát video",
+  "calendarDowMon": "Thứ Hai",
+  "calendarDowTue": "Thứ Ba",
+  "calendarDowWed": "Thứ Tư",
+  "calendarDowThu": "Thứ Năm",
+  "calendarDowFri": "Thứ Sáu",
+  "calendarDowSat": "Thứ Bảy",
+  "calendarDowSun": "Chủ nhật",
+  "calendarDowShortMon": "T2",
+  "calendarDowShortTue": "T3",
+  "calendarDowShortWed": "T4",
+  "calendarDowShortThu": "T5",
+  "calendarDowShortFri": "T6",
+  "calendarDowShortSat": "T7",
+  "calendarDowShortSun": "CN",
+  "calendarKicker": "Tuần {week} · Tháng {monthYear}",
+  "@calendarKicker": {
+    "placeholders": {
+      "week": {
+        "type": "String"
+      },
+      "monthYear": {
+        "type": "String"
+      }
+    }
+  },
+  "calendarTitle": "Lịch đấu",
+  "calendarViewWeek": "Theo tuần",
+  "calendarViewMonth": "Theo tháng",
+  "calendarViewList": "Danh sách",
+  "calendarFilterReserved": "Đã giữ chỗ",
+  "calendarFilterSlots": "Còn slot",
+  "calendarTomorrow": "Ngày mai",
+  "calendarYesterday": "Hôm qua",
+  "calendarPrevWeek": "Tuần trước",
+  "calendarNextWeek": "Tuần sau",
+  "calendarLegendReserved": "Bạn đã giữ chỗ",
+  "calendarLegendMyClub": "CLB của bạn",
+  "calendarLegendOpen": "Kèo mở · CLB khác",
+  "calendarLegendPast": "Đã qua",
+  "calendarSessionCountParen": "({count} buổi)",
+  "@calendarSessionCountParen": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calendarSessionCount": "{count} buổi",
+  "@calendarSessionCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calendarMonthTitle": "Tháng {monthYear}",
+  "@calendarMonthTitle": {
+    "placeholders": {
+      "monthYear": {
+        "type": "String"
+      }
+    }
+  },
+  "calendarMonthHint": "Chạm vào một ngày để xem các buổi trong tuần đó.",
+  "calendarThisMorning": "Sáng nay",
+  "calendarThisAfternoon": "Chiều nay",
+  "calendarTonight": "Tối nay",
+  "calendarMenuDetail": "Xem chi tiết buổi",
+  "calendarMenuAddToCalendar": "Thêm vào lịch điện thoại",
+  "calendarMenuAddedToCalendar": "Đã thêm vào Lịch Google · nhắc trước 1 giờ",
+  "calendarMenuShareInvite": "Chia sẻ link mời",
+  "calendarInviteLinkCopied": "Đã sao chép link mời vào buổi",
+  "calendarMenuCancelTicket": "Hủy vé",
+  "calendarMenuCancelTicketHint": "Hủy trước 15:30 hôm nay để không mất phí — mở chi tiết buổi để hủy vé",
+  "calendarDaySemantics": "{weekday} {date} · {count} buổi",
+  "@calendarDaySemantics": {
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calendarReservedSlot": "Đã giữ chỗ · slot #{slot}",
+  "@calendarReservedSlot": {
+    "placeholders": {
+      "slot": {
+        "type": "String"
+      }
+    }
+  },
+  "calendarInviteQr": "Mời bằng QR",
+  "calendarRegistered": "Đã đăng ký ",
+  "calendarSpotsLeft": "Còn {count} chỗ!",
+  "@calendarSpotsLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calendarEstimatePerPerson": "Dự kiến / người",
+  "calendarDetailCheckIn": "Chi tiết & điểm danh",
+  "calendarDirections": "Chỉ đường",
+  "calendarOpenMaps": "Mở Google Maps: {venue} · khoảng 4 phút đi xe máy",
+  "@calendarOpenMaps": {
+    "placeholders": {
+      "venue": {
+        "type": "String"
+      }
+    }
+  },
+  "calendarEnded": "Đã kết thúc",
+  "calendarPastMeta": "{club} · {venue} · {filled}/{cap} người",
+  "@calendarPastMeta": {
+    "placeholders": {
+      "club": {
+        "type": "String"
+      },
+      "venue": {
+        "type": "String"
+      },
+      "filled": {
+        "type": "int"
+      },
+      "cap": {
+        "type": "int"
+      }
+    }
+  },
+  "calendarResultsElo": "Kết quả & Elo",
+  "calendarFull": "Hết chỗ {filled}/{cap}",
+  "@calendarFull": {
+    "placeholders": {
+      "filled": {
+        "type": "int"
+      },
+      "cap": {
+        "type": "int"
+      }
+    }
+  },
+  "calendarSlotsLeft": "Còn {left}/{cap} slot",
+  "@calendarSlotsLeft": {
+    "placeholders": {
+      "left": {
+        "type": "int"
+      },
+      "cap": {
+        "type": "int"
+      }
+    }
+  },
+  "calendarWaitlist": "Hàng chờ: {count} người",
+  "@calendarWaitlist": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calendarWaitlistAutoPromote": "Người đầu hàng chờ tự động lên khi có người hủy",
+  "calendarSettleAfter": "Tất toán sau buổi theo người check-in",
+  "calendarFixedFee": "Phí cố định",
+  "calendarJoinWaitlist": "Vào hàng chờ",
+  "calendarJoinedWaitlist": "Đã vào hàng chờ · bạn đứng thứ #{position}. Tự động lên khi có người hủy.",
+  "@calendarJoinedWaitlist": {
+    "placeholders": {
+      "position": {
+        "type": "int"
+      }
+    }
+  },
+  "calendarRegisterFee": "Đăng ký · {fee}",
+  "@calendarRegisterFee": {
+    "placeholders": {
+      "fee": {
+        "type": "String"
+      }
+    }
+  },
+  "calendarReservedToast": "Đã giữ chỗ · {title} {when}",
+  "@calendarReservedToast": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "calendarDetail": "Chi tiết",
+  "calendarViewVenue": "Xem sân",
+  "calendarEmptyDay": "{weekday} {date} chưa có buổi nào",
+  "@calendarEmptyDay": {
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "calendarEmptyFiltered": "Không có buổi phù hợp bộ lọc. Thử chọn \"Tất cả\".",
+  "calendarEmptyHint": "Rủ anh em CLB một kèo nhé — tạo buổi chỉ mất 1 phút.",
+  "calendarCreateOnDay": "Tạo buổi ngày này",
+  "calendarFabSemantics": "Tạo buổi giao lưu",
+  "calendarFab": "Tạo buổi",
+  "sessionCreateLevelAny": "Mọi hạng",
+  "sessionCreateLevelUnlimited": "Không giới hạn",
+  "sessionCreateLevelSilverGold": "Bạc – Vàng",
+  "sessionCreateLevelGoldPlatinum": "Vàng – Bạch Kim",
+  "sessionCreateLevelPlatinumUp": "Bạch Kim trở lên",
+  "sessionCreateTagShuttleMachine": "Có máy bắn cầu",
+  "sessionCreateTagDinner": "Ăn tối sau buổi",
+  "sessionCreateTagOwnRacket": "Tự túc vợt",
+  "sessionCreateTagWarmUp": "Khởi động kỹ",
+  "sessionCreateMinOneCourt": "Cần chọn ít nhất 1 sân",
+  "sessionCreateMinPlayers": "Tối thiểu {min} người cho {courts} sân",
+  "@sessionCreateMinPlayers": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "courts": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionCreatePickHostTitle": "Chọn đơn vị tổ chức",
+  "sessionCreatePickHostSubtitle": "Bạn có quyền tạo buổi ở các CLB sau",
+  "sessionCreateHostFund": "{role} · quỹ {amount}",
+  "@sessionCreateHostFund": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionCreateHostFundAvailableSuffix": " khả dụng",
+  "sessionCreateHostPicked": "Tổ chức bởi {name}",
+  "@sessionCreateHostPicked": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionCreatePickDateTitle": "Chọn ngày",
+  "sessionCreatePickDateSubtitle": "Ngày CLB thường chơi được đánh dấu",
+  "sessionCreateTimeSlot": "Khung giờ",
+  "sessionCreatePickTimeSubtitle": "Giờ cao điểm 17:00 – 22:00 · 120.000 ₫/h, giờ thường 90.000 ₫/h",
+  "sessionCreatePeak": "Cao điểm",
+  "sessionCreateOffPeak": "Giờ thường",
+  "sessionCreateNameRequired": "Đặt tên cho buổi giao lưu trước khi tạo",
+  "sessionCreateCreated": "Đã tạo buổi · đã gửi thông báo tới 24 thành viên",
+  "sessionCreateNotifyPrefix": "Thông báo sẽ gửi tới ",
+  "sessionCreateNotifyMembers": "{members} thành viên",
+  "@sessionCreateNotifyMembers": {
+    "placeholders": {
+      "members": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionCreateNotifySuffix": " CLB",
+  "sessionCreateTitle": "Tạo buổi giao lưu",
+  "sessionCreateSaveDraft": "Lưu nháp",
+  "sessionCreateDraftSaved": "Đã lưu nháp · tiếp tục bất cứ lúc nào từ Lịch đấu",
+  "sessionCreatePreview": "Xem trước",
+  "sessionCreatePreviewToast": "Xem trước: thẻ buổi hiển thị như trong Lịch đấu",
+  "sessionCreateStepHost": "Đơn vị tổ chức",
+  "sessionCreateRequired": "Bắt buộc",
+  "sessionCreateChange": "Đổi",
+  "sessionCreateAvailableFund": "Quỹ khả dụng",
+  "sessionCreateOpenToGuests": "Mở cho người ngoài CLB",
+  "sessionCreateOpenToGuestsHint": "Hiện ở Khám phá · giới hạn Elo ",
+  "sessionCreateStepInfo": "Thông tin buổi",
+  "sessionCreateNameLabel": "Tên buổi giao lưu",
+  "sessionCreateRecommendedLevel": "Hạng khuyến nghị",
+  "sessionCreateByClubElo": "theo Elo CLB",
+  "sessionCreateRated": "Tính Elo cho các trận",
+  "sessionCreateRatedHint": "Trận xếp hạng · hệ số K = 32 · ghép cặp cân bằng",
+  "sessionCreateStepTimePlace": "Thời gian & địa điểm",
+  "sessionCreateDate": "Ngày",
+  "sessionCreateRepeatWeekly": "Lặp lại hằng tuần vào ",
+  "sessionCreateFavoriteVenue": "Sân quen",
+  "sessionCreateChangeVenue": "Đổi sân",
+  "sessionCreateRatePeakSuffix": " giờ cao điểm",
+  "sessionCreateRateOffPeakSuffix": " giờ thường",
+  "sessionCreatePickCourts": "Chọn sân ",
+  "sessionCreateCourtCount": "({count} sân)",
+  "@sessionCreateCourtCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionCreateCourtBusy": "Sân {n} đã có người đặt",
+  "@sessionCreateCourtBusy": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionCreateCourtLabel": "Sân {n}",
+  "@sessionCreateCourtLabel": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionCreateCourtBusySuffix": " đã có người đặt",
+  "sessionCreateStepPlayers": "Người chơi & đăng ký",
+  "sessionCreateSlots": "Số slot",
+  "sessionCreatePerCourtHint": "{ratio} người/sân · nên 5–6 để luân phiên",
+  "@sessionCreatePerCourtHint": {
+    "placeholders": {
+      "ratio": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionCreateDecrease": "Giảm",
+  "sessionCreateIncrease": "Tăng",
+  "sessionCreateWaitlist": "Mở hàng chờ",
+  "sessionCreateWaitlistHint": "Tối đa 4 người · tự động lên theo thứ tự khi có người hủy",
+  "sessionCreateFreeCancel": "Hủy miễn phí trước giờ chơi",
+  "sessionCreateHours": "{hours} tiếng",
+  "@sessionCreateHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionCreateStepCost": "Dự toán chi phí",
+  "sessionCreateAutoCalc": "Tự tính",
+  "sessionCreateCourtFee": "Tiền sân · ",
+  "sessionCreateCourtFormula": "{courts} sân × {hours} giờ × {rate}",
+  "@sessionCreateCourtFormula": {
+    "placeholders": {
+      "courts": {
+        "type": "int"
+      },
+      "hours": {
+        "type": "int"
+      },
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionCreateWater": "Nước uống",
+  "sessionCreateTotalCost": "Tổng chi phí",
+  "sessionCreateClubSubsidy": "Quỹ CLB bù",
+  "sessionCreateFundHold": "Quỹ khả dụng {amount} · tạm giữ khi buổi được tạo",
+  "@sessionCreateFundHold": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionCreatePerPerson": "Mỗi người trả",
+  "sessionCreateNoSubsidy": "Không bù: ",
+  "sessionCreateSettleAfter": "Tất toán sau buổi",
+  "sessionCreateSettleAfterDetail": " theo số người đã check-in: trừ vào số dư cá nhân trong quỹ hoặc trả qua VietQR. App chỉ ghi sổ, tiền nằm ở tài khoản VietinBank của CLB.",
+  "sessionCreateStepRules": "Quy định & lưu ý",
+  "sessionCreateNotRequired": "Không bắt buộc",
+  "sessionDetailCountdown": "Còn {time}",
+  "@sessionDetailCountdown": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionDetailLive": "Đang diễn ra",
+  "sessionDetailEnded": "Đã kết thúc",
+  "sessionDetailAlreadyCheckedIn": "Bạn đã check-in lúc này rồi",
+  "sessionDetailCheckInSuccess": "Check-in thành công · cách sân 18 m",
+  "sessionDetailCancelTitle": "Hủy giữ slot #{slot}?",
+  "@sessionDetailCancelTitle": {
+    "placeholders": {
+      "slot": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionDetailCancelBodyPrefix": "Bạn đang hủy trước 15:30 nên ",
+  "sessionDetailCancelBodyFree": "không mất phí",
+  "sessionDetailCancelBodySuffix": ". Slot sẽ mở lại cho người khác đăng ký (hàng chờ hiện trống).",
+  "sessionDetailKeepSpot": "Giữ chỗ",
+  "sessionDetailConfirmCancel": "Xác nhận hủy",
+  "sessionDetailCancelled": "Đã hủy vé · slot #{slot} đã mở lại",
+  "@sessionDetailCancelled": {
+    "placeholders": {
+      "slot": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionDetailPairing": "Ghép cặp & tạo trận",
+  "sessionDetailPairingHint": "Ban chuyên môn · chọn 4 người đã check-in, cân Elo",
+  "sessionDetailRules": "Lưu ý & quy định",
+  "sessionDetailRuleWarmUpPrefix": "Khởi động lúc ",
+  "sessionDetailRuleWarmUpSuffix": ", bốc thăm cặp đấu đầu tiên.",
+  "sessionDetailRuleShuttlePrefix": "Dùng quả cầu ",
+  "sessionDetailRuleShuttleSuffix": ", CLB mua sẵn (đã tính trong chi phí).",
+  "sessionDetailRuleShoesPrefix": "Bắt buộc giày đế kếp ",
+  "sessionDetailRuleShoesSuffix": " để bảo vệ thảm.",
+  "sessionDetailTitle": "Chi tiết buổi giao lưu",
+  "sessionDetailEditSession": "Sửa buổi",
+  "sessionDetailOpenRegistration": "ĐANG MỞ ĐĂNG KÝ",
+  "sessionDetailCreatedBy": "Tạo bởi ",
+  "sessionDetailChairmanSuffix": " · Chủ nhiệm",
+  "sessionDetailTime": "Thời gian",
+  "sessionDetailCourt": "Sân",
+  "sessionDetailCourts": "Sân {courtList}",
+  "@sessionDetailCourts": {
+    "placeholders": {
+      "courtList": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionDetailShuttle": "Cầu {shuttle}",
+  "@sessionDetailShuttle": {
+    "placeholders": {
+      "shuttle": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionDetailMatch": "Trận",
+  "sessionDetailRanked": "Xếp hạng",
+  "sessionDetailGuests": "Người ngoài CLB",
+  "sessionDetailRegistrationOpen": "Mở đăng ký",
+  "sessionDetailSlots": "Slot",
+  "sessionDetailSlotsChip": "{filled}/{cap} · {count} đã check-in",
+  "@sessionDetailSlotsChip": {
+    "placeholders": {
+      "filled": {
+        "type": "int"
+      },
+      "cap": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionDetailYou": "Bạn",
+  "sessionDetailCheckedInSuffix": " · đã check-in",
+  "sessionDetailInviteFriend": "Mời bạn",
+  "sessionDetailSlotInviteCopied": "Đã sao chép link mời vào slot #{slot}",
+  "@sessionDetailSlotInviteCopied": {
+    "placeholders": {
+      "slot": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionDetailCheckedIn": "Đã check-in",
+  "sessionDetailChairman": "Chủ nhiệm",
+  "sessionDetailEmptySlot": "Slot trống",
+  "sessionDetailInviteQr": "Mời bằng QR",
+  "sessionDetailOneSlotLeft": "Còn 1 slot",
+  "sessionDetailCodePrefix": "Mã ",
+  "sessionDetailCodeSuffix": " · người chơi quét và tự giữ slot",
+  "sessionDetailRegistered": "Đã đăng ký",
+  "sessionDetailWaitlist": "Hàng chờ",
+  "sessionDetailWaitlistEmpty": "Chưa ai trong hàng chờ",
+  "sessionDetailWaitlistEmptyHint": "Khi đủ 8 slot, người đăng ký sau sẽ vào hàng chờ (tối đa 4) và tự động lên theo thứ tự khi có người hủy.",
+  "sessionDetailNotifyMe": "Báo cho tôi",
+  "sessionDetailNotifyMeToast": "Đã bật thông báo khi có người vào hàng chờ",
+  "sessionDetailDirections": "Chỉ đường",
+  "sessionDetailOpenMaps": "Mở Google Maps chỉ đường tới {venue}",
+  "@sessionDetailOpenMaps": {
+    "placeholders": {
+      "venue": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionDetailCourtFee": "Tiền sân",
+  "sessionDetailCourtFormula": "{courts} sân × {hours} giờ × {rate}",
+  "@sessionDetailCourtFormula": {
+    "placeholders": {
+      "courts": {
+        "type": "int"
+      },
+      "hours": {
+        "type": "int"
+      },
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionDetailWater": "Nước uống",
+  "sessionDetailCostTransparency": "Minh bạch chi phí",
+  "sessionDetailSettleAfter": "Tất toán sau buổi",
+  "sessionDetailTotalCost": "Tổng chi phí",
+  "sessionDetailClubSubsidy": "Quỹ CLB bù",
+  "sessionDetailPerPerson": "Mỗi người",
+  "sessionDetailPerSlot": "{amount} / {count} slot",
+  "@sessionDetailPerSlot": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionDetailSplitPrefix": "Chia theo số người đã check-in, trừ vào số dư của bạn trong quỹ hoặc trả qua VietQR. Hủy trước ",
+  "sessionDetailSplitDeadline": "15:30 hôm nay",
+  "sessionDetailSplitSuffix": " (4 tiếng) không mất phí.",
+  "sessionDetailTopUp": "Nạp quỹ / Thanh toán VietQR",
+  "sessionDetailYourStatus": "Trạng thái của bạn",
+  "sessionDetailPresent": "Có mặt tại sân · slot #{slot}",
+  "@sessionDetailPresent": {
+    "placeholders": {
+      "slot": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionDetailHeld": "Đã giữ slot #{slot}",
+  "@sessionDetailHeld": {
+    "placeholders": {
+      "slot": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionDetailCancelTicket": "Hủy vé",
+  "sessionDetailLocating": "Đang định vị…",
+  "sessionDetailCheckIn": "Check-in",
+  "sessionsWidgetsSlotFree": "còn trống",
+  "sessionsWidgetsTravelTime": "Khoảng 4 phút",
+  "sessionsWidgetsQrSemantics": "Mã QR {data}",
+  "@sessionsWidgetsQrSemantics": {
+    "placeholders": {
+      "data": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionInviteCloseFixed": "Đóng đăng ký {when}",
+  "@sessionInviteCloseFixed": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionInviteClose1h": "Đóng đăng ký 1 giờ trước giờ đấu ({time})",
+  "@sessionInviteClose1h": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionInviteCloseAtStart": "Đóng đăng ký khi buổi bắt đầu ({time})",
+  "@sessionInviteCloseAtStart": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionInviteClosed": "Đã đóng đăng ký",
+  "sessionInviteCountdownDays": "Còn {days} ngày {hm}",
+  "@sessionInviteCountdownDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "hm": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionInviteCountdown": "Còn {hms}",
+  "@sessionInviteCountdown": {
+    "placeholders": {
+      "hms": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionInviteSlotsLeft": "Còn {left}/{cap} slot",
+  "@sessionInviteSlotsLeft": {
+    "placeholders": {
+      "left": {
+        "type": "int"
+      },
+      "cap": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionInviteFullWaitlist": "Hết slot · hàng chờ {wait}/4",
+  "@sessionInviteFullWaitlist": {
+    "placeholders": {
+      "wait": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionInviteFullOpenWaitlist": "Hết slot · mở hàng chờ",
+  "sessionInviteSwitchedDate": "Đã chuyển sang QR buổi {date}",
+  "@sessionInviteSwitchedDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionInviteCodeCopied": "Đã sao chép mã {code}",
+  "@sessionInviteCodeCopied": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionInviteShareText": "{title} · {time} · {court}. {slots}, quét hoặc mở link để giữ slot (mã {code})\n{link}",
+  "@sessionInviteShareText": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      },
+      "court": {
+        "type": "String"
+      },
+      "slots": {
+        "type": "String"
+      },
+      "code": {
+        "type": "String"
+      },
+      "link": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionInviteShareCopied": "Đã sao chép lời mời kèm link",
+  "sessionInviteWaitlistFull": "Hàng chờ đã đầy (4/4) · mã không nhận thêm",
+  "sessionInviteFullWaitlistOff": "Đã hết slot và hàng chờ đang tắt",
+  "sessionInviteActHeld": "Giữ slot #{n} qua mã · Elo {elo}",
+  "@sessionInviteActHeld": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "elo": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionInviteActWaitlisted": "Vào hàng chờ #{n} · Elo {elo}",
+  "@sessionInviteActWaitlisted": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "elo": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionInviteToastHeld": "{name} vừa giữ slot #{n}",
+  "@sessionInviteToastHeld": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionInviteToastFull": "Đã đủ {cap}/{cap} slot · người quét tiếp sẽ vào hàng chờ",
+  "@sessionInviteToastFull": {
+    "placeholders": {
+      "cap": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionInviteToastWaitlisted": "{name} vào hàng chờ vị trí #{n}",
+  "@sessionInviteToastWaitlisted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionInviteRegenTitle": "Tạo mã mới?",
+  "sessionInviteRegenCodePrefix": "Mã ",
+  "sessionInviteRegenBody1": " và mọi ảnh QR đã chia sẻ sẽ ",
+  "sessionInviteRegenBodyStrong": "ngừng hoạt động ngay",
+  "sessionInviteRegenBody2": ". Người đã đăng ký qua mã cũ vẫn giữ slot.",
+  "sessionInviteRegenAudit": "Hành động được ghi vào nhật ký kiểm toán",
+  "sessionInviteRegenKeepSettings": "Giữ nguyên cài đặt đối tượng, Elo và hạn đăng ký",
+  "sessionInviteKeepOld": "Giữ mã cũ",
+  "sessionInviteRevokeAndNew": "Huỷ mã cũ & tạo mới",
+  "sessionInviteActRevoked": "Đã huỷ mã {code}",
+  "@sessionInviteActRevoked": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionInviteActRevokedSub": "Bạn · ghi vào nhật ký kiểm toán",
+  "sessionInviteActNewCode": "Mã mới {code}",
+  "@sessionInviteActNewCode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionInviteActNewCodeSub": "Bạn tạo · sẵn sàng chia sẻ",
+  "sessionInviteRegenToast": "Đã huỷ {old} · mã mới {code}",
+  "@sessionInviteRegenToast": {
+    "placeholders": {
+      "old": {
+        "type": "String"
+      },
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionInvitePickDate": "Chọn ngày",
+  "sessionInviteRepeatWeekly": "Lặp lại hằng tuần",
+  "sessionInviteDateSub": "{time} · còn {left}/{cap} slot",
+  "@sessionInviteDateSub": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "left": {
+        "type": "int"
+      },
+      "cap": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionInviteDateSubFull": "{time} · hết slot",
+  "@sessionInviteDateSubFull": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionInvitePerDateHint": "Mỗi ngày có QR và mã riêng, người quét đăng ký đúng buổi đó.",
+  "sessionInviteLeakedTitle": "Lỡ chia sẻ ra ngoài?",
+  "sessionInviteLeakedBody": "Tạo mã mới để huỷ ngay mã và QR cũ",
+  "sessionInviteNewCode": "Tạo mã mới",
+  "sessionInviteTitle": "Mời vào buổi bằng QR",
+  "sessionInviteFullscreen": "Toàn màn hình",
+  "sessionInviteShareInvite": "Chia sẻ lời mời",
+  "sessionInviteOpenBadge": "ĐANG MỞ ĐĂNG KÝ",
+  "sessionInviteScans": "{count} lượt quét",
+  "@sessionInviteScans": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionInviteShowFullscreen": "Hiển thị toàn màn hình",
+  "sessionInviteSaveImage": "Lưu ảnh",
+  "sessionInviteImageSaved": "Đã lưu ảnh QR vào thư viện",
+  "sessionInviteCodeHeader": "Mã đăng ký",
+  "sessionInviteTapToCopy": "Chạm để sao chép",
+  "sessionInviteCopyCode": "Sao chép mã",
+  "sessionInviteHowToPrefix": "Người chơi mở ",
+  "sessionInviteHowToPath": "SmashClub → Quét QR → Nhập mã",
+  "sessionInviteCopyLink": "Sao chép link",
+  "sessionInviteLinkCopied": "Đã sao chép link mời",
+  "sessionInviteZaloToast": "Đã mở Zalo · chọn nhóm {club} để gửi",
+  "@sessionInviteZaloToast": {
+    "placeholders": {
+      "club": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionInvitePoster": "Poster",
+  "sessionInvitePosterToast": "Đang tạo poster A5 có QR · bản sau sẽ có",
+  "sessionInviteNewCodeShort": "Mã mới",
+  "sessionInviteActivityTitle": "Hoạt động của mã",
+  "sessionInviteSimulate": "+1 đăng ký",
+  "sessionInviteStatScans": "Lượt quét",
+  "sessionInviteStatRegs": "Đăng ký",
+  "sessionInviteStatWaitlist": "Hàng chờ",
+  "sessionInviteStatSlotsLeft": "Slot còn",
+  "sessionInviteNoScans": "Chưa có lượt quét nào cho mã {code}",
+  "@sessionInviteNoScans": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionInviteTagScanned": "Quét",
+  "sessionInviteTagHeld": "Đã giữ slot",
+  "sessionInviteSettingsTitle": "Cài đặt mã mời",
+  "sessionInviteSaving": "Đang lưu",
+  "sessionInviteSaved": "Đã lưu",
+  "sessionInviteAudience": "Đối tượng",
+  "sessionInviteAudienceMembers": "Thành viên CLB",
+  "sessionInviteAudienceGuests": "Thành viên + khách",
+  "sessionInviteAudienceGuestsToast": "Mở cho thành viên và khách trong khoảng Elo",
+  "sessionInviteAudienceMembersToast": "Chỉ thành viên CLB quét được mã này",
+  "sessionInviteGuestEloRange": "Khoảng Elo cho khách",
+  "sessionInviteMin": "Tối thiểu",
+  "sessionInviteMax": "Tối đa",
+  "sessionInviteGuestEloToast": "Khách cần Elo {min} – {max}",
+  "@sessionInviteGuestEloToast": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionInviteMembersNoElo": "Thành viên CLB không bị giới hạn Elo. Quản trị vẫn có thể thêm tay.",
+  "sessionInviteDeadline": "Hạn đăng ký",
+  "sessionInviteDeadline1h": "1 giờ trước",
+  "sessionInviteDeadlineStart": "Khi bắt đầu",
+  "sessionInviteWaitlistTitle": "Cho vào hàng chờ khi hết slot",
+  "sessionInviteWaitlistSub": "Tối đa 4 người, tự đôn lên khi có người huỷ",
+  "sessionInviteWaitlistOnToast": "Bật hàng chờ khi hết slot (tối đa 4)",
+  "sessionInviteWaitlistOffToast": "Tắt hàng chờ · hết slot thì mã báo đầy",
+  "sessionInviteApproveGuests": "Duyệt khách vãng lai",
+  "sessionInviteApproveGuestsSub": "Khách ngoài CLB cần bạn duyệt trước khi giữ slot",
+  "sessionInviteApproveGuestsOn": "Khách vãng lai cần bạn duyệt",
+  "sessionInviteApproveGuestsOff": "Khách đủ điều kiện được giữ slot ngay",
+  "sessionInviteCreatedTitle": "Buổi đã được tạo",
+  "sessionInviteCreatedBody": "Chia sẻ QR để mọi người đăng ký. Đã gửi thông báo tới {count} thành viên.",
+  "@sessionInviteCreatedBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionInviteYou": "Bạn",
+  "sessionInviteBrightness": "Độ sáng tối đa · giữ màn hình sáng",
+  "sessionInviteScanToHold": "QUÉT ĐỂ GIỮ SLOT · {club}",
+  "@sessionInviteScanToHold": {
+    "placeholders": {
+      "club": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionInviteScanHint": "Mở camera điện thoại hoặc app SmashClub để quét",
+  "sessionJoinAlreadyHeld": "Bạn đã giữ slot · mở chi tiết buổi để đổi ngày",
+  "sessionJoinViewingDate": "Đang xem buổi {date}",
+  "@sessionJoinViewingDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionJoinHeldToast": "Đã giữ slot #{no} · {title}",
+  "@sessionJoinHeldToast": {
+    "placeholders": {
+      "no": {
+        "type": "int"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionJoinWaitlistedToast": "Đã vào hàng chờ vị trí #1 · sẽ báo khi có slot",
+  "sessionJoinCancelTitle": "Huỷ slot #{no}?",
+  "@sessionJoinCancelTitle": {
+    "placeholders": {
+      "no": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionJoinCancelBody1": "Còn hơn 4 giờ trước giờ đấu nên ",
+  "sessionJoinCancelBodyStrong": "huỷ miễn phí",
+  "sessionJoinCancelBody2": ". Slot #{no} sẽ mở lại; nếu có người trong hàng chờ, họ được tự đôn lên.",
+  "@sessionJoinCancelBody2": {
+    "placeholders": {
+      "no": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionJoinKeepSlot": "Giữ slot",
+  "sessionJoinConfirmCancel": "Xác nhận huỷ",
+  "sessionJoinCancelledToast": "Đã huỷ slot #{no} · không mất phí",
+  "@sessionJoinCancelledToast": {
+    "placeholders": {
+      "no": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionJoinGuestTitle": "Đăng ký vãng lai",
+  "sessionJoinGuestSubtitle": "Chủ nhiệm duyệt khách trước khi giữ slot. Bạn sẽ nhận thông báo khi được duyệt.",
+  "sessionJoinYouGuest": "Bạn · khách",
+  "sessionJoinInRange": " · trong khoảng {range}",
+  "@sessionJoinInRange": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionJoinMessageLabel": "Lời nhắn cho chủ nhiệm",
+  "sessionJoinOptionalLower": "tuỳ chọn",
+  "sessionJoinMessageHint": "Ví dụ: Mình chơi đôi nam, hay đánh ở sân Tân Phong…",
+  "sessionJoinLater": "Để sau",
+  "sessionJoinSendRequest": "Gửi yêu cầu",
+  "sessionJoinGuestSentToast": "Đã gửi yêu cầu vãng lai · chờ {name} duyệt",
+  "@sessionJoinGuestSentToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionJoinKicker": "Lời mời qua QR",
+  "sessionJoinTitleExpired": "Mã mời không còn hiệu lực",
+  "sessionJoinTitle": "Đăng ký buổi giao lưu",
+  "sessionJoinInvitedBy": " · Chủ nhiệm mời bạn đăng ký",
+  "sessionJoinExpiredCodePrefix": "Mã ",
+  "sessionJoinExpiredCodeSuffix": " đã hết hạn",
+  "sessionJoinExpiredBodyPrefix": "Buổi ",
+  "sessionJoinExpiredBodySuffix": " đã đóng đăng ký lúc {time}, hoặc chủ nhiệm đã tạo mã mới nên mã cũ không còn dùng được.",
+  "@sessionJoinExpiredBodySuffix": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionJoinExpiredTipPrefix": "Nhắn chủ nhiệm ",
+  "sessionJoinExpiredTipSuffix": " để xin mã mới, hoặc nhờ Ban chuyên môn thêm bạn vào buổi.",
+  "sessionJoinHasSlot": "Bạn đã có slot #{no}",
+  "@sessionJoinHasSlot": {
+    "placeholders": {
+      "no": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionJoinFullOpenWaitlist": "Hết slot · mở hàng chờ",
+  "sessionJoinSlotsLeftBadge": "CÒN {left}/8 SLOT",
+  "@sessionJoinSlotsLeftBadge": {
+    "placeholders": {
+      "left": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionJoinTime": "Thời gian",
+  "sessionJoinCourt": "Sân",
+  "sessionJoinPickDate": "Chọn ngày đăng ký",
+  "sessionJoinWeekly": "Hằng tuần",
+  "sessionJoinTonight": "Tối nay",
+  "sessionJoinNextSession": "Buổi sau",
+  "sessionJoinDateFull": "đủ 8/8",
+  "sessionJoinDateLeft": "còn {left}/8",
+  "@sessionJoinDateLeft": {
+    "placeholders": {
+      "left": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionJoinFreeCancelBefore": "Huỷ miễn phí trước {time}",
+  "@sessionJoinFreeCancelBefore": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionJoinFullTitle": "Buổi đã đủ 8/8 slot",
+  "sessionJoinFullBody1": "Hàng chờ đang trống, bạn sẽ đứng ",
+  "sessionJoinFullBodyStrong": "vị trí #1",
+  "sessionJoinFullStep1": "Có người huỷ slot → bạn tự được đôn lên, không cần thao tác.",
+  "sessionJoinFullStep2": "App gửi thông báo ngay khi bạn có slot.",
+  "sessionJoinFullStep3": "Không được vào thì không mất phí. Rời hàng chờ bất cứ lúc nào.",
+  "sessionJoinMembersOnlyTitle": "Buổi dành cho thành viên CLB",
+  "sessionJoinMembersOnlyBody1": "Tham gia {club} để đăng ký mọi buổi T3 · T5 · T7 · CN. Buổi này cũng nhận ",
+  "@sessionJoinMembersOnlyBody1": {
+    "placeholders": {
+      "club": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionJoinMembersOnlyBodyStrong": "khách vãng lai",
+  "sessionJoinMembersOnlyBody2": " có Elo {range}, cần chủ nhiệm duyệt.",
+  "@sessionJoinMembersOnlyBody2": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionJoinClubMeta": "{count} thành viên · chế độ Duyệt · mã ",
+  "@sessionJoinClubMeta": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionJoinEloTitle": "Ngoài khoảng Elo của buổi",
+  "sessionJoinEloBody1": "Buổi mở cho khách có Elo ",
+  "sessionJoinEloBody2": " để các trận cân sức. Elo của bạn là ",
+  "sessionJoinEloBody3": ", thấp hơn mức tối thiểu ",
+  "sessionJoinEloBody4": " điểm.",
+  "sessionJoinEloHint": "Quản trị vẫn có thể thêm tay nếu thấy phù hợp. Bạn có thể thử các buổi Bạc – Vàng gần đây.",
+  "sessionJoinDebtTitle": "Bạn đang nợ quỹ quá hạn",
+  "sessionJoinDebtBody": "Quyền đăng ký buổi tạm khoá cho đến khi thanh toán xong.",
+  "sessionJoinTotalDue": "Tổng cần trả",
+  "sessionJoinDebtPayHint": "Thanh toán qua VietQR vào tài khoản CLB ({bank}). Slot #8 vẫn còn trống tới khi có người khác giữ.",
+  "@sessionJoinDebtPayHint": {
+    "placeholders": {
+      "bank": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionJoinRegisteredAt": "Đăng ký lúc {time} ngày {date}",
+  "@sessionJoinRegisteredAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionJoinRegisteredSub": "{registered} · huỷ miễn phí trước {time}",
+  "@sessionJoinRegisteredSub": {
+    "placeholders": {
+      "registered": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionJoinSlotHeader": "Slot",
+  "sessionJoinWaitlistSuffix": " · hàng chờ {n}",
+  "@sessionJoinWaitlistSuffix": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionJoinSlotYours": "Slot của bạn",
+  "sessionJoinSlotEmpty": "Trống",
+  "sessionJoinWaitlistedFooter": "Hàng chờ 1/4 · Bạn ở vị trí #1",
+  "sessionJoinWaitlistFooter": "Hàng chờ 0/4 · bạn sẽ ở vị trí #1",
+  "sessionJoinCondMember": "Thành viên {club}",
+  "@sessionJoinCondMember": {
+    "placeholders": {
+      "club": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionJoinCondMemberSub": "Được đăng ký trực tiếp",
+  "sessionJoinCondNotMember": "Bạn chưa thuộc {club}",
+  "@sessionJoinCondNotMember": {
+    "placeholders": {
+      "club": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionJoinCondNotMemberSub": "Buổi ưu tiên thành viên · khách cần chủ nhiệm duyệt",
+  "sessionJoinCondElo": "Elo của bạn {elo} · {tier}",
+  "@sessionJoinCondElo": {
+    "placeholders": {
+      "elo": {
+        "type": "String"
+      },
+      "tier": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionJoinCondEloLow": "Thấp hơn mức tối thiểu {min} là {diff} điểm",
+  "@sessionJoinCondEloLow": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "diff": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionJoinCondEloMember": "Thành viên không giới hạn Elo",
+  "sessionJoinCondEloGuest": "Trong khoảng mở cho khách {range}",
+  "@sessionJoinCondEloGuest": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionJoinCondDebt": "Đang nợ quỹ {amount} quá hạn",
+  "@sessionJoinCondDebt": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionJoinCondDebtSub": "Thanh toán để mở lại quyền đăng ký",
+  "sessionJoinCondNoDebt": "Không nợ quỹ",
+  "sessionJoinCondNoDebtSub": "Đã thanh toán đủ đến hôm nay",
+  "sessionJoinCondJustRegistered": "Vừa đăng ký qua mã {code}",
+  "@sessionJoinCondJustRegistered": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionJoinCondFull": "Hết slot (8/8)",
+  "sessionJoinCondFullSub": "Có thể vào hàng chờ, tối đa 4 người",
+  "sessionJoinCondSlotsLeft": "Còn {left}/8 slot",
+  "@sessionJoinCondSlotsLeft": {
+    "placeholders": {
+      "left": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionJoinCondSlotsLeftSub": "Đăng ký xong là giữ slot ngay",
+  "sessionJoinConditionsTitle": "Điều kiện đăng ký",
+  "sessionJoinNotEligible": "Chưa đủ điều kiện",
+  "sessionJoinNeedsAttention": "Cần lưu ý",
+  "sessionJoinEligible": "Đủ điều kiện",
+  "sessionJoinCostTitle": "Chi phí dự kiến",
+  "sessionJoinSettleAfter": "Tất toán sau buổi",
+  "sessionJoinPerPerson": "mỗi người · {note}",
+  "@sessionJoinPerPerson": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionJoinCostCourtPrefix": "Sân ",
+  "sessionJoinCostCourtCalc": "{courts} sân × {hours} giờ × {price}",
+  "@sessionJoinCostCourtCalc": {
+    "placeholders": {
+      "courts": {
+        "type": "int"
+      },
+      "hours": {
+        "type": "int"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionJoinCostShuttle": "Cầu {shuttle} · nước",
+  "@sessionJoinCostShuttle": {
+    "placeholders": {
+      "shuttle": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionJoinCostSubsidy": "Quỹ CLB bù",
+  "sessionJoinCostSplit": "Chia {n} slot",
+  "@sessionJoinCostSplit": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionJoinNoChargeYet": "Chưa trừ tiền khi giữ slot.",
+  "sessionJoinSplitAfter": " Sau buổi, chi phí chia theo người đã check-in.",
+  "sessionJoinPayFromFund": "Trừ vào số dư của bạn trong quỹ, hoặc trả qua VietQR.",
+  "sessionJoinCancelBeforePrefix": "Huỷ trước ",
+  "sessionJoinCancelBeforeHours": "4 tiếng",
+  "sessionJoinCancelBeforeSuffix": " (trước {time}) thì không mất phí.",
+  "@sessionJoinCancelBeforeSuffix": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionJoinDemoToggle": "Xem trạng thái khác",
+  "sessionJoinDemoSimulating": "Đang giả lập: {label}",
+  "@sessionJoinDemoSimulating": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionJoinViewDetail": "Xem chi tiết buổi",
+  "sessionJoinLeaveWaitlist": "Rời hàng chờ",
+  "sessionJoinLeftWaitlistToast": "Đã rời hàng chờ",
+  "sessionJoinWaitingPos": "Đang chờ · vị trí #1",
+  "sessionJoinScanOther": "Quét mã khác",
+  "sessionJoinMessageOwner": "Nhắn chủ nhiệm",
+  "sessionJoinChatNewCodeToast": "Đã mở chat với {name} · gợi ý: “Anh gửi em mã mới buổi tối nay nhé”",
+  "@sessionJoinChatNewCodeToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionJoinRequestGrace": "Xin gia hạn",
+  "sessionJoinPay": "Thanh toán {amount}",
+  "@sessionJoinPay": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionJoinMessage": "Nhắn",
+  "sessionJoinChatAddToast": "Đã mở chat với {name} để xin thêm tay vào buổi",
+  "@sessionJoinChatAddToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionJoinFindSession": "Tìm buổi phù hợp",
+  "sessionJoinJoinClub": "Tham gia CLB để đăng ký",
+  "sessionJoinSentPending": "Đã gửi · chờ duyệt",
+  "sessionJoinPendingToast": "Yêu cầu đang chờ duyệt · bạn sẽ nhận thông báo",
+  "sessionJoinGuestPending": "Đăng ký vãng lai · chờ duyệt",
+  "sessionJoinQueueing": "Đang xếp hàng…",
+  "sessionJoinJoinWaitlist": "Vào hàng chờ (vị trí #1)",
+  "sessionJoinClaiming": "Đang giữ slot…",
+  "sessionJoinClaim": "Giữ slot #{no} · {fee} dự kiến",
+  "@sessionJoinClaim": {
+    "placeholders": {
+      "no": {
+        "type": "int"
+      },
+      "fee": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionJoinTicketKicker": "Đã giữ chỗ",
+  "sessionJoinTicketSlot": "SLOT",
+  "sessionJoinTicketDate": "Ngày",
+  "sessionJoinTicketTime": "Giờ",
+  "sessionJoinTicketEstimate": "Dự kiến",
+  "sessionJoinAddToCalendar": "Thêm vào lịch",
+  "sessionJoinAddedToCalendar": "Đã thêm ‘{title}’ vào Lịch Google · nhắc trước 1 giờ",
+  "@sessionJoinAddedToCalendar": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionJoinDirections": "Chỉ đường",
+  "sessionJoinDirectionsToast": "Mở Google Maps: {venue} · khoảng 4 phút",
+  "@sessionJoinDirectionsToast": {
+    "placeholders": {
+      "venue": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionJoinYouElo": "Bạn {elo}",
+  "@sessionJoinYouElo": {
+    "placeholders": {
+      "elo": {
+        "type": "String"
+      }
+    }
+  },
+  "profileKicker": "Cá nhân",
+  "profileSettingsTooltip": "Cài đặt",
+  "profileShareTooltip": "Chia sẻ hồ sơ",
+  "profileLinkCopied": "Đã sao chép link hồ sơ",
+  "profileShuttleSemantics": "Quả cầu 3D, chạm để smash",
+  "profileToNextTierPrefix": "Còn ",
+  "profileToNextTierSuffix": " lên {tier}",
+  "@profileToNextTierSuffix": {
+    "placeholders": {
+      "tier": {
+        "type": "String"
+      }
+    }
+  },
+  "profileJoined": "Tham gia {date}",
+  "@profileJoined": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "profileEdit": "Sửa hồ sơ",
+  "profileStatMatches": "Trận T11",
+  "profileStatWinRate": "Tỷ lệ thắng",
+  "profileStatStreak": "Chuỗi thắng",
+  "profileElo30d": "Elo 30 ngày",
+  "profileClubLeaderboard": "BXH CLB",
+  "profileEloFrom": "từ {elo}",
+  "@profileEloFrom": {
+    "placeholders": {
+      "elo": {
+        "type": "String"
+      }
+    }
+  },
+  "profileEloChartSemantics": "Biểu đồ Elo 30 ngày: từ {from} lên {to}",
+  "@profileEloChartSemantics": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "profileMonthStats": "Thống kê tháng 11",
+  "profileWinLoss": "Thắng / Thua",
+  "profileEloPerMatch": "Elo đổi / trận",
+  "profileBestPartner": "Đồng đội ăn ý",
+  "profileFavCourt": "Sân hay chơi",
+  "profileBadges": "Huy hiệu",
+  "profileBadgesHint": "Chạm để lật · {unlocked}/{total}",
+  "@profileBadgesHint": {
+    "placeholders": {
+      "unlocked": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "profileMyClubs": "CLB của tôi",
+  "profileClubSubtitle": "{members} thành viên · {schedule}",
+  "@profileClubSubtitle": {
+    "placeholders": {
+      "members": {
+        "type": "int"
+      },
+      "schedule": {
+        "type": "String"
+      }
+    }
+  },
+  "profileMainClub": "CLB chính",
+  "profileSwitchClubLater": "{club} — chuyển CLB ở bản sau",
+  "@profileSwitchClubLater": {
+    "placeholders": {
+      "club": {
+        "type": "String"
+      }
+    }
+  },
+  "profileClubAdmin": "Quản trị CLB",
+  "profileMembersRoles": "Thành viên & phân quyền",
+  "profileJoinRequestsPending": "1 yêu cầu tham gia đang chờ",
+  "profileSecurityLog": "Nhật ký bảo mật",
+  "profileSecurityLogSubtitle": "Phần chuyên môn & giải đấu",
+  "profileSettings": "Cài đặt",
+  "profileAllSettings": "Tất cả cài đặt",
+  "profileNotiOnSubtitle": "Buổi mới, nhắc phí, kết quả trận",
+  "profileNotiOffSubtitle": "Đã tắt · vẫn nhận thông báo bảo mật",
+  "profileLanguage": "Ngôn ngữ",
+  "profilePrivacy": "Quyền riêng tư",
+  "profilePrivacySubtitle": "Hồ sơ: chỉ thành viên CLB",
+  "profileLogout": "Đăng xuất",
+  "profileVersion": "SmashClub · bản prototype 0.1",
+  "profileNotiOn": "Đã bật thông báo",
+  "profileNotiOff": "Đã tắt thông báo",
+  "accountLogoutSubtitle": "Lịch đăng ký buổi tối nay của bạn vẫn được giữ.",
+  "accountLogoutTitle": "Đăng xuất khỏi SmashClub?",
+  "accountStay": "Ở lại",
+  "accountLoggedOut": "Đã đăng xuất",
+  "accountLanguageSubtitle": "Áp dụng cho toàn bộ app",
+  "accountEnglishLater": "Bản tiếng Anh sẽ có ở bản sau",
+  "accountVietnameseChosen": "Đã chọn Tiếng Việt",
+  "profileRankProgressSemantics": "Tiến độ lên hạng tiếp theo: {percent}",
+  "@profileRankProgressSemantics": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "profileBadgeSemantics": "Huy hiệu {title}",
+  "@profileBadgeSemantics": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "profileBadgeSemanticsLocked": "Huy hiệu {title} (chưa mở)",
+  "@profileBadgeSemanticsLocked": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsRemind30m": "30 phút",
+  "settingsRemind1h": "1 giờ",
+  "settingsRemind2h": "2 giờ",
+  "settingsRemind4h": "4 giờ",
+  "settingsRemind4hNote": "trùng hạn huỷ miễn phí",
+  "settingsEloVisEveryone": "Mọi người",
+  "settingsEloVisMembers": "Thành viên CLB",
+  "settingsEloVisOnlyMe": "Chỉ mình tôi",
+  "settingsSaved": "Đã lưu: {value}",
+  "@settingsSaved": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsNotiSessions": "Buổi & trận đấu",
+  "settingsNotiSessionsSub": "Slot trống, ghép cặp, kết quả & Elo",
+  "settingsNotiFund": "Quỹ & thanh toán",
+  "settingsNotiFundSub": "Nhắc đóng quỹ, phiếu chi được duyệt",
+  "settingsNotiFeed": "Bảng tin CLB",
+  "settingsNotiFeedSub": "Bài mới, nhắc tên, bình luận",
+  "settingsNotiEnabledCount": "Đã bật {count}/3",
+  "@settingsNotiEnabledCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsRemindTitle": "Nhắc trước giờ đấu",
+  "settingsRemindSub": "Áp dụng cho mọi buổi bạn đã đăng ký",
+  "settingsPrivacy": "Quyền riêng tư",
+  "settingsEloVisTitle": "Ai xem được Elo của tôi",
+  "settingsEloVisSub": "BXH trong CLB luôn hiện Elo của thành viên",
+  "settingsDiscoverTitle": "Hiện tôi trong tìm kiếm",
+  "settingsDiscoverSub": "Cho người khác tìm & mời vào kèo",
+  "settingsAllowInvite": "Cho phép mời vào CLB",
+  "settingsAllowInviteToast": "Hiện mọi người đều có thể mời bạn vào CLB",
+  "settingsBlockList": "Danh sách chặn",
+  "settingsBlockedCount": "0 người",
+  "settingsNoBlocked": "Bạn chưa chặn ai",
+  "settingsApp": "Ứng dụng",
+  "settingsLanguageValue": "Tiếng Việt",
+  "settingsTheme": "Giao diện",
+  "settingsThemeSub": "Nền sáng như sân trong nhà",
+  "settingsThemeLight": "Sáng",
+  "settingsThemeSystem": "Theo hệ thống",
+  "settingsThemeDark": "Tối",
+  "settingsThemeSystemToast": "Theo hệ thống: nền sáng, tự đổi khi có giao diện tối",
+  "settingsThemeLightToast": "Đã chọn giao diện Sáng",
+  "settingsCurrency": "Đơn vị tiền tệ",
+  "settingsCurrencyToast": "App chỉ dùng VND (₫)",
+  "settingsSupport": "Hỗ trợ",
+  "settingsHelpCenter": "Trung tâm trợ giúp",
+  "settingsHelpCenterToast": "Trung tâm trợ giúp sẽ có ở bản sau",
+  "settingsFeedback": "Báo lỗi hoặc góp ý",
+  "settingsFeedbackToast": "Cảm ơn bạn! Form góp ý sẽ có ở bản sau",
+  "settingsTerms": "Điều khoản sử dụng",
+  "settingsTermsToast": "Điều khoản sử dụng sẽ có ở bản sau",
+  "settingsPrivacyPolicy": "Chính sách quyền riêng tư",
+  "settingsPrivacyPolicyToast": "Chính sách quyền riêng tư sẽ có ở bản sau",
+  "settingsAppVersion": "Phiên bản ứng dụng",
+  "settingsAppVersionValue": "bản prototype 0.1",
+  "settingsAccount": "Tài khoản",
+  "settingsLogoutSubtitle": "Slot của bạn ở buổi tối nay vẫn được giữ.",
+  "settingsDeleteAccount": "Xoá tài khoản",
+  "settingsDeleteAccountSub": "Xoá vĩnh viễn hồ sơ, lịch sử trận và Elo",
+  "settingsHelpTooltip": "Trợ giúp",
+  "settingsSoon": "Sắp có",
+  "settingsDiscoverOn": "Người khác có thể tìm thấy bạn",
+  "settingsDiscoverOff": "Bạn đã ẩn khỏi tìm kiếm",
+  "settingsDeleteTitle": "Xoá tài khoản {name}",
+  "@settingsDeleteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsDeleteIrreversible": "Không thể hoàn tác",
+  "settingsDeleteAdminPrefix": "Bạn đang giữ vai trò quản trị ở ",
+  "settingsDeleteAdminClubs": "{count} CLB",
+  "@settingsDeleteAdminClubs": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsDeleteAdminSuffix": ". Hãy chuyển giao trước khi xoá:",
+  "settingsClubRoleMembers": "{role} · {members} thành viên",
+  "@settingsClubRoleMembers": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      },
+      "members": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsTransfer": "Chuyển giao",
+  "settingsDeleteEffect1": "Xoá hồ sơ, Elo 1.420 và lịch sử 16 trận tháng 11",
+  "settingsDeleteEffect2": "Rời mọi CLB, huỷ slot buổi tối nay",
+  "settingsDeleteEffect3": "Sổ quỹ CLB vẫn giữ các giao dịch của bạn để đối soát",
+  "settingsDeleteTypePrefix": "Gõ ",
+  "settingsDeleteConfirmWord": "XOÁ",
+  "settingsDeleteTypeSuffix": " để xác nhận",
+  "settingsRequired": "bắt buộc",
+  "settingsDeleteForever": "Xoá vĩnh viễn",
+  "settingsDeletedToast": "Đã xoá tài khoản. Hẹn gặp lại!",
+  "profileEditNameTooShort": "Họ và tên cần ít nhất 2 ký tự",
+  "profileEditSaved": "Đã lưu hồ sơ",
+  "profileEditPickPhoto": "Chọn ảnh từ thư viện hoặc chụp mới",
+  "profileEditChangeAvatar": "Đổi ảnh đại diện",
+  "profileEditPersonalInfo": "Thông tin cá nhân",
+  "profileEditRequiredChip": "Bắt buộc *",
+  "profileEditFullName": "Họ và tên *",
+  "profileEditNickname": "Tên hiển thị",
+  "profileEditBio": "Giới thiệu ngắn",
+  "profileEditBirthday": "Ngày sinh",
+  "profileEditGender": "Giới tính",
+  "profileEditGenderMale": "Nam",
+  "profileEditGenderFemale": "Nữ",
+  "profileEditPlayerProfile": "Hồ sơ chơi cầu",
+  "profileEditEloReadOnlySemantics": "Elo chỉ đọc",
+  "profileEditEloReadOnlyKicker": "ELO XẾP HẠNG · CHỈ ĐỌC",
+  "profileEditEloYesterday": "{delta} hôm qua",
+  "@profileEditEloYesterday": {
+    "placeholders": {
+      "delta": {
+        "type": "String"
+      }
+    }
+  },
+  "profileEditEloNote": "Elo chỉ tự cập nhật sau trận xếp hạng, không sửa tay được.",
+  "profileEditHand": "Tay thuận",
+  "profileEditHandRight": "Tay phải",
+  "profileEditHandLeft": "Tay trái",
+  "profileEditEvents": "Nội dung thi đấu",
+  "profileEditMultiHint": "chọn nhiều",
+  "profileEditAreas": "Khu vực chơi thường xuyên",
+  "profileEditRacket": "Vợt chính đang dùng",
+  "profileEditContactPrivacy": "Liên hệ & quyền riêng tư",
+  "profileEditPhone": "Số điện thoại",
+  "profileEditVerified": "Đã xác thực",
+  "profileEditEmail": "Email liên lạc",
+  "profileEditVerifyEmailSent": "Đã gửi email xác minh tới {email}",
+  "@profileEditVerifyEmailSent": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "profileEditVerify": "Xác minh",
+  "profileEditShowPhone": "Hiện SĐT cho thành viên CLB",
+  "profileEditShowPhoneOn": "Đang bật: thành viên CLB Smashers Q7 thấy số của bạn.",
+  "profileEditShowPhoneOff": "Đang tắt: chỉ ban quản trị CLB Smashers Q7 thấy số của bạn.",
+  "profileEditSaveChanges": "Lưu thay đổi",
+  "playerKicker": "Hồ sơ",
+  "playerTitle": "Người chơi",
+  "playerIsMeTitle": "Đây là hồ sơ của bạn",
+  "playerPendingTitle": "{name} đang chờ duyệt",
+  "@playerPendingTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "playerIsMeMessage": "Xem Elo, thống kê và huy hiệu của bạn ở tab Cá nhân.",
+  "playerPendingMessage": "Hồ sơ thi đấu sẽ hiện sau khi được duyệt vào CLB và chơi trận xếp hạng đầu tiên.",
+  "playerOpenProfileTab": "Mở tab Cá nhân",
+  "playerBackToMembers": "Về danh sách thành viên",
+  "playerReportOrBlock": "Báo cáo hoặc chặn người chơi này",
+  "playerMoreOptions": "Tuỳ chọn khác",
+  "playerLinkCopied": "Đã sao chép liên kết hồ sơ",
+  "playerTopTier": "Hạng cao nhất",
+  "playerTierProgress": "{percent} đường lên {tier} ({elo})",
+  "@playerTierProgress": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "tier": {
+        "type": "String"
+      },
+      "elo": {
+        "type": "String"
+      }
+    }
+  },
+  "playerInvite": "Mời vào kèo",
+  "playerMessage": "Nhắn tin",
+  "playerMessageLater": "Tin nhắn với {name} sẽ có ở bản sau",
+  "@playerMessageLater": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "playerStatMatches": "Trận 2026",
+  "playerWinsLosses": "{wins} thắng · {losses} thua",
+  "@playerWinsLosses": {
+    "placeholders": {
+      "wins": {
+        "type": "int"
+      },
+      "losses": {
+        "type": "int"
+      }
+    }
+  },
+  "playerStatWinRate": "Tỉ lệ thắng",
+  "playerStatPeakElo": "Elo cao nhất",
+  "playerH2hTitle": "Đối đầu với bạn",
+  "playerH2hCount": "{count} lần chạm trán",
+  "@playerH2hCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playerEloYou": "{elo} · bạn",
+  "@playerEloYou": {
+    "placeholders": {
+      "elo": {
+        "type": "String"
+      }
+    }
+  },
+  "playerYouPercent": "Bạn {percent}%",
+  "@playerYouPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "playerWinProbability": "Xác suất thắng trận đơn theo Elo: ",
+  "playerEloTrend90d": "Biến động Elo · 90 ngày",
+  "playerEloTrendUp": "Từ {from} lên {to} · đỉnh {peak}",
+  "@playerEloTrendUp": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "peak": {
+        "type": "String"
+      }
+    }
+  },
+  "playerEloTrendDown": "Từ {from} xuống {to} · đỉnh {peak}",
+  "@playerEloTrendDown": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "peak": {
+        "type": "String"
+      }
+    }
+  },
+  "playerEloChart90dSemantics": "Biểu đồ Elo 90 ngày",
+  "playerAxisOctober": "Tháng 10",
+  "playerRecentMatches": "Trận gần đây",
+  "playerLeaderboardLink": "BXH",
+  "playerWinShort": "T",
+  "playerLossShort": "B",
+  "playerMatchWin": "Thắng {score} · Đôi nam",
+  "@playerMatchWin": {
+    "placeholders": {
+      "score": {
+        "type": "String"
+      }
+    }
+  },
+  "playerMatchLoss": "Thua {score} · Đôi nam",
+  "@playerMatchLoss": {
+    "placeholders": {
+      "score": {
+        "type": "String"
+      }
+    }
+  },
+  "playerBadgeCount": "{count} huy hiệu",
+  "@playerBadgeCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playerOptionsSubtitle": "Tuỳ chọn với người chơi này",
+  "playerCopyLink": "Sao chép liên kết hồ sơ",
+  "playerBlock": "Chặn",
+  "playerBlockSub": "Không thấy nhau trong tìm kiếm & kèo",
+  "playerReport": "Báo cáo",
+  "playerReportSub": "Gửi ban quản trị CLB và SmashClub",
+  "playerBlockTitle": "Chặn {name}?",
+  "@playerBlockTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "playerBlockMessage": "Hai bạn vẫn ở chung CLB, nhưng sẽ không được ghép cặp chung và không thấy tin nhắn của nhau.",
+  "playerBlocked": "Đã chặn {name}",
+  "@playerBlocked": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "playerReportTitle": "Báo cáo {name}",
+  "@playerReportTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "playerReportSubtitle": "Chọn lý do. Báo cáo được giữ kín danh tính.",
+  "playerReportSent": "Đã gửi báo cáo. Cảm ơn bạn!",
+  "playerReportHint": "Mô tả thêm (không bắt buộc)",
+  "playerSendReport": "Gửi báo cáo",
+  "debtGraceRemainingFull": "còn 7 ngày",
+  "debtGraceRemaining": "còn {days} ngày {time}",
+  "@debtGraceRemaining": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "debtGraceExtendedToast": "Đã gia hạn cho {name} đến {deadline}",
+  "@debtGraceExtendedToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "deadline": {
+        "type": "String"
+      }
+    }
+  },
+  "debtGraceReasonLabel": "Lý do gia hạn",
+  "debtGraceReasonHint": "chỉ Ban chủ nhiệm thấy",
+  "debtGraceAuditNote": "Thao tác được ghi vào nhật ký kiểm toán của CLB và gửi thông báo cho {name}.",
+  "@debtGraceAuditNote": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "debtGraceKicker": "Công nợ thành viên",
+  "debtGraceTitle": "Gia hạn nợ 7 ngày",
+  "debtGraceConfirm": "Xác nhận gia hạn",
+  "debtGraceActingDemo": "Đang thao tác (bản demo)",
+  "debtGraceGuarantor": "Người bảo lãnh",
+  "debtGraceMemberSince": "Thành viên từ {date}",
+  "@debtGraceMemberSince": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "debtGraceRestricted": "Hạn chế quyền",
+  "debtGraceTotalDebt": "TỔNG NỢ HIỆN TẠI",
+  "debtGraceRemind": "Nhắc trả",
+  "debtGraceRemindToast": "Đã nhắc {name} trả nợ qua thông báo trong app",
+  "@debtGraceRemindToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "debtGraceOverdue": "Quá hạn",
+  "debtGraceUnpaid": "Chưa trả",
+  "debtGraceGraceChip": "ÂN HẠN 7 NGÀY",
+  "debtGraceStart": "Bắt đầu",
+  "debtGraceStartDate": "Hôm nay · {date}",
+  "@debtGraceStartDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "debtGraceStartNote": "{weekday}, khi bạn xác nhận",
+  "@debtGraceStartNote": {
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "debtGraceDeadline": "Hạn chót",
+  "debtGraceDeadlineNote": "{weekday} tuần sau",
+  "@debtGraceDeadlineNote": {
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "debtGraceLocked": "Khoá",
+  "debtGracePrivilegesTitle": "Quyền trong thời gian ân hạn",
+  "debtGracePrivSessions": "Đăng ký buổi giao lưu",
+  "debtGracePrivSessionsDesc": "Tối đa 2 buổi/tuần. Phí buổi mới tính riêng, không nằm trong bảo lãnh.",
+  "debtGracePrivFeed": "Bảng tin CLB",
+  "debtGracePrivFeedDesc": "Đăng bài, bình luận, tìm kèo.",
+  "debtGracePrivTournament": "Đăng ký giải nội bộ tháng {month}",
+  "@debtGracePrivTournament": {
+    "placeholders": {
+      "month": {
+        "type": "int"
+      }
+    }
+  },
+  "debtGracePrivTournamentDesc": "Mở lại khi đã trả đủ {amount}.",
+  "@debtGracePrivTournamentDesc": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "debtGraceCommitTitle": "Tôi, {name} ({role}), bảo lãnh khoản nợ {amount}",
+  "@debtGraceCommitTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "role": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "debtGraceCommitIf": "Nếu đến ",
+  "debtGraceCommitDeadline": "23:59 ngày {date}",
+  "@debtGraceCommitDeadline": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "debtGraceCommitBody": " {name} chưa trả đủ, tôi sẽ tự chuyển {amount} vào tài khoản CLB ({bank} ",
+  "@debtGraceCommitBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "bank": {
+        "type": "String"
+      }
+    }
+  },
+  "debtGraceCommitTail": "). Khoản này sau đó ghi là {name} nợ tôi. App không tự trừ tiền của ai.",
+  "@debtGraceCommitTail": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fundTotalSpent": "tổng chi",
+  "approvalsVerified": "Đã xác thực",
+  "approvalsScanningFace": "Đang quét khuôn mặt…",
+  "approvalsFaceIdDevice": "Face ID · iPhone 15 của {owner}",
+  "@approvalsFaceIdDevice": {
+    "placeholders": {
+      "owner": {
+        "type": "String"
+      }
+    }
+  },
+  "approvalsUsePin": "Dùng mã PIN",
+  "approvalsPinToast": "Nhập mã PIN 6 số (giả lập)",
+  "approvalsReason": "Lý do",
+  "approvalsNoteForCreator": "Ghi chú cho người tạo",
+  "approvalsNoteHint": "Ví dụ: bổ sung ảnh hoá đơn rồi gửi lại",
+  "approvalsConfirmReject": "Xác nhận từ chối",
+  "fundTxRef": "Mã tham chiếu",
+  "fundTxClubAccount": "Tài khoản CLB",
+  "fundTxRecordedBy": "Ghi sổ bởi",
+  "fundTxReconSystem": "Hệ thống đối soát",
+  "fundTxReceipt": "Biên lai",
+  "fundTxReceiptToast": "Đã tải biên lai về máy",
+  "fundTxReport": "Báo sai lệch",
+  "fundTxReportToast": "Đã báo sai lệch cho Thủ quỹ {name}",
+  "@fundTxReportToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "expenseCreateNeedsTwo": "Cần 2 người duyệt",
+  "expenseCreateOneApprover": "1 người duyệt · {name}",
+  "@expenseCreateOneApprover": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "expenseCreateAvailable": "Khả dụng {amount}",
+  "@expenseCreateAvailable": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "topupQrSemantics": "Mã VietQR nạp quỹ",
+  "approvalsDenySelf": "Bạn là người tạo yêu cầu này, không thể tự duyệt.",
+  "approvalsDenyRole": "Chỉ Thủ quỹ và Chủ nhiệm được duyệt chi.",
+  "approvalsViewAsTreasurer": "Đang xem với vai trò Thủ quỹ",
+  "approvalsViewAsCreator": "Đang xem với vai trò người tạo #{code}",
+  "@approvalsViewAsCreator": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "approvalsReauthTitle": "Xác thực lại để duyệt",
+  "approvalsRejectTitle": "Từ chối yêu cầu",
+  "approvalsStepFull": "Đủ {done}/{total} người duyệt",
+  "@approvalsStepFull": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "approvalsApprovedToast": "Đã duyệt #{code} · {step}",
+  "@approvalsApprovedToast": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      },
+      "step": {
+        "type": "String"
+      }
+    }
+  },
+  "approvalsRejectedToast": "Đã từ chối #{code} · đã báo người tạo",
+  "@approvalsRejectedToast": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "approvalsTabApproved": "Đã duyệt",
+  "approvalsKicker": "Quỹ {club}",
+  "@approvalsKicker": {
+    "placeholders": {
+      "club": {
+        "type": "String"
+      }
+    }
+  },
+  "approvalsTitle": "Trung tâm phê duyệt",
+  "approvalsViewingAsDemo": "Đang xem với vai trò (bản demo)",
+  "approvalsPolicyTitle": "QUY CHẾ DUYỆT CHI",
+  "approvalsPolicyBelow": "Dưới {amount}",
+  "@approvalsPolicyBelow": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "approvalsPolicyFrom": "Từ {amount}",
+  "@approvalsPolicyFrom": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "approvalsApproverCount": "{count} người duyệt",
+  "@approvalsApproverCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "approvalsRoleTreasurer": "Thủ quỹ",
+  "approvalsRoleTreasurerChair": "Thủ quỹ + Chủ nhiệm",
+  "approvalsNoSelfApprove": "Người tạo yêu cầu không được tự duyệt.",
+  "approvalsEmptyTitle": "Đã xử lý hết yêu cầu",
+  "approvalsEmptyBody": "Không còn khoản chi nào chờ bạn duyệt.",
+  "approvalsBackToFund": "Về Quỹ CLB",
+  "approvalsSwipeHint": "Vuốt phải để duyệt · vuốt trái để từ chối",
+  "approvalsNextStepPrefix": "Bước tiếp theo: Thủ quỹ chuyển khoản ",
+  "approvalsNextStepFrom": " từ {bank} tới ",
+  "@approvalsNextStepFrom": {
+    "placeholders": {
+      "bank": {
+        "type": "String"
+      }
+    }
+  },
+  "approvalsNextStepSuffix": ", rồi đính kèm biên lai để ghi sổ.",
+  "approvalsAttachReceipt": "Đính kèm biên lai",
+  "approvalsAttachReceiptToast": "Đã đính kèm biên lai chuyển khoản (giả lập)",
+  "approvalsViewRecord": "Xem bản ghi",
+  "approvalsDoneSubtitle": "#{code} · {name} duyệt {date} · có biên lai",
+  "@approvalsDoneSubtitle": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "approvalsCreatedSubtitle": "#{code} · {name} tạo · {date}",
+  "@approvalsCreatedSubtitle": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "approvalsStampApprove": "DUYỆT",
+  "approvalsStampReject": "TỪ CHỐI",
+  "approvalsAvailableAfter": "Khả dụng sau khi chi: ",
+  "approvalsShortfall": "Thiếu {amount} so với khả dụng · chuyển khoản sau khi thu quỹ {month}",
+  "@approvalsShortfall": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "approvalsWaiting": "Đang chờ",
+  "expenseCreateTitleRequired": "Nhập tiêu đề cho khoản chi",
+  "expenseCreateSentDual": "Đã gửi · chờ {first} và {second} duyệt",
+  "@expenseCreateSentDual": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "expenseCreateSentSingle": "Đã gửi #{code} · chờ {name} duyệt",
+  "@expenseCreateSentSingle": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "expenseCreateEnterAmount": "Nhập số tiền",
+  "expenseCreateTitle": "Tạo yêu cầu chi",
+  "expenseCreateSaveDraft": "Lưu nháp",
+  "expenseCreateDraftSaved": "Đã lưu bản nháp",
+  "expenseCreateSending": "Đang gửi…",
+  "expenseCreateSend": "Gửi · {amount}",
+  "@expenseCreateSend": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "expenseCreateAvailableBank": "Khả dụng · {bank}",
+  "@expenseCreateAvailableBank": {
+    "placeholders": {
+      "bank": {
+        "type": "String"
+      }
+    }
+  },
+  "expenseCreateHeld": "Tạm giữ {amount}",
+  "@expenseCreateHeld": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "expenseCreateAmountLabel": "SỐ TIỀN CẦN CHI",
+  "expenseCreateDualPrefix": "Khoản từ {amount} trở lên phải được ",
+  "@expenseCreateDualPrefix": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "expenseCreateDualTreasurer": "{name} (Thủ quỹ)",
+  "@expenseCreateDualTreasurer": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "expenseCreateDualAnd": " và ",
+  "expenseCreateDualChair": "{name} (Chủ nhiệm)",
+  "@expenseCreateDualChair": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "expenseCreateDualSuffix": " cùng duyệt.",
+  "expenseCreateOverBalance": "Vượt số dư khả dụng. Thủ quỹ chỉ chi được khi quỹ đủ tiền.",
+  "expenseCreateCatCourt": "Sân",
+  "expenseCreateCatShuttle": "Cầu",
+  "expenseCreateCatWater": "Nước",
+  "expenseCreateCategory": "Hạng mục",
+  "expenseCreateCategoryHint": "Khớp cơ cấu chi của quỹ",
+  "expenseCreateFieldTitle": "Tiêu đề",
+  "expenseCreateFieldTitleHint": "hiển thị trong sổ quỹ",
+  "expenseCreateFieldNote": "Lý do / ghi chú",
+  "expenseCreateFieldSession": "Gắn với buổi",
+  "expenseCreateFieldSessionHint": "không bắt buộc",
+  "expenseCreateNoSession": "Không gắn",
+  "expenseCreateSessionChip": "Giao lưu {weekday} · {date}",
+  "@expenseCreateSessionChip": {
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "expenseCreatePayee": "Người nhận tiền",
+  "expenseCreatePayeeShop": "Chuyển cho bên bán",
+  "expenseCreatePayeeMe": "Hoàn ứng cho tôi",
+  "expenseCreatePayeeMeName": "{name} (bạn)",
+  "@expenseCreatePayeeMeName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "expenseCreateShopVerified": " · đã xác minh tên",
+  "expenseCreatePrepaid": " · đã trả trước",
+  "expenseCreateReceipt": "Hoá đơn / chứng từ",
+  "expenseCreatePublicInClub": "Công khai trong CLB",
+  "expenseCreatePickReceipt": "Chụp hoặc chọn ảnh hoá đơn",
+  "expenseCreateAttached": "Đã đính kèm",
+  "expenseCreateUploading": "Đang tải lên…",
+  "expenseCreateRemovePhoto": "Xoá ảnh",
+  "expenseCreateFlow": "LUỒNG DUYỆT",
+  "expenseCreateYouSend": "Bạn gửi",
+  "expenseCreateFlowNote": "Bạn không thể tự duyệt yêu cầu do mình tạo. Sau khi được duyệt, Thủ quỹ chuyển khoản thật từ {bank} ",
+  "@expenseCreateFlowNote": {
+    "placeholders": {
+      "bank": {
+        "type": "String"
+      }
+    }
+  },
+  "expenseCreateFlowNoteSuffix": " và đính kèm biên lai vào sổ.",
+  "topupCodeExpiredToast": "Mã đã hết hạn, đang tạo mã mới",
+  "topupPurposeMonthly": "Quỹ tháng {month}",
+  "@topupPurposeMonthly": {
+    "placeholders": {
+      "month": {
+        "type": "int"
+      }
+    }
+  },
+  "topupPurposeTonightDate": "Buổi tối nay {date}",
+  "@topupPurposeTonightDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "topupPurposeCustom": "Khoản tuỳ chọn",
+  "topupReceivedToast": "Đã nhận {amount} vào quỹ CLB",
+  "@topupReceivedToast": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "topupSafetyNote": "Tiền chuyển thẳng vào tài khoản {bank} của CLB. SmashClub chỉ đọc biến động để ghi sổ, không giữ tiền hộ. Chuyển sai nội dung? ",
+  "@topupSafetyNote": {
+    "placeholders": {
+      "bank": {
+        "type": "String"
+      }
+    }
+  },
+  "topupReportTreasurerToast": "Đã nhắn Thủ quỹ {name} để đối soát thủ công",
+  "@topupReportTreasurerToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "topupReportTreasurer": "Báo Thủ quỹ",
+  "topupTitle": "Nạp quỹ QR",
+  "topupHistory": "Lịch sử nạp",
+  "topupSaveQr": "Lưu ảnh QR",
+  "topupSaveQrToast": "Đã lưu ảnh mã QR vào thư viện",
+  "topupWaitingBank": "Đang chờ {bank} báo có…",
+  "@topupWaitingBank": {
+    "placeholders": {
+      "bank": {
+        "type": "String"
+      }
+    }
+  },
+  "topupSimulate": "Giả lập: ngân hàng báo có",
+  "topupPurposeTonight": "Buổi tối nay",
+  "topupEnterAmount": "Nhập số tiền",
+  "topupWhichPurpose": "Bạn nạp cho khoản nào?",
+  "topupCustomHint": "Nhập số tiền, ví dụ 200.000",
+  "topupCustomHelper": "Tối thiểu 10.000 ₫. Số tiền được tự định dạng.",
+  "topupWaitingTransfer": "Chờ chuyển khoản",
+  "topupExpiresIn": "Mã hết hạn sau",
+  "topupAmount": "Số tiền",
+  "topupScanPrefix": "Mở app ngân hàng bất kỳ, chọn ",
+  "topupScanQr": "Quét mã QR",
+  "topupScanSuffix": ". Thông tin bên dưới sẽ tự điền.",
+  "topupBankConfirmed": "{bank} ĐÃ BÁO CÓ",
+  "@topupBankConfirmed": {
+    "placeholders": {
+      "bank": {
+        "type": "String"
+      }
+    }
+  },
+  "topupReceivedPrefix": "Đã nhận ",
+  "topupSuccessLine": "{purpose} · {name} · khớp nội dung {code}",
+  "@topupSuccessLine": {
+    "placeholders": {
+      "purpose": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "topupTime": "Thời điểm",
+  "topupToAccount": "Vào tài khoản",
+  "topupLedger": "Ghi sổ quỹ",
+  "topupAutoReconciled": "Đã đối soát tự động",
+  "topupCopy": "Chép",
+  "topupBank": "Ngân hàng",
+  "topupRealAccount": "Tài khoản thật của CLB",
+  "topupAccountNo": "Số tài khoản",
+  "topupAccountNoCopied": "Đã sao chép số tài khoản {masked}",
+  "@topupAccountNoCopied": {
+    "placeholders": {
+      "masked": {
+        "type": "String"
+      }
+    }
+  },
+  "topupAccountHolder": "Chủ tài khoản",
+  "topupAmountCopied": "Đã sao chép số tiền",
+  "topupTransferNote": "Nội dung chuyển khoản ",
+  "topupRequired": "(bắt buộc)",
+  "topupNoteCopied": "Đã sao chép nội dung {code}",
+  "@topupNoteCopied": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "topupCodePrefix": "Mã ",
+  "topupCodeOnlyFor": " chỉ dùng cho ",
+  "topupThisTopup": "lần nạp này",
+  "topupCodeExpiry": " và hết hạn sau 15 phút. Giữ nguyên nội dung để hệ thống khớp biến động với khoản nạp của bạn.",
+  "walletTitle": "Quỹ CLB",
+  "walletExportStatement": "Xuất sao kê tháng {month}",
+  "@walletExportStatement": {
+    "placeholders": {
+      "month": {
+        "type": "int"
+      }
+    }
+  },
+  "walletExportStatementSub": "PDF · đối soát {bank}",
+  "@walletExportStatementSub": {
+    "placeholders": {
+      "bank": {
+        "type": "String"
+      }
+    }
+  },
+  "walletExportingToast": "Đang xuất sao kê tháng {month} (PDF)",
+  "@walletExportingToast": {
+    "placeholders": {
+      "month": {
+        "type": "int"
+      }
+    }
+  },
+  "walletUpgradePro": "Nâng cấp CLB Pro",
+  "walletUpgradeProSub": "VietQR tự đối soát · duyệt chi nhiều cấp",
+  "walletTotalBooked": "TỔNG QUỸ ĐÃ GHI SỔ",
+  "walletToggleBalance": "Ẩn hoặc hiện số dư",
+  "walletShow": "Hiện",
+  "walletHide": "Ẩn",
+  "walletReconciledAt": "Đối soát với {bank} lúc {time} hôm nay",
+  "@walletReconciledAt": {
+    "placeholders": {
+      "bank": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "walletSplitSemantics": "Khả dụng {available}, tạm giữ {held}",
+  "@walletSplitSemantics": {
+    "placeholders": {
+      "available": {
+        "type": "String"
+      },
+      "held": {
+        "type": "String"
+      }
+    }
+  },
+  "walletAvailable": "Khả dụng",
+  "walletHeldTonight": "Tạm giữ · buổi tối nay",
+  "walletTopup": "Nạp quỹ",
+  "walletRequestExpense": "Yêu cầu chi",
+  "walletApproveExpenses": "Duyệt chi",
+  "walletPendingCount": "{count} yêu cầu chi đang chờ duyệt",
+  "@walletPendingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "walletNeedsTwo": "(cần 2 người)",
+  "walletCashflowTitle": "Thu chi 6 tháng",
+  "walletIncome": "Thu",
+  "walletExpense": "Chi",
+  "walletMonthToDate": "Tháng {month} (đến {date})",
+  "@walletMonthToDate": {
+    "placeholders": {
+      "month": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "walletMonthYear": "Tháng {month}/{year}",
+  "@walletMonthYear": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "walletIncomePrefix": "Thu ",
+  "walletExpensePrefix": " · Chi ",
+  "walletCashflowSemantics": "Biểu đồ thu chi 6 tháng",
+  "walletMixTitle": "Cơ cấu chi tháng {month}",
+  "@walletMixTitle": {
+    "placeholders": {
+      "month": {
+        "type": "int"
+      }
+    }
+  },
+  "walletCategoryCount": "{count} hạng mục",
+  "@walletCategoryCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "walletDebtTitle": "Công nợ thành viên",
+  "walletRemindDuesToast": "Đã gửi nhắc đóng quỹ {month} cho {count} thành viên",
+  "@walletRemindDuesToast": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "walletRemindDues": "Nhắc đóng quỹ",
+  "walletExtend": "Gia hạn",
+  "walletDuesPerPerson": "Quỹ tháng {month} · {amount}/người",
+  "@walletDuesPerPerson": {
+    "placeholders": {
+      "month": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "walletLedger": "Sổ giao dịch",
+  "walletExport": "Xuất sao kê",
+  "walletBankNoteTitle": "Tiền nằm ở tài khoản ngân hàng của CLB",
+  "walletBankHolderPrefix": " · chủ TK ",
+  "walletBankNoteBody": ". SmashClub chỉ ghi sổ và đối soát biến động, không giữ tiền hộ. Chi dưới 2.000.000 ₫ cần 1 người duyệt, từ 2.000.000 ₫ cần 2 người.",
+  "matchTeamName": "Đội {team}",
+  "@matchTeamName": {
+    "placeholders": {
+      "team": {
+        "type": "String"
+      }
+    }
+  },
+  "matchTeamUpper": "ĐỘI {team}",
+  "@matchTeamUpper": {
+    "placeholders": {
+      "team": {
+        "type": "String"
+      }
+    }
+  },
+  "matchOptions": "Tuỳ chọn trận",
+  "matchLiveIntervalSwitch": "Đội {team} chạm 11 · nghỉ 60 giây và đổi sân!",
+  "@matchLiveIntervalSwitch": {
+    "placeholders": {
+      "team": {
+        "type": "String"
+      }
+    }
+  },
+  "matchLiveInterval": "Đội {team} chạm 11 · nghỉ 60 giây",
+  "@matchLiveInterval": {
+    "placeholders": {
+      "team": {
+        "type": "String"
+      }
+    }
+  },
+  "matchLiveBreakSwitch": "Nghỉ & đổi sân",
+  "matchLiveBreakInGame": "Nghỉ giữa game",
+  "matchLiveGameWon": "Đội {team} thắng game {game} · {a}–{b}. Đổi sân!",
+  "@matchLiveGameWon": {
+    "placeholders": {
+      "team": {
+        "type": "String"
+      },
+      "game": {
+        "type": "int"
+      },
+      "a": {
+        "type": "int"
+      },
+      "b": {
+        "type": "int"
+      }
+    }
+  },
+  "matchLiveBreakBetweenGames": "Nghỉ giữa hai game",
+  "matchLiveMatchWon": "Đội {team} thắng trận!",
+  "@matchLiveMatchWon": {
+    "placeholders": {
+      "team": {
+        "type": "String"
+      }
+    }
+  },
+  "matchLiveUndone": "Đã hoàn tác · {a}–{b}",
+  "@matchLiveUndone": {
+    "placeholders": {
+      "a": {
+        "type": "int"
+      },
+      "b": {
+        "type": "int"
+      }
+    }
+  },
+  "matchLiveServeFixed": "Đã sửa quyền giao: Đội {team} · {name} giao",
+  "@matchLiveServeFixed": {
+    "placeholders": {
+      "team": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "matchLiveWakeOn": "Màn hình sẽ luôn sáng trong lúc ghi điểm",
+  "matchLiveWakeOff": "Đã tắt giữ màn hình sáng",
+  "matchLiveNotFinishedTitle": "Trận chưa kết thúc",
+  "matchLiveNotFinishedBody": "Đang game {game} · {a}–{b} (game {wonA}–{wonB}). Một đội cần thắng 2 game thì kết quả mới được ghi Elo.",
+  "@matchLiveNotFinishedBody": {
+    "placeholders": {
+      "game": {
+        "type": "int"
+      },
+      "a": {
+        "type": "int"
+      },
+      "b": {
+        "type": "int"
+      },
+      "wonA": {
+        "type": "int"
+      },
+      "wonB": {
+        "type": "int"
+      }
+    }
+  },
+  "matchLiveKeepScoring": "Tiếp tục ghi điểm",
+  "matchLiveSimulate": "Mô phỏng nhanh đến hết trận",
+  "matchLiveCancelMatch": "Hủy trận (không tính Elo)",
+  "matchLiveCancelled": "Đã hủy trận · không tính Elo, sân 3 được trả lại",
+  "matchLiveMatchOver": "Hết trận · {wonA}–{wonB}",
+  "@matchLiveMatchOver": {
+    "placeholders": {
+      "wonA": {
+        "type": "int"
+      },
+      "wonB": {
+        "type": "int"
+      }
+    }
+  },
+  "matchLiveGameTo21": "Game {game} · chạm 21",
+  "@matchLiveGameTo21": {
+    "placeholders": {
+      "game": {
+        "type": "int"
+      }
+    }
+  },
+  "matchLiveServeDiagram": "Sơ đồ giao cầu",
+  "matchLiveFinished": "Trận đã kết thúc",
+  "matchLiveServeBox": "{team} giao · ô {box}",
+  "@matchLiveServeBox": {
+    "placeholders": {
+      "team": {
+        "type": "String"
+      },
+      "box": {
+        "type": "String"
+      }
+    }
+  },
+  "matchLiveBoxRight": "phải (chẵn)",
+  "matchLiveBoxLeft": "trái (lẻ)",
+  "matchLiveUndo": "Hoàn tác",
+  "matchLiveSwitchServe": "Đổi giao cầu",
+  "matchLiveBreak60": "Nghỉ 60s",
+  "matchLiveKeepScreenOn": "Giữ màn hình sáng",
+  "matchLiveWakeOnHint": "Đang bật · màn hình không tự tắt",
+  "matchLiveWakeOffHint": "Không tự tắt màn hình khi đang ghi điểm",
+  "matchLiveTimeline": "Diễn biến game {game}",
+  "@matchLiveTimeline": {
+    "placeholders": {
+      "game": {
+        "type": "int"
+      }
+    }
+  },
+  "matchLiveTimelineSuffix": " điểm · mới nhất bên phải",
+  "matchLiveNoPoints": "Game mới · chưa có điểm",
+  "matchLiveEloPending": "Elo đang chờ",
+  "matchIfTeamAWins": "Nếu A thắng",
+  "matchIfTeamBWins": "Nếu B thắng",
+  "matchLiveEloNote": "Elo được ghi khi đội trưởng hai bên xác nhận hoặc quét mã QR sau trận.",
+  "matchLiveTitle": "{court} · Trực tiếp",
+  "@matchLiveTitle": {
+    "placeholders": {
+      "court": {
+        "type": "String"
+      }
+    }
+  },
+  "matchLiveLinkCopied": "Đã sao chép link livescore cho khán giả",
+  "matchLiveShareLivescore": "Chia sẻ livescore",
+  "matchLiveFinishAndElo": "Kết thúc & xem Elo",
+  "matchLiveFinishMatch": "Kết thúc trận",
+  "matchLiveBadge": "TRỰC TIẾP",
+  "matchLiveGamesWon": "Số game thắng",
+  "matchLiveServing": "GIAO",
+  "matchLiveTeamWonMatch": "Đội {team} thắng trận {wonA}–{wonB}",
+  "@matchLiveTeamWonMatch": {
+    "placeholders": {
+      "team": {
+        "type": "String"
+      },
+      "wonA": {
+        "type": "int"
+      },
+      "wonB": {
+        "type": "int"
+      }
+    }
+  },
+  "matchLiveGoldenPoint": "ĐIỂM VÀNG · AI CHẠM 30 THẮNG",
+  "matchLiveDeuce": "DEUCE · phải hơn 2 điểm",
+  "matchLiveMatchPoint": "MATCH POINT · Đội {team}",
+  "@matchLiveMatchPoint": {
+    "placeholders": {
+      "team": {
+        "type": "String"
+      }
+    }
+  },
+  "matchLiveGamePoint": "GAME POINT · Đội {team}",
+  "@matchLiveGamePoint": {
+    "placeholders": {
+      "team": {
+        "type": "String"
+      }
+    }
+  },
+  "matchLiveServerPrefix": "Giao: ",
+  "matchLiveReceiverPrefix": "nhận: ",
+  "matchKindMd": "Đôi nam",
+  "matchKindXd": "Đôi nam nữ",
+  "matchKindWd": "Đôi nữ",
+  "matchYou": "Bạn",
+  "matchSetupNotEligible": "{name} không phù hợp nội dung {kind}",
+  "@matchSetupNotEligible": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "matchSetupTeamFull": "Đủ 4 người rồi — bỏ chọn một người trước",
+  "matchSetupNotEnough": "Chưa đủ 4 người phù hợp nội dung này",
+  "matchSetupBalanced": "Đã ghép cân bằng nhất · chênh {diff} Elo TB",
+  "@matchSetupBalanced": {
+    "placeholders": {
+      "diff": {
+        "type": "int"
+      }
+    }
+  },
+  "matchSetupDrawDone": "Bốc thăm ngẫu nhiên xong",
+  "matchSetupFewWomen": "Mới có 2 nữ check-in — cần 4 người cho đôi nữ",
+  "matchSetupFormatTitle": "Thể thức trận",
+  "matchSetupFormatSubtitle": "Luật tính điểm rally theo BWF",
+  "matchSetupGameCount": "Số game",
+  "matchSetupGames": "{count} game",
+  "@matchSetupGames": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "matchSetupBestOf3": "Thắng 2/3 game",
+  "matchSetupPointsPerGame": "Điểm mỗi game",
+  "matchSetupRulesNote": "Từ 20–20 phải hơn 2 điểm; 29–29 thì ai chạm 30 thắng. Nghỉ 60 giây khi một đội chạm 11.",
+  "matchSetupFormatUpdated": "Đã cập nhật thể thức",
+  "matchSetupPickFour": "Chọn đủ 4 người trước khi bắt đầu",
+  "matchSetupFormatSummary": "{games} game · chạm {points}",
+  "@matchSetupFormatSummary": {
+    "placeholders": {
+      "games": {
+        "type": "int"
+      },
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "matchSetupRandomDraw": "Bốc thăm ngẫu nhiên",
+  "matchSetupAutoHint": "Chọn 4 người cân Elo nhất, ưu tiên người chờ lâu",
+  "matchSetupTitle": "Ghép cặp & tạo trận",
+  "matchSetupDraftSaved": "Đã lưu nháp · trận xếp hàng chờ sân 3",
+  "matchSetupStart": "Bắt đầu trận & ghi điểm",
+  "matchSetupCourtFree": "Sân 3 trống",
+  "matchSetupCheckedInSuffix": " đã check-in",
+  "matchSetupNature": "TÍNH CHẤT",
+  "matchSetupRated": "Xếp hạng",
+  "matchSetupFriendly": "Giao hữu",
+  "matchSetupNoElo": "Không tính Elo",
+  "matchSetupFormat": "THỂ THỨC",
+  "matchSetupChange": "Đổi",
+  "matchSetupDeuceNote": "Deuce +2 · tối đa 30",
+  "matchSetupLineup": "SÂN 3 · ĐỘI HÌNH",
+  "matchSetupTapToSwap": "Chạm người bên dưới để đổi",
+  "matchSetupNeedMore": "Cần thêm {count} người",
+  "@matchSetupNeedMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "matchSetupTotalPrefix": "Tổng ",
+  "matchSetupAvgSep": " · TB ",
+  "matchSetupPickPlayer": "Chọn người",
+  "matchSetupForecastNeedFour": "Chọn đủ 4 người để xem dự báo",
+  "matchSetupForecastFriendly": "Trận giao hữu — không tính Elo",
+  "matchSetupForecastTitle": "Dự kiến biến động Elo",
+  "matchSetupForecastFormula": "Δ = 32 × (kết quả − khả năng thắng theo Elo TB đội). Cả hai người cùng đội nhận cùng mức.",
+  "matchSetupWaited": "chờ {count} lượt",
+  "@matchSetupWaited": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "matchSetupIneligible": "không phù hợp",
+  "matchSetupAutoPair": "Ghép cặp tự động",
+  "matchSetupCheckedInPrefix": "Đã check-in ",
+  "matchSetupEligibleCount": "({count} phù hợp)",
+  "@matchSetupEligibleCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "matchSetupWinChance": "khả năng thắng",
+  "matchCourtSemantics": "Sân cầu lông nhìn từ trên xuống",
+  "matchResultBadge": "KẾT QUẢ",
+  "matchResultTeamWon": "Đội {team} thắng {won}–{lost}",
+  "@matchResultTeamWon": {
+    "placeholders": {
+      "team": {
+        "type": "String"
+      },
+      "won": {
+        "type": "int"
+      },
+      "lost": {
+        "type": "int"
+      }
+    }
+  },
+  "matchResultTierUp": "Bạn lên hạng {tier}!",
+  "@matchResultTierUp": {
+    "placeholders": {
+      "tier": {
+        "type": "String"
+      }
+    }
+  },
+  "matchResultConfirmCode": "Mã xác nhận",
+  "matchResultShowQr": "Đưa mã QR cho đội trưởng đội B quét để xác nhận",
+  "matchResultViewLeaderboard": "Xem BXH",
+  "matchResultYouSuffix": " (bạn)",
+  "matchResultConfirmStatus": "{confirmed} đã xác nhận · đang chờ {waiting} (đội B)",
+  "@matchResultConfirmStatus": {
+    "placeholders": {
+      "confirmed": {
+        "type": "String"
+      },
+      "waiting": {
+        "type": "String"
+      }
+    }
+  },
+  "matchSetupKicker": "Buổi T5 · {date} · Sân 3",
+  "@matchSetupKicker": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "auditChainHint": "Sửa bất kỳ bản ghi nào cũng làm hash không khớp với khối sau và bị phát hiện.",
+  "auditRehashing": "Tính lại hash khối {block} và so với khối sau…",
+  "@auditRehashing": {
+    "placeholders": {
+      "block": {
+        "type": "String"
+      }
+    }
+  },
+  "auditChainIntactToast": "Chuỗi nhật ký toàn vẹn · {ok}/{total} khối khớp",
+  "@auditChainIntactToast": {
+    "placeholders": {
+      "ok": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "adminPrivacyNoteDevicePrefix": "Nhật ký chỉ lưu thiết bị và IP đã che, ",
+  "adminPrivacyNoGps": "không lưu vị trí GPS",
+  "adminPrivacyNoteMembersSuffix": ". Thành viên thường xem được bản rút gọn, không thấy IP.",
+  "securityLogTitle": "Nhật ký bảo mật",
+  "auditRecordTitle": "Bản ghi #{id}",
+  "@auditRecordTitle": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "auditLinkCopied": "Đã sao chép link bản ghi #{id}",
+  "@auditLinkCopied": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "auditDownloadPdf": "Tải PDF",
+  "auditPdfGenerating": "Đang tạo PDF bản ghi #{id} có chữ ký của server",
+  "@auditPdfGenerating": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "auditVerify": "Xác minh toàn vẹn",
+  "auditVerifying": "Đang kiểm tra…",
+  "auditVerified": "Đã xác minh",
+  "auditTypeLimitChange": "Đổi hạn mức",
+  "auditImmutable": "Đã ghi · không thể sửa",
+  "auditAfter": "SAU",
+  "auditBefore": "TRƯỚC",
+  "auditAppliedAt": "áp dụng ngay lúc {time}",
+  "@auditAppliedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "auditLimitPerItem": "hạn mức tự duyệt / khoản",
+  "auditBeforeAfter": "Trước và sau",
+  "auditChangeDetails": "Chi tiết thay đổi",
+  "auditAuthMethod": "Phương thức xác thực",
+  "auditValid": "Hợp lệ",
+  "auditDevice": "Thiết bị",
+  "auditTrusted": "Tin cậy",
+  "auditIpAddress": "Địa chỉ IP",
+  "auditMasked": "đã che",
+  "auditNotChecked": "Chưa kiểm tra",
+  "auditChecking": "Đang kiểm tra",
+  "auditIntact": "Toàn vẹn",
+  "auditHashChain": "CHUỖI HASH",
+  "auditLinkedToPrevious": "Bản ghi nối với bản ghi trước",
+  "auditRecordHash": "Hash bản ghi",
+  "auditHashCopied": "Đã sao chép hash {hash}",
+  "@auditHashCopied": {
+    "placeholders": {
+      "hash": {
+        "type": "String"
+      }
+    }
+  },
+  "auditPrevHash": "Hash bản ghi trước",
+  "auditAlgorithm": "Thuật toán",
+  "auditBlocksMatch": "{ok}/{total} khối khớp hash.",
+  "@auditBlocksMatch": {
+    "placeholders": {
+      "ok": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "auditNeverModified": " Bản ghi #{id} chưa từng bị sửa.",
+  "@auditNeverModified": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "securityLogExportReady": "Báo cáo kiểm toán 30 ngày đã sẵn sàng",
+  "securityLogFilterRole": "Đổi quyền",
+  "securityLogFilterSpend": "Duyệt chi",
+  "securityLogFilterLogin": "Đăng nhập lạ",
+  "securityLogEmpty": "Không có sự kiện nào thuộc loại này",
+  "securityLogHashNote": "Mỗi bản ghi chứa hash của bản ghi trước, nên mọi chỉnh sửa đều làm đứt chuỗi và bị phát hiện ngay. Nhật ký chỉ lưu thiết bị và IP, ",
+  "securityLogSearch": "Tìm trong nhật ký",
+  "securityLogAdvancedFilter": "Lọc nâng cao",
+  "securityLogAdvancedFilterSoon": "Lọc theo người thực hiện và khoảng ngày — bản sau",
+  "securityLogExport": "Xuất báo cáo kiểm toán (PDF)",
+  "securityLogExporting": "Đang ký và xuất {count} bản ghi…",
+  "@securityLogExporting": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "securityLogExported": "Đã gửi báo cáo tới email Ban quản trị",
+  "securityLogChainIntact": "Chuỗi nhật ký toàn vẹn",
+  "securityLogAppendOnly": "Chỉ ghi thêm · không ai sửa hay xoá được, kể cả Chủ nhiệm",
+  "securityLogStatEvents": "sự kiện / 30 ngày",
+  "securityLogStatHashOk": "khối khớp hash",
+  "securityLogStatOddLogins": "đăng nhập lạ",
+  "securityLogLatestPrefix": "mới nhất ",
+  "securityLogDayCount": "{count} sự kiện",
+  "@securityLogDayCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "securityLogOtpVerified": "Đã xác thực OTP",
+  "securityLogNoRoleAction": "Không có thao tác quyền",
+  "stepUpTitle": "Xác thực lại để lưu",
+  "stepUpSubtitle": "Thay đổi quyền của {name} là thao tác nhạy cảm. Cần xác nhận đúng là bạn.",
+  "@stepUpSubtitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "stepUpStepOtp": "Mã OTP",
+  "stepUpStepLog": "Ghi nhật ký",
+  "stepUpWillLog": "SẼ GHI VÀO NHẬT KÝ",
+  "stepUpLater": "Để sau",
+  "stepUpFaceOk": "FaceID khớp",
+  "stepUpFaceScanning": "Đang quét khuôn mặt…",
+  "stepUpTrustedDevice": "{device} · thiết bị tin cậy",
+  "@stepUpTrustedDevice": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "stepUpEnterOtp": "Nhập mã 6 số đã gửi qua Zalo",
+  "stepUpFillDemo": "Điền mã demo",
+  "stepUpExpiresIn": "Mã hết hạn sau ",
+  "stepUpResent": "Đã gửi lại mã OTP qua Zalo",
+  "stepUpResend": "Gửi lại",
+  "adminRoleChairman": "Chủ nhiệm",
+  "adminRoleTreasurer": "Thủ quỹ",
+  "adminRoleReferee": "Ban chuyên môn",
+  "memberAccessLockChairmanTransfer": "Chủ nhiệm phải chuyển giao cho người khác trước khi đổi vai trò",
+  "memberAccessLockSingleChairman": "CLB chỉ có 1 Chủ nhiệm ({name}). Muốn đổi phải qua luồng chuyển giao.",
+  "@memberAccessLockSingleChairman": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "memberAccessLockCurrentChairman": "Chủ nhiệm hiện tại · đổi qua luồng chuyển giao",
+  "memberAccessLockDebt": "Đang nợ {amount} — tất toán trước khi nhận vai trò quản trị",
+  "@memberAccessLockDebt": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "memberAccessOn": "Bật",
+  "memberAccessOff": "Tắt",
+  "memberAccessFieldRole": "Vai trò",
+  "memberAccessFieldLimit": "Hạn mức duyệt chi",
+  "memberAccessNone": "Không có",
+  "memberAccessFieldScale": "Quy mô giải",
+  "memberAccessFieldEloAdj": "Chỉnh Elo sau trận",
+  "memberAccessFieldDraw": "Bốc thăm & xếp lịch",
+  "memberAccessFieldReg": "Đăng ký buổi",
+  "memberAccessFieldRanked": "Trận xếp hạng",
+  "memberAccessFieldFeed": "Đăng bài & bình luận",
+  "memberAccessNoChanges": "Chưa có thay đổi nào để lưu",
+  "memberAccessSaved": "Đã lưu · ghi nhật ký #{id}",
+  "@memberAccessSaved": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "memberAccessNotePrefix": "Bấm Lưu sẽ yêu cầu ",
+  "memberAccessNoteAuth": "FaceID + mã OTP",
+  "memberAccessNoteMiddle": ". Thay đổi được ghi vào ",
+  "memberAccessNoteSuffix": ", nối hash với bản ghi trước; không ai sửa hay xoá được.",
+  "memberAccessKicker": "CLB Smashers Q7 · Phân quyền",
+  "memberAccessTitle": "Quyền của thành viên",
+  "memberAccessHelp": "Trợ giúp",
+  "memberAccessHelpToast": "Chỉ Chủ nhiệm được gán vai trò. Người đang nợ không nhận vai trò quản trị.",
+  "memberAccessYouSuffix": " (bạn)",
+  "memberAccessRestrictedDebt": "Bị hạn chế · nợ {amount}",
+  "@memberAccessRestrictedDebt": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "memberAccessJustJoined": "Vừa tham gia",
+  "memberAccessNoDebtChip": "Không nợ",
+  "memberAccessRestrictedByDebt": " · đang hạn chế do nợ",
+  "memberAccessPermNew": "+ mới",
+  "memberAccessPermRemoved": "− bỏ",
+  "memberAccessPickRole": "Chọn vai trò",
+  "memberAccessOneRole": "1 vai trò / người",
+  "memberAccessRolePerms": "Quyền đi kèm vai trò",
+  "memberAccessPermCount": "{count} quyền",
+  "@memberAccessPermCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "memberAccessRoleLocked": "{role}, bị khoá: {reason}",
+  "@memberAccessRoleLocked": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "memberAccessCurrent": "Hiện tại",
+  "memberAccessStartTransfer": "Bắt đầu chuyển giao",
+  "memberAccessTransferToast": "Chuyển giao Chủ nhiệm: người nhận phải đồng ý và cả hai cùng xác thực lại",
+  "memberAccessLimitWhyChairman": "Chủ nhiệm không có hạn mức riêng: là người duyệt thứ hai cho mọi khoản từ {amount}.",
+  "@memberAccessLimitWhyChairman": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "memberAccessLimitWhyDebt": "Hạn mức chỉ dành cho Thủ quỹ. {name} đang nợ nên không thể nhận vai trò này.",
+  "@memberAccessLimitWhyDebt": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "memberAccessLimitWhyRole": "Hạn mức duyệt chi chỉ áp dụng cho Thủ quỹ. Đổi vai trò ở tab Vai trò để cấp hạn mức.",
+  "memberAccessNoDebtTitle": "Không có công nợ",
+  "memberAccessDuesPaid": "Đã đóng quỹ tháng 11 · {amount}",
+  "@memberAccessDuesPaid": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "memberAccessFundDebt": "CÔNG NỢ QUỸ",
+  "memberAccessRestrictedSince": "Bị hạn chế quyền từ 13/11 · tự gỡ khi tất toán",
+  "memberAccessRemindVietQr": "Nhắc qua VietQR",
+  "memberAccessReminderSent": "Đã gửi VietQR nhắc nợ {amount} cho {name} (nội dung {memo})",
+  "@memberAccessReminderSent": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "memo": {
+        "type": "String"
+      }
+    }
+  },
+  "memberAccessGrace7": "Gia hạn nợ 7 ngày",
+  "memberAccessDebtRestrictions": "Hạn chế khi đang nợ",
+  "memberAccessTemporary": "tạm thời",
+  "memberAccessRegTitle": "Đăng ký buổi giao lưu",
+  "memberAccessRegSubtitle": "Tắt: không giữ slot của người đã đóng quỹ",
+  "memberAccessRankedTitle": "Trận xếp hạng Elo",
+  "memberAccessRankedSubtitle": "Vẫn được ghép khi có người mời",
+  "memberAccessFeedSubtitle": "Trên Bảng tin CLB",
+  "memberAccessPeakTitle": "Giữ sân giờ cao điểm",
+  "memberAccessPeakSubtitle": "Tự khoá khi nợ trên 300.000 ₫",
+  "memberAccessLimitHeader": "HẠN MỨC TỰ DUYỆT / KHOẢN",
+  "memberAccessBefore": "Trước: {value}",
+  "@memberAccessBefore": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "memberAccessActive": "Đang áp dụng",
+  "memberAccessMillionShort": "{n}tr",
+  "@memberAccessMillionShort": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "memberAccessDualPrefix": "Khoản từ ",
+  "memberAccessDualMiddle": " luôn cần ",
+  "memberAccessDualApprovers": "2 người duyệt",
+  "memberAccessDualSuffix": " (Thủ quỹ + Chủ nhiệm). Người tạo yêu cầu không được tự duyệt.",
+  "memberAccessPendingRequests": "ÁP VÀO YÊU CẦU ĐANG CHỜ",
+  "memberAccessNeedsDual": "Cần 2 người duyệt: Thủ quỹ + Chủ nhiệm",
+  "memberAccessSelfApprove": "{name} tự duyệt được",
+  "@memberAccessSelfApprove": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "memberAccessOverLimit": "Vượt hạn mức → chuyển Chủ nhiệm",
+  "memberAccessGotoRoleTab": "Sang tab Vai trò",
+  "memberAccessProAuthority": "Thẩm quyền chuyên môn",
+  "memberAccessProWhyDebt": "{name} đang nợ {amount} nên không thể nhận vai trò Ban chuyên môn.",
+  "@memberAccessProWhyDebt": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "memberAccessProWhyRole": "Chỉ Ban chuyên môn và Chủ nhiệm có quyền điều hành giải và chỉnh Elo.",
+  "memberAccessMaxScale": "QUY MÔ GIẢI TỐI ĐA ĐƯỢC ĐIỀU HÀNH",
+  "memberAccessScalePairs": "tối đa {pairs} cặp · {players} VĐV",
+  "@memberAccessScalePairs": {
+    "placeholders": {
+      "pairs": {
+        "type": "int"
+      },
+      "players": {
+        "type": "int"
+      }
+    }
+  },
+  "memberAccessProPerms": "Quyền chuyên môn",
+  "memberAccessEloAdjSubtitle": "Cần biên bản xác nhận của cả 2 đội · K = 32",
+  "memberAccessDrawTitle": "Bốc thăm & xếp lịch giải",
+  "memberAccessDrawSubtitle": "Chia bảng cân bằng theo Elo",
+  "memberAccessPairingTitle": "Ghép cặp buổi giao lưu",
+  "memberAccessPairingSubtitle": "Luôn bật với Ban chuyên môn",
+  "memberAccessUnsaved": "Thay đổi chưa lưu",
+  "memberAccessItemCount": "{count} mục",
+  "@memberAccessItemCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "memberAccessNoChangesHint": "Chưa có thay đổi. Chọn vai trò, kéo hạn mức hoặc bật tắt quyền để bắt đầu.",
+  "memberAccessSaveSemantics": "Lưu thay đổi, {count} mục",
+  "@memberAccessSaveSemantics": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "memberAccessSaveChanges": "Lưu thay đổi",
+  "memberAccessTabRole": "Vai trò",
+  "memberAccessTabFinance": "Tài chính",
+  "memberAccessTabPro": "Chuyên môn",
+  "scanCodeHint": "Không có chữ O, I, số 0, 1",
+  "scanNotSmashClub": "QR không thuộc SmashClub",
+  "scanCodeLength": "{count}/6 ký tự",
+  "@scanCodeLength": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "scanCodeRejected": "Không dùng O, I, 0, 1 trong mã",
+  "scanCodeFound": "Đã tìm thấy",
+  "scanCodeNotFound": "Không tìm thấy mã {code}",
+  "@scanCodeNotFound": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "scanCodeInvalidToast": "Mã {code} không tồn tại hoặc đã hết hạn",
+  "@scanCodeInvalidToast": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "scanCodeRetry": "Thử lại · kiểm tra mã trên lời mời",
+  "scanTorchOnToast": "Giả lập: đèn flash bật",
+  "scanTorchOffToast": "Giả lập: đèn flash tắt",
+  "scanTitle": "Quét mã QR",
+  "scanSubtitle": "Buổi giao lưu hoặc lời mời vào CLB",
+  "scanTorch": "Đèn flash",
+  "scanSimHeader": "GIẢ LẬP QUÉT (DEMO)",
+  "scanSimSession": "Quét QR buổi tối nay",
+  "scanSimClub": "Quét QR CLB {club}",
+  "@scanSimClub": {
+    "placeholders": {
+      "club": {
+        "type": "String"
+      }
+    }
+  },
+  "scanOrEnterCode": "Hoặc nhập mã 6 ký tự",
+  "scanPickFromGallery": "Chọn ảnh QR từ thư viện",
+  "scanPickFromGalleryToast": "Chọn ảnh chụp màn hình có QR · bản sau sẽ đọc được QR từ ảnh",
+  "scanStatusOpening": "Đang mở camera…",
+  "scanStatusSimulated": "Camera sẽ có ở bản app thật · đang giả lập",
+  "scanStatusDetecting": "Đang nhận diện…",
+  "scanStatusLocked": "Đã nhận mã",
+  "scanSimulatedHint": "Dùng nút giả lập hoặc nhập mã bên dưới",
+  "scanResultSession": "BUỔI GIAO LƯU · ",
+  "scanResultClub": "LỜI MỜI VÀO CLB · ",
+  "inviteCodeFieldLabel": "Mã mời 6 ký tự",
+  "notificationsCatMatch": "Buổi & trận",
+  "notificationsCatFund": "Quỹ",
+  "notificationsCatClub": "CLB",
+  "notificationsGroupToday": "Hôm nay",
+  "notificationsGroupYesterday": "Hôm qua",
+  "notificationsGroupWeek": "Tuần này",
+  "notificationsNoneUnread": "Không còn thông báo chưa đọc",
+  "notificationsMarkedRead": "Đã đánh dấu {count} thông báo là đã đọc",
+  "@notificationsMarkedRead": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationsEmptyTitle": "Không có thông báo nào",
+  "notificationsEmptyMessage": "Mục này đã trống. Thông báo mới sẽ hiện ở đây.",
+  "notificationsAllSeen": "Bạn đã xem hết thông báo 7 ngày qua",
+  "notificationsKicker": "Trung tâm",
+  "notificationsAllRead": "Đã đọc hết",
+  "notificationsMarkAllRead": "Đánh dấu đã đọc",
+  "notificationsInboxHeader": "HỘP THƯ · CLB {club}",
+  "@notificationsInboxHeader": {
+    "placeholders": {
+      "club": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsSummaryPrefix": "Bạn có ",
+  "notificationsSummaryCount": "{count} thông báo mới",
+  "@notificationsSummaryCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationsSummarySuffix": " hôm nay",
+  "notificationsSummaryAllRead": "Bạn đã đọc hết thông báo 🎉",
+  "notificationsSwipeToDelete": "Vuốt để xoá",
+  "notificationsDeleted": "Đã xoá thông báo",
+  "notificationsTonightAt": "TỐI NAY {time}",
+  "@notificationsTonightAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsRegisteredSuffix": " đã đăng ký",
+  "notificationsViewSession": "Xem buổi",
+  "notificationsWonScore": "THẮNG {score}",
+  "@notificationsWonScore": {
+    "placeholders": {
+      "score": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsNewElo": "Elo mới",
+  "notificationsDuesReminder": "NHẮC ĐÓNG QUỸ",
+  "notificationsDaysLeftPrefix": "Còn ",
+  "notificationsDays": "{count} ngày",
+  "@notificationsDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationsPayNow": "Đóng ngay",
+  "notificationsJoinRejectedToast": "Đã từ chối yêu cầu của {name}",
+  "@notificationsJoinRejectedToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsApproveIntoClub": "Duyệt vào CLB",
+  "notificationsJoinApprovedToast": "Đã duyệt {name} vào CLB {club}",
+  "@notificationsJoinApprovedToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "club": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsJoinApproved": "Đã duyệt · CLB có {count} thành viên",
+  "@notificationsJoinApproved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationsJoinRejected": "Đã từ chối yêu cầu",
+  "notificationsUndo": "Hoàn tác",
+  "notificationsJoinRequest": "YÊU CẦU GIA NHẬP",
+  "notificationsNoElo": "Chưa có Elo",
+  "notificationsInviteLinkOf": "link mời của {name}",
+  "@notificationsInviteLinkOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsAccept": "Chấp nhận",
+  "notificationsWelcomeToast": "Chào mừng bạn đến {club}!",
+  "@notificationsWelcomeToast": {
+    "placeholders": {
+      "club": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsJoinedClub": "Đã vào {club}",
+  "@notificationsJoinedClub": {
+    "placeholders": {
+      "club": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsMyClubs": "CLB của tôi",
+  "notificationsInviteSkipped": "Đã bỏ qua lời mời",
+  "offlineReconnectedToast": "Đã kết nối lại",
+  "offlinePendingTitle": "{count} thay đổi chờ đồng bộ",
+  "@offlinePendingTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "offlinePendingSubtitle": "Đã lưu an toàn trên máy, sẽ tự gửi lên khi có mạng.",
+  "offlinePendingChip": "Chờ",
+  "offlineRetryConnection": "Thử lại kết nối",
+  "offlineChecking": "Đang kiểm tra mạng…",
+  "offlineConnected": "Đã kết nối",
+  "offlineContinueScoring": "Tiếp tục ghi điểm offline",
+  "offlineAutoSave": "TỰ LƯU",
+  "offlineKicker": "Hệ thống",
+  "offlineTitle": "Mất kết nối",
+  "offlineChipConnected": "ĐÃ KẾT NỐI",
+  "offlineChipDisconnected": "MẤT KẾT NỐI MẠNG",
+  "offlineHeadingOnline": "Đã có mạng trở lại",
+  "offlineHeadingOffline": "Không có kết nối Internet",
+  "offlineBody": "Kiểm tra Wi-Fi hoặc 4G. Điểm số trận đang ghi vẫn được lưu trên máy và sẽ đồng bộ khi có mạng.",
+  "offlineSynced": "Đã đồng bộ {count} thay đổi",
+  "@offlineSynced": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "offlinePendingSuffix": " thay đổi chờ đồng bộ",
+  "offlineOtherErrors": "Lỗi khác",
+  "offlineSupport": "Hỗ trợ sự cố",
+  "offlineNotFoundTitle": "Không tìm thấy",
+  "offlineNotFoundBody": "Buổi hoặc CLB đã bị xoá, hoặc mã mời đã hết hạn.",
+  "offlineGoHome": "Về Trang chủ",
+  "offlineErrorTitle": "Có lỗi xảy ra",
+  "offlineErrorCode": "Mã lỗi",
+  "offlineReportError": "Báo lỗi",
+  "offlineReportedToast": "Đã gửi báo lỗi {code} cho đội SmashClub",
+  "@offlineReportedToast": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "offlineServerBusyToast": "Máy chủ vẫn đang bận, thử lại sau ít phút",
+  "offlineSeeAllStates": "Xem toàn bộ mẫu trạng thái",
+  "offlineBannerOnline": "Đã kết nối lại",
+  "offlineBannerOffline": "Đang ngoại tuyến",
+  "offlineBannerSyncing": " · đang đồng bộ {count} thay đổi",
+  "@offlineBannerSyncing": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "offlineBannerWillSync": " · dữ liệu sẽ đồng bộ khi có mạng",
+  "offlineCopyErrorCode": "Sao chép mã lỗi {code}",
+  "@offlineCopyErrorCode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "offlineErrorCodeCopied": "Đã sao chép mã lỗi {code}",
+  "@offlineErrorCodeCopied": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "statesIntro": "Bộ mẫu cho các trạng thái mất mạng, lỗi, chưa có dữ liệu và khung tải (skeleton) dùng chung trong SmashClub.",
+  "statesOfflineDesc": "Kiểm tra Wi-Fi hoặc 4G. Điểm số trận đang ghi vẫn được lưu và sẽ đồng bộ khi có mạng.",
+  "statesScoreOffline": "Ghi điểm offline",
+  "statesNotFoundChip": "LỖI 404 · KHÔNG TÌM THẤY",
+  "statesNotFoundTitle": "Không tìm thấy nội dung",
+  "statesNotFoundDesc": "Buổi hoặc CLB này đã bị xoá, hoặc mã mời đã hết hạn.",
+  "statesServerChip": "LỖI 500 · MÁY CHỦ",
+  "statesServerDesc": "SmashClub đang gặp sự cố, chúng tôi đã ghi nhận và đang xử lý.",
+  "statesReportedToast": "Đã gửi báo lỗi {code}",
+  "@statesReportedToast": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "statesEmptyChip": "CHƯA CÓ DỮ LIỆU",
+  "statesEmptyTitle": "Lịch đấu trống tuần này",
+  "statesEmptyDesc": "Bạn chưa có buổi giao lưu nào tuần này. Tạo buổi mới cho CLB hoặc tham gia kèo đang mở.",
+  "statesCreateSession": "Tạo buổi",
+  "statesFindOpenGames": "Tìm kèo mở",
+  "statesKicker": "Mẫu hiển thị",
+  "statesTitle": "Trạng thái lỗi & rỗng",
+  "statesOfflineStripData": " · dữ liệu lưu trên máy",
+  "statesSkeletonHeader": "SKELETON (SHIMMER)",
+  "statesReload": "Tải lại",
+  "statesSkeletonHintPrefix": "Dùng class ",
+  "statesSkeletonHintSuffix": " · tự thay bằng nội dung thật khi tải xong",
+  "statesToday": "HÔM NAY",
+  "statesSlotsLeft": "Còn {count} slot",
+  "@statesSlotsLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statesCourt": "Sân",
+  "statesPerPerson": "Mỗi người",
+  "statesRegistered": "{registered}/{capacity} đã đăng ký",
+  "@statesRegistered": {
+    "placeholders": {
+      "registered": {
+        "type": "int"
+      },
+      "capacity": {
+        "type": "int"
+      }
+    }
+  },
+  "searchTypeVenue": "Sân",
+  "searchTypeSession": "Kèo mở",
+  "searchTypePlayer": "Người chơi",
+  "searchTypeClub": "CLB",
+  "searchGroupVenue": "Sân cầu lông",
+  "searchGroupSession": "Kèo giao lưu đang mở",
+  "searchGroupClub": "Câu lạc bộ",
+  "searchLinkLeaderboard": "BXH",
+  "searchLinkFindClub": "Tìm CLB",
+  "searchHistoryCleared": "Đã xoá lịch sử tìm kiếm",
+  "searchNoResults": "Không tìm thấy “{query}”",
+  "@searchNoResults": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "searchNoResultsHintPrefix": "Thử tên sân, tên thành viên, mã CLB (ví dụ ",
+  "searchNoResultsHintSuffix": ") hoặc quét mã QR.",
+  "searchExploreVenues": "Khám phá sân",
+  "searchScanQr": "Quét QR",
+  "searchRecentHeader": "TÌM KIẾM GẦN ĐÂY",
+  "searchRecentEmpty": "Chưa có tìm kiếm gần đây.",
+  "searchHint": "Sân, người chơi, CLB, kèo…",
+  "searchScanQrTooltip": "Quét mã QR",
+  "searchCourtsBadge": "{count} SÂN",
+  "@searchCourtsBadge": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchFreeTonight": "Còn sân tối nay",
+  "searchPriceFrom": "từ",
+  "searchPerHour": "/giờ",
+  "searchSlotsLeft": "Còn {count} slot",
+  "@searchSlotsLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchYours": "Của bạn",
+  "searchProfile": "Hồ sơ",
+  "searchEnterClub": "Vào CLB",
+  "searchView": "Xem",
+  "searchRemoveRecent": "Xoá mục {label}",
+  "@searchRemoveRecent": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "exploreFilterTitle": "Bộ lọc sân",
+  "exploreFilterSubtitle": "Áp dụng cho bản đồ và danh sách",
+  "exploreFilterRadius": "Bán kính",
+  "exploreFilterTimeSlot": "Khung giờ",
+  "exploreSlotTonight": "Tối nay",
+  "exploreSlotTomorrowMorning": "Sáng mai",
+  "exploreSlotWeekend": "Cuối tuần",
+  "exploreFilterAmenities": "Tiện ích",
+  "exploreAmenityParking": "Đỗ ô tô",
+  "exploreAmenityAircon": "Máy lạnh",
+  "exploreAmenityStringing": "Căng vợt",
+  "exploreAmenityHotShower": "Tắm nóng lạnh",
+  "exploreFilterClear": "Xoá lọc",
+  "exploreFilterApplied": "Đã áp dụng bộ lọc · {count} sân",
+  "@exploreFilterApplied": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exploreSearchHint": "Tìm sân, quận, CLB…",
+  "exploreFilterTooltip": "Bộ lọc",
+  "exploreKicker": "Khám phá · TP.HCM",
+  "exploreTitle": "Sân & kèo quanh bạn",
+  "exploreSegVenues": "Sân",
+  "exploreSegOpen": "Kèo mở",
+  "exploreChipNearMe": "Gần tôi",
+  "exploreChipFreeTonight": "Còn trống tối nay",
+  "exploreChipUnder100k": "Dưới 100.000 ₫",
+  "exploreChipRating45": "Từ 4,5",
+  "exploreMapBadge": "{count} sân · giá cao điểm",
+  "@exploreMapBadge": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exploreNearest": "Gần bạn nhất",
+  "exploreNearestHint": "Kéo để xem · bấm pin để chọn",
+  "exploreFixedCourtPromoTitle": "CLB giữ sân cố định: giảm 10%",
+  "exploreFixedCourtPromoBody": "Áp dụng khi CLB đặt cùng sân, cùng khung giờ hằng tuần. {club} đang hưởng ưu đãi này tại {venue}.",
+  "@exploreFixedCourtPromoBody": {
+    "placeholders": {
+      "club": {
+        "type": "String"
+      },
+      "venue": {
+        "type": "String"
+      }
+    }
+  },
+  "exploreLookingForPlayers": "Kèo đang tìm người",
+  "exploreSeeSessions": "Xem {count} kèo",
+  "@exploreSeeSessions": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exploreSlotsLeft": "Còn {count} slot",
+  "@exploreSlotsLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exploreChipMatchMyElo": "Hợp Elo của tôi",
+  "exploreChipMensDoubles": "Đôi nam",
+  "exploreChipMixedDoubles": "Đôi nam nữ",
+  "exploreYourElo": "Elo của bạn ",
+  "exploreYourEloNote": " · {tier}. Chỉ hiện kèo có khoảng Elo chứa bạn.",
+  "@exploreYourEloNote": {
+    "placeholders": {
+      "tier": {
+        "type": "String"
+      }
+    }
+  },
+  "exploreTonightChip": "TỐI NAY",
+  "exploreEloShuttle": "{range} · cầu {shuttle}",
+  "@exploreEloShuttle": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      },
+      "shuttle": {
+        "type": "String"
+      }
+    }
+  },
+  "explorePerPersonSettleAfter": "mỗi người · tất toán sau buổi",
+  "exploreHoldLastSlot": "Xem & giữ slot cuối",
+  "exploreNoMatchTitle": "Không thấy kèo hợp?",
+  "exploreNoMatchBody": "Tạo buổi mới và mở slot cho người ngoài CLB",
+  "venueOpenNow": "Đang mở · {hours}",
+  "@venueOpenNow": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "venueRatingReviews": "{rating} · {count} đánh giá",
+  "@venueRatingReviews": {
+    "placeholders": {
+      "rating": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "venueCompetitionCourts": "{count} sân thi đấu",
+  "@venueCompetitionCourts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "venueViewPhotos": "Xem ảnh",
+  "exploreMapLocated": "Đã định vị: gần {place}",
+  "@exploreMapLocated": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "exploreMapZoomIn": "Phóng to",
+  "exploreMapZoomInToast": "Phóng to — bản đồ thật dùng Google Maps SDK",
+  "exploreMapZoomOut": "Thu nhỏ",
+  "venueFreeCells": "{count} ô trống",
+  "@venueFreeCells": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "venueClubFixedHold": "{club} · giữ cố định",
+  "@venueClubFixedHold": {
+    "placeholders": {
+      "club": {
+        "type": "String"
+      }
+    }
+  },
+  "venueCourtSlotLabel": "Sân {court} {time}",
+  "@venueCourtSlotLabel": {
+    "placeholders": {
+      "court": {
+        "type": "int"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "venueCourtN": "Sân {court}",
+  "@venueCourtN": {
+    "placeholders": {
+      "court": {
+        "type": "int"
+      }
+    }
+  },
+  "venueLegendFree": "Trống",
+  "venueLegendPeak": "Cao điểm",
+  "venueLegendBooked": "Đã đặt",
+  "venueLegendClubHeld": "CLB giữ",
+  "venueLegendSelected": "Đang chọn",
+  "exploreCardFreeTonight": "Còn {count} sân tối nay",
+  "@exploreCardFreeTonight": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exploreCardFullTonight": "Hết sân tối nay",
+  "exploreCardAddressCourts": "{address} · {count} sân",
+  "@exploreCardAddressCourts": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "venuePriceNormal": "GIỜ THƯỜNG",
+  "venuePricePeak": "CAO ĐIỂM",
+  "venuePricePeakHours": "CAO ĐIỂM {hours}",
+  "@venuePricePeakHours": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "venueMaxThreeHours": "Tối đa 3 giờ cho một lần chọn",
+  "venueNoSlotSelected": "Chưa chọn khung giờ",
+  "venueNoSlotHint": "Chạm ô trống, chạm ô liền kề để kéo dài",
+  "venueSelLabel": "Sân {court} · {from} – {to}",
+  "@venueSelLabel": {
+    "placeholders": {
+      "court": {
+        "type": "int"
+      },
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "venueSelSub": "{day} {date} · {hours} giờ",
+  "@venueSelSub": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "venueSelPeak": " · {minutes} phút cao điểm",
+  "@venueSelPeak": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "venuePhotosSoon": "Thư viện ảnh của sân sẽ có ở bản sau",
+  "venueMotorbikeMinutes": " · ~{minutes} phút xe máy",
+  "@venueMotorbikeMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "venueDirections": "Chỉ đường",
+  "venueDirectionsToast": "Mở chỉ đường tới {place}",
+  "@venueDirectionsToast": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "venueCall": "Gọi sân",
+  "venueCallToast": "Gọi quản lý {venue}",
+  "@venueCallToast": {
+    "placeholders": {
+      "venue": {
+        "type": "String"
+      }
+    }
+  },
+  "venueFixedDiscount": "CLB giữ sân cố định giảm 10%.",
+  "venueClubHolding": " {club} đang giữ {courts}, {time} các tối {schedule}.",
+  "@venueClubHolding": {
+    "placeholders": {
+      "club": {
+        "type": "String"
+      },
+      "courts": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      },
+      "schedule": {
+        "type": "String"
+      }
+    }
+  },
+  "venueFixedDiscountRule": " Áp dụng khi CLB đặt cùng sân, cùng khung giờ hằng tuần.",
+  "venuePickSlot": "Chọn khung giờ",
+  "venueCellIs30Min": "mỗi ô 30 phút",
+  "venueNoCourtFee": "SmashClub không thu tiền sân. Bạn tạo buổi, CLB thanh toán trực tiếp cho sân và ghi sổ vào quỹ.",
+  "venueSessionsHere": "Kèo tại sân này",
+  "venueKicker": "Chi tiết sân · {district}",
+  "@venueKicker": {
+    "placeholders": {
+      "district": {
+        "type": "String"
+      }
+    }
+  },
+  "venueUnsave": "Bỏ lưu sân",
+  "venueSave": "Lưu sân",
+  "venueSavedToast": "Đã lưu {venue}",
+  "@venueSavedToast": {
+    "placeholders": {
+      "venue": {
+        "type": "String"
+      }
+    }
+  },
+  "venueUnsavedToast": "Đã bỏ lưu",
+  "venueLinkCopied": "Đã sao chép liên kết sân",
+  "venueAmenities": "Tiện ích",
+  "venueAmenitiesCount": "{count} tiện ích",
+  "@venueAmenitiesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "venuePeopleSuffix": " người",
+  "venuePerPerson": "mỗi người",
+  "venueReviews": "Đánh giá",
+  "venueReviewCheckinOnly": "Chỉ người đã check-in tại sân mới viết được đánh giá",
+  "venueWriteReview": "Viết đánh giá",
+  "venueReviewCount": "{count} lượt",
+  "@venueReviewCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "venueReviewerCheckins": "Đã check-in {count} buổi tại đây",
+  "@venueReviewerCheckins": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "venueSeeAllReviews": "Xem tất cả {count} đánh giá",
+  "@venueSeeAllReviews": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "venueReviewListSoon": "Danh sách {count} đánh giá sẽ có ở bản sau",
+  "@venueReviewListSoon": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "venueEstimated": "tạm tính",
+  "venueCreateSessionHere": "Tạo buổi tại khung giờ này",
+  "homeGreetingEvening": "Chào buổi tối, {name}",
+  "@homeGreetingEvening": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeScanQr": "Quét QR",
+  "homeEloDeltaYesterday": "{delta} hôm qua",
+  "@homeEloDeltaYesterday": {
+    "placeholders": {
+      "delta": {
+        "type": "String"
+      }
+    }
+  },
+  "homeEloToNextPrefix": "Còn ",
+  "homeEloToNextSuffix": " nữa lên {tier}",
+  "@homeEloToNextSuffix": {
+    "placeholders": {
+      "tier": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTonight": "TỐI NAY",
+  "homePerPersonFundCovers": "mỗi người · quỹ bù {amount}",
+  "@homePerPersonFundCovers": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "homeDetailsCheckin": "Chi tiết & điểm danh",
+  "homeInviteLinkCopied": "Đã sao chép link mời vào buổi",
+  "homeClubFund": "Quỹ CLB {club}",
+  "@homeClubFund": {
+    "placeholders": {
+      "club": {
+        "type": "String"
+      }
+    }
+  },
+  "homeFundAvailableHeld": "Khả dụng {available} · tạm giữ {held}",
+  "@homeFundAvailableHeld": {
+    "placeholders": {
+      "available": {
+        "type": "String"
+      },
+      "held": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTopUp": "Nạp",
+  "homeQuickCreateSession": "Tạo buổi",
+  "homeQuickScore": "Ghi điểm",
+  "homeQuickFindCourt": "Tìm sân",
+  "homeQuickTopUpFund": "Nạp quỹ",
+  "homeQuickActions": "Hành động nhanh",
+  "homeFormMonth": "Phong độ tháng {month}",
+  "@homeFormMonth": {
+    "placeholders": {
+      "month": {
+        "type": "int"
+      }
+    }
+  },
+  "homeLeaderboardShort": "BXH",
+  "homeWinRate": "Tỷ lệ thắng",
+  "homeWinStreak": "Chuỗi thắng",
+  "homeMatches": "Trận",
+  "homeTodayElo": "Hôm nay · {elo}",
+  "@homeTodayElo": {
+    "placeholders": {
+      "elo": {
+        "type": "String"
+      }
+    }
+  },
+  "homeSwitchClubSoon": "{club} — chuyển CLB ở bản sau",
+  "@homeSwitchClubSoon": {
+    "placeholders": {
+      "club": {
+        "type": "String"
+      }
+    }
+  },
+  "homeChairman": "Chủ nhiệm: {name}",
+  "@homeChairman": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homePrimaryClub": "CLB chính",
+  "homeWeekend": "Cuối tuần",
+  "homeFund": "Quỹ",
+  "homeSchedule": "Lịch",
+  "homeMemberCount": "{count} thành viên",
+  "@homeMemberCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeEnterClub": "Vào CLB ›",
+  "homeMyClubs": "CLB của tôi",
+  "homeAllCount": "Tất cả ({count})",
+  "@homeAllCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeJoinNewClub": "Gia nhập\nCLB mới",
+  "homeLastMatch": "Trận gần nhất",
+  "homeYesterdayAt": "Hôm qua · {time}",
+  "@homeYesterdayAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "homeMensDoublesRanked": "Đôi nam · Xếp hạng",
+  "homeWin": "THẮNG",
+  "homeCountdown": "Còn {time}",
+  "@homeCountdown": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "homeLive": "Đang diễn ra",
+  "homeEnded": "Đã kết thúc"
+}

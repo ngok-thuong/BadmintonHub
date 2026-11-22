@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/ui/ui.dart';
 import 'search_data.dart';
+import 'package:badminton_hub/l10n/l10n.dart';
 
 /// Sticky search header (`.s-head`): pill box with search icon, input, clear, QR shortcut + "Huỷ".
 class SearchHeader extends StatelessWidget implements PreferredSizeWidget {
@@ -50,7 +51,7 @@ class SearchHeader extends StatelessWidget implements PreferredSizeWidget {
                           enabledBorder: InputBorder.none,
                           focusedBorder: InputBorder.none,
                           filled: false,
-                          hintText: 'Sân, người chơi, CLB, kèo…',
+                          hintText: context.l10n.searchHint,
                           hintStyle: AppText.body.copyWith(fontSize: 15, color: AppColors.ink400, fontWeight: FontWeight.w500),
                         ),
                       ),
@@ -77,7 +78,7 @@ class SearchHeader extends StatelessWidget implements PreferredSizeWidget {
                     ),
                     Container(width: 1, height: 20, margin: const EdgeInsets.symmetric(horizontal: 2), color: AppColors.line),
                     Tooltip(
-                      message: 'Quét mã QR',
+                      message: context.l10n.searchScanQrTooltip,
                       child: PressScale(
                         onTap: onScan,
                         scale: .9,
@@ -93,7 +94,7 @@ class SearchHeader extends StatelessWidget implements PreferredSizeWidget {
                 behavior: HitTestBehavior.opaque,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
-                  child: Text('Huỷ', style: AppText.label.copyWith(fontSize: 14, color: AppColors.court600)),
+                  child: Text(context.l10n.commonCancel, style: AppText.label.copyWith(fontSize: 14, color: AppColors.court600)),
                 ),
               ),
             ]),
@@ -133,7 +134,7 @@ class SearchTypeChip extends StatelessWidget {
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(type.icon, size: 14, color: _iconColor),
           const SizedBox(width: 4),
-          Text(type.chip, style: AppText.label.copyWith(fontSize: 12.5, color: fg)),
+          Text(type.chip(context.l10n), style: AppText.label.copyWith(fontSize: 12.5, color: fg)),
           const SizedBox(width: 4),
           AnimatedContainer(
             duration: AppMotion.fast,
@@ -171,14 +172,14 @@ class SearchResultGroup extends StatelessWidget {
             const SizedBox(width: 6),
             Expanded(
               child: Text.rich(TextSpan(style: AppText.section.copyWith(fontSize: 15), children: [
-                TextSpan(text: '${group.title} '),
+                TextSpan(text: '${group.title(context.l10n)} '),
                 TextSpan(text: '(${items.length})', style: AppText.num(15, color: AppColors.muted)),
               ])),
             ),
             GestureDetector(
               onTap: onLink,
               child: Row(children: [
-                Text(group.linkLabel, style: AppText.smallStrong.copyWith(color: AppColors.court600, fontSize: 12.5)),
+                Text(group.linkLabel(context.l10n), style: AppText.smallStrong.copyWith(color: AppColors.court600, fontSize: 12.5)),
                 const Icon(Symbols.chevron_right_rounded, size: 18, color: AppColors.court600),
               ]),
             ),
@@ -194,10 +195,10 @@ class SearchResultGroup extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(vertical: 12),
                   decoration: BoxDecoration(border: i == 0 ? null : const Border(top: BorderSide(color: AppColors.ink100))),
                   child: switch (items[i].type) {
-                    SearchType.venue => _venue(items[i]),
-                    SearchType.session => _session(items[i]),
-                    SearchType.player => _player(items[i]),
-                    _ => _club(items[i]),
+                    SearchType.venue => _venue(items[i], context.l10n),
+                    SearchType.session => _session(items[i], context.l10n),
+                    SearchType.player => _player(items[i], context.l10n),
+                    _ => _club(items[i], context.l10n),
                   },
                 ),
               ),
@@ -226,7 +227,7 @@ class SearchResultGroup extends StatelessWidget {
         child: Text(label, style: AppText.button.copyWith(fontSize: 13, color: primary ? Colors.white : AppColors.ink900)),
       );
 
-  Widget _venue(SearchHit d) => Row(children: [
+  Widget _venue(SearchHit d, AppLocalizations l) => Row(children: [
         Container(
           width: 52,
           height: 52,
@@ -236,14 +237,14 @@ class SearchResultGroup extends StatelessWidget {
           ),
           child: Stack(children: [
             const Center(child: Icon(Symbols.stadium_rounded, size: 24, fill: 1, color: AppColors.lime400)),
-            Positioned(right: 4, bottom: 4, child: Text('${d.courts} SÂN', style: AppText.num(9, color: Colors.white.withValues(alpha: .9), height: 1))),
+            Positioned(right: 4, bottom: 4, child: Text(l.searchCourtsBadge(d.courts), style: AppText.num(9, color: Colors.white.withValues(alpha: .9), height: 1))),
           ]),
         ),
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
-              if (d.free) _mini('Còn sân tối nay', bg: AppColors.lime100, fg: AppColors.limeText, leading: Container(width: 6, height: 6, decoration: const BoxDecoration(color: AppColors.lime600, shape: BoxShape.circle))),
+              if (d.free) _mini(l.searchFreeTonight, bg: AppColors.lime100, fg: AppColors.limeText, leading: Container(width: 6, height: 6, decoration: const BoxDecoration(color: AppColors.lime600, shape: BoxShape.circle))),
               const Spacer(),
               _mini('${d.rating} (${d.reviews})', leading: const Icon(Symbols.star_rounded, fill: 1, size: 12, color: AppColors.gold500)),
             ]),
@@ -263,13 +264,13 @@ class SearchResultGroup extends StatelessWidget {
         ),
         const SizedBox(width: 12),
         Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-          Text('từ', style: AppText.small.copyWith(fontSize: 10.5)),
+          Text(l.searchPriceFrom, style: AppText.small.copyWith(fontSize: 10.5)),
           Text(fmtMoney(d.price), style: AppText.num(13, color: AppColors.court600).copyWith(letterSpacing: -.03 * 13)),
-          Text('/giờ', style: AppText.small.copyWith(fontSize: 10.5)),
+          Text(l.searchPerHour, style: AppText.small.copyWith(fontSize: 10.5)),
         ]),
       ]);
 
-  Widget _session(SearchHit d) => Row(children: [
+  Widget _session(SearchHit d, AppLocalizations l) => Row(children: [
         Container(
           width: 52,
           height: 52,
@@ -281,7 +282,7 @@ class SearchResultGroup extends StatelessWidget {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
               _mini(
-                'Còn ${d.left} slot',
+                l.searchSlotsLeft(d.left),
                 bg: d.left == 1 ? AppColors.coral100 : AppColors.lime100,
                 fg: d.left == 1 ? AppColors.coral600 : AppColors.limeText,
                 leading: Icon(Symbols.bolt_rounded, size: 12, color: d.left == 1 ? AppColors.coral600 : AppColors.limeText),
@@ -306,7 +307,7 @@ class SearchResultGroup extends StatelessWidget {
         const Icon(Symbols.chevron_right_rounded, size: 18, color: AppColors.ink300),
       ]);
 
-  Widget _player(SearchHit d) => Row(children: [
+  Widget _player(SearchHit d, AppLocalizations l) => Row(children: [
         SizedBox(
           width: 46,
           height: 46,
@@ -333,10 +334,10 @@ class SearchResultGroup extends StatelessWidget {
           ]),
         ),
         const SizedBox(width: 12),
-        _pillButton(d.me ? 'Của bạn' : 'Hồ sơ'),
+        _pillButton(d.me ? l.searchYours : l.searchProfile),
       ]);
 
-  Widget _club(SearchHit d) => Row(children: [
+  Widget _club(SearchHit d, AppLocalizations l) => Row(children: [
         Container(
           width: 52,
           height: 52,
@@ -359,7 +360,7 @@ class SearchResultGroup extends StatelessWidget {
           ]),
         ),
         const SizedBox(width: 12),
-        _pillButton(d.mine ? 'Vào CLB' : 'Xem', primary: d.mine),
+        _pillButton(d.mine ? l.searchEnterClub : l.searchView, primary: d.mine),
       ]);
 
   Widget _tierPill(String tier) {
@@ -403,7 +404,7 @@ class RecentChip extends StatelessWidget {
               ),
               const SizedBox(width: 6),
               Semantics(
-                label: 'Xoá mục $label',
+                label: context.l10n.searchRemoveRecent(label),
                 button: true,
                 child: GestureDetector(
                   onTap: onRemove,

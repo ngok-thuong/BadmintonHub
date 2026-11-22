@@ -10,15 +10,16 @@ import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../../core/mock/canon.dart';
 import '../../../core/ui/ui.dart';
+import '../../../l10n/l10n.dart';
 import '../data/club_mock.dart';
 import 'widgets/club_controls.dart';
 import 'widgets/club_monogram.dart';
 
-const _modeInfo = <JoinMode, (IconData, String, String)>{
-  JoinMode.open: (Symbols.lock_open_rounded, 'Chế độ Mở · vào ngay', 'Ai quét mã hoặc mở link đều vào CLB ngay, không cần duyệt.'),
-  JoinMode.approve: (Symbols.how_to_reg_rounded, 'Chế độ Duyệt · cần được duyệt', 'Người quét gửi yêu cầu kèm lời nhắn. Chủ nhiệm hoặc người có quyền duyệt sẽ chấp nhận.'),
-  JoinMode.invite: (Symbols.qr_code_2_rounded, 'Chỉ mời · ẩn khỏi tìm kiếm', 'CLB không hiện trong tìm kiếm. Chỉ người có QR hoặc mã này mới vào được (vẫn cần duyệt).'),
-};
+(IconData, String, String) _modeInfo(AppLocalizations l, JoinMode m) => switch (m) {
+      JoinMode.open => (Symbols.lock_open_rounded, l.clubInviteModeOpenTitle, l.clubInviteModeOpenDesc),
+      JoinMode.approve => (Symbols.how_to_reg_rounded, l.clubInviteModeApproveTitle, l.clubInviteModeApproveDesc),
+      JoinMode.invite => (Symbols.qr_code_2_rounded, l.clubInviteModeInviteTitle, l.clubInviteModeInviteDesc),
+    };
 
 class ClubInviteScreen extends ConsumerStatefulWidget {
   const ClubInviteScreen({super.key, required this.id});
@@ -60,7 +61,7 @@ class _ClubInviteScreenState extends ConsumerState<ClubInviteScreen> {
       _isNew = true;
       final pal = MonoPalettes.swatches[(map['palette'] as int? ?? 0).clamp(0, MonoPalettes.swatches.length - 1)];
       final mode = JoinMode.values.firstWhere((m) => m.name == map['mode'], orElse: () => JoinMode.approve);
-      _info = ClubInviteInfo(id: widget.id, name: map['name'] as String? ?? 'CLB mới', mono: map['mono'] as String? ?? 'CLB', palette: pal, code: _randomCode(), mode: mode, uses: 0, pending: 0, pendingWho: 'Chưa có ai');
+      _info = ClubInviteInfo(id: widget.id, name: map['name'] as String? ?? context.l10n.clubCreateDefaultName, mono: map['mono'] as String? ?? 'CLB', palette: pal, code: _randomCode(), mode: mode, uses: 0, pending: 0, pendingWho: context.l10n.clubInviteNoOneYet);
     }
     _code = _info.code;
     _mode = _info.mode;
@@ -75,17 +76,17 @@ class _ClubInviteScreenState extends ConsumerState<ClubInviteScreen> {
   Future<void> _askRegen() async {
     final ok = await showRallySheet<bool>(
       context,
-      title: 'Tạo mã mới?',
+      title: context.l10n.clubInviteRegenTitle,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Center(child: Container(width: 56, height: 56, decoration: BoxDecoration(color: AppColors.coral100, borderRadius: BorderRadius.circular(16)), child: const Icon(Symbols.autorenew_rounded, size: 30, color: AppColors.coral600))),
         const SizedBox(height: 12),
         Text.rich(
           TextSpan(style: AppText.body.copyWith(fontSize: 13.5, color: AppColors.muted), children: [
-            const TextSpan(text: 'Mã cũ '),
+            TextSpan(text: context.l10n.clubInviteRegenOldCode),
             TextSpan(text: _code, style: AppText.num(13.5)),
-            const TextSpan(text: ' sẽ '),
-            TextSpan(text: 'ngừng hoạt động ngay', style: AppText.bodyStrong.copyWith(fontSize: 13.5, color: AppColors.coral600)),
-            const TextSpan(text: '. Ảnh QR và link đã chia sẻ trước đó sẽ không dùng được nữa.'),
+            TextSpan(text: context.l10n.clubInviteRegenWill),
+            TextSpan(text: context.l10n.clubInviteRegenStopNow, style: AppText.bodyStrong.copyWith(fontSize: 13.5, color: AppColors.coral600)),
+            TextSpan(text: context.l10n.clubInviteRegenTail),
           ]),
           textAlign: TextAlign.center,
         ),
@@ -95,15 +96,15 @@ class _ClubInviteScreenState extends ConsumerState<ClubInviteScreen> {
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             const Icon(Symbols.history_rounded, size: 18, color: AppColors.court600),
             const SizedBox(width: 10),
-            Expanded(child: Text('Yêu cầu đang chờ duyệt vẫn giữ nguyên. Thao tác này được ghi vào nhật ký kiểm toán.', style: AppText.body.copyWith(fontSize: 12.5, color: AppColors.ink700))),
+            Expanded(child: Text(context.l10n.clubInviteRegenNote, style: AppText.body.copyWith(fontSize: 12.5, color: AppColors.ink700))),
           ]),
         ),
         const SizedBox(height: 16),
         Builder(
           builder: (ctx) => Row(children: [
-            Expanded(child: RallyButton(label: 'Huỷ', variant: ButtonVariant.ghost, size: ButtonSize.lg, onPressed: () => Navigator.of(ctx).pop(false))),
+            Expanded(child: RallyButton(label: context.l10n.commonCancel, variant: ButtonVariant.ghost, size: ButtonSize.lg, onPressed: () => Navigator.of(ctx).pop(false))),
             const SizedBox(width: 8),
-            Expanded(flex: 15, child: RallyButton(label: 'Tạo mã mới', icon: Symbols.autorenew_rounded, variant: ButtonVariant.danger, size: ButtonSize.lg, onPressed: () => Navigator.of(ctx).pop(true))),
+            Expanded(flex: 15, child: RallyButton(label: context.l10n.clubInviteRegenConfirm, icon: Symbols.autorenew_rounded, variant: ButtonVariant.danger, size: ButtonSize.lg, onPressed: () => Navigator.of(ctx).pop(true))),
           ]),
         ),
       ]),
@@ -122,7 +123,7 @@ class _ClubInviteScreenState extends ConsumerState<ClubInviteScreen> {
       _uses = 0;
       _regen++;
     });
-    showRallyToast(context, 'Mã mới $_code đã sẵn sàng · $old đã bị huỷ', icon: Symbols.autorenew_rounded);
+    showRallyToast(context, context.l10n.clubInviteRegenToast(_code, old), icon: Symbols.autorenew_rounded);
   }
 
   void _setMode(JoinMode m) {
@@ -133,12 +134,12 @@ class _ClubInviteScreenState extends ConsumerState<ClubInviteScreen> {
       if (m == JoinMode.invite) _listed = false;
       if (wasInvite && m != JoinMode.invite) _listed = true;
     });
-    showRallyToast(context, 'Đã đổi sang chế độ ${m.label}', icon: _modeInfo[m]!.$1);
+    showRallyToast(context, context.l10n.clubInviteModeChanged(m.label), icon: _modeInfo(context.l10n, m).$1);
   }
 
   @override
   Widget build(BuildContext context) {
-    final mi = _modeInfo[_mode]!;
+    final mi = _modeInfo(context.l10n, _mode);
     final exp = _expDays == 0 ? null : Canon.today.add(Duration(days: _expDays));
     final sections = <Widget>[
       if (_isNew) _banner(),
@@ -151,7 +152,7 @@ class _ClubInviteScreenState extends ConsumerState<ClubInviteScreen> {
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const Icon(Symbols.shield_lock_rounded, size: 14, color: AppColors.muted),
           const SizedBox(width: 6),
-          Expanded(child: Text('QR chỉ chứa link, không chứa dữ liệu cá nhân. Mọi thao tác tạo mã, huỷ mã, duyệt và từ chối đều được ghi vào nhật ký kiểm toán.', style: AppText.small.copyWith(fontSize: 11.5))),
+          Expanded(child: Text(context.l10n.clubInvitePrivacyNote, style: AppText.small.copyWith(fontSize: 11.5))),
         ]),
       ),
     ];
@@ -161,23 +162,23 @@ class _ClubInviteScreenState extends ConsumerState<ClubInviteScreen> {
       child: Scaffold(
       appBar: RallyAppBar(
         kicker: _info.name,
-        title: 'Mời vào CLB',
+        title: context.l10n.clubInviteTitle,
         showBack: true,
         onBack: () => _isNew ? context.go('/clubs') : (context.canPop() ? context.pop() : context.go('/clubs')),
         actions: [
           RallyIconButton(
             icon: Symbols.ios_share_rounded,
-            tooltip: 'Chia sẻ',
+            tooltip: context.l10n.commonShare,
             onPressed: () {
               _copy(_link);
-              showRallyToast(context, 'Đã sao chép link chia sẻ', icon: Symbols.link_rounded);
+              showRallyToast(context, context.l10n.clubInviteShareLinkCopied, icon: Symbols.link_rounded);
             },
           ),
         ],
       ),
       bottomNavigationBar: ActionBar(children: [
-        Expanded(child: RallyButton(label: 'Lưu ảnh', icon: Symbols.download_rounded, variant: ButtonVariant.ghost, size: ButtonSize.lg, onPressed: () => showRallyToast(context, 'Đã lưu ảnh QR vào thư viện', icon: Symbols.download_rounded))),
-        Expanded(child: RallyButton(label: 'In poster', icon: Symbols.print_rounded, variant: ButtonVariant.ink, size: ButtonSize.lg, onPressed: () => showRallyToast(context, 'Đang tạo poster A5 để in và dán ở sân…', icon: Symbols.print_rounded))),
+        Expanded(child: RallyButton(label: context.l10n.clubInviteSaveImage, icon: Symbols.download_rounded, variant: ButtonVariant.ghost, size: ButtonSize.lg, onPressed: () => showRallyToast(context, context.l10n.clubInviteImageSaved, icon: Symbols.download_rounded))),
+        Expanded(child: RallyButton(label: context.l10n.clubInvitePrintPoster, icon: Symbols.print_rounded, variant: ButtonVariant.ink, size: ButtonSize.lg, onPressed: () => showRallyToast(context, context.l10n.clubInvitePrintingPoster, icon: Symbols.print_rounded))),
       ]),
       body: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 24), children: [
         for (var i = 0; i < sections.length; i++)
@@ -198,8 +199,8 @@ class _ClubInviteScreenState extends ConsumerState<ClubInviteScreen> {
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('CLB đã được tạo 🎉', style: AppText.h3),
-              Text('Chia sẻ mã bên dưới để mời thành viên đầu tiên. Bạn là Chủ nhiệm.', style: AppText.small.copyWith(color: AppColors.ink600)),
+              Text(context.l10n.clubInviteCreatedTitle, style: AppText.h3),
+              Text(context.l10n.clubInviteCreatedBody, style: AppText.small.copyWith(color: AppColors.ink600)),
             ]),
           ),
         ]),
@@ -224,22 +225,22 @@ class _ClubInviteScreenState extends ConsumerState<ClubInviteScreen> {
                 ),
               ]),
             ),
-            RallyButton(label: 'Mã mới', icon: Symbols.autorenew_rounded, variant: ButtonVariant.glass, size: ButtonSize.sm, onPressed: _askRegen),
+            RallyButton(label: context.l10n.clubInviteNewCode, icon: Symbols.autorenew_rounded, variant: ButtonVariant.glass, size: ButtonSize.sm, onPressed: _askRegen),
           ]),
           _QrStage(data: _link, regen: _regen),
           const SizedBox(height: 8),
-          Text('Quét bằng camera điện thoại hoặc trong app SmashClub', textAlign: TextAlign.center, style: AppText.small.copyWith(fontSize: 11.5, color: Colors.white.withValues(alpha: .55))),
+          Text(context.l10n.clubInviteScanHint, textAlign: TextAlign.center, style: AppText.small.copyWith(fontSize: 11.5, color: Colors.white.withValues(alpha: .55))),
           const SizedBox(height: 12),
           Semantics(
             button: true,
-            label: 'Sao chép mã mời',
+            label: context.l10n.clubInviteCopyCodeLabel,
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: () {
                 _copy(_code);
                 HapticFeedback.selectionClick();
                 setState(() => _copyPop++);
-                showRallyToast(context, 'Đã sao chép mã $_code', icon: Symbols.content_copy_rounded);
+                showRallyToast(context, context.l10n.clubInviteCodeCopied(_code), icon: Symbols.content_copy_rounded);
               },
               child: Column(children: [
                 Row(mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -252,7 +253,7 @@ class _ClubInviteScreenState extends ConsumerState<ClubInviteScreen> {
                 Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                   const Icon(Symbols.content_copy_rounded, size: 14, color: Colors.white60),
                   const SizedBox(width: 4),
-                  Text('Chạm để sao chép mã', style: AppText.small.copyWith(fontSize: 11.5, fontWeight: FontWeight.w600, color: Colors.white60)),
+                  Text(context.l10n.clubInviteTapToCopy, style: AppText.small.copyWith(fontSize: 11.5, fontWeight: FontWeight.w600, color: Colors.white60)),
                 ]),
               ]),
             ),
@@ -268,7 +269,7 @@ class _ClubInviteScreenState extends ConsumerState<ClubInviteScreen> {
                 onTap: () {
                   _copy(_link);
                   setState(() => _linkCopied = true);
-                  showRallyToast(context, 'Đã sao chép link mời', icon: Symbols.link_rounded);
+                  showRallyToast(context, context.l10n.clubInviteLinkCopied, icon: Symbols.link_rounded);
                   Future.delayed(1800.ms, () {
                     if (mounted) setState(() => _linkCopied = false);
                   });
@@ -294,7 +295,7 @@ class _ClubInviteScreenState extends ConsumerState<ClubInviteScreen> {
                         children: [
                           Icon(_linkCopied ? Symbols.check_rounded : Symbols.content_copy_rounded, size: 17, color: AppColors.ink900),
                           const SizedBox(width: 6),
-                          Text(_linkCopied ? 'Đã chép' : 'Sao chép', style: AppText.button.copyWith(fontSize: 13, color: AppColors.ink900)),
+                          Text(_linkCopied ? context.l10n.clubInviteCopied : context.l10n.commonCopy, style: AppText.button.copyWith(fontSize: 13, color: AppColors.ink900)),
                         ],
                       ),
                     ),
@@ -325,14 +326,14 @@ class _ClubInviteScreenState extends ConsumerState<ClubInviteScreen> {
     return RallyCard(
       child: Row(children: [
         tile(Text('Zalo', style: AppText.label.copyWith(fontSize: 15, fontWeight: FontWeight.w800, color: const Color(0xFF0068FF))), AppColors.court100, 'Zalo',
-            () => showRallyToast(context, 'Đang mở Zalo để gửi link mời…', icon: Symbols.send_rounded)),
-        tile(const Icon(Symbols.chat_rounded, fill: 1, color: Color(0xFF5B3FD1)), AppColors.ink100, 'Messenger', () => showRallyToast(context, 'Đang mở Messenger để gửi link mời…', icon: Symbols.send_rounded),
+            () => showRallyToast(context, context.l10n.clubInviteOpeningApp('Zalo'), icon: Symbols.send_rounded)),
+        tile(const Icon(Symbols.chat_rounded, fill: 1, color: Color(0xFF5B3FD1)), AppColors.ink100, 'Messenger', () => showRallyToast(context, context.l10n.clubInviteOpeningApp('Messenger'), icon: Symbols.send_rounded),
             gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFEDE7FF), AppColors.coral100])),
-        tile(const Icon(Symbols.ios_share_rounded, color: AppColors.ink900), AppColors.ink100, 'Khác', () {
+        tile(const Icon(Symbols.ios_share_rounded, color: AppColors.ink900), AppColors.ink100, context.l10n.commonOther, () {
           _copy(_link);
-          showRallyToast(context, 'Đã sao chép link chia sẻ', icon: Symbols.link_rounded);
+          showRallyToast(context, context.l10n.clubInviteShareLinkCopied, icon: Symbols.link_rounded);
         }),
-        tile(const Icon(Symbols.group_rounded, color: AppColors.limeText), AppColors.lime100, 'Thành viên', () => context.go('/clubs/${widget.id}/members')),
+        tile(const Icon(Symbols.group_rounded, color: AppColors.limeText), AppColors.lime100, context.l10n.commonMembers, () => context.go('/clubs/${widget.id}/members')),
       ]),
     );
   }
@@ -356,31 +357,31 @@ class _ClubInviteScreenState extends ConsumerState<ClubInviteScreen> {
         );
     final pendingTap = _info.id == 'smashers-q7' && !_isNew
         ? () => context.go('/clubs/smashers-q7/members')
-        : () => showRallyToast(context, _info.pending > 0 ? '${_info.pending} yêu cầu vào ${_info.name} — duyệt ở trang Thành viên của CLB' : 'Chưa có yêu cầu nào', icon: Symbols.how_to_reg_rounded);
+        : () => showRallyToast(context, _info.pending > 0 ? context.l10n.clubInvitePendingToast(_info.pending, _info.name) : context.l10n.clubInviteNoRequests, icon: Symbols.how_to_reg_rounded);
     return Row(children: [
       card(
         Symbols.qr_code_scanner_rounded,
-        'Đã dùng',
+        context.l10n.clubInviteStatUsed,
         Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
           Text('$_uses', style: AppText.num(24)).animate(key: ValueKey('u$_uses')).scaleXY(begin: 1.3, end: 1, duration: 350.ms, curve: AppMotion.spring),
-          Text(' lần', style: AppText.small.copyWith(fontWeight: FontWeight.w600)),
+          Text(context.l10n.clubInviteStatTimesSuffix, style: AppText.small.copyWith(fontWeight: FontWeight.w600)),
         ]),
-        Text(_max == 0 ? 'không giới hạn' : 'tối đa $_max lượt', style: AppText.small.copyWith(fontSize: 10.5)),
+        Text(_max == 0 ? context.l10n.clubInviteUnlimitedLower : context.l10n.clubInviteMaxUses(_max), style: AppText.small.copyWith(fontSize: 10.5)),
       ),
       const SizedBox(width: 10),
       card(
         Symbols.event_busy_rounded,
-        'Hết hạn',
-        Text(exp == null ? 'Không' : fmtDateFull(exp), style: AppText.num(16)).animate(key: ValueKey('e$_expDays')).scaleXY(begin: 1.2, end: 1, duration: 350.ms, curve: AppMotion.spring),
-        Text(_expDays == 0 ? 'không hết hạn' : (_expDays == 1 ? 'còn 24 giờ' : 'còn $_expDays ngày'), style: AppText.small.copyWith(fontSize: 10.5)),
+        context.l10n.clubInviteStatExpires,
+        Text(exp == null ? context.l10n.clubInviteExpiryNone : fmtDateFull(exp), style: AppText.num(16)).animate(key: ValueKey('e$_expDays')).scaleXY(begin: 1.2, end: 1, duration: 350.ms, curve: AppMotion.spring),
+        Text(_expDays == 0 ? context.l10n.clubInviteNoExpiryLower : (_expDays == 1 ? context.l10n.clubInvite24hLeft : context.l10n.clubInviteDaysLeft(_expDays)), style: AppText.small.copyWith(fontSize: 10.5)),
       ),
       const SizedBox(width: 10),
       card(
         Symbols.how_to_reg_rounded,
-        'Chờ duyệt',
+        context.l10n.commonPendingApproval,
         Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
           Text('${_info.pending}', style: AppText.num(24, color: AppColors.court600)),
-          Flexible(child: Text(' yêu cầu', style: AppText.small.copyWith(fontWeight: FontWeight.w600), overflow: TextOverflow.ellipsis)),
+          Flexible(child: Text(context.l10n.clubInviteStatRequestsSuffix, style: AppText.small.copyWith(fontWeight: FontWeight.w600), overflow: TextOverflow.ellipsis)),
         ]),
         Text(_info.pendingWho, style: AppText.smallStrong.copyWith(fontSize: 10.5, color: AppColors.court600), maxLines: 1, overflow: TextOverflow.ellipsis),
         onTap: pendingTap,
@@ -400,11 +401,11 @@ class _ClubInviteScreenState extends ConsumerState<ClubInviteScreen> {
         ]);
     return RallyCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const SectionHeader(title: 'Cài đặt mã mời', icon: Symbols.tune_rounded),
-        Text('Chế độ gia nhập', style: AppText.label.copyWith(fontSize: 13.5)),
+        SectionHeader(title: context.l10n.clubInviteSettingsTitle, icon: Symbols.tune_rounded),
+        Text(context.l10n.clubCreateJoinModeLabel, style: AppText.label.copyWith(fontSize: 13.5)),
         const SizedBox(height: 8),
         ClubSegmented<JoinMode>(
-          segments: const {JoinMode.open: 'Mở', JoinMode.approve: 'Duyệt', JoinMode.invite: 'Chỉ mời'},
+          segments: {JoinMode.open: context.l10n.commonOpen, JoinMode.approve: context.l10n.commonApprove, JoinMode.invite: context.l10n.clubCreateModeInvite},
           icons: const {JoinMode.open: Symbols.lock_open_rounded, JoinMode.approve: Symbols.how_to_reg_rounded, JoinMode.invite: Symbols.qr_code_2_rounded},
           value: _mode,
           onChanged: _setMode,
@@ -412,16 +413,16 @@ class _ClubInviteScreenState extends ConsumerState<ClubInviteScreen> {
         const SizedBox(height: 6),
         AnimatedSwitcher(duration: AppMotion.fast, child: Text(mi.$3, key: ValueKey(_mode), style: AppText.small)),
         const SizedBox(height: 16),
-        Text('Hạn dùng', style: AppText.label.copyWith(fontSize: 13.5)),
+        Text(context.l10n.clubInviteExpiryLabel, style: AppText.label.copyWith(fontSize: 13.5)),
         const SizedBox(height: 8),
-        grid<int>(const [(1, '24 giờ'), (7, '7 ngày'), (30, '30 ngày'), (0, 'Không hết hạn')], _expDays, (v) => setState(() => _expDays = v), const [10, 10, 10, 14]),
+        grid<int>([(1, context.l10n.clubInvite24h), (7, context.l10n.clubInviteDays(7)), (30, context.l10n.clubInviteDays(30)), (0, context.l10n.clubInviteNoExpiry)], _expDays, (v) => setState(() => _expDays = v), const [10, 10, 10, 14]),
         const SizedBox(height: 16),
         Row(children: [
-          Expanded(child: Text('Số lượt tối đa', style: AppText.label.copyWith(fontSize: 13.5))),
-          Text('đếm cả lượt gửi yêu cầu', style: AppText.small.copyWith(fontSize: 11.5, fontWeight: FontWeight.w600)),
+          Expanded(child: Text(context.l10n.clubInviteMaxUsesLabel, style: AppText.label.copyWith(fontSize: 13.5))),
+          Text(context.l10n.clubInviteMaxUsesHint, style: AppText.small.copyWith(fontSize: 11.5, fontWeight: FontWeight.w600)),
         ]),
         const SizedBox(height: 8),
-        grid<int>(const [(0, 'Không giới hạn'), (10, '10'), (25, '25'), (50, '50')], _max, (v) => setState(() => _max = v), const [17, 10, 10, 10]),
+        grid<int>([(0, context.l10n.clubCreateEloUnlimited), (10, '10'), (25, '25'), (50, '50')], _max, (v) => setState(() => _max = v), const [17, 10, 10, 10]),
         const SizedBox(height: 16),
         AnimatedOpacity(
           duration: AppMotion.fast,
@@ -431,8 +432,8 @@ class _ClubInviteScreenState extends ConsumerState<ClubInviteScreen> {
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('Hiện trong tìm kiếm', style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w700)),
-                Text(_mode == JoinMode.invite ? 'Tắt vì CLB ở chế độ Chỉ mời' : 'Người chơi gần đây có thể tìm thấy CLB', style: AppText.small),
+                Text(context.l10n.clubCreateVisibleInSearch, style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w700)),
+                Text(_mode == JoinMode.invite ? context.l10n.clubInviteListedOffInviteOnly : context.l10n.clubInviteListedDesc, style: AppText.small),
               ]),
             ),
             RallyToggle(
@@ -441,7 +442,7 @@ class _ClubInviteScreenState extends ConsumerState<ClubInviteScreen> {
                   ? null
                   : (v) {
                       setState(() => _listed = v);
-                      showRallyToast(context, v ? 'CLB sẽ hiện trong tìm kiếm' : 'Đã ẩn CLB khỏi tìm kiếm', icon: v ? Symbols.visibility_rounded : Symbols.visibility_off_rounded);
+                      showRallyToast(context, v ? context.l10n.clubInviteListedOnToast : context.l10n.clubInviteListedOffToast, icon: v ? Symbols.visibility_rounded : Symbols.visibility_off_rounded);
                     },
             ),
           ]),
@@ -469,7 +470,7 @@ class _QrStage extends StatelessWidget {
         height: _qr,
         child: Stack(alignment: Alignment.center, children: [
           Semantics(
-            label: 'Mã QR mời vào CLB',
+            label: context.l10n.clubInviteQrSemantics,
             child: QrImageView(
               data: data,
               size: _qr,

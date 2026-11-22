@@ -7,6 +7,7 @@ import '../../../core/ui/ui.dart';
 import '../../club/presentation/widgets/club_controls.dart';
 import '../../club/presentation/widgets/feed_parts.dart';
 import '../data/admin_mock.dart';
+import '../../../l10n/l10n.dart';
 
 class SecurityLogScreen extends ConsumerStatefulWidget {
   const SecurityLogScreen({super.key, required this.id});
@@ -37,7 +38,7 @@ class _SecurityLogScreenState extends ConsumerState<SecurityLogScreen> {
     await Future<void>.delayed(1400.ms);
     if (!mounted) return;
     setState(() => _export = _Export.done);
-    showRallyToast(context, 'Báo cáo kiểm toán 30 ngày đã sẵn sàng', icon: Symbols.picture_as_pdf_rounded);
+    showRallyToast(context, context.l10n.securityLogExportReady, icon: Symbols.picture_as_pdf_rounded);
     await Future<void>.delayed(2800.ms);
     if (mounted) setState(() => _export = _Export.idle);
   }
@@ -48,11 +49,11 @@ class _SecurityLogScreenState extends ConsumerState<SecurityLogScreen> {
     final all = days.expand((d) => d.events).toList();
     int count(AuditType? t) => t == null ? all.length : all.where((e) => e.type == t).length;
     final filters = <(AuditType?, IconData?, String)>[
-      (null, null, 'Tất cả'),
-      (AuditType.role, Symbols.admin_panel_settings_rounded, 'Đổi quyền'),
-      (AuditType.spend, Symbols.payments_rounded, 'Duyệt chi'),
-      (AuditType.login, Symbols.phonelink_lock_rounded, 'Đăng nhập lạ'),
-      (AuditType.member, Symbols.group_add_rounded, 'Thành viên'),
+      (null, null, context.l10n.commonAll),
+      (AuditType.role, Symbols.admin_panel_settings_rounded, context.l10n.securityLogFilterRole),
+      (AuditType.spend, Symbols.payments_rounded, context.l10n.securityLogFilterSpend),
+      (AuditType.login, Symbols.phonelink_lock_rounded, context.l10n.securityLogFilterLogin),
+      (AuditType.member, Symbols.group_add_rounded, context.l10n.commonMembers),
     ];
 
     final timeline = <Widget>[];
@@ -84,7 +85,7 @@ class _SecurityLogScreenState extends ConsumerState<SecurityLogScreen> {
       if (timeline.isEmpty)
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 12),
-          child: Text('Không có sự kiện nào thuộc loại này', textAlign: TextAlign.center, style: AppText.small),
+          child: Text(context.l10n.securityLogEmpty, textAlign: TextAlign.center, style: AppText.small),
         )
       else
         Stack(
@@ -116,13 +117,13 @@ class _SecurityLogScreenState extends ConsumerState<SecurityLogScreen> {
               child: Text.rich(
                 TextSpan(
                   style: AppText.body.copyWith(fontSize: 12.5, height: 1.55, color: AppColors.ink700),
-                  children: const [
-                    TextSpan(text: 'Mỗi bản ghi chứa hash của bản ghi trước, nên mọi chỉnh sửa đều làm đứt chuỗi và bị phát hiện ngay. Nhật ký chỉ lưu thiết bị và IP, '),
+                  children: [
+                    TextSpan(text: context.l10n.securityLogHashNote),
                     TextSpan(
-                      text: 'không lưu vị trí GPS',
-                      style: TextStyle(fontWeight: FontWeight.w700),
+                      text: context.l10n.adminPrivacyNoGps,
+                      style: const TextStyle(fontWeight: FontWeight.w700),
                     ),
-                    TextSpan(text: '.'),
+                    const TextSpan(text: '.'),
                   ],
                 ),
               ),
@@ -135,21 +136,21 @@ class _SecurityLogScreenState extends ConsumerState<SecurityLogScreen> {
     return Scaffold(
       appBar: RallyAppBar(
         kicker: 'CLB Smashers Q7',
-        title: 'Nhật ký bảo mật',
+        title: context.l10n.securityLogTitle,
         showBack: true,
         onBack: () => context.canPop() ? context.pop() : context.go('/clubs/${widget.id}'),
-        actions: [RallyIconButton(icon: Symbols.search_rounded, tooltip: 'Tìm trong nhật ký', onPressed: () => context.push('/search'))],
+        actions: [RallyIconButton(icon: Symbols.search_rounded, tooltip: context.l10n.securityLogSearch, onPressed: () => context.push('/search'))],
       ),
       bottomNavigationBar: ActionBar(
         children: [
           Tooltip(
-            message: 'Lọc nâng cao',
+            message: context.l10n.securityLogAdvancedFilter,
             child: Material(
               color: AppColors.ink100,
               borderRadius: BorderRadius.circular(AppRadius.button),
               child: InkWell(
                 borderRadius: BorderRadius.circular(AppRadius.button),
-                onTap: () => showRallyToast(context, 'Lọc theo người thực hiện và khoảng ngày — bản sau', icon: Symbols.tune_rounded),
+                onTap: () => showRallyToast(context, context.l10n.securityLogAdvancedFilterSoon, icon: Symbols.tune_rounded),
                 child: const SizedBox(width: 48, height: 48, child: Icon(Symbols.tune_rounded, color: AppColors.ink900)),
               ),
             ),
@@ -157,9 +158,9 @@ class _SecurityLogScreenState extends ConsumerState<SecurityLogScreen> {
           Expanded(
             child: RallyButton(
               label: switch (_export) {
-                _Export.idle => 'Xuất báo cáo kiểm toán (PDF)',
-                _Export.busy => 'Đang ký và xuất 48 bản ghi…',
-                _Export.done => 'Đã gửi báo cáo tới email Ban quản trị',
+                _Export.idle => context.l10n.securityLogExport,
+                _Export.busy => context.l10n.securityLogExporting(48),
+                _Export.done => context.l10n.securityLogExported,
               },
               icon: _export == _Export.done ? Symbols.check_circle_rounded : Symbols.download_rounded,
               variant: ButtonVariant.ink,
@@ -203,12 +204,12 @@ class _SecurityLogScreenState extends ConsumerState<SecurityLogScreen> {
                   Row(
                     children: [
                       Flexible(
-                        child: Text('Chuỗi nhật ký toàn vẹn', style: AppText.h3.copyWith(color: Colors.white)),
+                        child: Text(context.l10n.securityLogChainIntact, style: AppText.h3.copyWith(color: Colors.white)),
                       ),
                       const LiveDot(),
                     ],
                   ),
-                  Text('Chỉ ghi thêm · không ai sửa hay xoá được, kể cả Chủ nhiệm', style: AppText.small.copyWith(color: Colors.white60)),
+                  Text(context.l10n.securityLogAppendOnly, style: AppText.small.copyWith(color: Colors.white60)),
                 ],
               ),
             ),
@@ -219,7 +220,11 @@ class _SecurityLogScreenState extends ConsumerState<SecurityLogScreen> {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              for (final (v, l, c, pct) in const [(48, 'sự kiện / 30 ngày', Colors.white, false), (100, 'khối khớp hash', AppColors.lime400, true), (1, 'đăng nhập lạ', Colors.white, false)]) ...[
+              for (final (v, l, c, pct) in [
+                (48, context.l10n.securityLogStatEvents, Colors.white, false),
+                (100, context.l10n.securityLogStatHashOk, AppColors.lime400, true),
+                (1, context.l10n.securityLogStatOddLogins, Colors.white, false),
+              ]) ...[
                 if (v != 48) const SizedBox(width: 8),
                 Expanded(
                   child: GlassPanel(
@@ -273,7 +278,7 @@ class _SecurityLogScreenState extends ConsumerState<SecurityLogScreen> {
                 TextSpan(
                   style: AppText.num(11, weight: FontWeight.w500, color: Colors.white70),
                   children: [
-                    const TextSpan(text: 'mới nhất '),
+                    TextSpan(text: context.l10n.securityLogLatestPrefix),
                     TextSpan(
                       text: '9f2c…a71e',
                       style: AppText.num(11, color: AppColors.lime400),
@@ -299,7 +304,7 @@ class _SecurityLogScreenState extends ConsumerState<SecurityLogScreen> {
           child: Text(label.toUpperCase(), style: AppText.micro.copyWith(fontSize: 11, color: AppColors.ink900, letterSpacing: .88)),
         ),
         const SizedBox(width: 4),
-        Text('$n sự kiện', style: AppText.small.copyWith(fontSize: 11, fontWeight: FontWeight.w600)),
+        Text(context.l10n.securityLogDayCount(n), style: AppText.small.copyWith(fontSize: 11, fontWeight: FontWeight.w600)),
         const SizedBox(width: 8),
         Expanded(child: Container(height: 1, color: AppColors.line)),
       ],
@@ -429,12 +434,12 @@ class _SecurityLogScreenState extends ConsumerState<SecurityLogScreen> {
                   const Icon(Symbols.verified_rounded, size: 18, color: AppColors.lime600),
                   const SizedBox(width: 4),
                   Text(
-                    'Đã xác thực OTP',
+                    context.l10n.securityLogOtpVerified,
                     style: AppText.small.copyWith(fontWeight: FontWeight.w600, color: AppColors.text),
                   ),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: Text('Không có thao tác quyền', style: AppText.small, textAlign: TextAlign.right, maxLines: 1, overflow: TextOverflow.ellipsis),
+                    child: Text(context.l10n.securityLogNoRoleAction, style: AppText.small, textAlign: TextAlign.right, maxLines: 1, overflow: TextOverflow.ellipsis),
                   ),
                 ],
               ),

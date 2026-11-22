@@ -12,6 +12,7 @@ import '../../../core/ui/ui.dart';
 import '../data/money_words.dart';
 import 'widgets/amount_keypad.dart';
 import 'widgets/wallet_bits.dart';
+import '../../../l10n/l10n.dart';
 
 class ExpenseCreateScreen extends ConsumerStatefulWidget {
   const ExpenseCreateScreen({super.key, required this.id});
@@ -24,7 +25,7 @@ class ExpenseCreateScreen extends ConsumerStatefulWidget {
 class _ExpenseCreateScreenState extends ConsumerState<ExpenseCreateScreen> {
   int _amount = 1240000;
   int _pop = 0;
-  String _cat = 'Cầu';
+  String _cat = 'shuttle';
   int _catPop = 0;
   bool _linkSession = false;
   String _payee = 'shop';
@@ -66,20 +67,20 @@ class _ExpenseCreateScreenState extends ConsumerState<ExpenseCreateScreen> {
   Future<void> _submit() async {
     if (_title.text.trim().isEmpty) {
       setState(() => _titleShake++);
-      showRallyToast(context, 'Nhập tiêu đề cho khoản chi', icon: Symbols.edit_rounded);
+      showRallyToast(context, context.l10n.expenseCreateTitleRequired, icon: Symbols.edit_rounded);
       return;
     }
     setState(() => _sending = true);
     await Future<void>.delayed(const Duration(milliseconds: 600));
     if (!mounted) return;
-    showRallyToast(context, _dual ? 'Đã gửi · chờ Lan Ngọc và Minh Hoàng duyệt' : 'Đã gửi #EXP-1042 · chờ Lan Ngọc duyệt', icon: Symbols.send_rounded);
+    showRallyToast(context, _dual ? context.l10n.expenseCreateSentDual('Lan Ngọc', 'Minh Hoàng') : context.l10n.expenseCreateSentSingle('EXP-1042', 'Lan Ngọc'), icon: Symbols.send_rounded);
     await Future<void>.delayed(const Duration(milliseconds: 1100));
     if (mounted) context.go('/clubs/${widget.id}/fund/approvals');
   }
 
   void _openKeypad() => showRallySheet<void>(
     context,
-    title: 'Nhập số tiền',
+    title: context.l10n.expenseCreateEnterAmount,
     child: AmountKeypad(initial: _amount, onChanged: (v) => setState(() => _amount = v)),
   );
 
@@ -91,17 +92,17 @@ class _ExpenseCreateScreenState extends ConsumerState<ExpenseCreateScreen> {
     final chairman = members.firstWhere((p) => p.role == ClubRole.chairman);
     final sections = <Widget>[_fundMini(), _amountCard(treasurer, chairman), _categories(), _details(), _payeeCard(me), _receipt(), _route(me, treasurer, chairman)];
     return RallyPage(
-      appBar: RallyAppBar(kicker: 'Quỹ ${Canon.smashers.name}', title: 'Tạo yêu cầu chi', showBack: true),
+      appBar: RallyAppBar(kicker: context.l10n.approvalsKicker(Canon.smashers.name), title: context.l10n.expenseCreateTitle, showBack: true),
       bottomBar: ActionBar(
         children: [
           RallyButton(
-            label: 'Lưu nháp',
+            label: context.l10n.expenseCreateSaveDraft,
             variant: ButtonVariant.ghost,
-            onPressed: () => showRallyToast(context, 'Đã lưu bản nháp', icon: Symbols.bookmark_rounded),
+            onPressed: () => showRallyToast(context, context.l10n.expenseCreateDraftSaved, icon: Symbols.bookmark_rounded),
           ),
           Expanded(
             child: RallyButton(
-              label: _sending ? 'Đang gửi…' : 'Gửi · ${fmtMoney(_amount)}',
+              label: _sending ? context.l10n.expenseCreateSending : context.l10n.expenseCreateSend(fmtMoney(_amount)),
               icon: Symbols.send_rounded,
               size: ButtonSize.lg,
               loading: _sending,
@@ -125,7 +126,7 @@ class _ExpenseCreateScreenState extends ConsumerState<ExpenseCreateScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Khả dụng · ${Canon.bankMasked}',
+                context.l10n.expenseCreateAvailableBank(Canon.bankMasked),
                 style: AppText.small.copyWith(fontSize: 11, fontWeight: FontWeight.w600, color: Colors.white60),
               ),
               CountUpText(
@@ -136,7 +137,7 @@ class _ExpenseCreateScreenState extends ConsumerState<ExpenseCreateScreen> {
             ],
           ),
         ),
-        RallyChip(label: 'Tạm giữ ${fmtInt(Canon.fundHeld)}', tone: ChipTone.glass),
+        RallyChip(label: context.l10n.expenseCreateHeld(fmtInt(Canon.fundHeld)), tone: ChipTone.glass),
       ],
     ),
   );
@@ -145,11 +146,11 @@ class _ExpenseCreateScreenState extends ConsumerState<ExpenseCreateScreen> {
     padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
     child: Column(
       children: [
-        Text('SỐ TIỀN CẦN CHI', style: AppText.micro.copyWith(letterSpacing: .84)),
+        Text(context.l10n.expenseCreateAmountLabel, style: AppText.micro.copyWith(letterSpacing: .84)),
         const SizedBox(height: 4),
         Semantics(
           button: true,
-          label: 'Nhập số tiền',
+          label: context.l10n.expenseCreateEnterAmount,
           child: InkWell(
             borderRadius: BorderRadius.circular(18),
             highlightColor: AppColors.ink50,
@@ -217,22 +218,22 @@ class _ExpenseCreateScreenState extends ConsumerState<ExpenseCreateScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text('Cần 2 người duyệt', style: AppText.label.copyWith(fontSize: 13.5, fontWeight: FontWeight.w800)),
+                              Text(context.l10n.expenseCreateNeedsTwo, style: AppText.label.copyWith(fontSize: 13.5, fontWeight: FontWeight.w800)),
                               Text.rich(
                                 TextSpan(
                                   style: AppText.small.copyWith(color: AppColors.ink700, height: 17 / 12),
                                   children: [
-                                    const TextSpan(text: 'Khoản từ 2.000.000 ₫ trở lên phải được '),
+                                    TextSpan(text: context.l10n.expenseCreateDualPrefix('2.000.000 ₫')),
                                     TextSpan(
-                                      text: '${treasurer.name} (Thủ quỹ)',
+                                      text: context.l10n.expenseCreateDualTreasurer(treasurer.name),
                                       style: const TextStyle(fontWeight: FontWeight.w700),
                                     ),
-                                    const TextSpan(text: ' và '),
+                                    TextSpan(text: context.l10n.expenseCreateDualAnd),
                                     TextSpan(
-                                      text: '${chairman.name} (Chủ nhiệm)',
+                                      text: context.l10n.expenseCreateDualChair(chairman.name),
                                       style: const TextStyle(fontWeight: FontWeight.w700),
                                     ),
-                                    const TextSpan(text: ' cùng duyệt.'),
+                                    TextSpan(text: context.l10n.expenseCreateDualSuffix),
                                   ],
                                 ),
                               ),
@@ -253,7 +254,7 @@ class _ExpenseCreateScreenState extends ConsumerState<ExpenseCreateScreen> {
                 const SizedBox(width: 4),
                 Expanded(
                   child: Text(
-                    'Vượt số dư khả dụng. Thủ quỹ chỉ chi được khi quỹ đủ tiền.',
+                    context.l10n.expenseCreateOverBalance,
                     style: AppText.smallStrong.copyWith(fontWeight: FontWeight.w600, color: AppColors.coral600),
                   ),
                 ),
@@ -265,13 +266,19 @@ class _ExpenseCreateScreenState extends ConsumerState<ExpenseCreateScreen> {
   );
 
   Widget _categories() {
-    const cats = [('Sân', Symbols.stadium_rounded), ('Cầu', null), ('Nước', Symbols.water_full_rounded), ('Khác', Symbols.more_horiz_rounded)];
+    const cats = [('court', Symbols.stadium_rounded), ('shuttle', null), ('water', Symbols.water_full_rounded), ('other', Symbols.more_horiz_rounded)];
+    String catLabel(String c) => switch (c) {
+          'court' => context.l10n.expenseCreateCatCourt,
+          'shuttle' => context.l10n.expenseCreateCatShuttle,
+          'water' => context.l10n.expenseCreateCatWater,
+          _ => context.l10n.commonOther,
+        };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SectionHeader(
-          title: 'Hạng mục',
-          trailing: Text('Khớp cơ cấu chi của quỹ', style: AppText.small),
+          title: context.l10n.expenseCreateCategory,
+          trailing: Text(context.l10n.expenseCreateCategoryHint, style: AppText.small),
         ),
         Row(
           children: [
@@ -312,7 +319,7 @@ class _ExpenseCreateScreenState extends ConsumerState<ExpenseCreateScreen> {
                                   : Icon(c.$2, size: 22, color: AppColors.ink900),
                             ),
                             const SizedBox(height: 6),
-                            Text(c.$1, style: AppText.label.copyWith(fontSize: 12.5, color: _cat == c.$1 ? Colors.white : AppColors.ink900)),
+                            Text(catLabel(c.$1), style: AppText.label.copyWith(fontSize: 12.5, color: _cat == c.$1 ? Colors.white : AppColors.ink900)),
                           ],
                         ),
                       ),
@@ -333,7 +340,7 @@ class _ExpenseCreateScreenState extends ConsumerState<ExpenseCreateScreen> {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _label('Tiêu đề', const Text('hiển thị trong sổ quỹ')),
+        _label(context.l10n.expenseCreateFieldTitle, Text(context.l10n.expenseCreateFieldTitleHint)),
         FocusRing(
           child: TextField(controller: _title, maxLength: 60, buildCounter: _noCounter, style: WalletInput.text),
         ).animate(key: ValueKey('shake$_titleShake')).shakeX(hz: _titleShake == 0 ? 0 : 6, amount: _titleShake == 0 ? 0 : 6, duration: 500.ms),
@@ -341,7 +348,7 @@ class _ExpenseCreateScreenState extends ConsumerState<ExpenseCreateScreen> {
         ValueListenableBuilder(
           valueListenable: _note,
           builder: (_, v, _) => _label(
-            'Lý do / ghi chú',
+            context.l10n.expenseCreateFieldNote,
             Text(
               '${v.text.length}/200',
               style: AppText.num(12.5, color: AppColors.muted, weight: FontWeight.w500),
@@ -352,13 +359,13 @@ class _ExpenseCreateScreenState extends ConsumerState<ExpenseCreateScreen> {
           child: TextField(controller: _note, maxLength: 200, buildCounter: _noCounter, minLines: 3, maxLines: 6, style: WalletInput.text, decoration: WalletInput.area()),
         ),
         const SizedBox(height: 16),
-        _label('Gắn với buổi', const Text('không bắt buộc')),
+        _label(context.l10n.expenseCreateFieldSession, Text(context.l10n.expenseCreateFieldSessionHint)),
         Wrap(
           spacing: 8,
           runSpacing: 8,
           children: [
-            RallyChoiceChip(label: 'Không gắn', selected: !_linkSession, onTap: () => setState(() => _linkSession = false)),
-            RallyChoiceChip(label: 'Giao lưu Thứ 5 · 19/11', icon: Symbols.event_rounded, selected: _linkSession, onTap: () => setState(() => _linkSession = true)),
+            RallyChoiceChip(label: context.l10n.expenseCreateNoSession, selected: !_linkSession, onTap: () => setState(() => _linkSession = false)),
+            RallyChoiceChip(label: context.l10n.expenseCreateSessionChip('Thứ 5', '19/11'), icon: Symbols.event_rounded, selected: _linkSession, onTap: () => setState(() => _linkSession = true)),
           ],
         ),
       ],
@@ -370,8 +377,8 @@ class _ExpenseCreateScreenState extends ConsumerState<ExpenseCreateScreen> {
   Widget _payeeCard(Player me) => RallyCard(
     child: Column(
       children: [
-        const SectionHeader(title: 'Người nhận tiền', icon: Symbols.payments_rounded),
-        RallySegmented<String>(segments: const {'shop': 'Chuyển cho bên bán', 'me': 'Hoàn ứng cho tôi'}, value: _payee, onChanged: (v) => setState(() => _payee = v)),
+        SectionHeader(title: context.l10n.expenseCreatePayee, icon: Symbols.payments_rounded),
+        RallySegmented<String>(segments: {'shop': context.l10n.expenseCreatePayeeShop, 'me': context.l10n.expenseCreatePayeeMe}, value: _payee, onChanged: (v) => setState(() => _payee = v)),
         const SizedBox(height: 12),
         AnimatedSwitcher(
           duration: AppMotion.fast,
@@ -386,7 +393,7 @@ class _ExpenseCreateScreenState extends ConsumerState<ExpenseCreateScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(_payee == 'shop' ? 'VNB Sports Q7' : '${me.name} (bạn)', style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w700)),
+                      Text(_payee == 'shop' ? 'VNB Sports Q7' : context.l10n.expenseCreatePayeeMeName(me.name), style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w700)),
                       Text.rich(
                         TextSpan(
                           style: AppText.small,
@@ -396,7 +403,7 @@ class _ExpenseCreateScreenState extends ConsumerState<ExpenseCreateScreen> {
                               text: _payee == 'shop' ? '•••• 3391' : '•••• 5520',
                               style: AppText.num(12, color: AppColors.muted, weight: FontWeight.w500),
                             ),
-                            TextSpan(text: _payee == 'shop' ? ' · đã xác minh tên' : ' · đã trả trước'),
+                            TextSpan(text: _payee == 'shop' ? context.l10n.expenseCreateShopVerified : context.l10n.expenseCreatePrepaid),
                           ],
                         ),
                       ),
@@ -417,10 +424,10 @@ class _ExpenseCreateScreenState extends ConsumerState<ExpenseCreateScreen> {
     return RallyCard(
       child: Column(
         children: [
-          const SectionHeader(
-            title: 'Hoá đơn / chứng từ',
+          SectionHeader(
+            title: context.l10n.expenseCreateReceipt,
             icon: Symbols.receipt_long_rounded,
-            trailing: RallyChip(label: 'Công khai trong CLB', tone: ChipTone.court),
+            trailing: RallyChip(label: context.l10n.expenseCreatePublicInClub, tone: ChipTone.court),
           ),
           if (up == null)
             InkWell(
@@ -435,7 +442,7 @@ class _ExpenseCreateScreenState extends ConsumerState<ExpenseCreateScreen> {
                     children: [
                       const Icon(Symbols.add_a_photo_rounded, color: AppColors.court600),
                       const SizedBox(width: 8),
-                      Text('Chụp hoặc chọn ảnh hoá đơn', style: AppText.label.copyWith(fontSize: 13.5, color: AppColors.court600)),
+                      Text(context.l10n.expenseCreatePickReceipt, style: AppText.label.copyWith(fontSize: 13.5, color: AppColors.court600)),
                     ],
                   ),
                 ),
@@ -457,7 +464,7 @@ class _ExpenseCreateScreenState extends ConsumerState<ExpenseCreateScreen> {
                             style: AppText.small,
                             children: [
                               TextSpan(
-                                text: 'Đã đính kèm',
+                                text: context.l10n.expenseCreateAttached,
                                 style: AppText.smallStrong.copyWith(color: AppColors.limeText),
                               ),
                               const TextSpan(text: ' · 1,2 MB'),
@@ -465,7 +472,7 @@ class _ExpenseCreateScreenState extends ConsumerState<ExpenseCreateScreen> {
                           ),
                         )
                       else
-                        Text('Đang tải lên…', style: AppText.small),
+                        Text(context.l10n.expenseCreateUploading, style: AppText.small),
                       const SizedBox(height: 6),
                       ClipRRect(
                         borderRadius: BorderRadius.circular(99),
@@ -486,7 +493,7 @@ class _ExpenseCreateScreenState extends ConsumerState<ExpenseCreateScreen> {
                   ),
                 ),
                 IconButton(
-                  tooltip: 'Xoá ảnh',
+                  tooltip: context.l10n.expenseCreateRemovePhoto,
                   onPressed: () {
                     _uploadTimer?.cancel();
                     setState(() => _upload = null);
@@ -515,14 +522,14 @@ class _ExpenseCreateScreenState extends ConsumerState<ExpenseCreateScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('LUỒNG DUYỆT', style: AppText.micro.copyWith(letterSpacing: .84)),
+          Text(context.l10n.expenseCreateFlow, style: AppText.micro.copyWith(letterSpacing: .84)),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,
             runSpacing: 8,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              person(me, isMe: true, label: 'Bạn gửi'),
+              person(me, isMe: true, label: context.l10n.expenseCreateYouSend),
               arrow,
               person(treasurer),
               AnimatedOpacity(
@@ -549,12 +556,12 @@ class _ExpenseCreateScreenState extends ConsumerState<ExpenseCreateScreen> {
             TextSpan(
               style: AppText.small.copyWith(height: 17 / 12),
               children: [
-                const TextSpan(text: 'Bạn không thể tự duyệt yêu cầu do mình tạo. Sau khi được duyệt, Thủ quỹ chuyển khoản thật từ VietinBank '),
+                TextSpan(text: context.l10n.expenseCreateFlowNote('VietinBank')),
                 TextSpan(
                   text: '•••• 8012',
                   style: AppText.num(12, color: AppColors.muted, weight: FontWeight.w500),
                 ),
-                const TextSpan(text: ' và đính kèm biên lai vào sổ.'),
+                TextSpan(text: context.l10n.expenseCreateFlowNoteSuffix),
               ],
             ),
           ),

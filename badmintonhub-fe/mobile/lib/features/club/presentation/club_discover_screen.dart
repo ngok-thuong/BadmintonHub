@@ -6,18 +6,19 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/mock/providers.dart';
 import '../../../core/ui/ui.dart';
+import '../../../l10n/l10n.dart';
 import '../data/club_mock.dart';
 import 'widgets/club_controls.dart';
 import 'widgets/club_monogram.dart';
 import 'widgets/club_motion.dart';
 
-const _filters = <(String, IconData, String)>[
-  ('near', Symbols.near_me_rounded, 'Gần tôi'),
-  ('level', Symbols.equalizer_rounded, 'Cùng trình độ'),
-  ('sang', Symbols.wb_twilight_rounded, 'Sáng'),
-  ('toi', Symbols.dark_mode_rounded, 'Tối'),
-  ('cuoituan', Symbols.weekend_rounded, 'Cuối tuần'),
-  ('open', Symbols.lock_open_rounded, 'Mở tự do'),
+final _filters = <(String, IconData, String Function(AppLocalizations))>[
+  ('near', Symbols.near_me_rounded, (l) => l.clubDiscoverFilterNear),
+  ('level', Symbols.equalizer_rounded, (l) => l.clubDiscoverFilterLevel),
+  ('sang', Symbols.wb_twilight_rounded, (l) => l.clubDiscoverFilterMorning),
+  ('toi', Symbols.dark_mode_rounded, (l) => l.clubDiscoverFilterEvening),
+  ('cuoituan', Symbols.weekend_rounded, (l) => l.clubDiscoverFilterWeekend),
+  ('open', Symbols.lock_open_rounded, (l) => l.clubDiscoverFilterOpen),
 ];
 
 String _norm(String s) {
@@ -65,7 +66,7 @@ class _ClubDiscoverScreenState extends ConsumerState<ClubDiscoverScreen> {
     if (clean.length < up.replaceAll(RegExp(r'\s'), '').length && up.length <= 6) {
       setState(() => _shake++);
       HapticFeedback.heavyImpact();
-      showRallyToast(context, 'Mã mời không dùng 0, O, 1, I', icon: Symbols.error_rounded);
+      showRallyToast(context, context.l10n.clubDiscoverCodeInvalidChars, icon: Symbols.error_rounded);
     }
     if (clean != raw) {
       _code.value = TextEditingValue(text: clean, selection: TextSelection.collapsed(offset: clean.length));
@@ -73,7 +74,7 @@ class _ClubDiscoverScreenState extends ConsumerState<ClubDiscoverScreen> {
     setState(() => _ok = clean.length == 6);
     if (clean.length == 6) {
       _codeFocus.unfocus();
-      showRallyToast(context, 'Đang mở mã $clean…', icon: Symbols.key_rounded);
+      showRallyToast(context, context.l10n.clubDiscoverOpeningCode(clean), icon: Symbols.key_rounded);
       Future.delayed(650.ms, () {
         if (!mounted) return;
         context.push('/c/$clean');
@@ -105,7 +106,7 @@ class _ClubDiscoverScreenState extends ConsumerState<ClubDiscoverScreen> {
           controller: _q,
           onChanged: (_) => setState(() {}),
           textInputAction: TextInputAction.search,
-          decoration: const InputDecoration(hintText: 'Tên CLB, quận, sân…', prefixIcon: Icon(Symbols.search_rounded, color: AppColors.muted)),
+          decoration: InputDecoration(hintText: context.l10n.clubDiscoverSearchHint, prefixIcon: const Icon(Symbols.search_rounded, color: AppColors.muted)),
         ),
         const SizedBox(height: 12),
         // `.chips-row`: full-bleed horizontal strip (margin 0 −16px, padding 2px 16px 4px).
@@ -118,7 +119,7 @@ class _ClubDiscoverScreenState extends ConsumerState<ClubDiscoverScreen> {
             itemCount: _filters.length,
             separatorBuilder: (_, _) => const SizedBox(width: 8),
             itemBuilder: (_, i) => RallyChoiceChip(
-              label: _filters[i].$3,
+              label: _filters[i].$3(context.l10n),
               icon: _filters[i].$2,
               selected: _active.contains(_filters[i].$1),
               onTap: () => setState(() => _active.contains(_filters[i].$1) ? _active.remove(_filters[i].$1) : _active.add(_filters[i].$1)),
@@ -129,9 +130,9 @@ class _ClubDiscoverScreenState extends ConsumerState<ClubDiscoverScreen> {
       ]),
       _codeCard(),
       Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        SectionHeader(title: 'Gợi ý cho bạn', icon: Symbols.recommend_rounded, trailing: Text('${list.length} CLB', style: AppText.small)),
+        SectionHeader(title: context.l10n.clubDiscoverSuggested, icon: Symbols.recommend_rounded, trailing: Text(context.l10n.clubDiscoverResultCount(list.length), style: AppText.small)),
         Text.rich(TextSpan(style: AppText.small, children: [
-          const TextSpan(text: 'Độ khớp tính theo Elo của bạn '),
+          TextSpan(text: context.l10n.clubDiscoverMatchBasis),
           TextSpan(text: fmtElo(myElo), style: AppText.num(12)),
           TextSpan(text: ' · ${me.tier}'),
         ])),
@@ -143,17 +144,17 @@ class _ClubDiscoverScreenState extends ConsumerState<ClubDiscoverScreen> {
             child: Column(children: [
               const Icon(Symbols.search_off_rounded, size: 40, color: AppColors.ink300),
               const SizedBox(height: 4),
-              Text('Không có CLB phù hợp', style: AppText.h3),
+              Text(context.l10n.clubDiscoverEmptyTitle, style: AppText.h3),
               const SizedBox(height: 4),
-              Text('Thử bỏ bớt bộ lọc, hoặc tự tạo CLB cho nhóm của bạn.', style: AppText.small, textAlign: TextAlign.center),
+              Text(context.l10n.clubDiscoverEmptyBody, style: AppText.small, textAlign: TextAlign.center),
               const SizedBox(height: 12),
               Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                RallyButton(label: 'Bỏ lọc', variant: ButtonVariant.ghost, size: ButtonSize.sm, onPressed: () => setState(() {
+                RallyButton(label: context.l10n.clubDiscoverClearFilters, variant: ButtonVariant.ghost, size: ButtonSize.sm, onPressed: () => setState(() {
                       _active.clear();
                       _q.clear();
                     })),
                 const SizedBox(width: 8),
-                RallyButton(label: 'Tạo CLB', icon: Symbols.add_circle_rounded, size: ButtonSize.sm, onPressed: () => context.push('/new/club')),
+                RallyButton(label: context.l10n.clubCreateSubmit, icon: Symbols.add_circle_rounded, size: ButtonSize.sm, onPressed: () => context.push('/new/club')),
               ]),
             ]),
           ).animate().fadeIn(duration: 300.ms)
@@ -183,7 +184,7 @@ class _ClubDiscoverScreenState extends ConsumerState<ClubDiscoverScreen> {
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const Icon(Symbols.visibility_off_rounded, size: 14, color: AppColors.muted),
           const SizedBox(width: 6),
-          Expanded(child: Text('CLB ở chế độ “Chỉ mời” không hiện trong tìm kiếm. Hãy xin mã hoặc QR từ chủ nhiệm.', style: AppText.small.copyWith(fontSize: 11.5))),
+          Expanded(child: Text(context.l10n.clubDiscoverInviteOnlyNote, style: AppText.small.copyWith(fontSize: 11.5))),
         ]),
       ),
     ];
@@ -193,10 +194,10 @@ class _ClubDiscoverScreenState extends ConsumerState<ClubDiscoverScreen> {
       data: const IconThemeData(weight: 500),
       child: RallyPage(
       appBar: RallyAppBar(
-        kicker: 'Khám phá',
-        title: 'Tìm CLB',
+        kicker: context.l10n.navExplore,
+        title: context.l10n.clubDiscoverTitle,
         showBack: true,
-        actions: [RallyIconButton(icon: Symbols.qr_code_scanner_rounded, tooltip: 'Quét QR', onPressed: () => context.push('/scan'))],
+        actions: [RallyIconButton(icon: Symbols.qr_code_scanner_rounded, tooltip: context.l10n.clubDiscoverScanQr, onPressed: () => context.push('/scan'))],
       ),
       children: [
         for (var i = 0; i < sections.length; i++) Reveal(index: i, child: sections[i]),
@@ -213,8 +214,8 @@ class _ClubDiscoverScreenState extends ConsumerState<ClubDiscoverScreen> {
         Row(children: [
           const Icon(Symbols.key_rounded, fill: 1, color: AppColors.lime400, size: 22),
           const SizedBox(width: 8),
-          Expanded(child: Text('Có mã mời?', style: AppText.bodyStrong.copyWith(color: Colors.white, fontWeight: FontWeight.w700))),
-          Text('6 ký tự', style: AppText.small.copyWith(fontSize: 11, height: 1.5, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: .55))),
+          Expanded(child: Text(context.l10n.clubDiscoverHaveCode, style: AppText.bodyStrong.copyWith(color: Colors.white, fontWeight: FontWeight.w700))),
+          Text(context.l10n.clubDiscoverCodeLength, style: AppText.small.copyWith(fontSize: 11, height: 1.5, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: .55))),
         ]),
         const SizedBox(height: 12),
         Row(children: [
@@ -249,7 +250,7 @@ class _ClubDiscoverScreenState extends ConsumerState<ClubDiscoverScreen> {
           ),
           const SizedBox(width: 8),
           Semantics(
-            label: 'Quét QR',
+            label: context.l10n.clubDiscoverScanQr,
             button: true,
             child: ClubPressable(
               onTap: () => context.push('/scan'),
@@ -307,17 +308,17 @@ class _ResultCard extends StatelessWidget {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Wrap(spacing: 6, runSpacing: 4, children: [
                   club.mode == JoinMode.open
-                      ? const ClubChip(label: 'Mở · vào ngay', icon: Symbols.lock_open_rounded, tone: ChipTone.limeSoft)
-                      : const ClubChip(label: 'Duyệt', icon: Symbols.how_to_reg_rounded, tone: ChipTone.court),
+                      ? ClubChip(label: context.l10n.clubDiscoverOpenJoinNow, icon: Symbols.lock_open_rounded, tone: ChipTone.limeSoft)
+                      : ClubChip(label: context.l10n.commonApprove, icon: Symbols.how_to_reg_rounded, tone: ChipTone.court),
                   if (club.extra != null) ClubChip(label: club.extra!),
-                  if (club.pending) const ClubChip(label: 'Đã gửi yêu cầu', icon: Symbols.hourglass_top_rounded, tone: ChipTone.gold),
+                  if (club.pending) ClubChip(label: context.l10n.clubDiscoverRequestSent, icon: Symbols.hourglass_top_rounded, tone: ChipTone.gold),
                 ]),
                 const SizedBox(height: 4),
                 Text(club.name, style: AppText.h3, maxLines: 1, overflow: TextOverflow.ellipsis),
                 const SizedBox(height: 2),
                 ClubMeta([
                   (Symbols.near_me_rounded, '${club.km.toString().replaceAll('.', ',')} km'),
-                  (Symbols.groups_rounded, '${club.members} TV'),
+                  (Symbols.groups_rounded, context.l10n.clubDiscoverMembersShort(club.members)),
                   (Symbols.location_on_rounded, club.where),
                 ]),
               ]),
@@ -331,14 +332,14 @@ class _ResultCard extends StatelessWidget {
             child: Row(children: [
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('Lịch', style: AppText.small.copyWith(fontSize: 11, height: 1.5, fontWeight: FontWeight.w600)),
+                  Text(context.l10n.clubDiscoverSchedule, style: AppText.small.copyWith(fontSize: 11, height: 1.5, fontWeight: FontWeight.w600)),
                   Text(club.schedule, style: AppText.label.copyWith(height: 1.5)),
                 ]),
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                Text('Elo trung bình', style: AppText.small.copyWith(fontSize: 11, height: 1.5, fontWeight: FontWeight.w600)),
+                Text(context.l10n.clubDiscoverAvgElo, style: AppText.small.copyWith(fontSize: 11, height: 1.5, fontWeight: FontWeight.w600)),
                 Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
                   Text(fmtElo(club.elo), style: AppText.num(15, height: 1.5)),
                   const SizedBox(width: 4),

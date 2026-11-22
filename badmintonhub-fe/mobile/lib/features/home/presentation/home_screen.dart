@@ -9,6 +9,7 @@ import '../../../core/mock/canon.dart';
 import '../../../core/mock/providers.dart';
 import '../../../core/ui/ui.dart';
 import 'widgets/home_widgets.dart';
+import '../../../l10n/l10n.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -30,10 +31,10 @@ class HomeScreen extends ConsumerWidget {
     return RallyPage(
       appBar: RallyAppBar(
         kicker: '${fmtWeekday(Canon.today)} · ${fmtDate(Canon.today)}',
-        title: 'Chào buổi tối, Kiệt',
+        title: context.l10n.homeGreetingEvening('Kiệt'),
         actions: [
-          RallyIconButton(icon: Symbols.qr_code_scanner_rounded, tooltip: 'Quét QR', onPressed: () => context.push('/scan')),
-          RallyIconButton(icon: Symbols.notifications_rounded, tooltip: 'Thông báo', badge: true, onPressed: () => context.go('/notifications')),
+          RallyIconButton(icon: Symbols.qr_code_scanner_rounded, tooltip: context.l10n.homeScanQr, onPressed: () => context.push('/scan')),
+          RallyIconButton(icon: Symbols.notifications_rounded, tooltip: context.l10n.commonNotifications, badge: true, onPressed: () => context.go('/notifications')),
           GestureDetector(
             onTap: () => context.go('/me'),
             child: const Padding(
@@ -81,7 +82,7 @@ class _EloCard extends StatelessWidget {
                       const SizedBox(width: 4),
                       Text('Elo', style: AppText.smallStrong.copyWith(color: AppColors.muted)),
                       const Spacer(),
-                      const RallyChip(label: '+18 hôm qua', icon: Symbols.trending_up_rounded, tone: ChipTone.limeSoft),
+                      RallyChip(label: context.l10n.homeEloDeltaYesterday('+18'), icon: Symbols.trending_up_rounded, tone: ChipTone.limeSoft),
                     ],
                   ),
                   const SizedBox(height: 8),
@@ -91,9 +92,9 @@ class _EloCard extends StatelessWidget {
                     TextSpan(
                       style: AppText.small,
                       children: [
-                        const TextSpan(text: 'Còn '),
+                        TextSpan(text: context.l10n.homeEloToNextPrefix),
                         TextSpan(text: '14 Elo', style: AppText.smallStrong),
-                        const TextSpan(text: ' nữa lên Vàng I'),
+                        TextSpan(text: context.l10n.homeEloToNextSuffix('Vàng I')),
                       ],
                     ),
                   ),
@@ -130,10 +131,10 @@ class _TonightHero extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    const RallyChip(
-                      label: 'TỐI NAY',
+                    RallyChip(
+                      label: context.l10n.homeTonight,
                       tone: ChipTone.stripe,
-                      leading: PingDot(),
+                      leading: const PingDot(),
                     ),
                     const SizedBox(width: 8),
                     LiveCountdown(startHour: session.start.hour, startMinute: session.start.minute, endHour: session.end.hour, endMinute: session.end.minute),
@@ -172,7 +173,7 @@ class _TonightHero extends StatelessWidget {
                                 fmtMoney(session.feePerPerson(session.capacity)),
                                 style: AppText.num(20, color: AppColors.lime400, height: 24 / 20).copyWith(letterSpacing: -.6),
                               ),
-                              Text('mỗi người · quỹ bù 150k', style: AppText.small.copyWith(color: Colors.white60, fontSize: 11, height: 1.5)),
+                              Text(context.l10n.homePerPersonFundCovers('150k'), style: AppText.small.copyWith(color: Colors.white60, fontSize: 11, height: 1.5)),
                             ],
                           ),
                         ],
@@ -195,7 +196,7 @@ class _TonightHero extends StatelessWidget {
                   children: [
                     Expanded(
                       child: RallyButton(
-                        label: 'Chi tiết & điểm danh',
+                        label: context.l10n.homeDetailsCheckin,
                         icon: Symbols.how_to_reg_rounded,
                         variant: ButtonVariant.lime,
                         onPressed: () => context.go('/sessions/${session.id}'),
@@ -204,8 +205,8 @@ class _TonightHero extends StatelessWidget {
                     const SizedBox(width: 8),
                     GlassIconButton(
                       icon: Symbols.ios_share_rounded,
-                      tooltip: 'Chia sẻ',
-                      onTap: () => showRallyToast(context, 'Đã sao chép link mời vào buổi', icon: Symbols.link_rounded),
+                      tooltip: context.l10n.commonShare,
+                      onTap: () => showRallyToast(context, context.l10n.homeInviteLinkCopied, icon: Symbols.link_rounded),
                     ),
                   ],
                 ),
@@ -243,13 +244,13 @@ class _FundPill extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Quỹ CLB Smashers Q7', style: AppText.small),
+                  Text(context.l10n.homeClubFund('Smashers Q7'), style: AppText.small),
                   CountWhenVisible(value: Canon.fundTotal, format: fmtMoney, style: _money(19)),
-                  Text('Khả dụng ${fmtInt(Canon.fundAvailable)} · tạm giữ ${fmtInt(Canon.fundHeld)}', style: AppText.small.copyWith(fontSize: 11, height: 1.5)),
+                  Text(context.l10n.homeFundAvailableHeld(fmtInt(Canon.fundAvailable), fmtInt(Canon.fundHeld)), style: AppText.small.copyWith(fontSize: 11, height: 1.5)),
                 ],
               ),
             ),
-            RallyButton(label: 'Nạp', icon: Symbols.qr_code_2_rounded, size: ButtonSize.sm, onPressed: onTopup),
+            RallyButton(label: context.l10n.homeTopUp, icon: Symbols.qr_code_2_rounded, size: ButtonSize.sm, onPressed: onTopup),
           ],
         ),
       );
@@ -264,15 +265,15 @@ class _QuickActions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final items = <(IconData, String, Color, Color, String)>[
-      (Symbols.add_circle_rounded, 'Tạo buổi', AppColors.ink900, AppColors.lime400, '/new/session'),
-      (Symbols.scoreboard_rounded, 'Ghi điểm', AppColors.lime100, AppColors.limeText, '/matches/tonight-1/live'),
-      (Symbols.map_rounded, 'Tìm sân', AppColors.court100, AppColors.court600, '/explore'),
-      (Symbols.payments_rounded, 'Nạp quỹ', AppColors.gold100, AppColors.goldText, '/clubs/smashers-q7/fund/topup'),
+      (Symbols.add_circle_rounded, context.l10n.homeQuickCreateSession, AppColors.ink900, AppColors.lime400, '/new/session'),
+      (Symbols.scoreboard_rounded, context.l10n.homeQuickScore, AppColors.lime100, AppColors.limeText, '/matches/tonight-1/live'),
+      (Symbols.map_rounded, context.l10n.homeQuickFindCourt, AppColors.court100, AppColors.court600, '/explore'),
+      (Symbols.payments_rounded, context.l10n.homeQuickTopUpFund, AppColors.gold100, AppColors.goldText, '/clubs/smashers-q7/fund/topup'),
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SectionHeader(title: 'Hành động nhanh'),
+        SectionHeader(title: context.l10n.homeQuickActions),
         Row(
           children: [
             for (var i = 0; i < items.length; i++) ...[
@@ -354,16 +355,16 @@ class _FormCard extends StatelessWidget {
         child: Column(
           children: [
             SectionHeader(
-                title: 'Phong độ tháng 11', icon: Symbols.insights_rounded, linkLabel: 'BXH', onLink: () => context.go('/clubs/smashers-q7/leaderboard')),
+                title: context.l10n.homeFormMonth(11), icon: Symbols.insights_rounded, linkLabel: context.l10n.homeLeaderboardShort, onLink: () => context.go('/clubs/smashers-q7/leaderboard')),
             Row(
               children: [
                 Expanded(
-                  child: _FormStat(value: 69, label: 'Tỷ lệ thắng', color: AppColors.court600, format: (v) => '${v.round()}%'),
+                  child: _FormStat(value: 69, label: context.l10n.homeWinRate, color: AppColors.court600, format: (v) => '${v.round()}%'),
                 ),
                 const SizedBox(width: 8),
-                const Expanded(child: _FormStat(value: 4, label: 'Chuỗi thắng', fire: true)),
+                Expanded(child: _FormStat(value: 4, label: context.l10n.homeWinStreak, fire: true)),
                 const SizedBox(width: 8),
-                const Expanded(child: _FormStat(value: 16, label: 'Trận')),
+                Expanded(child: _FormStat(value: 16, label: context.l10n.homeMatches)),
               ],
             ),
             const SizedBox(height: 12),
@@ -376,7 +377,7 @@ class _FormCard extends StatelessWidget {
                   style: AppText.small.copyWith(fontSize: 10.5, fontWeight: FontWeight.w600, height: 1.5),
                 ),
                 Text(
-                  'Hôm nay · 1.420',
+                  context.l10n.homeTodayElo('1.420'),
                   style: AppText.small.copyWith(fontSize: 10.5, fontWeight: FontWeight.w600, height: 1.5),
                 ),
               ],
@@ -396,7 +397,7 @@ class _MyClubs extends StatelessWidget {
           maxDeg: 6,
           borderRadius: AppRadius.card,
           child: RallyCard(
-            onTap: () => c.primary ? context.go('/clubs/${c.id}') : showRallyToast(context, '${c.name} — chuyển CLB ở bản sau'),
+            onTap: () => c.primary ? context.go('/clubs/${c.id}') : showRallyToast(context, context.l10n.homeSwitchClubSoon(c.name)),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -408,11 +409,11 @@ class _MyClubs extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(c.name, style: AppText.h3, maxLines: 1, overflow: TextOverflow.ellipsis),
-                          Text('Chủ nhiệm: ${c.chairman}', style: AppText.small),
+                          Text(context.l10n.homeChairman(c.chairman), style: AppText.small),
                         ],
                       ),
                     ),
-                    c.primary ? const RallyChip(label: 'CLB chính', tone: ChipTone.court) : const RallyChip(label: 'Cuối tuần'),
+                    c.primary ? RallyChip(label: context.l10n.homePrimaryClub, tone: ChipTone.court) : RallyChip(label: context.l10n.homeWeekend),
                   ],
                 ),
                 const SizedBox(height: 12),
@@ -426,7 +427,7 @@ class _MyClubs extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('Quỹ', style: AppText.small.copyWith(fontSize: 11, fontWeight: FontWeight.w600, height: 1.5)),
+                            Text(context.l10n.homeFund, style: AppText.small.copyWith(fontSize: 11, fontWeight: FontWeight.w600, height: 1.5)),
                             Text(
                               fmtMoney(c.fund),
                               style: _money(15, color: c.primary ? AppColors.court600 : AppColors.text, height: 1.5),
@@ -437,7 +438,7 @@ class _MyClubs extends StatelessWidget {
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
-                          Text('Lịch', style: AppText.small.copyWith(fontSize: 11, fontWeight: FontWeight.w600, height: 1.5)),
+                          Text(context.l10n.homeSchedule, style: AppText.small.copyWith(fontSize: 11, fontWeight: FontWeight.w600, height: 1.5)),
                           Text(c.schedule, style: AppText.label.copyWith(height: 1.5)),
                         ],
                       ),
@@ -449,9 +450,9 @@ class _MyClubs extends StatelessWidget {
                   children: [
                     const Icon(Symbols.person_rounded, size: 18, color: AppColors.muted),
                     const SizedBox(width: 4),
-                    Text('${c.members} thành viên', style: AppText.small),
+                    Text(context.l10n.homeMemberCount(c.members), style: AppText.small),
                     const Spacer(),
-                    Text('Vào CLB ›', style: AppText.smallStrong.copyWith(color: AppColors.court600)),
+                    Text(context.l10n.homeEnterClub, style: AppText.smallStrong.copyWith(color: AppColors.court600)),
                   ],
                 ),
               ],
@@ -468,7 +469,7 @@ class _MyClubs extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SectionHeader(title: 'CLB của tôi', icon: Symbols.groups_3_rounded, linkLabel: 'Tất cả (${clubs.length})', onLink: () => context.go('/clubs')),
+        SectionHeader(title: context.l10n.homeMyClubs, icon: Symbols.groups_3_rounded, linkLabel: context.l10n.homeAllCount(clubs.length), onLink: () => context.go('/clubs')),
         SizedBox(
           height: 182,
           child: OverflowBox(
@@ -501,7 +502,7 @@ class _MyClubs extends StatelessWidget {
                               const IconTile(icon: Symbols.group_add_rounded, bg: Colors.white, fg: AppColors.court600),
                               const SizedBox(height: 8),
                               Text(
-                                'Gia nhập\nCLB mới',
+                                context.l10n.homeJoinNewClub,
                                 style: AppText.label.copyWith(height: 16 / 13),
                                 textAlign: TextAlign.center,
                               ),
@@ -552,9 +553,9 @@ class _LastMatch extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SectionHeader(
-          title: 'Trận gần nhất',
+          title: context.l10n.homeLastMatch,
           icon: Symbols.history_rounded,
-          trailing: Text('Hôm qua · 20:45', style: AppText.small),
+          trailing: Text(context.l10n.homeYesterdayAt('20:45'), style: AppText.small),
         ),
         RallyCard(
           onTap: () => context.go('/clubs/smashers-q7/leaderboard'),
@@ -562,7 +563,7 @@ class _LastMatch extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  const RallyChip(label: 'Đôi nam · Xếp hạng', tone: ChipTone.court),
+                  RallyChip(label: context.l10n.homeMensDoublesRanked, tone: ChipTone.court),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text('Sân Thần Sơn', style: AppText.small, overflow: TextOverflow.ellipsis),
@@ -597,7 +598,7 @@ class _LastMatch extends StatelessWidget {
                           ),
                           Padding(
                             padding: const EdgeInsets.only(left: 12, top: 2),
-                            child: Text('THẮNG', style: AppText.micro.copyWith(color: AppColors.court600)),
+                            child: Text(context.l10n.homeWin, style: AppText.micro.copyWith(color: AppColors.court600)),
                           ),
                         ],
                       ),

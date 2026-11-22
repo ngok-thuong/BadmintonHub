@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/ui/ui.dart';
+import '../../../l10n/l10n.dart';
 import '../data/club_mock.dart';
 import 'widgets/club_controls.dart';
 import 'widgets/club_monogram.dart';
@@ -49,7 +50,7 @@ class _ClubJoinScreenState extends ConsumerState<ClubJoinScreen> {
     if (_msg.text.trim().isEmpty) {
       setState(() => _shake++);
       HapticFeedback.heavyImpact();
-      showRallyToast(context, 'Viết vài dòng giới thiệu để chủ nhiệm duyệt nhanh hơn', icon: Symbols.edit_rounded);
+      showRallyToast(context, context.l10n.clubJoinMessageRequired, icon: Symbols.edit_rounded);
       return;
     }
     FocusScope.of(context).unfocus();
@@ -58,11 +59,11 @@ class _ClubJoinScreenState extends ConsumerState<ClubJoinScreen> {
     if (!mounted) return;
     _busy = false;
     _set(_View.sent);
-    showRallyToast(context, 'Đã gửi yêu cầu tới ${_c!.name}', icon: Symbols.send_rounded);
+    showRallyToast(context, context.l10n.clubJoinSentToast(_c!.name), icon: Symbols.send_rounded);
   }
 
   void _withdraw() {
-    showRallyToast(context, 'Đã rút yêu cầu vào ${_c!.name}', icon: Symbols.undo_rounded);
+    showRallyToast(context, context.l10n.clubJoinWithdrawnToast(_c!.name), icon: Symbols.undo_rounded);
     _pendingSince = null;
     _set(_View.preview);
   }
@@ -72,7 +73,7 @@ class _ClubJoinScreenState extends ConsumerState<ClubJoinScreen> {
     await Future<void>.delayed(600.ms);
     if (!mounted) return;
     showClubConfetti(context, count: 120);
-    showRallyToast(context, 'Chào mừng bạn đến ${_c!.name}!', icon: Symbols.celebration_rounded);
+    showRallyToast(context, context.l10n.clubJoinWelcomeToast(_c!.name), icon: Symbols.celebration_rounded);
     setState(() {
       _busy = false;
       _joined = true;
@@ -89,7 +90,7 @@ class _ClubJoinScreenState extends ConsumerState<ClubJoinScreen> {
       // Material Symbols at wght 500 like the prototype's `.ms` (core icons default to 400).
       data: const IconThemeData(weight: 500),
       child: Scaffold(
-      appBar: RallyAppBar(kicker: 'smashclub.app/c/$_code', title: 'Lời mời vào CLB', showBack: true, onBack: () => context.canPop() ? context.pop() : context.go('/clubs')),
+      appBar: RallyAppBar(kicker: 'smashclub.app/c/$_code', title: context.l10n.clubJoinTitle, showBack: true, onBack: () => context.canPop() ? context.pop() : context.go('/clubs')),
       bottomNavigationBar: ActionBar(children: _bar()).animate(key: ValueKey('bar$_anim')).slideY(begin: .4, end: 0, duration: 450.ms, curve: AppMotion.spring).fadeIn(),
       body: ListView(
         key: ValueKey(_anim),
@@ -111,32 +112,32 @@ class _ClubJoinScreenState extends ConsumerState<ClubJoinScreen> {
             Expanded(
               child: _c!.mode == JoinMode.open
                   ? RallyButton(
-                      label: _joined ? 'Đã vào CLB' : (_busy ? 'Đang vào…' : 'Tham gia ngay'),
+                      label: _joined ? context.l10n.clubJoinJoined : (_busy ? context.l10n.clubJoinJoining : context.l10n.clubJoinJoinNow),
                       icon: _joined ? Symbols.check_circle_rounded : Symbols.bolt_rounded,
                       variant: ButtonVariant.lime,
                       size: ButtonSize.lg,
                       loading: _busy,
                       onPressed: _joined ? null : _join,
                     )
-                  : RallyButton(label: _busy ? 'Đang gửi…' : 'Gửi yêu cầu tham gia', icon: Symbols.send_rounded, size: ButtonSize.lg, loading: _busy, onPressed: _send),
+                  : RallyButton(label: _busy ? context.l10n.clubJoinSending : context.l10n.clubJoinSendRequest, icon: Symbols.send_rounded, size: ButtonSize.lg, loading: _busy, onPressed: _send),
             ),
           ],
         _View.sent => [
-            Expanded(child: RallyButton(label: 'Rút yêu cầu', icon: Symbols.undo_rounded, variant: ButtonVariant.dangerSoft, size: ButtonSize.lg, onPressed: _withdraw)),
-            Expanded(flex: 14, child: RallyButton(label: 'CLB của tôi', icon: Symbols.groups_rounded, variant: ButtonVariant.ink, size: ButtonSize.lg, onPressed: () => context.go('/clubs'))),
+            Expanded(child: RallyButton(label: context.l10n.clubJoinWithdraw, icon: Symbols.undo_rounded, variant: ButtonVariant.dangerSoft, size: ButtonSize.lg, onPressed: _withdraw)),
+            Expanded(flex: 14, child: RallyButton(label: context.l10n.clubJoinMyClubs, icon: Symbols.groups_rounded, variant: ButtonVariant.ink, size: ButtonSize.lg, onPressed: () => context.go('/clubs'))),
           ],
-        _View.member => [Expanded(child: RallyButton(label: 'Vào CLB', icon: Symbols.arrow_forward_rounded, size: ButtonSize.lg, onPressed: () => context.go('/clubs')))],
+        _View.member => [Expanded(child: RallyButton(label: context.l10n.clubJoinEnterClub, icon: Symbols.arrow_forward_rounded, size: ButtonSize.lg, onPressed: () => context.go('/clubs')))],
         _View.expired => [
             Expanded(
               child: RallyButton(
-                label: 'Nhắn chủ nhiệm',
+                label: context.l10n.clubJoinMessageOwner,
                 icon: Symbols.chat_rounded,
                 variant: ButtonVariant.ghost,
                 size: ButtonSize.lg,
-                onPressed: () => showRallyToast(context, 'Đã mở tin nhắn với chủ nhiệm', icon: Symbols.chat_rounded),
+                onPressed: () => showRallyToast(context, context.l10n.clubJoinOwnerChatOpened, icon: Symbols.chat_rounded),
               ),
             ),
-            Expanded(child: RallyButton(label: 'Tìm CLB khác', icon: Symbols.travel_explore_rounded, size: ButtonSize.lg, onPressed: () => context.push('/discover/clubs'))),
+            Expanded(child: RallyButton(label: context.l10n.clubJoinFindOtherClub, icon: Symbols.travel_explore_rounded, size: ButtonSize.lg, onPressed: () => context.push('/discover/clubs'))),
           ],
       };
 
@@ -150,9 +151,9 @@ class _ClubJoinScreenState extends ConsumerState<ClubJoinScreen> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Wrap(spacing: 6, runSpacing: 4, children: [
             c.mode == JoinMode.open
-                ? const ClubChip(label: 'Mở · vào ngay', icon: Symbols.lock_open_rounded, tone: ChipTone.lime)
-                : const ClubChip(label: 'Cần duyệt', icon: Symbols.how_to_reg_rounded, tone: ChipTone.glass),
-            ClubChip(label: 'Lập ${c.since}', tone: ChipTone.glass),
+                ? ClubChip(label: context.l10n.clubDiscoverOpenJoinNow, icon: Symbols.lock_open_rounded, tone: ChipTone.lime)
+                : ClubChip(label: context.l10n.clubJoinNeedsApproval, icon: Symbols.how_to_reg_rounded, tone: ChipTone.glass),
+            ClubChip(label: context.l10n.clubJoinFounded(c.since), tone: ChipTone.glass),
             ClubChip(label: _code, icon: Symbols.key_rounded, tone: ChipTone.glass),
           ]),
           const SizedBox(height: 12),
@@ -169,12 +170,12 @@ class _ClubJoinScreenState extends ConsumerState<ClubJoinScreen> {
           ]),
           const SizedBox(height: 16),
           Row(children: [
-            Expanded(child: ClubGlassStat(icon: Symbols.groups_rounded, label: 'Thành viên', value: CountUpText(value: c.members, style: AppText.num(22, color: Colors.white)))),
+            Expanded(child: ClubGlassStat(icon: Symbols.groups_rounded, label: context.l10n.commonMembers, value: CountUpText(value: c.members, style: AppText.num(22, color: Colors.white)))),
             const SizedBox(width: 8),
             Expanded(
               child: ClubGlassStat(
                 icon: Symbols.equalizer_rounded,
-                label: 'Elo trung bình',
+                label: context.l10n.clubDiscoverAvgElo,
                 value: Row(mainAxisSize: MainAxisSize.min, children: [
                   Text(fmtElo(c.elo), style: AppText.num(22, color: Colors.white)),
                   const SizedBox(width: 6),
@@ -188,43 +189,43 @@ class _ClubJoinScreenState extends ConsumerState<ClubJoinScreen> {
             Expanded(
               child: ClubGlassStat(
                 icon: Symbols.event_repeat_rounded,
-                label: 'Lịch chơi',
+                label: context.l10n.clubJoinSchedule,
                 value: Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
                   Text('${c.days.length}', style: AppText.num(22, color: Colors.white)),
                   const SizedBox(width: 4),
-                  Text('buổi/tuần', style: AppText.small.copyWith(fontWeight: FontWeight.w600, color: Colors.white60)),
+                  Text(context.l10n.clubJoinPerWeek, style: AppText.small.copyWith(fontWeight: FontWeight.w600, color: Colors.white60)),
                 ]),
               ),
             ),
             const SizedBox(width: 8),
-            Expanded(child: ClubGlassStat(icon: Symbols.payments_rounded, label: 'Quỹ tháng', value: Text(fmtMoney(c.fee), style: AppText.num(18, color: AppColors.lime400)))),
+            Expanded(child: ClubGlassStat(icon: Symbols.payments_rounded, label: context.l10n.clubJoinMonthlyFee, value: Text(fmtMoney(c.fee), style: AppText.num(18, color: AppColors.lime400)))),
           ]),
           const SizedBox(height: 12),
-          Semantics(label: 'Lịch cố định', child: ClubDayPills(days: c.days, limeOn: true)),
+          Semantics(label: context.l10n.clubCreateScheduleLabel, child: ClubDayPills(days: c.days, limeOn: true)),
         ]),
       ),
       ),
       RallyCard(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
         child: Column(children: [
-          _infoRow(const IconTile(icon: Symbols.stadium_rounded, bg: AppColors.court100, fg: AppColors.court600), 'Sân nhà', c.venue, c.address, divider: false),
+          _infoRow(const IconTile(icon: Symbols.stadium_rounded, bg: AppColors.court100, fg: AppColors.court600), context.l10n.clubCreateHomeVenueLabel, c.venue, c.address, divider: false),
           _infoRow(
             RallyAvatar(initials: c.ownerInitials, tint: c.ownerTint, me: c.ownerIsMe),
-            'Chủ nhiệm',
+            context.l10n.clubJoinOwner,
             c.ownerName,
             'Elo ${c.ownerElo}',
             trailing: RallyButton(
-              label: 'Nhắn',
+              label: context.l10n.clubJoinMessage,
               icon: Symbols.chat_rounded,
               variant: ButtonVariant.ghost,
               size: ButtonSize.sm,
-              onPressed: () => showRallyToast(context, 'Vào CLB để nhắn ${c.ownerName}, hoặc gửi lời nhắn kèm yêu cầu', icon: Symbols.chat_rounded),
+              onPressed: () => showRallyToast(context, context.l10n.clubJoinMessageOwnerHint(c.ownerName), icon: Symbols.chat_rounded),
             ),
           ),
         ]),
       ),
       Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        SectionHeader(title: 'Bài nổi bật', icon: Symbols.auto_awesome_rounded, trailing: Text('3 bài công khai', style: AppText.small)),
+        SectionHeader(title: context.l10n.clubJoinFeaturedPosts, icon: Symbols.auto_awesome_rounded, trailing: Text(context.l10n.clubJoinPublicPosts(3), style: AppText.small)),
         RallyCard(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
           child: Column(children: [for (var i = 0; i < c.posts.length; i++) _post(c.posts[i], i > 0)]),
@@ -233,14 +234,14 @@ class _ClubJoinScreenState extends ConsumerState<ClubJoinScreen> {
       ClubNote(
         icon: Symbols.lock_rounded,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Text.rich(TextSpan(children: [
-            TextSpan(text: 'Bạn đang xem '),
-            TextSpan(text: 'thông tin công khai', style: TextStyle(fontWeight: FontWeight.w700)),
-            TextSpan(text: '. Danh sách thành viên, số điện thoại và sổ quỹ chỉ hiện sau khi bạn vào CLB.'),
+          Text.rich(TextSpan(children: [
+            TextSpan(text: context.l10n.clubJoinPublicNotePrefix),
+            TextSpan(text: context.l10n.clubJoinPublicNoteBold, style: const TextStyle(fontWeight: FontWeight.w700)),
+            TextSpan(text: context.l10n.clubJoinPublicNoteTail),
           ])),
           const SizedBox(height: 6),
           Text.rich(TextSpan(style: const TextStyle(color: AppColors.muted), children: [
-            const TextSpan(text: 'CLB sẽ thấy: '),
+            TextSpan(text: context.l10n.clubJoinClubWillSee),
             const TextSpan(text: ClubMock.guestName, style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.ink900)),
             const TextSpan(text: ' · Elo '),
             TextSpan(text: fmtElo(ClubMock.guestElo), style: AppText.num(12.5)),
@@ -271,13 +272,13 @@ class _ClubJoinScreenState extends ConsumerState<ClubJoinScreen> {
 
   Widget _post(JoinPost p, bool divider) {
     final (icon, bg, fg, kind) = switch (p.kind) {
-      JoinPostKind.pin => (Symbols.campaign_rounded, const [AppColors.ink900, Color(0xFF1E2C66)], AppColors.lime400, 'Thông báo · ghim'),
-      JoinPostKind.video => (Symbols.play_arrow_rounded, const [AppColors.court600, AppColors.ink900], Colors.white, 'Khoảnh khắc'),
-      JoinPostKind.find => (Symbols.person_search_rounded, const [AppColors.lime100, AppColors.lime100], AppColors.limeText, 'Tìm kèo'),
-      JoinPostKind.qa => (Symbols.help_rounded, const [AppColors.gold100, AppColors.gold100], AppColors.goldText, 'Hỏi đáp'),
+      JoinPostKind.pin => (Symbols.campaign_rounded, const [AppColors.ink900, Color(0xFF1E2C66)], AppColors.lime400, context.l10n.clubJoinPostPinned),
+      JoinPostKind.video => (Symbols.play_arrow_rounded, const [AppColors.court600, AppColors.ink900], Colors.white, context.l10n.clubJoinPostMoment),
+      JoinPostKind.find => (Symbols.person_search_rounded, const [AppColors.lime100, AppColors.lime100], AppColors.limeText, context.l10n.clubJoinPostFindGame),
+      JoinPostKind.qa => (Symbols.help_rounded, const [AppColors.gold100, AppColors.gold100], AppColors.goldText, context.l10n.clubJoinPostQa),
     };
     return InkWell(
-      onTap: () => showRallyToast(context, 'Vào CLB để xem đầy đủ bài viết và bình luận', icon: Symbols.lock_rounded),
+      onTap: () => showRallyToast(context, context.l10n.clubJoinPostLocked, icon: Symbols.lock_rounded),
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 12),
         decoration: BoxDecoration(border: divider ? const Border(top: BorderSide(color: AppColors.ink100)) : null),
@@ -310,13 +311,13 @@ class _ClubJoinScreenState extends ConsumerState<ClubJoinScreen> {
             const SizedBox(width: 8),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('Gửi yêu cầu tham gia', style: AppText.h3),
-                Text('CLB ở chế độ Duyệt · ${c.expiry.toLowerCase()}', style: AppText.small),
+                Text(context.l10n.clubJoinSendRequest, style: AppText.h3),
+                Text(context.l10n.clubJoinApproveModeExpiry(c.expiry.toLowerCase()), style: AppText.small),
               ]),
             ),
           ]),
           const SizedBox(height: 14),
-          ClubFieldLabel('Lời nhắn', trailing: Text('${_msg.text.length}/200', style: AppText.num(11, weight: FontWeight.w600, color: AppColors.muted))),
+          ClubFieldLabel(context.l10n.clubJoinMessageLabel, trailing: Text('${_msg.text.length}/200', style: AppText.num(11, weight: FontWeight.w600, color: AppColors.muted))),
           ClubShake(
             trigger: _shake,
             child: TextField(
@@ -325,18 +326,18 @@ class _ClubJoinScreenState extends ConsumerState<ClubJoinScreen> {
               minLines: 3,
               maxLines: 5,
               onChanged: (_) => setState(() {}),
-              decoration: const InputDecoration(hintText: 'Giới thiệu ngắn: bạn chơi bao lâu, hay đánh đôi hay đơn…', counterText: ''),
+              decoration: InputDecoration(hintText: context.l10n.clubJoinMessageHint, counterText: ''),
             ),
           ),
           const SizedBox(height: 14),
-          const ClubFieldLabel('Bạn thường chơi được những buổi nào?'),
+          ClubFieldLabel(context.l10n.clubJoinQuestionDays),
           Wrap(spacing: 8, runSpacing: 8, children: [
             for (final d in c.days.entries)
               RallyChoiceChip(label: '${d.key} · ${d.value}', selected: _q1.contains(d.key), onTap: () => setState(() => _q1.contains(d.key) ? _q1.remove(d.key) : _q1.add(d.key))),
           ]),
           const SizedBox(height: 14),
-          const ClubFieldLabel('Bạn biết CLB qua ai?', hint: 'không bắt buộc'),
-          TextField(controller: _q2, decoration: const InputDecoration(hintText: 'VD: Bích Phương')),
+          ClubFieldLabel(context.l10n.clubJoinQuestionReferrer, hint: context.l10n.clubJoinOptionalLower),
+          TextField(controller: _q2, decoration: InputDecoration(hintText: context.l10n.clubJoinReferrerHint)),
         ]),
       );
 
@@ -358,19 +359,19 @@ class _ClubJoinScreenState extends ConsumerState<ClubJoinScreen> {
             ),
           ),
           const SizedBox(height: 12),
-          Text('Đã gửi yêu cầu', style: AppText.h1),
+          Text(context.l10n.clubDiscoverRequestSent, style: AppText.h1),
           const SizedBox(height: 4),
-          Text.rich(TextSpan(style: AppText.small, children: [const TextSpan(text: 'tới '), TextSpan(text: c.name, style: AppText.smallStrong)]), textAlign: TextAlign.center),
+          Text.rich(TextSpan(style: AppText.small, children: [TextSpan(text: context.l10n.clubJoinToPrefix), TextSpan(text: c.name, style: AppText.smallStrong)]), textAlign: TextAlign.center),
           const SizedBox(height: 12),
-          const ClubChip(label: 'Đang chờ duyệt', icon: Symbols.hourglass_top_rounded, tone: ChipTone.gold),
+          ClubChip(label: context.l10n.clubJoinAwaitingApproval, icon: Symbols.hourglass_top_rounded, tone: ChipTone.gold),
         ]),
       ),
       RallyCard(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           _JoinTimeline(steps: [
-            (_Step.done, 'Gửi yêu cầu', viaSearch ? '$_pendingSince · qua tìm kiếm' : 'Hôm nay 19/11/2026 · qua mã $_code'),
-            (_Step.now, 'Chờ duyệt', '${c.ownerName} (Chủ nhiệm) hoặc người có quyền duyệt sẽ xem lời nhắn của bạn'),
-            (_Step.todo, 'Vào CLB', 'Nhận vai trò Thành viên, lịch buổi và xem quỹ ở chế độ chỉ đọc'),
+            (_Step.done, context.l10n.clubJoinStepSend, viaSearch ? context.l10n.clubJoinViaSearch(_pendingSince!) : context.l10n.clubJoinViaCode('19/11/2026', _code)),
+            (_Step.now, context.l10n.commonPendingApproval, context.l10n.clubJoinStepWaitDesc(c.ownerName)),
+            (_Step.todo, context.l10n.clubJoinEnterClub, context.l10n.clubJoinStepEnterDesc),
           ]),
           const SizedBox(height: 16),
           RallyCard(
@@ -380,7 +381,7 @@ class _ClubJoinScreenState extends ConsumerState<ClubJoinScreen> {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Yêu cầu tự hết hạn sau 14 ngày (${viaSearch ? '01/12/2026' : '03/12/2026'}). Mỗi CLB bạn chỉ có 1 yêu cầu đang chờ.',
+                  context.l10n.clubJoinExpiryNote(viaSearch ? '01/12/2026' : '03/12/2026'),
                   style: AppText.body.copyWith(fontSize: 12, color: AppColors.ink700),
                 ),
               ),
@@ -400,14 +401,14 @@ class _ClubJoinScreenState extends ConsumerState<ClubJoinScreen> {
         child: Column(children: [
           ClubMonogram(text: c.mono, palette: c.palette, size: 68).animate().scaleXY(begin: .5, end: 1, duration: 600.ms, curve: AppMotion.spring),
           const SizedBox(height: 16),
-          Text('Bạn đã là thành viên', style: AppText.h1, textAlign: TextAlign.center),
+          Text(context.l10n.clubJoinAlreadyMember, style: AppText.h1, textAlign: TextAlign.center),
           const SizedBox(height: 4),
-          Text.rich(TextSpan(style: AppText.small, children: [const TextSpan(text: 'của '), TextSpan(text: c.name, style: AppText.smallStrong)])),
+          Text.rich(TextSpan(style: AppText.small, children: [TextSpan(text: context.l10n.clubJoinOfPrefix), TextSpan(text: c.name, style: AppText.smallStrong)])),
           const SizedBox(height: 16),
           Row(children: [
-            Expanded(child: _soft('Vai trò', 'Ban chuyên môn')),
+            Expanded(child: _soft(context.l10n.clubJoinRole, 'Ban chuyên môn')),
             const SizedBox(width: 8),
-            Expanded(child: _soft('Buổi tới', 'Tối nay 19:30')),
+            Expanded(child: _soft(context.l10n.clubJoinNextSession, 'Tối nay 19:30')),
           ]),
         ]),
       ),
@@ -447,18 +448,18 @@ class _ClubJoinScreenState extends ConsumerState<ClubJoinScreen> {
             ]),
           ),
           const SizedBox(height: 24),
-          Text(invalid ? 'Không tìm thấy mã' : 'Mã mời đã hết hạn', style: AppText.h1, textAlign: TextAlign.center),
+          Text(invalid ? context.l10n.clubJoinCodeNotFound : context.l10n.clubJoinCodeExpired, style: AppText.h1, textAlign: TextAlign.center),
           const SizedBox(height: 8),
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 310),
             child: Text.rich(
               TextSpan(style: AppText.body.copyWith(fontSize: 13.5, color: AppColors.muted), children: [
-                const TextSpan(text: 'Mã '),
+                TextSpan(text: context.l10n.clubJoinCodePrefix),
                 TextSpan(text: _code, style: AppText.num(13.5)),
                 TextSpan(
                   text: invalid
-                      ? ' không đúng hoặc đã bị huỷ. Kiểm tra lại 6 ký tự, hoặc nhờ người mời gửi lại link.'
-                      : ' đã hết hạn hoặc vừa được chủ nhiệm thay bằng mã mới. Đừng lo, nhắn chủ nhiệm để xin mã mới nhé.',
+                      ? context.l10n.clubJoinCodeInvalidTail
+                      : context.l10n.clubJoinCodeExpiredTail,
                 ),
               ]),
               textAlign: TextAlign.center,
@@ -472,15 +473,15 @@ class _ClubJoinScreenState extends ConsumerState<ClubJoinScreen> {
           RallyListRow(
             divider: false,
             leading: const IconTile(icon: Symbols.qr_code_scanner_rounded, bg: AppColors.lime100, fg: AppColors.limeText),
-            title: 'Quét mã khác',
-            subtitle: 'Hoặc nhập mã 6 ký tự',
+            title: context.l10n.clubJoinScanOther,
+            subtitle: context.l10n.clubJoinScanOtherSub,
             trailing: const Icon(Symbols.chevron_right_rounded, color: AppColors.ink300),
             onTap: () => context.push('/scan'),
           ),
           RallyListRow(
             leading: const IconTile(icon: Symbols.travel_explore_rounded, bg: AppColors.court100, fg: AppColors.court600),
-            title: 'Tìm CLB khác',
-            subtitle: 'Gần bạn, cùng trình độ',
+            title: context.l10n.clubJoinFindOtherClub,
+            subtitle: context.l10n.clubJoinFindOtherSub,
             trailing: const Icon(Symbols.chevron_right_rounded, color: AppColors.ink300),
             onTap: () => context.push('/discover/clubs'),
           ),

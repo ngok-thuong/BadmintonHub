@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/ui/ui.dart';
 import '../../data/fund_mock.dart';
+import '../../../../l10n/l10n.dart';
 
 /// 6-month income/expense bar chart. Bars grow one after another (90ms stagger, spring);
 /// tapping a month selects it.
@@ -143,7 +144,7 @@ class ExpenseDonut extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text('1,64tr', style: AppText.num(17)),
-            Text('tổng chi', style: AppText.small.copyWith(fontSize: 10.5, fontWeight: FontWeight.w600)),
+            Text(context.l10n.fundTotalSpent, style: AppText.small.copyWith(fontSize: 10.5, fontWeight: FontWeight.w600)),
           ],
         ),
       ),

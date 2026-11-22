@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/ui/ui.dart';
+import '../../../../l10n/l10n.dart';
 import '../../data/profile_mock.dart';
 
 /// Lime progress ring around the avatar (`.ring-wrap`): r=50/112, stroke 8, lime glow; draws in to [value]
@@ -18,7 +19,7 @@ class EloRing extends StatelessWidget {
   Widget build(BuildContext context) {
     final reduced = MediaQuery.disableAnimationsOf(context);
     return Semantics(
-      label: 'Tiến độ lên hạng tiếp theo: ${fmtPercent(value)}',
+      label: context.l10n.profileRankProgressSemantics(fmtPercent(value)),
       child: SizedBox(
         width: size,
         height: size,
@@ -221,7 +222,7 @@ class _FlipBadgeState extends State<FlipBadge> {
     final lean = _hover && !_flipped;
     return Semantics(
       button: true,
-      label: 'Huy hiệu ${b.title}${b.locked ? ' (chưa mở)' : ''}',
+      label: b.locked ? context.l10n.profileBadgeSemanticsLocked(b.title) : context.l10n.profileBadgeSemantics(b.title),
       child: FocusableActionDetector(
         mouseCursor: SystemMouseCursors.click,
         onShowHoverHighlight: (v) => setState(() => _hover = v),

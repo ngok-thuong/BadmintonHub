@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../../../core/ui/ui.dart';
+import '../../../../l10n/l10n.dart';
 
 class InviteQr extends StatefulWidget {
   const InviteQr({super.key, required this.data, this.size = 216, this.scan = true});
@@ -30,7 +31,7 @@ class _InviteQrState extends State<InviteQr> with SingleTickerProviderStateMixin
     final s = widget.size;
     const pad = 14.0;
     return Semantics(
-      label: 'Mã QR ${widget.data}',
+      label: context.l10n.sessionsWidgetsQrSemantics(widget.data),
       image: true,
       child: Container(
         width: s + pad * 2,

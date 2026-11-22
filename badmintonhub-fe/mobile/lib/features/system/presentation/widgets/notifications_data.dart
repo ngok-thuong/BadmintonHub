@@ -2,11 +2,17 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/ui/ui.dart';
+import 'package:badminton_hub/l10n/l10n.dart';
 
 enum NotifCat { all, match, fund, club }
 
 extension NotifCatLabel on NotifCat {
-  String get label => switch (this) { NotifCat.all => 'Tất cả', NotifCat.match => 'Buổi & trận', NotifCat.fund => 'Quỹ', NotifCat.club => 'CLB' };
+  String label(AppLocalizations l) => switch (this) {
+        NotifCat.all => l.commonAll,
+        NotifCat.match => l.notificationsCatMatch,
+        NotifCat.fund => l.notificationsCatFund,
+        NotifCat.club => l.notificationsCatClub,
+      };
 }
 
 enum NotifAccent { normal, urgent, warn }
@@ -21,6 +27,15 @@ const notifToday = NotifGroup('Hôm nay', 'Thứ Năm · 19/11/2026');
 const notifYesterday = NotifGroup('Hôm qua', '18/11');
 const notifWeek = NotifGroup('Tuần này');
 const notifGroups = [notifToday, notifYesterday, notifWeek];
+
+/// Localized header for the mock groups (the `title` strings above stay as sample data).
+String notifGroupTitle(AppLocalizations l, NotifGroup g) => identical(g, notifToday)
+    ? l.notificationsGroupToday
+    : identical(g, notifYesterday)
+        ? l.notificationsGroupYesterday
+        : identical(g, notifWeek)
+            ? l.notificationsGroupWeek
+            : g.title;
 
 class NotifItem {
   const NotifItem({

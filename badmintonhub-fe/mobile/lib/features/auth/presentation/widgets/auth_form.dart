@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/ui/ui.dart';
+import '../../../../l10n/l10n.dart';
 
 /// Light page with back button + title; keeps keyboard from covering the form.
 class AuthScaffold extends StatelessWidget {
@@ -128,7 +129,7 @@ class _AuthFieldState extends State<AuthField> {
           ),
           if (widget.obscure)
             IconButton(
-              tooltip: _hidden ? 'Hiện mật khẩu' : 'Ẩn mật khẩu',
+              tooltip: _hidden ? context.l10n.authShowPassword : context.l10n.authHidePassword,
               onPressed: () => setState(() => _hidden = !_hidden),
               icon: Icon(_hidden ? Symbols.visibility_rounded : Symbols.visibility_off_rounded, size: 20, color: AppColors.muted),
             ),
@@ -164,5 +165,5 @@ class AuthErrorBanner extends StatelessWidget {
 }
 
 final _emailRe = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]{2,}$');
-String? validateEmail(String v) => _emailRe.hasMatch(v.trim()) ? null : 'Email không hợp lệ';
-String? validatePassword(String v) => v.length >= 8 ? null : 'Mật khẩu tối thiểu 8 ký tự';
+String? validateEmail(AppLocalizations l, String v) => _emailRe.hasMatch(v.trim()) ? null : l.authEmailInvalid;
+String? validatePassword(AppLocalizations l, String v) => v.length >= 8 ? null : l.authPasswordMin;

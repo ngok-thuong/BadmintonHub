@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/ui/ui.dart';
 import '../../data/explore_mock.dart';
+import '../../../../l10n/l10n.dart';
 
 /// Selected range on one court: slots a…b inclusive.
 typedef SlotSel = ({int c, int a, int b});
@@ -40,9 +41,9 @@ class ExploreDateStrip extends StatelessWidget {
                   boxShadow: on ? const [BoxShadow(color: Color(0x990B1026), blurRadius: 22, spreadRadius: -10, offset: Offset(0, 10))] : null,
                 ),
                 child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  Text(k == 0 ? 'Hôm nay' : fmtWeekdayShort(days[k]), style: AppText.smallStrong.copyWith(fontSize: 10.5, color: on ? Colors.white60 : AppColors.muted)),
+                  Text(k == 0 ? context.l10n.commonToday : fmtWeekdayShort(days[k]), style: AppText.smallStrong.copyWith(fontSize: 10.5, color: on ? Colors.white60 : AppColors.muted)),
                   Text('${days[k].day}', style: AppText.num(20, color: on ? Colors.white : AppColors.ink900, height: 1.2)),
-                  Text('${freeCounts[k]} ô trống', style: AppText.smallStrong.copyWith(fontSize: 10, color: on ? AppColors.lime400 : AppColors.limeText)),
+                  Text(context.l10n.venueFreeCells(freeCounts[k]), style: AppText.smallStrong.copyWith(fontSize: 10, color: on ? AppColors.lime400 : AppColors.limeText)),
                 ]),
               ),
             );
@@ -118,7 +119,7 @@ class _ExploreSlotTimelineState extends State<ExploreSlotTimeline> {
             child: Row(children: [
               const Icon(Symbols.groups_rounded, size: 14, color: Colors.white),
               const SizedBox(width: 4),
-              Expanded(child: Text('Smashers Q7 · giữ cố định', maxLines: 1, overflow: TextOverflow.clip, softWrap: false, style: AppText.smallStrong.copyWith(fontSize: 10.5, color: Colors.white))),
+              Expanded(child: Text(context.l10n.venueClubFixedHold('Smashers Q7'), maxLines: 1, overflow: TextOverflow.clip, softWrap: false, style: AppText.smallStrong.copyWith(fontSize: 10.5, color: Colors.white))),
             ]),
           ));
           i += span - 1;
@@ -130,7 +131,7 @@ class _ExploreSlotTimelineState extends State<ExploreSlotTimeline> {
             peak: g.isPeak(i),
             booked: st == SlotState.booked,
             selected: _isSel(c, i),
-            label: 'Sân ${c + 1} ${SlotGrid.time(SlotGrid.minuteOf(i))}',
+            label: context.l10n.venueCourtSlotLabel(c + 1, SlotGrid.time(SlotGrid.minuteOf(i))),
             onTap: st == SlotState.free ? () => widget.onTap(c, i) : null,
           ),
         ));
@@ -146,7 +147,7 @@ class _ExploreSlotTimelineState extends State<ExploreSlotTimeline> {
           margin: const EdgeInsets.only(top: _gap),
           alignment: Alignment.centerLeft,
           child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Sân ${c + 1}', style: AppText.smallStrong.copyWith(fontSize: 12.5, fontWeight: FontWeight.w800, height: 1.2)),
+            Text(context.l10n.venueCourtN(c + 1), style: AppText.smallStrong.copyWith(fontSize: 12.5, fontWeight: FontWeight.w800, height: 1.2)),
             Text(c < 4 ? 'PVC' : 'Gần quạt', style: AppText.small.copyWith(fontSize: 10, fontWeight: FontWeight.w600, height: 1.2)),
           ]),
         ),
@@ -275,17 +276,17 @@ class ExploreSlotLegend extends StatelessWidget {
         ]);
     BoxDecoration box(Color c, [Color? border]) => BoxDecoration(color: c, borderRadius: BorderRadius.circular(5), border: border == null ? null : Border.all(color: border, width: 1.5));
     return Wrap(spacing: 14, runSpacing: 10, children: [
-      item(DecoratedBox(decoration: box(Colors.white, AppColors.line)), 'Trống'),
-      item(DecoratedBox(decoration: box(const Color(0xFFFFF8E1), const Color(0xFFFFE08A))), 'Cao điểm'),
-      item(Container(decoration: box(const Color(0xFFF3F4F8)), clipBehavior: Clip.antiAlias, child: const CustomPaint(painter: _HatchPainter())), 'Đã đặt'),
-      item(DecoratedBox(decoration: box(AppColors.court600)), 'CLB giữ'),
+      item(DecoratedBox(decoration: box(Colors.white, AppColors.line)), context.l10n.venueLegendFree),
+      item(DecoratedBox(decoration: box(const Color(0xFFFFF8E1), const Color(0xFFFFE08A))), context.l10n.venueLegendPeak),
+      item(Container(decoration: box(const Color(0xFFF3F4F8)), clipBehavior: Clip.antiAlias, child: const CustomPaint(painter: _HatchPainter())), context.l10n.venueLegendBooked),
+      item(DecoratedBox(decoration: box(AppColors.court600)), context.l10n.venueLegendClubHeld),
       item(
         Container(
           decoration: box(AppColors.ink900),
           alignment: Alignment.center,
           child: Container(width: 6, height: 6, decoration: BoxDecoration(color: AppColors.lime400, borderRadius: BorderRadius.circular(2))),
         ),
-        'Đang chọn',
+        context.l10n.venueLegendSelected,
       ),
     ]);
   }

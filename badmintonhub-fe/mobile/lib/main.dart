@@ -8,6 +8,7 @@ import 'core/router/app_router.dart';
 import 'core/ui/platform.dart';
 import 'core/ui/theme.dart';
 import 'core/ui/tokens.dart';
+import 'l10n/l10n.dart';
 
 void main() {
   // Fonts ship in assets/google_fonts → no network fetch, no Roboto flash on first paint.
@@ -27,8 +28,11 @@ class SmashClubApp extends ConsumerWidget {
       debugShowCheckedModeBanner: false,
       theme: buildRallyTheme(platform: platform),
       locale: const Locale('vi'),
-      supportedLocales: const [Locale('vi'), Locale('en')],
+      supportedLocales: AppLocalizations.supportedLocales,
+      // material_ui / cupertino_ui ship their own Global*Localizations, so list them explicitly instead of
+      // AppLocalizations.localizationsDelegates (which points at flutter_localizations' Material/Cupertino ones).
       localizationsDelegates: const [
+        AppLocalizations.delegate,
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,

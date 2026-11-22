@@ -12,6 +12,7 @@ import '../data/explore_mock.dart';
 import 'widgets/explore_court_hero.dart';
 import 'widgets/explore_slot_timeline.dart';
 import 'widgets/explore_venue_card.dart' show fmtKm, fmtRating;
+import '../../../l10n/l10n.dart';
 
 class VenueDetailScreen extends ConsumerStatefulWidget {
   const VenueDetailScreen({super.key, required this.id});
@@ -78,10 +79,10 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
       next = (c: c, a: i, b: i);
     }
     setState(() => _sel = next);
-    if (capped) showRallyToast(context, 'Tối đa 3 giờ cho một lần chọn', icon: Symbols.info_rounded);
+    if (capped) showRallyToast(context, context.l10n.venueMaxThreeHours, icon: Symbols.info_rounded);
   }
 
-  String _dayName(int k) => k == 0 ? 'Hôm nay' : fmtWeekdayShort(SlotGrid.days[k]);
+  String _dayName(int k) => k == 0 ? context.l10n.commonToday : fmtWeekdayShort(SlotGrid.days[k]);
 
   @override
   Widget build(BuildContext context) {
@@ -94,7 +95,8 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
     // Selection summary
     final s = _sel;
     var total = 0, peakSlots = 0;
-    String label = 'Chưa chọn khung giờ', sub = 'Chạm ô trống, chạm ô liền kề để kéo dài';
+    final l = context.l10n;
+    String label = l.venueNoSlotSelected, sub = l.venueNoSlotHint;
     if (s != null) {
       for (var i = s.a; i <= s.b; i++) {
         total += _slots.price(i);
@@ -104,8 +106,8 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
       final hrs = (to - from) / 60;
       final hrsText = hrs == hrs.roundToDouble() ? '${hrs.round()}' : hrs.toString().replaceAll('.', ',');
       final d = SlotGrid.days[_day];
-      label = 'Sân ${s.c + 1} · ${SlotGrid.time(from)} – ${SlotGrid.time(to)}';
-      sub = '${_dayName(_day)} ${d.day}/${d.month} · $hrsText giờ${peakSlots > 0 ? ' · ${peakSlots * 30} phút cao điểm' : ''}';
+      label = l.venueSelLabel(s.c + 1, SlotGrid.time(from), SlotGrid.time(to));
+      sub = '${l.venueSelSub(_dayName(_day), '${d.day}/${d.month}', hrsText)}${peakSlots > 0 ? l.venueSelPeak(peakSlots * 30) : ''}';
     }
 
     final sections = <Widget>[
@@ -113,7 +115,7 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
         courts: v.courts,
         rating: fmtRating(v.rating),
         reviews: v.reviews,
-        onPhotos: () => showRallyToast(context, 'Thư viện ảnh của sân sẽ có ở bản sau', icon: Symbols.photo_library_rounded),
+        onPhotos: () => showRallyToast(context, l.venuePhotosSoon, icon: Symbols.photo_library_rounded),
       ),
       RallyCard(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -126,7 +128,7 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
               child: Text.rich(TextSpan(style: AppText.small, children: [
                 TextSpan(text: '${v.address}, TP.HCM · '),
                 TextSpan(text: fmtKm(v.distanceKm), style: AppText.num(12, color: AppColors.ink900)),
-                TextSpan(text: ' · ~${(v.distanceKm * 3.3).round().clamp(2, 60)} phút xe máy'),
+                TextSpan(text: l.venueMotorbikeMinutes((v.distanceKm * 3.3).round().clamp(2, 60))),
               ])),
             ),
           ]),
@@ -134,21 +136,21 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
           Row(children: [
             Expanded(
               child: RallyButton(
-                label: 'Chỉ đường',
+                label: l.venueDirections,
                 icon: Symbols.directions_rounded,
                 variant: ButtonVariant.ghost,
                 size: ButtonSize.sm,
-                onPressed: () => showRallyToast(context, 'Mở chỉ đường tới ${v.address.split(',').first}', icon: Symbols.directions_rounded),
+                onPressed: () => showRallyToast(context, l.venueDirectionsToast(v.address.split(',').first), icon: Symbols.directions_rounded),
               ),
             ),
             const SizedBox(width: 8),
             Expanded(
               child: RallyButton(
-                label: 'Gọi sân',
+                label: l.venueCall,
                 icon: Symbols.call_rounded,
                 variant: ButtonVariant.ghost,
                 size: ButtonSize.sm,
-                onPressed: () => showRallyToast(context, 'Gọi quản lý ${v.name.replaceFirst('Sân Cầu Lông ', 'Sân ')}', icon: Symbols.call_rounded),
+                onPressed: () => showRallyToast(context, l.venueCallToast(v.name.replaceFirst('Sân Cầu Lông ', 'Sân ')), icon: Symbols.call_rounded),
               ),
             ),
           ]),
@@ -159,9 +161,9 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
             defaultVerticalAlignment: TableCellVerticalAlignment.intrinsicHeight,
             children: [
               TableRow(children: [
-                _PriceTile(kicker: 'GIỜ THƯỜNG', price: v.priceNormal, hours: '05:00–$peakA · $peakB–23:00'),
+                _PriceTile(kicker: l.venuePriceNormal, price: v.priceNormal, hours: '05:00–$peakA · $peakB–23:00'),
                 const SizedBox(),
-                _PriceTile(kicker: 'CAO ĐIỂM', price: v.pricePeak, hours: '$peakA – $peakB', peak: true),
+                _PriceTile(kicker: l.venuePricePeak, price: v.pricePeak, hours: '$peakA – $peakB', peak: true),
               ]),
             ],
           ),
@@ -174,11 +176,16 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
               const SizedBox(width: 10),
               Expanded(
                 child: Text.rich(TextSpan(style: AppText.small.copyWith(color: AppColors.ink900, height: 1.4), children: [
-                  TextSpan(text: 'CLB giữ sân cố định giảm 10%.', style: AppText.smallStrong),
+                  TextSpan(text: l.venueFixedDiscount, style: AppText.smallStrong),
                   TextSpan(
                     text: _isHome
-                        ? ' ${Canon.smashers.name} đang giữ ${session.courts}, ${fmtTimeRange(session.start, session.end).replaceAll(' – ', '–')} các tối ${Canon.smashers.schedule}.'
-                        : ' Áp dụng khi CLB đặt cùng sân, cùng khung giờ hằng tuần.',
+                        ? l.venueClubHolding(
+                            Canon.smashers.name,
+                            session.courts,
+                            fmtTimeRange(session.start, session.end).replaceAll(' – ', '–'),
+                            Canon.smashers.schedule,
+                          )
+                        : l.venueFixedDiscountRule,
                   ),
                 ])),
               ),
@@ -188,7 +195,7 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
       ),
       const _Amenities(),
       Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        SectionHeader(title: 'Chọn khung giờ', icon: Symbols.calendar_month_rounded, trailing: Text('mỗi ô 30 phút', style: AppText.small)),
+        SectionHeader(title: l.venuePickSlot, icon: Symbols.calendar_month_rounded, trailing: Text(l.venueCellIs30Min, style: AppText.small)),
         ExploreDateStrip(days: SlotGrid.days, freeCounts: _free, selected: _day, onSelect: _pickDay),
         const SizedBox(height: 10),
         ExploreSlotTimeline(slotGrid: _slots, grid: _grid, sel: _sel, day: _day, onTap: _tapCell),
@@ -198,12 +205,12 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const Padding(padding: EdgeInsets.only(top: 1), child: Icon(Symbols.info_rounded, size: 15, color: AppColors.muted)),
           const SizedBox(width: 6),
-          Expanded(child: Text('SmashClub không thu tiền sân. Bạn tạo buổi, CLB thanh toán trực tiếp cho sân và ghi sổ vào quỹ.', style: AppText.small.copyWith(height: 1.4))),
+          Expanded(child: Text(l.venueNoCourtFee, style: AppText.small.copyWith(height: 1.4))),
         ]),
       ]),
       if (_isHome)
         Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          SectionHeader(title: 'Kèo tại sân này', icon: Symbols.bolt_rounded, linkLabel: 'Tất cả', onLink: () => context.canPop() ? context.pop() : context.go('/explore')),
+          SectionHeader(title: l.venueSessionsHere, icon: Symbols.bolt_rounded, linkLabel: l.commonAll, onLink: () => context.canPop() ? context.pop() : context.go('/explore')),
           _VenueSessionCard(session: session),
         ]),
       _Reviews(venue: v, reviews: reviews),
@@ -211,16 +218,16 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
 
     return RallyPage(
       appBar: RallyAppBar(
-        kicker: 'Chi tiết sân · ${district.replaceAll('Quận ', 'Q')}',
+        kicker: l.venueKicker(district.replaceAll('Quận ', 'Q')),
         title: v.name,
         showBack: true,
         onBack: () => context.canPop() ? context.pop() : context.go('/explore'),
         actions: [
           IconButton(
-            tooltip: _saved ? 'Bỏ lưu sân' : 'Lưu sân',
+            tooltip: _saved ? l.venueUnsave : l.venueSave,
             onPressed: () {
               setState(() => _saved = !_saved);
-              showRallyToast(context, _saved ? 'Đã lưu ${v.name.replaceFirst('Sân Cầu Lông ', 'Sân ')}' : 'Đã bỏ lưu', icon: Symbols.bookmark_rounded);
+              showRallyToast(context, _saved ? l.venueSavedToast(v.name.replaceFirst('Sân Cầu Lông ', 'Sân ')) : l.venueUnsavedToast, icon: Symbols.bookmark_rounded);
             },
             icon: Icon(Symbols.bookmark_rounded, size: 22, fill: _saved ? 1 : 0, color: _saved ? AppColors.court600 : AppColors.ink900)
                 .animate(key: ValueKey(_saved))
@@ -230,8 +237,8 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
           ),
           RallyIconButton(
             icon: Symbols.ios_share_rounded,
-            tooltip: 'Chia sẻ',
-            onPressed: () => showRallyToast(context, 'Đã sao chép liên kết sân', icon: Symbols.link_rounded),
+            tooltip: l.commonShare,
+            onPressed: () => showRallyToast(context, l.venueLinkCopied, icon: Symbols.link_rounded),
           ),
         ],
       ),
@@ -276,7 +283,11 @@ class _Amenities extends StatelessWidget {
   ];
   @override
   Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        SectionHeader(title: 'Tiện ích', icon: Symbols.verified_rounded, trailing: Text('${_items.length} tiện ích', style: AppText.small)),
+        SectionHeader(
+          title: context.l10n.venueAmenities,
+          icon: Symbols.verified_rounded,
+          trailing: Text(context.l10n.venueAmenitiesCount(_items.length), style: AppText.small),
+        ),
         GridView.count(
           crossAxisCount: 3,
           shrinkWrap: true,
@@ -309,11 +320,11 @@ class _VenueSessionCard extends StatelessWidget {
       onTap: () => context.go('/sessions/${session.id}'),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          const RallyChip(label: 'TỐI NAY', tone: ChipTone.stripe),
+          RallyChip(label: context.l10n.exploreTonightChip, tone: ChipTone.stripe),
           const SizedBox(width: 6),
           const RallyChip(label: 'Smashers Q7', tone: ChipTone.court),
           const Spacer(),
-          RallyChip(label: 'Còn ${session.capacity - n} slot', tone: ChipTone.coral),
+          RallyChip(label: context.l10n.exploreSlotsLeft(session.capacity - n), tone: ChipTone.coral),
         ]),
         const SizedBox(height: 8),
         Text(session.title, style: AppText.h3),
@@ -333,14 +344,14 @@ class _VenueSessionCard extends StatelessWidget {
               const SizedBox(height: 4),
               Text.rich(TextSpan(style: AppText.small.copyWith(fontSize: 11), children: [
                 TextSpan(text: '$n/${session.capacity}', style: AppText.smallStrong.copyWith(fontSize: 11)),
-                const TextSpan(text: ' người'),
+                TextSpan(text: context.l10n.venuePeopleSuffix),
               ])),
             ]),
           ),
           const SizedBox(width: 12),
           Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
             Text(fmtMoney(session.feePerPerson(session.capacity)), style: AppText.num(16)),
-            Text('mỗi người', style: AppText.small.copyWith(fontSize: 10.5)),
+            Text(context.l10n.venuePerPerson, style: AppText.small.copyWith(fontSize: 10.5)),
           ]),
         ]),
       ]),
@@ -374,11 +385,11 @@ class _Reviews extends StatelessWidget {
     return RallyCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         SectionHeader(
-          title: 'Đánh giá',
+          title: context.l10n.venueReviews,
           icon: Symbols.reviews_rounded,
           trailing: GestureDetector(
-            onTap: () => showRallyToast(context, 'Chỉ người đã check-in tại sân mới viết được đánh giá', icon: Symbols.rate_review_rounded),
-            child: Text('Viết đánh giá', style: AppText.smallStrong.copyWith(color: AppColors.court600, fontSize: 12.5)),
+            onTap: () => showRallyToast(context, context.l10n.venueReviewCheckinOnly, icon: Symbols.rate_review_rounded),
+            child: Text(context.l10n.venueWriteReview, style: AppText.smallStrong.copyWith(color: AppColors.court600, fontSize: 12.5)),
           ),
         ),
         Row(children: [
@@ -392,7 +403,7 @@ class _Reviews extends StatelessWidget {
             const SizedBox(height: 4),
             _Stars(value: venue.rating),
             const SizedBox(height: 4),
-            Text('${venue.reviews} lượt', style: AppText.small.copyWith(fontSize: 11)),
+            Text(context.l10n.venueReviewCount(venue.reviews), style: AppText.small.copyWith(fontSize: 11)),
           ]),
           const SizedBox(width: 16),
           Expanded(
@@ -443,18 +454,18 @@ class _Reviews extends StatelessWidget {
                   const SizedBox(height: 6),
                   Text(r.text, style: AppText.body.copyWith(fontSize: 13, height: 1.45)),
                   const SizedBox(height: 4),
-                  Text('Đã check-in ${r.checkins} buổi tại đây', style: AppText.small.copyWith(fontSize: 11)),
+                  Text(context.l10n.venueReviewerCheckins(r.checkins), style: AppText.small.copyWith(fontSize: 11)),
                 ]),
               ),
             ]),
           ),
         const SizedBox(height: 4),
         RallyButton(
-          label: 'Xem tất cả ${venue.reviews} đánh giá',
+          label: context.l10n.venueSeeAllReviews(venue.reviews),
           variant: ButtonVariant.outline,
           size: ButtonSize.sm,
           expand: true,
-          onPressed: () => showRallyToast(context, 'Danh sách ${venue.reviews} đánh giá sẽ có ở bản sau', icon: Symbols.reviews_rounded),
+          onPressed: () => showRallyToast(context, context.l10n.venueReviewListSoon(venue.reviews), icon: Symbols.reviews_rounded),
         ),
       ]),
     );
@@ -497,12 +508,12 @@ class _BookingBar extends StatelessWidget {
               const SizedBox(width: 8),
               Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
                 _AnimatedTotal(value: total),
-                Text('tạm tính', style: AppText.small.copyWith(fontSize: 10.5)),
+                Text(context.l10n.venueEstimated, style: AppText.small.copyWith(fontSize: 10.5)),
               ]),
             ]),
           ),
           const SizedBox(height: 8),
-          RallyButton(label: 'Tạo buổi tại khung giờ này', icon: Symbols.add_circle_rounded, size: ButtonSize.lg, expand: true, onPressed: enabled ? onCreate : null),
+          RallyButton(label: context.l10n.venueCreateSessionHere, icon: Symbols.add_circle_rounded, size: ButtonSize.lg, expand: true, onPressed: enabled ? onCreate : null),
         ]),
       );
 }

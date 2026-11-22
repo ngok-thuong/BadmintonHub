@@ -7,12 +7,13 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/mock/canon.dart';
 import '../../../core/mock/providers.dart';
 import '../../../core/ui/ui.dart';
+import '../../../l10n/l10n.dart';
 import '../data/club_mock.dart';
 import 'widgets/club_controls.dart';
 import 'widgets/club_monogram.dart';
 import 'widgets/club_motion.dart';
 
-const _labels = ['Thông tin', 'Sân & lịch', 'Gia nhập'];
+String _stepLabel(AppLocalizations l, int i) => [l.clubCreateStepInfo, l.clubCreateStepVenue, l.clubCreateStepJoin][i];
 const _areas = ['Quận 7', 'Quận 1', 'Quận 3', 'Quận 10', 'Phú Nhuận', 'Tân Bình', 'Bình Thạnh', 'Thủ Đức'];
 const _times = ['06:00', '08:00', '12:00', '17:30', '19:30', '20:30'];
 const _fees = [0, 100000, 150000, 200000];
@@ -96,13 +97,13 @@ class _ClubCreateScreenState extends ConsumerState<ClubCreateScreen> {
     if (_step == 1 && _name.text.trim().length < 3) {
       setState(() => _shakeName++);
       HapticFeedback.heavyImpact();
-      showRallyToast(context, 'Tên CLB cần ít nhất 3 ký tự', icon: Symbols.error_rounded);
+      showRallyToast(context, context.l10n.clubCreateNameTooShort, icon: Symbols.error_rounded);
       return;
     }
     if (_step == 2 && _days.isEmpty) {
       setState(() => _shakeDays++);
       HapticFeedback.heavyImpact();
-      showRallyToast(context, 'Chọn ít nhất 1 ngày chơi cố định', icon: Symbols.error_rounded);
+      showRallyToast(context, context.l10n.clubCreateDaysRequired, icon: Symbols.error_rounded);
       return;
     }
     if (_step < 3) return _go(_step + 1);
@@ -111,7 +112,7 @@ class _ClubCreateScreenState extends ConsumerState<ClubCreateScreen> {
     if (!mounted) return;
     showClubConfetti(context, count: 120);
     final name = _name.text.trim();
-    showRallyToast(context, 'Đã tạo $name · bạn là Chủ nhiệm', icon: Symbols.celebration_rounded);
+    showRallyToast(context, context.l10n.clubCreateCreatedToast(name), icon: Symbols.celebration_rounded);
     await Future<void>.delayed(1500.ms);
     if (!mounted) return;
     setState(() => _creating = false);
@@ -134,17 +135,17 @@ class _ClubCreateScreenState extends ConsumerState<ClubCreateScreen> {
       data: const IconThemeData(weight: 500),
       child: Scaffold(
         appBar: RallyAppBar(
-          kicker: 'Bước $_step/3 · ${_labels[_step - 1]}',
-          title: 'Tạo CLB mới',
+          kicker: context.l10n.clubCreateKicker(_step, _stepLabel(context.l10n, _step - 1)),
+          title: context.l10n.clubCreateTitle,
           showBack: true,
           onBack: () => _step > 1 ? _go(_step - 1) : (context.canPop() ? context.pop() : context.go('/clubs')),
         ),
         bottomNavigationBar: ActionBar(children: [
           if (_step > 1)
-            _SquareButton(icon: Symbols.arrow_back_rounded, tooltip: 'Bước trước', onPressed: _creating ? null : () => _go(_step - 1)),
+            _SquareButton(icon: Symbols.arrow_back_rounded, tooltip: context.l10n.clubCreatePrevStep, onPressed: _creating ? null : () => _go(_step - 1)),
           Expanded(
             child: RallyButton(
-              label: _creating ? 'Đang tạo…' : (_step == 3 ? 'Tạo CLB' : 'Tiếp tục'),
+              label: _creating ? context.l10n.clubCreateCreating : (_step == 3 ? context.l10n.clubCreateSubmit : context.l10n.commonContinue),
               icon: _step == 3 ? Symbols.rocket_launch_rounded : null,
               trailingIcon: _step < 3 ? Symbols.arrow_forward_rounded : null,
               variant: _step == 3 ? ButtonVariant.lime : ButtonVariant.primary,
@@ -194,7 +195,7 @@ class _ClubCreateScreenState extends ConsumerState<ClubCreateScreen> {
   Widget _step1() => _stagger([
         RallyHeroCard(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('XEM TRƯỚC', style: AppText.micro.copyWith(color: Colors.white.withValues(alpha: .55))),
+            Text(context.l10n.clubCreatePreview, style: AppText.micro.copyWith(color: Colors.white.withValues(alpha: .55))),
             const SizedBox(height: 8),
             Row(children: [
               ClubMonogram(text: _monoText, palette: _palette, size: 64, onDark: true)
@@ -203,12 +204,12 @@ class _ClubCreateScreenState extends ConsumerState<ClubCreateScreen> {
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(_name.text.trim().isEmpty ? 'Tên CLB của bạn' : _name.text.trim(), maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.h2.copyWith(color: Colors.white)),
-                  Text(_desc.text.trim().isEmpty ? 'Mô tả ngắn sẽ hiện ở đây' : _desc.text.trim(), maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.body.copyWith(fontSize: 12.5, color: Colors.white60)),
+                  Text(_name.text.trim().isEmpty ? context.l10n.clubCreateNamePlaceholder : _name.text.trim(), maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.h2.copyWith(color: Colors.white)),
+                  Text(_desc.text.trim().isEmpty ? context.l10n.clubCreateDescPlaceholder : _desc.text.trim(), maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.body.copyWith(fontSize: 12.5, color: Colors.white60)),
                   const SizedBox(height: 6),
-                  const Wrap(spacing: 6, runSpacing: 4, children: [
-                    ClubChip(label: 'Bạn: Chủ nhiệm', tone: ChipTone.glass, leading: Icon(Symbols.shield_person_rounded, fill: 1, size: 14, color: AppColors.lime400)),
-                    ClubChip(label: '1 thành viên', tone: ChipTone.glass),
+                  Wrap(spacing: 6, runSpacing: 4, children: [
+                    ClubChip(label: context.l10n.clubCreateYouOwner, tone: ChipTone.glass, leading: const Icon(Symbols.shield_person_rounded, fill: 1, size: 14, color: AppColors.lime400)),
+                    ClubChip(label: context.l10n.clubCreateOneMember, tone: ChipTone.glass),
                   ]),
                 ]),
               ),
@@ -216,14 +217,14 @@ class _ClubCreateScreenState extends ConsumerState<ClubCreateScreen> {
           ]),
         ),
         Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          ClubFieldLabel('Tên CLB', trailing: Text('${_name.text.length}/40', style: AppText.num(11, weight: FontWeight.w600, color: AppColors.muted))),
+          ClubFieldLabel(context.l10n.clubCreateNameLabel, trailing: Text('${_name.text.length}/40', style: AppText.num(11, weight: FontWeight.w600, color: AppColors.muted))),
           ClubShake(
             trigger: _shakeName,
             child: TextField(
               controller: _name,
               maxLength: 40,
               textCapitalization: TextCapitalization.words,
-              decoration: const InputDecoration(hintText: 'VD: Cầu Lông Sáng Phú Mỹ Hưng', counterText: ''),
+              decoration: InputDecoration(hintText: context.l10n.clubCreateNameHint, counterText: ''),
               onChanged: (v) => setState(() {
                 if (!_monoTouched) _mono.text = v.trim().isEmpty ? '' : clubInitials(v);
               }),
@@ -231,7 +232,7 @@ class _ClubCreateScreenState extends ConsumerState<ClubCreateScreen> {
           ),
         ]),
         Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const ClubFieldLabel('Monogram & màu', hint: 'tối đa 3 ký tự'),
+          ClubFieldLabel(context.l10n.clubCreateMonoLabel, hint: context.l10n.clubCreateMonoHint),
           Row(children: [
             SizedBox(
               width: 88,
@@ -260,13 +261,13 @@ class _ClubCreateScreenState extends ConsumerState<ClubCreateScreen> {
           ]),
         ]),
         Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          ClubFieldLabel('Mô tả', trailing: Text('${_desc.text.length}/160', style: AppText.num(11, weight: FontWeight.w600, color: AppColors.muted))),
+          ClubFieldLabel(context.l10n.clubCreateDescLabel, trailing: Text('${_desc.text.length}/160', style: AppText.num(11, weight: FontWeight.w600, color: AppColors.muted))),
           TextField(
             controller: _desc,
             maxLength: 160,
             minLines: 3,
             maxLines: 4,
-            decoration: const InputDecoration(hintText: 'Nhóm chơi sáng sớm, ưu tiên đánh đôi, vui là chính…', counterText: ''),
+            decoration: InputDecoration(hintText: context.l10n.clubCreateDescHint, counterText: ''),
             onChanged: (_) => setState(() {}),
           ),
         ]),
@@ -277,11 +278,11 @@ class _ClubCreateScreenState extends ConsumerState<ClubCreateScreen> {
     const tints = [(AppColors.court100, AppColors.court600), (AppColors.gold100, AppColors.goldText), (Color(0xFFEDE7FF), Color(0xFF5B3FD1)), (Color(0xFFE0F7F1), Color(0xFF0E8C6B))];
     return _stagger([
       Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const ClubFieldLabel('Khu vực'),
+        ClubFieldLabel(context.l10n.clubCreateAreaLabel),
         Wrap(spacing: 8, runSpacing: 8, children: [for (final a in _areas) RallyChoiceChip(label: a, selected: a == _area, onTap: () => setState(() => _area = a))]),
       ]),
       Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const ClubFieldLabel('Sân nhà', hint: 'giữ sân cố định được giảm 10%'),
+        ClubFieldLabel(context.l10n.clubCreateHomeVenueLabel, hint: context.l10n.clubCreateHomeVenueHint),
         for (var i = 0; i < venues.length; i++)
           Padding(
             padding: EdgeInsets.only(top: i == 0 ? 0 : 8),
@@ -295,7 +296,7 @@ class _ClubCreateScreenState extends ConsumerState<ClubCreateScreen> {
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(venues[i].name, style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w700)),
-                    Text('${venues[i].address} · ${venues[i].courts} sân · ★ ${venues[i].rating.toString().replaceAll('.', ',')}', style: AppText.small, maxLines: 1, overflow: TextOverflow.ellipsis),
+                    Text(context.l10n.clubCreateVenueMeta(venues[i].address, venues[i].courts, venues[i].rating.toString().replaceAll('.', ',')), style: AppText.small, maxLines: 1, overflow: TextOverflow.ellipsis),
                     Text('${fmtInt(venues[i].priceNormal)} – ${fmtMoney(venues[i].pricePeak)}/h', style: AppText.small.copyWith(fontSize: 11.5, fontWeight: FontWeight.w600, color: AppColors.court700)),
                   ]),
                 ),
@@ -309,7 +310,7 @@ class _ClubCreateScreenState extends ConsumerState<ClubCreateScreen> {
           ),
       ]),
       Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        ClubFieldLabel('Lịch cố định', hint: _days.isEmpty ? 'Chọn ít nhất 1 ngày' : '${_days.length} buổi/tuần · $_time'),
+        ClubFieldLabel(context.l10n.clubCreateScheduleLabel, hint: _days.isEmpty ? context.l10n.clubCreateScheduleHintEmpty : context.l10n.clubCreateScheduleHint(_days.length, _time)),
         ClubShake(
           trigger: _shakeDays,
           child: Row(children: [
@@ -330,8 +331,8 @@ class _ClubCreateScreenState extends ConsumerState<ClubCreateScreen> {
       RallyCard(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            Expanded(child: Text('Khoảng Elo mở cho người ngoài', style: AppText.label.copyWith(fontSize: 13.5))),
-            Text('Không giới hạn', style: AppText.small.copyWith(fontWeight: FontWeight.w600)),
+            Expanded(child: Text(context.l10n.clubCreateEloOpen, style: AppText.label.copyWith(fontSize: 13.5))),
+            Text(context.l10n.clubCreateEloUnlimited, style: AppText.small.copyWith(fontWeight: FontWeight.w600)),
             const SizedBox(width: 8),
             RallyToggle(small: true, value: _eloAny, onChanged: (v) => setState(() => _eloAny = v)),
           ]),
@@ -361,7 +362,7 @@ class _ClubCreateScreenState extends ConsumerState<ClubCreateScreen> {
                 ),
                 Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                   Text('1.000', style: AppText.small.copyWith(fontSize: 10.5, fontWeight: FontWeight.w600)),
-                  Text('Elo của bạn ${fmtElo(Canon.me.elo!)}', style: AppText.small.copyWith(fontSize: 10.5, fontWeight: FontWeight.w600)),
+                  Text(context.l10n.clubCreateYourElo(fmtElo(Canon.me.elo!)), style: AppText.small.copyWith(fontSize: 10.5, fontWeight: FontWeight.w600)),
                   Text('1.800', style: AppText.small.copyWith(fontSize: 10.5, fontWeight: FontWeight.w600)),
                 ]),
               ]),
@@ -375,15 +376,15 @@ class _ClubCreateScreenState extends ConsumerState<ClubCreateScreen> {
   // ── Step 3 ──
   Widget _step3(List<VenueSummary> venues) {
     final modes = <(JoinMode, IconData, Color, Color, String, String, bool)>[
-      (JoinMode.open, Symbols.lock_open_rounded, AppColors.lime100, AppColors.limeText, 'Mở', 'Ai có link, QR hoặc tìm thấy CLB đều vào ngay, không cần duyệt.', true),
-      (JoinMode.approve, Symbols.how_to_reg_rounded, AppColors.court100, AppColors.court600, 'Duyệt', 'Người chơi gửi yêu cầu kèm lời nhắn. Chủ nhiệm hoặc người có quyền duyệt sẽ chấp nhận. Yêu cầu tự hết hạn sau 14 ngày.', true),
-      (JoinMode.invite, Symbols.qr_code_2_rounded, AppColors.ink900, AppColors.lime400, 'Chỉ mời', 'Không hiện trong tìm kiếm. Chỉ vào được bằng QR hoặc mã mời bạn chia sẻ.', false),
+      (JoinMode.open, Symbols.lock_open_rounded, AppColors.lime100, AppColors.limeText, context.l10n.commonOpen, context.l10n.clubCreateModeOpenDesc, true),
+      (JoinMode.approve, Symbols.how_to_reg_rounded, AppColors.court100, AppColors.court600, context.l10n.commonApprove, context.l10n.clubCreateModeApproveDesc, true),
+      (JoinMode.invite, Symbols.qr_code_2_rounded, AppColors.ink900, AppColors.lime400, context.l10n.clubCreateModeInvite, context.l10n.clubCreateModeInviteDesc, false),
     ];
     final qOk = _mode == JoinMode.approve;
-    final name = _name.text.trim().isEmpty ? 'CLB mới' : _name.text.trim();
+    final name = _name.text.trim().isEmpty ? context.l10n.clubCreateDefaultName : _name.text.trim();
     return _stagger([
       Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const ClubFieldLabel('Chế độ gia nhập'),
+        ClubFieldLabel(context.l10n.clubCreateJoinModeLabel),
         for (var i = 0; i < modes.length; i++)
           Padding(
             padding: EdgeInsets.only(top: i == 0 ? 0 : 8),
@@ -400,14 +401,14 @@ class _ClubCreateScreenState extends ConsumerState<ClubCreateScreen> {
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Row(children: [
                       Text(modes[i].$5, style: AppText.bodyStrong.copyWith(fontSize: 14.5, fontWeight: FontWeight.w700)),
-                      if (modes[i].$1 == JoinMode.approve) ...[const SizedBox(width: 6), const ClubChip(label: 'Khuyên dùng', tone: ChipTone.court)],
+                      if (modes[i].$1 == JoinMode.approve) ...[const SizedBox(width: 6), ClubChip(label: context.l10n.clubCreateRecommended, tone: ChipTone.court)],
                     ]),
                     const SizedBox(height: 2),
                     Text(modes[i].$6, style: AppText.small),
                     const SizedBox(height: 6),
                     modes[i].$7
-                        ? const ClubChip(label: 'Hiện trong tìm kiếm', icon: Symbols.visibility_rounded, tone: ChipTone.limeSoft)
-                        : const ClubChip(label: 'Ẩn khỏi tìm kiếm', icon: Symbols.visibility_off_rounded),
+                        ? ClubChip(label: context.l10n.clubCreateVisibleInSearch, icon: Symbols.visibility_rounded, tone: ChipTone.limeSoft)
+                        : ClubChip(label: context.l10n.clubCreateHiddenFromSearch, icon: Symbols.visibility_off_rounded),
                   ]),
                 ),
                 const SizedBox(width: 8),
@@ -426,8 +427,8 @@ class _ClubCreateScreenState extends ConsumerState<ClubCreateScreen> {
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('Câu hỏi khi xin vào', style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w700)),
-                  Text(qOk ? 'Tuỳ chọn · tối đa 2 câu' : 'Chỉ dùng cho chế độ Duyệt', style: AppText.small),
+                  Text(context.l10n.clubCreateQuestionsTitle, style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w700)),
+                  Text(qOk ? context.l10n.clubCreateQuestionsOptional : context.l10n.clubCreateQuestionsApproveOnly, style: AppText.small),
                 ]),
               ),
               RallyToggle(value: _qOn, onChanged: qOk ? (v) => setState(() => _qOn = v) : null),
@@ -442,7 +443,7 @@ class _ClubCreateScreenState extends ConsumerState<ClubCreateScreen> {
                       child: Column(children: [
                         TextField(controller: _q1, maxLength: 80, decoration: const InputDecoration(counterText: '')),
                         const SizedBox(height: 8),
-                        TextField(controller: _q2, maxLength: 80, decoration: const InputDecoration(hintText: 'Câu hỏi 2 (không bắt buộc)', counterText: '')),
+                        TextField(controller: _q2, maxLength: 80, decoration: InputDecoration(hintText: context.l10n.clubCreateQuestion2Hint, counterText: '')),
                       ]),
                     ),
             ),
@@ -451,7 +452,7 @@ class _ClubCreateScreenState extends ConsumerState<ClubCreateScreen> {
       ),
       RallyCard(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const ClubFieldLabel('Quỹ tháng mỗi người', hint: 'có thể đổi sau'),
+          ClubFieldLabel(context.l10n.clubCreateFeeLabel, hint: context.l10n.clubCreateFeeHint),
           TextField(
             controller: _fee,
             keyboardType: TextInputType.number,
@@ -465,7 +466,7 @@ class _ClubCreateScreenState extends ConsumerState<ClubCreateScreen> {
           Wrap(spacing: 8, runSpacing: 8, children: [
             for (final f in _fees)
               RallyChoiceChip(
-                label: f == 0 ? 'Không thu' : fmtInt(f),
+                label: f == 0 ? context.l10n.clubCreateFeeNone : fmtInt(f),
                 selected: f == _feeValue,
                 onTap: () => setState(() {
                   _feeValue = f;
@@ -477,7 +478,7 @@ class _ClubCreateScreenState extends ConsumerState<ClubCreateScreen> {
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             const Icon(Symbols.account_balance_rounded, size: 14, color: AppColors.muted),
             const SizedBox(width: 6),
-            Expanded(child: Text('Tiền nằm ở tài khoản ngân hàng của CLB. App chỉ ghi sổ và đối soát, không giữ tiền hộ.', style: AppText.small.copyWith(fontSize: 11.5))),
+            Expanded(child: Text(context.l10n.clubCreateFeeNote, style: AppText.small.copyWith(fontSize: 11.5))),
           ]),
         ]),
       ),
@@ -485,7 +486,7 @@ class _ClubCreateScreenState extends ConsumerState<ClubCreateScreen> {
         tone: CardTone.soft,
         padding: const EdgeInsets.all(16),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('TÓM TẮT', style: AppText.micro),
+          Text(context.l10n.clubCreateSummary, style: AppText.micro),
           const SizedBox(height: 8),
           Row(children: [
             ClubMonogram(text: _monoText, palette: _palette, size: 48),
@@ -493,7 +494,7 @@ class _ClubCreateScreenState extends ConsumerState<ClubCreateScreen> {
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(name, style: AppText.h3, maxLines: 1, overflow: TextOverflow.ellipsis),
-                Text('${venues[_venue].name} · ${_orderedDays.join(' · ')} $_time · ${_mode.label} · quỹ ${fmtMoney(_feeValue)}/tháng', style: AppText.small),
+                Text(context.l10n.clubCreateSummaryLine(venues[_venue].name, _orderedDays.join(' · '), _time, _mode.label, fmtMoney(_feeValue)), style: AppText.small),
               ]),
             ),
           ]),
@@ -558,7 +559,7 @@ class _Stepper extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 5),
-                    Text(_labels[k - 1], style: AppText.small.copyWith(fontSize: 11.5, fontWeight: FontWeight.w700, color: k <= step ? AppColors.ink900 : AppColors.muted)),
+                    Text(_stepLabel(context.l10n, k - 1), style: AppText.small.copyWith(fontSize: 11.5, fontWeight: FontWeight.w700, color: k <= step ? AppColors.ink900 : AppColors.muted)),
                   ]),
                 ),
             ]),

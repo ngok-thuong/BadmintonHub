@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/ui/ui.dart';
 import 'notifications_data.dart';
+import 'package:badminton_hub/l10n/l10n.dart';
 
 /// `.nf` card: icon tile with unread dot, kicker + time, title/body, optional extra + footer actions.
 /// Unread cards get a 3px left accent (court · lime when urgent · coral when warn).
@@ -303,7 +304,7 @@ class NotificationsSegment extends StatelessWidget {
                       child: AnimatedDefaultTextStyle(
                         duration: const Duration(milliseconds: 250),
                         style: AppText.label.copyWith(height: 20 / 13, color: keys[i] == value ? AppColors.ink900 : AppColors.muted),
-                        child: Text(keys[i].label, maxLines: 2, overflow: TextOverflow.visible, textAlign: TextAlign.center),
+                        child: Text(keys[i].label(context.l10n), maxLines: 2, overflow: TextOverflow.visible, textAlign: TextAlign.center),
                       ),
                     ),
                     AnimatedScale(

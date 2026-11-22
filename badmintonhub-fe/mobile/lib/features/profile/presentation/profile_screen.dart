@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/mock/canon.dart';
 import '../../../core/mock/providers.dart';
 import '../../../core/ui/ui.dart';
+import '../../../l10n/l10n.dart';
 import '../data/profile_mock.dart';
 import 'widgets/account_sheets.dart';
 import 'widgets/profile_widgets.dart';
@@ -46,11 +47,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     ];
     return RallyPage(
       appBar: RallyAppBar(
-        kicker: 'Cá nhân',
+        kicker: context.l10n.profileKicker,
         title: me.name,
         actions: [
-          RallyIconButton(icon: Symbols.settings_rounded, tooltip: 'Cài đặt', onPressed: () => context.push('/me/settings')),
-          RallyIconButton(icon: Symbols.ios_share_rounded, tooltip: 'Chia sẻ hồ sơ', onPressed: () => showRallyToast(context, 'Đã sao chép link hồ sơ', icon: Symbols.link_rounded)),
+          RallyIconButton(icon: Symbols.settings_rounded, tooltip: context.l10n.profileSettingsTooltip, onPressed: () => context.push('/me/settings')),
+          RallyIconButton(icon: Symbols.ios_share_rounded, tooltip: context.l10n.profileShareTooltip, onPressed: () => showRallyToast(context, context.l10n.profileLinkCopied, icon: Symbols.link_rounded)),
         ],
       ),
       children: [
@@ -81,7 +82,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           height: 128,
           child: Semantics(
             button: true,
-            label: 'Quả cầu 3D, chạm để smash',
+            label: context.l10n.profileShuttleSemantics,
             child: Listener(
               onPointerDown: (e) => _shuttleDown = e.position,
               onPointerUp: (e) {
@@ -118,9 +119,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     Text('Elo', style: AppText.smallStrong.copyWith(color: white60)),
                   ]),
                   Text.rich(TextSpan(style: AppText.small.copyWith(fontSize: 12.5, color: Colors.white70), children: [
-                    const TextSpan(text: 'Còn '),
+                    TextSpan(text: context.l10n.profileToNextTierPrefix),
                     TextSpan(text: '${s.toNextTier} Elo', style: const TextStyle(color: AppColors.lime400, fontWeight: FontWeight.w700)),
-                    TextSpan(text: ' lên ${s.nextTier}'),
+                    TextSpan(text: context.l10n.profileToNextTierSuffix(s.nextTier)),
                   ])),
                 ]),
               ),
@@ -131,22 +132,22 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           Align(alignment: Alignment.centerLeft, child: RallyChip(label: '${me.role.label} · Smashers Q7', icon: Symbols.sports_rounded, tone: ChipTone.glass)),
           const SizedBox(height: 6),
           Row(children: [
-            RallyChip(label: 'Tham gia ${s.joined}', icon: Symbols.calendar_today_rounded, tone: ChipTone.glass),
+            RallyChip(label: context.l10n.profileJoined(s.joined), icon: Symbols.calendar_today_rounded, tone: ChipTone.glass),
             const Spacer(),
-            PressScale(onTap: () => context.push('/me/edit'), child: const RallyChip(label: 'Sửa hồ sơ', icon: Symbols.edit_rounded, tone: ChipTone.glass, large: true)),
+            PressScale(onTap: () => context.push('/me/edit'), child: RallyChip(label: context.l10n.profileEdit, icon: Symbols.edit_rounded, tone: ChipTone.glass, large: true)),
           ]),
           const SizedBox(height: 16),
           Row(children: [
-            glassStat(CountUpText(value: s.matches, style: AppText.num(22, color: Colors.white, height: 28 / 22)), 'Trận T11'),
+            glassStat(CountUpText(value: s.matches, style: AppText.num(22, color: Colors.white, height: 28 / 22)), context.l10n.profileStatMatches),
             const SizedBox(width: 8),
-            glassStat(CountUpText(value: (s.winRate * 100).round(), suffix: '%', style: AppText.num(22, color: AppColors.lime400, height: 28 / 22)), 'Tỷ lệ thắng'),
+            glassStat(CountUpText(value: (s.winRate * 100).round(), suffix: '%', style: AppText.num(22, color: AppColors.lime400, height: 28 / 22)), context.l10n.profileStatWinRate),
             const SizedBox(width: 8),
             glassStat(
               Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                 const Icon(Symbols.local_fire_department_rounded, fill: 1, size: 18, color: AppColors.coral500),
                 CountUpText(value: s.streak, style: AppText.num(22, color: Colors.white, height: 28 / 22)),
               ]),
-              'Chuỗi thắng',
+              context.l10n.profileStatStreak,
             ),
           ]),
         ]),
@@ -157,18 +158,18 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
   Widget _eloCard(MyStats s) => RallyCard(
         child: Column(children: [
-          SectionHeader(title: 'Elo 30 ngày', icon: Symbols.show_chart_rounded, linkLabel: 'BXH CLB', onLink: () => context.go('/clubs/smashers-q7/leaderboard')),
+          SectionHeader(title: context.l10n.profileElo30d, icon: Symbols.show_chart_rounded, linkLabel: context.l10n.profileClubLeaderboard, onLink: () => context.go('/clubs/smashers-q7/leaderboard')),
           Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
             Text(fmtElo(s.elo), style: AppText.num(26)),
             const SizedBox(width: 8),
             RallyChip(label: '${fmtSigned(s.elo - s.eloFrom)} Elo', icon: Symbols.trending_up_rounded, tone: ChipTone.limeSoft),
             const Spacer(),
-            Text('từ ${fmtElo(s.eloFrom)}', style: AppText.small),
+            Text(context.l10n.profileEloFrom(fmtElo(s.eloFrom)), style: AppText.small),
           ]),
           const SizedBox(height: 12),
-          Semantics(label: 'Biểu đồ Elo 30 ngày: từ ${fmtElo(s.eloFrom)} lên ${fmtElo(s.elo)}', child: const EloLineChart(points: ProfileMock.eloPath)),
+          Semantics(label: context.l10n.profileEloChartSemantics(fmtElo(s.eloFrom), fmtElo(s.elo)), child: const EloLineChart(points: ProfileMock.eloPath)),
           Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-            for (final l in ['20/10', '03/11', 'Hôm nay']) Text(l, style: AppText.small.copyWith(fontSize: 10.5, fontWeight: FontWeight.w600)),
+            for (final l in ['20/10', '03/11', context.l10n.commonToday]) Text(l, style: AppText.small.copyWith(fontSize: 10.5, fontWeight: FontWeight.w600)),
           ]),
         ]),
       );
@@ -181,11 +182,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           ),
         );
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      const SectionHeader(title: 'Thống kê tháng 11', icon: Symbols.insights_rounded),
+      SectionHeader(title: context.l10n.profileMonthStats, icon: Symbols.insights_rounded),
       IntrinsicHeight(
         child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           tile(
-            'Thắng / Thua',
+            context.l10n.profileWinLoss,
             Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
                 CountUpText(value: s.wins, style: AppText.num(22, color: AppColors.court600)),
@@ -198,7 +199,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           ),
           const SizedBox(width: 10),
           tile(
-            'Elo đổi / trận',
+            context.l10n.profileEloPerMatch,
             Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text('+5,1', style: AppText.num(22, color: AppColors.limeText)),
               Text('cao nhất +18 (18/11)', style: AppText.small.copyWith(fontSize: 11)),
@@ -210,7 +211,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       IntrinsicHeight(
         child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           tile(
-            'Đồng đội ăn ý',
+            context.l10n.profileBestPartner,
             Row(children: [
               const RallyAvatar(initials: 'MQ', tint: 4, size: AvatarSize.sm),
               const SizedBox(width: 8),
@@ -219,7 +220,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           ),
           const SizedBox(width: 10),
           tile(
-            'Sân hay chơi',
+            context.l10n.profileFavCourt,
             Row(children: [
               const IconTile(icon: Symbols.location_on_rounded, bg: AppColors.court100, fg: AppColors.court600, size: 32),
               const SizedBox(width: 8),
@@ -233,11 +234,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
   Widget _badges(List<ProfileBadge> badges) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         SectionHead(
-          title: 'Huy hiệu',
+          title: context.l10n.profileBadges,
           icon: Symbols.military_tech_rounded,
           iconColor: AppColors.gold500,
           iconFill: true,
-          trailing: Text('Chạm để lật · ${badges.where((b) => !b.locked).length}/${badges.length}', style: AppText.small),
+          trailing: Text(context.l10n.profileBadgesHint(badges.where((b) => !b.locked).length, badges.length), style: AppText.small),
         ),
         GridView.count(
           padding: EdgeInsets.zero,
@@ -264,7 +265,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         );
     final list = [Canon.smashers, Canon.itSaigon];
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      SectionHeader(title: 'CLB của tôi', icon: Symbols.groups_3_rounded, linkLabel: 'Tất cả', onLink: () => context.go('/clubs')),
+      SectionHeader(title: context.l10n.profileMyClubs, icon: Symbols.groups_3_rounded, linkLabel: context.l10n.commonAll, onLink: () => context.go('/clubs')),
       RallyCard(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
         child: Column(children: [
@@ -273,12 +274,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               divider: i > 0,
               leading: mono(c),
               title: c.name,
-              subtitle: '${c.members} thành viên · ${c.schedule}',
+              subtitle: context.l10n.profileClubSubtitle(c.members, c.schedule),
               trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-                if (c.primary) const RallyChip(label: 'CLB chính', tone: ChipTone.court),
+                if (c.primary) RallyChip(label: context.l10n.profileMainClub, tone: ChipTone.court),
                 const Icon(Symbols.chevron_right_rounded, size: 18, color: AppColors.ink300),
               ]),
-              onTap: () => c.primary ? context.go('/clubs/${c.id}') : showRallyToast(context, '${c.name} — chuyển CLB ở bản sau', icon: Symbols.swap_horiz_rounded),
+              onTap: () => c.primary ? context.go('/clubs/${c.id}') : showRallyToast(context, context.l10n.profileSwitchClubLater(c.name), icon: Symbols.swap_horiz_rounded),
             ),
         ]),
       ),
@@ -291,7 +292,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           child: Row(children: [
             const Icon(Symbols.shield_person_rounded, size: 20, color: AppColors.gold600),
             const SizedBox(width: 6),
-            Expanded(child: Text('Quản trị CLB', style: AppText.section)),
+            Expanded(child: Text(context.l10n.profileClubAdmin, style: AppText.section)),
             const RallyChip(label: 'Ban chuyên môn', icon: Symbols.workspace_premium_rounded, tone: ChipTone.gold),
           ]),
         ),
@@ -303,8 +304,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               icon: Symbols.manage_accounts_rounded,
               bg: AppColors.ink900,
               fg: AppColors.lime400,
-              title: 'Thành viên & phân quyền',
-              subtitle: '1 yêu cầu tham gia đang chờ',
+              title: context.l10n.profileMembersRoles,
+              subtitle: context.l10n.profileJoinRequestsPending,
               trailing: const Row(mainAxisSize: MainAxisSize.min, children: [RallyChip(label: '1', tone: ChipTone.court), Icon(Symbols.chevron_right_rounded, size: 18, color: AppColors.ink300)]),
               onTap: () => context.go('/clubs/smashers-q7/members'),
             ),
@@ -312,8 +313,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               icon: Symbols.shield_lock_rounded,
               bg: AppColors.ink100,
               fg: AppColors.ink700,
-              title: 'Nhật ký bảo mật',
-              subtitle: 'Phần chuyên môn & giải đấu',
+              title: context.l10n.profileSecurityLog,
+              subtitle: context.l10n.profileSecurityLogSubtitle,
               onTap: () => context.push('/clubs/smashers-q7/audit'),
             ),
           ]),
@@ -321,7 +322,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       ]);
 
   Widget _settings() => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        SectionHeader(title: 'Cài đặt', icon: Symbols.settings_rounded, linkLabel: 'Tất cả cài đặt', onLink: () => context.push('/me/settings')),
+        SectionHeader(title: context.l10n.profileSettings, icon: Symbols.settings_rounded, linkLabel: context.l10n.profileAllSettings, onLink: () => context.push('/me/settings')),
         RallyCard(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
           child: Column(children: [
@@ -330,8 +331,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               icon: Symbols.notifications_rounded,
               bg: AppColors.court100,
               fg: AppColors.court600,
-              title: 'Thông báo',
-              subtitle: _noti ? 'Buổi mới, nhắc phí, kết quả trận' : 'Đã tắt · vẫn nhận thông báo bảo mật',
+              title: context.l10n.commonNotifications,
+              subtitle: _noti ? context.l10n.profileNotiOnSubtitle : context.l10n.profileNotiOffSubtitle,
               onTap: () => _toggleNoti(!_noti),
               trailing: RallyToggle(value: _noti, onChanged: _toggleNoti),
             ),
@@ -339,23 +340,23 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               icon: Symbols.translate_rounded,
               bg: AppColors.lime100,
               fg: AppColors.limeText,
-              title: 'Ngôn ngữ',
+              title: context.l10n.profileLanguage,
               subtitle: _lang,
               onTap: () async {
                 final v = await showLanguageSheet(context, _lang);
                 if (v != null && mounted) setState(() => _lang = v);
               },
             ),
-            SettingRow(icon: Symbols.lock_rounded, bg: AppColors.ink100, fg: AppColors.ink700, title: 'Quyền riêng tư', subtitle: 'Hồ sơ: chỉ thành viên CLB', onTap: () => context.push('/me/settings')),
-            SettingRow(icon: Symbols.logout_rounded, bg: AppColors.coral100, fg: AppColors.coral600, title: 'Đăng xuất', titleColor: AppColors.coral600, trailing: const SizedBox.shrink(), onTap: () => showLogoutSheet(context)),
+            SettingRow(icon: Symbols.lock_rounded, bg: AppColors.ink100, fg: AppColors.ink700, title: context.l10n.profilePrivacy, subtitle: context.l10n.profilePrivacySubtitle, onTap: () => context.push('/me/settings')),
+            SettingRow(icon: Symbols.logout_rounded, bg: AppColors.coral100, fg: AppColors.coral600, title: context.l10n.profileLogout, titleColor: AppColors.coral600, trailing: const SizedBox.shrink(), onTap: () => showLogoutSheet(context)),
           ]),
         ),
         const SizedBox(height: 12),
-        Center(child: Text('SmashClub · bản prototype 0.1', style: AppText.small.copyWith(fontSize: 11))),
+        Center(child: Text(context.l10n.profileVersion, style: AppText.small.copyWith(fontSize: 11))),
       ]);
 
   void _toggleNoti(bool v) {
     setState(() => _noti = v);
-    showRallyToast(context, v ? 'Đã bật thông báo' : 'Đã tắt thông báo', icon: v ? Symbols.notifications_active_rounded : Symbols.notifications_off_rounded);
+    showRallyToast(context, v ? context.l10n.profileNotiOn : context.l10n.profileNotiOff, icon: v ? Symbols.notifications_active_rounded : Symbols.notifications_off_rounded);
   }
 }

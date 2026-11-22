@@ -14,6 +14,7 @@ import '../../auth/data/auth_api.dart';
 import '../../auth/data/auth_providers.dart';
 import 'widgets/onboarding_widgets.dart';
 import 'widgets/splash_backdrop.dart';
+import '../../../l10n/l10n.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
@@ -48,7 +49,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
     try {
       final res = await action(ref.read(authControllerProvider.notifier));
       if (!mounted || res == null) return; // null = cancelled
-      showRallyToast(context, 'Đăng nhập thành công');
+      showRallyToast(context, context.l10n.authLoginSuccess);
       context.go('/home');
     } catch (e) {
       if (mounted) showRallyToast(context, toApiException(e).message, icon: Symbols.error_rounded);
@@ -85,7 +86,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                       padding: const EdgeInsets.symmetric(horizontal: 8),
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
-                    child: Text('Bỏ qua', style: AppText.label.copyWith(color: Colors.white.withValues(alpha: .7))),
+                    child: Text(context.l10n.commonSkip, style: AppText.label.copyWith(color: Colors.white.withValues(alpha: .7))),
                   ),
                 ]),
                 100,
@@ -105,7 +106,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                       delayMs: 1200,
                       icon: const Icon(Symbols.bolt_rounded, fill: 1, color: AppColors.lime400, size: 22),
                       title: Text(fmtElo(me.elo ?? 0), style: AppText.num(15, color: Colors.white, height: 1.1)),
-                      subtitle: 'Elo của bạn',
+                      subtitle: context.l10n.splashYourElo,
                     ),
                   ),
                 ),
@@ -118,8 +119,8 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                     child: _StatPill(
                       delayMs: 1450,
                       icon: const LiveDot(size: 7),
-                      title: Text('${session.registered.length}/${session.capacity} đã vào sân', style: AppText.smallStrong.copyWith(color: Colors.white)),
-                      subtitle: 'Tối nay · ${fmtTime(session.start)}',
+                      title: Text(context.l10n.splashCheckedIn(session.registered.length, session.capacity), style: AppText.smallStrong.copyWith(color: Colors.white)),
+                      subtitle: context.l10n.splashTonightAt(fmtTime(session.start)),
                     ),
                   ),
                 ),
@@ -132,7 +133,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                       Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                         Icon(Symbols.swipe_rounded, size: 16, color: Colors.white.withValues(alpha: .4)),
                         const SizedBox(width: 4),
-                        Text('Kéo để xoay · chạm đúp để smash', style: AppText.small.copyWith(fontSize: 11, color: Colors.white.withValues(alpha: .4))),
+                        Text(context.l10n.splashDragHint, style: AppText.small.copyWith(fontSize: 11, color: Colors.white.withValues(alpha: .4))),
                       ]),
                       2000,
                     ),
@@ -150,7 +151,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                   ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 320),
                     child: Text(
-                      'Lên kèo, ghép cặp, ghi điểm và quản lý quỹ CLB, gói gọn trong một app.',
+                      context.l10n.splashTagline,
                       style: AppText.body.copyWith(fontSize: 15, height: 22 / 15, color: Colors.white.withValues(alpha: .7)),
                     ),
                   ),
@@ -159,7 +160,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                 const SizedBox(height: 24),
                 _fadeUp(
                   Column(children: [
-                    RallyButton(label: 'Bắt đầu', trailingIcon: Symbols.arrow_forward_rounded, variant: ButtonVariant.lime, size: ButtonSize.lg, expand: true, onPressed: _start),
+                    RallyButton(label: context.l10n.splashStart, trailingIcon: Symbols.arrow_forward_rounded, variant: ButtonVariant.lime, size: ButtonSize.lg, expand: true, onPressed: _start),
                     const SizedBox(height: 10),
                     Row(children: [
                       Expanded(child: SocialLoginButton(provider: SocialProvider.google, glass: true, label: 'Google', onPressed: () => _social((c) => c.signInWithGoogle()))),

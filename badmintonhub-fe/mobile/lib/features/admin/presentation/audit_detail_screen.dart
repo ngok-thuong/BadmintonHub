@@ -12,6 +12,7 @@ import '../../../core/ui/ui.dart';
 import '../../club/presentation/widgets/club_controls.dart';
 import '../data/admin_mock.dart';
 import 'widgets/admin_hash_chain.dart';
+import '../../../l10n/l10n.dart';
 
 class AuditDetailScreen extends ConsumerStatefulWidget {
   const AuditDetailScreen({super.key, required this.id, required this.aid});
@@ -26,7 +27,7 @@ enum _V { idle, busy, done }
 class _AuditDetailScreenState extends ConsumerState<AuditDetailScreen> {
   late List<BlockCheck> _checks;
   _V _v = _V.idle;
-  String _msg = 'Sửa bất kỳ bản ghi nào cũng làm hash không khớp với khối sau và bị phát hiện.';
+  String? _msg; // null → auditChainHint (resolved in build)
   final _timers = <Timer>[];
   final _chainKey = GlobalKey();
 
@@ -62,7 +63,7 @@ class _AuditDetailScreenState extends ConsumerState<AuditDetailScreen> {
     for (var i = 0; i < blocks.length; i++) {
       _at(400 + i * 750, () {
         _checks[i] = BlockCheck.checking;
-        _msg = 'Tính lại hash khối ${blocks[i].id} và so với khối sau…';
+        _msg = context.l10n.auditRehashing(blocks[i].id);
       });
       _at(400 + i * 750 + 600, () {
         HapticFeedback.selectionClick();
@@ -72,7 +73,7 @@ class _AuditDetailScreenState extends ConsumerState<AuditDetailScreen> {
     _at(400 + blocks.length * 750 + 300, () {
       _v = _V.done;
       _msg = '';
-      showRallyToast(context, 'Chuỗi nhật ký toàn vẹn · ${blocks.length}/${blocks.length} khối khớp', icon: Symbols.verified_rounded);
+      showRallyToast(context, context.l10n.auditChainIntactToast(blocks.length, blocks.length), icon: Symbols.verified_rounded);
     });
   }
 
@@ -97,13 +98,13 @@ class _AuditDetailScreenState extends ConsumerState<AuditDetailScreen> {
               child: Text.rich(
                 TextSpan(
                   style: AppText.body.copyWith(fontSize: 12.5, height: 1.55, color: AppColors.ink700),
-                  children: const [
-                    TextSpan(text: 'Nhật ký chỉ lưu thiết bị và IP đã che, '),
+                  children: [
+                    TextSpan(text: context.l10n.adminPrivacyNoteDevicePrefix),
                     TextSpan(
-                      text: 'không lưu vị trí GPS',
-                      style: TextStyle(fontWeight: FontWeight.w700),
+                      text: context.l10n.adminPrivacyNoGps,
+                      style: const TextStyle(fontWeight: FontWeight.w700),
                     ),
-                    TextSpan(text: '. Thành viên thường xem được bản rút gọn, không thấy IP.'),
+                    TextSpan(text: context.l10n.adminPrivacyNoteMembersSuffix),
                   ],
                 ),
               ),
@@ -114,15 +115,15 @@ class _AuditDetailScreenState extends ConsumerState<AuditDetailScreen> {
     ];
     return Scaffold(
       appBar: RallyAppBar(
-        kicker: 'Nhật ký bảo mật',
-        title: 'Bản ghi #AUD-88219',
+        kicker: context.l10n.securityLogTitle,
+        title: context.l10n.auditRecordTitle('AUD-88219'),
         showBack: true,
         onBack: () => context.canPop() ? context.pop() : context.go('/clubs/${widget.id}/audit'),
         actions: [
           RallyIconButton(
             icon: Symbols.ios_share_rounded,
-            tooltip: 'Chia sẻ',
-            onPressed: () => showRallyToast(context, 'Đã sao chép link bản ghi #AUD-88219', icon: Symbols.link_rounded),
+            tooltip: context.l10n.commonShare,
+            onPressed: () => showRallyToast(context, context.l10n.auditLinkCopied('AUD-88219'), icon: Symbols.link_rounded),
           ),
         ],
       ),
@@ -132,10 +133,10 @@ class _AuditDetailScreenState extends ConsumerState<AuditDetailScreen> {
           ConstrainedBox(
             constraints: const BoxConstraints(minWidth: 116),
             child: RallyButton(
-              label: 'Tải PDF',
+              label: context.l10n.auditDownloadPdf,
               icon: Symbols.picture_as_pdf_rounded,
               variant: ButtonVariant.ghost,
-              onPressed: () => showRallyToast(context, 'Đang tạo PDF bản ghi #AUD-88219 có chữ ký của server', icon: Symbols.picture_as_pdf_rounded),
+              onPressed: () => showRallyToast(context, context.l10n.auditPdfGenerating('AUD-88219'), icon: Symbols.picture_as_pdf_rounded),
             ),
           ),
           Expanded(
@@ -164,9 +165,9 @@ class _AuditDetailScreenState extends ConsumerState<AuditDetailScreen> {
                       Flexible(
                         child: Text(
                           switch (_v) {
-                            _V.idle => 'Xác minh toàn vẹn',
-                            _V.busy => 'Đang kiểm tra…',
-                            _V.done => 'Đã xác minh',
+                            _V.idle => context.l10n.auditVerify,
+                            _V.busy => context.l10n.auditVerifying,
+                            _V.done => context.l10n.auditVerified,
                           },
                           overflow: TextOverflow.ellipsis,
                           style: AppText.button.copyWith(color: Colors.white),
@@ -217,15 +218,15 @@ class _AuditDetailScreenState extends ConsumerState<AuditDetailScreen> {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Wrap(
+        Wrap(
           spacing: 6,
           runSpacing: 4,
           children: [
-            ClubChip(label: 'Đổi hạn mức', icon: Symbols.admin_panel_settings_rounded, tone: ChipTone.ink),
+            ClubChip(label: context.l10n.auditTypeLimitChange, icon: Symbols.admin_panel_settings_rounded, tone: ChipTone.ink),
             ClubChip(
-              label: 'Đã ghi · không thể sửa',
+              label: context.l10n.auditImmutable,
               tone: ChipTone.limeSoft,
-              leading: Icon(Symbols.lock_rounded, size: 14, fill: 1, color: AppColors.limeText),
+              leading: const Icon(Symbols.lock_rounded, size: 14, fill: 1, color: AppColors.limeText),
             ),
           ],
         ),
@@ -248,7 +249,7 @@ class _AuditDetailScreenState extends ConsumerState<AuditDetailScreen> {
         const SizedBox(height: 16),
         Row(
           children: [
-            Expanded(child: _person('MH', 0, 'Minh Hoàng', 'Chủ nhiệm')),
+            Expanded(child: _person('MH', 0, 'Minh Hoàng', context.l10n.adminRoleChairman)),
             Container(
               width: 32,
               height: 32,
@@ -256,7 +257,7 @@ class _AuditDetailScreenState extends ConsumerState<AuditDetailScreen> {
               decoration: const BoxDecoration(color: AppColors.court100, shape: BoxShape.circle),
               child: const Icon(Symbols.arrow_forward_rounded, size: 18, color: AppColors.court600),
             ).animate(onPlay: (c) => c.repeat(reverse: true)).moveX(begin: -2, end: 2, duration: 900.ms, curve: Curves.easeInOut),
-            Expanded(child: _person('LN', 4, 'Lan Ngọc', 'Thủ quỹ')),
+            Expanded(child: _person('LN', 4, 'Lan Ngọc', context.l10n.adminRoleTreasurer)),
           ],
         ),
       ],
@@ -278,7 +279,7 @@ class _AuditDetailScreenState extends ConsumerState<AuditDetailScreen> {
             children: [
               Icon(after ? Symbols.add_circle_rounded : Symbols.remove_circle_rounded, size: 14, color: after ? const Color(0xFF3F5600) : const Color(0xFFB42318)),
               const SizedBox(width: 4),
-              Text(after ? 'SAU' : 'TRƯỚC', style: AppText.micro.copyWith(color: after ? const Color(0xFF3F5600) : const Color(0xFFB42318), letterSpacing: 1)),
+              Text(after ? context.l10n.auditAfter : context.l10n.auditBefore, style: AppText.micro.copyWith(color: after ? const Color(0xFF3F5600) : const Color(0xFFB42318), letterSpacing: 1)),
             ],
           ),
           const SizedBox(height: 4),
@@ -303,7 +304,7 @@ class _AuditDetailScreenState extends ConsumerState<AuditDetailScreen> {
                 ),
           const SizedBox(height: 2),
           Text(
-            after ? 'áp dụng ngay lúc 10:24' : 'hạn mức tự duyệt / khoản',
+            after ? context.l10n.auditAppliedAt('10:24') : context.l10n.auditLimitPerItem,
             style: AppText.small.copyWith(fontSize: 11, color: (after ? const Color(0xFF3F5600) : const Color(0xFFB42318)).withValues(alpha: .75)),
           ),
         ],
@@ -334,10 +335,10 @@ class _AuditDetailScreenState extends ConsumerState<AuditDetailScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const SectionHeader(
-            title: 'Trước và sau',
+          SectionHeader(
+            title: context.l10n.auditBeforeAfter,
             icon: Symbols.difference_rounded,
-            trailing: ClubChip(label: '+1.000.000 ₫', tone: ChipTone.limeSoft),
+            trailing: const ClubChip(label: '+1.000.000 ₫', tone: ChipTone.limeSoft),
           ),
           Row(
             children: [
@@ -348,7 +349,7 @@ class _AuditDetailScreenState extends ConsumerState<AuditDetailScreen> {
           ),
           const SizedBox(height: 12),
           Semantics(
-            label: 'Chi tiết thay đổi',
+            label: context.l10n.auditChangeDetails,
             child: ClipRRect(
               borderRadius: BorderRadius.circular(12),
               child: Column(
@@ -401,22 +402,22 @@ class _AuditDetailScreenState extends ConsumerState<AuditDetailScreen> {
         children: [
           row(
             const IconTile(icon: Symbols.face_rounded, bg: AppColors.lime100, fg: AppColors.limeText),
-            'Phương thức xác thực',
+            context.l10n.auditAuthMethod,
             Text('FaceID + OTP qua Zalo', style: strong),
-            const ClubChip(
-              label: 'Hợp lệ',
+            ClubChip(
+              label: context.l10n.auditValid,
               tone: ChipTone.limeSoft,
-              leading: Icon(Symbols.check_circle_rounded, size: 14, fill: 1, color: AppColors.limeText),
+              leading: const Icon(Symbols.check_circle_rounded, size: 14, fill: 1, color: AppColors.limeText),
             ),
             divider: false,
           ),
           row(
             const IconTile(icon: Symbols.phone_iphone_rounded, bg: AppColors.court100, fg: AppColors.court600),
-            'Thiết bị',
+            context.l10n.auditDevice,
             Text('iPhone 15 · SmashClub iOS', style: strong),
-            const ClubChip(label: 'Tin cậy'),
+            ClubChip(label: context.l10n.auditTrusted),
           ),
-          row(const IconTile(icon: Symbols.lan_rounded, bg: AppColors.ink100, fg: AppColors.ink700), 'Địa chỉ IP', Text('113.161.xx.xx', style: AppText.num(14)), Text('đã che', style: AppText.small)),
+          row(const IconTile(icon: Symbols.lan_rounded, bg: AppColors.ink100, fg: AppColors.ink700), context.l10n.auditIpAddress, Text('113.161.xx.xx', style: AppText.num(14)), Text(context.l10n.auditMasked, style: AppText.small)),
         ],
       ),
     );
@@ -424,9 +425,9 @@ class _AuditDetailScreenState extends ConsumerState<AuditDetailScreen> {
 
   Widget _chainCard(List<HashBlock> chain, int total) {
     final chip = switch (_v) {
-      _V.idle => const ClubChip(key: ValueKey('i'), label: 'Chưa kiểm tra', icon: Symbols.hourglass_empty_rounded, tone: ChipTone.glass),
-      _V.busy => const ClubChip(key: ValueKey('b'), label: 'Đang kiểm tra', icon: Symbols.progress_activity_rounded, tone: ChipTone.glass),
-      _V.done => const ClubChip(key: ValueKey('d'), label: 'Toàn vẹn', icon: Symbols.verified_rounded, tone: ChipTone.lime),
+      _V.idle => ClubChip(key: const ValueKey('i'), label: context.l10n.auditNotChecked, icon: Symbols.hourglass_empty_rounded, tone: ChipTone.glass),
+      _V.busy => ClubChip(key: const ValueKey('b'), label: context.l10n.auditChecking, icon: Symbols.progress_activity_rounded, tone: ChipTone.glass),
+      _V.done => ClubChip(key: const ValueKey('d'), label: context.l10n.auditIntact, icon: Symbols.verified_rounded, tone: ChipTone.lime),
     };
     Widget kv(String k, Widget v) => Row(
       children: [
@@ -448,8 +449,8 @@ class _AuditDetailScreenState extends ConsumerState<AuditDetailScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('CHUỖI HASH', style: AppText.micro.copyWith(color: AppColors.lime400)),
-                      Text('Bản ghi nối với bản ghi trước', style: AppText.h3.copyWith(color: Colors.white)),
+                      Text(context.l10n.auditHashChain, style: AppText.micro.copyWith(color: AppColors.lime400)),
+                      Text(context.l10n.auditLinkedToPrevious, style: AppText.h3.copyWith(color: Colors.white)),
                     ],
                   ),
                 ),
@@ -465,11 +466,11 @@ class _AuditDetailScreenState extends ConsumerState<AuditDetailScreen> {
               child: Column(
                 children: [
                   kv(
-                    'Hash bản ghi',
+                    context.l10n.auditRecordHash,
                     GestureDetector(
                       onTap: () {
                         Clipboard.setData(const ClipboardData(text: '9f2c…a71e'));
-                        showRallyToast(context, 'Đã sao chép hash 9f2c…a71e', icon: Symbols.content_copy_rounded);
+                        showRallyToast(context, context.l10n.auditHashCopied('9f2c…a71e'), icon: Symbols.content_copy_rounded);
                       },
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
@@ -482,9 +483,9 @@ class _AuditDetailScreenState extends ConsumerState<AuditDetailScreen> {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  kv('Hash bản ghi trước', Text('4be0…19c2', style: AppText.num(12, color: Colors.white))),
+                  kv(context.l10n.auditPrevHash, Text('4be0…19c2', style: AppText.num(12, color: Colors.white))),
                   const SizedBox(height: 8),
-                  kv('Thuật toán', Text('SHA-256', style: AppText.num(12, color: Colors.white))),
+                  kv(context.l10n.auditAlgorithm, Text('SHA-256', style: AppText.num(12, color: Colors.white))),
                 ],
               ),
             ),
@@ -498,16 +499,16 @@ class _AuditDetailScreenState extends ConsumerState<AuditDetailScreen> {
                         style: AppText.small.copyWith(color: Colors.white60),
                         children: [
                           TextSpan(
-                            text: '$total/$total khối khớp hash.',
+                            text: context.l10n.auditBlocksMatch(total, total),
                             style: AppText.smallStrong.copyWith(color: AppColors.lime400),
                           ),
-                          const TextSpan(text: ' Bản ghi #AUD-88219 chưa từng bị sửa.'),
+                          TextSpan(text: context.l10n.auditNeverModified('AUD-88219')),
                         ],
                       ),
                     )
                   : Text(
-                      _msg,
-                      key: ValueKey(_msg),
+                      _msg ?? context.l10n.auditChainHint,
+                      key: ValueKey(_msg ?? context.l10n.auditChainHint),
                       style: AppText.small.copyWith(color: Colors.white60),
                     ),
             ),

@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/ui/ui.dart';
 import '../../data/approvals_mock.dart';
 import 'wallet_bits.dart';
+import '../../../../l10n/l10n.dart';
 
 /// Simulated Face ID step-up: progress ring fills (1.9s) → tick → pops `true` at 2.8s.
 class FaceIdSheet extends StatefulWidget {
@@ -84,18 +85,18 @@ class _FaceIdSheetState extends State<FaceIdSheet> with TickerProviderStateMixin
       AnimatedSwitcher(
         duration: AppMotion.fast,
         child: Text(
-          _ok ? 'Đã xác thực' : 'Đang quét khuôn mặt…',
+          _ok ? context.l10n.approvalsVerified : context.l10n.approvalsScanningFace,
           key: ValueKey(_ok),
           style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w700),
         ),
       ),
-      Text('Face ID · iPhone 15 của ${widget.deviceOwner}', style: AppText.small),
+      Text(context.l10n.approvalsFaceIdDevice(widget.deviceOwner), style: AppText.small),
       const SizedBox(height: 16),
       RallyButton(
-        label: 'Dùng mã PIN',
+        label: context.l10n.approvalsUsePin,
         variant: ButtonVariant.ghost,
         expand: true,
-        onPressed: () => showRallyToast(context, 'Nhập mã PIN 6 số (giả lập)', icon: Symbols.pin_rounded),
+        onPressed: () => showRallyToast(context, context.l10n.approvalsPinToast, icon: Symbols.pin_rounded),
       ),
     ],
   );
@@ -205,7 +206,7 @@ class _RejectSheetState extends State<RejectSheet> {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Text('Lý do', style: AppText.label.copyWith(fontSize: 12.5)),
+      Text(context.l10n.approvalsReason, style: AppText.label.copyWith(fontSize: 12.5)),
       const SizedBox(height: 8),
       Wrap(
         spacing: 8,
@@ -213,24 +214,24 @@ class _RejectSheetState extends State<RejectSheet> {
         children: [for (final (i, r) in ApprovalsMock.rejectReasons.indexed) RallyChoiceChip(label: r, selected: _reason == i, onTap: () => setState(() => _reason = i))],
       ),
       const SizedBox(height: 16),
-      const FieldLabel('Ghi chú cho người tạo'),
+      FieldLabel(context.l10n.approvalsNoteForCreator),
       FocusRing(
         child: TextField(
           minLines: 3,
           maxLines: 5,
           style: WalletInput.text,
-          decoration: WalletInput.area(hint: 'Ví dụ: bổ sung ảnh hoá đơn rồi gửi lại'),
+          decoration: WalletInput.area(hint: context.l10n.approvalsNoteHint),
         ),
       ),
       const SizedBox(height: 16),
       Row(
         children: [
           Expanded(
-            child: RallyButton(label: 'Huỷ', variant: ButtonVariant.ghost, onPressed: () => Navigator.pop(context, false)),
+            child: RallyButton(label: context.l10n.commonCancel, variant: ButtonVariant.ghost, onPressed: () => Navigator.pop(context, false)),
           ),
           const SizedBox(width: 8),
           Expanded(
-            child: RallyButton(label: 'Xác nhận từ chối', icon: Symbols.block_rounded, variant: ButtonVariant.danger, onPressed: () => Navigator.pop(context, true)),
+            child: RallyButton(label: context.l10n.approvalsConfirmReject, icon: Symbols.block_rounded, variant: ButtonVariant.danger, onPressed: () => Navigator.pop(context, true)),
           ),
         ],
       ),

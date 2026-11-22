@@ -6,6 +6,7 @@ import 'package:flutter/gestures.dart' show Drag;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/ui/ui.dart';
+import '../../../../l10n/l10n.dart';
 
 /// Rounded dashed border.
 class DashedRRectPainter extends CustomPainter {
@@ -126,7 +127,7 @@ class EmptySlotTile extends StatelessWidget {
                   // white-space: nowrap — the label may spill past the tile like the prototype.
                   Text(label, maxLines: 1, softWrap: false, overflow: TextOverflow.visible, style: AppText.smallStrong.copyWith(color: AppColors.lime400, fontSize: 11.5, height: 14 / 11.5)),
                   const SizedBox(height: 6),
-                  Text('còn trống', style: AppText.num(10.5, weight: FontWeight.w500, color: AppColors.lime400.withValues(alpha: .7), height: 12 / 10.5)),
+                  Text(context.l10n.sessionsWidgetsSlotFree, style: AppText.num(10.5, weight: FontWeight.w500, color: AppColors.lime400.withValues(alpha: .7), height: 12 / 10.5)),
                 ]),
               ),
               Positioned(top: -6, left: 4, child: Text('$no', style: AppText.num(9.5, color: AppColors.lime400.withValues(alpha: .6)))),
@@ -235,7 +236,7 @@ class _MiniMapState extends State<MiniMap> with TickerProviderStateMixin {
                 child: Row(children: [
                   const Icon(Symbols.two_wheeler_rounded, size: 14, color: AppColors.court600),
                   const SizedBox(width: 4),
-                  Text('Khoảng 4 phút', style: AppText.smallStrong.copyWith(fontSize: 11.5, color: AppColors.ink700)),
+                  Text(context.l10n.sessionsWidgetsTravelTime, style: AppText.smallStrong.copyWith(fontSize: 11.5, color: AppColors.ink700)),
                 ]),
               ),
             ),

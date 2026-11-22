@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/ui/ui.dart';
 import 'widgets/search_data.dart';
 import 'widgets/search_widgets.dart';
+import 'package:badminton_hub/l10n/l10n.dart';
 
 class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key});
@@ -78,7 +79,7 @@ class _SearchScreenState extends State<SearchScreen> {
       _recent.clear();
       _removing.clear();
     });
-    showRallyToast(context, 'Đã xoá lịch sử tìm kiếm', icon: Symbols.history_rounded);
+    showRallyToast(context, context.l10n.searchHistoryCleared, icon: Symbols.history_rounded);
   }
 
   @override
@@ -139,22 +140,22 @@ class _SearchScreenState extends State<SearchScreen> {
         child: Column(children: [
           const IconTile(icon: Symbols.search_off_rounded, bg: AppColors.court100, fg: AppColors.court600, size: 64),
           const SizedBox(height: 12),
-          Text('Không tìm thấy “$q”', style: AppText.h3, textAlign: TextAlign.center),
+          Text(context.l10n.searchNoResults(q), style: AppText.h3, textAlign: TextAlign.center),
           const SizedBox(height: 6),
           Text.rich(
             TextSpan(children: [
-              const TextSpan(text: 'Thử tên sân, tên thành viên, mã CLB (ví dụ '),
+              TextSpan(text: context.l10n.searchNoResultsHintPrefix),
               TextSpan(text: 'Q7SMSH', style: AppText.smallStrong.copyWith(fontSize: 13)),
-              const TextSpan(text: ') hoặc quét mã QR.'),
+              TextSpan(text: context.l10n.searchNoResultsHintSuffix),
             ]),
             style: AppText.small.copyWith(fontSize: 13, height: 1.45),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 14),
           Row(children: [
-            Expanded(child: RallyButton(label: 'Khám phá sân', icon: Symbols.map_rounded, variant: ButtonVariant.ghost, size: ButtonSize.sm, onPressed: () => context.go('/explore'))),
+            Expanded(child: RallyButton(label: context.l10n.searchExploreVenues, icon: Symbols.map_rounded, variant: ButtonVariant.ghost, size: ButtonSize.sm, onPressed: () => context.go('/explore'))),
             const SizedBox(width: 8),
-            Expanded(child: RallyButton(label: 'Quét QR', icon: Symbols.qr_code_scanner_rounded, variant: ButtonVariant.ink, size: ButtonSize.sm, onPressed: () => context.push('/scan'))),
+            Expanded(child: RallyButton(label: context.l10n.searchScanQr, icon: Symbols.qr_code_scanner_rounded, variant: ButtonVariant.ink, size: ButtonSize.sm, onPressed: () => context.push('/scan'))),
           ]),
         ]),
       ).animate().fadeIn(duration: 300.ms).scaleXY(begin: .97, end: 1, duration: 400.ms, curve: AppMotion.spring);
@@ -165,12 +166,12 @@ class _SearchScreenState extends State<SearchScreen> {
           child: Row(children: [
             const Icon(Symbols.history_rounded, size: 18, color: AppColors.muted),
             const SizedBox(width: 6),
-            Expanded(child: Text('TÌM KIẾM GẦN ĐÂY', style: AppText.micro.copyWith(fontSize: 11, letterSpacing: .88))),
-            if (_recent.isNotEmpty) GestureDetector(onTap: _clearRecent, child: Text('Xoá', style: AppText.smallStrong.copyWith(color: AppColors.muted))),
+            Expanded(child: Text(context.l10n.searchRecentHeader, style: AppText.micro.copyWith(fontSize: 11, letterSpacing: .88))),
+            if (_recent.isNotEmpty) GestureDetector(onTap: _clearRecent, child: Text(context.l10n.commonDelete, style: AppText.smallStrong.copyWith(color: AppColors.muted))),
           ]),
         ),
         if (_recent.isEmpty)
-          Text('Chưa có tìm kiếm gần đây.', style: AppText.small.copyWith(fontSize: 13))
+          Text(context.l10n.searchRecentEmpty, style: AppText.small.copyWith(fontSize: 13))
         else
           Wrap(spacing: 8, runSpacing: 8, children: [
             for (final r in _recent)

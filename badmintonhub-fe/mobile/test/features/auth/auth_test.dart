@@ -10,6 +10,7 @@ import 'package:badminton_hub/features/auth/data/social_sign_in.dart';
 import 'package:badminton_hub/features/auth/data/token_storage.dart';
 import 'package:badminton_hub/features/auth/presentation/email_login_screen.dart';
 import 'package:badminton_hub/features/auth/presentation/register_screen.dart';
+import 'package:badminton_hub/l10n/l10n.dart';
 import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
 import 'package:dio/dio.dart';
 import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
@@ -278,7 +279,9 @@ void main() {
         ],
         child: MaterialApp.router(
           routerConfig: router,
-          localizationsDelegates: const [GlobalMaterialLocalizations.delegate, GlobalWidgetsLocalizations.delegate, GlobalCupertinoLocalizations.delegate],
+          locale: const Locale('vi'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: const [AppLocalizations.delegate, GlobalMaterialLocalizations.delegate, GlobalWidgetsLocalizations.delegate, GlobalCupertinoLocalizations.delegate],
         ),
       );
     }
@@ -340,6 +343,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('ONBOARDING'), findsOneWidget);
       expect(adapter.calls.single.path, '/auth/register');
+      // Fonts used by the onboarding stub may still be loading -> flush the system-fonts relayout before teardown.
+      await tester.runAsync(() => GoogleFonts.pendingFonts());
       await tester.pump(const Duration(milliseconds: 100));
     });
   });

@@ -5,6 +5,7 @@ import 'dart:ui' as ui;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/ui/ui.dart';
+import '../../../../l10n/l10n.dart';
 import 'feed_parts.dart';
 
 enum _Stage { empty, uploading, ready }
@@ -33,7 +34,7 @@ class _FeedMediaZoneState extends State<FeedMediaZone> with SingleTickerProvider
     Future.delayed(450.ms, () {
       if (!mounted) return;
       setState(() => _stage = _Stage.ready);
-      showRallyToast(context, 'Tải video xong · 0:09', icon: Symbols.movie_rounded);
+      showRallyToast(context, context.l10n.clubWidgetsVideoUploaded('0:09'), icon: Symbols.movie_rounded);
     });
   }
 
@@ -46,7 +47,7 @@ class _FeedMediaZoneState extends State<FeedMediaZone> with SingleTickerProvider
   void _cancel() {
     _up.stop();
     setState(() => _stage = _Stage.empty);
-    showRallyToast(context, 'Đã huỷ tải lên', icon: Symbols.close_rounded);
+    showRallyToast(context, context.l10n.clubWidgetsUploadCancelled, icon: Symbols.close_rounded);
   }
 
   @override
@@ -83,20 +84,20 @@ class _FeedMediaZoneState extends State<FeedMediaZone> with SingleTickerProvider
           children: [
             const IconTile(icon: Symbols.video_library_rounded, bg: AppColors.court100, fg: AppColors.court600, size: 40, filled: true),
             const SizedBox(height: 8),
-            Text('Thêm pha cầu của bạn', style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w700)),
-            Text('MP4, MOV · tối đa 200 MB · hoặc tối đa 10 ảnh', style: AppText.small, textAlign: TextAlign.center),
+            Text(context.l10n.clubWidgetsAddRally, style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w700)),
+            Text(context.l10n.clubWidgetsMediaLimits, style: AppText.small, textAlign: TextAlign.center),
             const SizedBox(height: 12),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                RallyButton(label: 'Chọn video', icon: Symbols.videocam_rounded, size: ButtonSize.sm, onPressed: _start),
+                RallyButton(label: context.l10n.clubWidgetsPickVideo, icon: Symbols.videocam_rounded, size: ButtonSize.sm, onPressed: _start),
                 const SizedBox(width: 8),
                 RallyButton(
-                  label: 'Ảnh',
+                  label: context.l10n.clubWidgetsPhoto,
                   icon: Symbols.image_rounded,
                   size: ButtonSize.sm,
                   variant: ButtonVariant.ghost,
-                  onPressed: () => showRallyToast(context, 'Thư viện ảnh sẽ mở trên thiết bị thật', icon: Symbols.photo_library_rounded),
+                  onPressed: () => showRallyToast(context, context.l10n.clubWidgetsPhotoLibraryNote, icon: Symbols.photo_library_rounded),
                 ),
               ],
             ),
@@ -134,7 +135,7 @@ class _FeedMediaZoneState extends State<FeedMediaZone> with SingleTickerProvider
                     children: [
                       Text('smash_thanson_1811.mp4', style: AppText.label, overflow: TextOverflow.ellipsis),
                       Text(
-                        '${_vn(_totalMb * e)} / 18,4 MB · ${k < 1 ? 'đang tải lên' : 'đang xử lý'}',
+                        '${_vn(_totalMb * e)} / 18,4 MB · ${k < 1 ? context.l10n.clubWidgetsUploading : context.l10n.clubWidgetsProcessing}',
                         style: AppText.num(11.5, weight: FontWeight.w500, color: AppColors.muted),
                       ),
                     ],
@@ -168,7 +169,7 @@ class _FeedMediaZoneState extends State<FeedMediaZone> with SingleTickerProvider
                 const Spacer(),
                 GestureDetector(
                   onTap: k < 1 ? _cancel : null,
-                  child: Text('Huỷ', style: AppText.smallStrong.copyWith(fontSize: 11.5, color: AppColors.coral600)),
+                  child: Text(context.l10n.commonCancel, style: AppText.smallStrong.copyWith(fontSize: 11.5, color: AppColors.coral600)),
                 ),
               ],
             ),
@@ -192,10 +193,10 @@ class _FeedMediaZoneState extends State<FeedMediaZone> with SingleTickerProvider
             child: Stack(
               children: [
                 const Positioned.fill(child: CustomPaint(painter: _PreviewScene())),
-                const Positioned(
+                Positioned(
                   left: 12,
                   top: 12,
-                  child: RallyChip(label: 'Sẵn sàng', icon: Symbols.check_circle_rounded, tone: ChipTone.lime),
+                  child: RallyChip(label: context.l10n.clubWidgetsReady, icon: Symbols.check_circle_rounded, tone: ChipTone.lime),
                 ),
                 Positioned(
                   right: 8,
@@ -205,7 +206,7 @@ class _FeedMediaZoneState extends State<FeedMediaZone> with SingleTickerProvider
                     iconSize: 20,
                     color: Colors.white,
                     bg: AppColors.ink900.withValues(alpha: .55),
-                    tooltip: 'Xoá video',
+                    tooltip: context.l10n.clubWidgetsDeleteVideo,
                     onTap: () => setState(() => _stage = _Stage.empty),
                   ),
                 ),
@@ -247,21 +248,21 @@ class _FeedMediaZoneState extends State<FeedMediaZone> with SingleTickerProvider
         children: [
           Expanded(
             child: RallyButton(
-              label: 'Chọn ảnh bìa',
+              label: context.l10n.clubWidgetsPickCover,
               icon: Symbols.image_rounded,
               size: ButtonSize.sm,
               variant: ButtonVariant.ghost,
-              onPressed: () => showRallyToast(context, 'Đã chọn khung hình 0:06 làm ảnh bìa', icon: Symbols.image_rounded),
+              onPressed: () => showRallyToast(context, context.l10n.clubWidgetsCoverPicked('0:06'), icon: Symbols.image_rounded),
             ),
           ),
           const SizedBox(width: 8),
           Expanded(
             child: RallyButton(
-              label: 'Cắt đoạn',
+              label: context.l10n.clubWidgetsTrim,
               icon: Symbols.content_cut_rounded,
               size: ButtonSize.sm,
               variant: ButtonVariant.ghost,
-              onPressed: () => showRallyToast(context, 'Cắt đoạn video sẽ có ở bản sau', icon: Symbols.content_cut_rounded),
+              onPressed: () => showRallyToast(context, context.l10n.clubWidgetsTrimComingSoon, icon: Symbols.content_cut_rounded),
             ),
           ),
         ],
