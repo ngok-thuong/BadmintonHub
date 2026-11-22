@@ -1,4 +1,7 @@
 // Nạp quỹ QR — mirrors prototype/pages/wallet/topup.html (route /clubs/:id/fund/topup).
+// Signed in: GET /funds/{fid}/topup-suggestions → POST /funds/{fid}/payment-intents (Idempotency-Key) → render the
+// VietQR string → poll GET /payment-intents/{id} every 3 s until paid / mismatch (no SSE yet). The code is valid
+// 15 minutes (expires_at); "Tạo mã mới" after that. Signed out: the CANON preview with the simulated bank push.
 import 'dart:async';
 
 import 'package:flutter/services.dart';
@@ -9,24 +12,60 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/mock/canon.dart';
 import '../../../core/mock/providers.dart';
 import '../../../core/ui/ui.dart';
+import '../../auth/data/auth_providers.dart' show authControllerProvider;
+import '../../club/data/club_providers.dart' show clubDetailProvider, clubLiveModeProvider;
+import '../data/fund_api.dart' show newFundKey;
 import '../data/fund_mock.dart';
+import '../data/fund_models.dart';
+import '../data/fund_providers.dart';
+import 'widgets/amount_keypad.dart';
+import 'widgets/fund_common.dart';
 import 'widgets/topup_widgets.dart';
 import 'widgets/wallet_bits.dart';
 import '../../../l10n/l10n.dart';
 
 class TopupScreen extends ConsumerStatefulWidget {
-  const TopupScreen({super.key, required this.id});
+  const TopupScreen({super.key, required this.id, this.pollInterval = const Duration(seconds: 3)});
   final String id;
+  final Duration pollInterval;
 
   @override
   ConsumerState<TopupScreen> createState() => _TopupScreenState();
 }
 
+/// One amount tile (live): what it pays and how the money is allocated to open charges.
+class _Opt {
+  const _Opt(this.label, this.sub, this.amount, this.allocations, {this.custom = false});
+  final String label, sub;
+  final int amount;
+  final Map<String, int> allocations;
+  final bool custom;
+}
+
+/// Everything the QR / transfer cards show, filled from the mock or the payment intent.
+class _Pay {
+  const _Pay({
+    required this.qr,
+    required this.amount,
+    required this.code,
+    required this.bank,
+    required this.accountNo,
+    required this.accountMasked,
+    required this.holder,
+  });
+  final String qr, code, bank, accountNo, accountMasked, holder;
+  final int amount;
+
+  String get accountDisplay =>
+      [for (var i = 0; i < accountNo.length; i += 4) accountNo.substring(i, i + 4 > accountNo.length ? accountNo.length : i + 4)].join(' ');
+}
+
 class _TopupScreenState extends ConsumerState<TopupScreen> {
   static const _total = 900; // 15:00
   int _left = _total;
+  int _span = _total;
   Timer? _timer;
-  int _choice = 0; // 0 quỹ tháng · 1 buổi tối nay · 2 tuỳ chọn
+  int _choice = 0; // preview: 0 quỹ tháng · 1 buổi tối nay · 2 tuỳ chọn
   int _popTick = 0;
   final _payKey = GlobalKey();
   final _copied = <String, int>{};
@@ -37,28 +76,56 @@ class _TopupScreenState extends ConsumerState<TopupScreen> {
   bool _done = false;
   String _doneTime = '';
 
+  // live
+  int? _customAmount;
+  PaymentIntent? _intent;
+  bool _creating = false;
+  String _idemKey = newFundKey();
+  late final PaymentIntentPoller _poller;
+
+  bool get _live => ref.read(clubLiveModeProvider) == true;
+
   @override
   void initState() {
     super.initState();
-    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (!mounted) return;
-      if (_left > 0) {
-        setState(() => _left--);
-        if (_left == 0) {
-          _timer?.cancel();
-          showRallyToast(context, context.l10n.topupCodeExpiredToast, icon: Symbols.refresh_rounded);
-        }
+    _poller = PaymentIntentPoller(fetch: (id) => ref.read(fundActionsProvider).intent(id), onUpdate: _onIntent, interval: widget.pollInterval);
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) => _tickClock());
+  }
+
+  void _tickClock() {
+    if (!mounted) return;
+    if (_live) {
+      final i = _intent;
+      if (i == null || !i.pending) return;
+      final left = i.expiresAt.difference(DateTime.now()).inSeconds.clamp(0, 86400);
+      if (left == _left) return;
+      setState(() => _left = left);
+      if (left == 0) {
+        // The server flips it to `expired` on its own; one last read confirms (a late transfer may still match).
+        _poller.stop();
+        unawaited(ref.read(fundActionsProvider).intent(i.id).then(_onIntent).catchError((_) {}));
       }
-    });
+      return;
+    }
+    if (_left > 0) {
+      setState(() => _left--);
+      if (_left == 0) {
+        _timer?.cancel();
+        showRallyToast(context, context.l10n.topupCodeExpiredToast, icon: Symbols.refresh_rounded);
+      }
+    }
   }
 
   @override
   void dispose() {
     _timer?.cancel();
+    _poller.stop();
     _custom.dispose();
     _customFocus.dispose();
     super.dispose();
   }
+
+  // ─────────────────────────────────────────────────────────── preview
 
   void _pick(int i) {
     setState(() {
@@ -105,6 +172,10 @@ class _TopupScreenState extends ConsumerState<TopupScreen> {
       _done = true;
       _doneTime = '${fmtTime(DateTime.now())} · 19/11/2026';
     });
+    _celebrate(_amount);
+  }
+
+  void _celebrate(int amount) {
     HapticFeedback.mediumImpact();
     // `scrollIntoView({block: 'center'})` once the success state has laid out.
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -112,19 +183,151 @@ class _TopupScreenState extends ConsumerState<TopupScreen> {
       if (mounted && ctx != null) Scrollable.ensureVisible(ctx, alignment: .5, duration: AppMotion.slow, curve: AppMotion.easeOut);
     });
     showConfetti(context);
-    showRallyToast(context, context.l10n.topupReceivedToast(fmtMoney(_amount)), icon: Symbols.savings_rounded);
+    showRallyToast(context, context.l10n.topupReceivedToast(fmtMoney(amount)), icon: Symbols.savings_rounded);
   }
 
   String _purposeLabel(AppLocalizations l) => switch (_choice) {
-        0 => l.topupPurposeMonthly(11),
-        1 => l.topupPurposeTonightDate('19/11'),
-        _ => l.topupPurposeCustom,
-      };
+    0 => l.topupPurposeMonthly(11),
+    1 => l.topupPurposeTonightDate('19/11'),
+    _ => l.topupPurposeCustom,
+  };
+
+  // ─────────────────────────────────────────────────────────── live
+
+  List<_Opt> _options(AppLocalizations l, TopupSuggestions s, FundOverview f) {
+    final out = <_Opt>[];
+    if (s.charges.length > 1 && (s.suggestedAmount ?? 0) > 0) {
+      out.add(_Opt(fmtInt(s.suggestedAmount!), l.fundTopupAllDebts(s.charges.length), s.suggestedAmount!, s.suggestedAllocations));
+    }
+    for (final c in s.charges) {
+      if (out.length >= 2) break;
+      out.add(_Opt(fmtInt(c.outstanding), c.title, c.outstanding, {c.id: c.outstanding}));
+    }
+    if (out.isEmpty && f.monthlyDues > 0) out.add(_Opt(fmtInt(f.monthlyDues), l.fundTopupPrepayDues, f.monthlyDues, const {}));
+    out.add(
+      _Opt(
+        _customAmount == null ? l.commonOptions : fmtInt(_customAmount!),
+        _customAmount == null ? l.topupEnterAmount : l.topupPurposeCustom,
+        _customAmount ?? 0,
+        const {},
+        custom: true,
+      ),
+    );
+    return out;
+  }
+
+  Future<void> _pickLive(int i, _Opt o, TopupSuggestions s) async {
+    if (o.custom) {
+      var v = _customAmount ?? 0;
+      final ok = await showRallySheet<bool>(
+        context,
+        title: context.l10n.topupEnterAmount,
+        subtitle: context.l10n.fundTopupRange(fmtMoney(s.minAmount), fmtMoney(s.maxAmount)),
+        child: StatefulBuilder(
+          builder: (ctx, set) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(child: Text(fmtMoney(v), style: AppText.num(32))),
+              AmountKeypad(initial: v, onChanged: (n) => set(() => v = n)),
+              const SizedBox(height: 12),
+              RallyButton(label: ctx.l10n.commonDone, expand: true, onPressed: v >= s.minAmount && v <= s.maxAmount ? () => Navigator.pop(ctx, true) : null),
+            ],
+          ),
+        ),
+      );
+      if (ok != true || !mounted) return;
+      _customAmount = v;
+    }
+    _resetIntent();
+    setState(() {
+      _choice = i;
+      _popTick++;
+    });
+  }
+
+  /// Leaving a pending code behind when the amount changes: cancel it so it cannot match a later transfer.
+  void _resetIntent() {
+    final i = _intent;
+    _poller.stop();
+    if (i != null && i.pending) unawaited(ref.read(fundActionsProvider).cancelIntent(i.id).then<void>((_) {}, onError: (Object _) {}));
+    _intent = null;
+    _idemKey = newFundKey();
+  }
+
+  Future<void> _create(_Opt o) async {
+    if (_creating || o.amount <= 0) return;
+    setState(() => _creating = true);
+    try {
+      final pi = await ref.read(fundActionsProvider).createIntent(widget.id, amount: o.amount, allocations: o.allocations, idempotencyKey: _idemKey);
+      if (!mounted) return;
+      setState(() {
+        _intent = pi;
+        _span = pi.expiresAt.difference(pi.createdAt).inSeconds.clamp(1, 86400);
+        _left = pi.expiresAt.difference(DateTime.now()).inSeconds.clamp(0, 86400);
+      });
+      if (pi.pending) _poller.start(pi.id);
+    } catch (e) {
+      if (mounted) showFundError(context, e);
+    } finally {
+      if (mounted) setState(() => _creating = false);
+    }
+  }
+
+  void _onIntent(PaymentIntent pi) {
+    if (!mounted || _intent?.id != pi.id) return;
+    final was = _intent!.status;
+    setState(() => _intent = pi);
+    if (was == pi.status) return;
+    if (pi.status == 'paid') {
+      ref.read(fundActionsProvider).refresh(widget.id);
+      ref.invalidate(topupSuggestionsProvider(widget.id));
+      _celebrate(pi.paidAmount ?? pi.amount);
+    } else if (pi.status == 'mismatch') {
+      ref.read(fundActionsProvider).refresh(widget.id);
+      HapticFeedback.heavyImpact();
+    } else if (pi.status == 'expired') {
+      showRallyToast(context, context.l10n.fundTopupExpired, icon: Symbols.timer_off_rounded);
+    }
+  }
+
+  Future<void> _cancelLive() async {
+    final i = _intent;
+    if (i == null) return;
+    _poller.stop();
+    try {
+      final pi = await ref.read(fundActionsProvider).cancelIntent(i.id);
+      if (!mounted) return;
+      setState(() {
+        _intent = pi;
+        _idemKey = newFundKey();
+      });
+      showRallyToast(context, context.l10n.fundTopupCancelled, icon: Symbols.cancel_rounded);
+    } catch (e) {
+      if (mounted) showFundError(context, e);
+    }
+  }
+
+  // ─────────────────────────────────────────────────────────── build
 
   @override
   Widget build(BuildContext context) {
+    final live = ref.watch(clubLiveModeProvider) == true;
+    return live ? _buildLive(context) : _buildPreview(context);
+  }
+
+  _Pay get _mockPay => _Pay(
+    qr: FundMock.vietQrPayload(_amount),
+    amount: _amount,
+    code: FundMock.topupCode,
+    bank: 'VietinBank',
+    accountNo: FundMock.bankAccountNo,
+    accountMasked: '•••• 8012',
+    holder: Canon.bankHolder,
+  );
+
+  Widget _buildPreview(BuildContext context) {
     final me = ref.watch(meProvider);
-    final mm = (_left ~/ 60).toString().padLeft(2, '0'), ss = (_left % 60).toString().padLeft(2, '0');
+    final pay = _mockPay;
     final sections = <Widget>[
       _amountSection(me),
       RallyCard(
@@ -135,75 +338,33 @@ class _TopupScreenState extends ConsumerState<TopupScreen> {
           curve: AppMotion.easeOut,
           alignment: Alignment.topCenter,
           // `.state-ok` pops in: okin .6s spring (opacity 0, scale .92 → 1); the waiting state is simply hidden.
-          child: _done ? _success(me).animate().fadeIn(duration: 600.ms, curve: AppMotion.spring).scaleXY(begin: .92, end: 1, duration: 600.ms, curve: AppMotion.spring) : _waiting(mm, ss),
+          child: _done
+              ? _success(
+                  pay,
+                  line: context.l10n.topupSuccessLine(_purposeLabel(context.l10n), me.name, FundMock.topupCode),
+                  time: _doneTime,
+                ).animate().fadeIn(duration: 600.ms, curve: AppMotion.spring).scaleXY(begin: .92, end: 1, duration: 600.ms, curve: AppMotion.spring)
+              : _waiting(pay),
         ),
       ),
-      _transferDetails(),
-      Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Padding(
-              padding: EdgeInsets.only(top: 1),
-              child: Icon(Symbols.shield_rounded, size: 18, color: AppColors.muted),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text.rich(
-                TextSpan(
-                  style: AppText.small.copyWith(height: 1.5),
-                  children: [
-                    TextSpan(text: context.l10n.topupSafetyNote('VietinBank')),
-                    WidgetSpan(
-                      alignment: PlaceholderAlignment.baseline,
-                      baseline: TextBaseline.alphabetic,
-                      child: GestureDetector(
-                        onTap: () => showRallyToast(context, context.l10n.topupReportTreasurerToast('Lan Ngọc'), icon: Symbols.support_agent_rounded),
-                        child: Text(context.l10n.topupReportTreasurer, style: AppText.smallStrong.copyWith(color: AppColors.court600)),
-                      ),
-                    ),
-                    const TextSpan(text: '.'),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
+      _transferDetails(pay),
+      _safety('VietinBank', 'Lan Ngọc'),
     ];
     return RallyPage(
       appBar: RallyAppBar(
         kicker: Canon.smashers.name,
         title: context.l10n.topupTitle,
         showBack: true,
-        actions: [RallyIconButton(icon: Symbols.more_vert_rounded, tooltip: context.l10n.commonMore, onPressed: () => comingSoon(context, context.l10n.topupHistory))],
+        actions: [
+          RallyIconButton(icon: Symbols.more_vert_rounded, tooltip: context.l10n.commonMore, onPressed: () => comingSoon(context, context.l10n.topupHistory)),
+        ],
       ),
       bottomBar: ActionBar(
         children: [
           if (_done)
-            Expanded(
-              child: RallyButton(
-                label: context.l10n.approvalsBackToFund,
-                icon: Symbols.account_balance_wallet_rounded,
-                variant: ButtonVariant.lime,
-                size: ButtonSize.lg,
-                onPressed: () => context.go('/clubs/${widget.id}/fund'),
-              ),
-            )
+            Expanded(child: _backToFund())
           else ...[
-            Tooltip(
-              message: context.l10n.topupSaveQr,
-              child: Material(
-                color: AppColors.ink100,
-                borderRadius: BorderRadius.circular(AppRadius.buttonLg),
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(AppRadius.buttonLg),
-                  onTap: () => showRallyToast(context, context.l10n.topupSaveQrToast, icon: Symbols.download_rounded),
-                  child: const SizedBox(width: 56, height: 56, child: Icon(Symbols.download_rounded, color: AppColors.ink900)),
-                ),
-              ),
-            ),
+            _saveQrButton(),
             Expanded(
               child: RallyButton(
                 label: _sending ? context.l10n.topupWaitingBank('VietinBank') : context.l10n.topupSimulate,
@@ -219,6 +380,295 @@ class _TopupScreenState extends ConsumerState<TopupScreen> {
       children: [for (var i = 0; i < sections.length; i++) Reveal(index: i, child: sections[i])],
     );
   }
+
+  Widget _buildLive(BuildContext context) {
+    final l = context.l10n;
+    final fAsync = ref.watch(fundOverviewProvider(widget.id));
+    final sAsync = ref.watch(topupSuggestionsProvider(widget.id));
+    final f = fAsync.value;
+    final s = sAsync.value;
+    final clubName = ref.watch(clubDetailProvider(widget.id)).value?.name ?? '';
+    final myName = ref.watch(authControllerProvider.select((a) => a.user?.fullName)) ?? '';
+    final err = fAsync.error ?? sAsync.error;
+    final appBar = RallyAppBar(
+      kicker: clubName,
+      title: l.topupTitle,
+      showBack: true,
+      actions: [
+        if (_intent?.pending ?? false)
+          RallyIconButton(icon: Symbols.cancel_rounded, tooltip: l.fundTopupCancel, onPressed: _cancelLive)
+        else
+          RallyIconButton(icon: Symbols.more_vert_rounded, tooltip: l.commonMore, onPressed: () => comingSoon(context, l.topupHistory)),
+      ],
+    );
+    if (f == null || s == null) {
+      return RallyPage(
+        appBar: appBar,
+        children: [
+          err != null
+              ? FundErrorCard(
+                  error: err,
+                  onRetry: () {
+                    ref.invalidate(fundOverviewProvider(widget.id));
+                    ref.invalidate(topupSuggestionsProvider(widget.id));
+                  },
+                )
+              : const FundLoading(cards: 2, hero: false),
+        ],
+      );
+    }
+    if (!f.bankLinked) {
+      return RallyPage(
+        appBar: appBar,
+        children: [
+          RallyCard(
+            child: RallyStateView(icon: Symbols.account_balance_rounded, title: l.fundBankNotLinkedTitle, message: l.fundBankNotLinkedMember),
+          ),
+        ],
+      );
+    }
+    final opts = _options(l, s, f);
+    final choice = _choice.clamp(0, opts.length - 1);
+    final opt = opts[choice];
+    final pi = _intent;
+    final expired = pi != null && (pi.status == 'expired' || pi.status == 'cancelled' || (pi.pending && _left == 0));
+    final t = pi?.transfer;
+    final pay = pi == null
+        ? null
+        : _Pay(
+            qr: pi.qr ?? '',
+            amount: pi.amount,
+            code: pi.transferContent,
+            bank: t?.bankLabel ?? f.bank?.label ?? '',
+            accountNo: t?.accountNo ?? f.bank?.accountNo ?? '',
+            accountMasked: t?.accountMasked ?? f.bank?.accountMasked ?? '',
+            holder: t?.accountHolder ?? f.bank?.accountHolder ?? '',
+          );
+    final Widget state;
+    if (pay == null) {
+      state = _pickFirst(l);
+    } else if (pi!.status == 'paid') {
+      state = _success(
+        pay,
+        bank: pay.bank,
+        amount: pi.paidAmount ?? pi.amount,
+        line: l.topupSuccessLine(opt.sub, myName, pi.transferContent),
+        time: pi.paidAt == null ? '' : '${fmtTime(pi.paidAt!)} · ${fmtDateFull(pi.paidAt!)}',
+      ).animate().fadeIn(duration: 600.ms, curve: AppMotion.spring).scaleXY(begin: .92, end: 1, duration: 600.ms, curve: AppMotion.spring);
+    } else if (pi.status == 'mismatch') {
+      state = _mismatch(l, pi);
+    } else {
+      state = _waiting(pay, expired: expired, total: _span);
+    }
+    final sections = <Widget>[
+      _amountTiles(l, opts, choice, s, myName),
+      RallyCard(
+        key: _payKey,
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
+        child: AnimatedSize(duration: AppMotion.base, curve: AppMotion.easeOut, alignment: Alignment.topCenter, child: state),
+      ),
+      if (pay != null && pi!.status != 'paid') _transferDetails(pay),
+      _safety(f.bank?.label ?? '', null),
+    ];
+    final done = pi != null && (pi.status == 'paid' || pi.status == 'mismatch');
+    return RallyPage(
+      appBar: appBar,
+      bottomBar: ActionBar(
+        children: [
+          if (done)
+            Expanded(child: _backToFund())
+          else if (pi == null || expired)
+            Expanded(
+              child: RallyButton(
+                key: const Key('topup_create'),
+                label: pi == null ? l.fundTopupCreate(fmtMoney(opt.amount)) : l.fundTopupNewCode,
+                icon: pi == null ? Symbols.qr_code_2_rounded : Symbols.refresh_rounded,
+                size: ButtonSize.lg,
+                loading: _creating,
+                onPressed: opt.amount > 0 && !_creating
+                    ? () {
+                        if (pi != null) _resetIntent();
+                        _create(opt);
+                      }
+                    : null,
+              ),
+            )
+          else ...[
+            _saveQrButton(),
+            Expanded(
+              child: RallyButton(label: l.topupWaitingBank(pay!.bank), icon: Symbols.notifications_active_rounded, size: ButtonSize.lg, loading: true),
+            ),
+          ],
+        ],
+      ),
+      children: [for (var i = 0; i < sections.length; i++) Reveal(index: i, child: sections[i])],
+    );
+  }
+
+  Widget _backToFund() => RallyButton(
+    label: context.l10n.approvalsBackToFund,
+    icon: Symbols.account_balance_wallet_rounded,
+    variant: ButtonVariant.lime,
+    size: ButtonSize.lg,
+    onPressed: () => context.go('/clubs/${widget.id}/fund'),
+  );
+
+  Widget _saveQrButton() => Tooltip(
+    message: context.l10n.topupSaveQr,
+    child: Material(
+      color: AppColors.ink100,
+      borderRadius: BorderRadius.circular(AppRadius.buttonLg),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppRadius.buttonLg),
+        onTap: () => showRallyToast(context, context.l10n.topupSaveQrToast, icon: Symbols.download_rounded),
+        child: const SizedBox(width: 56, height: 56, child: Icon(Symbols.download_rounded, color: AppColors.ink900)),
+      ),
+    ),
+  );
+
+  Widget _safety(String bank, String? treasurer) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 4),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Padding(
+          padding: EdgeInsets.only(top: 1),
+          child: Icon(Symbols.shield_rounded, size: 18, color: AppColors.muted),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Text.rich(
+            TextSpan(
+              style: AppText.small.copyWith(height: 1.5),
+              children: [
+                TextSpan(text: context.l10n.topupSafetyNote(bank)),
+                WidgetSpan(
+                  alignment: PlaceholderAlignment.baseline,
+                  baseline: TextBaseline.alphabetic,
+                  child: GestureDetector(
+                    onTap: () => treasurer == null
+                        ? comingSoon(context, context.l10n.topupReportTreasurer)
+                        : showRallyToast(context, context.l10n.topupReportTreasurerToast(treasurer), icon: Symbols.support_agent_rounded),
+                    child: Text(context.l10n.topupReportTreasurer, style: AppText.smallStrong.copyWith(color: AppColors.court600)),
+                  ),
+                ),
+                const TextSpan(text: '.'),
+              ],
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+
+  Widget _tile({required bool selected, required String top, required String sub, IconData? icon, required VoidCallback onTap, Key? key}) => GestureDetector(
+    key: key,
+    onTap: onTap,
+    child: PopOnChange(
+      trigger: selected ? _popTick : -1,
+      peak: 1.08,
+      child: AnimatedContainer(
+        duration: AppMotion.fast,
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+        decoration: BoxDecoration(
+          color: selected ? AppColors.ink900 : AppColors.surface,
+          borderRadius: BorderRadius.circular(16),
+          border: selected ? null : Border.all(color: AppColors.line, width: 1.5),
+          boxShadow: selected ? const [BoxShadow(color: Color(0x990B1026), blurRadius: 24, spreadRadius: -12, offset: Offset(0, 10))] : null,
+        ),
+        child: Column(
+          children: [
+            SizedBox(
+              height: 20,
+              child: icon != null
+                  ? Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(icon, size: 18, color: selected ? Colors.white : AppColors.ink900),
+                        const SizedBox(width: 4),
+                        Flexible(
+                          child: Text(
+                            top,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w700, height: 20 / 14, color: selected ? Colors.white : AppColors.ink900),
+                          ),
+                        ),
+                      ],
+                    )
+                  : Text(
+                      top,
+                      style: AppText.num(16, height: 20 / 16, color: selected ? Colors.white : AppColors.text),
+                    ),
+            ),
+            const SizedBox(height: 1),
+            Text(
+              sub,
+              style: AppText.small.copyWith(fontSize: 10.5, fontWeight: FontWeight.w600, color: selected ? AppColors.lime400 : AppColors.muted),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+
+  Widget _amountTiles(AppLocalizations l, List<_Opt> opts, int choice, TopupSuggestions s, String myName) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      SectionHeader(
+        title: l.topupWhichPurpose,
+        trailing: Text(s.totalDebt > 0 ? l.fundTopupDebtTotal(fmtMoney(s.totalDebt)) : myName, style: AppText.small),
+      ),
+      Row(
+        children: [
+          for (var i = 0; i < opts.length; i++) ...[
+            if (i > 0) const SizedBox(width: 8),
+            Expanded(
+              child: _tile(
+                key: ValueKey('topup_opt_$i'),
+                selected: choice == i,
+                top: opts[i].label,
+                sub: opts[i].sub,
+                icon: opts[i].custom && _customAmount == null ? Symbols.edit_rounded : null,
+                onTap: () => _pickLive(i, opts[i], s),
+              ),
+            ),
+          ],
+        ],
+      ),
+      if (s.credit > 0) ...[const SizedBox(height: 8), Text(l.fundCreditLine(fmtMoney(s.credit)), style: AppText.small)],
+    ],
+  );
+
+  Widget _pickFirst(AppLocalizations l) => Padding(
+    key: const ValueKey('pick'),
+    padding: const EdgeInsets.symmetric(vertical: 16),
+    child: Column(
+      children: [
+        const IconTile(icon: Symbols.qr_code_2_rounded, bg: AppColors.court100, fg: AppColors.court600, size: 64, filled: true),
+        const SizedBox(height: 12),
+        Text(l.fundTopupPickTitle, style: AppText.h3, textAlign: TextAlign.center),
+        const SizedBox(height: 4),
+        Text(l.fundTopupPickBody, style: AppText.small, textAlign: TextAlign.center),
+      ],
+    ),
+  );
+
+  Widget _mismatch(AppLocalizations l, PaymentIntent pi) => Padding(
+    key: const ValueKey('mismatch'),
+    padding: const EdgeInsets.symmetric(vertical: 8),
+    child: Column(
+      children: [
+        const IconTile(icon: Symbols.warning_rounded, bg: AppColors.gold100, fg: AppColors.goldText, size: 64, filled: true),
+        const SizedBox(height: 12),
+        Text(l.fundTopupMismatchTitle, style: AppText.h3, textAlign: TextAlign.center),
+        const SizedBox(height: 4),
+        Text(l.fundTopupMismatchBody(fmtMoney(pi.paidAmount ?? 0), fmtMoney(pi.amount)), style: AppText.small, textAlign: TextAlign.center),
+      ],
+    ),
+  );
 
   Widget _amountSection(Player me) {
     final items = [
@@ -238,57 +688,7 @@ class _TopupScreenState extends ConsumerState<TopupScreen> {
             for (var i = 0; i < items.length; i++) ...[
               if (i > 0) const SizedBox(width: 8),
               Expanded(
-                child: GestureDetector(
-                  onTap: () => _pick(i),
-                  child: PopOnChange(
-                    trigger: _choice == i ? _popTick : -1,
-                    peak: 1.08,
-                    child: AnimatedContainer(
-                      duration: AppMotion.fast,
-                      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
-                      decoration: BoxDecoration(
-                        color: _choice == i ? AppColors.ink900 : AppColors.surface,
-                        borderRadius: BorderRadius.circular(16),
-                        border: _choice == i ? null : Border.all(color: AppColors.line, width: 1.5),
-                        boxShadow: _choice == i ? const [BoxShadow(color: Color(0x990B1026), blurRadius: 24, spreadRadius: -12, offset: Offset(0, 10))] : null,
-                      ),
-                      child: Column(
-                        children: [
-                          SizedBox(
-                            height: 20,
-                            child: items[i].$3 != null
-                                ? Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Icon(items[i].$3, size: 18, color: _choice == i ? Colors.white : AppColors.ink900),
-                                      const SizedBox(width: 4),
-                                      Flexible(
-                                        child: Text(
-                                          items[i].$1,
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w700, height: 20 / 14, color: _choice == i ? Colors.white : AppColors.ink900),
-                                        ),
-                                      ),
-                                    ],
-                                  )
-                                : Text(
-                                    items[i].$1,
-                                    style: AppText.num(16, height: 20 / 16, color: _choice == i ? Colors.white : AppColors.text),
-                                  ),
-                          ),
-                          const SizedBox(height: 1),
-                          Text(
-                            items[i].$2,
-                            style: AppText.small.copyWith(fontSize: 10.5, fontWeight: FontWeight.w600, color: _choice == i ? AppColors.lime400 : AppColors.muted),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
+                child: _tile(selected: _choice == i, top: items[i].$1, sub: items[i].$2, icon: items[i].$3, onTap: () => _pick(i)),
               ),
             ],
           ],
@@ -323,99 +723,115 @@ class _TopupScreenState extends ConsumerState<TopupScreen> {
     );
   }
 
-  Widget _waiting(String mm, String ss) => Column(
-    key: const ValueKey('wait'),
-    children: [
-      Row(
-        children: [
-          const RallyChip(label: 'VietQR', tone: ChipTone.ink),
-          const SizedBox(width: 6),
-          const RallyChip(label: 'napas 247', tone: ChipTone.court),
-          const Spacer(),
-          RallyChip(
-            label: context.l10n.topupWaitingTransfer,
-            tone: ChipTone.gold,
-            leading: const TightLiveDot(color: AppColors.gold600),
-          ),
-        ],
-      ),
-      const SizedBox(height: 16),
-      VietQrBox(data: FundMock.vietQrPayload(_amount), expired: _left == 0),
-      const SizedBox(height: 16),
-      Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          CountdownRing(fraction: _left / _total, warn: _left <= 60),
-          const SizedBox(width: 12),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(context.l10n.topupExpiresIn, style: AppText.small.copyWith(fontWeight: FontWeight.w600)),
-              Text('$mm:$ss', style: AppText.num(26, height: 28 / 26)),
-            ],
-          ),
-          const SizedBox(width: 20),
-          Container(
-            padding: const EdgeInsets.only(left: 16),
-            decoration: const BoxDecoration(
-              border: Border(left: BorderSide(color: AppColors.line)),
-            ),
-            child: Column(
+  Widget _waiting(_Pay pay, {bool? expired, int total = _total}) {
+    final isExpired = expired ?? _left == 0;
+    final mm = (_left ~/ 60).toString().padLeft(2, '0'), ss = (_left % 60).toString().padLeft(2, '0');
+    return Column(
+      key: const ValueKey('wait'),
+      children: [
+        Row(
+          children: [
+            const RallyChip(label: 'VietQR', tone: ChipTone.ink),
+            const SizedBox(width: 6),
+            const RallyChip(label: 'napas 247', tone: ChipTone.court),
+            const Spacer(),
+            isExpired
+                ? RallyChip(label: context.l10n.fundTopupExpiredChip, tone: ChipTone.coral, icon: Symbols.timer_off_rounded)
+                : RallyChip(
+                    label: context.l10n.topupWaitingTransfer,
+                    tone: ChipTone.gold,
+                    leading: const TightLiveDot(color: AppColors.gold600),
+                  ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        if (pay.qr.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 24),
+            child: Text(context.l10n.fundTopupNoQr, style: AppText.small, textAlign: TextAlign.center),
+          )
+        else
+          VietQrBox(data: pay.qr, expired: isExpired),
+        const SizedBox(height: 16),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            CountdownRing(fraction: total <= 0 ? 0 : _left / total, warn: _left <= 60),
+            const SizedBox(width: 12),
+            Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(context.l10n.topupAmount, style: AppText.small.copyWith(fontWeight: FontWeight.w600)),
+                Text(context.l10n.topupExpiresIn, style: AppText.small.copyWith(fontWeight: FontWeight.w600)),
                 Text(
-                  fmtMoney(_amount),
-                  style: AppText.num(20, height: 28 / 20, color: AppColors.court600),
+                  '$mm:$ss',
+                  key: const Key('topup_countdown'),
+                  style: AppText.num(26, height: 28 / 26),
                 ),
               ],
             ),
-          ),
-        ],
-      ),
-      const SizedBox(height: 12),
-      Text.rich(
-        TextSpan(
-          style: AppText.small,
-          children: [
-            TextSpan(text: context.l10n.topupScanPrefix),
-            TextSpan(text: context.l10n.topupScanQr, style: AppText.smallStrong),
-            TextSpan(text: context.l10n.topupScanSuffix),
+            const SizedBox(width: 20),
+            Container(
+              padding: const EdgeInsets.only(left: 16),
+              decoration: const BoxDecoration(
+                border: Border(left: BorderSide(color: AppColors.line)),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(context.l10n.topupAmount, style: AppText.small.copyWith(fontWeight: FontWeight.w600)),
+                  Text(
+                    fmtMoney(pay.amount),
+                    style: AppText.num(20, height: 28 / 20, color: AppColors.court600),
+                  ),
+                ],
+              ),
+            ),
           ],
         ),
-        textAlign: TextAlign.center,
-      ),
-    ],
-  );
+        const SizedBox(height: 12),
+        Text.rich(
+          TextSpan(
+            style: AppText.small,
+            children: [
+              TextSpan(text: context.l10n.topupScanPrefix),
+              TextSpan(text: context.l10n.topupScanQr, style: AppText.smallStrong),
+              TextSpan(text: context.l10n.topupScanSuffix),
+            ],
+          ),
+          textAlign: TextAlign.center,
+        ),
+      ],
+    );
+  }
 
-  Widget _success(Player me) => Padding(
+  Widget _success(_Pay pay, {required String line, required String time, String bank = 'VietinBank', int? amount}) => Padding(
     key: const ValueKey('ok'),
     padding: const EdgeInsets.symmetric(vertical: 8),
     child: Column(
       children: [
         const DrawnCheck(),
         const SizedBox(height: 12),
-        Text(context.l10n.topupBankConfirmed('VIETINBANK'), style: AppText.micro.copyWith(color: AppColors.limeText, letterSpacing: .8)),
+        Text(context.l10n.topupBankConfirmed(bank.toUpperCase()), style: AppText.micro.copyWith(color: AppColors.limeText, letterSpacing: .8)),
         const SizedBox(height: 4),
         Text.rich(
           TextSpan(
             style: AppText.h1,
             children: [
               TextSpan(text: context.l10n.topupReceivedPrefix),
-              TextSpan(text: fmtMoney(_amount), style: AppText.num(26)),
+              TextSpan(text: fmtMoney(amount ?? pay.amount), style: AppText.num(26)),
             ],
           ),
         ),
         const SizedBox(height: 4),
-        Text(context.l10n.topupSuccessLine(_purposeLabel(context.l10n), me.name, FundMock.topupCode), style: AppText.small, textAlign: TextAlign.center),
+        Text(line, style: AppText.small, textAlign: TextAlign.center),
         const SizedBox(height: 16),
         RallyCard(
           tone: CardTone.soft,
           child: Column(
             children: [
-              _kv(context.l10n.topupTime, Text(_doneTime, style: AppText.num(12.5))),
+              _kv(context.l10n.topupTime, Text(time, style: AppText.num(12.5))),
               const SizedBox(height: 6),
               _kv(
                 context.l10n.topupToAccount,
@@ -423,14 +839,17 @@ class _TopupScreenState extends ConsumerState<TopupScreen> {
                   TextSpan(
                     style: AppText.smallStrong.copyWith(fontSize: 12.5),
                     children: [
-                      const TextSpan(text: 'VietinBank '),
-                      TextSpan(text: '•••• 8012', style: AppText.num(12.5)),
+                      TextSpan(text: '${pay.bank} '),
+                      TextSpan(text: pay.accountMasked, style: AppText.num(12.5)),
                     ],
                   ),
                 ),
               ),
               const SizedBox(height: 6),
-              _kv(context.l10n.topupLedger, Text(context.l10n.topupAutoReconciled, style: AppText.smallStrong.copyWith(fontSize: 12.5, color: AppColors.court600))),
+              _kv(
+                context.l10n.topupLedger,
+                Text(context.l10n.topupAutoReconciled, style: AppText.smallStrong.copyWith(fontSize: 12.5, color: AppColors.court600)),
+              ),
             ],
           ),
         ),
@@ -445,7 +864,7 @@ class _TopupScreenState extends ConsumerState<TopupScreen> {
     ],
   );
 
-  Widget _transferDetails() {
+  Widget _transferDetails(_Pay pay) {
     Widget row({Widget? leading, required String label, required Widget value, Widget? trailing, bool divider = true}) => Container(
       padding: const EdgeInsets.symmetric(vertical: 12),
       decoration: BoxDecoration(
@@ -506,7 +925,9 @@ class _TopupScreenState extends ConsumerState<TopupScreen> {
               },
             ),
     );
-    final code = FundMock.topupCode.split(' ');
+    final sp = pay.code.indexOf(' ');
+    final codeHead = sp < 0 ? '' : pay.code.substring(0, sp);
+    final codeTail = sp < 0 ? pay.code : pay.code.substring(sp + 1);
     return RallyCard(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
       child: Column(
@@ -515,23 +936,23 @@ class _TopupScreenState extends ConsumerState<TopupScreen> {
             divider: false,
             leading: const IconTile(icon: Symbols.account_balance_rounded, bg: AppColors.court100, fg: AppColors.court600),
             label: context.l10n.topupBank,
-            value: Text('VietinBank', style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w700)),
+            value: Text(pay.bank, style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w700)),
             trailing: RallyChip(label: context.l10n.topupRealAccount),
           ),
           row(
             label: context.l10n.topupAccountNo,
-            value: Text(FundMock.bankAccountDisplay, style: AppText.num(18).copyWith(letterSpacing: .5)),
-            trailing: copyBtn(FundMock.bankAccountNo, context.l10n.topupAccountNoCopied('•••• 8012')),
+            value: Text(pay.accountDisplay, style: AppText.num(18).copyWith(letterSpacing: .5)),
+            trailing: copyBtn(pay.accountNo, context.l10n.topupAccountNoCopied(pay.accountMasked)),
           ),
           row(
             label: context.l10n.topupAccountHolder,
-            value: Text(Canon.bankHolder, style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w700)),
+            value: Text(pay.holder, style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w700)),
             trailing: const Icon(Symbols.verified_rounded, fill: 1, color: AppColors.court600),
           ),
           row(
             label: context.l10n.topupAmount,
-            value: Text(fmtMoney(_amount), style: AppText.num(17)),
-            trailing: copyBtn('$_amount', context.l10n.topupAmountCopied),
+            value: Text(fmtMoney(pay.amount), style: AppText.num(17)),
+            trailing: copyBtn('${pay.amount}', context.l10n.topupAmountCopied),
           ),
           row(
             label: '',
@@ -554,9 +975,9 @@ class _TopupScreenState extends ConsumerState<TopupScreen> {
                   TextSpan(
                     style: AppText.num(22, height: 28 / 22).copyWith(letterSpacing: 1.3),
                     children: [
-                      TextSpan(text: '${code[0]} '),
+                      if (codeHead.isNotEmpty) TextSpan(text: '$codeHead '),
                       TextSpan(
-                        text: code[1],
+                        text: codeTail,
                         style: const TextStyle(color: AppColors.court600),
                       ),
                     ],
@@ -564,7 +985,7 @@ class _TopupScreenState extends ConsumerState<TopupScreen> {
                 ),
               ],
             ),
-            trailing: copyBtn(FundMock.topupCode, context.l10n.topupNoteCopied(FundMock.topupCode), ink: true),
+            trailing: copyBtn(pay.code, context.l10n.topupNoteCopied(pay.code), ink: true),
           ),
           Container(
             padding: const EdgeInsets.all(12),
@@ -581,7 +1002,7 @@ class _TopupScreenState extends ConsumerState<TopupScreen> {
                       children: [
                         TextSpan(text: context.l10n.topupCodePrefix),
                         TextSpan(
-                          text: code[1],
+                          text: codeTail,
                           style: const TextStyle(fontWeight: FontWeight.w700),
                         ),
                         TextSpan(text: context.l10n.topupCodeOnlyFor),

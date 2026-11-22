@@ -14,6 +14,9 @@ class CashflowChart extends StatefulWidget {
   final int selected;
   final ValueChanged<int> onSelect;
 
+  /// Axis top used for [months] (exposed for tests).
+  static double niceMaxOf(Iterable<FundMonth> months) => _BarsPainter.niceMax(months);
+
   @override
   State<CashflowChart> createState() => _CashflowChartState();
 }
@@ -69,24 +72,35 @@ class _BarsPainter extends CustomPainter {
   final int selected;
   final double t;
 
-  static const _max = 4000000.0;
+  /// Axis top: 2 × a 1/2/5·10ⁿ step that covers the biggest bar (4.000.000 for the CANON months).
+  static double niceMax(Iterable<FundMonth> months) {
+    final top = months.fold<int>(0, (m, x) => math.max(m, math.max(x.income, x.expense)));
+    if (top <= 0) return 2000000;
+    final half = top / 2;
+    final mag = math.pow(10, (math.log(half) / math.ln10).floor()).toDouble();
+    final step = [1, 2, 5, 10].map((k) => k * mag).firstWhere((v) => v >= half);
+    return step * 2;
+  }
+
+  static String _axis(double v) => v >= 1000000 ? '${(v / 1000000).toStringAsFixed(v % 1000000 == 0 ? 0 : 1)}tr' : '${(v / 1000).round()}k';
 
   @override
   void paint(Canvas canvas, Size size) {
+    final max = niceMax(months);
     final s = size.width / 320; // viewBox scale
     final base = 122 * s, h = 104 * s, gw = 296 * s / months.length;
     final grid = Paint()
       ..color = AppColors.line
       ..strokeWidth = 1;
-    for (final v in [0, 2000000, 4000000]) {
-      final y = base - v / _max * h;
+    for (final v in [0.0, max / 2, max]) {
+      final y = base - v / max * h;
       if (v == 0) {
         canvas.drawLine(Offset(0, y), Offset(300 * s, y), grid);
       } else {
         for (double x = 0; x < 300 * s; x += 7 * s) {
           canvas.drawLine(Offset(x, y), Offset(math.min(x + 3 * s, 300 * s), y), grid);
         }
-        _text(canvas, '${v ~/ 1000000}tr', Offset(320 * s, y - 6 * s), AppText.num(8.5 * s, color: AppColors.ink400, weight: FontWeight.w500), right: true);
+        _text(canvas, _axis(v), Offset(320 * s, y - 6 * s), AppText.num(8.5 * s, color: AppColors.ink400, weight: FontWeight.w500), right: true);
       }
     }
     final spring = AppMotion.spring;
@@ -95,20 +109,29 @@ class _BarsPainter extends CustomPainter {
       final m = months[i];
       final x = i * gw + gw / 2;
       if (i == selected) {
-        canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(x - 22 * s, 6 * s, 44 * s, base - 2 * s), Radius.circular(10 * s)), Paint()..color = AppColors.ink100);
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(Rect.fromLTWH(x - 22 * s, 6 * s, 44 * s, base - 2 * s), Radius.circular(10 * s)),
+          Paint()..color = AppColors.ink100,
+        );
       }
       double grow(int delayMs) {
         final local = ((t * total - delayMs) / 900).clamp(0.0, 1.0);
         return spring.transform(local);
       }
 
-      final hi = m.income / _max * h * grow(i * 90);
-      final ho = m.expense / _max * h * grow(i * 90 + 60);
+      final hi = m.income / max * h * grow(i * 90);
+      final ho = m.expense / max * h * grow(i * 90 + 60);
       // SVG rect rx=4 rounds all four corners; scaleY from the bottom edge (transform-origin 50% 100%).
       RRect bar(double left, double hh) => RRect.fromRectAndRadius(Rect.fromLTWH(left, base - hh, 13 * s, hh), Radius.circular(math.min(4 * s, hh.abs() / 2)));
       if (hi > 0) canvas.drawRRect(bar(x - 15 * s, hi), Paint()..color = AppColors.court600);
       if (ho > 0) canvas.drawRRect(bar(x + 2 * s, ho), Paint()..color = AppColors.coral500);
-      _text(canvas, m.label, Offset(x, base + 6 * s), AppText.smallStrong.copyWith(fontSize: 10.5 * s, color: i == selected ? AppColors.ink900 : AppColors.muted), center: true);
+      _text(
+        canvas,
+        m.label,
+        Offset(x, base + 6 * s),
+        AppText.smallStrong.copyWith(fontSize: 10.5 * s, color: i == selected ? AppColors.ink900 : AppColors.muted),
+        center: true,
+      );
     }
   }
 
@@ -122,7 +145,7 @@ class _BarsPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_BarsPainter old) => old.t != t || old.selected != selected;
+  bool shouldRepaint(_BarsPainter old) => old.t != t || old.selected != selected || !identical(old.months, months);
 }
 
 /// Expense-mix donut: segments draw in one after another (220ms stagger).

@@ -6176,5 +6176,687 @@
   },
   "auditNoDiff": "Không có trường nào thay đổi",
   "auditAuthOtp": "Mã OTP qua SMS",
-  "auditAuthSession": "Phiên đăng nhập"
+  "auditAuthSession": "Phiên đăng nhập",
+  "fundLoading": "Đang tải quỹ…",
+  "fundLoadErrorTitle": "Chưa tải được quỹ",
+  "fundErrBankNotLinked": "Quỹ chưa liên kết tài khoản ngân hàng. Nhờ Chủ nhiệm liên kết trong tab Quỹ.",
+  "fundErrPermission": "Bạn chưa có quyền làm việc này. Nhờ Chủ nhiệm cấp quyền nếu cần.",
+  "fundErrPaymentAmount": "Số tiền nạp không hợp lệ. Nhập trong khoảng cho phép rồi thử lại.",
+  "fundErrChargeNotOpen": "Khoản này đã được trả hoặc miễn. Tải lại để xem số mới.",
+  "fundErrIntentLimit": "Bạn đang có quá nhiều mã nạp chưa dùng. Huỷ bớt hoặc đợi mã cũ hết hạn.",
+  "fundErrIntentNotPending": "Mã nạp này không còn chờ chuyển khoản. Tạo mã mới để nạp.",
+  "fundErrIntentPaid": "Mã nạp này đã nhận tiền rồi.",
+  "fundErrTxnMatched": "Khoản tiền này đã được gán. Tải lại hàng chờ.",
+  "fundErrAllocation": "Tổng phân bổ vượt số tiền nhận được. Giảm bớt rồi thử lại.",
+  "fundErrExpenseAmount": "Số tiền chi không hợp lệ. Nhập số lớn hơn 0.",
+  "fundErrApproversUnavailable": "CLB chưa đủ người duyệt (Thủ quỹ, Chủ nhiệm). Nhờ Chủ nhiệm phân vai trò.",
+  "fundErrRestrictedDebt": "Tài khoản đang bị hạn chế do còn nợ quỹ. Trả nợ qua VietQR để mở lại.",
+  "fundErrNotDraft": "Phiếu đã gửi nên không sửa được nữa.",
+  "fundErrNotPending": "Phiếu không còn chờ duyệt. Tải lại để xem trạng thái mới.",
+  "fundErrApproverLimit": "Số tiền vượt hạn mức duyệt của bạn. Cần Chủ nhiệm duyệt.",
+  "fundErrChairmanRequired": "Khoản chi này cần Chủ nhiệm duyệt.",
+  "fundErrDuplicateApprover": "Bạn đã duyệt một bước của phiếu này. Bước còn lại cần người khác.",
+  "fundErrAlreadyDecided": "Phiếu đã được người khác xử lý. Tải lại danh sách.",
+  "fundErrNotApproved": "Phiếu chưa được duyệt đủ nên chưa ghi chi được.",
+  "fundErrNotRejected": "Chỉ sao chép được phiếu đã bị từ chối.",
+  "fundErrRejectReason": "Chọn lý do từ chối rồi thử lại.",
+  "fundErrInsufficient": "Số dư khả dụng không đủ để chi khoản này. Đợi thu thêm quỹ rồi ghi chi.",
+  "fundErrReceiptRequired": "Cần đính kèm biên lai chuyển khoản.",
+  "fundErrPaidMismatch": "Số tiền đã chi khác số tiền được duyệt. Kiểm tra lại biên lai.",
+  "fundErrRemindLimited": "Vừa nhắc gần đây. Thử lại sau 24 giờ.",
+  "fundErrGraceActive": "Thành viên này đang trong thời gian ân hạn.",
+  "fundErrGraceNotEligible": "Thành viên này chưa thuộc diện gia hạn (chưa bị hạn chế quyền).",
+  "fundErrGraceCommit": "Tick ô cam kết bảo lãnh trước khi xác nhận.",
+  "fundErrGuarantorChairman": "Chỉ Chủ nhiệm được đứng ra bảo lãnh.",
+  "fundErrGraceNotActive": "Ân hạn đã kết thúc hoặc đã huỷ.",
+  "fundErrWaiverExceeds": "Số tiền miễn vượt số còn nợ.",
+  "fundErrWaiverSelf": "Bạn không thể tự miễn khoản của chính mình.",
+  "fundErrSelfConfirm": "Bạn không thể tự xác nhận khoản nộp của chính mình.",
+  "fundErrRefundExceeds": "Số tiền hoàn vượt tiền trả trước của thành viên.",
+  "fundErrEntryReversed": "Bút toán này đã được đảo.",
+  "fundErrEntryNotReversible": "Bút toán này không đảo được.",
+  "fundErrBankNotSupported": "Ngân hàng này chưa hỗ trợ VietQR. Chọn ngân hàng khác trong danh sách.",
+  "fundErrBankInUse": "Tài khoản này đang liên kết với một CLB khác.",
+  "fundErrOpeningSet": "Số dư đầu kỳ đã được ghi. Muốn sửa thì đảo bút toán đó.",
+  "fundErrSessionNotFinished": "Buổi chưa kết thúc nên chưa tất toán được.",
+  "fundErrSessionSettled": "Buổi này đã tất toán.",
+  "fundErrSettleChairman": "Chi phí buổi này cần Chủ nhiệm tất toán.",
+  "fundErrSettleChairmanAmount": "Chi phí từ {amount} trở lên cần Chủ nhiệm tất toán.",
+  "@fundErrSettleChairmanAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "fundErrSessionNoExpenses": "Buổi chưa có dòng chi phí nào. Thêm chi phí trước khi tất toán.",
+  "fundErrCursor": "Danh sách đã thay đổi. Tải lại để xem mới nhất.",
+  "fundErrInProgress": "Yêu cầu đang được xử lý, đợi vài giây rồi xem lại.",
+  "fundKindOpening": "Số dư đầu kỳ",
+  "fundKindTopup": "Nạp quỹ",
+  "fundKindDues": "Quỹ tháng",
+  "fundKindSession": "Phí buổi",
+  "fundKindExpense": "Chi quỹ",
+  "fundKindRefund": "Hoàn tiền",
+  "fundKindWaiver": "Miễn giảm",
+  "fundKindCreditApply": "Trừ tiền trả trước",
+  "fundKindGuarantee": "Chuyển bảo lãnh",
+  "fundKindWriteOff": "Xoá nợ",
+  "fundKindReversal": "Đảo bút toán",
+  "fundKindAdjust": "Điều chỉnh",
+  "fundAccBank": "Tiền gửi ngân hàng",
+  "fundAccReceivable": "Phải thu thành viên",
+  "fundAccCredit": "Tiền trả trước",
+  "fundAccIncomeDues": "Thu quỹ tháng",
+  "fundAccIncomeSession": "Thu phí buổi",
+  "fundAccIncomeOther": "Thu khác",
+  "fundAccSubsidy": "Quỹ bù buổi",
+  "fundAccExpense": "Chi phí",
+  "fundAccEquity": "Vốn đầu kỳ",
+  "fundAccOther": "Tài khoản khác",
+  "fundRejectMissingReceipt": "Thiếu hoá đơn / chứng từ",
+  "fundRejectAmountMismatch": "Số tiền không khớp hoá đơn",
+  "fundRejectNotAgreed": "Chưa được Ban chủ nhiệm đồng ý",
+  "fundExpensePaid": "Đã chi",
+  "fundExpenseRejected": "Từ chối",
+  "fundExpenseCancelled": "Đã huỷ",
+  "fundExpenseDraft": "Nháp",
+  "fundTimeToday": "{time} hôm nay",
+  "@fundTimeToday": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "fundToday": "Nay",
+  "fundYesterday": "Hôm qua",
+  "fundOn": "Bật",
+  "fundOff": "Tắt",
+  "fundView": "Xem",
+  "fundCopied": "Đã sao chép",
+  "fundLoadMore": "Xem thêm giao dịch",
+  "fundHeldLabel": "Đang tạm giữ",
+  "fundNotReconciledYet": "Chưa có biến động nào được đối soát",
+  "fundReconciledAtDate": "Đối soát với {bank} lúc {time} ngày {date}",
+  "@fundReconciledAtDate": {
+    "placeholders": {
+      "bank": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "fundReconcileDelayed": "Đối soát đang chậm. Số dư có thể chưa gồm các khoản vừa chuyển.",
+  "fundMyExpenses": "Phiếu chi",
+  "fundBankNotLinkedTitle": "Quỹ chưa liên kết tài khoản ngân hàng",
+  "fundBankNotLinkedChair": "Liên kết tài khoản ngân hàng thật của CLB để thành viên nạp quỹ bằng VietQR và app tự đối soát. Tiền vẫn nằm ở ngân hàng của CLB.",
+  "fundBankNotLinkedMember": "Chủ nhiệm chưa liên kết tài khoản ngân hàng của CLB nên chưa nạp quỹ bằng VietQR được. Nhắn Chủ nhiệm để liên kết.",
+  "fundLinkBank": "Liên kết tài khoản",
+  "fundRelinkBank": "Đổi tài khoản ngân hàng",
+  "fundPendingHint": "Chạm để xem và duyệt trong Trung tâm phê duyệt",
+  "fundUnmatchedCount": "{count} khoản tiền về chưa rõ người nộp",
+  "@fundUnmatchedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fundUnmatchedHint": "Gán cho thành viên hoặc đánh dấu không thuộc quỹ",
+  "fundMyDebt": "Bạn đang nợ quỹ",
+  "fundMyDebtSub": "{count} khoản chưa trả · chạm để xem",
+  "@fundMyDebtSub": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fundMyCredit": "Tiền trả trước của bạn",
+  "fundMyCreditSub": "Tự trừ vào khoản phải đóng tiếp theo",
+  "fundCreditLine": "Tiền trả trước: {amount}",
+  "@fundCreditLine": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "fundNoDebtors": "Không ai nợ quỹ. Tuyệt vời!",
+  "fundMoreDebtors": "Và {count} thành viên khác",
+  "@fundMoreDebtors": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fundDebtSub": "{count} khoản · hạn sớm nhất {date}",
+  "@fundDebtSub": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "fundGraceChip": "Ân hạn",
+  "fundGraceUntilShort": "Ân hạn tới {date}",
+  "@fundGraceUntilShort": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "fundRemindSent": "Đã nhắc {sent} thành viên · bỏ qua {skipped}",
+  "@fundRemindSent": {
+    "placeholders": {
+      "sent": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
+  "fundLedgerEmpty": "Chưa có giao dịch nào",
+  "fundLedgerEmptyBody": "Khoản nạp, khoản chi và tất toán buổi sẽ hiện ở đây.",
+  "fundBankNoteBody": ". SmashClub chỉ ghi sổ và đối soát biến động, không giữ tiền hộ. Mọi khoản chi đều có phiếu được duyệt và biên lai.",
+  "fundPolicyTitle": "Quy chế quỹ",
+  "fundPolicyEditHint": "Chạm vào một dòng để sửa. Lưu cần xác thực lại.",
+  "fundPolicyViewHint": "Quỹ tháng, ngưỡng duyệt 2 cấp, hạn chế khi nợ",
+  "fundPolicyMonthlyDues": "Quỹ tháng mỗi người",
+  "fundPolicyDueDay": "Hạn đóng (ngày trong tháng)",
+  "fundPolicyDualThreshold": "Ngưỡng cần 2 người duyệt",
+  "fundPolicyGraceDays": "Số ngày ân hạn",
+  "fundPolicyRestrictOver": "Hạn chế quyền khi nợ trên",
+  "fundPolicyRestrictMonths": "Hạn chế khi quá hạn (tháng)",
+  "fundPolicyPendingTtl": "Phiếu chờ duyệt tự huỷ sau (ngày)",
+  "fundPolicyCancelFree": "Huỷ buổi miễn phí trước (giờ)",
+  "fundPolicyNoSelfApprove": "Người tạo không được tự duyệt",
+  "fundPolicySave": "Lưu quy chế",
+  "fundPolicySaved": "Đã lưu quy chế quỹ",
+  "fundHoldsTitle": "Khoản đang tạm giữ",
+  "fundHoldsSubtitle": "Tiền vẫn ở tài khoản CLB, chỉ chưa được dùng cho việc khác.",
+  "fundHoldsEmpty": "Không có khoản tạm giữ",
+  "fundHoldsEmptyBody": "Toàn bộ số dư đang khả dụng.",
+  "fundMyChargesTitle": "Khoản bạn cần đóng",
+  "fundNoDebt": "Bạn không nợ khoản nào",
+  "fundNoDebtBody": "Các khoản quỹ tháng và phí buổi mới sẽ hiện ở đây.",
+  "fundPayNow": "Trả qua VietQR · {amount}",
+  "@fundPayNow": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "fundChargeDue": "Hạn {date}",
+  "@fundChargeDue": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "fundGraceUntil": "Đang ân hạn tới {time} {date} · {name} bảo lãnh",
+  "@fundGraceUntil": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fundLinkBankTitle": "Liên kết tài khoản CLB",
+  "fundLinkBankSubtitle": "Tài khoản ngân hàng thật đứng tên CLB. App chỉ đọc biến động để ghi sổ.",
+  "fundLinkBankNoHint": "Ví dụ 108822468012",
+  "fundLinkBankHolderHint": "đúng như trên ngân hàng",
+  "fundLinkBankPrefix": "Tiền tố nội dung chuyển khoản",
+  "fundLinkBankNote": "Sau khi lưu, bạn nhận một mã bí mật để cài webhook biến động số dư. Mã chỉ hiện một lần.",
+  "fundLinkBankSave": "Lưu và liên kết",
+  "fundLinkBankStepUp": "Đổi tài khoản nhận tiền của quỹ cần xác thực lại.",
+  "fundLinkBankDone": "Đã liên kết {bank}",
+  "@fundLinkBankDone": {
+    "placeholders": {
+      "bank": {
+        "type": "String"
+      }
+    }
+  },
+  "fundWebhookTitle": "Mã bí mật webhook",
+  "fundWebhookSubtitle": "Chỉ hiện một lần. Chép vào cấu hình biến động số dư (Casso, SePay…) rồi lưu lại an toàn.",
+  "fundWebhookUrl": "Địa chỉ webhook",
+  "fundWebhookSecret": "Mã bí mật",
+  "fundWebhookSaved": "Tôi đã lưu mã",
+  "fundOpeningTitle": "Ghi số dư đầu kỳ",
+  "fundOpeningSubtitle": "Số tiền đang có trong tài khoản CLB khi bắt đầu dùng app. Chỉ ghi một lần.",
+  "fundOpeningSave": "Ghi số dư đầu kỳ",
+  "fundOpeningDone": "Đã ghi số dư đầu kỳ {amount}",
+  "@fundOpeningDone": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "fundUnmatchedTitle": "Tiền về chưa khớp",
+  "fundUnmatchedSubtitle": "Biến động không có mã nạp hợp lệ. Gán đúng người hoặc đánh dấu không thuộc quỹ.",
+  "fundUnmatchedEmpty": "Đã khớp hết",
+  "fundUnmatchedEmptyBody": "Không còn khoản tiền nào chờ đối soát.",
+  "fundUnmatchedNoContent": "(không có nội dung)",
+  "fundAssign": "Gán người",
+  "fundAssignTitle": "Gán khoản {amount}",
+  "@fundAssignTitle": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "fundAssignNote": "Gán thủ công · {content}",
+  "@fundAssignNote": {
+    "placeholders": {
+      "content": {
+        "type": "String"
+      }
+    }
+  },
+  "fundAssignedToast": "Đã gán khoản {amount} và ghi sổ",
+  "@fundAssignedToast": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "fundAssignSuggested": "Có mã nạp {amount} · {content}",
+  "@fundAssignSuggested": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "content": {
+        "type": "String"
+      }
+    }
+  },
+  "fundAssignMatch": "Gợi ý",
+  "fundAssignIncomeOther": "Thu khác của CLB",
+  "fundAssignIncomeOtherSub": "Tài trợ, tiền bán đồ… không thuộc thành viên nào",
+  "fundIgnore": "Không thuộc quỹ",
+  "fundIgnoreTitle": "Đánh dấu không thuộc quỹ",
+  "fundIgnoreHint": "Ví dụ: tiền cá nhân chuyển nhầm vào tài khoản CLB",
+  "fundIgnoredToast": "Đã đánh dấu khoản không thuộc quỹ",
+  "fundWaiveTitle": "Miễn / giảm khoản",
+  "fundWaiveAmount": "Số tiền miễn",
+  "fundWaiveOutstanding": "còn nợ {amount}",
+  "@fundWaiveOutstanding": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "fundWaiveFull": "Miễn toàn bộ",
+  "fundWaiveHalf": "Giảm một nửa",
+  "fundWaiveHint": "Ví dụ: chấn thương, nghỉ cả tháng",
+  "fundWaiveConfirm": "Xác nhận miễn giảm",
+  "fundWaived": "Đã miễn giảm {title}",
+  "@fundWaived": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "fundMarkPaid": "Ghi đã chi",
+  "fundMarkPaidTitle": "Ghi nhận đã chi",
+  "fundMarkPaidTo": "Chuyển {amount} từ tài khoản CLB cho {name} · {bank}, rồi đính kèm biên lai.",
+  "@fundMarkPaidTo": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "bank": {
+        "type": "String"
+      }
+    }
+  },
+  "fundMarkPaidReimburse": "Hoàn ứng cho {name} từ tài khoản CLB, rồi đính kèm biên lai.",
+  "@fundMarkPaidReimburse": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fundMarkPaidNote": "Bạn tự chuyển khoản bằng app ngân hàng. App chỉ ghi sổ khoản chi này.",
+  "fundMarkPaidConfirm": "Xác nhận đã chi",
+  "fundMarkPaidDone": "Đã ghi chi #{code} kèm biên lai",
+  "@fundMarkPaidDone": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "fundReceiptAttached": "Đã đính kèm biên lai",
+  "fundTxMatched": "Đã khớp",
+  "fundTxReversed": "Đã đảo",
+  "fundTxHasReceipt": "Có biên lai",
+  "fundTxMember": "Thành viên",
+  "fundTxNoReceipt": "Không có",
+  "fundTxReceiptCount": "{count} ảnh",
+  "@fundTxReceiptCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fundTxPostings": "BÚT TOÁN",
+  "fundTxReverse": "Đảo bút toán",
+  "fundTxReverseTitle": "Đảo bút toán này?",
+  "fundTxReverseBody": "Sổ không sửa hay xoá. Đảo sẽ ghi một bút toán ngược lại và giữ lịch sử.",
+  "fundTxReverseHint": "Ví dụ: ghi nhầm người nộp",
+  "fundTxReversedToast": "Đã đảo bút toán",
+  "fundTopupAllDebts": "Tất cả {count} khoản",
+  "@fundTopupAllDebts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fundTopupPrepayDues": "Trả trước quỹ tháng",
+  "fundTopupRange": "Từ {min} đến {max}",
+  "@fundTopupRange": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "fundTopupDebtTotal": "Đang nợ {amount}",
+  "@fundTopupDebtTotal": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "fundTopupCreate": "Tạo mã QR · {amount}",
+  "@fundTopupCreate": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "fundTopupNewCode": "Tạo mã mới",
+  "fundTopupCancel": "Huỷ mã nạp",
+  "fundTopupCancelled": "Đã huỷ mã nạp",
+  "fundTopupExpired": "Mã đã hết hạn. Tạo mã mới để nạp.",
+  "fundTopupExpiredChip": "Hết hạn",
+  "fundTopupPickTitle": "Chọn khoản rồi tạo mã QR",
+  "fundTopupPickBody": "Mỗi mã chỉ dùng cho một lần nạp và hết hạn sau 15 phút.",
+  "fundTopupNoQr": "Chưa tạo được ảnh QR. Chuyển khoản theo thông tin bên dưới, nhớ ghi đúng nội dung.",
+  "fundTopupMismatchTitle": "Số tiền nhận được chưa khớp",
+  "fundTopupMismatchBody": "Ngân hàng báo có {paid}, khác số tiền {amount} của mã này. Thủ quỹ sẽ đối soát và báo lại bạn.",
+  "@fundTopupMismatchBody": {
+    "placeholders": {
+      "paid": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "fundExpensePayeeRequired": "Nhập tên, ngân hàng và số tài khoản người nhận",
+  "fundExpensePayeeName": "Tên người nhận",
+  "fundExpensePayeeNameHint": "Ví dụ VNB Sports Q7",
+  "fundExpenseReimburseNote": "Thủ quỹ chuyển hoàn ứng cho bạn sau khi phiếu được duyệt",
+  "fundExpenseDraftSaved": "Đã lưu nháp #{code}",
+  "@fundExpenseDraftSaved": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "fundExpenseSentTitle": "Đã gửi #{code}",
+  "@fundExpenseSentTitle": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "fundExpenseSentSub": "{amount} · cần {count} người duyệt",
+  "@fundExpenseSentSub": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fundExpenseFlowUnknown": "Người duyệt sẽ được báo qua thông báo.",
+  "fundExpenseOpenApprovals": "Xem trung tâm phê duyệt",
+  "fundExpenseCancel": "Huỷ phiếu",
+  "fundExpenseCancelledToast": "Đã huỷ #{code}",
+  "@fundExpenseCancelledToast": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "fundExpenseSubmit": "Gửi duyệt",
+  "fundExpenseSubmitted": "Đã gửi #{code} để duyệt",
+  "@fundExpenseSubmitted": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "fundExpenseCopy": "Sao chép thành nháp mới",
+  "fundExpenseCopied": "Đã tạo nháp #{code} · sửa rồi gửi lại",
+  "@fundExpenseCopied": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "fundApprovedStep": "Đã duyệt #{code} · bước {done}/{total}",
+  "@fundApprovedStep": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      },
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "fundApproveNotYours": "Bạn không phải người duyệt của phiếu này.",
+  "fundApprovedEmpty": "Chưa có phiếu nào chờ chi",
+  "fundHistoryEmpty": "Chưa có lịch sử phiếu chi",
+  "fundListEmptyBody": "Phiếu chi của CLB hiện ở đây, công khai cho mọi thành viên.",
+  "fundTabHistory": "Lịch sử",
+  "fundOtherPending": "{count} PHIẾU KHÁC ĐANG CHỜ",
+  "@fundOtherPending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fundStepApproved": "Bước {step}/{total} · đã duyệt {when}",
+  "@fundStepApproved": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "fundStepWaiting": "Bước {step}/{total} · chờ duyệt",
+  "@fundStepWaiting": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "fundReimburseTo": "Hoàn ứng cho {name}",
+  "@fundReimburseTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fundNoInvoice": "Chưa có hoá đơn",
+  "fundInvoiceCount": "{count} ảnh hoá đơn",
+  "@fundInvoiceCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fundShortfall": "Thiếu {amount} so với khả dụng · chỉ chi được khi quỹ đủ tiền",
+  "@fundShortfall": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "fundPaidAt": "Chi lúc {when}",
+  "@fundPaidAt": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "fundDetailStale": "Chưa tải được chi tiết mới nhất.",
+  "fundGraceTitle": "Gia hạn nợ {days} ngày",
+  "@fundGraceTitle": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "fundGraceChipDays": "ÂN HẠN {days} NGÀY",
+  "@fundGraceChipDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "fundGraceRemainingFull": "còn {days} ngày",
+  "@fundGraceRemainingFull": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "fundGraceActing": "Bạn đang thao tác",
+  "fundGraceStepUp": "Bảo lãnh {amount} cho {name} cần xác thực lại.",
+  "@fundGraceStepUp": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fundGraceCancel": "Huỷ ân hạn",
+  "fundGraceCancelled": "Đã huỷ ân hạn của {name}",
+  "@fundGraceCancelled": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fundGraceNoDebtBody": "Thành viên này không còn khoản nợ nào.",
+  "fundGraceNoPermission": "Chỉ Chủ nhiệm và Thủ quỹ xem được công nợ của thành viên.",
+  "fundSettleTitle": "Tất toán buổi",
+  "fundSettle": "Tất toán",
+  "fundSettleBody": "Chia chi phí cho người tham gia, ghi khoản phải thu và trừ tiền trả trước nếu có. Không hoàn tác được, chỉ đảo bút toán.",
+  "fundSettled": "Đã tất toán",
+  "fundSettledBody": "Chi phí buổi đã ghi vào sổ quỹ. Khoản của từng người hiện trong tab Quỹ.",
+  "fundSettlePerHead": "Mỗi người ({count} người)",
+  "@fundSettlePerHead": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fundSettleConfirmTitle": "Tất toán buổi này?",
+  "fundSettleConfirmBody": "Số liệu theo danh sách check-in hiện tại.",
+  "fundSettleConfirm": "Xác nhận tất toán",
+  "fundSettleStepUp": "Tất toán ghi tiền vào sổ quỹ nên cần xác thực lại.",
+  "fundSettleDoneTitle": "Đã tất toán buổi",
+  "fundSettleDoneBody": "{count} người · {amount}/người",
+  "@fundSettleDoneBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "fundSettleCollected": "Thu từ thành viên",
+  "fundSettleCharges": "Khoản phải thu đã tạo",
+  "fundSettlePaidFromCredit": "Trả bằng tiền trả trước"
 }

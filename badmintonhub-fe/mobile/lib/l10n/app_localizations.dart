@@ -14004,6 +14004,1614 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Phiên đăng nhập'**
   String get auditAuthSession;
+
+  /// No description provided for @fundLoading.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang tải quỹ…'**
+  String get fundLoading;
+
+  /// No description provided for @fundLoadErrorTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa tải được quỹ'**
+  String get fundLoadErrorTitle;
+
+  /// No description provided for @fundErrBankNotLinked.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quỹ chưa liên kết tài khoản ngân hàng. Nhờ Chủ nhiệm liên kết trong tab Quỹ.'**
+  String get fundErrBankNotLinked;
+
+  /// No description provided for @fundErrPermission.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn chưa có quyền làm việc này. Nhờ Chủ nhiệm cấp quyền nếu cần.'**
+  String get fundErrPermission;
+
+  /// No description provided for @fundErrPaymentAmount.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số tiền nạp không hợp lệ. Nhập trong khoảng cho phép rồi thử lại.'**
+  String get fundErrPaymentAmount;
+
+  /// No description provided for @fundErrChargeNotOpen.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khoản này đã được trả hoặc miễn. Tải lại để xem số mới.'**
+  String get fundErrChargeNotOpen;
+
+  /// No description provided for @fundErrIntentLimit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn đang có quá nhiều mã nạp chưa dùng. Huỷ bớt hoặc đợi mã cũ hết hạn.'**
+  String get fundErrIntentLimit;
+
+  /// No description provided for @fundErrIntentNotPending.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã nạp này không còn chờ chuyển khoản. Tạo mã mới để nạp.'**
+  String get fundErrIntentNotPending;
+
+  /// No description provided for @fundErrIntentPaid.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã nạp này đã nhận tiền rồi.'**
+  String get fundErrIntentPaid;
+
+  /// No description provided for @fundErrTxnMatched.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khoản tiền này đã được gán. Tải lại hàng chờ.'**
+  String get fundErrTxnMatched;
+
+  /// No description provided for @fundErrAllocation.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tổng phân bổ vượt số tiền nhận được. Giảm bớt rồi thử lại.'**
+  String get fundErrAllocation;
+
+  /// No description provided for @fundErrExpenseAmount.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số tiền chi không hợp lệ. Nhập số lớn hơn 0.'**
+  String get fundErrExpenseAmount;
+
+  /// No description provided for @fundErrApproversUnavailable.
+  ///
+  /// In vi, this message translates to:
+  /// **'CLB chưa đủ người duyệt (Thủ quỹ, Chủ nhiệm). Nhờ Chủ nhiệm phân vai trò.'**
+  String get fundErrApproversUnavailable;
+
+  /// No description provided for @fundErrRestrictedDebt.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tài khoản đang bị hạn chế do còn nợ quỹ. Trả nợ qua VietQR để mở lại.'**
+  String get fundErrRestrictedDebt;
+
+  /// No description provided for @fundErrNotDraft.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phiếu đã gửi nên không sửa được nữa.'**
+  String get fundErrNotDraft;
+
+  /// No description provided for @fundErrNotPending.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phiếu không còn chờ duyệt. Tải lại để xem trạng thái mới.'**
+  String get fundErrNotPending;
+
+  /// No description provided for @fundErrApproverLimit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số tiền vượt hạn mức duyệt của bạn. Cần Chủ nhiệm duyệt.'**
+  String get fundErrApproverLimit;
+
+  /// No description provided for @fundErrChairmanRequired.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khoản chi này cần Chủ nhiệm duyệt.'**
+  String get fundErrChairmanRequired;
+
+  /// No description provided for @fundErrDuplicateApprover.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn đã duyệt một bước của phiếu này. Bước còn lại cần người khác.'**
+  String get fundErrDuplicateApprover;
+
+  /// No description provided for @fundErrAlreadyDecided.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phiếu đã được người khác xử lý. Tải lại danh sách.'**
+  String get fundErrAlreadyDecided;
+
+  /// No description provided for @fundErrNotApproved.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phiếu chưa được duyệt đủ nên chưa ghi chi được.'**
+  String get fundErrNotApproved;
+
+  /// No description provided for @fundErrNotRejected.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉ sao chép được phiếu đã bị từ chối.'**
+  String get fundErrNotRejected;
+
+  /// No description provided for @fundErrRejectReason.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn lý do từ chối rồi thử lại.'**
+  String get fundErrRejectReason;
+
+  /// No description provided for @fundErrInsufficient.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số dư khả dụng không đủ để chi khoản này. Đợi thu thêm quỹ rồi ghi chi.'**
+  String get fundErrInsufficient;
+
+  /// No description provided for @fundErrReceiptRequired.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cần đính kèm biên lai chuyển khoản.'**
+  String get fundErrReceiptRequired;
+
+  /// No description provided for @fundErrPaidMismatch.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số tiền đã chi khác số tiền được duyệt. Kiểm tra lại biên lai.'**
+  String get fundErrPaidMismatch;
+
+  /// No description provided for @fundErrRemindLimited.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vừa nhắc gần đây. Thử lại sau 24 giờ.'**
+  String get fundErrRemindLimited;
+
+  /// No description provided for @fundErrGraceActive.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thành viên này đang trong thời gian ân hạn.'**
+  String get fundErrGraceActive;
+
+  /// No description provided for @fundErrGraceNotEligible.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thành viên này chưa thuộc diện gia hạn (chưa bị hạn chế quyền).'**
+  String get fundErrGraceNotEligible;
+
+  /// No description provided for @fundErrGraceCommit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tick ô cam kết bảo lãnh trước khi xác nhận.'**
+  String get fundErrGraceCommit;
+
+  /// No description provided for @fundErrGuarantorChairman.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉ Chủ nhiệm được đứng ra bảo lãnh.'**
+  String get fundErrGuarantorChairman;
+
+  /// No description provided for @fundErrGraceNotActive.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ân hạn đã kết thúc hoặc đã huỷ.'**
+  String get fundErrGraceNotActive;
+
+  /// No description provided for @fundErrWaiverExceeds.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số tiền miễn vượt số còn nợ.'**
+  String get fundErrWaiverExceeds;
+
+  /// No description provided for @fundErrWaiverSelf.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn không thể tự miễn khoản của chính mình.'**
+  String get fundErrWaiverSelf;
+
+  /// No description provided for @fundErrSelfConfirm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn không thể tự xác nhận khoản nộp của chính mình.'**
+  String get fundErrSelfConfirm;
+
+  /// No description provided for @fundErrRefundExceeds.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số tiền hoàn vượt tiền trả trước của thành viên.'**
+  String get fundErrRefundExceeds;
+
+  /// No description provided for @fundErrEntryReversed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bút toán này đã được đảo.'**
+  String get fundErrEntryReversed;
+
+  /// No description provided for @fundErrEntryNotReversible.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bút toán này không đảo được.'**
+  String get fundErrEntryNotReversible;
+
+  /// No description provided for @fundErrBankNotSupported.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngân hàng này chưa hỗ trợ VietQR. Chọn ngân hàng khác trong danh sách.'**
+  String get fundErrBankNotSupported;
+
+  /// No description provided for @fundErrBankInUse.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tài khoản này đang liên kết với một CLB khác.'**
+  String get fundErrBankInUse;
+
+  /// No description provided for @fundErrOpeningSet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số dư đầu kỳ đã được ghi. Muốn sửa thì đảo bút toán đó.'**
+  String get fundErrOpeningSet;
+
+  /// No description provided for @fundErrSessionNotFinished.
+  ///
+  /// In vi, this message translates to:
+  /// **'Buổi chưa kết thúc nên chưa tất toán được.'**
+  String get fundErrSessionNotFinished;
+
+  /// No description provided for @fundErrSessionSettled.
+  ///
+  /// In vi, this message translates to:
+  /// **'Buổi này đã tất toán.'**
+  String get fundErrSessionSettled;
+
+  /// No description provided for @fundErrSettleChairman.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chi phí buổi này cần Chủ nhiệm tất toán.'**
+  String get fundErrSettleChairman;
+
+  /// No description provided for @fundErrSettleChairmanAmount.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chi phí từ {amount} trở lên cần Chủ nhiệm tất toán.'**
+  String fundErrSettleChairmanAmount(String amount);
+
+  /// No description provided for @fundErrSessionNoExpenses.
+  ///
+  /// In vi, this message translates to:
+  /// **'Buổi chưa có dòng chi phí nào. Thêm chi phí trước khi tất toán.'**
+  String get fundErrSessionNoExpenses;
+
+  /// No description provided for @fundErrCursor.
+  ///
+  /// In vi, this message translates to:
+  /// **'Danh sách đã thay đổi. Tải lại để xem mới nhất.'**
+  String get fundErrCursor;
+
+  /// No description provided for @fundErrInProgress.
+  ///
+  /// In vi, this message translates to:
+  /// **'Yêu cầu đang được xử lý, đợi vài giây rồi xem lại.'**
+  String get fundErrInProgress;
+
+  /// No description provided for @fundKindOpening.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số dư đầu kỳ'**
+  String get fundKindOpening;
+
+  /// No description provided for @fundKindTopup.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nạp quỹ'**
+  String get fundKindTopup;
+
+  /// No description provided for @fundKindDues.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quỹ tháng'**
+  String get fundKindDues;
+
+  /// No description provided for @fundKindSession.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phí buổi'**
+  String get fundKindSession;
+
+  /// No description provided for @fundKindExpense.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chi quỹ'**
+  String get fundKindExpense;
+
+  /// No description provided for @fundKindRefund.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoàn tiền'**
+  String get fundKindRefund;
+
+  /// No description provided for @fundKindWaiver.
+  ///
+  /// In vi, this message translates to:
+  /// **'Miễn giảm'**
+  String get fundKindWaiver;
+
+  /// No description provided for @fundKindCreditApply.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trừ tiền trả trước'**
+  String get fundKindCreditApply;
+
+  /// No description provided for @fundKindGuarantee.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chuyển bảo lãnh'**
+  String get fundKindGuarantee;
+
+  /// No description provided for @fundKindWriteOff.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá nợ'**
+  String get fundKindWriteOff;
+
+  /// No description provided for @fundKindReversal.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đảo bút toán'**
+  String get fundKindReversal;
+
+  /// No description provided for @fundKindAdjust.
+  ///
+  /// In vi, this message translates to:
+  /// **'Điều chỉnh'**
+  String get fundKindAdjust;
+
+  /// No description provided for @fundAccBank.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiền gửi ngân hàng'**
+  String get fundAccBank;
+
+  /// No description provided for @fundAccReceivable.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phải thu thành viên'**
+  String get fundAccReceivable;
+
+  /// No description provided for @fundAccCredit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiền trả trước'**
+  String get fundAccCredit;
+
+  /// No description provided for @fundAccIncomeDues.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thu quỹ tháng'**
+  String get fundAccIncomeDues;
+
+  /// No description provided for @fundAccIncomeSession.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thu phí buổi'**
+  String get fundAccIncomeSession;
+
+  /// No description provided for @fundAccIncomeOther.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thu khác'**
+  String get fundAccIncomeOther;
+
+  /// No description provided for @fundAccSubsidy.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quỹ bù buổi'**
+  String get fundAccSubsidy;
+
+  /// No description provided for @fundAccExpense.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chi phí'**
+  String get fundAccExpense;
+
+  /// No description provided for @fundAccEquity.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vốn đầu kỳ'**
+  String get fundAccEquity;
+
+  /// No description provided for @fundAccOther.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tài khoản khác'**
+  String get fundAccOther;
+
+  /// No description provided for @fundRejectMissingReceipt.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thiếu hoá đơn / chứng từ'**
+  String get fundRejectMissingReceipt;
+
+  /// No description provided for @fundRejectAmountMismatch.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số tiền không khớp hoá đơn'**
+  String get fundRejectAmountMismatch;
+
+  /// No description provided for @fundRejectNotAgreed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa được Ban chủ nhiệm đồng ý'**
+  String get fundRejectNotAgreed;
+
+  /// No description provided for @fundExpensePaid.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã chi'**
+  String get fundExpensePaid;
+
+  /// No description provided for @fundExpenseRejected.
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ chối'**
+  String get fundExpenseRejected;
+
+  /// No description provided for @fundExpenseCancelled.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã huỷ'**
+  String get fundExpenseCancelled;
+
+  /// No description provided for @fundExpenseDraft.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nháp'**
+  String get fundExpenseDraft;
+
+  /// No description provided for @fundTimeToday.
+  ///
+  /// In vi, this message translates to:
+  /// **'{time} hôm nay'**
+  String fundTimeToday(String time);
+
+  /// No description provided for @fundToday.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nay'**
+  String get fundToday;
+
+  /// No description provided for @fundYesterday.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hôm qua'**
+  String get fundYesterday;
+
+  /// No description provided for @fundOn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bật'**
+  String get fundOn;
+
+  /// No description provided for @fundOff.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tắt'**
+  String get fundOff;
+
+  /// No description provided for @fundView.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem'**
+  String get fundView;
+
+  /// No description provided for @fundCopied.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã sao chép'**
+  String get fundCopied;
+
+  /// No description provided for @fundLoadMore.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem thêm giao dịch'**
+  String get fundLoadMore;
+
+  /// No description provided for @fundHeldLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang tạm giữ'**
+  String get fundHeldLabel;
+
+  /// No description provided for @fundNotReconciledYet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có biến động nào được đối soát'**
+  String get fundNotReconciledYet;
+
+  /// No description provided for @fundReconciledAtDate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đối soát với {bank} lúc {time} ngày {date}'**
+  String fundReconciledAtDate(String bank, String time, String date);
+
+  /// No description provided for @fundReconcileDelayed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đối soát đang chậm. Số dư có thể chưa gồm các khoản vừa chuyển.'**
+  String get fundReconcileDelayed;
+
+  /// No description provided for @fundMyExpenses.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phiếu chi'**
+  String get fundMyExpenses;
+
+  /// No description provided for @fundBankNotLinkedTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quỹ chưa liên kết tài khoản ngân hàng'**
+  String get fundBankNotLinkedTitle;
+
+  /// No description provided for @fundBankNotLinkedChair.
+  ///
+  /// In vi, this message translates to:
+  /// **'Liên kết tài khoản ngân hàng thật của CLB để thành viên nạp quỹ bằng VietQR và app tự đối soát. Tiền vẫn nằm ở ngân hàng của CLB.'**
+  String get fundBankNotLinkedChair;
+
+  /// No description provided for @fundBankNotLinkedMember.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chủ nhiệm chưa liên kết tài khoản ngân hàng của CLB nên chưa nạp quỹ bằng VietQR được. Nhắn Chủ nhiệm để liên kết.'**
+  String get fundBankNotLinkedMember;
+
+  /// No description provided for @fundLinkBank.
+  ///
+  /// In vi, this message translates to:
+  /// **'Liên kết tài khoản'**
+  String get fundLinkBank;
+
+  /// No description provided for @fundRelinkBank.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đổi tài khoản ngân hàng'**
+  String get fundRelinkBank;
+
+  /// No description provided for @fundPendingHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chạm để xem và duyệt trong Trung tâm phê duyệt'**
+  String get fundPendingHint;
+
+  /// No description provided for @fundUnmatchedCount.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} khoản tiền về chưa rõ người nộp'**
+  String fundUnmatchedCount(int count);
+
+  /// No description provided for @fundUnmatchedHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gán cho thành viên hoặc đánh dấu không thuộc quỹ'**
+  String get fundUnmatchedHint;
+
+  /// No description provided for @fundMyDebt.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn đang nợ quỹ'**
+  String get fundMyDebt;
+
+  /// No description provided for @fundMyDebtSub.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} khoản chưa trả · chạm để xem'**
+  String fundMyDebtSub(int count);
+
+  /// No description provided for @fundMyCredit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiền trả trước của bạn'**
+  String get fundMyCredit;
+
+  /// No description provided for @fundMyCreditSub.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tự trừ vào khoản phải đóng tiếp theo'**
+  String get fundMyCreditSub;
+
+  /// No description provided for @fundCreditLine.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiền trả trước: {amount}'**
+  String fundCreditLine(String amount);
+
+  /// No description provided for @fundNoDebtors.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không ai nợ quỹ. Tuyệt vời!'**
+  String get fundNoDebtors;
+
+  /// No description provided for @fundMoreDebtors.
+  ///
+  /// In vi, this message translates to:
+  /// **'Và {count} thành viên khác'**
+  String fundMoreDebtors(int count);
+
+  /// No description provided for @fundDebtSub.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} khoản · hạn sớm nhất {date}'**
+  String fundDebtSub(int count, String date);
+
+  /// No description provided for @fundGraceChip.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ân hạn'**
+  String get fundGraceChip;
+
+  /// No description provided for @fundGraceUntilShort.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ân hạn tới {date}'**
+  String fundGraceUntilShort(String date);
+
+  /// No description provided for @fundRemindSent.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã nhắc {sent} thành viên · bỏ qua {skipped}'**
+  String fundRemindSent(int sent, int skipped);
+
+  /// No description provided for @fundLedgerEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có giao dịch nào'**
+  String get fundLedgerEmpty;
+
+  /// No description provided for @fundLedgerEmptyBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khoản nạp, khoản chi và tất toán buổi sẽ hiện ở đây.'**
+  String get fundLedgerEmptyBody;
+
+  /// No description provided for @fundBankNoteBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'. SmashClub chỉ ghi sổ và đối soát biến động, không giữ tiền hộ. Mọi khoản chi đều có phiếu được duyệt và biên lai.'**
+  String get fundBankNoteBody;
+
+  /// No description provided for @fundPolicyTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quy chế quỹ'**
+  String get fundPolicyTitle;
+
+  /// No description provided for @fundPolicyEditHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chạm vào một dòng để sửa. Lưu cần xác thực lại.'**
+  String get fundPolicyEditHint;
+
+  /// No description provided for @fundPolicyViewHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quỹ tháng, ngưỡng duyệt 2 cấp, hạn chế khi nợ'**
+  String get fundPolicyViewHint;
+
+  /// No description provided for @fundPolicyMonthlyDues.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quỹ tháng mỗi người'**
+  String get fundPolicyMonthlyDues;
+
+  /// No description provided for @fundPolicyDueDay.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hạn đóng (ngày trong tháng)'**
+  String get fundPolicyDueDay;
+
+  /// No description provided for @fundPolicyDualThreshold.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngưỡng cần 2 người duyệt'**
+  String get fundPolicyDualThreshold;
+
+  /// No description provided for @fundPolicyGraceDays.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số ngày ân hạn'**
+  String get fundPolicyGraceDays;
+
+  /// No description provided for @fundPolicyRestrictOver.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hạn chế quyền khi nợ trên'**
+  String get fundPolicyRestrictOver;
+
+  /// No description provided for @fundPolicyRestrictMonths.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hạn chế khi quá hạn (tháng)'**
+  String get fundPolicyRestrictMonths;
+
+  /// No description provided for @fundPolicyPendingTtl.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phiếu chờ duyệt tự huỷ sau (ngày)'**
+  String get fundPolicyPendingTtl;
+
+  /// No description provided for @fundPolicyCancelFree.
+  ///
+  /// In vi, this message translates to:
+  /// **'Huỷ buổi miễn phí trước (giờ)'**
+  String get fundPolicyCancelFree;
+
+  /// No description provided for @fundPolicyNoSelfApprove.
+  ///
+  /// In vi, this message translates to:
+  /// **'Người tạo không được tự duyệt'**
+  String get fundPolicyNoSelfApprove;
+
+  /// No description provided for @fundPolicySave.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu quy chế'**
+  String get fundPolicySave;
+
+  /// No description provided for @fundPolicySaved.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã lưu quy chế quỹ'**
+  String get fundPolicySaved;
+
+  /// No description provided for @fundHoldsTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khoản đang tạm giữ'**
+  String get fundHoldsTitle;
+
+  /// No description provided for @fundHoldsSubtitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiền vẫn ở tài khoản CLB, chỉ chưa được dùng cho việc khác.'**
+  String get fundHoldsSubtitle;
+
+  /// No description provided for @fundHoldsEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có khoản tạm giữ'**
+  String get fundHoldsEmpty;
+
+  /// No description provided for @fundHoldsEmptyBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Toàn bộ số dư đang khả dụng.'**
+  String get fundHoldsEmptyBody;
+
+  /// No description provided for @fundMyChargesTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khoản bạn cần đóng'**
+  String get fundMyChargesTitle;
+
+  /// No description provided for @fundNoDebt.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn không nợ khoản nào'**
+  String get fundNoDebt;
+
+  /// No description provided for @fundNoDebtBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Các khoản quỹ tháng và phí buổi mới sẽ hiện ở đây.'**
+  String get fundNoDebtBody;
+
+  /// No description provided for @fundPayNow.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trả qua VietQR · {amount}'**
+  String fundPayNow(String amount);
+
+  /// No description provided for @fundChargeDue.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hạn {date}'**
+  String fundChargeDue(String date);
+
+  /// No description provided for @fundGraceUntil.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang ân hạn tới {time} {date} · {name} bảo lãnh'**
+  String fundGraceUntil(String time, String date, String name);
+
+  /// No description provided for @fundLinkBankTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Liên kết tài khoản CLB'**
+  String get fundLinkBankTitle;
+
+  /// No description provided for @fundLinkBankSubtitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tài khoản ngân hàng thật đứng tên CLB. App chỉ đọc biến động để ghi sổ.'**
+  String get fundLinkBankSubtitle;
+
+  /// No description provided for @fundLinkBankNoHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ví dụ 108822468012'**
+  String get fundLinkBankNoHint;
+
+  /// No description provided for @fundLinkBankHolderHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'đúng như trên ngân hàng'**
+  String get fundLinkBankHolderHint;
+
+  /// No description provided for @fundLinkBankPrefix.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiền tố nội dung chuyển khoản'**
+  String get fundLinkBankPrefix;
+
+  /// No description provided for @fundLinkBankNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sau khi lưu, bạn nhận một mã bí mật để cài webhook biến động số dư. Mã chỉ hiện một lần.'**
+  String get fundLinkBankNote;
+
+  /// No description provided for @fundLinkBankSave.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu và liên kết'**
+  String get fundLinkBankSave;
+
+  /// No description provided for @fundLinkBankStepUp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đổi tài khoản nhận tiền của quỹ cần xác thực lại.'**
+  String get fundLinkBankStepUp;
+
+  /// No description provided for @fundLinkBankDone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã liên kết {bank}'**
+  String fundLinkBankDone(String bank);
+
+  /// No description provided for @fundWebhookTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã bí mật webhook'**
+  String get fundWebhookTitle;
+
+  /// No description provided for @fundWebhookSubtitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉ hiện một lần. Chép vào cấu hình biến động số dư (Casso, SePay…) rồi lưu lại an toàn.'**
+  String get fundWebhookSubtitle;
+
+  /// No description provided for @fundWebhookUrl.
+  ///
+  /// In vi, this message translates to:
+  /// **'Địa chỉ webhook'**
+  String get fundWebhookUrl;
+
+  /// No description provided for @fundWebhookSecret.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã bí mật'**
+  String get fundWebhookSecret;
+
+  /// No description provided for @fundWebhookSaved.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tôi đã lưu mã'**
+  String get fundWebhookSaved;
+
+  /// No description provided for @fundOpeningTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi số dư đầu kỳ'**
+  String get fundOpeningTitle;
+
+  /// No description provided for @fundOpeningSubtitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số tiền đang có trong tài khoản CLB khi bắt đầu dùng app. Chỉ ghi một lần.'**
+  String get fundOpeningSubtitle;
+
+  /// No description provided for @fundOpeningSave.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi số dư đầu kỳ'**
+  String get fundOpeningSave;
+
+  /// No description provided for @fundOpeningDone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã ghi số dư đầu kỳ {amount}'**
+  String fundOpeningDone(String amount);
+
+  /// No description provided for @fundUnmatchedTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiền về chưa khớp'**
+  String get fundUnmatchedTitle;
+
+  /// No description provided for @fundUnmatchedSubtitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Biến động không có mã nạp hợp lệ. Gán đúng người hoặc đánh dấu không thuộc quỹ.'**
+  String get fundUnmatchedSubtitle;
+
+  /// No description provided for @fundUnmatchedEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã khớp hết'**
+  String get fundUnmatchedEmpty;
+
+  /// No description provided for @fundUnmatchedEmptyBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không còn khoản tiền nào chờ đối soát.'**
+  String get fundUnmatchedEmptyBody;
+
+  /// No description provided for @fundUnmatchedNoContent.
+  ///
+  /// In vi, this message translates to:
+  /// **'(không có nội dung)'**
+  String get fundUnmatchedNoContent;
+
+  /// No description provided for @fundAssign.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gán người'**
+  String get fundAssign;
+
+  /// No description provided for @fundAssignTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gán khoản {amount}'**
+  String fundAssignTitle(String amount);
+
+  /// No description provided for @fundAssignNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gán thủ công · {content}'**
+  String fundAssignNote(String content);
+
+  /// No description provided for @fundAssignedToast.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã gán khoản {amount} và ghi sổ'**
+  String fundAssignedToast(String amount);
+
+  /// No description provided for @fundAssignSuggested.
+  ///
+  /// In vi, this message translates to:
+  /// **'Có mã nạp {amount} · {content}'**
+  String fundAssignSuggested(String amount, String content);
+
+  /// No description provided for @fundAssignMatch.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gợi ý'**
+  String get fundAssignMatch;
+
+  /// No description provided for @fundAssignIncomeOther.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thu khác của CLB'**
+  String get fundAssignIncomeOther;
+
+  /// No description provided for @fundAssignIncomeOtherSub.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tài trợ, tiền bán đồ… không thuộc thành viên nào'**
+  String get fundAssignIncomeOtherSub;
+
+  /// No description provided for @fundIgnore.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không thuộc quỹ'**
+  String get fundIgnore;
+
+  /// No description provided for @fundIgnoreTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đánh dấu không thuộc quỹ'**
+  String get fundIgnoreTitle;
+
+  /// No description provided for @fundIgnoreHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ví dụ: tiền cá nhân chuyển nhầm vào tài khoản CLB'**
+  String get fundIgnoreHint;
+
+  /// No description provided for @fundIgnoredToast.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã đánh dấu khoản không thuộc quỹ'**
+  String get fundIgnoredToast;
+
+  /// No description provided for @fundWaiveTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Miễn / giảm khoản'**
+  String get fundWaiveTitle;
+
+  /// No description provided for @fundWaiveAmount.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số tiền miễn'**
+  String get fundWaiveAmount;
+
+  /// No description provided for @fundWaiveOutstanding.
+  ///
+  /// In vi, this message translates to:
+  /// **'còn nợ {amount}'**
+  String fundWaiveOutstanding(String amount);
+
+  /// No description provided for @fundWaiveFull.
+  ///
+  /// In vi, this message translates to:
+  /// **'Miễn toàn bộ'**
+  String get fundWaiveFull;
+
+  /// No description provided for @fundWaiveHalf.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giảm một nửa'**
+  String get fundWaiveHalf;
+
+  /// No description provided for @fundWaiveHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ví dụ: chấn thương, nghỉ cả tháng'**
+  String get fundWaiveHint;
+
+  /// No description provided for @fundWaiveConfirm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xác nhận miễn giảm'**
+  String get fundWaiveConfirm;
+
+  /// No description provided for @fundWaived.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã miễn giảm {title}'**
+  String fundWaived(String title);
+
+  /// No description provided for @fundMarkPaid.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi đã chi'**
+  String get fundMarkPaid;
+
+  /// No description provided for @fundMarkPaidTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi nhận đã chi'**
+  String get fundMarkPaidTitle;
+
+  /// No description provided for @fundMarkPaidTo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chuyển {amount} từ tài khoản CLB cho {name} · {bank}, rồi đính kèm biên lai.'**
+  String fundMarkPaidTo(String amount, String name, String bank);
+
+  /// No description provided for @fundMarkPaidReimburse.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoàn ứng cho {name} từ tài khoản CLB, rồi đính kèm biên lai.'**
+  String fundMarkPaidReimburse(String name);
+
+  /// No description provided for @fundMarkPaidNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn tự chuyển khoản bằng app ngân hàng. App chỉ ghi sổ khoản chi này.'**
+  String get fundMarkPaidNote;
+
+  /// No description provided for @fundMarkPaidConfirm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xác nhận đã chi'**
+  String get fundMarkPaidConfirm;
+
+  /// No description provided for @fundMarkPaidDone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã ghi chi #{code} kèm biên lai'**
+  String fundMarkPaidDone(String code);
+
+  /// No description provided for @fundReceiptAttached.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã đính kèm biên lai'**
+  String get fundReceiptAttached;
+
+  /// No description provided for @fundTxMatched.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã khớp'**
+  String get fundTxMatched;
+
+  /// No description provided for @fundTxReversed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã đảo'**
+  String get fundTxReversed;
+
+  /// No description provided for @fundTxHasReceipt.
+  ///
+  /// In vi, this message translates to:
+  /// **'Có biên lai'**
+  String get fundTxHasReceipt;
+
+  /// No description provided for @fundTxMember.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thành viên'**
+  String get fundTxMember;
+
+  /// No description provided for @fundTxNoReceipt.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có'**
+  String get fundTxNoReceipt;
+
+  /// No description provided for @fundTxReceiptCount.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} ảnh'**
+  String fundTxReceiptCount(int count);
+
+  /// No description provided for @fundTxPostings.
+  ///
+  /// In vi, this message translates to:
+  /// **'BÚT TOÁN'**
+  String get fundTxPostings;
+
+  /// No description provided for @fundTxReverse.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đảo bút toán'**
+  String get fundTxReverse;
+
+  /// No description provided for @fundTxReverseTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đảo bút toán này?'**
+  String get fundTxReverseTitle;
+
+  /// No description provided for @fundTxReverseBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sổ không sửa hay xoá. Đảo sẽ ghi một bút toán ngược lại và giữ lịch sử.'**
+  String get fundTxReverseBody;
+
+  /// No description provided for @fundTxReverseHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ví dụ: ghi nhầm người nộp'**
+  String get fundTxReverseHint;
+
+  /// No description provided for @fundTxReversedToast.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã đảo bút toán'**
+  String get fundTxReversedToast;
+
+  /// No description provided for @fundTopupAllDebts.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tất cả {count} khoản'**
+  String fundTopupAllDebts(int count);
+
+  /// No description provided for @fundTopupPrepayDues.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trả trước quỹ tháng'**
+  String get fundTopupPrepayDues;
+
+  /// No description provided for @fundTopupRange.
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ {min} đến {max}'**
+  String fundTopupRange(String min, String max);
+
+  /// No description provided for @fundTopupDebtTotal.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang nợ {amount}'**
+  String fundTopupDebtTotal(String amount);
+
+  /// No description provided for @fundTopupCreate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo mã QR · {amount}'**
+  String fundTopupCreate(String amount);
+
+  /// No description provided for @fundTopupNewCode.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo mã mới'**
+  String get fundTopupNewCode;
+
+  /// No description provided for @fundTopupCancel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Huỷ mã nạp'**
+  String get fundTopupCancel;
+
+  /// No description provided for @fundTopupCancelled.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã huỷ mã nạp'**
+  String get fundTopupCancelled;
+
+  /// No description provided for @fundTopupExpired.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã đã hết hạn. Tạo mã mới để nạp.'**
+  String get fundTopupExpired;
+
+  /// No description provided for @fundTopupExpiredChip.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hết hạn'**
+  String get fundTopupExpiredChip;
+
+  /// No description provided for @fundTopupPickTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn khoản rồi tạo mã QR'**
+  String get fundTopupPickTitle;
+
+  /// No description provided for @fundTopupPickBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mỗi mã chỉ dùng cho một lần nạp và hết hạn sau 15 phút.'**
+  String get fundTopupPickBody;
+
+  /// No description provided for @fundTopupNoQr.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa tạo được ảnh QR. Chuyển khoản theo thông tin bên dưới, nhớ ghi đúng nội dung.'**
+  String get fundTopupNoQr;
+
+  /// No description provided for @fundTopupMismatchTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số tiền nhận được chưa khớp'**
+  String get fundTopupMismatchTitle;
+
+  /// No description provided for @fundTopupMismatchBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngân hàng báo có {paid}, khác số tiền {amount} của mã này. Thủ quỹ sẽ đối soát và báo lại bạn.'**
+  String fundTopupMismatchBody(String paid, String amount);
+
+  /// No description provided for @fundExpensePayeeRequired.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập tên, ngân hàng và số tài khoản người nhận'**
+  String get fundExpensePayeeRequired;
+
+  /// No description provided for @fundExpensePayeeName.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên người nhận'**
+  String get fundExpensePayeeName;
+
+  /// No description provided for @fundExpensePayeeNameHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ví dụ VNB Sports Q7'**
+  String get fundExpensePayeeNameHint;
+
+  /// No description provided for @fundExpenseReimburseNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thủ quỹ chuyển hoàn ứng cho bạn sau khi phiếu được duyệt'**
+  String get fundExpenseReimburseNote;
+
+  /// No description provided for @fundExpenseDraftSaved.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã lưu nháp #{code}'**
+  String fundExpenseDraftSaved(String code);
+
+  /// No description provided for @fundExpenseSentTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã gửi #{code}'**
+  String fundExpenseSentTitle(String code);
+
+  /// No description provided for @fundExpenseSentSub.
+  ///
+  /// In vi, this message translates to:
+  /// **'{amount} · cần {count} người duyệt'**
+  String fundExpenseSentSub(String amount, int count);
+
+  /// No description provided for @fundExpenseFlowUnknown.
+  ///
+  /// In vi, this message translates to:
+  /// **'Người duyệt sẽ được báo qua thông báo.'**
+  String get fundExpenseFlowUnknown;
+
+  /// No description provided for @fundExpenseOpenApprovals.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem trung tâm phê duyệt'**
+  String get fundExpenseOpenApprovals;
+
+  /// No description provided for @fundExpenseCancel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Huỷ phiếu'**
+  String get fundExpenseCancel;
+
+  /// No description provided for @fundExpenseCancelledToast.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã huỷ #{code}'**
+  String fundExpenseCancelledToast(String code);
+
+  /// No description provided for @fundExpenseSubmit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi duyệt'**
+  String get fundExpenseSubmit;
+
+  /// No description provided for @fundExpenseSubmitted.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã gửi #{code} để duyệt'**
+  String fundExpenseSubmitted(String code);
+
+  /// No description provided for @fundExpenseCopy.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sao chép thành nháp mới'**
+  String get fundExpenseCopy;
+
+  /// No description provided for @fundExpenseCopied.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã tạo nháp #{code} · sửa rồi gửi lại'**
+  String fundExpenseCopied(String code);
+
+  /// No description provided for @fundApprovedStep.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã duyệt #{code} · bước {done}/{total}'**
+  String fundApprovedStep(String code, int done, int total);
+
+  /// No description provided for @fundApproveNotYours.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn không phải người duyệt của phiếu này.'**
+  String get fundApproveNotYours;
+
+  /// No description provided for @fundApprovedEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có phiếu nào chờ chi'**
+  String get fundApprovedEmpty;
+
+  /// No description provided for @fundHistoryEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có lịch sử phiếu chi'**
+  String get fundHistoryEmpty;
+
+  /// No description provided for @fundListEmptyBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phiếu chi của CLB hiện ở đây, công khai cho mọi thành viên.'**
+  String get fundListEmptyBody;
+
+  /// No description provided for @fundTabHistory.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lịch sử'**
+  String get fundTabHistory;
+
+  /// No description provided for @fundOtherPending.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} PHIẾU KHÁC ĐANG CHỜ'**
+  String fundOtherPending(int count);
+
+  /// No description provided for @fundStepApproved.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bước {step}/{total} · đã duyệt {when}'**
+  String fundStepApproved(int step, int total, String when);
+
+  /// No description provided for @fundStepWaiting.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bước {step}/{total} · chờ duyệt'**
+  String fundStepWaiting(int step, int total);
+
+  /// No description provided for @fundReimburseTo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoàn ứng cho {name}'**
+  String fundReimburseTo(String name);
+
+  /// No description provided for @fundNoInvoice.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có hoá đơn'**
+  String get fundNoInvoice;
+
+  /// No description provided for @fundInvoiceCount.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} ảnh hoá đơn'**
+  String fundInvoiceCount(int count);
+
+  /// No description provided for @fundShortfall.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thiếu {amount} so với khả dụng · chỉ chi được khi quỹ đủ tiền'**
+  String fundShortfall(String amount);
+
+  /// No description provided for @fundPaidAt.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chi lúc {when}'**
+  String fundPaidAt(String when);
+
+  /// No description provided for @fundDetailStale.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa tải được chi tiết mới nhất.'**
+  String get fundDetailStale;
+
+  /// No description provided for @fundGraceTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gia hạn nợ {days} ngày'**
+  String fundGraceTitle(int days);
+
+  /// No description provided for @fundGraceChipDays.
+  ///
+  /// In vi, this message translates to:
+  /// **'ÂN HẠN {days} NGÀY'**
+  String fundGraceChipDays(int days);
+
+  /// No description provided for @fundGraceRemainingFull.
+  ///
+  /// In vi, this message translates to:
+  /// **'còn {days} ngày'**
+  String fundGraceRemainingFull(int days);
+
+  /// No description provided for @fundGraceActing.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn đang thao tác'**
+  String get fundGraceActing;
+
+  /// No description provided for @fundGraceStepUp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bảo lãnh {amount} cho {name} cần xác thực lại.'**
+  String fundGraceStepUp(String amount, String name);
+
+  /// No description provided for @fundGraceCancel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Huỷ ân hạn'**
+  String get fundGraceCancel;
+
+  /// No description provided for @fundGraceCancelled.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã huỷ ân hạn của {name}'**
+  String fundGraceCancelled(String name);
+
+  /// No description provided for @fundGraceNoDebtBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thành viên này không còn khoản nợ nào.'**
+  String get fundGraceNoDebtBody;
+
+  /// No description provided for @fundGraceNoPermission.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉ Chủ nhiệm và Thủ quỹ xem được công nợ của thành viên.'**
+  String get fundGraceNoPermission;
+
+  /// No description provided for @fundSettleTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tất toán buổi'**
+  String get fundSettleTitle;
+
+  /// No description provided for @fundSettle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tất toán'**
+  String get fundSettle;
+
+  /// No description provided for @fundSettleBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chia chi phí cho người tham gia, ghi khoản phải thu và trừ tiền trả trước nếu có. Không hoàn tác được, chỉ đảo bút toán.'**
+  String get fundSettleBody;
+
+  /// No description provided for @fundSettled.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã tất toán'**
+  String get fundSettled;
+
+  /// No description provided for @fundSettledBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chi phí buổi đã ghi vào sổ quỹ. Khoản của từng người hiện trong tab Quỹ.'**
+  String get fundSettledBody;
+
+  /// No description provided for @fundSettlePerHead.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mỗi người ({count} người)'**
+  String fundSettlePerHead(int count);
+
+  /// No description provided for @fundSettleConfirmTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tất toán buổi này?'**
+  String get fundSettleConfirmTitle;
+
+  /// No description provided for @fundSettleConfirmBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số liệu theo danh sách check-in hiện tại.'**
+  String get fundSettleConfirmBody;
+
+  /// No description provided for @fundSettleConfirm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xác nhận tất toán'**
+  String get fundSettleConfirm;
+
+  /// No description provided for @fundSettleStepUp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tất toán ghi tiền vào sổ quỹ nên cần xác thực lại.'**
+  String get fundSettleStepUp;
+
+  /// No description provided for @fundSettleDoneTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã tất toán buổi'**
+  String get fundSettleDoneTitle;
+
+  /// No description provided for @fundSettleDoneBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} người · {amount}/người'**
+  String fundSettleDoneBody(int count, String amount);
+
+  /// No description provided for @fundSettleCollected.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thu từ thành viên'**
+  String get fundSettleCollected;
+
+  /// No description provided for @fundSettleCharges.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khoản phải thu đã tạo'**
+  String get fundSettleCharges;
+
+  /// No description provided for @fundSettlePaidFromCredit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trả bằng tiền trả trước'**
+  String get fundSettlePaidFromCredit;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

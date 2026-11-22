@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/ui/ui.dart';
 import '../../../l10n/l10n.dart';
+import '../../wallet/presentation/widgets/session_settle.dart';
 import '../data/api_error.dart';
 import '../data/session_models.dart';
 import '../data/sessions_providers.dart';
@@ -281,6 +282,18 @@ class _SessionDetailScreenState extends ConsumerState<SessionDetailScreen> {
       _Roster(data: d, tab: _roster, onTab: (v) => setState(() => _roster = v)),
       if (session.venue != null) _Venue(venue: session.venue!, mock: d.mock),
       _CostSection(id: widget.id, data: d),
+      if (SessionSettleCard.visible(ref, clubId: session.clubId, status: session.status, mock: d.mock))
+        SessionSettleCard(
+          sessionId: widget.id,
+          clubId: session.clubId!,
+          status: session.status,
+          version: session.version,
+          preview: ref.watch(sessionCostProvider(widget.id)).value,
+          onSettled: () {
+            unawaited(_ctl.refresh().catchError((_) {}));
+            ref.invalidate(sessionCostProvider(widget.id));
+          },
+        ),
       RallyCard(
         // TODO(api): pairing & matches land in Sprint 5 — match setup is still mock-backed.
         onTap: () => context.push('/sessions/${widget.id}/matches/new'),

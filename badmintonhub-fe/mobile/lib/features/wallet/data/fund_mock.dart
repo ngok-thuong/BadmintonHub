@@ -37,6 +37,10 @@ class FundTx {
     this.initials,
     this.tint = 0,
     this.icon,
+    this.entryId,
+    this.reversed = false,
+    this.hasReceipt = false,
+    this.recordedBy,
   });
   final TxType type;
   final String title, subtitle, sheetTitle, kind, detail, reason, ref, chip;
@@ -47,7 +51,12 @@ class FundTx {
   /// Leading avatar (member top-ups) or icon key.
   final String? initials;
   final int tint;
-  final String? icon; // hold · water · court · refund
+  final String? icon; // hold · water · court · refund · expense · reversal · topup
+
+  /// API rows: journal entry id (the detail sheet loads GET /journal-entries/{id}), labels from LedgerRowOut.
+  final String? entryId;
+  final bool reversed, hasReceipt;
+  final String? recordedBy;
 }
 
 class FundTxGroup {
@@ -177,7 +186,14 @@ abstract final class FundMock {
   static String vietQrPayload(int amount) {
     String f(String id, String v) => '$id${v.length.toString().padLeft(2, '0')}$v';
     final merchant = f('00', 'A000000727') + f('01', f('00', bankBin) + f('01', bankAccountNo)) + f('02', 'QRIBFTTA');
-    final body = f('00', '01') + f('01', '12') + f('38', merchant) + f('53', '704') + f('54', '$amount') + f('58', 'VN') + f('62', f('08', topupCode.replaceAll(' ', '')));
+    final body =
+        f('00', '01') +
+        f('01', '12') +
+        f('38', merchant) +
+        f('53', '704') +
+        f('54', '$amount') +
+        f('58', 'VN') +
+        f('62', f('08', topupCode.replaceAll(' ', '')));
     final withTag = '${body}6304';
     return withTag + _crc16(withTag);
   }
@@ -195,11 +211,7 @@ abstract final class FundMock {
 
   // Debt grace (Lê Quốc Anh)
   /// (label, amount, overdue) — sums to Lê Quốc Anh's 350.000 ₫.
-  static const debtItems = <(String, int, bool)>[
-    ('Quỹ tháng 10', 150000, true),
-    ('Quỹ tháng 11', 150000, true),
-    ('Buổi giao lưu 12/11', 50000, false),
-  ];
+  static const debtItems = <(String, int, bool)>[('Quỹ tháng 10', 150000, true), ('Quỹ tháng 11', 150000, true), ('Buổi giao lưu 12/11', 50000, false)];
   static final graceDeadline = DateTime(2026, 11, 26, 23, 59);
 }
 

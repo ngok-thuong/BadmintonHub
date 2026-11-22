@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/ui/ui.dart';
-import '../../data/approvals_mock.dart';
+import 'fund_common.dart';
 import 'wallet_bits.dart';
 import '../../../../l10n/l10n.dart';
 
@@ -117,7 +117,13 @@ class _FaceIdPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round;
     canvas.drawCircle(c, 66 * u, ring..color = AppColors.ink100);
     if (progress > 0) {
-      canvas.drawArc(Rect.fromCircle(center: c, radius: 66 * u), -math.pi / 2, math.pi * 2 * progress, false, ring..color = ok ? AppColors.lime500 : AppColors.court600);
+      canvas.drawArc(
+        Rect.fromCircle(center: c, radius: 66 * u),
+        -math.pi / 2,
+        math.pi * 2 * progress,
+        false,
+        ring..color = ok ? AppColors.lime500 : AppColors.court600,
+      );
     }
 
     if (glyphOpacity > 0) {
@@ -190,10 +196,11 @@ class _FaceIdPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_FaceIdPainter old) => old.progress != progress || old.scan != scan || old.glyphOpacity != glyphOpacity || old.glyphScale != glyphScale || old.tick != tick || old.ok != ok;
+  bool shouldRepaint(_FaceIdPainter old) =>
+      old.progress != progress || old.scan != scan || old.glyphOpacity != glyphOpacity || old.glyphScale != glyphScale || old.tick != tick || old.ok != ok;
 }
 
-/// Reject sheet body: reason chips + note, pops `true` on confirm.
+/// Reject sheet body: reason chips + note. Pops `(reason_code, note)` on confirm (codes: [rejectReasonCodes]).
 class RejectSheet extends StatefulWidget {
   const RejectSheet({super.key});
   @override
@@ -202,6 +209,14 @@ class RejectSheet extends StatefulWidget {
 
 class _RejectSheetState extends State<RejectSheet> {
   int _reason = 0;
+  final _note = TextEditingController();
+
+  @override
+  void dispose() {
+    _note.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
@@ -211,12 +226,17 @@ class _RejectSheetState extends State<RejectSheet> {
       Wrap(
         spacing: 8,
         runSpacing: 8,
-        children: [for (final (i, r) in ApprovalsMock.rejectReasons.indexed) RallyChoiceChip(label: r, selected: _reason == i, onTap: () => setState(() => _reason = i))],
+        children: [
+          for (final (i, code) in rejectReasonCodes.indexed)
+            RallyChoiceChip(label: fundRejectReasonLabel(context.l10n, code), selected: _reason == i, onTap: () => setState(() => _reason = i)),
+        ],
       ),
       const SizedBox(height: 16),
       FieldLabel(context.l10n.approvalsNoteForCreator),
       FocusRing(
         child: TextField(
+          key: const ValueKey('reject-note'),
+          controller: _note,
           minLines: 3,
           maxLines: 5,
           style: WalletInput.text,
@@ -227,11 +247,16 @@ class _RejectSheetState extends State<RejectSheet> {
       Row(
         children: [
           Expanded(
-            child: RallyButton(label: context.l10n.commonCancel, variant: ButtonVariant.ghost, onPressed: () => Navigator.pop(context, false)),
+            child: RallyButton(label: context.l10n.commonCancel, variant: ButtonVariant.ghost, onPressed: () => Navigator.pop(context)),
           ),
           const SizedBox(width: 8),
           Expanded(
-            child: RallyButton(label: context.l10n.approvalsConfirmReject, icon: Symbols.block_rounded, variant: ButtonVariant.danger, onPressed: () => Navigator.pop(context, true)),
+            child: RallyButton(
+              label: context.l10n.approvalsConfirmReject,
+              icon: Symbols.block_rounded,
+              variant: ButtonVariant.danger,
+              onPressed: () => Navigator.pop<(String, String?)>(context, (rejectReasonCodes[_reason], _note.text.trim().isEmpty ? null : _note.text.trim())),
+            ),
           ),
         ],
       ),

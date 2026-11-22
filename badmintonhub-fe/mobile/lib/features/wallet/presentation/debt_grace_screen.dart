@@ -1,4 +1,8 @@
 // Gia hạn nợ 7 ngày — mirrors prototype/pages/wallet/debt-grace.html (route /clubs/:id/members/:mid/grace).
+// Signed in: the debtor row from GET /funds/{fid}/debts (by member id), open charges from …/charges?user_id=,
+// grace length from the finance policy. Confirm → POST /clubs/{id}/members/{mid}/grace-periods {commit: true}
+// with the OTP step-up (`fund.grace.grant`); the commitment box is never pre-ticked (BR). Waive a charge →
+// POST /charges/{id}/waive (`fund.charge.waive`), remind → POST /funds/{fid}/reminders. Signed out: CANON preview.
 import 'dart:async';
 
 import 'package:flutter/services.dart';
@@ -9,7 +13,13 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/mock/canon.dart';
 import '../../../core/mock/providers.dart';
 import '../../../core/ui/ui.dart';
+import '../../club/data/club_providers.dart' show clubDetailProvider, clubLiveModeProvider;
+import '../data/fund_api.dart' show newFundKey;
 import '../data/fund_mock.dart';
+import '../data/fund_models.dart';
+import '../data/fund_providers.dart';
+import 'widgets/fund_common.dart';
+import 'widgets/fund_sheets.dart';
 import 'widgets/wallet_bits.dart';
 import '../../../l10n/l10n.dart';
 
@@ -22,6 +32,36 @@ class DebtGraceScreen extends ConsumerStatefulWidget {
   ConsumerState<DebtGraceScreen> createState() => _DebtGraceScreenState();
 }
 
+/// What the screen shows, from the mock or the API.
+class _Vm {
+  const _Vm({
+    required this.debtor,
+    required this.chairman,
+    required this.chairmanRole,
+    required this.items,
+    required this.total,
+    required this.start,
+    required this.end,
+    required this.days,
+    required this.bank,
+    required this.bankMasked,
+    required this.restricted,
+    this.sub,
+    this.grace,
+    this.caps = FundCaps.all,
+    this.userId,
+  });
+  final Player debtor, chairman;
+  final String chairmanRole, bank, bankMasked;
+  final List<FundCharge> items;
+  final int total, days;
+  final DateTime start, end;
+  final bool restricted;
+  final String? sub, userId;
+  final GraceBrief? grace;
+  final FundCaps caps;
+}
+
 class _DebtGraceScreenState extends ConsumerState<DebtGraceScreen> {
   bool _agree = false; // guarantee is NOT pre-ticked
   int _agreeTick = 0;
@@ -31,7 +71,10 @@ class _DebtGraceScreenState extends ConsumerState<DebtGraceScreen> {
     if (_agree) _agreeTick++;
   });
   bool _sending = false;
-  final _note = TextEditingController(text: 'Quốc Anh báo có việc gia đình, hẹn chuyển khoản trước 26/11.');
+  bool _reminding = false;
+  late final bool _live = ref.read(clubLiveModeProvider) == true;
+  late final _note = TextEditingController(text: _live ? '' : 'Quốc Anh báo có việc gia đình, hẹn chuyển khoản trước 26/11.');
+  final _idemKey = newFundKey();
   Timer? _clock;
 
   @override
@@ -49,66 +92,240 @@ class _DebtGraceScreenState extends ConsumerState<DebtGraceScreen> {
     super.dispose();
   }
 
-  String _remaining() {
-    final ms = FundMock.graceDeadline.difference(DateTime.now());
-    if (ms.isNegative || ms.inDays > 7) return context.l10n.debtGraceRemainingFull;
+  String _remaining(_Vm vm) {
+    final ms = vm.end.difference(DateTime.now());
+    if (ms.isNegative || ms.inDays >= vm.days) return context.l10n.fundGraceRemainingFull(vm.days);
     final h = (ms.inHours % 24).toString().padLeft(2, '0'), m = (ms.inMinutes % 60).toString().padLeft(2, '0');
     return context.l10n.debtGraceRemaining(ms.inDays, '$h:$m');
   }
 
-  Future<void> _confirm(Player debtor) async {
+  Future<void> _confirm(_Vm vm) async {
+    if (!_live) {
+      setState(() => _sending = true);
+      HapticFeedback.mediumImpact();
+      showConfetti(context, count: 40);
+      showRallyToast(context, context.l10n.debtGraceExtendedToast(vm.debtor.name, '23:59 · 26/11/2026'), icon: Symbols.verified_user_rounded);
+      await Future<void>.delayed(const Duration(milliseconds: 1300));
+      if (mounted) context.go('/clubs/${widget.id}/members');
+      return;
+    }
     setState(() => _sending = true);
+    final note = _note.text.trim();
+    final g = await fundStepUp(
+      context,
+      clubId: widget.id,
+      subtitle: context.l10n.fundGraceStepUp(vm.debtor.name, fmtMoney(vm.total)),
+      action: (t) =>
+          ref.read(fundActionsProvider).grantGrace(widget.id, widget.mid, note: note.isEmpty ? null : note, stepUpToken: t, idempotencyKey: _idemKey),
+    );
+    if (!mounted) return;
+    setState(() => _sending = false);
+    if (g == null) return;
     HapticFeedback.mediumImpact();
     showConfetti(context, count: 40);
-    showRallyToast(context, context.l10n.debtGraceExtendedToast(debtor.name, '23:59 · 26/11/2026'), icon: Symbols.verified_user_rounded);
-    await Future<void>.delayed(const Duration(milliseconds: 1300));
-    if (mounted) context.go('/clubs/${widget.id}/members');
+    showRallyToast(
+      context,
+      context.l10n.debtGraceExtendedToast(vm.debtor.name, '${fmtTime(g.endsAt)} · ${fmtDateFull(g.endsAt)}'),
+      icon: Symbols.verified_user_rounded,
+    );
+    context.canPop() ? context.pop() : context.go('/clubs/${widget.id}/fund');
+  }
+
+  Future<void> _cancelGrace(_Vm vm) async {
+    final g = vm.grace;
+    if (g == null) return;
+    setState(() => _sending = true);
+    try {
+      await ref.read(fundActionsProvider).cancelGrace(widget.id, g.id);
+      if (mounted) showRallyToast(context, context.l10n.fundGraceCancelled(vm.debtor.name), icon: Symbols.cancel_rounded);
+    } catch (e) {
+      if (mounted) showFundError(context, e);
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
+  }
+
+  Future<void> _remind(_Vm vm) async {
+    final l = context.l10n;
+    if (!_live || vm.userId == null) {
+      showRallyToast(context, l.debtGraceRemindToast(vm.debtor.name), icon: Symbols.send_rounded);
+      return;
+    }
+    setState(() => _reminding = true);
+    try {
+      final r = await ref.read(fundActionsProvider).remind(widget.id, [vm.userId!]);
+      if (!mounted) return;
+      showRallyToast(
+        context,
+        r.sent.isNotEmpty ? l.debtGraceRemindToast(vm.debtor.name) : (r.rateLimited ? l.fundErrRemindLimited : l.fundNoDebt),
+        icon: Symbols.send_rounded,
+      );
+    } catch (e) {
+      if (mounted) showFundError(context, e);
+    } finally {
+      if (mounted) setState(() => _reminding = false);
+    }
+  }
+
+  Future<void> _waive(_Vm vm, FundCharge c) async {
+    final ok = await showWaiveSheet(context, clubId: widget.id, charge: c, memberName: vm.debtor.name);
+    if (ok && mounted) showRallyToast(context, context.l10n.fundWaived(c.title), icon: Symbols.money_off_rounded);
+  }
+
+  _Vm _preview() {
+    final debtor = Canon.byId(widget.mid);
+    final chairman = ref.watch(membersProvider).firstWhere((p) => p.role == ClubRole.chairman);
+    final items = FundPreview.charges(debtor.id);
+    return _Vm(
+      debtor: debtor,
+      chairman: chairman,
+      chairmanRole: chairman.role.label,
+      items: items,
+      total: debtor.debt > 0 ? debtor.debt : items.fold(0, (s, e) => s + e.outstanding),
+      start: Canon.today,
+      end: FundMock.graceDeadline,
+      days: 7,
+      bank: 'VietinBank',
+      bankMasked: '•••• 8012',
+      restricted: true,
+      sub: context.l10n.debtGraceMemberSince('05/2024'),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final debtor = Canon.byId(widget.mid);
-    final members = ref.watch(membersProvider);
-    final chairman = members.firstWhere((p) => p.role == ClubRole.chairman);
-    final items = ref.watch(debtItemsProvider);
-    final total = debtor.debt > 0 ? debtor.debt : items.fold<int>(0, (s, e) => s + e.$2);
-    final sections = <Widget>[
-      _roleBar(chairman),
-      _debtCard(debtor, items, total),
-      _timeline(),
-      _privileges(total),
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    final l = context.l10n;
+    if (!_live) return _page(_preview());
+    final debts = ref.watch(fundDebtsProvider(widget.id));
+    final f = ref.watch(fundOverviewProvider(widget.id)).value;
+    final policy = ref.watch(financePolicyProvider(widget.id)).value;
+    final row = debts.value?.where((d) => d.memberId == widget.mid).firstOrNull;
+    if (debts.value == null || f == null || policy == null || (row != null && ref.watch(memberChargesProvider((widget.id, row.userId))).value == null)) {
+      final err = debts.error ?? (row == null ? null : ref.watch(memberChargesProvider((widget.id, row.userId))).error);
+      return RallyPage(
+        appBar: RallyAppBar(kicker: l.debtGraceKicker, title: l.fundGraceTitle(policy?.graceDays ?? 7), showBack: true),
         children: [
-          FieldLabel(context.l10n.debtGraceReasonLabel, hint: Text(context.l10n.debtGraceReasonHint)),
-          FocusRing(
-            child: TextField(controller: _note, minLines: 3, maxLines: 6, style: WalletInput.text, decoration: WalletInput.area()),
+          err != null
+              ? FundErrorCard(
+                  error: err,
+                  onRetry: () {
+                    ref.invalidate(fundDebtsProvider(widget.id));
+                    if (row != null) ref.invalidate(memberChargesProvider((widget.id, row.userId)));
+                  },
+                )
+              : const FundLoading(cards: 2, hero: false),
+        ],
+      );
+    }
+    if (row == null) {
+      return RallyPage(
+        appBar: RallyAppBar(kicker: l.debtGraceKicker, title: l.fundGraceTitle(policy.graceDays), showBack: true),
+        children: [
+          RallyCard(
+            child: RallyStateView(
+              icon: Symbols.task_alt_rounded,
+              tint: AppColors.lime100,
+              iconColor: AppColors.limeText,
+              title: f.caps.viewDebts ? l.fundNoDebt : l.fundErrPermission,
+              message: f.caps.viewDebts ? l.fundGraceNoDebtBody : l.fundGraceNoPermission,
+            ),
           ),
         ],
-      ),
-      _commit(chairman, debtor, total),
+      );
+    }
+    final charges = ref.watch(memberChargesProvider((widget.id, row.userId))).value!;
+    final myName = ref.watch(fundMeNameProvider) ?? '';
+    final now = DateTime.now();
+    final start = DateTime(now.year, now.month, now.day);
+    final vm = _Vm(
+      debtor: Player(id: row.userId, name: row.name, initials: fundInitials(row.name), tint: 2, debt: row.debt),
+      chairman: Player(id: 'me', name: myName, initials: fundInitials(myName), isMe: true),
+      chairmanRole: ref.watch(clubDetailProvider(widget.id)).value?.myRoleLabel ?? l.sessionDetailChairman,
+      items: charges.where((c) => c.open).toList(),
+      total: row.debt,
+      start: start,
+      end: row.grace?.endsAt ?? DateTime(start.year, start.month, start.day + policy.graceDays, 23, 59),
+      days: policy.graceDays,
+      bank: f.bank?.label ?? '',
+      bankMasked: f.bank?.accountMasked ?? '',
+      restricted: row.restricted,
+      sub: l.fundDebtSub(row.openCharges, row.oldestDue == null ? '' : fmtDate(row.oldestDue!)),
+      grace: row.grace,
+      caps: f.caps,
+      userId: row.userId,
+    );
+    return _page(vm);
+  }
+
+  Widget _page(_Vm vm) {
+    final l = context.l10n;
+    final active = vm.grace != null;
+    final sections = <Widget>[
+      _roleBar(vm),
+      _debtCard(vm),
+      _timeline(vm),
+      _privileges(vm.total),
+      if (!active)
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            FieldLabel(l.debtGraceReasonLabel, hint: Text(l.debtGraceReasonHint)),
+            FocusRing(
+              child: TextField(
+                key: const ValueKey('grace-note'),
+                controller: _note,
+                minLines: 3,
+                maxLines: 6,
+                style: WalletInput.text,
+                decoration: WalletInput.area(),
+              ),
+            ),
+          ],
+        ),
+      if (!active) _commit(vm),
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 4),
         child: Row(
           children: [
             const Icon(Symbols.history_edu_rounded, size: 15, color: AppColors.muted),
             const SizedBox(width: 6),
-            Expanded(child: Text(context.l10n.debtGraceAuditNote(debtor.name), style: AppText.small)),
+            Expanded(child: Text(l.debtGraceAuditNote(vm.debtor.name), style: AppText.small)),
           ],
         ),
       ),
     ];
+    final canGrant = vm.caps.grantGrace;
     return RallyPage(
-      appBar: RallyAppBar(kicker: context.l10n.debtGraceKicker, title: context.l10n.debtGraceTitle, showBack: true),
+      appBar: RallyAppBar(kicker: l.debtGraceKicker, title: _live ? l.fundGraceTitle(vm.days) : l.debtGraceTitle, showBack: true),
       bottomBar: ActionBar(
         children: [
-          RallyButton(label: context.l10n.commonCancel, variant: ButtonVariant.ghost, onPressed: () => context.canPop() ? context.pop() : context.go('/clubs/${widget.id}/members')),
+          RallyButton(
+            label: l.commonCancel,
+            variant: ButtonVariant.ghost,
+            onPressed: () => context.canPop() ? context.pop() : context.go('/clubs/${widget.id}/members'),
+          ),
           Expanded(
-            child: PopOnChange(
-              trigger: _agree ? _agreeTick : 0,
-              peak: 1.06,
-              child: RallyButton(label: context.l10n.debtGraceConfirm, icon: Symbols.shield_with_heart_rounded, size: ButtonSize.lg, loading: _sending, onPressed: _agree ? () => _confirm(debtor) : null),
-            ),
+            child: active
+                ? RallyButton(
+                    label: l.fundGraceCancel,
+                    icon: Symbols.cancel_rounded,
+                    variant: ButtonVariant.dangerSoft,
+                    size: ButtonSize.lg,
+                    loading: _sending,
+                    onPressed: canGrant && !_sending ? () => _cancelGrace(vm) : null,
+                  )
+                : PopOnChange(
+                    trigger: _agree ? _agreeTick : 0,
+                    peak: 1.06,
+                    child: RallyButton(
+                      key: const Key('grace_confirm'),
+                      label: l.debtGraceConfirm,
+                      icon: Symbols.shield_with_heart_rounded,
+                      size: ButtonSize.lg,
+                      loading: _sending,
+                      onPressed: _agree && canGrant && !_sending ? () => _confirm(vm) : null,
+                    ),
+                  ),
           ),
         ],
       ),
@@ -116,19 +333,22 @@ class _DebtGraceScreenState extends ConsumerState<DebtGraceScreen> {
     );
   }
 
-  Widget _roleBar(Player chairman) => RallyCard(
+  Widget _roleBar(_Vm vm) => RallyCard(
     tone: CardTone.soft,
     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
     child: Row(
       children: [
-        RallyAvatar(initials: chairman.initials, tint: chairman.tint, size: AvatarSize.sm),
+        RallyAvatar(initials: vm.chairman.initials, tint: vm.chairman.tint, me: vm.chairman.isMe, size: AvatarSize.sm),
         const SizedBox(width: 12),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(context.l10n.debtGraceActingDemo, style: AppText.small.copyWith(fontSize: 11, fontWeight: FontWeight.w600)),
-              Text('${chairman.name} · ${chairman.role.label}', style: AppText.label.copyWith(fontSize: 13.5)),
+              Text(
+                _live ? context.l10n.fundGraceActing : context.l10n.debtGraceActingDemo,
+                style: AppText.small.copyWith(fontSize: 11, fontWeight: FontWeight.w600),
+              ),
+              Text('${vm.chairman.name} · ${vm.chairmanRole}', style: AppText.label.copyWith(fontSize: 13.5)),
             ],
           ),
         ),
@@ -137,81 +357,80 @@ class _DebtGraceScreenState extends ConsumerState<DebtGraceScreen> {
     ),
   );
 
-  Widget _debtCard(Player debtor, List<(String, int, bool)> items, int total) => RallyCard(
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            RallyAvatar(initials: debtor.initials, tint: 2, size: AvatarSize.lg),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(debtor.name, style: AppText.h3),
-                  Text(context.l10n.debtGraceMemberSince('05/2024'), style: AppText.small),
-                ],
-              ),
-            ),
-            RallyChip(label: context.l10n.debtGraceRestricted, icon: Symbols.lock_rounded, tone: ChipTone.coral),
-          ],
-        ),
-        const SizedBox(height: 16),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(context.l10n.debtGraceTotalDebt, style: AppText.micro.copyWith(letterSpacing: .84)),
-                  CountUpText(
-                    value: total,
-                    money: true,
-                    style: AppText.money.copyWith(color: AppColors.coral600),
-                  ),
-                ],
-              ),
-            ),
-            RallyButton(
-              label: context.l10n.debtGraceRemind,
-              icon: Symbols.notifications_rounded,
-              size: ButtonSize.sm,
-              variant: ButtonVariant.ghost,
-              onPressed: () => showRallyToast(context, context.l10n.debtGraceRemindToast(debtor.name), icon: Symbols.send_rounded),
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        for (final (i, it) in items.indexed)
-          Container(
-            padding: const EdgeInsets.symmetric(vertical: 10),
-            decoration: BoxDecoration(
-              border: i == 0 ? null : const Border(top: BorderSide(color: AppColors.ink100)),
-            ),
-            child: Row(
-              children: [
-                Icon(it.$3 ? Symbols.calendar_month_rounded : Symbols.sports_rounded, size: 18, color: AppColors.muted),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(it.$1, style: AppText.label.copyWith(fontWeight: FontWeight.w600)),
+  Widget _debtCard(_Vm vm) {
+    final l = context.l10n;
+    return RallyCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              RallyAvatar(initials: vm.debtor.initials, tint: 2, size: AvatarSize.lg),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(vm.debtor.name, style: AppText.h3),
+                    if (vm.sub != null) Text(vm.sub!, style: AppText.small),
+                  ],
                 ),
-                const SizedBox(width: 10),
-                it.$3 ? MiniChip(label: context.l10n.debtGraceOverdue, tone: ChipTone.coral) : MiniChip(label: context.l10n.debtGraceUnpaid),
-                const SizedBox(width: 10),
-                SizedBox(
-                  width: 84,
-                  child: Text(fmtMoney(it.$2), textAlign: TextAlign.right, style: AppText.num(13)),
-                ),
-              ],
-            ),
+              ),
+              if (vm.grace != null)
+                RallyChip(label: l.fundGraceChip, icon: Symbols.hourglass_top_rounded, tone: ChipTone.gold)
+              else if (vm.restricted)
+                RallyChip(label: l.debtGraceRestricted, icon: Symbols.lock_rounded, tone: ChipTone.coral),
+            ],
           ),
-      ],
-    ),
-  );
+          const SizedBox(height: 16),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(l.debtGraceTotalDebt, style: AppText.micro.copyWith(letterSpacing: .84)),
+                    CountUpText(
+                      value: vm.total,
+                      money: true,
+                      style: AppText.money.copyWith(color: AppColors.coral600),
+                    ),
+                  ],
+                ),
+              ),
+              RallyButton(
+                label: l.debtGraceRemind,
+                icon: Symbols.notifications_rounded,
+                size: ButtonSize.sm,
+                variant: ButtonVariant.ghost,
+                loading: _reminding,
+                onPressed: _reminding ? null : () => _remind(vm),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          for (final (i, c) in vm.items.indexed)
+            chargeRow(
+              l,
+              c,
+              divider: i > 0,
+              action: _live && vm.caps.waive
+                  ? IconButton(
+                      key: ValueKey('waive_${c.id}'),
+                      tooltip: l.fundWaiveTitle,
+                      onPressed: () => _waive(vm, c),
+                      icon: const Icon(Symbols.money_off_rounded, size: 18, color: AppColors.court600),
+                    )
+                  : null,
+            ),
+        ],
+      ),
+    );
+  }
 
-  Widget _timeline() {
+  Widget _timeline(_Vm vm) {
+    final l = context.l10n;
     final white60 = Colors.white.withValues(alpha: .6);
     return RallyHeroCard(
       child: Column(
@@ -219,13 +438,13 @@ class _DebtGraceScreenState extends ConsumerState<DebtGraceScreen> {
         children: [
           Row(
             children: [
-              RallyChip(label: context.l10n.debtGraceGraceChip, icon: Symbols.hourglass_top_rounded, tone: ChipTone.stripe),
+              RallyChip(label: _live ? l.fundGraceChipDays(vm.days) : l.debtGraceGraceChip, icon: Symbols.hourglass_top_rounded, tone: ChipTone.stripe),
               const Spacer(),
-              RallyChip(label: _remaining(), icon: Symbols.schedule_rounded, tone: ChipTone.glass),
+              RallyChip(label: _remaining(vm), icon: Symbols.schedule_rounded, tone: ChipTone.glass),
             ],
           ),
           const SizedBox(height: 16),
-          const _GraceDays(),
+          _GraceDays(start: vm.grace?.startsAt ?? vm.start, days: vm.days),
           const SizedBox(height: 16),
           Row(
             children: [
@@ -235,14 +454,14 @@ class _DebtGraceScreenState extends ConsumerState<DebtGraceScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        context.l10n.debtGraceStart,
+                        l.debtGraceStart,
                         style: AppText.small.copyWith(fontSize: 11, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: .55)),
                       ),
                       Text(
-                        context.l10n.debtGraceStartDate('19/11'),
+                        l.debtGraceStartDate(fmtDate(vm.grace?.startsAt ?? vm.start)),
                         style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w700, color: Colors.white),
                       ),
-                      Text(context.l10n.debtGraceStartNote('Thứ Năm'), style: AppText.small.copyWith(fontSize: 11.5, color: white60)),
+                      Text(l.debtGraceStartNote(fmtWeekday(vm.start)), style: AppText.small.copyWith(fontSize: 11.5, color: white60)),
                     ],
                   ),
                 ),
@@ -260,11 +479,11 @@ class _DebtGraceScreenState extends ConsumerState<DebtGraceScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        context.l10n.debtGraceDeadline,
+                        l.debtGraceDeadline,
                         style: AppText.small.copyWith(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.gold400),
                       ),
-                      Text('23:59 · 26/11/2026', style: AppText.num(14, color: Colors.white)),
-                      Text(context.l10n.debtGraceDeadlineNote('Thứ Năm'), style: AppText.small.copyWith(fontSize: 11.5, color: white60)),
+                      Text('${fmtTime(vm.end)} · ${fmtDateFull(vm.end)}', style: AppText.num(14, color: Colors.white)),
+                      Text(l.debtGraceDeadlineNote(fmtWeekday(vm.end)), style: AppText.small.copyWith(fontSize: 11.5, color: white60)),
                     ],
                   ),
                 ),
@@ -284,26 +503,32 @@ class _DebtGraceScreenState extends ConsumerState<DebtGraceScreen> {
       subtitle: s,
       trailing: RallyChip(label: open ? context.l10n.commonOpen : context.l10n.debtGraceLocked, tone: open ? ChipTone.limeSoft : ChipTone.coral),
     );
+    final month = _live ? DateTime.now().month : 12;
     return RallyCard(
       child: Column(
         children: [
           SectionHeader(title: context.l10n.debtGracePrivilegesTitle, icon: Symbols.rule_rounded),
           row(Symbols.event_available_rounded, true, context.l10n.debtGracePrivSessions, context.l10n.debtGracePrivSessionsDesc, divider: false),
           row(Symbols.forum_rounded, true, context.l10n.debtGracePrivFeed, context.l10n.debtGracePrivFeedDesc),
-          row(Symbols.emoji_events_rounded, false, context.l10n.debtGracePrivTournament(12), context.l10n.debtGracePrivTournamentDesc(fmtMoney(total))),
+          row(Symbols.emoji_events_rounded, false, context.l10n.debtGracePrivTournament(month), context.l10n.debtGracePrivTournamentDesc(fmtMoney(total))),
         ],
       ),
     );
   }
 
   // `.commit`: white card; `.is-on` → court50 fill + inset 2px court ring (.25s).
-  Widget _commit(Player chairman, Player debtor, int total) => AnimatedContainer(
+  Widget _commit(_Vm vm) => AnimatedContainer(
+    key: const Key('grace_commit'),
     duration: const Duration(milliseconds: 250),
     foregroundDecoration: BoxDecoration(
       borderRadius: BorderRadius.circular(AppRadius.card),
       border: Border.all(color: _agree ? AppColors.court600 : Colors.transparent, width: 2),
     ),
-    decoration: BoxDecoration(color: _agree ? AppColors.court50 : AppColors.surface, borderRadius: BorderRadius.circular(AppRadius.card), boxShadow: AppShadows.card),
+    decoration: BoxDecoration(
+      color: _agree ? AppColors.court50 : AppColors.surface,
+      borderRadius: BorderRadius.circular(AppRadius.card),
+      boxShadow: AppShadows.card,
+    ),
     child: Material(
       type: MaterialType.transparency,
       child: InkWell(
@@ -323,7 +548,10 @@ class _DebtGraceScreenState extends ConsumerState<DebtGraceScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(context.l10n.debtGraceCommitTitle(chairman.name, chairman.role.label, fmtMoney(total)), style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w800)),
+                    Text(
+                      context.l10n.debtGraceCommitTitle(vm.chairman.name, vm.chairmanRole, fmtMoney(vm.total)),
+                      style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w800),
+                    ),
                     const SizedBox(height: 4),
                     Text.rich(
                       TextSpan(
@@ -331,15 +559,15 @@ class _DebtGraceScreenState extends ConsumerState<DebtGraceScreen> {
                         children: [
                           TextSpan(text: context.l10n.debtGraceCommitIf),
                           TextSpan(
-                            text: context.l10n.debtGraceCommitDeadline('26/11/2026'),
+                            text: context.l10n.debtGraceCommitDeadline(fmtDateFull(vm.end)),
                             style: AppText.smallStrong.copyWith(height: 18 / 12),
                           ),
-                          TextSpan(text: context.l10n.debtGraceCommitBody(debtor.name, fmtMoney(total), 'VietinBank')),
+                          TextSpan(text: context.l10n.debtGraceCommitBody(vm.debtor.name, fmtMoney(vm.total), vm.bank)),
                           TextSpan(
-                            text: '•••• 8012',
+                            text: vm.bankMasked,
                             style: AppText.num(12, color: AppColors.muted, weight: FontWeight.w500, height: 18 / 12),
                           ),
-                          TextSpan(text: context.l10n.debtGraceCommitTail('Quốc Anh')),
+                          TextSpan(text: context.l10n.debtGraceCommitTail(_live ? vm.debtor.name : 'Quốc Anh')),
                         ],
                       ),
                     ),
@@ -375,10 +603,12 @@ class _Check extends StatelessWidget {
   );
 }
 
-/// `.days`: 8 nodes (19/11 → 26/11) on a 4px rail. 150ms after entering, the lime→gold fill grows to the last
+/// `.days`: [days]+1 nodes (19/11 → 26/11 for 7 days) on a 4px rail. 150ms after entering, the lime→gold fill grows to the last
 /// node (1.6s ease-out, +.3s) while each dot springs from scale .4 / opacity .4 (delay 300 + i·170ms, .45s).
 class _GraceDays extends StatefulWidget {
-  const _GraceDays();
+  const _GraceDays({required this.start, this.days = 7});
+  final DateTime start;
+  final int days;
   @override
   State<_GraceDays> createState() => _GraceDaysState();
 }
@@ -419,7 +649,8 @@ class _GraceDaysState extends State<_GraceDays> with SingleTickerProviderStateMi
         return LayoutBuilder(
           builder: (_, c) {
             final w = c.maxWidth;
-            final col = w / 8;
+            final n = (widget.days + 1).clamp(2, 15);
+            final col = w / n;
             final fill = AppMotion.easeOut.transform(seg(300, 1600));
             return SizedBox(
               height: 4 + 26 + 6 + 14 + 6 + 18,
@@ -438,7 +669,7 @@ class _GraceDaysState extends State<_GraceDays> with SingleTickerProviderStateMi
                     left: col / 2,
                     top: 17,
                     height: 4,
-                    width: w * .875 * fill,
+                    width: (w - col) * fill,
                     child: DecoratedBox(
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(9),
@@ -446,7 +677,7 @@ class _GraceDaysState extends State<_GraceDays> with SingleTickerProviderStateMi
                       ),
                     ),
                   ),
-                  for (var i = 0; i < 8; i++) Positioned(left: i * col, width: col, top: 4, child: _day(i, seg(300 + i * 170.0, 450))),
+                  for (var i = 0; i < n; i++) Positioned(left: i * col, width: col, top: 4, child: _day(i, n, seg(300 + i * 170.0 * 7 / (n - 1), 450))),
                 ],
               ),
             );
@@ -456,9 +687,9 @@ class _GraceDaysState extends State<_GraceDays> with SingleTickerProviderStateMi
     );
   }
 
-  Widget _day(int i, double k) {
-    final d = DateTime(2026, 11, 19 + i);
-    final first = i == 0, last = i == 7;
+  Widget _day(int i, int n, double k) {
+    final d = DateTime(widget.start.year, widget.start.month, widget.start.day + i);
+    final first = i == 0, last = i == n - 1;
     final big = _on && (first || last);
     final scale = _on ? .4 + .6 * AppMotion.spring.transform(k) : .4;
     final opacity = _on ? .4 + .6 * (k / .67).clamp(0.0, 1.0) : .4;
@@ -488,7 +719,7 @@ class _GraceDaysState extends State<_GraceDays> with SingleTickerProviderStateMi
         ),
         const SizedBox(height: 6),
         Text(
-          first ? 'Nay' : _wd[d.weekday - 1],
+          first ? context.l10n.fundToday : _wd[d.weekday - 1],
           style: AppText.small.copyWith(fontSize: 10, height: 14 / 10, fontWeight: FontWeight.w700, color: Colors.white.withValues(alpha: .5)),
         ),
         const SizedBox(height: 6),
