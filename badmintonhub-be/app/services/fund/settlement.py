@@ -12,7 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.db import utcnow
 from app.core.errors import AppError
 from app.core.events import publish
-from app.models import Charge, SessionExpense, SessionRegistration, User
+from app.models import Charge, ExpenseRequest, SessionExpense, SessionRegistration, User
 from app.services.fund.charges import ChargeService, StandingService, due_in
 from app.services.fund.ledger import LedgerService, period_of
 from app.services.rbac.audit import AuditActor, AuditService
@@ -124,26 +124,38 @@ class SettlementService:
             elif r.status == "no_show" or (r.status == "cancelled" and not r.cancel_fee_waived):
                 penalty_users.append(r.user_id)  # BR-05-18
 
-        # T7': the costs leave the bank (the hold is consumed below).
+        # T7': the costs leave the bank (the hold is consumed below). Costs already paid
+        # through expense requests linked to this session (UC-08-07 A1) are not booked twice.
         by_cat: dict[str, int] = defaultdict(int)
         for e in expenses:
             by_cat[e.category] += e.amount
-        bank = await self.ledger.bank(fund.id)
-        expense_entry = await self.ledger.post(
-            fund,
-            "expense_payout",
-            [
-                *[
-                    (await self.ledger.account(fund.id, "expense", None, c), v)
-                    for c, v in by_cat.items()
+        for cat, paid in (
+            await self.db.execute(
+                select(ExpenseRequest.category, ExpenseRequest.amount).where(
+                    ExpenseRequest.session_id == s.id, ExpenseRequest.status == "paid"
+                )
+            )
+        ).all():
+            by_cat[cat] = max(0, by_cat[cat] - paid)
+        payout = sum(by_cat.values())
+        expense_entry = None
+        if payout:
+            expense_entry = await self.ledger.post(
+                fund,
+                "expense_payout",
+                [
+                    *[
+                        (await self.ledger.account(fund.id, "expense", None, c), v)
+                        for c, v in by_cat.items()
+                        if v
+                    ],
+                    (await self.ledger.bank(fund.id), -payout),
                 ],
-                (bank, -total),
-            ],
-            ref_type="session",
-            ref_id=s.id,
-            memo=f"Chi phí buổi {s.title}",
-            actor_id=user.id,
-        )
+                ref_type="session",
+                ref_id=s.id,
+                memo=f"Chi phí buổi {s.title}",
+                actor_id=user.id,
+            )
 
         # T5: one session_charge entry, a receivable line per player.
         day = local_date(s.start_at)
@@ -217,7 +229,7 @@ class SettlementService:
             per_head=per_head,
             chargeable_count=len(fee_users),
             collected=charged,
-            expense_entry_id=expense_entry.id,
+            expense_entry_id=expense_entry.id if expense_entry else None,
             charge_entry_id=charge_entry.id if charge_entry else None,
         )
         for uid in {c.user_id for c in created}:

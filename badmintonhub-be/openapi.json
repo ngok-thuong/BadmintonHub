@@ -155,6 +155,173 @@
         "title": "AccessPut",
         "type": "object"
       },
+      "ApprovalOut": {
+        "properties": {
+          "approver_id": {
+            "format": "uuid",
+            "title": "Approver Id",
+            "type": "string"
+          },
+          "decided_at": {
+            "format": "date-time",
+            "title": "Decided At",
+            "type": "string"
+          },
+          "decision": {
+            "enum": [
+              "approve",
+              "reject"
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "reason_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason Code"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          },
+          "step": {
+            "title": "Step",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "approver_id",
+          "name",
+          "role",
+          "step",
+          "decision",
+          "reason_code",
+          "note",
+          "decided_at"
+        ],
+        "title": "ApprovalOut",
+        "type": "object"
+      },
+      "ApproveIn": {
+        "description": "Optional body for approve (the step-up token travels in ``X-Step-Up-Token``).",
+        "properties": {
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "title": "ApproveIn",
+        "type": "object"
+      },
+      "ApproverOut": {
+        "properties": {
+          "approval_limit": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approval Limit"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          },
+          "user_id": {
+            "format": "uuid",
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id",
+          "name",
+          "role",
+          "approval_limit"
+        ],
+        "title": "ApproverOut",
+        "type": "object"
+      },
+      "AssignIn": {
+        "description": "UC-08-04: give an unmatched bank transaction to a member (or \"Thu khác\", A3).",
+        "properties": {
+          "allocations": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "maxProperties": 50,
+            "propertyNames": {
+              "format": "uuid"
+            },
+            "title": "Allocations",
+            "type": "object"
+          },
+          "income_other": {
+            "default": false,
+            "title": "Income Other",
+            "type": "boolean"
+          },
+          "note": {
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Note",
+            "type": "string"
+          },
+          "user_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Id"
+          }
+        },
+        "required": [
+          "note"
+        ],
+        "title": "AssignIn",
+        "type": "object"
+      },
       "AuditDetailOut": {
         "properties": {
           "action": {
@@ -824,6 +991,223 @@
           "fund"
         ],
         "title": "BankAccountOut",
+        "type": "object"
+      },
+      "BankTransactionOut": {
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "integer"
+          },
+          "assigned_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assigned By"
+          },
+          "booked_at": {
+            "format": "date-time",
+            "title": "Booked At",
+            "type": "string"
+          },
+          "content": {
+            "title": "Content",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "direction": {
+            "title": "Direction",
+            "type": "string"
+          },
+          "entry_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entry Id"
+          },
+          "flags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Flags",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "match_status": {
+            "enum": [
+              "matched",
+              "unmatched",
+              "manual",
+              "ignored"
+            ],
+            "title": "Match Status",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "processed": {
+            "title": "Processed",
+            "type": "boolean"
+          },
+          "proof_media_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proof Media Id"
+          },
+          "provider": {
+            "title": "Provider",
+            "type": "string"
+          },
+          "suggestions": {
+            "items": {
+              "$ref": "#/components/schemas/IntentSuggestionOut"
+            },
+            "title": "Suggestions",
+            "type": "array"
+          },
+          "user_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Id"
+          },
+          "user_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Name"
+          }
+        },
+        "required": [
+          "id",
+          "provider",
+          "amount",
+          "direction",
+          "content",
+          "booked_at",
+          "match_status",
+          "flags",
+          "processed",
+          "user_id",
+          "user_name",
+          "entry_id",
+          "assigned_by",
+          "note",
+          "proof_media_id",
+          "created_at"
+        ],
+        "title": "BankTransactionOut",
+        "type": "object"
+      },
+      "BeneficiaryIn": {
+        "properties": {
+          "account_no": {
+            "pattern": "^[0-9]{6,20}$",
+            "title": "Account No",
+            "type": "string"
+          },
+          "bank_code": {
+            "maxLength": 16,
+            "minLength": 2,
+            "title": "Bank Code",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 80,
+            "minLength": 2,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "bank_code",
+          "account_no"
+        ],
+        "title": "BeneficiaryIn",
+        "type": "object"
+      },
+      "BeneficiaryOut": {
+        "description": "Only the masked number is stored (BR-08-40).",
+        "properties": {
+          "account_masked": {
+            "title": "Account Masked",
+            "type": "string"
+          },
+          "bank_code": {
+            "title": "Bank Code",
+            "type": "string"
+          },
+          "bank_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bank Name"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "bank_code",
+          "bank_name",
+          "account_masked"
+        ],
+        "title": "BeneficiaryOut",
         "type": "object"
       },
       "CategoryOut": {
@@ -2206,6 +2590,94 @@
         "title": "CourtOut",
         "type": "object"
       },
+      "DebtRowOut": {
+        "properties": {
+          "debt": {
+            "title": "Debt",
+            "type": "integer"
+          },
+          "grace": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GraceBriefOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "left_club": {
+            "title": "Left Club",
+            "type": "boolean"
+          },
+          "member_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Member Id"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "oldest_due": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Oldest Due"
+          },
+          "open_charges": {
+            "title": "Open Charges",
+            "type": "integer"
+          },
+          "overdue": {
+            "title": "Overdue",
+            "type": "boolean"
+          },
+          "standing": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Standing"
+          },
+          "user_id": {
+            "format": "uuid",
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id",
+          "member_id",
+          "name",
+          "debt",
+          "open_charges",
+          "oldest_due",
+          "overdue",
+          "standing",
+          "grace",
+          "left_club"
+        ],
+        "title": "DebtRowOut",
+        "type": "object"
+      },
       "DeleteMeIn": {
         "properties": {
           "confirm": {
@@ -2472,6 +2944,366 @@
         "title": "DuesProgressOut",
         "type": "object"
       },
+      "ExpenseCreateIn": {
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "integer"
+          },
+          "beneficiary": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BeneficiaryIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "category": {
+            "enum": [
+              "court",
+              "shuttle",
+              "water",
+              "other"
+            ],
+            "title": "Category",
+            "type": "string"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "payout_mode": {
+            "default": "direct_payee",
+            "enum": [
+              "direct_payee",
+              "reimburse"
+            ],
+            "title": "Payout Mode",
+            "type": "string"
+          },
+          "receipt_media_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Receipt Media Ids",
+            "type": "array"
+          },
+          "session_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Session Id"
+          },
+          "submit": {
+            "default": false,
+            "title": "Submit",
+            "type": "boolean"
+          },
+          "title": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "category",
+          "amount"
+        ],
+        "title": "ExpenseCreateIn",
+        "type": "object"
+      },
+      "ExpenseDetailOut": {
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "integer"
+          },
+          "approvals": {
+            "items": {
+              "$ref": "#/components/schemas/ApprovalOut"
+            },
+            "title": "Approvals",
+            "type": "array"
+          },
+          "approvals_done": {
+            "title": "Approvals Done",
+            "type": "integer"
+          },
+          "approver_flow": {
+            "items": {
+              "$ref": "#/components/schemas/ApproverOut"
+            },
+            "title": "Approver Flow",
+            "type": "array"
+          },
+          "available": {
+            "title": "Available",
+            "type": "integer"
+          },
+          "available_after": {
+            "title": "Available After",
+            "type": "integer"
+          },
+          "beneficiary": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BeneficiaryOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "can_approve": {
+            "title": "Can Approve",
+            "type": "boolean"
+          },
+          "category": {
+            "enum": [
+              "court",
+              "shuttle",
+              "water",
+              "other"
+            ],
+            "title": "Category",
+            "type": "string"
+          },
+          "code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          },
+          "copied_from_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Copied From Id"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "fund_id": {
+            "format": "uuid",
+            "title": "Fund Id",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "paid_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paid At"
+          },
+          "paid_by": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PersonOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "paid_entry_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paid Entry Id"
+          },
+          "payout_mode": {
+            "enum": [
+              "direct_payee",
+              "reimburse"
+            ],
+            "title": "Payout Mode",
+            "type": "string"
+          },
+          "payout_receipt_media_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payout Receipt Media Id"
+          },
+          "receipt_media_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Receipt Media Ids",
+            "type": "array"
+          },
+          "reject_reason_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reject Reason Code"
+          },
+          "requested_by": {
+            "$ref": "#/components/schemas/PersonOut"
+          },
+          "required_approvals": {
+            "title": "Required Approvals",
+            "type": "integer"
+          },
+          "session_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Session Id"
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "pending",
+              "approved",
+              "rejected",
+              "cancelled",
+              "paid"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "submitted_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Submitted At"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "fund_id",
+          "code",
+          "title",
+          "description",
+          "category",
+          "amount",
+          "payout_mode",
+          "beneficiary",
+          "requested_by",
+          "required_approvals",
+          "approvals_done",
+          "status",
+          "session_id",
+          "receipt_media_ids",
+          "payout_receipt_media_id",
+          "reject_reason_code",
+          "copied_from_id",
+          "submitted_at",
+          "decided_at",
+          "paid_at",
+          "paid_by",
+          "paid_entry_id",
+          "created_at",
+          "can_approve",
+          "approvals",
+          "approver_flow",
+          "available",
+          "available_after"
+        ],
+        "title": "ExpenseDetailOut",
+        "type": "object"
+      },
       "ExpenseIn": {
         "properties": {
           "amount": {
@@ -2505,43 +3337,116 @@
         "title": "ExpenseIn",
         "type": "object"
       },
-      "ExpenseOut": {
+      "ExpensePatchIn": {
         "properties": {
           "amount": {
-            "maximum": 1000000000.0,
-            "minimum": 0.0,
-            "title": "Amount",
-            "type": "integer"
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
+          "beneficiary": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BeneficiaryIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "category": {
-            "enum": [
-              "court",
-              "shuttle",
-              "water",
-              "other"
+            "anyOf": [
+              {
+                "enum": [
+                  "court",
+                  "shuttle",
+                  "water",
+                  "other"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
             ],
-            "title": "Category",
-            "type": "string"
+            "title": "Category"
           },
-          "id": {
-            "format": "uuid",
-            "title": "Id",
-            "type": "string"
+          "description": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
           },
-          "label": {
-            "maxLength": 80,
-            "minLength": 1,
-            "title": "Label",
-            "type": "string"
+          "payout_mode": {
+            "anyOf": [
+              {
+                "enum": [
+                  "direct_payee",
+                  "reimburse"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payout Mode"
+          },
+          "receipt_media_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "maxItems": 10,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Receipt Media Ids"
+          },
+          "session_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Session Id"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
           }
         },
-        "required": [
-          "category",
-          "label",
-          "amount",
-          "id"
-        ],
-        "title": "ExpenseOut",
+        "title": "ExpensePatchIn",
         "type": "object"
       },
       "ExpensesPut": {
@@ -3072,6 +3977,190 @@
         "title": "FundSummaryOut",
         "type": "object"
       },
+      "GraceBriefOut": {
+        "properties": {
+          "covered_amount": {
+            "title": "Covered Amount",
+            "type": "integer"
+          },
+          "ends_at": {
+            "format": "date-time",
+            "title": "Ends At",
+            "type": "string"
+          },
+          "guarantor_id": {
+            "format": "uuid",
+            "title": "Guarantor Id",
+            "type": "string"
+          },
+          "guarantor_name": {
+            "title": "Guarantor Name",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "starts_at": {
+            "format": "date-time",
+            "title": "Starts At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "guarantor_id",
+          "guarantor_name",
+          "covered_amount",
+          "starts_at",
+          "ends_at"
+        ],
+        "title": "GraceBriefOut",
+        "type": "object"
+      },
+      "GraceIn": {
+        "properties": {
+          "commit": {
+            "default": false,
+            "title": "Commit",
+            "type": "boolean"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "title": "GraceIn",
+        "type": "object"
+      },
+      "GraceOut": {
+        "properties": {
+          "charge_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Charge Ids",
+            "type": "array"
+          },
+          "closed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed At"
+          },
+          "covered_amount": {
+            "title": "Covered Amount",
+            "type": "integer"
+          },
+          "ends_at": {
+            "format": "date-time",
+            "title": "Ends At",
+            "type": "string"
+          },
+          "fund_id": {
+            "format": "uuid",
+            "title": "Fund Id",
+            "type": "string"
+          },
+          "guarantor_charge_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Guarantor Charge Id"
+          },
+          "guarantor_id": {
+            "format": "uuid",
+            "title": "Guarantor Id",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "standing": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Standing"
+          },
+          "starts_at": {
+            "format": "date-time",
+            "title": "Starts At",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "settled",
+              "expired_guarantor_charged",
+              "cancelled"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "user_id": {
+            "format": "uuid",
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "fund_id",
+          "user_id",
+          "guarantor_id",
+          "covered_amount",
+          "starts_at",
+          "ends_at",
+          "status",
+          "note",
+          "charge_ids",
+          "guarantor_charge_id",
+          "closed_at",
+          "standing"
+        ],
+        "title": "GraceOut",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -3188,6 +4277,112 @@
           "linked_at"
         ],
         "title": "IdentityOut",
+        "type": "object"
+      },
+      "IgnoreIn": {
+        "properties": {
+          "reason": {
+            "maxLength": 300,
+            "minLength": 3,
+            "title": "Reason",
+            "type": "string"
+          },
+          "receipt_media_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Receipt Media Id"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "IgnoreIn",
+        "type": "object"
+      },
+      "IntentSuggestionOut": {
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "integer"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "title": "Expires At",
+            "type": "string"
+          },
+          "intent_id": {
+            "format": "uuid",
+            "title": "Intent Id",
+            "type": "string"
+          },
+          "proof_media_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proof Media Id"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "paid",
+              "expired",
+              "cancelled",
+              "mismatch"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "transfer_content": {
+            "title": "Transfer Content",
+            "type": "string"
+          },
+          "user_id": {
+            "format": "uuid",
+            "title": "User Id",
+            "type": "string"
+          },
+          "user_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Name"
+          }
+        },
+        "required": [
+          "intent_id",
+          "user_id",
+          "user_name",
+          "amount",
+          "transfer_content",
+          "status",
+          "created_at",
+          "expires_at",
+          "proof_media_id"
+        ],
+        "title": "IntentSuggestionOut",
         "type": "object"
       },
       "InvitationAcceptOut": {
@@ -4683,6 +5878,182 @@
         "title": "LoginRequest",
         "type": "object"
       },
+      "ManualChargeIn": {
+        "properties": {
+          "amount": {
+            "maximum": 100000000.0,
+            "minimum": 1000.0,
+            "title": "Amount",
+            "type": "integer"
+          },
+          "due_date": {
+            "format": "date",
+            "title": "Due Date",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "monthly_dues",
+              "other"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "period": {
+            "anyOf": [
+              {
+                "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period"
+          },
+          "title": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "user_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 200,
+            "minItems": 1,
+            "title": "User Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "user_ids",
+          "kind",
+          "title",
+          "amount",
+          "due_date"
+        ],
+        "title": "ManualChargeIn",
+        "type": "object"
+      },
+      "ManualReceiptIn": {
+        "description": "UC-08-04 A1: money that did not come through the webhook (cash paid in, no provider).",
+        "properties": {
+          "allocations": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "maxProperties": 50,
+            "propertyNames": {
+              "format": "uuid"
+            },
+            "title": "Allocations",
+            "type": "object"
+          },
+          "amount": {
+            "maximum": 50000000.0,
+            "minimum": 1.0,
+            "title": "Amount",
+            "type": "integer"
+          },
+          "booked_at": {
+            "format": "date-time",
+            "title": "Booked At",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "proof_media_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proof Media Id"
+          },
+          "user_id": {
+            "format": "uuid",
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id",
+          "amount",
+          "booked_at"
+        ],
+        "title": "ManualReceiptIn",
+        "type": "object"
+      },
+      "MarkPaidIn": {
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
+          "bank_transaction_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bank Transaction Id"
+          },
+          "paid_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paid At"
+          },
+          "receipt_media_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Receipt Media Id"
+          }
+        },
+        "title": "MarkPaidIn",
+        "type": "object"
+      },
       "MeInvite": {
         "properties": {
           "is_member": {
@@ -5250,6 +6621,73 @@
           "items"
         ],
         "title": "MyClubsOut",
+        "type": "object"
+      },
+      "MyDebtOut": {
+        "properties": {
+          "charges": {
+            "items": {
+              "$ref": "#/components/schemas/ChargeOut"
+            },
+            "title": "Charges",
+            "type": "array"
+          },
+          "credit": {
+            "title": "Credit",
+            "type": "integer"
+          },
+          "debt": {
+            "title": "Debt",
+            "type": "integer"
+          },
+          "grace": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GraceBriefOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "oldest_due": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Oldest Due"
+          },
+          "overdue": {
+            "title": "Overdue",
+            "type": "boolean"
+          },
+          "standing": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Standing"
+          }
+        },
+        "required": [
+          "debt",
+          "credit",
+          "oldest_due",
+          "overdue",
+          "standing",
+          "grace",
+          "charges"
+        ],
+        "title": "MyDebtOut",
         "type": "object"
       },
       "MyFundOut": {
@@ -5856,6 +7294,33 @@
         "title": "Page[AuditOut]",
         "type": "object"
       },
+      "Page_BankTransactionOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/BankTransactionOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "Page[BankTransactionOut]",
+        "type": "object"
+      },
       "Page_ChargeOut_": {
         "properties": {
           "items": {
@@ -5881,6 +7346,33 @@
           "items"
         ],
         "title": "Page[ChargeOut]",
+        "type": "object"
+      },
+      "Page_ExpenseOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/app__schemas__fund_expense__ExpenseOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "Page[ExpenseOut]",
         "type": "object"
       },
       "Page_LedgerRowOut_": {
@@ -5962,6 +7454,182 @@
           "items"
         ],
         "title": "Page[VenueOut]",
+        "type": "object"
+      },
+      "PaymentIntentIn": {
+        "properties": {
+          "allocations": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "maxProperties": 50,
+            "propertyNames": {
+              "format": "uuid"
+            },
+            "title": "Allocations",
+            "type": "object"
+          },
+          "amount": {
+            "title": "Amount",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "amount"
+        ],
+        "title": "PaymentIntentIn",
+        "type": "object"
+      },
+      "PaymentIntentOut": {
+        "properties": {
+          "allocations": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Allocations",
+            "type": "object"
+          },
+          "amount": {
+            "title": "Amount",
+            "type": "integer"
+          },
+          "cancelled_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancelled At"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "title": "Expires At",
+            "type": "string"
+          },
+          "fund_id": {
+            "format": "uuid",
+            "title": "Fund Id",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "paid_amount": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paid Amount"
+          },
+          "paid_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paid At"
+          },
+          "paid_late": {
+            "title": "Paid Late",
+            "type": "boolean"
+          },
+          "proof_media_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proof Media Id"
+          },
+          "qr": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Qr"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "paid",
+              "expired",
+              "cancelled",
+              "mismatch"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "transfer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TransferInfoOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "transfer_content": {
+            "title": "Transfer Content",
+            "type": "string"
+          },
+          "user_id": {
+            "format": "uuid",
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "fund_id",
+          "user_id",
+          "amount",
+          "code",
+          "transfer_content",
+          "allocations",
+          "status",
+          "expires_at",
+          "paid_amount",
+          "paid_late",
+          "paid_at",
+          "proof_media_id",
+          "cancelled_at",
+          "created_at",
+          "qr",
+          "transfer"
+        ],
+        "title": "PaymentIntentOut",
         "type": "object"
       },
       "PendingRequestItem": {
@@ -6115,6 +7783,25 @@
           "tier_name"
         ],
         "title": "PersonBrief",
+        "type": "object"
+      },
+      "PersonOut": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "user_id": {
+            "format": "uuid",
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id",
+          "name"
+        ],
+        "title": "PersonOut",
         "type": "object"
       },
       "PostingOut": {
@@ -6511,6 +8198,20 @@
         "title": "ProfilePatch",
         "type": "object"
       },
+      "ProofIn": {
+        "properties": {
+          "media_id": {
+            "format": "uuid",
+            "title": "Media Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "media_id"
+        ],
+        "title": "ProofIn",
+        "type": "object"
+      },
       "RatingOut": {
         "properties": {
           "games_played": {
@@ -6601,6 +8302,46 @@
         "title": "RatingOut",
         "type": "object"
       },
+      "ReceiptOut": {
+        "description": "Result of a manual confirmation / receipt.",
+        "properties": {
+          "applied": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Applied",
+            "type": "object"
+          },
+          "bank_transaction": {
+            "$ref": "#/components/schemas/BankTransactionOut"
+          },
+          "credit_applied": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Credit Applied",
+            "type": "object"
+          },
+          "entry_id": {
+            "format": "uuid",
+            "title": "Entry Id",
+            "type": "string"
+          },
+          "to_credit": {
+            "title": "To Credit",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "bank_transaction",
+          "entry_id",
+          "applied",
+          "to_credit",
+          "credit_applied"
+        ],
+        "title": "ReceiptOut",
+        "type": "object"
+      },
       "RefreshRequest": {
         "properties": {
           "refresh_token": {
@@ -6614,6 +8355,81 @@
           "refresh_token"
         ],
         "title": "RefreshRequest",
+        "type": "object"
+      },
+      "RefundIn": {
+        "properties": {
+          "amount": {
+            "maximum": 50000000.0,
+            "minimum": 1.0,
+            "title": "Amount",
+            "type": "integer"
+          },
+          "reason": {
+            "maxLength": 300,
+            "minLength": 3,
+            "title": "Reason",
+            "type": "string"
+          },
+          "receipt_media_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Receipt Media Id"
+          },
+          "user_id": {
+            "format": "uuid",
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id",
+          "amount",
+          "reason"
+        ],
+        "title": "RefundIn",
+        "type": "object"
+      },
+      "RefundOut": {
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "integer"
+          },
+          "balance": {
+            "title": "Balance",
+            "type": "integer"
+          },
+          "credit_left": {
+            "title": "Credit Left",
+            "type": "integer"
+          },
+          "entry_id": {
+            "format": "uuid",
+            "title": "Entry Id",
+            "type": "string"
+          },
+          "user_id": {
+            "format": "uuid",
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "entry_id",
+          "user_id",
+          "amount",
+          "credit_left",
+          "balance"
+        ],
+        "title": "RefundOut",
         "type": "object"
       },
       "RegisterRequest": {
@@ -6948,27 +8764,71 @@
         "title": "RegistrationRemoveIn",
         "type": "object"
       },
-      "RejectIn": {
+      "RemindIn": {
         "properties": {
-          "reason": {
-            "anyOf": [
-              {
-                "maxLength": 200,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Reason"
-          },
-          "share_reason": {
-            "default": false,
-            "title": "Share Reason",
-            "type": "boolean"
+          "user_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "User Ids",
+            "type": "array"
           }
         },
-        "title": "RejectIn",
+        "required": [
+          "user_ids"
+        ],
+        "title": "RemindIn",
+        "type": "object"
+      },
+      "RemindOut": {
+        "properties": {
+          "sent": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Sent",
+            "type": "array"
+          },
+          "skipped": {
+            "items": {
+              "$ref": "#/components/schemas/RemindSkipOut"
+            },
+            "title": "Skipped",
+            "type": "array"
+          }
+        },
+        "required": [
+          "sent",
+          "skipped"
+        ],
+        "title": "RemindOut",
+        "type": "object"
+      },
+      "RemindSkipOut": {
+        "properties": {
+          "code": {
+            "enum": [
+              "REMINDER_RATE_LIMITED",
+              "NO_DEBT"
+            ],
+            "title": "Code",
+            "type": "string"
+          },
+          "user_id": {
+            "format": "uuid",
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id",
+          "code"
+        ],
+        "title": "RemindSkipOut",
         "type": "object"
       },
       "RemoveMemberIn": {
@@ -6989,6 +8849,99 @@
           "reason"
         ],
         "title": "RemoveMemberIn",
+        "type": "object"
+      },
+      "ReverseIn": {
+        "properties": {
+          "reason": {
+            "maxLength": 300,
+            "minLength": 10,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "ReverseIn",
+        "type": "object"
+      },
+      "ReverseOut": {
+        "properties": {
+          "adjustment_charge_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Adjustment Charge Id"
+          },
+          "balance": {
+            "title": "Balance",
+            "type": "integer"
+          },
+          "bank_transaction_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bank Transaction Id"
+          },
+          "details": {
+            "additionalProperties": true,
+            "title": "Details",
+            "type": "object"
+          },
+          "entry_id": {
+            "format": "uuid",
+            "title": "Entry Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "payment_intent_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payment Intent Id"
+          },
+          "reopened": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Reopened",
+            "type": "object"
+          },
+          "reverses_id": {
+            "format": "uuid",
+            "title": "Reverses Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "entry_id",
+          "reverses_id",
+          "kind",
+          "balance"
+        ],
+        "title": "ReverseOut",
         "type": "object"
       },
       "RoleOption": {
@@ -7558,7 +9511,7 @@
           },
           "expenses": {
             "items": {
-              "$ref": "#/components/schemas/ExpenseOut"
+              "$ref": "#/components/schemas/app__schemas__session__ExpenseOut"
             },
             "title": "Expenses",
             "type": "array"
@@ -8895,7 +10848,7 @@
           },
           "items": {
             "items": {
-              "$ref": "#/components/schemas/ExpenseOut"
+              "$ref": "#/components/schemas/app__schemas__session__ExpenseOut"
             },
             "title": "Items",
             "type": "array"
@@ -9167,6 +11120,109 @@
           "sort_order"
         ],
         "title": "TierOut",
+        "type": "object"
+      },
+      "TopupSuggestionsOut": {
+        "description": "UC-08-02 step 1 / A4: the caller's open charges; default amount = total debt.",
+        "properties": {
+          "charges": {
+            "items": {
+              "$ref": "#/components/schemas/ChargeOut"
+            },
+            "title": "Charges",
+            "type": "array"
+          },
+          "credit": {
+            "title": "Credit",
+            "type": "integer"
+          },
+          "max_amount": {
+            "default": 50000000,
+            "title": "Max Amount",
+            "type": "integer"
+          },
+          "min_amount": {
+            "default": 10000,
+            "title": "Min Amount",
+            "type": "integer"
+          },
+          "suggested_allocations": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Suggested Allocations",
+            "type": "object"
+          },
+          "suggested_amount": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suggested Amount"
+          },
+          "total_debt": {
+            "title": "Total Debt",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "charges",
+          "total_debt",
+          "credit",
+          "suggested_amount",
+          "suggested_allocations"
+        ],
+        "title": "TopupSuggestionsOut",
+        "type": "object"
+      },
+      "TransferInfoOut": {
+        "description": "Manual transfer details (UC-08-02 step 4); copy buttons use these raw values.",
+        "properties": {
+          "account_holder": {
+            "title": "Account Holder",
+            "type": "string"
+          },
+          "account_no": {
+            "title": "Account No",
+            "type": "string"
+          },
+          "amount": {
+            "title": "Amount",
+            "type": "integer"
+          },
+          "bank_code": {
+            "title": "Bank Code",
+            "type": "string"
+          },
+          "bank_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bank Name"
+          },
+          "content": {
+            "title": "Content",
+            "type": "string"
+          }
+        },
+        "required": [
+          "bank_code",
+          "bank_name",
+          "account_no",
+          "account_holder",
+          "amount",
+          "content"
+        ],
+        "title": "TransferInfoOut",
         "type": "object"
       },
       "UserOut": {
@@ -9584,6 +11640,72 @@
         "title": "VenueOut",
         "type": "object"
       },
+      "WaiveIn": {
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
+          "reason": {
+            "maxLength": 300,
+            "minLength": 10,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "WaiveIn",
+        "type": "object"
+      },
+      "WebhookAckOut": {
+        "properties": {
+          "accepted": {
+            "default": false,
+            "title": "Accepted",
+            "type": "boolean"
+          },
+          "duplicate": {
+            "default": false,
+            "title": "Duplicate",
+            "type": "boolean"
+          }
+        },
+        "title": "WebhookAckOut",
+        "type": "object"
+      },
+      "app__schemas__club__RejectIn": {
+        "properties": {
+          "reason": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "share_reason": {
+            "default": false,
+            "title": "Share Reason",
+            "type": "boolean"
+          }
+        },
+        "title": "RejectIn",
+        "type": "object"
+      },
       "app__schemas__club__VenueBrief": {
         "properties": {
           "address": {
@@ -9606,6 +11728,326 @@
           "address"
         ],
         "title": "VenueBrief",
+        "type": "object"
+      },
+      "app__schemas__fund_expense__ExpenseOut": {
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "integer"
+          },
+          "approvals_done": {
+            "title": "Approvals Done",
+            "type": "integer"
+          },
+          "beneficiary": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BeneficiaryOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "can_approve": {
+            "title": "Can Approve",
+            "type": "boolean"
+          },
+          "category": {
+            "enum": [
+              "court",
+              "shuttle",
+              "water",
+              "other"
+            ],
+            "title": "Category",
+            "type": "string"
+          },
+          "code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          },
+          "copied_from_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Copied From Id"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "fund_id": {
+            "format": "uuid",
+            "title": "Fund Id",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "paid_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paid At"
+          },
+          "paid_by": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PersonOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "paid_entry_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paid Entry Id"
+          },
+          "payout_mode": {
+            "enum": [
+              "direct_payee",
+              "reimburse"
+            ],
+            "title": "Payout Mode",
+            "type": "string"
+          },
+          "payout_receipt_media_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payout Receipt Media Id"
+          },
+          "receipt_media_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Receipt Media Ids",
+            "type": "array"
+          },
+          "reject_reason_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reject Reason Code"
+          },
+          "requested_by": {
+            "$ref": "#/components/schemas/PersonOut"
+          },
+          "required_approvals": {
+            "title": "Required Approvals",
+            "type": "integer"
+          },
+          "session_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Session Id"
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "pending",
+              "approved",
+              "rejected",
+              "cancelled",
+              "paid"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "submitted_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Submitted At"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "fund_id",
+          "code",
+          "title",
+          "description",
+          "category",
+          "amount",
+          "payout_mode",
+          "beneficiary",
+          "requested_by",
+          "required_approvals",
+          "approvals_done",
+          "status",
+          "session_id",
+          "receipt_media_ids",
+          "payout_receipt_media_id",
+          "reject_reason_code",
+          "copied_from_id",
+          "submitted_at",
+          "decided_at",
+          "paid_at",
+          "paid_by",
+          "paid_entry_id",
+          "created_at",
+          "can_approve"
+        ],
+        "title": "ExpenseOut",
+        "type": "object"
+      },
+      "app__schemas__fund_expense__RejectIn": {
+        "properties": {
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "reason_code": {
+            "anyOf": [
+              {
+                "enum": [
+                  "missing_receipt",
+                  "amount_mismatch",
+                  "not_agreed",
+                  "other"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason Code"
+          }
+        },
+        "title": "RejectIn",
+        "type": "object"
+      },
+      "app__schemas__session__ExpenseOut": {
+        "properties": {
+          "amount": {
+            "maximum": 1000000000.0,
+            "minimum": 0.0,
+            "title": "Amount",
+            "type": "integer"
+          },
+          "category": {
+            "enum": [
+              "court",
+              "shuttle",
+              "water",
+              "other"
+            ],
+            "title": "Category",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "category",
+          "label",
+          "amount",
+          "id"
+        ],
+        "title": "ExpenseOut",
         "type": "object"
       },
       "app__schemas__session__VenueBrief": {
@@ -10128,6 +12570,299 @@
         "summary": "Social",
         "tags": [
           "auth"
+        ]
+      }
+    },
+    "/api/v1/bank-transactions/{txn_id}/assign": {
+      "post": {
+        "operationId": "assign_bank_transaction_api_v1_bank_transactions__txn_id__assign_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "txn_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Txn Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Step-Up-Token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 128,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Step-Up-Token"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-installation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Installation-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssignIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceiptOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Assign Bank Transaction",
+        "tags": [
+          "fund"
+        ]
+      }
+    },
+    "/api/v1/bank-transactions/{txn_id}/ignore": {
+      "post": {
+        "operationId": "ignore_bank_transaction_api_v1_bank_transactions__txn_id__ignore_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "txn_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Txn Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Step-Up-Token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 128,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Step-Up-Token"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-installation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Installation-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IgnoreIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BankTransactionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Ignore Bank Transaction",
+        "tags": [
+          "fund"
+        ]
+      }
+    },
+    "/api/v1/charges/{charge_id}/waive": {
+      "post": {
+        "operationId": "waive_charge_api_v1_charges__charge_id__waive_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "charge_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Charge Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Step-Up-Token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 128,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Step-Up-Token"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-installation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Installation-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WaiveIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChargeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Waive Charge",
+        "tags": [
+          "fund"
         ]
       }
     },
@@ -11351,7 +14086,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/RejectIn"
+                "$ref": "#/components/schemas/app__schemas__club__RejectIn"
               }
             }
           },
@@ -11764,6 +14499,125 @@
         ]
       }
     },
+    "/api/v1/clubs/{club_id}/members/{member_id}/grace-periods": {
+      "post": {
+        "operationId": "grant_grace_api_v1_clubs__club_id__members__member_id__grace_periods_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "club_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Club Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "member_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Member Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Step-Up-Token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 128,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Step-Up-Token"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-installation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Installation-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GraceIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GraceOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Grant Grace",
+        "tags": [
+          "fund"
+        ]
+      }
+    },
     "/api/v1/clubs/{club_id}/members/{member_id}:remove": {
       "post": {
         "operationId": "remove_member_api_v1_clubs__club_id__members__member_id__remove_post",
@@ -12172,6 +15026,636 @@
         ]
       }
     },
+    "/api/v1/expense-requests/{expense_id}": {
+      "get": {
+        "operationId": "get_expense_api_v1_expense_requests__expense_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "expense_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Expense Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpenseDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Expense",
+        "tags": [
+          "fund"
+        ]
+      },
+      "patch": {
+        "operationId": "patch_expense_api_v1_expense_requests__expense_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "expense_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Expense Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExpensePatchIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpenseDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Patch Expense",
+        "tags": [
+          "fund"
+        ]
+      }
+    },
+    "/api/v1/expense-requests/{expense_id}/approve": {
+      "post": {
+        "operationId": "approve_expense_api_v1_expense_requests__expense_id__approve_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "expense_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Expense Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Step-Up-Token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 128,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Step-Up-Token"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-installation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Installation-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/ApproveIn"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpenseDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Approve Expense",
+        "tags": [
+          "fund"
+        ]
+      }
+    },
+    "/api/v1/expense-requests/{expense_id}/cancel": {
+      "post": {
+        "operationId": "cancel_expense_api_v1_expense_requests__expense_id__cancel_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "expense_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Expense Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpenseDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Cancel Expense",
+        "tags": [
+          "fund"
+        ]
+      }
+    },
+    "/api/v1/expense-requests/{expense_id}/copy": {
+      "post": {
+        "operationId": "copy_expense_api_v1_expense_requests__expense_id__copy_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "expense_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Expense Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpenseDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Copy Expense",
+        "tags": [
+          "fund"
+        ]
+      }
+    },
+    "/api/v1/expense-requests/{expense_id}/mark-paid": {
+      "post": {
+        "operationId": "mark_expense_paid_api_v1_expense_requests__expense_id__mark_paid_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "expense_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Expense Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Step-Up-Token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 128,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Step-Up-Token"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-installation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Installation-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarkPaidIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpenseDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Mark Expense Paid",
+        "tags": [
+          "fund"
+        ]
+      }
+    },
+    "/api/v1/expense-requests/{expense_id}/reject": {
+      "post": {
+        "operationId": "reject_expense_api_v1_expense_requests__expense_id__reject_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "expense_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Expense Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__schemas__fund_expense__RejectIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpenseDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Reject Expense",
+        "tags": [
+          "fund"
+        ]
+      }
+    },
+    "/api/v1/expense-requests/{expense_id}/submit": {
+      "post": {
+        "operationId": "submit_expense_api_v1_expense_requests__expense_id__submit_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "expense_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Expense Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpenseDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Submit Expense",
+        "tags": [
+          "fund"
+        ]
+      }
+    },
+    "/api/v1/funds/{fund_id}/bank-transactions": {
+      "get": {
+        "operationId": "list_bank_transactions_api_v1_funds__fund_id__bank_transactions_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "fund_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Fund Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "match_status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "matched",
+                    "unmatched",
+                    "manual",
+                    "ignored"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Match Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 512,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_BankTransactionOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Bank Transactions",
+        "tags": [
+          "fund"
+        ]
+      }
+    },
     "/api/v1/funds/{fund_id}/charges": {
       "get": {
         "operationId": "list_charges_api_v1_funds__fund_id__charges_get",
@@ -12271,6 +15755,357 @@
           }
         ],
         "summary": "List Charges",
+        "tags": [
+          "fund"
+        ]
+      },
+      "post": {
+        "operationId": "create_charges_api_v1_funds__fund_id__charges_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "fund_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Fund Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ManualChargeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ChargeOut"
+                  },
+                  "title": "Response Create Charges Api V1 Funds  Fund Id  Charges Post",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Charges",
+        "tags": [
+          "fund"
+        ]
+      }
+    },
+    "/api/v1/funds/{fund_id}/debts": {
+      "get": {
+        "operationId": "list_debts_api_v1_funds__fund_id__debts_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "fund_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Fund Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/DebtRowOut"
+                  },
+                  "title": "Response List Debts Api V1 Funds  Fund Id  Debts Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Debts",
+        "tags": [
+          "fund"
+        ]
+      }
+    },
+    "/api/v1/funds/{fund_id}/debts/me": {
+      "get": {
+        "operationId": "my_debt_api_v1_funds__fund_id__debts_me_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "fund_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Fund Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyDebtOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "My Debt",
+        "tags": [
+          "fund"
+        ]
+      }
+    },
+    "/api/v1/funds/{fund_id}/expense-requests": {
+      "get": {
+        "operationId": "list_expenses_api_v1_funds__fund_id__expense_requests_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "fund_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Fund Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "draft",
+                    "pending",
+                    "approved",
+                    "rejected",
+                    "cancelled",
+                    "paid"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 512,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_ExpenseOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Expenses",
+        "tags": [
+          "fund"
+        ]
+      },
+      "post": {
+        "operationId": "create_expense_api_v1_funds__fund_id__expense_requests_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "fund_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Fund Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExpenseCreateIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpenseDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Expense",
         "tags": [
           "fund"
         ]
@@ -12421,6 +16256,115 @@
         ]
       }
     },
+    "/api/v1/funds/{fund_id}/manual-receipts": {
+      "post": {
+        "operationId": "manual_receipt_api_v1_funds__fund_id__manual_receipts_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "fund_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Fund Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Step-Up-Token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 128,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Step-Up-Token"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-installation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Installation-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ManualReceiptIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceiptOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Manual Receipt",
+        "tags": [
+          "fund"
+        ]
+      }
+    },
     "/api/v1/funds/{fund_id}/opening-balance": {
       "post": {
         "operationId": "opening_balance_api_v1_funds__fund_id__opening_balance_post",
@@ -12513,6 +16457,248 @@
         ]
       }
     },
+    "/api/v1/funds/{fund_id}/payment-intents": {
+      "post": {
+        "operationId": "create_payment_intent_api_v1_funds__fund_id__payment_intents_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "fund_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Fund Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaymentIntentIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentIntentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Payment Intent",
+        "tags": [
+          "fund"
+        ]
+      }
+    },
+    "/api/v1/funds/{fund_id}/refunds": {
+      "post": {
+        "operationId": "record_refund_api_v1_funds__fund_id__refunds_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "fund_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Fund Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Step-Up-Token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 128,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Step-Up-Token"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-installation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Installation-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefundIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefundOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Record Refund",
+        "tags": [
+          "fund"
+        ]
+      }
+    },
+    "/api/v1/funds/{fund_id}/reminders": {
+      "post": {
+        "operationId": "send_reminders_api_v1_funds__fund_id__reminders_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "fund_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Fund Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RemindIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RemindOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Send Reminders",
+        "tags": [
+          "fund"
+        ]
+      }
+    },
     "/api/v1/funds/{fund_id}/summary": {
       "get": {
         "operationId": "fund_summary_api_v1_funds__fund_id__summary_get",
@@ -12568,6 +16754,102 @@
           }
         ],
         "summary": "Fund Summary",
+        "tags": [
+          "fund"
+        ]
+      }
+    },
+    "/api/v1/funds/{fund_id}/topup-suggestions": {
+      "get": {
+        "operationId": "topup_suggestions_api_v1_funds__fund_id__topup_suggestions_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "fund_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Fund Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TopupSuggestionsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Topup Suggestions",
+        "tags": [
+          "fund"
+        ]
+      }
+    },
+    "/api/v1/grace-periods/{grace_id}/cancel": {
+      "post": {
+        "operationId": "cancel_grace_api_v1_grace_periods__grace_id__cancel_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "grace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Grace Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GraceOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Cancel Grace",
         "tags": [
           "fund"
         ]
@@ -12937,6 +17219,98 @@
           }
         ],
         "summary": "Journal Entry",
+        "tags": [
+          "fund"
+        ]
+      }
+    },
+    "/api/v1/journal-entries/{entry_id}/reverse": {
+      "post": {
+        "operationId": "reverse_entry_api_v1_journal_entries__entry_id__reverse_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entry_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Entry Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Step-Up-Token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 128,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Step-Up-Token"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-installation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Installation-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReverseIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReverseOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Reverse Entry",
         "tags": [
           "fund"
         ]
@@ -13960,6 +18334,161 @@
         "summary": "Step Up Complete",
         "tags": [
           "me"
+        ]
+      }
+    },
+    "/api/v1/payment-intents/{intent_id}": {
+      "get": {
+        "description": "Polled every 3 s by the top-up screen (the SSE stream of UC-08-02 step 6 comes later).",
+        "operationId": "get_payment_intent_api_v1_payment_intents__intent_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "intent_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Intent Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentIntentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Payment Intent",
+        "tags": [
+          "fund"
+        ]
+      }
+    },
+    "/api/v1/payment-intents/{intent_id}/cancel": {
+      "post": {
+        "operationId": "cancel_payment_intent_api_v1_payment_intents__intent_id__cancel_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "intent_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Intent Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentIntentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Cancel Payment Intent",
+        "tags": [
+          "fund"
+        ]
+      }
+    },
+    "/api/v1/payment-intents/{intent_id}/proof": {
+      "post": {
+        "operationId": "payment_intent_proof_api_v1_payment_intents__intent_id__proof_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "intent_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Intent Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProofIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentIntentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Payment Intent Proof",
+        "tags": [
+          "fund"
         ]
       }
     },
@@ -15468,6 +19997,83 @@
         "summary": "Get Venue",
         "tags": [
           "venues"
+        ]
+      }
+    },
+    "/api/v1/webhooks/bank/{provider}": {
+      "post": {
+        "description": "No user auth: HMAC signature + timestamp + optional IP allowlist (BR-08-14).\nAlways 200 once the transaction is stored; matching failures are retried by a job.",
+        "operationId": "bank_webhook_api_v1_webhooks_bank__provider__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "provider",
+            "required": true,
+            "schema": {
+              "title": "Provider",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Signature",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Signature"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Timestamp",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 20,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Timestamp"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookAckOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Bank Webhook",
+        "tags": [
+          "fund"
         ]
       }
     },

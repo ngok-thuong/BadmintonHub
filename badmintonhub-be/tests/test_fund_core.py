@@ -375,3 +375,70 @@ async def test_settle_session_canon(client, sessionmaker, sms):
     )
     assert r.status_code == 403
     await check_invariants(sessionmaker, fid)
+
+
+async def test_settle_skips_costs_paid_by_linked_expense(client, sessionmaker, sms):
+    """UC-08-07 A1: the court (480.000) was paid through a request linked to the session;
+    settlement only books the remaining 190.000 out of the bank."""
+    from app.models import ExpenseRequest
+
+    club_id, fid, cn, tq, bcm = await _session_club(client, sessionmaker, 3_300_000)
+    j = await new_session(client, sessionmaker, bcm["h"], club_id, expenses=CANON_EXPENSES)
+    sid = j["id"]
+    async with sessionmaker() as s:
+        ledger = LedgerService(s)
+        f = await ledger.fund(fid, lock=True)
+        er = ExpenseRequest(
+            fund_id=fid,
+            code="EXP-1001",
+            title="Tiền sân",
+            category="court",
+            amount=480_000,
+            requested_by=u(bcm["id"]),
+            required_approvals=1,
+            status="paid",
+            session_id=u(sid),
+        )
+        s.add(er)
+        await s.flush()
+        await ledger.post(
+            f,
+            "expense_payout",
+            [
+                (await ledger.account(fid, "expense", None, "court"), 480_000),
+                (await ledger.bank(fid), -480_000),
+            ],
+            ref_type="expense_request",
+            ref_id=er.id,
+        )
+        hold = await ledger.active_hold(session_id=u(sid))
+        await ledger.close_hold(f, hold, "consumed")
+        await s.commit()
+    p = await fast_user(sessionmaker, "Người 1")
+    await add_to_club(sessionmaker, club_id, p["id"])
+    reg = (await register(client, p["h"], sid)).json()
+    await set_session(
+        sessionmaker,
+        sid,
+        start_at=utcnow() + timedelta(minutes=20),
+        registration_closes_at=utcnow(),
+    )
+    await client.post(f"{API}/sessions/{sid}/registrations/{reg['id']}/check-in", headers=bcm["h"])
+    await set_session(
+        sessionmaker,
+        sid,
+        start_at=utcnow() - timedelta(hours=3),
+        end_at=utcnow() - timedelta(hours=1),
+    )
+    await client.post(f"{API}/sessions/{sid}/finish", headers=bcm["h"])
+    tok = await step_up(client, sms, tq["h"], "session.settle")
+    r = await client.post(
+        f"{API}/sessions/{sid}/settle",
+        headers={**tq["h"], "Idempotency-Key": "s1", "X-Step-Up-Token": tok},
+        json={},
+    )
+    assert r.status_code == 200, r.text
+    assert r.json()["per_head"] == 670_000  # one player carries the whole cost
+    f = await fund_row(sessionmaker, fid)
+    assert (f.balance_cache, f.held_cache) == (3_300_000 - 670_000, 0)
+    await check_invariants(sessionmaker, fid)

@@ -660,6 +660,15 @@ Mọi endpoint ghi tiền bắt buộc header `Idempotency-Key` (lưu 24 giờ).
 | POST | `/funds/{id}/refunds` | `fund.refund` + step-up | Ghi hoàn tiền | `REFUND_EXCEEDS_CREDIT`, `REFUND_RECEIPT_REQUIRED` |
 | POST | `/journal-entries/{id}/reverse` | `fund.entry.reverse` + step-up | Đảo bút toán | `ENTRY_ALREADY_REVERSED`, `ENTRY_NOT_REVERSIBLE` |
 | POST | `/funds/{id}/exports` · GET `/exports/{job_id}` | `fund.report.export` | Xuất báo cáo (Pro) | `PLAN_PRO_REQUIRED`, `EXPORT_RANGE_TOO_LARGE`, `EXPORT_IN_PROGRESS` |
+| PUT | `/clubs/{club_id}/fund/bank-account` | `fund.account.update` + step-up | Liên kết TK ngân hàng của CLB, bật webhook (trả secret 1 lần) | `BANK_NOT_SUPPORTED`, `BANK_ACCOUNT_IN_USE` |
+| POST | `/funds/{id}/opening-balance` | `fund.account.update` + step-up | Ghi số dư đầu kỳ (T13), 1 lần | `OPENING_BALANCE_ALREADY_SET`, `FUND_BANK_NOT_LINKED` |
+| GET | `/clubs/{club_id}/finance-policy` | `fund.view` | Xem quy chế quỹ | |
+| GET | `/funds/{id}/holds` | `fund.view` | Các khoản tạm giữ đang hoạt động | |
+| GET | `/funds/{id}/charges?user_id=&open_only=` | `fund.view` (của mình) / `members.view_debt` | Khoản phải thu | `PERMISSION_DENIED` |
+| GET | `/funds/{id}/topup-suggestions` | `fund.topup` | Khoản mở của mình, tổng nợ, số tiền gợi ý | |
+| GET | `/expense-requests/{id}` | `fund.view` | Chi tiết phiếu, tiến độ duyệt, khả dụng sau chi | `EXPENSE_NOT_FOUND` |
+| POST | `/expense-requests/{id}/copy` | người tạo | Sao chép phiếu bị từ chối thành nháp mới | `EXPENSE_NOT_REJECTED` |
+| POST | `/sessions/{id}/settle` | `session.settle` + step-up | Tất toán buổi (F05 UC-05-10) | `SESSION_NOT_FINISHED`, `SESSION_ALREADY_SETTLED`, `SETTLE_CHAIRMAN_REQUIRED`, `FUND_BANK_NOT_LINKED` |
 | PUT | `/clubs/{club_id}/finance-policy` | `fund.policy.update` + step-up | Sửa quy chế quỹ | `VALIDATION_ERROR` |
 
 **Webhook ngân hàng (đặc tả):**

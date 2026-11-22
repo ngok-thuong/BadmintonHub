@@ -1,22 +1,22 @@
 # Danh mục API (sinh tự động)
 
 > **Không sửa tay.** File này được sinh từ mục `## 7. API` của `docs/spec/features/F*.md` bằng `python3 docs/backend/tools/gen_api_catalog.py`.
-> Tổng **187 endpoint** (đã bỏ trùng), tất cả nằm dưới tiền tố `/api/v1`. Quy ước chung xem [API-CONVENTIONS.md](API-CONVENTIONS.md).
+> Tổng **195 endpoint** (đã bỏ trùng), tất cả nằm dưới tiền tố `/api/v1`. Quy ước chung xem [API-CONVENTIONS.md](API-CONVENTIONS.md).
 
 | Nhóm | Số endpoint |
 |---|---|
-| `/clubs` | 43 |
+| `/clubs` | 45 |
 | `/me` | 29 |
 | `/sessions` | 22 |
+| `/funds` | 14 |
 | `/auth` | 11 |
 | `/matches` | 10 |
-| `/funds` | 10 |
 | `/venues` | 7 |
+| `/expense-requests` | 6 |
 | `/posts` | 6 |
 | `/invites` | 6 |
 | `/bookings` | 4 |
 | `/webhooks` | 4 |
-| `/expense-requests` | 4 |
 | `/media` | 3 |
 | `/billing` | 3 |
 | `/players` | 2 |
@@ -112,8 +112,10 @@
 | F12 | `POST` | `/clubs/{club_id}/billing/cancel-renewal` | **người mua** | Android: gọi `purchases.subscriptions.cancel`. iOS: trả link Manage Subscriptions | `NOT_PURCHASER`, `STORE_UNAVAILABLE` |
 | F12 | `POST` | `/clubs/{club_id}/billing/checkout` | `billing.subscribe` | Tạo `pending`, trả ID ẩn danh để gắn vào giao dịch | `SUBSCRIPTION_ALREADY_ACTIVE`, `PERMISSION_DENIED` |
 | F09 | `GET` | `/clubs/{club_id}/feed?type=&cursor=&limit=` | `feed.view` | Bảng tin CLB, bài ghim trước | `FEED_FORBIDDEN`, `INVALID_CURSOR` |
+| F08 | `GET` | `/clubs/{club_id}/finance-policy` | `fund.view` | Xem quy chế quỹ |  |
 | F08 | `PUT` | `/clubs/{club_id}/finance-policy` | `fund.policy.update` + step-up | Sửa quy chế quỹ | `VALIDATION_ERROR` |
 | F08 | `GET` | `/clubs/{club_id}/fund` | `fund.view` | Số dư, khả dụng, tạm giữ, thời điểm đối soát | `FUND_BANK_NOT_LINKED`, `PERMISSION_DENIED` |
+| F08 | `PUT` | `/clubs/{club_id}/fund/bank-account` | `fund.account.update` + step-up | Liên kết TK ngân hàng của CLB, bật webhook (trả secret 1 lần) | `BANK_NOT_SUPPORTED`, `BANK_ACCOUNT_IN_USE` |
 | F04 | `GET` | `/clubs/{club_id}/members/{member_id}/access` | `roles.assign` | Vai trò, scope, ghi đè, `lock_reason`, `version`, phần nợ | `PERMISSION_DENIED` |
 | F04 | `PUT` | `/clubs/{club_id}/members/{member_id}/access` | `roles.assign` / `roles.scope.update` / `roles.override` | Body `{role, scope, overrides[], reason}`. Header `If-Match`, `X-Step-Up-Token` | `MEMBER_HAS_DEBT`, `ROLE_REQUIRES_TRANSFER`, `SELF_PRIVILEGE_CHANGE`, `LIMIT_ABOVE_THRESHOLD`, `OVERRIDE_NOT_ALLOWED`, `VERSION_CONFLICT`, `STEP_UP_REQUIRED` |
 | F08 | `POST` | `/clubs/{club_id}/members/{member_id}/grace-periods` | `fund.grace.grant` + step-up | Cấp ân hạn | `GRACE_ALREADY_ACTIVE`, `GRACE_NOT_ELIGIBLE`, `GRACE_COMMIT_REQUIRED`, `GUARANTOR_MUST_BE_CHAIRMAN` |
@@ -155,8 +157,10 @@
 
 | Module | Method | Endpoint | Quyền | Mô tả | Lỗi chính |
 |---|---|---|---|---|---|
+| F08 | `GET` | `/expense-requests/{id}` | `fund.view` | Chi tiết phiếu, tiến độ duyệt, khả dụng sau chi | `EXPENSE_NOT_FOUND` |
 | F08 | `PATCH` | `/expense-requests/{id}` | người tạo, khi `draft` | Sửa nháp | `EXPENSE_NOT_DRAFT` |
 | F08 | `POST` | `/expense-requests/{id}/approve` | `fund.expense.approve` + step-up | Duyệt một bước | `EXPENSE_SELF_APPROVAL_FORBIDDEN`, `EXPENSE_APPROVER_LIMIT_EXCEEDED`, `EXPENSE_CHAIRMAN_REQUIRED`, `EXPENSE_DUPLICATE_APPROVER`, `EXPENSE_ALREADY_DECIDED` |
+| F08 | `POST` | `/expense-requests/{id}/copy` | người tạo | Sao chép phiếu bị từ chối thành nháp mới | `EXPENSE_NOT_REJECTED` |
 | F08 | `POST` | `/expense-requests/{id}/mark-paid` | `fund.expense.pay` + step-up | Ghi đã chi kèm biên lai | `FUND_INSUFFICIENT_AVAILABLE`, `EXPENSE_RECEIPT_REQUIRED`, `EXPENSE_PAID_AMOUNT_MISMATCH` |
 | F08 | `POST` | `/expense-requests/{id}/reject` | `fund.expense.approve` | Từ chối có lý do | `REJECT_REASON_REQUIRED`, `EXPENSE_NOT_PENDING` |
 
@@ -178,14 +182,18 @@
 |---|---|---|---|---|---|
 | F08 | `GET` | `/funds/{id}/bank-transactions?match_status=` | `fund.payment.confirm` | Hàng chờ đối soát |  |
 | F08 | `POST` | `/funds/{id}/charges` | `fund.payment.confirm` | Tạo khoản phải thu thủ công | `CHARGE_ALREADY_EXISTS` |
+| F08 | `GET` | `/funds/{id}/charges?user_id=&open_only=` | `fund.view` (của mình) / `members.view_debt` | Khoản phải thu | `PERMISSION_DENIED` |
 | F08 | `POST` | `/funds/{id}/expense-requests` | `fund.expense.create` | Tạo hoặc gửi phiếu chi | `EXPENSE_AMOUNT_INVALID`, `EXPENSE_APPROVERS_UNAVAILABLE`, `MEMBER_RESTRICTED_DEBT` |
 | F08 | `GET` | `/funds/{id}/expense-requests?status=` | `fund.view` | Danh sách phiếu (công khai) |  |
+| F08 | `GET` | `/funds/{id}/holds` | `fund.view` | Các khoản tạm giữ đang hoạt động |  |
 | F08 | `GET` | `/funds/{id}/ledger?type=&cursor=` | `fund.view` | Sổ giao dịch, phân trang theo cursor | `INVALID_CURSOR` |
 | F08 | `POST` | `/funds/{id}/manual-receipts` | `fund.payment.confirm` + step-up | Ghi khoản thu không qua webhook | `PROOF_REQUIRED`, `SELF_CONFIRM_FORBIDDEN` |
+| F08 | `POST` | `/funds/{id}/opening-balance` | `fund.account.update` + step-up | Ghi số dư đầu kỳ (T13), 1 lần | `OPENING_BALANCE_ALREADY_SET`, `FUND_BANK_NOT_LINKED` |
 | F08 | `POST` | `/funds/{id}/payment-intents` | `fund.topup` | Tạo lệnh nạp VietQR | `PAYMENT_AMOUNT_INVALID`, `CHARGE_NOT_OPEN`, `PAYMENT_INTENT_LIMIT` |
 | F08 | `POST` | `/funds/{id}/refunds` | `fund.refund` + step-up | Ghi hoàn tiền | `REFUND_EXCEEDS_CREDIT`, `REFUND_RECEIPT_REQUIRED` |
 | F08 | `POST` | `/funds/{id}/reminders` | `fund.charge.remind` | Nhắc nợ | `REMINDER_RATE_LIMITED` |
 | F08 | `GET` | `/funds/{id}/summary?months=6` | `fund.view` | Thu chi theo tháng, cơ cấu chi |  |
+| F08 | `GET` | `/funds/{id}/topup-suggestions` | `fund.topup` | Khoản mở của mình, tổng nợ, số tiền gợi ý |  |
 
 ## `/grace-periods`
 

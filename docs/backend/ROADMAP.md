@@ -41,11 +41,13 @@
 - [x] App Flutter: màn CLB, thành viên, vai trò, audit, lịch, chi tiết buổi, tạo buổi, mời buổi, tham gia bằng mã, quét QR, trang chủ, khám phá sân chạy bằng API thật (mock khi chưa đăng nhập).
 
 ## Sprint 4: Quỹ (F08 lõi), sprint quan trọng nhất
-- [ ] Migration 0008 cùng các trigger sổ quỹ. Property test bằng hypothesis: mọi chuỗi nghiệp vụ đều giữ Σ = 0.
-- [ ] `LedgerService` (post, reverse, hold); `ChargeService` (quỹ tháng, phí buổi); **tất toán buổi** (F05 UC-05-10).
-- [ ] Nạp tiền: tạo intent VietQR, webhook ngân hàng (adapter mock), đối soát, xác nhận thủ công, xử lý lệch số tiền, trễ hạn, trùng.
-- [ ] Phiếu chi: tạo, gửi, duyệt 1 hoặc 2 cấp (kèm xác thực lại), chi tiền có biên lai.
-- [ ] Công nợ: tính `standing`, ân hạn 7 ngày; realtime kênh `club:{id}:fund`.
+- [x] Migration 0011 (12 bảng quỹ) cùng trigger sổ kép: cân bằng (deferred), chỉ ghi thêm, cache số dư / tạm giữ. Property test bằng hypothesis: chuỗi nghiệp vụ ngẫu nhiên đều giữ Σ = 0, cache khớp, phải thu = Σ khoản mở.
+- [x] `LedgerService` (post, đảo, hold); `ChargeService` (nhận tiền theo allocation, cấn trừ FIFO); tạm giữ theo chi phí buổi; **tất toán buổi** (F05 UC-05-10, phạt vắng / huỷ muộn BR-05-18).
+- [x] Liên kết TK ngân hàng, số dư đầu kỳ, quy chế quỹ; tổng quan, biểu đồ thu chi, sổ giao dịch, chi tiết bút toán.
+- [x] Nạp tiền: intent VietQR (EMVCo), webhook ngân hàng (HMAC, chống trùng, adapter chuẩn hoá), đối soát A1–A8, hàng chờ, xác nhận thủ công, ghi thu tay; hoàn tiền; đảo bút toán (gán lại đúng người, T10). *Chưa:* SSE (app poll 3 giây), xoay vòng 2 secret.
+- [x] Phiếu chi: nháp, gửi, duyệt 1 hoặc 2 cấp (kèm xác thực lại, hạn mức Thủ quỹ), từ chối, sao chép, ghi đã chi có biên lai và tạm giữ.
+- [x] Quỹ tháng (job, idempotent), khoản thu tay; công nợ, nhắc nợ (tay + tự động); `standing`; ân hạn 7 ngày + chuyển nợ cho người bảo lãnh (đề xuất BR-08-39, D-05 chưa chốt); miễn / giảm.
+- [ ] *Còn:* media (biên lai đang lưu id), thông báo push (đang phát outbox event), realtime kênh `club:{id}:fund`, xuất báo cáo (P1, Pro), D-01 chưa chốt nên chưa chặn theo gói.
 
 ## Sprint 5: Trận đấu & Elo (F06)
 - [ ] Migration 0010. Viết `ScoringEngine` dạng logic thuần, có test đủ luật BWF (deuce, chạm 30, đổi sân, undo).
