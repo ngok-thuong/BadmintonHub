@@ -80,6 +80,8 @@ class AuditEvent {
     this.authChips = false,
     this.device,
     this.loginNote = false,
+    this.id,
+    this.authMethod,
   });
   final AuditType type;
   final String icon; // key mapped to a Symbol in the screen
@@ -92,6 +94,10 @@ class AuditEvent {
   final bool authChips;
   final String? device;
   final bool loginNote;
+
+  /// API only: audit row id (detail route) and how the actor authenticated (`password`, `otp`, …).
+  final String? id;
+  final String? authMethod;
 }
 
 class AuditDay {

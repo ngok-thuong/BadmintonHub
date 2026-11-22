@@ -1,4 +1,5 @@
 // Tạo CLB mới — mirrors prototype/pages/club/club-create.html (stepper 3 bước, xem trước trực tiếp).
+// Signed in: POST /clubs (Idempotency-Key) → "Mời vào CLB" of the new club.
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -8,7 +9,11 @@ import '../../../core/mock/canon.dart';
 import '../../../core/mock/providers.dart';
 import '../../../core/ui/ui.dart';
 import '../../../l10n/l10n.dart';
+import '../../auth/data/auth_models.dart';
+import '../data/club_api.dart' show newIdempotencyKey;
 import '../data/club_mock.dart';
+import '../data/club_models.dart';
+import '../data/club_providers.dart';
 import 'widgets/club_controls.dart';
 import 'widgets/club_monogram.dart';
 import 'widgets/club_motion.dart';
@@ -70,6 +75,9 @@ class _ClubCreateScreenState extends ConsumerState<ClubCreateScreen> {
   bool _qOn = false;
   int _feeValue = 150000;
   bool _creating = false;
+
+  /// Reused while retrying the same draft after a network error; renewed when the server rejected it.
+  String _idemKey = newIdempotencyKey();
   int _shakeName = 0;
   int _shakeDays = 0;
 
@@ -108,15 +116,57 @@ class _ClubCreateScreenState extends ConsumerState<ClubCreateScreen> {
     }
     if (_step < 3) return _go(_step + 1);
     setState(() => _creating = true);
-    await Future<void>.delayed(650.ms);
+    final name = _name.text.trim();
+    var clubId = 'smashers-q7';
+    String? code;
+    if (ref.read(clubLiveModeProvider) == true) {
+      try {
+        final r = await ref.read(clubActionsProvider).createClub(_draft(), idempotencyKey: _idemKey);
+        clubId = r.club.id;
+        code = r.inviteCode;
+      } on ApiException catch (e) {
+        if (e.status != null) _idemKey = newIdempotencyKey();
+        if (!mounted) return;
+        setState(() => _creating = false);
+        HapticFeedback.heavyImpact();
+        showRallyToast(context, e.message, icon: Symbols.error_rounded);
+        return;
+      }
+    } else {
+      await Future<void>.delayed(650.ms);
+    }
     if (!mounted) return;
     showClubConfetti(context, count: 120);
-    final name = _name.text.trim();
     showRallyToast(context, context.l10n.clubCreateCreatedToast(name), icon: Symbols.celebration_rounded);
     await Future<void>.delayed(1500.ms);
     if (!mounted) return;
     setState(() => _creating = false);
-    context.push('/clubs/smashers-q7/invite', extra: {'new': true, 'name': name, 'mono': _monoText, 'palette': _swatch, 'mode': _mode.name});
+    context.push('/clubs/$clubId/invite', extra: {'new': true, 'name': name, 'mono': _monoText, 'palette': _swatch, 'mode': _mode.name, 'code': ?code});
+  }
+
+  static final _uuid = RegExp(r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$', caseSensitive: false);
+
+  /// POST /clubs body from the three steps.
+  ClubDraft _draft() {
+    // TODO(api): venues still come from the explore mock; only a real venue id (uuid) is sent.
+    final venues = [...ref.read(venuesProvider)]..sort((a, b) => a.distanceKm.compareTo(b.distanceKm));
+    final venueId = venues.isEmpty ? null : venues[_venue.clamp(0, venues.length - 1)].id;
+    final questions = !_qOn ? const <String>[] : [_q1.text.trim(), _q2.text.trim()].where((q) => q.isNotEmpty).toList();
+    return ClubDraft(
+      name: _name.text.trim(),
+      monogram: _monoText,
+      color: hexOfPalette(_palette),
+      description: _desc.text.trim().isEmpty ? null : _desc.text.trim(),
+      areaCode: _deaccent(_area).toLowerCase().replaceAll(RegExp(r'\s+'), '-'),
+      homeVenueId: venueId != null && _uuid.hasMatch(venueId) ? venueId : null,
+      joinMode: _mode,
+      listed: _mode != JoinMode.invite,
+      monthlyDues: _feeValue,
+      eloMin: _eloAny ? null : _elo.start.round(),
+      eloMax: _eloAny ? null : _elo.end.round(),
+      joinQuestions: _mode == JoinMode.approve ? questions : const [],
+      schedules: [for (final d in _orderedDays) (ClubDayPills.week.indexOf(d) + 1, _time)],
+    );
   }
 
   List<String> get _orderedDays => ClubDayPills.week.where(_days.contains).toList();

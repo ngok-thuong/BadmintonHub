@@ -1,5 +1,6 @@
 // Mời vào CLB — mirrors prototype/pages/club/club-invite.html: QR thật (qr_flutter) + logo + tia quét,
 // mã 6 ký tự lật, sao chép link, chia sẻ, cài đặt mã và sheet "Tạo mã mới".
+// Signed in: GET /clubs/{id}/invite · POST /invites/{id}:regenerate · PATCH /invites/{id} · PATCH /clubs/{id} (If-Match).
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
@@ -11,7 +12,11 @@ import 'package:qr_flutter/qr_flutter.dart';
 import '../../../core/mock/canon.dart';
 import '../../../core/ui/ui.dart';
 import '../../../l10n/l10n.dart';
+import '../../auth/data/auth_models.dart';
 import '../data/club_mock.dart';
+import '../data/club_models.dart';
+import '../data/club_providers.dart';
+import 'widgets/club_async.dart';
 import 'widgets/club_controls.dart';
 import 'widgets/club_monogram.dart';
 
@@ -30,8 +35,11 @@ class ClubInviteScreen extends ConsumerStatefulWidget {
 
 class _ClubInviteScreenState extends ConsumerState<ClubInviteScreen> {
   final _rand = math.Random.secure();
+  ClubInviteData? _src;
+  ClubInviteData? _data;
   late ClubInviteInfo _info;
   bool _isNew = false;
+  bool _ready = false;
   late String _code;
   late JoinMode _mode;
   late int _uses;
@@ -41,17 +49,19 @@ class _ClubInviteScreenState extends ConsumerState<ClubInviteScreen> {
   int _regen = 0;
   int _copyPop = 0;
   bool _linkCopied = false;
+  bool _regenBusy = false;
 
-  String get _link => 'https://smashclub.app/c/$_code';
+  bool get _live => ref.read(clubLiveModeProvider) == true;
+
+  String get _link => _live && _data != null ? _data!.link : 'https://smashclub.app/c/$_code';
 
   String _randomCode() => List.generate(6, (_) => clubCodeAlphabet[_rand.nextInt(clubCodeAlphabet.length)]).join();
 
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (_readyInit) return;
-    _readyInit = true;
-    _info = ref.read(clubInviteInfoProvider(widget.id));
+  /// Copies the provider snapshot (server or preview) into the editable local state.
+  void _sync(ClubInviteData d) {
+    _src = d;
+    _data = d;
+    _info = d.info;
     Object? extra;
     try {
       extra = GoRouterState.of(context).extra;
@@ -59,66 +69,127 @@ class _ClubInviteScreenState extends ConsumerState<ClubInviteScreen> {
     final map = extra is Map ? extra : null;
     if (map != null && map['new'] == true) {
       _isNew = true;
-      final pal = MonoPalettes.swatches[(map['palette'] as int? ?? 0).clamp(0, MonoPalettes.swatches.length - 1)];
-      final mode = JoinMode.values.firstWhere((m) => m.name == map['mode'], orElse: () => JoinMode.approve);
-      _info = ClubInviteInfo(id: widget.id, name: map['name'] as String? ?? context.l10n.clubCreateDefaultName, mono: map['mono'] as String? ?? 'CLB', palette: pal, code: _randomCode(), mode: mode, uses: 0, pending: 0, pendingWho: context.l10n.clubInviteNoOneYet);
+      if (!_live) {
+        final pal = MonoPalettes.swatches[(map['palette'] as int? ?? 0).clamp(0, MonoPalettes.swatches.length - 1)];
+        final mode = JoinMode.values.firstWhere((m) => m.name == map['mode'], orElse: () => JoinMode.approve);
+        _info = ClubInviteInfo(
+          id: widget.id,
+          name: map['name'] as String? ?? context.l10n.clubCreateDefaultName,
+          mono: map['mono'] as String? ?? 'CLB',
+          palette: pal,
+          code: _randomCode(),
+          mode: mode,
+          uses: 0,
+          pending: 0,
+          pendingWho: context.l10n.clubInviteNoOneYet,
+        );
+      }
     }
     _code = _info.code;
     _mode = _info.mode;
     _uses = _info.uses;
-    _listed = _mode != JoinMode.invite;
+    _listed = d.club?.listed ?? _mode != JoinMode.invite;
+    _max = d.maxUses ?? 0;
+    final exp = d.expiresAt;
+    final left = exp?.difference(_live ? DateTime.now() : Canon.today);
+    _expDays = exp == null ? 0 : (left!.inHours <= 24 ? 1 : (left.inDays <= 7 ? 7 : 30));
+    _ready = true;
   }
 
-  bool _readyInit = false;
-
   void _copy(String text) => Clipboard.setData(ClipboardData(text: text));
+
+  void _toast(Object e) => showRallyToast(context, clubErrorText(context, e), icon: Symbols.error_rounded);
 
   Future<void> _askRegen() async {
     final ok = await showRallySheet<bool>(
       context,
       title: context.l10n.clubInviteRegenTitle,
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Center(child: Container(width: 56, height: 56, decoration: BoxDecoration(color: AppColors.coral100, borderRadius: BorderRadius.circular(16)), child: const Icon(Symbols.autorenew_rounded, size: 30, color: AppColors.coral600))),
-        const SizedBox(height: 12),
-        Text.rich(
-          TextSpan(style: AppText.body.copyWith(fontSize: 13.5, color: AppColors.muted), children: [
-            TextSpan(text: context.l10n.clubInviteRegenOldCode),
-            TextSpan(text: _code, style: AppText.num(13.5)),
-            TextSpan(text: context.l10n.clubInviteRegenWill),
-            TextSpan(text: context.l10n.clubInviteRegenStopNow, style: AppText.bodyStrong.copyWith(fontSize: 13.5, color: AppColors.coral600)),
-            TextSpan(text: context.l10n.clubInviteRegenTail),
-          ]),
-          textAlign: TextAlign.center,
-        ),
-        const SizedBox(height: 16),
-        RallyCard(
-          tone: CardTone.soft,
-          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Icon(Symbols.history_rounded, size: 18, color: AppColors.court600),
-            const SizedBox(width: 10),
-            Expanded(child: Text(context.l10n.clubInviteRegenNote, style: AppText.body.copyWith(fontSize: 12.5, color: AppColors.ink700))),
-          ]),
-        ),
-        const SizedBox(height: 16),
-        Builder(
-          builder: (ctx) => Row(children: [
-            Expanded(child: RallyButton(label: context.l10n.commonCancel, variant: ButtonVariant.ghost, size: ButtonSize.lg, onPressed: () => Navigator.of(ctx).pop(false))),
-            const SizedBox(width: 8),
-            Expanded(flex: 15, child: RallyButton(label: context.l10n.clubInviteRegenConfirm, icon: Symbols.autorenew_rounded, variant: ButtonVariant.danger, size: ButtonSize.lg, onPressed: () => Navigator.of(ctx).pop(true))),
-          ]),
-        ),
-      ]),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Center(
+            child: Container(
+              width: 56,
+              height: 56,
+              decoration: BoxDecoration(color: AppColors.coral100, borderRadius: BorderRadius.circular(16)),
+              child: const Icon(Symbols.autorenew_rounded, size: 30, color: AppColors.coral600),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Text.rich(
+            TextSpan(
+              style: AppText.body.copyWith(fontSize: 13.5, color: AppColors.muted),
+              children: [
+                TextSpan(text: context.l10n.clubInviteRegenOldCode),
+                TextSpan(text: _code, style: AppText.num(13.5)),
+                TextSpan(text: context.l10n.clubInviteRegenWill),
+                TextSpan(text: context.l10n.clubInviteRegenStopNow, style: AppText.bodyStrong.copyWith(fontSize: 13.5, color: AppColors.coral600)),
+                TextSpan(text: context.l10n.clubInviteRegenTail),
+              ],
+            ),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 16),
+          RallyCard(
+            tone: CardTone.soft,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(Symbols.history_rounded, size: 18, color: AppColors.court600),
+                const SizedBox(width: 10),
+                Expanded(child: Text(context.l10n.clubInviteRegenNote, style: AppText.body.copyWith(fontSize: 12.5, color: AppColors.ink700))),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          Builder(
+            builder: (ctx) => Row(
+              children: [
+                Expanded(
+                  child: RallyButton(label: context.l10n.commonCancel, variant: ButtonVariant.ghost, size: ButtonSize.lg, onPressed: () => Navigator.of(ctx).pop(false)),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  flex: 15,
+                  child: RallyButton(
+                    label: context.l10n.clubInviteRegenConfirm,
+                    icon: Symbols.autorenew_rounded,
+                    variant: ButtonVariant.danger,
+                    size: ButtonSize.lg,
+                    onPressed: () => Navigator.of(ctx).pop(true),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
     if (ok != true || !mounted) return;
     final old = _code;
-    var n = _randomCode();
-    while (n == old) {
+    String n;
+    if (_live && _data?.inviteId != null) {
+      setState(() => _regenBusy = true);
+      try {
+        final next = await ref.read(clubActionsProvider).regenerateInvite(_data!);
+        _data = next;
+        n = next.info.code;
+      } on ApiException catch (e) {
+        if (!mounted) return;
+        setState(() => _regenBusy = false);
+        return _toast(e);
+      }
+    } else {
       n = _randomCode();
+      while (n == old) {
+        n = _randomCode();
+      }
+      await Future<void>.delayed(300.ms);
     }
-    await Future<void>.delayed(300.ms);
     if (!mounted) return;
     HapticFeedback.mediumImpact();
     setState(() {
+      _regenBusy = false;
       _code = n;
       _uses = 0;
       _regen++;
@@ -126,21 +197,104 @@ class _ClubInviteScreenState extends ConsumerState<ClubInviteScreen> {
     showRallyToast(context, context.l10n.clubInviteRegenToast(_code, old), icon: Symbols.autorenew_rounded);
   }
 
-  void _setMode(JoinMode m) {
+  /// PATCH /clubs/{id} (If-Match = the version we read); false → caller reverts its optimistic change.
+  Future<bool> _patchClub(Map<String, dynamic> body) async {
+    final club = _data?.club;
+    if (!_live || club == null) return true;
+    try {
+      final next = await ref.read(clubActionsProvider).patchClub(club, body);
+      _data = _data!.copyWith(club: next);
+      return true;
+    } on ApiException catch (e) {
+      if (!mounted) return false;
+      _toast(e);
+      if (e.code == 'VERSION_CONFLICT') ref.invalidate(clubInviteProvider(widget.id));
+      return false;
+    }
+  }
+
+  /// PATCH /invites/{id} for expiry / max uses.
+  Future<bool> _patchInvite(Map<String, dynamic> body) async {
+    final d = _data;
+    if (!_live || d?.inviteId == null) return true;
+    try {
+      _data = await ref.read(clubActionsProvider).patchInvite(d!, body);
+      return true;
+    } on ApiException catch (e) {
+      if (mounted) _toast(e);
+      return false;
+    }
+  }
+
+  Future<void> _setMode(JoinMode m) async {
     if (m == _mode) return;
+    final (prevMode, prevListed) = (_mode, _listed);
     setState(() {
       final wasInvite = _mode == JoinMode.invite;
       _mode = m;
       if (m == JoinMode.invite) _listed = false;
       if (wasInvite && m != JoinMode.invite) _listed = true;
     });
-    showRallyToast(context, context.l10n.clubInviteModeChanged(m.label), icon: _modeInfo(context.l10n, m).$1);
+    if (!await _patchClub({'join_mode': apiJoinModeOf(m), 'listed': _listed})) {
+      if (mounted) {
+        setState(() {
+          _mode = prevMode;
+          _listed = prevListed;
+        });
+      }
+      return;
+    }
+    if (mounted) showRallyToast(context, context.l10n.clubInviteModeChanged(m.label), icon: _modeInfo(context.l10n, m).$1);
+  }
+
+  Future<void> _setListed(bool v) async {
+    setState(() => _listed = v);
+    if (!await _patchClub({'listed': v})) {
+      if (mounted) setState(() => _listed = !v);
+      return;
+    }
+    if (mounted) {
+      showRallyToast(context, v ? context.l10n.clubInviteListedOnToast : context.l10n.clubInviteListedOffToast, icon: v ? Symbols.visibility_rounded : Symbols.visibility_off_rounded);
+    }
+  }
+
+  Future<void> _setExpiry(int days) async {
+    final prev = _expDays;
+    setState(() => _expDays = days);
+    final ok = await _patchInvite({
+      'expires_in': switch (days) {
+        1 => '24h',
+        7 => '7d',
+        30 => '30d',
+        _ => 'never',
+      },
+    });
+    if (!ok && mounted) setState(() => _expDays = prev);
+  }
+
+  Future<void> _setMax(int n) async {
+    final prev = _max;
+    setState(() => _max = n);
+    final ok = await _patchInvite({'max_uses': n == 0 ? null : n});
+    if (!ok && mounted) setState(() => _max = prev);
   }
 
   @override
   Widget build(BuildContext context) {
+    final async = ref.watch(clubInviteProvider(widget.id));
+    final d = async.value;
+    if (d != null && !identical(d, _src)) _sync(d);
+    if (!_ready) {
+      return Scaffold(
+        appBar: RallyAppBar(title: context.l10n.clubInviteTitle, showBack: true, onBack: () => context.canPop() ? context.pop() : context.go('/clubs')),
+        body: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 24), children: [
+          if (async.hasError) ClubErrorView(error: async.error!, onRetry: () => ref.invalidate(clubInviteProvider(widget.id))) else const ClubSkeleton(cards: 2),
+        ]),
+      );
+    }
     final mi = _modeInfo(context.l10n, _mode);
-    final exp = _expDays == 0 ? null : Canon.today.add(Duration(days: _expDays));
+    // Live: the server's expiry (updated by PATCH); preview: relative to CANON's "today".
+    final exp = _live ? _data?.expiresAt : (_expDays == 0 ? null : Canon.today.add(Duration(days: _expDays)));
     final sections = <Widget>[
       if (_isNew) _banner(),
       _hero(mi),
@@ -225,7 +379,7 @@ class _ClubInviteScreenState extends ConsumerState<ClubInviteScreen> {
                 ),
               ]),
             ),
-            RallyButton(label: context.l10n.clubInviteNewCode, icon: Symbols.autorenew_rounded, variant: ButtonVariant.glass, size: ButtonSize.sm, onPressed: _askRegen),
+            RallyButton(label: context.l10n.clubInviteNewCode, icon: Symbols.autorenew_rounded, variant: ButtonVariant.glass, size: ButtonSize.sm, loading: _regenBusy, onPressed: _regenBusy ? null : _askRegen),
           ]),
           _QrStage(data: _link, regen: _regen),
           const SizedBox(height: 8),
@@ -355,8 +509,8 @@ class _ClubInviteScreenState extends ConsumerState<ClubInviteScreen> {
             ]),
           ),
         );
-    final pendingTap = _info.id == 'smashers-q7' && !_isNew
-        ? () => context.go('/clubs/smashers-q7/members')
+    final pendingTap = (_live || _info.id == 'smashers-q7') && !_isNew
+        ? () => context.go('/clubs/${widget.id}/members')
         : () => showRallyToast(context, _info.pending > 0 ? context.l10n.clubInvitePendingToast(_info.pending, _info.name) : context.l10n.clubInviteNoRequests, icon: Symbols.how_to_reg_rounded);
     return Row(children: [
       card(
@@ -383,7 +537,7 @@ class _ClubInviteScreenState extends ConsumerState<ClubInviteScreen> {
           Text('${_info.pending}', style: AppText.num(24, color: AppColors.court600)),
           Flexible(child: Text(context.l10n.clubInviteStatRequestsSuffix, style: AppText.small.copyWith(fontWeight: FontWeight.w600), overflow: TextOverflow.ellipsis)),
         ]),
-        Text(_info.pendingWho, style: AppText.smallStrong.copyWith(fontSize: 10.5, color: AppColors.court600), maxLines: 1, overflow: TextOverflow.ellipsis),
+        Text(_info.pendingWho.isNotEmpty ? _info.pendingWho : (_info.pending > 0 ? context.l10n.clubInviteViewRequests(_info.pending) : context.l10n.clubInviteNoOneYet), style: AppText.smallStrong.copyWith(fontSize: 10.5, color: AppColors.court600), maxLines: 1, overflow: TextOverflow.ellipsis),
         onTap: pendingTap,
       ),
     ]);
@@ -415,14 +569,14 @@ class _ClubInviteScreenState extends ConsumerState<ClubInviteScreen> {
         const SizedBox(height: 16),
         Text(context.l10n.clubInviteExpiryLabel, style: AppText.label.copyWith(fontSize: 13.5)),
         const SizedBox(height: 8),
-        grid<int>([(1, context.l10n.clubInvite24h), (7, context.l10n.clubInviteDays(7)), (30, context.l10n.clubInviteDays(30)), (0, context.l10n.clubInviteNoExpiry)], _expDays, (v) => setState(() => _expDays = v), const [10, 10, 10, 14]),
+        grid<int>([(1, context.l10n.clubInvite24h), (7, context.l10n.clubInviteDays(7)), (30, context.l10n.clubInviteDays(30)), (0, context.l10n.clubInviteNoExpiry)], _expDays, _setExpiry, const [10, 10, 10, 14]),
         const SizedBox(height: 16),
         Row(children: [
           Expanded(child: Text(context.l10n.clubInviteMaxUsesLabel, style: AppText.label.copyWith(fontSize: 13.5))),
           Text(context.l10n.clubInviteMaxUsesHint, style: AppText.small.copyWith(fontSize: 11.5, fontWeight: FontWeight.w600)),
         ]),
         const SizedBox(height: 8),
-        grid<int>([(0, context.l10n.clubCreateEloUnlimited), (10, '10'), (25, '25'), (50, '50')], _max, (v) => setState(() => _max = v), const [17, 10, 10, 10]),
+        grid<int>([(0, context.l10n.clubCreateEloUnlimited), (10, '10'), (25, '25'), (50, '50')], _max, _setMax, const [17, 10, 10, 10]),
         const SizedBox(height: 16),
         AnimatedOpacity(
           duration: AppMotion.fast,
@@ -438,12 +592,7 @@ class _ClubInviteScreenState extends ConsumerState<ClubInviteScreen> {
             ),
             RallyToggle(
               value: _listed,
-              onChanged: _mode == JoinMode.invite
-                  ? null
-                  : (v) {
-                      setState(() => _listed = v);
-                      showRallyToast(context, v ? context.l10n.clubInviteListedOnToast : context.l10n.clubInviteListedOffToast, icon: v ? Symbols.visibility_rounded : Symbols.visibility_off_rounded);
-                    },
+              onChanged: _mode == JoinMode.invite ? null : _setListed,
             ),
           ]),
         ),

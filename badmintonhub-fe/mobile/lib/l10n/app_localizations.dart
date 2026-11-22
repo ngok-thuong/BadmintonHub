@@ -13116,6 +13116,450 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Đã kết thúc'**
   String get homeEnded;
+
+  /// No description provided for @stepUpOtpTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xác thực lại'**
+  String get stepUpOtpTitle;
+
+  /// No description provided for @stepUpOtpSubtitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thao tác nhạy cảm — nhập mã OTP để xác nhận đúng là bạn.'**
+  String get stepUpOtpSubtitle;
+
+  /// No description provided for @stepUpOtpSentTo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập mã 6 số đã gửi tới {phone}'**
+  String stepUpOtpSentTo(String phone);
+
+  /// No description provided for @stepUpSending.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang gửi mã xác thực…'**
+  String get stepUpSending;
+
+  /// No description provided for @stepUpVerifying.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang xác minh…'**
+  String get stepUpVerifying;
+
+  /// No description provided for @stepUpResendIn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi lại sau {seconds}s'**
+  String stepUpResendIn(int seconds);
+
+  /// No description provided for @stepUpDemoCode.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã demo: {code}'**
+  String stepUpDemoCode(String code);
+
+  /// No description provided for @clubLoading.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang tải dữ liệu CLB'**
+  String get clubLoading;
+
+  /// No description provided for @clubLoadErrorTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tải được dữ liệu'**
+  String get clubLoadErrorTitle;
+
+  /// No description provided for @clubLoadErrorMessage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã có lỗi xảy ra. Kiểm tra kết nối rồi thử lại.'**
+  String get clubLoadErrorMessage;
+
+  /// No description provided for @clubsNoClubsTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn chưa tham gia CLB nào'**
+  String get clubsNoClubsTitle;
+
+  /// No description provided for @clubsNoClubsMessage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo CLB của riêng bạn hoặc nhập mã mời 6 ký tự từ bạn bè để bắt đầu.'**
+  String get clubsNoClubsMessage;
+
+  /// No description provided for @clubsEnterCode.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập mã mời'**
+  String get clubsEnterCode;
+
+  /// No description provided for @clubOverviewNoJoinRequests.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có yêu cầu nào đang chờ'**
+  String get clubOverviewNoJoinRequests;
+
+  /// No description provided for @clubOverviewRequestsFrom.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} · {count} yêu cầu đang chờ'**
+  String clubOverviewRequestsFrom(String name, int count);
+
+  /// No description provided for @clubOverviewSecurityLogSub.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thay đổi quyền, duyệt thành viên · không sửa được'**
+  String get clubOverviewSecurityLogSub;
+
+  /// No description provided for @membersSentToday.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi hôm nay {time}'**
+  String membersSentToday(String time);
+
+  /// No description provided for @membersSentOn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi ngày {date}'**
+  String membersSentOn(String date);
+
+  /// No description provided for @membersViaInviteSuffix.
+  ///
+  /// In vi, this message translates to:
+  /// **' · qua mã mời'**
+  String get membersViaInviteSuffix;
+
+  /// No description provided for @membersSetPrimary.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đặt làm CLB chính'**
+  String get membersSetPrimary;
+
+  /// No description provided for @membersSetPrimarySub.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hiện đầu tiên ở Trang chủ và lịch đấu'**
+  String get membersSetPrimarySub;
+
+  /// No description provided for @membersAlreadyPrimary.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đây đã là CLB chính của bạn'**
+  String get membersAlreadyPrimary;
+
+  /// No description provided for @membersLeaveClub.
+  ///
+  /// In vi, this message translates to:
+  /// **'Rời CLB'**
+  String get membersLeaveClub;
+
+  /// No description provided for @membersLeaveClubSub.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn sẽ không còn nhận lịch buổi và thông báo'**
+  String get membersLeaveClubSub;
+
+  /// No description provided for @membersLeaveConfirmTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Rời {name}?'**
+  String membersLeaveConfirmTitle(String name);
+
+  /// No description provided for @membersLeaveConfirmBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn có thể xin vào lại sau. Chủ nhiệm cần chuyển giao vai trò trước khi rời CLB.'**
+  String get membersLeaveConfirmBody;
+
+  /// No description provided for @membersLeftToast.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã rời {name}'**
+  String membersLeftToast(String name);
+
+  /// No description provided for @clubJoinApproveModeShort.
+  ///
+  /// In vi, this message translates to:
+  /// **'CLB ở chế độ Duyệt · chủ nhiệm sẽ xem lời nhắn của bạn'**
+  String get clubJoinApproveModeShort;
+
+  /// No description provided for @clubInviteViewRequests.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem {count} yêu cầu ›'**
+  String clubInviteViewRequests(int count);
+
+  /// No description provided for @memberAccessLockedGeneric.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không chọn được vai trò này cho thành viên'**
+  String get memberAccessLockedGeneric;
+
+  /// No description provided for @memberAccessSavedLive.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã lưu thay đổi quyền · ghi vào nhật ký bảo mật'**
+  String get memberAccessSavedLive;
+
+  /// No description provided for @memberAccessNoteAuthOtp.
+  ///
+  /// In vi, this message translates to:
+  /// **'mã OTP gửi về điện thoại'**
+  String get memberAccessNoteAuthOtp;
+
+  /// No description provided for @memberAccessKickerClub.
+  ///
+  /// In vi, this message translates to:
+  /// **'{club} · Phân quyền'**
+  String memberAccessKickerClub(String club);
+
+  /// No description provided for @memberAccessRemove.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mời khỏi CLB'**
+  String get memberAccessRemove;
+
+  /// No description provided for @memberAccessRemoveTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mời {name} khỏi CLB?'**
+  String memberAccessRemoveTitle(String name);
+
+  /// No description provided for @memberAccessRemoveBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thành viên sẽ mất quyền truy cập CLB ngay. Thao tác cần xác thực lại và được ghi vào nhật ký bảo mật.'**
+  String get memberAccessRemoveBody;
+
+  /// No description provided for @memberAccessRemoveReasonHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lý do (bắt buộc)'**
+  String get memberAccessRemoveReasonHint;
+
+  /// No description provided for @memberAccessRemoveBan.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chặn tham gia lại'**
+  String get memberAccessRemoveBan;
+
+  /// No description provided for @memberAccessRemoveBanSub.
+  ///
+  /// In vi, this message translates to:
+  /// **'Người này không thể gửi yêu cầu hoặc dùng mã mời của CLB'**
+  String get memberAccessRemoveBanSub;
+
+  /// No description provided for @memberAccessRemovedToast.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã mời {name} khỏi CLB'**
+  String memberAccessRemovedToast(String name);
+
+  /// No description provided for @memberAccessRestrictedTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang bị hạn chế quyền'**
+  String get memberAccessRestrictedTitle;
+
+  /// No description provided for @memberAccessRestrictedSub.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chi tiết công nợ sẽ hiện khi sổ quỹ CLB ra mắt'**
+  String get memberAccessRestrictedSub;
+
+  /// No description provided for @auditActionRoleGrant.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cấp vai trò'**
+  String get auditActionRoleGrant;
+
+  /// No description provided for @auditActionRoleRevoke.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thu hồi vai trò'**
+  String get auditActionRoleRevoke;
+
+  /// No description provided for @auditActionScopeChange.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thẩm quyền'**
+  String get auditActionScopeChange;
+
+  /// No description provided for @auditActionMemberJoin.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vào CLB'**
+  String get auditActionMemberJoin;
+
+  /// No description provided for @auditActionMemberLeave.
+  ///
+  /// In vi, this message translates to:
+  /// **'Rời CLB'**
+  String get auditActionMemberLeave;
+
+  /// No description provided for @auditActionMemberRemove.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mời khỏi CLB'**
+  String get auditActionMemberRemove;
+
+  /// No description provided for @auditActionMemberBan.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chặn thành viên'**
+  String get auditActionMemberBan;
+
+  /// No description provided for @auditActionRequestApprove.
+  ///
+  /// In vi, this message translates to:
+  /// **'Duyệt yêu cầu'**
+  String get auditActionRequestApprove;
+
+  /// No description provided for @auditActionRequestReject.
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ chối yêu cầu'**
+  String get auditActionRequestReject;
+
+  /// No description provided for @auditActionInvitationSend.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi lời mời'**
+  String get auditActionInvitationSend;
+
+  /// No description provided for @auditActionClubCreate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo CLB'**
+  String get auditActionClubCreate;
+
+  /// No description provided for @auditActionClubUpdate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cập nhật CLB'**
+  String get auditActionClubUpdate;
+
+  /// No description provided for @auditActionInvite.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã mời'**
+  String get auditActionInvite;
+
+  /// No description provided for @auditActionDenied.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bị từ chối'**
+  String get auditActionDenied;
+
+  /// No description provided for @auditActionOther.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thay đổi'**
+  String get auditActionOther;
+
+  /// No description provided for @auditEventTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'{actor}: {action}'**
+  String auditEventTitle(String actor, String action);
+
+  /// No description provided for @auditSystem.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hệ thống'**
+  String get auditSystem;
+
+  /// No description provided for @auditYesterday.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hôm qua'**
+  String get auditYesterday;
+
+  /// No description provided for @auditLoadMore.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem bản ghi cũ hơn'**
+  String get auditLoadMore;
+
+  /// No description provided for @auditStatLoaded.
+  ///
+  /// In vi, this message translates to:
+  /// **'sự kiện đã tải'**
+  String get auditStatLoaded;
+
+  /// No description provided for @auditBlockPrev.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trước'**
+  String get auditBlockPrev;
+
+  /// No description provided for @auditBlockThis.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bản này'**
+  String get auditBlockThis;
+
+  /// No description provided for @auditBlockNext.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiếp'**
+  String get auditBlockNext;
+
+  /// No description provided for @auditBlockPending.
+  ///
+  /// In vi, this message translates to:
+  /// **'đang chờ…'**
+  String get auditBlockPending;
+
+  /// No description provided for @auditChainBroken.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chuỗi bị đứt tại khối #{seq} — báo ngay cho Chủ nhiệm'**
+  String auditChainBroken(int seq);
+
+  /// No description provided for @auditTargetClub.
+  ///
+  /// In vi, this message translates to:
+  /// **'CLB'**
+  String get auditTargetClub;
+
+  /// No description provided for @auditActor.
+  ///
+  /// In vi, this message translates to:
+  /// **'Người thực hiện'**
+  String get auditActor;
+
+  /// No description provided for @auditTarget.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đối tượng'**
+  String get auditTarget;
+
+  /// No description provided for @auditReason.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lý do: {reason}'**
+  String auditReason(String reason);
+
+  /// No description provided for @auditNoDiff.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có trường nào thay đổi'**
+  String get auditNoDiff;
+
+  /// No description provided for @auditAuthOtp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã OTP qua SMS'**
+  String get auditAuthOtp;
+
+  /// No description provided for @auditAuthSession.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phiên đăng nhập'**
+  String get auditAuthSession;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

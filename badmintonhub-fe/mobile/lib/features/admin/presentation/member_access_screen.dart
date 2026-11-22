@@ -1,6 +1,8 @@
 // Quyền của thành viên — mirrors prototype/pages/admin/member-access.html (3 tab: Vai trò · Tài chính · Chuyên môn).
 // Bất biến: đúng 1 Chủ nhiệm (đổi qua chuyển giao); người đang nợ không nhận vai trò quản trị.
 // Lưu → xác thực lại (FaceID + OTP) → toast → Nhật ký bảo mật.
+// Signed in: GET …/members/{mid}/access → PUT …/access (If-Match: version) → 403 STEP_UP_REQUIRED → OTP → retry
+// with X-Step-Up-Token. "Mời khỏi CLB" = POST …/members/{mid}:remove (step-up `members.remove`).
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -9,10 +11,16 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/mock/canon.dart';
 import '../../../core/mock/providers.dart';
 import '../../../core/ui/ui.dart';
+import '../../auth/data/auth_models.dart';
+import '../../club/data/club_providers.dart';
+import '../../club/presentation/widgets/club_async.dart';
 import '../../club/presentation/widgets/club_controls.dart';
 import '../../club/presentation/widgets/club_motion.dart';
 import '../../club/presentation/widgets/feed_parts.dart';
+import '../../club/presentation/widgets/step_up_sheet.dart';
 import '../data/admin_mock.dart';
+import '../data/admin_models.dart';
+import '../data/admin_providers.dart';
 import 'widgets/admin_diff_line.dart';
 import 'widgets/admin_stepup_sheet.dart';
 import '../../../l10n/l10n.dart';
@@ -47,6 +55,11 @@ class _MemberAccessScreenState extends ConsumerState<MemberAccessScreen> {
   late _St _init;
   late _St _st;
   bool _ready = false;
+  String? _tabParam;
+  Object? _src;
+
+  /// Server snapshot (null in preview mode → AdminMock).
+  AccessView? _view;
   bool _permFlash = false;
   final _shakes = <AccessRole, int>{};
   int _diffShake = 0;
@@ -55,31 +68,56 @@ class _MemberAccessScreenState extends ConsumerState<MemberAccessScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_ready) return;
-    _ready = true;
-    String? tabParam;
+    if (_tabParam != null) return;
     try {
-      tabParam = GoRouterState.of(context).uri.queryParameters['tab'];
-    } catch (_) {}
-    final all = ref.read(accessMembersProvider);
-    _m =
-        all[widget.mid.toLowerCase()] ??
-        all[switch (tabParam) {
-          'finance' => 'qa',
-          'pro' => 'tk',
-          _ => 'ln',
-        }]!;
-    _tab = switch (tabParam) {
-      'finance' => _Tab.finance,
-      'pro' => _Tab.pro,
-      'role' => _Tab.role,
-      _ => _m.debt > 0 ? _Tab.finance : (_m.role == AccessRole.referee ? _Tab.pro : _Tab.role),
-    };
-    _init = _St(role: _m.role, limit: _m.limit ?? 1000000, scale: _m.scale ?? 0, eloAdj: _m.eloAdj, draw: _m.draw, reg: _m.debt == 0, ranked: true, feed: true);
-    _st = _init.copy();
+      _tabParam = GoRouterState.of(context).uri.queryParameters['tab'] ?? '';
+    } catch (_) {
+      _tabParam = '';
+    }
   }
 
+  /// (Re)initialises the editor from the server snapshot or the preview mock.
+  void _initFrom(AccessView? view) {
+    _src = view ?? this;
+    _view = view;
+    final tabParam = _tabParam;
+    if (view != null) {
+      _m = view.member;
+    } else {
+      final all = ref.read(accessMembersProvider);
+      _m =
+          all[widget.mid.toLowerCase()] ??
+          all[switch (tabParam) {
+            'finance' => 'qa',
+            'pro' => 'tk',
+            _ => 'ln',
+          }]!;
+    }
+    if (!_ready) {
+      _tab = switch (tabParam) {
+        'finance' => _Tab.finance,
+        'pro' => _Tab.pro,
+        'role' => _Tab.role,
+        _ => _m.debt > 0 ? _Tab.finance : (_m.role == AccessRole.referee ? _Tab.pro : _Tab.role),
+      };
+    }
+    _init = _St(role: _m.role, limit: _m.limit ?? 1000000, scale: _m.scale ?? 0, eloAdj: _m.eloAdj, draw: _m.draw, reg: _m.debt == 0, ranked: true, feed: true);
+    _st = _init.copy();
+    _permFlash = false;
+    _ready = true;
+  }
+
+  bool get _live => _view != null;
+
   _Lock? _lockOf(AccessRole k) {
+    final v = _view;
+    if (v != null) {
+      if (k == _m.role) return null;
+      final reason = v.locks[k];
+      if (reason == null) return null;
+      final admin = k == AccessRole.treasurer || k == AccessRole.referee || k == AccessRole.chairman;
+      return _Lock(reason.isEmpty ? context.l10n.memberAccessLockedGeneric : reason, debt: v.restricted && admin && k != AccessRole.chairman, transfer: k == AccessRole.chairman || _m.role == AccessRole.chairman);
+    }
     if (_m.role == AccessRole.chairman && k != AccessRole.chairman) return _Lock(context.l10n.memberAccessLockChairmanTransfer);
     if (k == AccessRole.chairman && _m.role != AccessRole.chairman) return _Lock(context.l10n.memberAccessLockSingleChairman(AdminMock.chairmanName), transfer: true);
     if (k == AccessRole.chairman) return _Lock(context.l10n.memberAccessLockCurrentChairman, transfer: true);
@@ -99,8 +137,9 @@ class _MemberAccessScreenState extends ConsumerState<MemberAccessScreen> {
     }
     if (_isPro && _st.scale != _init.scale) c.add((l.memberAccessFieldScale, AdminMock.scales[_init.scale].name, AdminMock.scales[_st.scale].name));
     if (_isPro && _st.eloAdj != _init.eloAdj) c.add((l.memberAccessFieldEloAdj, onOff(_init.eloAdj), onOff(_st.eloAdj)));
-    if (_isPro && _st.draw != _init.draw) c.add((l.memberAccessFieldDraw, onOff(_init.draw), onOff(_st.draw)));
-    if (_m.debt > 0) {
+    // TODO(api): draw permission and debt restrictions are not part of the access scope yet (F08) — preview only.
+    if (_isPro && _st.draw != _init.draw && !_live) c.add((l.memberAccessFieldDraw, onOff(_init.draw), onOff(_st.draw)));
+    if (_m.debt > 0 && !_live) {
       if (_st.reg != _init.reg) c.add((l.memberAccessFieldReg, onOff(_init.reg), onOff(_st.reg)));
       if (_st.ranked != _init.ranked) c.add((l.memberAccessFieldRanked, onOff(_init.ranked), onOff(_st.ranked)));
       if (_st.feed != _init.feed) c.add((l.memberAccessFieldFeed, onOff(_init.feed), onOff(_st.feed)));
@@ -129,6 +168,7 @@ class _MemberAccessScreenState extends ConsumerState<MemberAccessScreen> {
       showRallyToast(context, context.l10n.memberAccessNoChanges, icon: Symbols.info_rounded);
       return;
     }
+    if (_live) return _saveLive(c);
     final ok = await showStepUpSheet(context, name: _m.name, diffs: c);
     if (!ok || !mounted) return;
     setState(() => _saving = true);
@@ -138,8 +178,123 @@ class _MemberAccessScreenState extends ConsumerState<MemberAccessScreen> {
     context.pushReplacement('/clubs/${widget.id}/audit');
   }
 
+  Widget _diffSummary(List<(String, String, String)> c) => RallyCard(
+    tone: CardTone.soft,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(context.l10n.stepUpWillLog, style: AppText.micro),
+        const SizedBox(height: 6),
+        for (final d in c) Padding(padding: const EdgeInsets.only(bottom: 6), child: AdminDiffLine(field: d.$1, before: d.$2, after: d.$3)),
+      ],
+    ),
+  );
+
+  /// PUT …/access with If-Match; the first call answers STEP_UP_REQUIRED, the OTP sheet gets a token, then retry.
+  Future<void> _saveLive(List<(String, String, String)> c) async {
+    final view = _view!;
+    final body = accessPutBody(role: _st.role, limit: _st.limit, scaleIndex: _st.scale, eloAdj: _st.eloAdj);
+    setState(() => _saving = true);
+    try {
+      final saved = await runWithStepUp(
+        context,
+        clubId: widget.id,
+        subtitle: context.l10n.stepUpSubtitle(_m.name),
+        summary: _diffSummary(c),
+        action: (token) => ref.read(adminActionsProvider).saveAccess(widget.id, view, body, stepUpToken: token),
+      );
+      if (!mounted) return;
+      setState(() => _saving = false);
+      if (saved == null) return;
+      showRallyToast(context, context.l10n.memberAccessSavedLive, icon: Symbols.verified_user_rounded);
+      context.pushReplacement('/clubs/${widget.id}/audit');
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      setState(() => _saving = false);
+      showRallyToast(context, e.message, icon: Symbols.error_rounded);
+      // 412 VERSION_CONFLICT: someone else changed this member meanwhile → reload the latest version.
+      if (e.code == 'VERSION_CONFLICT' || e.status == 412) ref.invalidate(memberAccessProvider((widget.id, widget.mid)));
+    }
+  }
+
+  /// "Mời khỏi CLB": reason (+ optional ban) → step-up `members.remove` → back to the directory.
+  Future<void> _remove() async {
+    final l = context.l10n;
+    final reason = TextEditingController();
+    var ban = false;
+    final ok = await showRallySheet<bool>(
+      context,
+      title: l.memberAccessRemoveTitle(_m.name),
+      child: StatefulBuilder(
+        builder: (ctx, set) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(l.memberAccessRemoveBody, style: AppText.body.copyWith(fontSize: 13.5, color: AppColors.muted)),
+            const SizedBox(height: 12),
+            TextField(
+              controller: reason,
+              maxLength: 200,
+              decoration: InputDecoration(hintText: l.memberAccessRemoveReasonHint, counterText: ''),
+            ),
+            const SizedBox(height: 8),
+            _ToggleRow(divider: false, icon: Symbols.block_rounded, title: l.memberAccessRemoveBan, subtitle: l.memberAccessRemoveBanSub, value: ban, onChanged: (v) => set(() => ban = v)),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(child: RallyButton(label: l.commonCancel, variant: ButtonVariant.ghost, onPressed: () => Navigator.of(ctx).pop(false))),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: RallyButton(
+                    label: l.memberAccessRemove,
+                    icon: Symbols.person_remove_rounded,
+                    variant: ButtonVariant.danger,
+                    onPressed: () => reason.text.trim().isEmpty ? null : Navigator.of(ctx).pop(true),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+    final why = reason.text.trim();
+    reason.dispose();
+    if (ok != true || !mounted) return;
+    try {
+      final done = await runWithStepUp(
+        context,
+        clubId: widget.id,
+        subtitle: l.memberAccessRemoveTitle(_m.name),
+        action: (token) async {
+          await ref.read(clubActionsProvider).removeMember(widget.id, widget.mid, reason: why, ban: ban, stepUpToken: token);
+          return true;
+        },
+      );
+      if (done != true || !mounted) return;
+      showRallyToast(context, l.memberAccessRemovedToast(_m.name), icon: Symbols.person_remove_rounded);
+      context.go('/clubs/${widget.id}/members');
+    } on ApiException catch (e) {
+      if (mounted) showRallyToast(context, e.message, icon: Symbols.error_rounded);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final key = (widget.id, widget.mid);
+    final async = ref.watch(memberAccessProvider(key));
+    if (async.hasValue && !identical(async.value ?? this, _src)) _initFrom(async.value);
+    if (!_ready) {
+      return Scaffold(
+        appBar: RallyAppBar(title: context.l10n.memberAccessTitle, showBack: true),
+        body: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+          children: [
+            if (async.hasError) ClubErrorView(error: async.error!, onRetry: () => ref.invalidate(memberAccessProvider(key))) else const ClubSkeleton(cards: 2),
+          ],
+        ),
+      );
+    }
+    final clubName = _live ? (ref.watch(clubDetailProvider(widget.id)).value?.name ?? '') : null;
     final changes = _changes;
     final panel = switch (_tab) {
       _Tab.role => _rolePanel(),
@@ -170,7 +325,7 @@ class _MemberAccessScreenState extends ConsumerState<MemberAccessScreen> {
             children: [
               TextSpan(text: context.l10n.memberAccessNotePrefix),
               TextSpan(
-                text: context.l10n.memberAccessNoteAuth,
+                text: _live ? context.l10n.memberAccessNoteAuthOtp : context.l10n.memberAccessNoteAuth,
                 style: const TextStyle(fontWeight: FontWeight.w700),
               ),
               TextSpan(text: context.l10n.memberAccessNoteMiddle),
@@ -193,7 +348,7 @@ class _MemberAccessScreenState extends ConsumerState<MemberAccessScreen> {
     ];
     return Scaffold(
       appBar: RallyAppBar(
-        kicker: context.l10n.memberAccessKicker,
+        kicker: clubName == null ? context.l10n.memberAccessKicker : context.l10n.memberAccessKickerClub(clubName),
         title: context.l10n.memberAccessTitle,
         showBack: true,
         actions: [
@@ -296,6 +451,8 @@ class _MemberAccessScreenState extends ConsumerState<MemberAccessScreen> {
                   _roleChip(_m.role),
                   if (_m.debt > 0)
                     ClubChip(label: context.l10n.memberAccessRestrictedDebt(fmtMoney(_m.debt)), icon: Symbols.block_rounded, tone: ChipTone.coral)
+                  else if (_view?.restricted == true)
+                    ClubChip(label: context.l10n.memberAccessRestrictedTitle, icon: Symbols.block_rounded, tone: ChipTone.coral)
                   else if (_m.isNew)
                     ClubChip(label: context.l10n.memberAccessJustJoined, icon: Symbols.fiber_new_rounded, tone: ChipTone.limeSoft)
                   else
@@ -382,6 +539,10 @@ class _MemberAccessScreenState extends ConsumerState<MemberAccessScreen> {
             padding: const EdgeInsets.only(bottom: 8),
             child: ClubShake(trigger: _shakes[r] ?? 0, child: _roleTile(r)),
           ),
+        if (_live && !_m.me && _m.role != AccessRole.chairman) ...[
+          RallyButton(label: context.l10n.memberAccessRemove, icon: Symbols.person_remove_rounded, variant: ButtonVariant.dangerSoft, size: ButtonSize.sm, onPressed: _remove),
+          const SizedBox(height: 8),
+        ],
         const SizedBox(height: 8),
         RallyCard(
           child: Column(
@@ -508,7 +669,7 @@ class _MemberAccessScreenState extends ConsumerState<MemberAccessScreen> {
                           ),
                         ),
                       ],
-                      if (lock != null && lock.transfer) ...[
+                      if (lock != null && lock.transfer && !_live) ...[
                         const SizedBox(height: 8),
                         RallyButton(
                           label: context.l10n.memberAccessStartTransfer,
@@ -540,7 +701,7 @@ class _MemberAccessScreenState extends ConsumerState<MemberAccessScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (_m.debt > 0) ..._debtBox() else _noDebt(),
+        if (_m.debt > 0) ..._debtBox() else if (_view?.restricted == true) _restrictedCard() else _noDebt(),
         const SizedBox(height: 16),
         if (isT) _limitBox() else _lockedCard(context.l10n.memberAccessFieldLimit, _limitWhy(), showGoto: _st.role != AccessRole.chairman && _m.debt == 0),
       ],
@@ -552,6 +713,25 @@ class _MemberAccessScreenState extends ConsumerState<MemberAccessScreen> {
     if (_m.debt > 0) return context.l10n.memberAccessLimitWhyDebt(_m.name);
     return context.l10n.memberAccessLimitWhyRole;
   }
+
+  /// API: the member is `restricted` but debt amounts only arrive with F08. TODO(api): show the ledger lines.
+  Widget _restrictedCard() => RallyCard(
+    child: Row(
+      children: [
+        const IconTile(icon: Symbols.block_rounded, bg: AppColors.coral100, fg: AppColors.coral600, filled: true),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(context.l10n.memberAccessRestrictedTitle, style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w700)),
+              Text(context.l10n.memberAccessRestrictedSub, style: AppText.small),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
 
   Widget _noDebt() => RallyCard(
     child: Row(
@@ -961,7 +1141,7 @@ class _MemberAccessScreenState extends ConsumerState<MemberAccessScreen> {
                 title: context.l10n.memberAccessDrawTitle,
                 subtitle: context.l10n.memberAccessDrawSubtitle,
                 value: _st.draw,
-                onChanged: (v) => setState(() => _st.draw = v),
+                onChanged: _live ? null : (v) => setState(() => _st.draw = v),
               ),
               _ToggleRow(icon: Symbols.groups_rounded, iconColor: AppColors.court600, title: context.l10n.memberAccessPairingTitle, subtitle: context.l10n.memberAccessPairingSubtitle, value: true),
             ],

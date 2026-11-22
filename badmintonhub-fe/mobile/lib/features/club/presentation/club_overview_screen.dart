@@ -1,12 +1,17 @@
 // Tổng quan CLB — mirrors prototype/pages/club/club.html (ClubTabBar `overview`).
+// Club card: GET /clubs/{id}. Tonight's session, pinned post, top Elo and fund stay preview data (see TODO(api)).
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/mock/canon.dart';
 import '../../../core/mock/providers.dart';
 import '../../../core/ui/ui.dart';
 import '../../../l10n/l10n.dart';
+import '../data/club_models.dart';
+import '../data/club_providers.dart';
+import 'widgets/club_async.dart';
 import 'widgets/club_controls.dart';
 
 class ClubOverviewScreen extends ConsumerWidget {
@@ -15,31 +20,40 @@ class ClubOverviewScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final club = ref.watch(myClubsProvider).firstWhere((c) => c.id == id, orElse: () => Canon.smashers);
+    final async = ref.watch(clubDetailProvider(id));
+    final club = async.value;
+    final live = ref.watch(clubLiveModeProvider) == true;
+    // TODO(api): tonight's session (sessions feature), top Elo (per-club leaderboard) and expenses (F08) are preview data.
     final session = ref.watch(tonightSessionProvider);
     final members = ref.watch(membersProvider);
     final expenses = ref.watch(pendingExpensesProvider);
     final sections = <Widget>[
-      ClubTabBar(active: ClubTab.overview, clubId: club.id, bleed: true),
-      RallyTilt(maxDeg: 5, child: _Hero(club: club)),
-      _ProCard(onTap: () => context.push('/clubs/${club.id}/upgrade'), members: club.members),
-      _Tonight(session: session),
-      _Shortcuts(clubId: club.id),
-      const _PinnedPost(),
-      _TopElo(members: members),
-      _Admin(clubId: club.id, expenses: expenses),
+      ClubTabBar(active: ClubTab.overview, clubId: id, bleed: true),
+      if (club == null && async.hasError)
+        ClubErrorView(error: async.error!, onRetry: () => ref.invalidate(clubDetailProvider(id)))
+      else if (club == null)
+        const ClubSkeleton(cards: 2)
+      else ...[
+        RallyTilt(maxDeg: 5, child: _Hero(club: club, today: fmtWeekdayShort(live ? DateTime.now() : Canon.today))),
+        if (club.plan == 'free' && club.memberLimit != null) _ProCard(onTap: () => context.push('/clubs/${club.id}/upgrade'), members: club.memberCount, max: club.memberLimit!),
+        _Tonight(session: session),
+        _Shortcuts(clubId: club.id),
+        _PinnedPost(clubId: club.id),
+        _TopElo(members: members, clubId: club.id),
+        if (club.isAdmin) _Admin(club: club, expenses: live ? const [] : expenses, live: live),
+      ],
     ];
     return IconTheme.merge(
       // Material Symbols at wght 500 like the prototype's `.ms` (core icons default to 400).
       data: const IconThemeData(weight: 500),
       child: RallyPage(
       appBar: RallyAppBar(
-        kicker: context.l10n.clubOverviewKicker('03/2024'),
-        title: club.name,
+        kicker: club?.createdAt == null ? null : context.l10n.clubOverviewKicker(DateFormat('MM/yyyy').format(club!.createdAt!)),
+        title: club?.name ?? context.l10n.clubsTitle,
         showBack: true,
         onBack: () => context.canPop() ? context.pop() : context.go('/clubs'),
         actions: [
-          RallyIconButton(icon: Symbols.ios_share_rounded, tooltip: context.l10n.commonShare, onPressed: () => context.push('/clubs/${club.id}/invite')),
+          RallyIconButton(icon: Symbols.ios_share_rounded, tooltip: context.l10n.commonShare, onPressed: () => context.push('/clubs/$id/invite')),
           RallyIconButton(icon: Symbols.notifications_rounded, tooltip: context.l10n.commonNotifications, badge: true, onPressed: () => context.go('/notifications')),
         ],
       ),
@@ -50,10 +64,13 @@ class ClubOverviewScreen extends ConsumerWidget {
 }
 
 class _Hero extends StatelessWidget {
-  const _Hero({required this.club});
-  final ClubSummary club;
+  const _Hero({required this.club, required this.today});
+  final ClubDetail club;
+  final String today;
   @override
-  Widget build(BuildContext context) => RallyHeroCard(
+  Widget build(BuildContext context) {
+    final place = [?club.venueName, ?club.venueAddress].join(' · ');
+    return RallyHeroCard(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
             Container(
@@ -67,34 +84,40 @@ class _Hero extends StatelessWidget {
               child: Stack(children: [
                 // inset 0 -3px 0 rgba(11,16,38,.12)
                 Positioned(left: 0, right: 0, bottom: 0, height: 3, child: DecoratedBox(decoration: BoxDecoration(color: AppColors.ink900.withValues(alpha: .12), borderRadius: const BorderRadius.vertical(bottom: Radius.circular(20))))),
-                const Positioned.fill(child: CustomPaint(painter: _ShieldPainter())),
+                Positioned.fill(child: CustomPaint(painter: _ShieldPainter(club.monogram))),
               ]),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Wrap(spacing: 6, runSpacing: 4, children: [
-                  ClubChip(label: context.l10n.clubOverviewMainClub, tone: ChipTone.glass, leading: const Icon(Symbols.verified_rounded, fill: 1, size: 14, color: AppColors.lime400)),
-                  ClubChip(label: context.l10n.clubOverviewYouRole('Ban chuyên môn'), tone: ChipTone.glass),
+                  if (club.isPrimary) ClubChip(label: context.l10n.clubOverviewMainClub, tone: ChipTone.glass, leading: const Icon(Symbols.verified_rounded, fill: 1, size: 14, color: AppColors.lime400)),
+                  if (club.myRoleLabel != null) ClubChip(label: context.l10n.clubOverviewYouRole(club.myRoleLabel!), tone: ChipTone.glass),
                 ]),
                 const SizedBox(height: 6),
                 Text(club.name.replaceFirst('CLB ', ''), style: AppText.h2.copyWith(color: Colors.white)),
-                Row(children: [
-                  const Icon(Symbols.location_on_rounded, size: 15, color: AppColors.lime400),
-                  const SizedBox(width: 3),
-                  Expanded(child: Text('Sân Tân Phong · 12 Nguyễn Thị Thập, Q7', style: AppText.body.copyWith(fontSize: 12.5, height: 18 / 12.5, color: Colors.white.withValues(alpha: .65)))),
-                ]),
+                if (place.isNotEmpty)
+                  Row(children: [
+                    const Icon(Symbols.location_on_rounded, size: 15, color: AppColors.lime400),
+                    const SizedBox(width: 3),
+                    Expanded(child: Text(place, style: AppText.body.copyWith(fontSize: 12.5, height: 18 / 12.5, color: Colors.white.withValues(alpha: .65)))),
+                  ]),
               ]),
             ),
           ]),
           const SizedBox(height: 16),
           Row(children: [
-            Expanded(child: ClubGlassStat(icon: Symbols.groups_rounded, label: context.l10n.commonMembers, value: CountUpText(value: club.members, style: AppText.num(24, color: Colors.white)))),
+            Expanded(child: ClubGlassStat(icon: Symbols.groups_rounded, label: context.l10n.commonMembers, value: CountUpText(value: club.memberCount, style: AppText.num(24, color: Colors.white)))),
             const SizedBox(width: 8),
             Expanded(
               child: GestureDetector(
                 onTap: () => context.go('/clubs/${club.id}/fund'),
-                child: ClubGlassStat(icon: Symbols.account_balance_wallet_rounded, label: context.l10n.clubOverviewClubFund, value: CountUpText(value: club.fund, money: true, style: AppText.num(20, color: AppColors.lime400))),
+                // TODO(api): fund balance arrives with F08 (Sprint 4).
+                child: ClubGlassStat(
+                  icon: Symbols.account_balance_wallet_rounded,
+                  label: context.l10n.clubOverviewClubFund,
+                  value: club.fund == null ? Text('—', style: AppText.num(20, color: AppColors.lime400)) : CountUpText(value: club.fund!, money: true, style: AppText.num(20, color: AppColors.lime400)),
+                ),
               ),
             ),
           ]),
@@ -105,7 +128,7 @@ class _Hero extends StatelessWidget {
                 icon: Symbols.event_repeat_rounded,
                 label: context.l10n.clubJoinSchedule,
                 value: Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
-                  CountUpText(value: 4, style: AppText.num(24, color: Colors.white)),
+                  CountUpText(value: club.sessionsPerWeek, style: AppText.num(24, color: Colors.white)),
                   const SizedBox(width: 4),
                   Text(context.l10n.clubJoinPerWeek, style: AppText.small.copyWith(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white60)),
                 ]),
@@ -117,22 +140,26 @@ class _Hero extends StatelessWidget {
                 icon: Symbols.equalizer_rounded,
                 label: context.l10n.clubDiscoverAvgElo,
                 value: Row(mainAxisSize: MainAxisSize.min, children: [
-                  CountUpText(value: 1398, style: AppText.num(24, color: Colors.white)),
-                  const SizedBox(width: 6),
-                  const RallyChip(label: 'Vàng II', tone: ChipTone.gold),
+                  if (club.avgElo == null) Text('—', style: AppText.num(24, color: Colors.white)) else ...[
+                    CountUpText(value: club.avgElo!, style: AppText.num(24, color: Colors.white)),
+                    const SizedBox(width: 6),
+                    RallyChip(label: tierOf(club.avgElo), tone: ChipTone.gold),
+                  ],
                 ]),
               ),
             ),
           ]),
           const SizedBox(height: 12),
-          Semantics(label: context.l10n.clubCreateScheduleLabel, child: const ClubDayPills(days: {'T3': '19:30', 'T5': '19:30', 'T7': '19:30', 'CN': '08:00'}, today: 'T5')),
+          Semantics(label: context.l10n.clubCreateScheduleLabel, child: ClubDayPills(days: club.days, today: today)),
         ]),
       );
+  }
 }
 
 /// Club crest: ink shield + SQ7 + court smile (prototype SVG).
 class _ShieldPainter extends CustomPainter {
-  const _ShieldPainter();
+  const _ShieldPainter(this.text);
+  final String text;
   @override
   void paint(Canvas canvas, Size size) {
     final s = size.width / 64;
@@ -163,7 +190,7 @@ class _ShieldPainter extends CustomPainter {
           ..style = PaintingStyle.stroke
           ..strokeWidth = u);
     final tp = TextPainter(
-      text: TextSpan(text: 'SQ7', style: AppText.num(11 * u, color: AppColors.lime400)),
+      text: TextSpan(text: text, style: AppText.num(11 * u, color: AppColors.lime400)),
       textDirection: TextDirection.ltr,
     )..layout();
     tp.paint(canvas, Offset(22 * u - tp.width / 2, 25.5 * u - tp.height * .8));
@@ -181,7 +208,7 @@ class _ShieldPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _ShieldPainter oldDelegate) => oldDelegate.text != text;
 }
 
 /// Watermark shuttlecock of the pinned-post banner (lime cork + white feather outline, 24-unit viewBox).
@@ -212,9 +239,9 @@ class _ShuttleOutlinePainter extends CustomPainter {
 }
 
 class _ProCard extends StatelessWidget {
-  const _ProCard({required this.onTap, required this.members});
+  const _ProCard({required this.onTap, required this.members, required this.max});
   final VoidCallback onTap;
-  final int members;
+  final int members, max;
   @override
   Widget build(BuildContext context) => RallyCard(
         onTap: onTap,
@@ -225,7 +252,7 @@ class _ProCard extends StatelessWidget {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Wrap(spacing: 6, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
                 Text('CLB Pro', style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w700)),
-                ClubChip(label: context.l10n.clubOverviewMemberCap(members, 20), tone: ChipTone.coral),
+                ClubChip(label: context.l10n.clubOverviewMemberCap(members, max), tone: ChipTone.coral),
               ]),
               Text(context.l10n.clubOverviewProPitch, style: AppText.small, maxLines: 1, overflow: TextOverflow.ellipsis),
             ]),
@@ -337,11 +364,13 @@ class _Shortcuts extends StatelessWidget {
   }
 }
 
+/// TODO(api): pinned announcement comes with the feed (F09); preview content.
 class _PinnedPost extends StatelessWidget {
-  const _PinnedPost();
+  const _PinnedPost({required this.clubId});
+  final String clubId;
   @override
   Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        SectionHeader(title: context.l10n.clubOverviewPinnedPost, icon: Symbols.push_pin_rounded, iconColor: AppColors.coral500, filled: true, linkLabel: context.l10n.clubTabFeed, onLink: () => context.go('/clubs/smashers-q7/feed')),
+        SectionHeader(title: context.l10n.clubOverviewPinnedPost, icon: Symbols.push_pin_rounded, iconColor: AppColors.coral500, filled: true, linkLabel: context.l10n.clubTabFeed, onLink: () => context.go('/clubs/$clubId/feed')),
         RallyCard(
           onTap: () => context.push('/posts/giai-noi-bo-t12'),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -398,9 +427,11 @@ class _PinnedPost extends StatelessWidget {
       ]);
 }
 
+/// TODO(api): per-club leaderboard (Elo) is not served yet; preview members.
 class _TopElo extends StatelessWidget {
-  const _TopElo({required this.members});
+  const _TopElo({required this.members, required this.clubId});
   final List<Player> members;
+  final String clubId;
   @override
   Widget build(BuildContext context) {
     final sorted = [...members]..sort((a, b) => (b.elo ?? 0).compareTo(a.elo ?? 0));
@@ -426,7 +457,7 @@ class _TopElo extends StatelessWidget {
         ]);
     return RallyCard(
       child: Column(children: [
-        SectionHeader(title: 'Top Elo CLB', icon: Symbols.military_tech_rounded, linkLabel: 'BXH', onLink: () => context.go('/clubs/smashers-q7/leaderboard')),
+        SectionHeader(title: 'Top Elo CLB', icon: Symbols.military_tech_rounded, linkLabel: 'BXH', onLink: () => context.go('/clubs/$clubId/leaderboard')),
         Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
           Expanded(flex: 20, child: step(sorted[1], 2, 48, AppColors.ink200)),
           const SizedBox(width: 8),
@@ -449,52 +480,73 @@ class _TopElo extends StatelessWidget {
   }
 }
 
-class _Admin extends StatelessWidget {
-  const _Admin({required this.clubId, required this.expenses});
-  final String clubId;
+class _Admin extends ConsumerWidget {
+  const _Admin({required this.club, required this.expenses, required this.live});
+  final ClubDetail club;
   final List<ExpenseSummary> expenses;
+  final bool live;
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final clubId = club.id;
+    final l = context.l10n;
     Widget chevron() => const Icon(Symbols.chevron_right_rounded, size: 18, color: AppColors.ink400);
+    final invite = club.can('members.invite') ? ref.watch(clubInviteProvider(clubId)).value : null;
+    final reqs = club.can('members.approve') ? ref.watch(clubJoinRequestsProvider(clubId)).value : null;
+    final first = reqs?.firstOrNull;
+    final rows = <ClubListRow Function(bool divider)>[
+      // TODO(api): expense approvals arrive with F08 (Sprint 4); preview only.
+      if (expenses.isNotEmpty)
+        (d) => ClubListRow(
+          divider: d,
+          leading: const IconTile(icon: Symbols.fact_check_rounded, bg: AppColors.gold100, fg: AppColors.goldText),
+          title: l.clubOverviewExpenseApprovals,
+          subtitle: l.clubOverviewExpensesPending(expenses.map((e) => '#${e.code}').join(' · ')),
+          trailing: Row(mainAxisSize: MainAxisSize.min, children: [ClubChip(label: l.clubOverviewPendingCount(expenses.length), tone: ChipTone.coral), const SizedBox(width: 12), chevron()]),
+          onTap: () => context.push('/clubs/$clubId/fund/approvals'),
+        ),
+      if (club.can('members.approve'))
+        (d) => ClubListRow(
+          divider: d,
+          leading: const IconTile(icon: Symbols.person_add_rounded, bg: AppColors.court100, fg: AppColors.court600),
+          title: l.clubOverviewJoinRequests,
+          subtitle: first == null ? l.clubOverviewNoJoinRequests : (live ? l.clubOverviewRequestsFrom(first.player.name, reqs!.length) : 'Lê Mai Trang · gửi sáng nay'),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [if (first != null) RallyAvatar(initials: first.player.initials, tint: live ? first.player.tint : 5, size: AvatarSize.sm), const SizedBox(width: 12), chevron()],
+          ),
+          onTap: () => context.go('/clubs/$clubId/members'),
+        ),
+      if (club.can('members.invite'))
+        (d) => ClubListRow(
+          divider: d,
+          leading: const IconTile(icon: Symbols.qr_code_2_rounded, bg: AppColors.lime100, fg: AppColors.limeText),
+          title: l.clubOverviewInviteMembers,
+          subtitle: l.clubOverviewInviteSub(invite?.info.uses ?? 0),
+          trailing: Row(mainAxisSize: MainAxisSize.min, children: [if (invite != null) ClubChip(label: invite.info.code, tone: ChipTone.limeSoft), const SizedBox(width: 12), chevron()]),
+          onTap: () => context.push('/clubs/$clubId/invite'),
+        ),
+      if (club.can('audit.view'))
+        (d) => ClubListRow(
+          divider: d,
+          leading: const IconTile(icon: Symbols.shield_lock_rounded, bg: AppColors.ink900, fg: AppColors.lime400),
+          title: l.clubOverviewSecurityLog,
+          subtitle: live ? l.clubOverviewSecurityLogSub : 'Mới nhất: #AUD-88219 · 10:24 hôm nay',
+          trailing: chevron(),
+          onTap: () => context.push('/clubs/$clubId/audit'),
+        ),
+    ];
+    if (rows.isEmpty) return const SizedBox.shrink();
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       SectionHeader(
-        title: context.l10n.clubOverviewAdmin,
+        title: l.clubOverviewAdmin,
         icon: Symbols.shield_person_rounded,
         iconColor: AppColors.gold600,
-        trailing: const ClubChip(label: 'Ban chuyên môn', tone: ChipTone.gold, leading: Icon(Symbols.workspace_premium_rounded, fill: 1, size: 14, color: AppColors.goldText)),
+        trailing: ClubChip(label: club.myRoleLabel ?? '', tone: ChipTone.gold, leading: const Icon(Symbols.workspace_premium_rounded, fill: 1, size: 14, color: AppColors.goldText)),
       ),
       RallyCard(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
         child: Column(children: [
-          ClubListRow(
-            divider: false,
-            leading: const IconTile(icon: Symbols.fact_check_rounded, bg: AppColors.gold100, fg: AppColors.goldText),
-            title: context.l10n.clubOverviewExpenseApprovals,
-            subtitle: context.l10n.clubOverviewExpensesPending(expenses.map((e) => '#${e.code}').join(' · ')),
-            trailing: Row(mainAxisSize: MainAxisSize.min, children: [ClubChip(label: context.l10n.clubOverviewPendingCount(expenses.length), tone: ChipTone.coral), const SizedBox(width: 12), chevron()]),
-            onTap: () => context.push('/clubs/$clubId/fund/approvals'),
-          ),
-          ClubListRow(
-            leading: const IconTile(icon: Symbols.person_add_rounded, bg: AppColors.court100, fg: AppColors.court600),
-            title: context.l10n.clubOverviewJoinRequests,
-            subtitle: 'Lê Mai Trang · gửi sáng nay',
-            trailing: Row(mainAxisSize: MainAxisSize.min, children: [const RallyAvatar(initials: 'MT', tint: 5, size: AvatarSize.sm), const SizedBox(width: 12), chevron()]),
-            onTap: () => context.go('/clubs/$clubId/members'),
-          ),
-          ClubListRow(
-            leading: const IconTile(icon: Symbols.qr_code_2_rounded, bg: AppColors.lime100, fg: AppColors.limeText),
-            title: context.l10n.clubOverviewInviteMembers,
-            subtitle: context.l10n.clubOverviewInviteSub(5),
-            trailing: Row(mainAxisSize: MainAxisSize.min, children: [ClubChip(label: 'Q7SMSH', tone: ChipTone.limeSoft), const SizedBox(width: 12), chevron()]),
-            onTap: () => context.push('/clubs/$clubId/invite'),
-          ),
-          ClubListRow(
-            leading: const IconTile(icon: Symbols.shield_lock_rounded, bg: AppColors.ink900, fg: AppColors.lime400),
-            title: context.l10n.clubOverviewSecurityLog,
-            subtitle: 'Mới nhất: #AUD-88219 · 10:24 hôm nay',
-            trailing: chevron(),
-            onTap: () => context.push('/clubs/$clubId/audit'),
-          ),
+          for (var i = 0; i < rows.length; i++) rows[i](i > 0),
         ]),
       ),
     ]);

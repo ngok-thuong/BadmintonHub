@@ -5782,5 +5782,190 @@
     }
   },
   "homeLive": "Đang diễn ra",
-  "homeEnded": "Đã kết thúc"
+  "homeEnded": "Đã kết thúc",
+  "stepUpOtpTitle": "Xác thực lại",
+  "stepUpOtpSubtitle": "Thao tác nhạy cảm — nhập mã OTP để xác nhận đúng là bạn.",
+  "stepUpOtpSentTo": "Nhập mã 6 số đã gửi tới {phone}",
+  "@stepUpOtpSentTo": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "stepUpSending": "Đang gửi mã xác thực…",
+  "stepUpVerifying": "Đang xác minh…",
+  "stepUpResendIn": "Gửi lại sau {seconds}s",
+  "@stepUpResendIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "stepUpDemoCode": "Mã demo: {code}",
+  "@stepUpDemoCode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "clubLoading": "Đang tải dữ liệu CLB",
+  "clubLoadErrorTitle": "Không tải được dữ liệu",
+  "clubLoadErrorMessage": "Đã có lỗi xảy ra. Kiểm tra kết nối rồi thử lại.",
+  "clubsNoClubsTitle": "Bạn chưa tham gia CLB nào",
+  "clubsNoClubsMessage": "Tạo CLB của riêng bạn hoặc nhập mã mời 6 ký tự từ bạn bè để bắt đầu.",
+  "clubsEnterCode": "Nhập mã mời",
+  "clubOverviewNoJoinRequests": "Không có yêu cầu nào đang chờ",
+  "clubOverviewRequestsFrom": "{name} · {count} yêu cầu đang chờ",
+  "@clubOverviewRequestsFrom": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clubOverviewSecurityLogSub": "Thay đổi quyền, duyệt thành viên · không sửa được",
+  "membersSentToday": "Gửi hôm nay {time}",
+  "@membersSentToday": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "membersSentOn": "Gửi ngày {date}",
+  "@membersSentOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "membersViaInviteSuffix": " · qua mã mời",
+  "membersSetPrimary": "Đặt làm CLB chính",
+  "membersSetPrimarySub": "Hiện đầu tiên ở Trang chủ và lịch đấu",
+  "membersAlreadyPrimary": "Đây đã là CLB chính của bạn",
+  "membersLeaveClub": "Rời CLB",
+  "membersLeaveClubSub": "Bạn sẽ không còn nhận lịch buổi và thông báo",
+  "membersLeaveConfirmTitle": "Rời {name}?",
+  "@membersLeaveConfirmTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "membersLeaveConfirmBody": "Bạn có thể xin vào lại sau. Chủ nhiệm cần chuyển giao vai trò trước khi rời CLB.",
+  "membersLeftToast": "Đã rời {name}",
+  "@membersLeftToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clubJoinApproveModeShort": "CLB ở chế độ Duyệt · chủ nhiệm sẽ xem lời nhắn của bạn",
+  "clubInviteViewRequests": "Xem {count} yêu cầu ›",
+  "@clubInviteViewRequests": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "memberAccessLockedGeneric": "Không chọn được vai trò này cho thành viên",
+  "memberAccessSavedLive": "Đã lưu thay đổi quyền · ghi vào nhật ký bảo mật",
+  "memberAccessNoteAuthOtp": "mã OTP gửi về điện thoại",
+  "memberAccessKickerClub": "{club} · Phân quyền",
+  "@memberAccessKickerClub": {
+    "placeholders": {
+      "club": {
+        "type": "String"
+      }
+    }
+  },
+  "memberAccessRemove": "Mời khỏi CLB",
+  "memberAccessRemoveTitle": "Mời {name} khỏi CLB?",
+  "@memberAccessRemoveTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "memberAccessRemoveBody": "Thành viên sẽ mất quyền truy cập CLB ngay. Thao tác cần xác thực lại và được ghi vào nhật ký bảo mật.",
+  "memberAccessRemoveReasonHint": "Lý do (bắt buộc)",
+  "memberAccessRemoveBan": "Chặn tham gia lại",
+  "memberAccessRemoveBanSub": "Người này không thể gửi yêu cầu hoặc dùng mã mời của CLB",
+  "memberAccessRemovedToast": "Đã mời {name} khỏi CLB",
+  "@memberAccessRemovedToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "memberAccessRestrictedTitle": "Đang bị hạn chế quyền",
+  "memberAccessRestrictedSub": "Chi tiết công nợ sẽ hiện khi sổ quỹ CLB ra mắt",
+  "auditActionRoleGrant": "Cấp vai trò",
+  "auditActionRoleRevoke": "Thu hồi vai trò",
+  "auditActionScopeChange": "Thẩm quyền",
+  "auditActionMemberJoin": "Vào CLB",
+  "auditActionMemberLeave": "Rời CLB",
+  "auditActionMemberRemove": "Mời khỏi CLB",
+  "auditActionMemberBan": "Chặn thành viên",
+  "auditActionRequestApprove": "Duyệt yêu cầu",
+  "auditActionRequestReject": "Từ chối yêu cầu",
+  "auditActionInvitationSend": "Gửi lời mời",
+  "auditActionClubCreate": "Tạo CLB",
+  "auditActionClubUpdate": "Cập nhật CLB",
+  "auditActionInvite": "Mã mời",
+  "auditActionDenied": "Bị từ chối",
+  "auditActionOther": "Thay đổi",
+  "auditEventTitle": "{actor}: {action}",
+  "@auditEventTitle": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      },
+      "action": {
+        "type": "String"
+      }
+    }
+  },
+  "auditSystem": "Hệ thống",
+  "auditYesterday": "Hôm qua",
+  "auditLoadMore": "Xem bản ghi cũ hơn",
+  "auditStatLoaded": "sự kiện đã tải",
+  "auditBlockPrev": "Trước",
+  "auditBlockThis": "Bản này",
+  "auditBlockNext": "Tiếp",
+  "auditBlockPending": "đang chờ…",
+  "auditChainBroken": "Chuỗi bị đứt tại khối #{seq} — báo ngay cho Chủ nhiệm",
+  "@auditChainBroken": {
+    "placeholders": {
+      "seq": {
+        "type": "int"
+      }
+    }
+  },
+  "auditTargetClub": "CLB",
+  "auditActor": "Người thực hiện",
+  "auditTarget": "Đối tượng",
+  "auditReason": "Lý do: {reason}",
+  "@auditReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "auditNoDiff": "Không có trường nào thay đổi",
+  "auditAuthOtp": "Mã OTP qua SMS",
+  "auditAuthSession": "Phiên đăng nhập"
 }
