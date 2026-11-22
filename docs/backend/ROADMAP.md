@@ -26,18 +26,19 @@
 - [x] Xoá tài khoản: `GET /me/deletion-check`, `DELETE /me` (step-up) và job `account_purge`. *Chặn theo vai trò CLB* bổ sung ở Sprint 2.
 
 ## Sprint 2: CLB, phân quyền, mời (F03, F04 lõi, F10)
-- [ ] Migration 0005–0007 và 0011. Seed venue CANON.
-- [ ] Tạo CLB (kèm quỹ, policy, Chủ nhiệm, mã mời); CLB của tôi; tham gia (open / approval / invite_only); duyệt yêu cầu; rời CLB; đặt CLB chính.
-- [ ] `PermissionService` kèm cache, `require()`; gán và thu hồi vai trò (I-01, I-15).
-- [ ] `StepUpService` (OTP trước, sinh trắc học sau); `AuditService` có chuỗi hash.
-- [ ] Mời: tạo, tạo lại, huỷ mã; xem trước công khai; chấp nhận (nhánh vào CLB).
+- [x] Migration 0005–0007 và 0009 (mời). Seed venue CANON.
+- [x] Tạo CLB (policy, Chủ nhiệm, mã mời 7 ngày; *quỹ làm ở Sprint 4*); CLB của tôi; tham gia (open / approval / invite_only); duyệt / từ chối / rút yêu cầu; mời trực tiếp; rời CLB (huỷ đăng ký buổi sắp tới); mời ra / cấm (step-up); đặt CLB chính.
+- [x] `PermissionService` theo ma trận F04 §2.2, `require()`; gán và thu hồi vai trò (I-01, I-15) có If-Match + step-up. *Chưa:* cache Redis, ghi đè quyền (P1), chuyển giao Chủ nhiệm (P1).
+- [x] `StepUpService` (OTP; sinh trắc học sau); `AuditService` chuỗi hash bằng trigger, xem và xác minh chuỗi.
+- [x] Mời: tạo, tạo lại, huỷ mã; xem trước công khai (rate-limit); chấp nhận (vào CLB hoặc gửi yêu cầu).
 
 ## Sprint 3: Buổi giao lưu (F05)
-- [ ] Migration 0009 (FK nối sang các bảng quỹ để ở sprint 4 nếu quỹ chưa có).
-- [ ] Tạo, sửa, huỷ buổi; buổi lặp lại kèm job sinh buổi; lịch.
-- [ ] Đăng ký và hàng chờ (test đồng thời: 50 người giữ slot cùng lúc không vượt số slot); huỷ đăng ký và đôn hàng chờ; check-in.
-- [ ] Mời: chấp nhận (nhánh vào buổi); realtime kênh `session:{id}`.
-- [ ] Job: đóng đăng ký, nhắc lịch, đánh dấu vắng mặt.
+- [x] Migration 0008 (+ 0010 `changed_at`). *FK sang bảng quỹ thêm ở migration quỹ.*
+- [x] Tạo, sửa (If-Match), huỷ, kết thúc buổi; buổi lặp lại hằng tuần sinh trước 4 tuần + job sinh tiếp; lịch của tôi / của CLB.
+- [x] Đăng ký và hàng chờ (test đồng thời 24 người / 8 slot không vượt); huỷ đăng ký (luật 4 giờ, 24 giờ sau khi đổi giờ/sân) và đôn hàng chờ; check-in (thủ công, QR xoay 30 giây, vị trí); chi phí + xem trước tất toán.
+- [x] Mời: chấp nhận (nhánh vào buổi). *Chưa:* realtime kênh `session:{id}` (đang phát outbox event).
+- [x] Job: đóng đăng ký, chuyển ongoing/finished, đánh dấu vắng mặt, sinh buổi lặp, hết hạn mã.
+- [x] App Flutter: màn CLB, thành viên, vai trò, audit, lịch, chi tiết buổi, tạo buổi, mời buổi, tham gia bằng mã, quét QR, trang chủ, khám phá sân chạy bằng API thật (mock khi chưa đăng nhập).
 
 ## Sprint 4: Quỹ (F08 lõi), sprint quan trọng nhất
 - [ ] Migration 0008 cùng các trigger sổ quỹ. Property test bằng hypothesis: mọi chuỗi nghiệp vụ đều giữ Σ = 0.
