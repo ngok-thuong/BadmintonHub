@@ -62,6 +62,8 @@ flowchart LR
 | 0104 | `member_permission_overrides`, `club_ownership_transfers`, `audit_checkpoints` | |
 | 0105 | `user_blocks`, `reports`, `data_export_requests`, `badges` (kèm seed), `user_badges`, `leaderboard_snapshots` | |
 
+**Thứ tự đã hiện thực (22/11/2026):** 0001 extensions → 0002 hạ tầng → 0003 identity + profile (+ `step_up_challenges`) → 0004 rating → 0005 venues lõi → 0006 clubs → 0007 rbac + audit → **0008 sessions → 0009 invites**. Quỹ (thiết kế gốc là 0008) sẽ là **0010**, kèm `ALTER TABLE` thêm FK `fund_holds.session_id`, `expense_requests.session_id`; trận đấu là 0011 (thêm FK `rating_events.match_id`), thông báo là 0012.
+
 **Quy tắc viết migration:**
 - Viết tay và **review** file autogenerate, vì autogenerate không sinh được trigger, EXCLUDE hay partial index.
 - Mỗi migration phải có `downgrade()`, trừ những bước phá dữ liệu (ghi chú rõ trong file).
