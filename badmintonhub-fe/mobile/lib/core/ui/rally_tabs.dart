@@ -138,7 +138,11 @@ class _ClubTabBarState extends State<ClubTabBar> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) => _measure());
+    // Bundled fonts finish loading after the first frame → tab widths change; measure again then.
+    PaintingBinding.instance.systemFonts.addListener(_remeasure);
   }
+
+  void _remeasure() => WidgetsBinding.instance.addPostFrameCallback((_) => _measure());
 
   void _measure() {
     if (!mounted) return;
@@ -158,6 +162,7 @@ class _ClubTabBarState extends State<ClubTabBar> {
 
   @override
   void dispose() {
+    PaintingBinding.instance.systemFonts.removeListener(_remeasure);
     _scroll.dispose();
     super.dispose();
   }

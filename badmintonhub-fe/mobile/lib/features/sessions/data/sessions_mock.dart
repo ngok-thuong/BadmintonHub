@@ -204,7 +204,7 @@ final tonightActivityProvider = Provider<List<InviteActivity>>((ref) => [
 /// People who "scan" when the organiser taps "+1 đăng ký" (simulation).
 const inviteQueue = <(String, String, int, int)>[
   ('HĐ', 'Hồng Đào', 1262, 2),
-  ('HN', 'Hoàng Nam', 1305, 0),
+  ('HoN', 'Hoàng Nam', 1305, 0),
   ('TH', 'Thu Hà', 1350, 4),
   ('ĐT', 'Đức Thịnh', 1455, 0),
   ('GB', 'Gia Bảo', 1290, 2),

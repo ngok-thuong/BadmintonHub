@@ -25,7 +25,7 @@ const fillRoute = (route) => route
   .replace(/^\/sessions\/:id/, '/sessions/tonight').replace(/^\/matches\/:id/, '/matches/tonight-1')
   .replace(/^\/clubs\/:id/, '/clubs/smashers-q7').replace(/^\/venues\/:id/, '/venues/tan-phong')
   .replace(/^\/posts\/:id/, '/posts/p1').replace(/^\/players\/:id/, '/players/HN')
-  .replace(':mid', PARAMS.mid).replace(':aid', PARAMS.aid);
+  .replace(/:mid\/access$/, 'LN/access').replace(':mid', PARAMS.mid).replace(':aid', PARAMS.aid);
 
 const here = dirname(fileURLToPath(import.meta.url));
 const table = readFileSync(join(here, '../lib/core/router/ROUTES.md'), 'utf8')

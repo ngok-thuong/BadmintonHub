@@ -116,7 +116,7 @@ abstract final class AdminMock {
     'ln': AccessMember(key: 'ln', name: 'Lan Ngọc', initials: 'LN', tint: 4, role: AccessRole.treasurer, elo: 1395, tier: 'Vàng II', limit: 2000000),
     'mq': AccessMember(key: 'mq', name: 'Minh Quân', initials: 'MQ', tint: 3, role: AccessRole.member, elo: 1372, tier: 'Vàng II'),
     'vd': AccessMember(key: 'vd', name: 'Văn Đức', initials: 'VĐ', tint: 5, role: AccessRole.member, elo: 1338, tier: 'Vàng III'),
-    'hon': AccessMember(key: 'hon', name: 'Hoàng Nam', initials: 'HN', tint: 0, role: AccessRole.member, elo: 1305, tier: 'Vàng III'),
+    'hon': AccessMember(key: 'hon', name: 'Hoàng Nam', initials: 'HoN', tint: 0, role: AccessRole.member, elo: 1305, tier: 'Vàng III'),
     'hd': AccessMember(key: 'hd', name: 'Hồng Đào', initials: 'HĐ', tint: 2, role: AccessRole.member, elo: 1262, tier: 'Bạc I'),
     'qa': AccessMember(key: 'qa', name: 'Lê Quốc Anh', initials: 'QA', tint: 3, role: AccessRole.member, elo: 1240, tier: 'Bạc I', debt: 350000),
     'mt': AccessMember(key: 'mt', name: 'Lê Mai Trang', initials: 'MT', tint: 4, role: AccessRole.member, tier: 'Chưa có hạng', isNew: true),

@@ -64,6 +64,8 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
   Widget build(BuildContext context) {
     final top3 = _all.take(3).toList();
     final sections = <Widget>[
+      // `data-club-tabs` lives inside <main> → scrolls with the page.
+      ClubTabBar(active: ClubTab.ranking, clubId: widget.id, bleed: true),
       _SeasonHero(period: _period),
       RallySegmented<LbPeriod>(
         segments: {for (final p in LbPeriod.values) p: p.tab},
@@ -95,7 +97,8 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
               RallyIconButton(icon: Symbols.notifications_rounded, tooltip: 'Thông báo', badge: true, onPressed: () => context.push('/notifications')),
             ],
           ),
-          top: KeyedSubtree(key: _tabKey, child: ClubTabBar(active: ClubTab.ranking, clubId: widget.id)),
+          // Zero-height anchor under the header: the sticky "me" row pins right below it.
+          top: SizedBox(key: _tabKey, width: double.infinity, height: 0),
           children: [
             for (var i = 0; i < sections.length; i++)
               sections[i].animate(delay: AppMotion.stagger * i).fadeIn(duration: 500.ms, curve: AppMotion.easeOut).slideY(begin: .06, end: 0, duration: 600.ms, curve: AppMotion.easeOut),
