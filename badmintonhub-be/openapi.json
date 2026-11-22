@@ -7077,6 +7077,23 @@
             ],
             "title": "Club"
           },
+          "club_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Club Id"
+          },
+          "club_listed": {
+            "default": false,
+            "title": "Club Listed",
+            "type": "boolean"
+          },
           "club_monogram": {
             "anyOf": [
               {
@@ -7192,6 +7209,18 @@
               }
             ],
             "title": "Venue"
+          },
+          "venue_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Venue Id"
           },
           "waitlist_available": {
             "title": "Waitlist Available",

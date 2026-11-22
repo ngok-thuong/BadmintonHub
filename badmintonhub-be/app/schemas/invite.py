@@ -83,10 +83,14 @@ class SessionPreview(BaseModel):
     title: str
     club: str | None
     club_monogram: str | None
+    # Lets the app open /clubs/{id}/public (listed clubs only, BR-03-08) and /venues/{id}.
+    club_id: uuid.UUID | None = None
+    club_listed: bool = False
     start_at: datetime
     end_at: datetime
     occurrence_date: date | None
     venue: str | None
+    venue_id: uuid.UUID | None = None
     district_code: str | None
     audience: Audience
     status: str

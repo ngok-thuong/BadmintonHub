@@ -201,6 +201,10 @@ void main() {
 
     Future<AuthController> boot() async {
       final ctl = c.read(authControllerProvider.notifier);
+      // Session restore is async (secure storage + /me): wait for it instead of a fixed delay.
+      for (var i = 0; i < 200 && c.read(authControllerProvider).status == AuthStatus.unknown; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+      }
       await Future<void>.delayed(const Duration(milliseconds: 10));
       return ctl;
     }
