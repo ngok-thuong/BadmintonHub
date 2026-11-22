@@ -130,6 +130,12 @@ class MembershipService:
         was_primary = m.is_primary
         m.status, m.left_at, m.is_primary = status, now, False
         await self.db.flush()
+        # F03 UC-03-09: upcoming registrations in this club go away with the membership.
+        from app.services.sessions.registrations import RegistrationService
+
+        await RegistrationService(self.db).cancel_future_in_club(
+            m.club_id, m.user_id, f"member_{status}"
+        )
         if was_primary:
             nxt = await self.db.scalar(
                 select(ClubMember)

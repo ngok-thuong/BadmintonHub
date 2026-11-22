@@ -98,6 +98,8 @@ class Session(Timestamped, Base):
     expenses_confirmed_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
     settled_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
     settled_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    # Last time start/end/venue/courts changed: registered players may cancel free for 24 h.
+    changed_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
     version: Mapped[int] = mapped_column(Integer, default=1)
 
 

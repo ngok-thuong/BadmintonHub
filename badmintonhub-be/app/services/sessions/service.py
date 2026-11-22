@@ -772,8 +772,8 @@ class SessionService:
         await slots.promote(self.db, s, now)  # more capacity → fill from the waitlist
         await slots.refresh_status(self.db, s)
         if {"start_at", "end_at", "venue_id", "court_ids"} & ch.keys():
-            # UC-05-03 step 3 → F11 session_changed. TODO: the 24 h free-cancel window after
-            # this notice (BR-05-15) needs a ``sessions.changed_at`` column.
+            # UC-05-03 step 3 → F11 session_changed; opens the 24 h free-cancel window (BR-05-15).
+            s.changed_at = now
             publish(self.db, "session.changed", "session", s.id, {"fields": sorted(ch)})
         await AuditService(self.db).record(
             club_id_of(s),

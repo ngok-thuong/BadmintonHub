@@ -38,6 +38,9 @@ GEO_MAX_ACCURACY_M = 100
 Order = Literal["session", "invite"]
 
 
+CHANGED_GRACE = timedelta(hours=24)
+
+
 @dataclass
 class RegisterResult:
     registration: SessionRegistration
@@ -324,6 +327,8 @@ class RegistrationService:
             free = now <= free_until
             if not free and reg.promoted_at is not None and reg.promoted_at > free_until:
                 free = now <= reg.promoted_at + PROMOTED_GRACE
+            if not free and s.changed_at is not None:
+                free = now <= s.changed_at + CHANGED_GRACE  # BR-05-15: time/venue changed
         reg.status, reg.cancelled_at, reg.cancelled_by = "cancelled", now, user_id
         reg.cancel_fee_waived, reg.waitlist_pos = free, None
         await self.db.flush()
@@ -342,6 +347,62 @@ class RegistrationService:
             {"registration_id": str(reg.id), "user_id": str(user_id), "status": "cancelled"},
         )
         return reg
+
+    async def cancel_future_in_club(
+        self, club_id: uuid.UUID, user_id: uuid.UUID, reason: str
+    ) -> int:
+        """Leaving / being removed from a club drops the member's upcoming registrations in
+        that club (F03 UC-03-09). Not the member's choice → never charged
+        (``cancel_fee_waived``); freed slots go to the waitlist."""
+        now = utcnow()
+        session_ids = list(
+            (
+                await self.db.scalars(
+                    select(Session.id)
+                    .join(SessionRegistration, SessionRegistration.session_id == Session.id)
+                    .where(
+                        Session.club_id == club_id,
+                        Session.start_at > now,
+                        Session.status.in_(("draft", "open", "full", "closed")),
+                        SessionRegistration.user_id == user_id,
+                        SessionRegistration.status.in_(
+                            ("registered", "waitlisted", "pending_approval")
+                        ),
+                    )
+                    .order_by(Session.start_at)
+                )
+            ).all()
+        )
+        for sid in session_ids:
+            s = await self._lock(sid)
+            reg = await self.db.scalar(
+                select(SessionRegistration).where(
+                    SessionRegistration.session_id == s.id,
+                    SessionRegistration.user_id == user_id,
+                    SessionRegistration.status.in_(
+                        ("registered", "waitlisted", "pending_approval")
+                    ),
+                )
+            )
+            if reg is None:
+                continue
+            held = reg.status == "registered"
+            reg.status, reg.cancelled_at, reg.cancel_reason = "cancelled", now, reason
+            reg.cancel_fee_waived, reg.waitlist_pos = True, None
+            await self.db.flush()
+            if held:
+                await slots.promote(self.db, s, now)
+            else:
+                await slots.compact_waitlist(self.db, s.id)
+            await slots.refresh_status(self.db, s)
+            publish(
+                self.db,
+                "session.registration.changed",
+                "session",
+                s.id,
+                {"registration_id": str(reg.id), "user_id": str(user_id), "status": "cancelled"},
+            )
+        return len(session_ids)
 
     # ------------------------------------------------------------ BCM roster
     async def _admin(self, session_id: uuid.UUID, user_id: uuid.UUID, key: str) -> Session:
