@@ -8,6 +8,7 @@ from arq.connections import RedisSettings
 from app.core.config import settings
 from app.core.db import SessionLocal
 from app.core.logging import configure_logging
+from app.workers.jobs import fund as fund_jobs
 from app.workers.jobs.accounts import purge_deleted_accounts
 from app.workers.jobs.fund_payments import expire_payment_intents, retry_bank_reconcile
 from app.workers.jobs.platform import purge, relay_outbox
@@ -63,6 +64,26 @@ async def bank_reconcile_retry(ctx: dict[str, Any]) -> dict[str, int]:
     return await retry_bank_reconcile(SessionLocal)
 
 
+async def dues_generate(ctx: dict[str, Any]) -> int:
+    return await fund_jobs.dues_generate(SessionLocal)
+
+
+async def debt_evaluate_standing(ctx: dict[str, Any]) -> int:
+    return await fund_jobs.debt_evaluate_standing(SessionLocal)
+
+
+async def debt_auto_remind(ctx: dict[str, Any]) -> int:
+    return await fund_jobs.debt_auto_remind(SessionLocal)
+
+
+async def grace_expire(ctx: dict[str, Any]) -> int:
+    return await fund_jobs.grace_expire(SessionLocal)
+
+
+async def expense_ttl(ctx: dict[str, Any]) -> dict[str, int]:
+    return await fund_jobs.expense_ttl(SessionLocal)
+
+
 async def startup(ctx: dict[str, Any]) -> None:
     configure_logging(json=settings.log_json)
 
@@ -79,6 +100,11 @@ class WorkerSettings:
         invite_expire,
         payment_intent_expire,
         bank_reconcile_retry,
+        dues_generate,
+        debt_evaluate_standing,
+        debt_auto_remind,
+        grace_expire,
+        expense_ttl,
     ]
     cron_jobs = [
         cron(outbox_relay, second=set(range(0, 60, 2)), run_at_startup=True, unique=True),
@@ -93,6 +119,12 @@ class WorkerSettings:
         # F08 BR-08-09 / UC-08-03 E2: every minute.
         cron(payment_intent_expire, second={5}, unique=True),
         cron(bank_reconcile_retry, second={35}, unique=True),
+        # Fund (F08). VN = UTC+7: 00:05 VN = 17:05 UTC, 00:10 VN = 17:10 UTC.
+        cron(dues_generate, hour={17}, minute={5}, second={20}, unique=True),
+        cron(debt_evaluate_standing, hour={17}, minute={10}, unique=True),
+        cron(debt_auto_remind, hour={2}, minute={0}, unique=True),  # 09:00 VN
+        cron(grace_expire, minute=set(range(1, 60, 5)), second={10}, unique=True),
+        cron(expense_ttl, hour={18}, minute={0}, unique=True),  # 01:00 VN
     ]
     on_startup = startup
     redis_settings = RedisSettings.from_dsn(settings.redis_url)

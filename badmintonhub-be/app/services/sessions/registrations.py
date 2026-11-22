@@ -7,7 +7,7 @@ import time as _time
 import uuid
 from collections.abc import Mapping
 from dataclasses import dataclass
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime, time, timedelta
 from typing import Literal
 
 from geoalchemy2 import Geography
@@ -18,7 +18,16 @@ from app.core.config import settings
 from app.core.db import utcnow
 from app.core.errors import AppError
 from app.core.events import publish
-from app.models import ClubMember, Invite, Session, SessionRegistration, User, Venue
+from app.models import (
+    ClubMember,
+    Fund,
+    GracePeriod,
+    Invite,
+    Session,
+    SessionRegistration,
+    User,
+    Venue,
+)
 from app.schemas.session import CheckInQrOut, RegistrationOut
 from app.services.rating.service import RatingService
 from app.services.rbac.audit import AuditActor, AuditService
@@ -27,6 +36,8 @@ from app.services.sessions import slots
 from app.services.sessions.rules import (
     CHECKIN_OPENS_BEFORE,
     PROMOTED_GRACE,
+    VN_TZ,
+    local_date,
 )
 from app.services.sessions.service import SessionService, club_id_of, eff_status
 from app.services.sessions.views import registration_outs
@@ -39,6 +50,7 @@ Order = Literal["session", "invite"]
 
 
 CHANGED_GRACE = timedelta(hours=24)
+GRACE_WEEKLY_SESSIONS = 2  # F08 BR-08-38: during a debt grace, 2 sessions per ISO week
 
 
 @dataclass
@@ -202,6 +214,8 @@ class RegistrationService:
         else:
             await check_elo()
             check_standing()
+        if not admin and not is_guest and target is not None:
+            await self._check_grace_week(s, target)
         # (6) duplicates
         if target is not None:
             dup = await self.db.scalar(
@@ -275,6 +289,46 @@ class RegistrationService:
             },
         )
         return RegisterResult(reg, True)
+
+    async def _check_grace_week(self, s: Session, user_id: uuid.UUID) -> None:
+        """F08 BR-08-38: a member on an active grace registers for at most 2 sessions of the
+        club per ISO week (Monday–Sunday, VN time) of the session's start."""
+        if s.club_id is None:
+            return
+        grace = await self.db.scalar(
+            select(GracePeriod.id)
+            .join(Fund, Fund.id == GracePeriod.fund_id)
+            .where(
+                Fund.club_id == s.club_id,
+                GracePeriod.user_id == user_id,
+                GracePeriod.status == "active",
+            )
+        )
+        if grace is None:
+            return
+        day = local_date(s.start_at)
+        start = datetime.combine(day - timedelta(days=day.weekday()), time(0), VN_TZ)
+        n = await self.db.scalar(
+            select(func.count())
+            .select_from(SessionRegistration)
+            .join(Session, Session.id == SessionRegistration.session_id)
+            .where(
+                Session.club_id == s.club_id,
+                Session.id != s.id,
+                Session.status != "cancelled",
+                Session.start_at >= start,
+                Session.start_at < start + timedelta(days=7),
+                SessionRegistration.user_id == user_id,
+                SessionRegistration.status != "cancelled",
+            )
+        )
+        if (n or 0) >= GRACE_WEEKLY_SESSIONS:
+            raise AppError(
+                409,
+                "GRACE_WEEKLY_LIMIT",
+                "Trong thời gian ân hạn, bạn chỉ đăng ký tối đa 2 buổi mỗi tuần.",
+                {"limit": GRACE_WEEKLY_SESSIONS, "grace_id": str(grace)},
+            )
 
     @staticmethod
     def _full(s: Session, *, waitlist: bool) -> AppError:

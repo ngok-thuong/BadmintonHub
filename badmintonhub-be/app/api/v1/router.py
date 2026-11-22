@@ -5,6 +5,8 @@ from app.api.v1.endpoints import (
     catalog,
     clubs,
     fund,
+    fund_debt,
+    fund_expense,
     fund_payments,
     health,
     invites,
@@ -31,3 +33,5 @@ api_router.include_router(invites.router)
 # Sprint 4: club fund (F08) and session settlement (F05 UC-05-10)
 api_router.include_router(fund.router)
 api_router.include_router(fund_payments.router)
+api_router.include_router(fund_expense.router)
+api_router.include_router(fund_debt.router)
