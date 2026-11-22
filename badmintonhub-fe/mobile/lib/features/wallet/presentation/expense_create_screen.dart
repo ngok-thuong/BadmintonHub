@@ -1,16 +1,25 @@
 // Tạo yêu cầu chi — mirrors prototype/pages/wallet/expense-create.html (route /clubs/:id/fund/expenses/new).
+// Signed in: POST /funds/{fid}/expense-requests (draft or submit, Idempotency-Key), PATCH + /submit for a saved
+// draft; after sending, the approver flow comes from GET /expense-requests/{id}. Threshold from the finance
+// policy. Signed out: the CANON preview (#EXP-1042).
 import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../../core/mock/canon.dart';
 import '../../../core/mock/providers.dart';
 import '../../../core/ui/ui.dart';
+import '../../club/data/club_providers.dart' show clubDetailProvider, clubLiveModeProvider;
+import '../data/fund_api.dart';
+import '../data/fund_models.dart';
+import '../data/fund_providers.dart';
 import '../data/money_words.dart';
 import 'widgets/amount_keypad.dart';
+import 'widgets/fund_common.dart';
 import 'widgets/wallet_bits.dart';
 import '../../../l10n/l10n.dart';
 
@@ -23,14 +32,25 @@ class ExpenseCreateScreen extends ConsumerStatefulWidget {
 }
 
 class _ExpenseCreateScreenState extends ConsumerState<ExpenseCreateScreen> {
-  int _amount = 1240000;
+  late final bool _live = ref.read(clubLiveModeProvider) == true;
+  late int _amount = _live ? 0 : 1240000;
   int _pop = 0;
   String _cat = 'shuttle';
   int _catPop = 0;
   bool _linkSession = false;
   String _payee = 'shop';
-  final _title = TextEditingController(text: 'Mua 2 hộp cầu Yonex AS40');
-  final _note = TextEditingController(text: 'Cầu dùng cho các buổi giao lưu cuối tháng 11 và đầu tháng 12. Giá 620.000 ₫/hộp tại VNB Sports Q7.');
+  late final _title = TextEditingController(text: _live ? '' : 'Mua 2 hộp cầu Yonex AS40');
+  late final _note = TextEditingController(
+    text: _live ? '' : 'Cầu dùng cho các buổi giao lưu cuối tháng 11 và đầu tháng 12. Giá 620.000 ₫/hộp tại VNB Sports Q7.',
+  );
+  // live: beneficiary for "Chuyển cho bên bán" (BeneficiaryIn), saved draft id, one Idempotency-Key per create.
+  final _payeeName = TextEditingController();
+  final _payeeAccount = TextEditingController();
+  String _payeeBank = fundBanks[1].$1;
+  String? _draftId;
+  String _idemKey = newFundKey();
+  String? _receiptId;
+  bool _saving = false;
   int _titleShake = 0;
   // receipt: null = none, 0..1 = uploading, >1 = attached
   double? _upload;
@@ -42,11 +62,15 @@ class _ExpenseCreateScreenState extends ConsumerState<ExpenseCreateScreen> {
   void dispose() {
     _title.dispose();
     _note.dispose();
+    _payeeName.dispose();
+    _payeeAccount.dispose();
     _uploadTimer?.cancel();
     super.dispose();
   }
 
-  bool get _dual => _amount >= Canon.dualApprovalThreshold;
+  int get _threshold =>
+      _live ? ref.read(financePolicyProvider(widget.id)).value?.dualApprovalThreshold ?? Canon.dualApprovalThreshold : Canon.dualApprovalThreshold;
+  bool get _dual => _amount >= _threshold;
 
   void _add(int v) => setState(() {
     _amount = (_amount + v).clamp(0, 999999999);
@@ -60,20 +84,118 @@ class _ExpenseCreateScreenState extends ConsumerState<ExpenseCreateScreen> {
       if (!mounted) return t.cancel();
       p = math.min(1, p + .09 + _rnd.nextDouble() * .14); // like the prototype: +9…23% per tick
       setState(() => _upload = p >= 1 ? 2 : p);
-      if (p >= 1) t.cancel();
+      if (p >= 1) {
+        t.cancel();
+        // TODO(media): upload the picked image once the media service (F14) exists; the id is client-generated for now.
+        if (_live) _receiptId ??= const Uuid().v4();
+      }
     });
   }
 
-  Future<void> _submit() async {
+  ExpenseDraft get _draft => ExpenseDraft(
+    title: _title.text,
+    amount: _amount,
+    category: _cat,
+    description: _note.text,
+    payoutMode: _payee == 'shop' ? 'direct_payee' : 'reimburse',
+    beneficiaryName: _payee == 'shop' ? _payeeName.text : null,
+    beneficiaryBankCode: _payee == 'shop' ? _payeeBank : null,
+    beneficiaryAccountNo: _payee == 'shop' ? _payeeAccount.text : null,
+    receiptMediaIds: [?_receiptId],
+  );
+
+  bool _validate() {
     if (_title.text.trim().isEmpty) {
       setState(() => _titleShake++);
       showRallyToast(context, context.l10n.expenseCreateTitleRequired, icon: Symbols.edit_rounded);
-      return;
+      return false;
     }
+    if (_live && _payee == 'shop' && !_draft.hasBeneficiary) {
+      showRallyToast(context, context.l10n.fundExpensePayeeRequired, icon: Symbols.storefront_rounded);
+      return false;
+    }
+    return true;
+  }
+
+  Future<void> _saveLive({required bool submit}) async {
+    if (!_validate() || _saving) return;
+    setState(() {
+      _saving = true;
+      if (submit) _sending = true;
+    });
+    try {
+      final e = await ref.read(fundActionsProvider).saveExpense(widget.id, _draft, draftId: _draftId, submit: submit, idempotencyKey: _idemKey);
+      if (!mounted) return;
+      _draftId = e.status == 'draft' ? e.id : null;
+      _idemKey = newFundKey();
+      if (!submit) {
+        showRallyToast(context, context.l10n.fundExpenseDraftSaved(e.label), icon: Symbols.bookmark_rounded);
+        return;
+      }
+      await _showSent(e);
+      if (mounted) context.go('/clubs/${widget.id}/fund/approvals');
+    } catch (err) {
+      if (mounted) showFundError(context, err);
+    } finally {
+      if (mounted) {
+        setState(() {
+          _saving = false;
+          _sending = false;
+        });
+      }
+    }
+  }
+
+  /// After sending: who has to approve, from the detail endpoint (approver_flow).
+  Future<void> _showSent(Expense sent) async {
+    var e = sent;
+    try {
+      e = await ref.read(fundRepositoryProvider).expense(sent.id);
+    } catch (_) {
+      // The create response already carries the flow; the re-read only refreshes it.
+    }
+    if (!mounted) return;
+    final l = context.l10n;
+    await showRallySheet<void>(
+      context,
+      title: l.fundExpenseSentTitle(e.label),
+      subtitle: l.fundExpenseSentSub(fmtMoney(e.amount), e.requiredApprovals),
+      child: Builder(
+        builder: (ctx) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(l.expenseCreateFlow, style: AppText.micro.copyWith(letterSpacing: .84)),
+            const SizedBox(height: 4),
+            if (e.approverFlow.isEmpty)
+              Text(l.fundExpenseFlowUnknown, style: AppText.small)
+            else
+              for (final (i, a) in e.approverFlow.indexed)
+                RallyListRow(
+                  divider: i > 0,
+                  leading: RallyAvatar(initials: fundInitials(a.name), tint: fundTint(a.userId), size: AvatarSize.sm),
+                  title: a.name,
+                  subtitle: fundRoleLabel(a.role),
+                  trailing: RallyChip(label: l.approvalsWaiting, tone: ChipTone.gold),
+                ),
+            const SizedBox(height: 16),
+            RallyButton(label: l.fundExpenseOpenApprovals, icon: Symbols.fact_check_rounded, expand: true, onPressed: () => Navigator.pop(ctx)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _submit() async {
+    if (_live) return _saveLive(submit: true);
+    if (!_validate()) return;
     setState(() => _sending = true);
     await Future<void>.delayed(const Duration(milliseconds: 600));
     if (!mounted) return;
-    showRallyToast(context, _dual ? context.l10n.expenseCreateSentDual('Lan Ngọc', 'Minh Hoàng') : context.l10n.expenseCreateSentSingle('EXP-1042', 'Lan Ngọc'), icon: Symbols.send_rounded);
+    showRallyToast(
+      context,
+      _dual ? context.l10n.expenseCreateSentDual('Lan Ngọc', 'Minh Hoàng') : context.l10n.expenseCreateSentSingle('EXP-1042', 'Lan Ngọc'),
+      icon: Symbols.send_rounded,
+    );
     await Future<void>.delayed(const Duration(milliseconds: 1100));
     if (mounted) context.go('/clubs/${widget.id}/fund/approvals');
   }
@@ -87,18 +209,37 @@ class _ExpenseCreateScreenState extends ConsumerState<ExpenseCreateScreen> {
   @override
   Widget build(BuildContext context) {
     final members = ref.watch(membersProvider);
-    final me = ref.watch(meProvider);
-    final treasurer = members.firstWhere((p) => p.role == ClubRole.treasurer);
-    final chairman = members.firstWhere((p) => p.role == ClubRole.chairman);
-    final sections = <Widget>[_fundMini(), _amountCard(treasurer, chairman), _categories(), _details(), _payeeCard(me), _receipt(), _route(me, treasurer, chairman)];
+    final myName = ref.watch(fundMeNameProvider) ?? '';
+    final me = _live ? Player(id: 'me', name: myName, initials: fundInitials(myName), isMe: true) : ref.watch(meProvider);
+    // Live: approvers are only known after sending (approver_flow); before that the card shows the roles.
+    final treasurer = _live
+        ? Player(id: 'tq', name: context.l10n.approvalsRoleTreasurer, initials: 'TQ', tint: 1)
+        : members.firstWhere((p) => p.role == ClubRole.treasurer);
+    final chairman = _live
+        ? Player(id: 'cn', name: context.l10n.sessionDetailChairman, initials: 'CN', tint: 3)
+        : members.firstWhere((p) => p.role == ClubRole.chairman);
+    if (_live) ref.watch(financePolicyProvider(widget.id));
+    final clubName = _live ? ref.watch(clubDetailProvider(widget.id)).value?.name ?? '' : Canon.smashers.name;
+    final sections = <Widget>[
+      _fundMini(),
+      _amountCard(treasurer, chairman),
+      _categories(),
+      _details(),
+      _payeeCard(me),
+      _receipt(),
+      _route(me, treasurer, chairman),
+    ];
     return RallyPage(
-      appBar: RallyAppBar(kicker: context.l10n.approvalsKicker(Canon.smashers.name), title: context.l10n.expenseCreateTitle, showBack: true),
+      appBar: RallyAppBar(kicker: context.l10n.approvalsKicker(clubName), title: context.l10n.expenseCreateTitle, showBack: true),
       bottomBar: ActionBar(
         children: [
           RallyButton(
             label: context.l10n.expenseCreateSaveDraft,
             variant: ButtonVariant.ghost,
-            onPressed: () => showRallyToast(context, context.l10n.expenseCreateDraftSaved, icon: Symbols.bookmark_rounded),
+            loading: _saving && !_sending,
+            onPressed: _live
+                ? (_amount > 0 && !_saving ? () => _saveLive(submit: false) : null)
+                : () => showRallyToast(context, context.l10n.expenseCreateDraftSaved, icon: Symbols.bookmark_rounded),
           ),
           Expanded(
             child: RallyButton(
@@ -115,32 +256,40 @@ class _ExpenseCreateScreenState extends ConsumerState<ExpenseCreateScreen> {
     );
   }
 
-  Widget _fundMini() => RallyHeroCard(
-    padding: const EdgeInsets.all(16),
-    child: Row(
-      children: [
-        IconTile(icon: Symbols.account_balance_rounded, bg: AppColors.lime400.withValues(alpha: .14), fg: AppColors.lime400, filled: true),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                context.l10n.expenseCreateAvailableBank(Canon.bankMasked),
-                style: AppText.small.copyWith(fontSize: 11, fontWeight: FontWeight.w600, color: Colors.white60),
-              ),
-              CountUpText(
-                value: Canon.fundAvailable,
-                money: true,
-                style: AppText.num(20, color: AppColors.lime400),
-              ),
-            ],
+  FundOverview? get _fund => _live ? ref.watch(fundOverviewProvider(widget.id)).value : null;
+
+  Widget _fundMini() {
+    final f = _fund;
+    final available = _live ? f?.available ?? 0 : Canon.fundAvailable;
+    final held = _live ? f?.held ?? 0 : Canon.fundHeld;
+    final bank = _live ? f?.bank?.masked ?? '' : Canon.bankMasked;
+    return RallyHeroCard(
+      padding: const EdgeInsets.all(16),
+      child: Row(
+        children: [
+          IconTile(icon: Symbols.account_balance_rounded, bg: AppColors.lime400.withValues(alpha: .14), fg: AppColors.lime400, filled: true),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  context.l10n.expenseCreateAvailableBank(bank),
+                  style: AppText.small.copyWith(fontSize: 11, fontWeight: FontWeight.w600, color: Colors.white60),
+                ),
+                CountUpText(
+                  value: available,
+                  money: true,
+                  style: AppText.num(20, color: AppColors.lime400),
+                ),
+              ],
+            ),
           ),
-        ),
-        RallyChip(label: context.l10n.expenseCreateHeld(fmtInt(Canon.fundHeld)), tone: ChipTone.glass),
-      ],
-    ),
-  );
+          RallyChip(label: context.l10n.expenseCreateHeld(fmtInt(held)), tone: ChipTone.glass),
+        ],
+      ),
+    );
+  }
 
   Widget _amountCard(Player treasurer, Player chairman) => RallyCard(
     padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
@@ -223,7 +372,7 @@ class _ExpenseCreateScreenState extends ConsumerState<ExpenseCreateScreen> {
                                 TextSpan(
                                   style: AppText.small.copyWith(color: AppColors.ink700, height: 17 / 12),
                                   children: [
-                                    TextSpan(text: context.l10n.expenseCreateDualPrefix('2.000.000 ₫')),
+                                    TextSpan(text: context.l10n.expenseCreateDualPrefix(fmtMoney(_threshold))),
                                     TextSpan(
                                       text: context.l10n.expenseCreateDualTreasurer(treasurer.name),
                                       style: const TextStyle(fontWeight: FontWeight.w700),
@@ -245,7 +394,7 @@ class _ExpenseCreateScreenState extends ConsumerState<ExpenseCreateScreen> {
                   ).animate().moveX(begin: -24, end: 0, duration: 500.ms, curve: AppMotion.spring).fadeIn(duration: 350.ms),
                 ),
         ),
-        if (_amount > Canon.fundAvailable)
+        if (_amount > (_live ? _fund?.available ?? 1 << 40 : Canon.fundAvailable))
           Padding(
             padding: const EdgeInsets.only(top: 8),
             child: Row(
@@ -268,11 +417,11 @@ class _ExpenseCreateScreenState extends ConsumerState<ExpenseCreateScreen> {
   Widget _categories() {
     const cats = [('court', Symbols.stadium_rounded), ('shuttle', null), ('water', Symbols.water_full_rounded), ('other', Symbols.more_horiz_rounded)];
     String catLabel(String c) => switch (c) {
-          'court' => context.l10n.expenseCreateCatCourt,
-          'shuttle' => context.l10n.expenseCreateCatShuttle,
-          'water' => context.l10n.expenseCreateCatWater,
-          _ => context.l10n.commonOther,
-        };
+      'court' => context.l10n.expenseCreateCatCourt,
+      'shuttle' => context.l10n.expenseCreateCatShuttle,
+      'water' => context.l10n.expenseCreateCatWater,
+      _ => context.l10n.commonOther,
+    };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -303,7 +452,9 @@ class _ExpenseCreateScreenState extends ConsumerState<ExpenseCreateScreen> {
                           color: _cat == c.$1 ? AppColors.ink900 : AppColors.surface,
                           borderRadius: BorderRadius.circular(16),
                           border: _cat == c.$1 ? null : Border.all(color: AppColors.line, width: 1.5),
-                          boxShadow: _cat == c.$1 ? const [BoxShadow(color: Color(0x990B1026), blurRadius: 22, spreadRadius: -12, offset: Offset(0, 10))] : null,
+                          boxShadow: _cat == c.$1
+                              ? const [BoxShadow(color: Color(0x990B1026), blurRadius: 22, spreadRadius: -12, offset: Offset(0, 10))]
+                              : null,
                         ),
                         child: Column(
                           children: [
@@ -356,18 +507,34 @@ class _ExpenseCreateScreenState extends ConsumerState<ExpenseCreateScreen> {
           ),
         ),
         FocusRing(
-          child: TextField(controller: _note, maxLength: 200, buildCounter: _noCounter, minLines: 3, maxLines: 6, style: WalletInput.text, decoration: WalletInput.area()),
+          child: TextField(
+            controller: _note,
+            maxLength: 200,
+            buildCounter: _noCounter,
+            minLines: 3,
+            maxLines: 6,
+            style: WalletInput.text,
+            decoration: WalletInput.area(),
+          ),
         ),
-        const SizedBox(height: 16),
-        _label(context.l10n.expenseCreateFieldSession, Text(context.l10n.expenseCreateFieldSessionHint)),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            RallyChoiceChip(label: context.l10n.expenseCreateNoSession, selected: !_linkSession, onTap: () => setState(() => _linkSession = false)),
-            RallyChoiceChip(label: context.l10n.expenseCreateSessionChip('Thứ 5', '19/11'), icon: Symbols.event_rounded, selected: _linkSession, onTap: () => setState(() => _linkSession = true)),
-          ],
-        ),
+        // Live: linking a session needs a session picker (not built yet), so only the preview shows the chips.
+        if (!_live) ...[
+          const SizedBox(height: 16),
+          _label(context.l10n.expenseCreateFieldSession, Text(context.l10n.expenseCreateFieldSessionHint)),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              RallyChoiceChip(label: context.l10n.expenseCreateNoSession, selected: !_linkSession, onTap: () => setState(() => _linkSession = false)),
+              RallyChoiceChip(
+                label: context.l10n.expenseCreateSessionChip('Thứ 5', '19/11'),
+                icon: Symbols.event_rounded,
+                selected: _linkSession,
+                onTap: () => setState(() => _linkSession = true),
+              ),
+            ],
+          ),
+        ],
       ],
     ),
   );
@@ -378,46 +545,122 @@ class _ExpenseCreateScreenState extends ConsumerState<ExpenseCreateScreen> {
     child: Column(
       children: [
         SectionHeader(title: context.l10n.expenseCreatePayee, icon: Symbols.payments_rounded),
-        RallySegmented<String>(segments: {'shop': context.l10n.expenseCreatePayeeShop, 'me': context.l10n.expenseCreatePayeeMe}, value: _payee, onChanged: (v) => setState(() => _payee = v)),
+        RallySegmented<String>(
+          segments: {'shop': context.l10n.expenseCreatePayeeShop, 'me': context.l10n.expenseCreatePayeeMe},
+          value: _payee,
+          onChanged: (v) => setState(() => _payee = v),
+        ),
         const SizedBox(height: 12),
-        AnimatedSwitcher(
-          duration: AppMotion.fast,
-          child: RallyCard(
-            key: ValueKey(_payee),
-            tone: CardTone.soft,
-            child: Row(
-              children: [
-                if (_payee == 'shop') const IconTile(icon: Symbols.storefront_rounded, bg: Colors.white, fg: Color(0xFF0E8C6B)) else RallyAvatar(initials: me.initials, me: true),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(_payee == 'shop' ? 'VNB Sports Q7' : context.l10n.expenseCreatePayeeMeName(me.name), style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w700)),
-                      Text.rich(
-                        TextSpan(
-                          style: AppText.small,
-                          children: [
-                            TextSpan(text: _payee == 'shop' ? 'Vietcombank ' : 'Techcombank '),
-                            TextSpan(
-                              text: _payee == 'shop' ? '•••• 3391' : '•••• 5520',
-                              style: AppText.num(12, color: AppColors.muted, weight: FontWeight.w500),
-                            ),
-                            TextSpan(text: _payee == 'shop' ? context.l10n.expenseCreateShopVerified : context.l10n.expenseCreatePrepaid),
-                          ],
+        if (_live)
+          _livePayee(me)
+        else
+          AnimatedSwitcher(
+            duration: AppMotion.fast,
+            child: RallyCard(
+              key: ValueKey(_payee),
+              tone: CardTone.soft,
+              child: Row(
+                children: [
+                  if (_payee == 'shop')
+                    const IconTile(icon: Symbols.storefront_rounded, bg: Colors.white, fg: Color(0xFF0E8C6B))
+                  else
+                    RallyAvatar(initials: me.initials, me: true),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          _payee == 'shop' ? 'VNB Sports Q7' : context.l10n.expenseCreatePayeeMeName(me.name),
+                          style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w700),
                         ),
-                      ),
-                    ],
+                        Text.rich(
+                          TextSpan(
+                            style: AppText.small,
+                            children: [
+                              TextSpan(text: _payee == 'shop' ? 'Vietcombank ' : 'Techcombank '),
+                              TextSpan(
+                                text: _payee == 'shop' ? '•••• 3391' : '•••• 5520',
+                                style: AppText.num(12, color: AppColors.muted, weight: FontWeight.w500),
+                              ),
+                              TextSpan(text: _payee == 'shop' ? context.l10n.expenseCreateShopVerified : context.l10n.expenseCreatePrepaid),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-                const Icon(Symbols.verified_rounded, fill: 1, color: AppColors.court600),
-              ],
+                  const Icon(Symbols.verified_rounded, fill: 1, color: AppColors.court600),
+                ],
+              ),
             ),
           ),
-        ),
       ],
     ),
   );
+
+  /// Live payee: shop → name + bank + account (BeneficiaryIn); me → reimburse to the requester.
+  Widget _livePayee(Player me) {
+    final l = context.l10n;
+    if (_payee == 'me') {
+      return RallyCard(
+        tone: CardTone.soft,
+        child: Row(
+          children: [
+            RallyAvatar(initials: me.initials, me: true),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l.expenseCreatePayeeMeName(me.name), style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w700)),
+                  Text(l.fundExpenseReimburseNote, style: AppText.small),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        FieldLabel(l.fundExpensePayeeName),
+        FocusRing(
+          child: TextField(
+            key: const ValueKey('expense-payee-name'),
+            controller: _payeeName,
+            style: WalletInput.text,
+            decoration: InputDecoration(hintText: l.fundExpensePayeeNameHint),
+          ),
+        ),
+        const SizedBox(height: 12),
+        FieldLabel(l.topupBank),
+        DropdownButtonFormField<String>(
+          initialValue: _payeeBank,
+          items: [
+            for (final b in fundBanks)
+              DropdownMenuItem(
+                value: b.$1,
+                child: Text(b.$2, style: WalletInput.text),
+              ),
+          ],
+          onChanged: (v) => setState(() => _payeeBank = v ?? _payeeBank),
+        ),
+        const SizedBox(height: 12),
+        FieldLabel(l.topupAccountNo),
+        FocusRing(
+          child: TextField(
+            key: const ValueKey('expense-payee-account'),
+            controller: _payeeAccount,
+            keyboardType: TextInputType.number,
+            style: AppText.num(16),
+            decoration: InputDecoration(hintText: l.fundLinkBankNoHint),
+          ),
+        ),
+      ],
+    );
+  }
 
   Widget _receipt() {
     final up = _upload;
@@ -496,7 +739,10 @@ class _ExpenseCreateScreenState extends ConsumerState<ExpenseCreateScreen> {
                   tooltip: context.l10n.expenseCreateRemovePhoto,
                   onPressed: () {
                     _uploadTimer?.cancel();
-                    setState(() => _upload = null);
+                    setState(() {
+                      _upload = null;
+                      _receiptId = null;
+                    });
                   },
                   icon: const Icon(Symbols.delete_rounded, size: 18, color: AppColors.muted),
                 ),
@@ -556,9 +802,9 @@ class _ExpenseCreateScreenState extends ConsumerState<ExpenseCreateScreen> {
             TextSpan(
               style: AppText.small.copyWith(height: 17 / 12),
               children: [
-                TextSpan(text: context.l10n.expenseCreateFlowNote('VietinBank')),
+                TextSpan(text: context.l10n.expenseCreateFlowNote(_live ? _fund?.bank?.label ?? '' : 'VietinBank')),
                 TextSpan(
-                  text: '•••• 8012',
+                  text: _live ? _fund?.bank?.accountMasked ?? '' : '•••• 8012',
                   style: AppText.num(12, color: AppColors.muted, weight: FontWeight.w500),
                 ),
                 TextSpan(text: context.l10n.expenseCreateFlowNoteSuffix),

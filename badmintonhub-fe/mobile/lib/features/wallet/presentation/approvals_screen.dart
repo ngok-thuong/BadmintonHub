@@ -1,4 +1,7 @@
 // Trung tâm phê duyệt — mirrors prototype/pages/wallet/approvals.html (route /clubs/:id/fund/approvals).
+// Signed in → [LiveApprovals] (approvals_live.dart): GET /funds/{fid}/expense-requests per tab, approve with the
+// OTP step-up (`expense.approve:<id>`), reject with a reason code, mark paid with a receipt (`expense.pay:<id>`).
+// Signed out → the CANON card stack below (#EXP-1042 / #EXP-1043, simulated Face ID).
 import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,7 +11,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/mock/canon.dart';
 import '../../../core/mock/providers.dart';
 import '../../../core/ui/ui.dart';
+import '../../club/data/club_providers.dart' show clubLiveModeProvider;
 import '../data/approvals_mock.dart';
+import 'approvals_live.dart';
 import 'widgets/approval_sheets.dart';
 import 'widgets/wallet_bits.dart';
 import '../../../l10n/l10n.dart';
@@ -49,7 +54,11 @@ class _ApprovalsScreenState extends ConsumerState<ApprovalsScreen> {
 
   void _switchRole() {
     setState(() => _role = _role == 'LN' ? 'TK' : 'LN');
-    showRallyToast(context, _role == 'LN' ? context.l10n.approvalsViewAsTreasurer : context.l10n.approvalsViewAsCreator('EXP-1042'), icon: Symbols.badge_rounded);
+    showRallyToast(
+      context,
+      _role == 'LN' ? context.l10n.approvalsViewAsTreasurer : context.l10n.approvalsViewAsCreator('EXP-1042'),
+      icon: Symbols.badge_rounded,
+    );
   }
 
   Future<bool> _confirmApprove(ApprovalRequest r) async {
@@ -67,8 +76,13 @@ class _ApprovalsScreenState extends ConsumerState<ApprovalsScreen> {
 
   Future<bool> _confirmReject(ApprovalRequest r) async {
     if (_denyReason(r).isNotEmpty) return false;
-    final ok = await showRallySheet<bool>(context, title: context.l10n.approvalsRejectTitle, subtitle: '#${r.code} · ${fmtMoney(r.amount)}', child: const RejectSheet());
-    return ok ?? false;
+    final ok = await showRallySheet<(String, String?)>(
+      context,
+      title: context.l10n.approvalsRejectTitle,
+      subtitle: '#${r.code} · ${fmtMoney(r.amount)}',
+      child: const RejectSheet(),
+    );
+    return ok != null;
   }
 
   void _complete(ApprovalRequest r, bool approved) {
@@ -83,7 +97,11 @@ class _ApprovalsScreenState extends ConsumerState<ApprovalsScreen> {
       }
     });
     if (approved) {
-      showRallyToast(context, context.l10n.approvalsApprovedToast(r.code, context.l10n.approvalsStepFull(r.need == 2 ? 2 : 1, r.need == 2 ? 2 : 1)), icon: Symbols.verified_rounded);
+      showRallyToast(
+        context,
+        context.l10n.approvalsApprovedToast(r.code, context.l10n.approvalsStepFull(r.need == 2 ? 2 : 1, r.need == 2 ? 2 : 1)),
+        icon: Symbols.verified_rounded,
+      );
     } else {
       showRallyToast(context, context.l10n.approvalsRejectedToast(r.code), icon: Symbols.cancel_rounded);
     }
@@ -101,6 +119,7 @@ class _ApprovalsScreenState extends ConsumerState<ApprovalsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (ref.watch(clubLiveModeProvider) == true) return LiveApprovals(clubId: widget.id);
     final members = ref.watch(membersProvider);
     final roleP = members.firstWhere((p) => p.id == _role);
     final sections = <Widget>[
@@ -134,7 +153,9 @@ class _ApprovalsScreenState extends ConsumerState<ApprovalsScreen> {
         kicker: context.l10n.approvalsKicker(Canon.smashers.name),
         title: context.l10n.approvalsTitle,
         showBack: true,
-        actions: [RallyIconButton(icon: Symbols.more_vert_rounded, tooltip: context.l10n.commonMore, onPressed: () => context.push('/clubs/${widget.id}/audit'))],
+        actions: [
+          RallyIconButton(icon: Symbols.more_vert_rounded, tooltip: context.l10n.commonMore, onPressed: () => context.push('/clubs/${widget.id}/audit')),
+        ],
       ),
       children: [for (var i = 0; i < sections.length; i++) Reveal(index: i, child: sections[i])],
     );
@@ -164,64 +185,7 @@ class _ApprovalsScreenState extends ConsumerState<ApprovalsScreen> {
     ),
   );
 
-  Widget _policy() {
-    Widget box(String a, IconData ic, String b, String c, {bool gold = false}) => Expanded(
-      child: RallyCard(
-        tone: CardTone.soft,
-        color: gold ? AppColors.gold100 : null,
-        padding: const EdgeInsets.all(10),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              a,
-              style: AppText.small.copyWith(fontSize: 11, fontWeight: FontWeight.w600, color: gold ? AppColors.gold600 : AppColors.muted),
-            ),
-            Row(
-              children: [
-                Icon(ic, size: 18, color: gold ? AppColors.gold600 : AppColors.court600),
-                const SizedBox(width: 4),
-                Text(b, style: AppText.label.copyWith(fontWeight: FontWeight.w800)),
-              ],
-            ),
-            Text(c, style: AppText.small.copyWith(fontSize: 11)),
-          ],
-        ),
-      ),
-    );
-    return RallyCard(
-      padding: const EdgeInsets.all(14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const Icon(Symbols.gavel_rounded, size: 15, color: AppColors.court600),
-              const SizedBox(width: 4),
-              Text(context.l10n.approvalsPolicyTitle, style: AppText.micro.copyWith(letterSpacing: .84)),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              box(context.l10n.approvalsPolicyBelow(fmtMoney(Canon.dualApprovalThreshold)), Symbols.person_rounded, context.l10n.approvalsApproverCount(1), context.l10n.approvalsRoleTreasurer),
-              const SizedBox(width: 8),
-              box(context.l10n.approvalsPolicyFrom(fmtMoney(Canon.dualApprovalThreshold)), Symbols.group_rounded, context.l10n.approvalsApproverCount(2),
-                  context.l10n.approvalsRoleTreasurerChair, gold: true),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              const Icon(Symbols.block_rounded, size: 15, color: AppColors.muted),
-              const SizedBox(width: 4),
-              Text(context.l10n.approvalsNoSelfApprove, style: AppText.small),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
+  Widget _policy() => const ApprovalPolicyCard(threshold: Canon.dualApprovalThreshold);
 
   Widget _pendingPanel(List<Player> members) {
     final top = _top;
@@ -305,7 +269,12 @@ class _ApprovalsScreenState extends ConsumerState<ApprovalsScreen> {
                 ),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: RallyButton(label: context.l10n.commonApprove, icon: Symbols.verified_user_rounded, size: ButtonSize.lg, onPressed: why.isEmpty && !_busy ? () => _tap(true) : null),
+                  child: RallyButton(
+                    label: context.l10n.commonApprove,
+                    icon: Symbols.verified_user_rounded,
+                    size: ButtonSize.lg,
+                    onPressed: why.isEmpty && !_busy ? () => _tap(true) : null,
+                  ),
                 ),
               ],
             ),
@@ -661,7 +630,8 @@ class _ReqBody extends StatelessWidget {
                       label: 'Xem',
                       size: ButtonSize.sm,
                       variant: ButtonVariant.ghost,
-                      onPressed: () => showRallyToast(context, req.fileToast, icon: req.fileName.endsWith('.pdf') ? Symbols.picture_as_pdf_rounded : Symbols.image_rounded),
+                      onPressed: () =>
+                          showRallyToast(context, req.fileToast, icon: req.fileName.endsWith('.pdf') ? Symbols.picture_as_pdf_rounded : Symbols.image_rounded),
                     ),
                   ),
                 ],
@@ -670,11 +640,15 @@ class _ReqBody extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
-        _Timeline(rows: [for (final st in req.steps) _stepRow(context, st)], dots: [for (final st in req.steps) st.done]),
+        ApprovalTimeline(rows: [for (final st in req.steps) _stepRow(context, st)], dots: [for (final st in req.steps) st.done]),
         const SizedBox(height: 8),
         Row(
           children: [
-            Icon(after >= 0 ? Symbols.account_balance_wallet_rounded : Symbols.warning_rounded, size: 15, color: after >= 0 ? AppColors.lime600 : AppColors.coral500),
+            Icon(
+              after >= 0 ? Symbols.account_balance_wallet_rounded : Symbols.warning_rounded,
+              size: 15,
+              color: after >= 0 ? AppColors.lime600 : AppColors.coral500,
+            ),
             const SizedBox(width: 4),
             Expanded(
               child: after >= 0
@@ -716,7 +690,9 @@ class _ReqBody extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 10),
-          s.done ? RallyChip(label: context.l10n.approvalsTabApproved, tone: ChipTone.limeSoft) : RallyChip(label: context.l10n.approvalsWaiting, tone: ChipTone.gold),
+          s.done
+              ? RallyChip(label: context.l10n.approvalsTabApproved, tone: ChipTone.limeSoft)
+              : RallyChip(label: context.l10n.approvalsWaiting, tone: ChipTone.gold),
         ],
       ),
     );
@@ -725,8 +701,8 @@ class _ReqBody extends StatelessWidget {
 
 /// `.tl`: 26px gutter, dashed ink300 rail (4/4) from 22px to bottom − 22px, 22px dots —
 /// done = lime with check, waiting = white ring (court) with a pulsing 8px court core.
-class _Timeline extends StatelessWidget {
-  const _Timeline({required this.rows, required this.dots});
+class ApprovalTimeline extends StatelessWidget {
+  const ApprovalTimeline({super.key, required this.rows, required this.dots});
   final List<Widget> rows;
   final List<bool> dots;
   @override
@@ -805,4 +781,80 @@ class _WaitDot extends StatelessWidget {
               ),
             ),
   );
+}
+
+/// `QUY CHẾ DUYỆT CHI`: 1 approver below the threshold, Thủ quỹ + Chủ nhiệm from it, no self-approval.
+class ApprovalPolicyCard extends StatelessWidget {
+  const ApprovalPolicyCard({super.key, required this.threshold});
+  final int threshold;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget box(String a, IconData ic, String b, String c, {bool gold = false}) => Expanded(
+      child: RallyCard(
+        tone: CardTone.soft,
+        color: gold ? AppColors.gold100 : null,
+        padding: const EdgeInsets.all(10),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              a,
+              style: AppText.small.copyWith(fontSize: 11, fontWeight: FontWeight.w600, color: gold ? AppColors.gold600 : AppColors.muted),
+            ),
+            Row(
+              children: [
+                Icon(ic, size: 18, color: gold ? AppColors.gold600 : AppColors.court600),
+                const SizedBox(width: 4),
+                Text(b, style: AppText.label.copyWith(fontWeight: FontWeight.w800)),
+              ],
+            ),
+            Text(c, style: AppText.small.copyWith(fontSize: 11)),
+          ],
+        ),
+      ),
+    );
+    return RallyCard(
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Symbols.gavel_rounded, size: 15, color: AppColors.court600),
+              const SizedBox(width: 4),
+              Text(context.l10n.approvalsPolicyTitle, style: AppText.micro.copyWith(letterSpacing: .84)),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              box(
+                context.l10n.approvalsPolicyBelow(fmtMoney(threshold)),
+                Symbols.person_rounded,
+                context.l10n.approvalsApproverCount(1),
+                context.l10n.approvalsRoleTreasurer,
+              ),
+              const SizedBox(width: 8),
+              box(
+                context.l10n.approvalsPolicyFrom(fmtMoney(threshold)),
+                Symbols.group_rounded,
+                context.l10n.approvalsApproverCount(2),
+                context.l10n.approvalsRoleTreasurerChair,
+                gold: true,
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              const Icon(Symbols.block_rounded, size: 15, color: AppColors.muted),
+              const SizedBox(width: 4),
+              Text(context.l10n.approvalsNoSelfApprove, style: AppText.small),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
 }

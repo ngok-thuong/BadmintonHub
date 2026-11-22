@@ -7940,4 +7940,911 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get auditAuthSession => 'Phiên đăng nhập';
+
+  @override
+  String get fundLoading => 'Đang tải quỹ…';
+
+  @override
+  String get fundLoadErrorTitle => 'Chưa tải được quỹ';
+
+  @override
+  String get fundErrBankNotLinked => 'Quỹ chưa liên kết tài khoản ngân hàng. Nhờ Chủ nhiệm liên kết trong tab Quỹ.';
+
+  @override
+  String get fundErrPermission => 'Bạn chưa có quyền làm việc này. Nhờ Chủ nhiệm cấp quyền nếu cần.';
+
+  @override
+  String get fundErrPaymentAmount => 'Số tiền nạp không hợp lệ. Nhập trong khoảng cho phép rồi thử lại.';
+
+  @override
+  String get fundErrChargeNotOpen => 'Khoản này đã được trả hoặc miễn. Tải lại để xem số mới.';
+
+  @override
+  String get fundErrIntentLimit => 'Bạn đang có quá nhiều mã nạp chưa dùng. Huỷ bớt hoặc đợi mã cũ hết hạn.';
+
+  @override
+  String get fundErrIntentNotPending => 'Mã nạp này không còn chờ chuyển khoản. Tạo mã mới để nạp.';
+
+  @override
+  String get fundErrIntentPaid => 'Mã nạp này đã nhận tiền rồi.';
+
+  @override
+  String get fundErrTxnMatched => 'Khoản tiền này đã được gán. Tải lại hàng chờ.';
+
+  @override
+  String get fundErrAllocation => 'Tổng phân bổ vượt số tiền nhận được. Giảm bớt rồi thử lại.';
+
+  @override
+  String get fundErrExpenseAmount => 'Số tiền chi không hợp lệ. Nhập số lớn hơn 0.';
+
+  @override
+  String get fundErrApproversUnavailable => 'CLB chưa đủ người duyệt (Thủ quỹ, Chủ nhiệm). Nhờ Chủ nhiệm phân vai trò.';
+
+  @override
+  String get fundErrRestrictedDebt => 'Tài khoản đang bị hạn chế do còn nợ quỹ. Trả nợ qua VietQR để mở lại.';
+
+  @override
+  String get fundErrNotDraft => 'Phiếu đã gửi nên không sửa được nữa.';
+
+  @override
+  String get fundErrNotPending => 'Phiếu không còn chờ duyệt. Tải lại để xem trạng thái mới.';
+
+  @override
+  String get fundErrApproverLimit => 'Số tiền vượt hạn mức duyệt của bạn. Cần Chủ nhiệm duyệt.';
+
+  @override
+  String get fundErrChairmanRequired => 'Khoản chi này cần Chủ nhiệm duyệt.';
+
+  @override
+  String get fundErrDuplicateApprover => 'Bạn đã duyệt một bước của phiếu này. Bước còn lại cần người khác.';
+
+  @override
+  String get fundErrAlreadyDecided => 'Phiếu đã được người khác xử lý. Tải lại danh sách.';
+
+  @override
+  String get fundErrNotApproved => 'Phiếu chưa được duyệt đủ nên chưa ghi chi được.';
+
+  @override
+  String get fundErrNotRejected => 'Chỉ sao chép được phiếu đã bị từ chối.';
+
+  @override
+  String get fundErrRejectReason => 'Chọn lý do từ chối rồi thử lại.';
+
+  @override
+  String get fundErrInsufficient => 'Số dư khả dụng không đủ để chi khoản này. Đợi thu thêm quỹ rồi ghi chi.';
+
+  @override
+  String get fundErrReceiptRequired => 'Cần đính kèm biên lai chuyển khoản.';
+
+  @override
+  String get fundErrPaidMismatch => 'Số tiền đã chi khác số tiền được duyệt. Kiểm tra lại biên lai.';
+
+  @override
+  String get fundErrRemindLimited => 'Vừa nhắc gần đây. Thử lại sau 24 giờ.';
+
+  @override
+  String get fundErrGraceActive => 'Thành viên này đang trong thời gian ân hạn.';
+
+  @override
+  String get fundErrGraceNotEligible => 'Thành viên này chưa thuộc diện gia hạn (chưa bị hạn chế quyền).';
+
+  @override
+  String get fundErrGraceCommit => 'Tick ô cam kết bảo lãnh trước khi xác nhận.';
+
+  @override
+  String get fundErrGuarantorChairman => 'Chỉ Chủ nhiệm được đứng ra bảo lãnh.';
+
+  @override
+  String get fundErrGraceNotActive => 'Ân hạn đã kết thúc hoặc đã huỷ.';
+
+  @override
+  String get fundErrWaiverExceeds => 'Số tiền miễn vượt số còn nợ.';
+
+  @override
+  String get fundErrWaiverSelf => 'Bạn không thể tự miễn khoản của chính mình.';
+
+  @override
+  String get fundErrSelfConfirm => 'Bạn không thể tự xác nhận khoản nộp của chính mình.';
+
+  @override
+  String get fundErrRefundExceeds => 'Số tiền hoàn vượt tiền trả trước của thành viên.';
+
+  @override
+  String get fundErrEntryReversed => 'Bút toán này đã được đảo.';
+
+  @override
+  String get fundErrEntryNotReversible => 'Bút toán này không đảo được.';
+
+  @override
+  String get fundErrBankNotSupported => 'Ngân hàng này chưa hỗ trợ VietQR. Chọn ngân hàng khác trong danh sách.';
+
+  @override
+  String get fundErrBankInUse => 'Tài khoản này đang liên kết với một CLB khác.';
+
+  @override
+  String get fundErrOpeningSet => 'Số dư đầu kỳ đã được ghi. Muốn sửa thì đảo bút toán đó.';
+
+  @override
+  String get fundErrSessionNotFinished => 'Buổi chưa kết thúc nên chưa tất toán được.';
+
+  @override
+  String get fundErrSessionSettled => 'Buổi này đã tất toán.';
+
+  @override
+  String get fundErrSettleChairman => 'Chi phí buổi này cần Chủ nhiệm tất toán.';
+
+  @override
+  String fundErrSettleChairmanAmount(String amount) {
+    return 'Chi phí từ $amount trở lên cần Chủ nhiệm tất toán.';
+  }
+
+  @override
+  String get fundErrSessionNoExpenses => 'Buổi chưa có dòng chi phí nào. Thêm chi phí trước khi tất toán.';
+
+  @override
+  String get fundErrCursor => 'Danh sách đã thay đổi. Tải lại để xem mới nhất.';
+
+  @override
+  String get fundErrInProgress => 'Yêu cầu đang được xử lý, đợi vài giây rồi xem lại.';
+
+  @override
+  String get fundKindOpening => 'Số dư đầu kỳ';
+
+  @override
+  String get fundKindTopup => 'Nạp quỹ';
+
+  @override
+  String get fundKindDues => 'Quỹ tháng';
+
+  @override
+  String get fundKindSession => 'Phí buổi';
+
+  @override
+  String get fundKindExpense => 'Chi quỹ';
+
+  @override
+  String get fundKindRefund => 'Hoàn tiền';
+
+  @override
+  String get fundKindWaiver => 'Miễn giảm';
+
+  @override
+  String get fundKindCreditApply => 'Trừ tiền trả trước';
+
+  @override
+  String get fundKindGuarantee => 'Chuyển bảo lãnh';
+
+  @override
+  String get fundKindWriteOff => 'Xoá nợ';
+
+  @override
+  String get fundKindReversal => 'Đảo bút toán';
+
+  @override
+  String get fundKindAdjust => 'Điều chỉnh';
+
+  @override
+  String get fundAccBank => 'Tiền gửi ngân hàng';
+
+  @override
+  String get fundAccReceivable => 'Phải thu thành viên';
+
+  @override
+  String get fundAccCredit => 'Tiền trả trước';
+
+  @override
+  String get fundAccIncomeDues => 'Thu quỹ tháng';
+
+  @override
+  String get fundAccIncomeSession => 'Thu phí buổi';
+
+  @override
+  String get fundAccIncomeOther => 'Thu khác';
+
+  @override
+  String get fundAccSubsidy => 'Quỹ bù buổi';
+
+  @override
+  String get fundAccExpense => 'Chi phí';
+
+  @override
+  String get fundAccEquity => 'Vốn đầu kỳ';
+
+  @override
+  String get fundAccOther => 'Tài khoản khác';
+
+  @override
+  String get fundRejectMissingReceipt => 'Thiếu hoá đơn / chứng từ';
+
+  @override
+  String get fundRejectAmountMismatch => 'Số tiền không khớp hoá đơn';
+
+  @override
+  String get fundRejectNotAgreed => 'Chưa được Ban chủ nhiệm đồng ý';
+
+  @override
+  String get fundExpensePaid => 'Đã chi';
+
+  @override
+  String get fundExpenseRejected => 'Từ chối';
+
+  @override
+  String get fundExpenseCancelled => 'Đã huỷ';
+
+  @override
+  String get fundExpenseDraft => 'Nháp';
+
+  @override
+  String fundTimeToday(String time) {
+    return '$time hôm nay';
+  }
+
+  @override
+  String get fundToday => 'Nay';
+
+  @override
+  String get fundYesterday => 'Hôm qua';
+
+  @override
+  String get fundOn => 'Bật';
+
+  @override
+  String get fundOff => 'Tắt';
+
+  @override
+  String get fundView => 'Xem';
+
+  @override
+  String get fundCopied => 'Đã sao chép';
+
+  @override
+  String get fundLoadMore => 'Xem thêm giao dịch';
+
+  @override
+  String get fundHeldLabel => 'Đang tạm giữ';
+
+  @override
+  String get fundNotReconciledYet => 'Chưa có biến động nào được đối soát';
+
+  @override
+  String fundReconciledAtDate(String bank, String time, String date) {
+    return 'Đối soát với $bank lúc $time ngày $date';
+  }
+
+  @override
+  String get fundReconcileDelayed => 'Đối soát đang chậm. Số dư có thể chưa gồm các khoản vừa chuyển.';
+
+  @override
+  String get fundMyExpenses => 'Phiếu chi';
+
+  @override
+  String get fundBankNotLinkedTitle => 'Quỹ chưa liên kết tài khoản ngân hàng';
+
+  @override
+  String get fundBankNotLinkedChair =>
+      'Liên kết tài khoản ngân hàng thật của CLB để thành viên nạp quỹ bằng VietQR và app tự đối soát. Tiền vẫn nằm ở ngân hàng của CLB.';
+
+  @override
+  String get fundBankNotLinkedMember => 'Chủ nhiệm chưa liên kết tài khoản ngân hàng của CLB nên chưa nạp quỹ bằng VietQR được. Nhắn Chủ nhiệm để liên kết.';
+
+  @override
+  String get fundLinkBank => 'Liên kết tài khoản';
+
+  @override
+  String get fundRelinkBank => 'Đổi tài khoản ngân hàng';
+
+  @override
+  String get fundPendingHint => 'Chạm để xem và duyệt trong Trung tâm phê duyệt';
+
+  @override
+  String fundUnmatchedCount(int count) {
+    return '$count khoản tiền về chưa rõ người nộp';
+  }
+
+  @override
+  String get fundUnmatchedHint => 'Gán cho thành viên hoặc đánh dấu không thuộc quỹ';
+
+  @override
+  String get fundMyDebt => 'Bạn đang nợ quỹ';
+
+  @override
+  String fundMyDebtSub(int count) {
+    return '$count khoản chưa trả · chạm để xem';
+  }
+
+  @override
+  String get fundMyCredit => 'Tiền trả trước của bạn';
+
+  @override
+  String get fundMyCreditSub => 'Tự trừ vào khoản phải đóng tiếp theo';
+
+  @override
+  String fundCreditLine(String amount) {
+    return 'Tiền trả trước: $amount';
+  }
+
+  @override
+  String get fundNoDebtors => 'Không ai nợ quỹ. Tuyệt vời!';
+
+  @override
+  String fundMoreDebtors(int count) {
+    return 'Và $count thành viên khác';
+  }
+
+  @override
+  String fundDebtSub(int count, String date) {
+    return '$count khoản · hạn sớm nhất $date';
+  }
+
+  @override
+  String get fundGraceChip => 'Ân hạn';
+
+  @override
+  String fundGraceUntilShort(String date) {
+    return 'Ân hạn tới $date';
+  }
+
+  @override
+  String fundRemindSent(int sent, int skipped) {
+    return 'Đã nhắc $sent thành viên · bỏ qua $skipped';
+  }
+
+  @override
+  String get fundLedgerEmpty => 'Chưa có giao dịch nào';
+
+  @override
+  String get fundLedgerEmptyBody => 'Khoản nạp, khoản chi và tất toán buổi sẽ hiện ở đây.';
+
+  @override
+  String get fundBankNoteBody => '. SmashClub chỉ ghi sổ và đối soát biến động, không giữ tiền hộ. Mọi khoản chi đều có phiếu được duyệt và biên lai.';
+
+  @override
+  String get fundPolicyTitle => 'Quy chế quỹ';
+
+  @override
+  String get fundPolicyEditHint => 'Chạm vào một dòng để sửa. Lưu cần xác thực lại.';
+
+  @override
+  String get fundPolicyViewHint => 'Quỹ tháng, ngưỡng duyệt 2 cấp, hạn chế khi nợ';
+
+  @override
+  String get fundPolicyMonthlyDues => 'Quỹ tháng mỗi người';
+
+  @override
+  String get fundPolicyDueDay => 'Hạn đóng (ngày trong tháng)';
+
+  @override
+  String get fundPolicyDualThreshold => 'Ngưỡng cần 2 người duyệt';
+
+  @override
+  String get fundPolicyGraceDays => 'Số ngày ân hạn';
+
+  @override
+  String get fundPolicyRestrictOver => 'Hạn chế quyền khi nợ trên';
+
+  @override
+  String get fundPolicyRestrictMonths => 'Hạn chế khi quá hạn (tháng)';
+
+  @override
+  String get fundPolicyPendingTtl => 'Phiếu chờ duyệt tự huỷ sau (ngày)';
+
+  @override
+  String get fundPolicyCancelFree => 'Huỷ buổi miễn phí trước (giờ)';
+
+  @override
+  String get fundPolicyNoSelfApprove => 'Người tạo không được tự duyệt';
+
+  @override
+  String get fundPolicySave => 'Lưu quy chế';
+
+  @override
+  String get fundPolicySaved => 'Đã lưu quy chế quỹ';
+
+  @override
+  String get fundHoldsTitle => 'Khoản đang tạm giữ';
+
+  @override
+  String get fundHoldsSubtitle => 'Tiền vẫn ở tài khoản CLB, chỉ chưa được dùng cho việc khác.';
+
+  @override
+  String get fundHoldsEmpty => 'Không có khoản tạm giữ';
+
+  @override
+  String get fundHoldsEmptyBody => 'Toàn bộ số dư đang khả dụng.';
+
+  @override
+  String get fundMyChargesTitle => 'Khoản bạn cần đóng';
+
+  @override
+  String get fundNoDebt => 'Bạn không nợ khoản nào';
+
+  @override
+  String get fundNoDebtBody => 'Các khoản quỹ tháng và phí buổi mới sẽ hiện ở đây.';
+
+  @override
+  String fundPayNow(String amount) {
+    return 'Trả qua VietQR · $amount';
+  }
+
+  @override
+  String fundChargeDue(String date) {
+    return 'Hạn $date';
+  }
+
+  @override
+  String fundGraceUntil(String time, String date, String name) {
+    return 'Đang ân hạn tới $time $date · $name bảo lãnh';
+  }
+
+  @override
+  String get fundLinkBankTitle => 'Liên kết tài khoản CLB';
+
+  @override
+  String get fundLinkBankSubtitle => 'Tài khoản ngân hàng thật đứng tên CLB. App chỉ đọc biến động để ghi sổ.';
+
+  @override
+  String get fundLinkBankNoHint => 'Ví dụ 108822468012';
+
+  @override
+  String get fundLinkBankHolderHint => 'đúng như trên ngân hàng';
+
+  @override
+  String get fundLinkBankPrefix => 'Tiền tố nội dung chuyển khoản';
+
+  @override
+  String get fundLinkBankNote => 'Sau khi lưu, bạn nhận một mã bí mật để cài webhook biến động số dư. Mã chỉ hiện một lần.';
+
+  @override
+  String get fundLinkBankSave => 'Lưu và liên kết';
+
+  @override
+  String get fundLinkBankStepUp => 'Đổi tài khoản nhận tiền của quỹ cần xác thực lại.';
+
+  @override
+  String fundLinkBankDone(String bank) {
+    return 'Đã liên kết $bank';
+  }
+
+  @override
+  String get fundWebhookTitle => 'Mã bí mật webhook';
+
+  @override
+  String get fundWebhookSubtitle => 'Chỉ hiện một lần. Chép vào cấu hình biến động số dư (Casso, SePay…) rồi lưu lại an toàn.';
+
+  @override
+  String get fundWebhookUrl => 'Địa chỉ webhook';
+
+  @override
+  String get fundWebhookSecret => 'Mã bí mật';
+
+  @override
+  String get fundWebhookSaved => 'Tôi đã lưu mã';
+
+  @override
+  String get fundOpeningTitle => 'Ghi số dư đầu kỳ';
+
+  @override
+  String get fundOpeningSubtitle => 'Số tiền đang có trong tài khoản CLB khi bắt đầu dùng app. Chỉ ghi một lần.';
+
+  @override
+  String get fundOpeningSave => 'Ghi số dư đầu kỳ';
+
+  @override
+  String fundOpeningDone(String amount) {
+    return 'Đã ghi số dư đầu kỳ $amount';
+  }
+
+  @override
+  String get fundUnmatchedTitle => 'Tiền về chưa khớp';
+
+  @override
+  String get fundUnmatchedSubtitle => 'Biến động không có mã nạp hợp lệ. Gán đúng người hoặc đánh dấu không thuộc quỹ.';
+
+  @override
+  String get fundUnmatchedEmpty => 'Đã khớp hết';
+
+  @override
+  String get fundUnmatchedEmptyBody => 'Không còn khoản tiền nào chờ đối soát.';
+
+  @override
+  String get fundUnmatchedNoContent => '(không có nội dung)';
+
+  @override
+  String get fundAssign => 'Gán người';
+
+  @override
+  String fundAssignTitle(String amount) {
+    return 'Gán khoản $amount';
+  }
+
+  @override
+  String fundAssignNote(String content) {
+    return 'Gán thủ công · $content';
+  }
+
+  @override
+  String fundAssignedToast(String amount) {
+    return 'Đã gán khoản $amount và ghi sổ';
+  }
+
+  @override
+  String fundAssignSuggested(String amount, String content) {
+    return 'Có mã nạp $amount · $content';
+  }
+
+  @override
+  String get fundAssignMatch => 'Gợi ý';
+
+  @override
+  String get fundAssignIncomeOther => 'Thu khác của CLB';
+
+  @override
+  String get fundAssignIncomeOtherSub => 'Tài trợ, tiền bán đồ… không thuộc thành viên nào';
+
+  @override
+  String get fundIgnore => 'Không thuộc quỹ';
+
+  @override
+  String get fundIgnoreTitle => 'Đánh dấu không thuộc quỹ';
+
+  @override
+  String get fundIgnoreHint => 'Ví dụ: tiền cá nhân chuyển nhầm vào tài khoản CLB';
+
+  @override
+  String get fundIgnoredToast => 'Đã đánh dấu khoản không thuộc quỹ';
+
+  @override
+  String get fundWaiveTitle => 'Miễn / giảm khoản';
+
+  @override
+  String get fundWaiveAmount => 'Số tiền miễn';
+
+  @override
+  String fundWaiveOutstanding(String amount) {
+    return 'còn nợ $amount';
+  }
+
+  @override
+  String get fundWaiveFull => 'Miễn toàn bộ';
+
+  @override
+  String get fundWaiveHalf => 'Giảm một nửa';
+
+  @override
+  String get fundWaiveHint => 'Ví dụ: chấn thương, nghỉ cả tháng';
+
+  @override
+  String get fundWaiveConfirm => 'Xác nhận miễn giảm';
+
+  @override
+  String fundWaived(String title) {
+    return 'Đã miễn giảm $title';
+  }
+
+  @override
+  String get fundMarkPaid => 'Ghi đã chi';
+
+  @override
+  String get fundMarkPaidTitle => 'Ghi nhận đã chi';
+
+  @override
+  String fundMarkPaidTo(String amount, String name, String bank) {
+    return 'Chuyển $amount từ tài khoản CLB cho $name · $bank, rồi đính kèm biên lai.';
+  }
+
+  @override
+  String fundMarkPaidReimburse(String name) {
+    return 'Hoàn ứng cho $name từ tài khoản CLB, rồi đính kèm biên lai.';
+  }
+
+  @override
+  String get fundMarkPaidNote => 'Bạn tự chuyển khoản bằng app ngân hàng. App chỉ ghi sổ khoản chi này.';
+
+  @override
+  String get fundMarkPaidConfirm => 'Xác nhận đã chi';
+
+  @override
+  String fundMarkPaidDone(String code) {
+    return 'Đã ghi chi #$code kèm biên lai';
+  }
+
+  @override
+  String get fundReceiptAttached => 'Đã đính kèm biên lai';
+
+  @override
+  String get fundTxMatched => 'Đã khớp';
+
+  @override
+  String get fundTxReversed => 'Đã đảo';
+
+  @override
+  String get fundTxHasReceipt => 'Có biên lai';
+
+  @override
+  String get fundTxMember => 'Thành viên';
+
+  @override
+  String get fundTxNoReceipt => 'Không có';
+
+  @override
+  String fundTxReceiptCount(int count) {
+    return '$count ảnh';
+  }
+
+  @override
+  String get fundTxPostings => 'BÚT TOÁN';
+
+  @override
+  String get fundTxReverse => 'Đảo bút toán';
+
+  @override
+  String get fundTxReverseTitle => 'Đảo bút toán này?';
+
+  @override
+  String get fundTxReverseBody => 'Sổ không sửa hay xoá. Đảo sẽ ghi một bút toán ngược lại và giữ lịch sử.';
+
+  @override
+  String get fundTxReverseHint => 'Ví dụ: ghi nhầm người nộp';
+
+  @override
+  String get fundTxReversedToast => 'Đã đảo bút toán';
+
+  @override
+  String fundTopupAllDebts(int count) {
+    return 'Tất cả $count khoản';
+  }
+
+  @override
+  String get fundTopupPrepayDues => 'Trả trước quỹ tháng';
+
+  @override
+  String fundTopupRange(String min, String max) {
+    return 'Từ $min đến $max';
+  }
+
+  @override
+  String fundTopupDebtTotal(String amount) {
+    return 'Đang nợ $amount';
+  }
+
+  @override
+  String fundTopupCreate(String amount) {
+    return 'Tạo mã QR · $amount';
+  }
+
+  @override
+  String get fundTopupNewCode => 'Tạo mã mới';
+
+  @override
+  String get fundTopupCancel => 'Huỷ mã nạp';
+
+  @override
+  String get fundTopupCancelled => 'Đã huỷ mã nạp';
+
+  @override
+  String get fundTopupExpired => 'Mã đã hết hạn. Tạo mã mới để nạp.';
+
+  @override
+  String get fundTopupExpiredChip => 'Hết hạn';
+
+  @override
+  String get fundTopupPickTitle => 'Chọn khoản rồi tạo mã QR';
+
+  @override
+  String get fundTopupPickBody => 'Mỗi mã chỉ dùng cho một lần nạp và hết hạn sau 15 phút.';
+
+  @override
+  String get fundTopupNoQr => 'Chưa tạo được ảnh QR. Chuyển khoản theo thông tin bên dưới, nhớ ghi đúng nội dung.';
+
+  @override
+  String get fundTopupMismatchTitle => 'Số tiền nhận được chưa khớp';
+
+  @override
+  String fundTopupMismatchBody(String paid, String amount) {
+    return 'Ngân hàng báo có $paid, khác số tiền $amount của mã này. Thủ quỹ sẽ đối soát và báo lại bạn.';
+  }
+
+  @override
+  String get fundExpensePayeeRequired => 'Nhập tên, ngân hàng và số tài khoản người nhận';
+
+  @override
+  String get fundExpensePayeeName => 'Tên người nhận';
+
+  @override
+  String get fundExpensePayeeNameHint => 'Ví dụ VNB Sports Q7';
+
+  @override
+  String get fundExpenseReimburseNote => 'Thủ quỹ chuyển hoàn ứng cho bạn sau khi phiếu được duyệt';
+
+  @override
+  String fundExpenseDraftSaved(String code) {
+    return 'Đã lưu nháp #$code';
+  }
+
+  @override
+  String fundExpenseSentTitle(String code) {
+    return 'Đã gửi #$code';
+  }
+
+  @override
+  String fundExpenseSentSub(String amount, int count) {
+    return '$amount · cần $count người duyệt';
+  }
+
+  @override
+  String get fundExpenseFlowUnknown => 'Người duyệt sẽ được báo qua thông báo.';
+
+  @override
+  String get fundExpenseOpenApprovals => 'Xem trung tâm phê duyệt';
+
+  @override
+  String get fundExpenseCancel => 'Huỷ phiếu';
+
+  @override
+  String fundExpenseCancelledToast(String code) {
+    return 'Đã huỷ #$code';
+  }
+
+  @override
+  String get fundExpenseSubmit => 'Gửi duyệt';
+
+  @override
+  String fundExpenseSubmitted(String code) {
+    return 'Đã gửi #$code để duyệt';
+  }
+
+  @override
+  String get fundExpenseCopy => 'Sao chép thành nháp mới';
+
+  @override
+  String fundExpenseCopied(String code) {
+    return 'Đã tạo nháp #$code · sửa rồi gửi lại';
+  }
+
+  @override
+  String fundApprovedStep(String code, int done, int total) {
+    return 'Đã duyệt #$code · bước $done/$total';
+  }
+
+  @override
+  String get fundApproveNotYours => 'Bạn không phải người duyệt của phiếu này.';
+
+  @override
+  String get fundApprovedEmpty => 'Chưa có phiếu nào chờ chi';
+
+  @override
+  String get fundHistoryEmpty => 'Chưa có lịch sử phiếu chi';
+
+  @override
+  String get fundListEmptyBody => 'Phiếu chi của CLB hiện ở đây, công khai cho mọi thành viên.';
+
+  @override
+  String get fundTabHistory => 'Lịch sử';
+
+  @override
+  String fundOtherPending(int count) {
+    return '$count PHIẾU KHÁC ĐANG CHỜ';
+  }
+
+  @override
+  String fundStepApproved(int step, int total, String when) {
+    return 'Bước $step/$total · đã duyệt $when';
+  }
+
+  @override
+  String fundStepWaiting(int step, int total) {
+    return 'Bước $step/$total · chờ duyệt';
+  }
+
+  @override
+  String fundReimburseTo(String name) {
+    return 'Hoàn ứng cho $name';
+  }
+
+  @override
+  String get fundNoInvoice => 'Chưa có hoá đơn';
+
+  @override
+  String fundInvoiceCount(int count) {
+    return '$count ảnh hoá đơn';
+  }
+
+  @override
+  String fundShortfall(String amount) {
+    return 'Thiếu $amount so với khả dụng · chỉ chi được khi quỹ đủ tiền';
+  }
+
+  @override
+  String fundPaidAt(String when) {
+    return 'Chi lúc $when';
+  }
+
+  @override
+  String get fundDetailStale => 'Chưa tải được chi tiết mới nhất.';
+
+  @override
+  String fundGraceTitle(int days) {
+    return 'Gia hạn nợ $days ngày';
+  }
+
+  @override
+  String fundGraceChipDays(int days) {
+    return 'ÂN HẠN $days NGÀY';
+  }
+
+  @override
+  String fundGraceRemainingFull(int days) {
+    return 'còn $days ngày';
+  }
+
+  @override
+  String get fundGraceActing => 'Bạn đang thao tác';
+
+  @override
+  String fundGraceStepUp(String amount, String name) {
+    return 'Bảo lãnh $amount cho $name cần xác thực lại.';
+  }
+
+  @override
+  String get fundGraceCancel => 'Huỷ ân hạn';
+
+  @override
+  String fundGraceCancelled(String name) {
+    return 'Đã huỷ ân hạn của $name';
+  }
+
+  @override
+  String get fundGraceNoDebtBody => 'Thành viên này không còn khoản nợ nào.';
+
+  @override
+  String get fundGraceNoPermission => 'Chỉ Chủ nhiệm và Thủ quỹ xem được công nợ của thành viên.';
+
+  @override
+  String get fundSettleTitle => 'Tất toán buổi';
+
+  @override
+  String get fundSettle => 'Tất toán';
+
+  @override
+  String get fundSettleBody => 'Chia chi phí cho người tham gia, ghi khoản phải thu và trừ tiền trả trước nếu có. Không hoàn tác được, chỉ đảo bút toán.';
+
+  @override
+  String get fundSettled => 'Đã tất toán';
+
+  @override
+  String get fundSettledBody => 'Chi phí buổi đã ghi vào sổ quỹ. Khoản của từng người hiện trong tab Quỹ.';
+
+  @override
+  String fundSettlePerHead(int count) {
+    return 'Mỗi người ($count người)';
+  }
+
+  @override
+  String get fundSettleConfirmTitle => 'Tất toán buổi này?';
+
+  @override
+  String get fundSettleConfirmBody => 'Số liệu theo danh sách check-in hiện tại.';
+
+  @override
+  String get fundSettleConfirm => 'Xác nhận tất toán';
+
+  @override
+  String get fundSettleStepUp => 'Tất toán ghi tiền vào sổ quỹ nên cần xác thực lại.';
+
+  @override
+  String get fundSettleDoneTitle => 'Đã tất toán buổi';
+
+  @override
+  String fundSettleDoneBody(int count, String amount) {
+    return '$count người · $amount/người';
+  }
+
+  @override
+  String get fundSettleCollected => 'Thu từ thành viên';
+
+  @override
+  String get fundSettleCharges => 'Khoản phải thu đã tạo';
+
+  @override
+  String get fundSettlePaidFromCredit => 'Trả bằng tiền trả trước';
 }
