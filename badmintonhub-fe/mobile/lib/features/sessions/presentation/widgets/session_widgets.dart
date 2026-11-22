@@ -35,7 +35,7 @@ class DashedRRectPainter extends CustomPainter {
 
 /// Occupied slot on a dark card (`.slot`).
 class SlotTile extends StatelessWidget {
-  const SlotTile({super.key, required this.no, required this.initials, required this.name, required this.elo, this.tint = 0, this.me = false, this.checkedIn = false, this.star = false, this.onTap, this.highlight = false, this.inkAvatar = false});
+  const SlotTile({super.key, required this.no, required this.initials, required this.name, required this.elo, this.tint = 0, this.me = false, this.checkedIn = false, this.star = false, this.onTap, this.highlight = false, this.inkAvatar = false, this.showElo = true});
   final int no;
   final String initials, name;
   final int elo;
@@ -44,6 +44,9 @@ class SlotTile extends StatelessWidget {
 
   /// `av-ink` avatar without the is-me slot highlight.
   final bool inkAvatar;
+
+  /// False for taken slots whose player is hidden (public invite preview, BR-10-14).
+  final bool showElo;
   final VoidCallback? onTap;
 
   @override
@@ -70,7 +73,7 @@ class SlotTile extends StatelessWidget {
                 if (star) const Icon(Symbols.star_rounded, size: 12, color: AppColors.gold400, fill: 1),
               ]),
               const SizedBox(height: 6),
-              Text(fmtElo(elo), style: AppText.num(10.5, weight: FontWeight.w500, color: Colors.white54, height: 12 / 10.5)),
+              Text(showElo ? fmtElo(elo) : '·', style: AppText.num(10.5, weight: FontWeight.w500, color: Colors.white54, height: 12 / 10.5)),
             ]),
           ),
           Positioned(top: -6, left: 4, child: Text('$no', style: AppText.num(9.5, color: hl ? AppColors.lime400 : Colors.white38))),

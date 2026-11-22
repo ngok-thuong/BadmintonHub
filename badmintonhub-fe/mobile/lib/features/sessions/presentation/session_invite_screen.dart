@@ -12,7 +12,12 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/mock/canon.dart';
 import '../../../core/ui/ui.dart';
 import '../../../l10n/l10n.dart';
+import '../data/api_error.dart';
+import '../data/session_models.dart';
 import '../data/sessions_mock.dart';
+import '../data/sessions_providers.dart';
+import 'session_detail_screen.dart' show deadlineLabel;
+import 'widgets/async_states.dart';
 import 'widgets/invite_qr.dart';
 import 'widgets/session_widgets.dart';
 
@@ -36,10 +41,60 @@ class _DateState {
   int get left => d.cap - filled;
 }
 
-/// Simulated "now": CANON today with the real time of day.
+/// Simulated "now": CANON today with the real time of day (prototype); the real clock for live invites.
+bool _liveClock = false;
 DateTime _now() {
   final n = DateTime.now();
+  if (_liveClock) return n;
   return DateTime(Canon.today.year, Canon.today.month, Canon.today.day, n.hour, n.minute, n.second);
+}
+
+/// API session + invite → the per-date view model the screen already renders.
+InviteDate liveInviteDate(AppLocalizations l, SessionInviteData x) {
+  final s = x.session, inv = x.invite;
+  final dd = dayOf(s.start).difference(dayOf(DateTime.now())).inDays;
+  final close = s.registrationClosesAt ?? inv.expiresAt ?? s.start;
+  final courts = s.courtNumbers;
+  final venue = s.venue?.shortName ?? '';
+  final mode = s.registrationClosesAt == null || !close.isBefore(s.start) ? 'start' : (close == s.start.subtract(const Duration(hours: 1)) ? '1h' : 'fixed');
+  return InviteDate(
+    key: inv.id,
+    code: inv.code,
+    title: s.title,
+    kicker: dd == 0 ? l.commonToday : (dd == 1 ? l.calendarTomorrow : fmtWeekday(s.start)),
+    dayShort: '${fmtWeekdayShort(s.start)} · ${fmtDate(s.start)}',
+    dayLong: '${fmtWeekday(s.start)}, ${fmtDate(s.start)}',
+    time: '${fmtWeekdayShort(s.start)} ${fmtDate(s.start)} · ${fmtTimeRange(s.start, s.end)}',
+    short: [ '${fmtWeekdayShort(s.start)} ${fmtDate(s.start)} · ${fmtTime(s.start)}', if (courts.isNotEmpty) l.sessionDetailCourts(courts)].join(' · '),
+    court: courts.isEmpty ? venue : '$venue · ${l.sessionDetailCourts(courts).toLowerCase()}',
+    courtShort: courts.isEmpty ? venue : l.sessionDetailCourts(courts),
+    start: s.start,
+    fixedDeadline: close,
+    fixedLabel: fmtTime(close),
+    fixedText: deadlineLabel(l, close),
+    deadlineMode: mode,
+    cap: s.capacity,
+    filled: s.registeredCount,
+    scans: inv.scans,
+    regs: inv.uses,
+    freeUntil: s.cancelFreeUntil != null ? deadlineLabel(l, s.cancelFreeUntil!) : '—',
+    costNote: l.sessionInviteCostEstimate,
+  );
+}
+
+/// Latest registrations as activity rows (no activity feed endpoint yet).
+List<InviteActivity> liveInviteActivity(AppLocalizations l, List<Registration> roster) {
+  final regs = [...roster.where((r) => r.active)]..sort((a, b) => (b.createdAt ?? DateTime(2000)).compareTo(a.createdAt ?? DateTime(2000)));
+  return [
+    for (final r in regs.take(8))
+      InviteActivity(
+        name: r.name,
+        text: r.status == RegStatus.waitlisted ? l.sessionInviteActWaitlistedLive(r.waitlistPos ?? 1) : (r.status == RegStatus.pendingApproval ? l.commonPendingApproval : l.sessionInviteActHeldLive(r.slotNo ?? 0)),
+        time: r.createdAt != null ? _hhmm(r.createdAt!) : '',
+        player: Player(id: r.userId ?? r.id, name: r.name, initials: r.initials, elo: r.rating, tint: r.tint),
+        wait: r.status == RegStatus.waitlisted,
+      ),
+  ];
 }
 
 String _p2(int n) => n.toString().padLeft(2, '0');
@@ -54,9 +109,9 @@ class SessionInviteScreen extends ConsumerStatefulWidget {
 }
 
 class _SessionInviteScreenState extends ConsumerState<SessionInviteScreen> {
-  late final Map<String, _DateState> _dates = {
-    for (final d in ref.read(inviteDatesProvider)) d.key: _DateState(d, d.key == 'tonight' ? ref.read(tonightActivityProvider) : const []),
-  };
+  Map<String, _DateState> _dates = const {};
+  SessionInviteData? _live;
+  String? _liveCode;
   String _key = 'tonight';
   int _qi = 0;
   bool _showBanner = false, _bannerInit = false, _copied = false, _saving = false;
@@ -67,6 +122,58 @@ class _SessionInviteScreenState extends ConsumerState<SessionInviteScreen> {
   final _rnd = math.Random();
 
   _DateState get _s => _dates[_key]!;
+  SessionInviteController get _ctl => ref.read(sessionInviteProvider(widget.id).notifier);
+
+  /// (Re)builds the per-date state from the prototype mock or the live invite.
+  void _sync(SessionInviteData? live) {
+    if (live == null) {
+      if (_dates.isNotEmpty && _live == null) return;
+      _live = null;
+      _liveClock = false;
+      _key = 'tonight';
+      _dates = {for (final d in ref.read(inviteDatesProvider)) d.key: _DateState(d, d.key == 'tonight' ? ref.read(tonightActivityProvider) : const [])};
+      return;
+    }
+    _liveClock = true;
+    final first = _live == null;
+    _live = live;
+    if (!first && _liveCode == live.invite.code && _dates.isNotEmpty) return;
+    _liveCode = live.invite.code;
+    final d = liveInviteDate(context.l10n, live);
+    final st = _DateState(d, liveInviteActivity(context.l10n, live.roster))..wait = live.session.waitlistCount;
+    final prev = _dates[_key];
+    if (prev != null && !first) {
+      // Regenerated: keep the activity log + local "new code" rows.
+      st.acts
+        ..clear()
+        ..addAll(prev.acts);
+    }
+    _key = d.key;
+    _dates = {d.key: st};
+    if (first) {
+      final s = live.session;
+      _guestsAudience = s.audience != 'club_members';
+      _waitlist = s.allowWaitlist;
+      _approveGuests = s.guestsNeedApproval;
+      _elo = RangeValues((s.eloMin ?? 1250).toDouble().clamp(900, 1950), (s.eloMax ?? 1650).toDouble().clamp(950, 2000));
+    }
+  }
+
+  /// PATCH /invites/{id} in live mode; the prototype just shows the "saved" chip.
+  Future<void> _push(Map<String, dynamic> body, String msg) async {
+    if (_live == null) return _saved(msg);
+    setState(() => _saving = true);
+    try {
+      await _ctl.updateSettings(body);
+      if (!mounted) return;
+      setState(() => _saving = false);
+      showRallyToast(context, msg, icon: Symbols.tune_rounded);
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      setState(() => _saving = false);
+      showRallyToast(context, e.message, icon: Symbols.error_rounded);
+    }
+  }
 
   @override
   void initState() {
@@ -120,7 +227,7 @@ class _SessionInviteScreenState extends ConsumerState<SessionInviteScreen> {
       : (_s.wait > 0 ? context.l10n.sessionInviteFullWaitlist(_s.wait) : context.l10n.sessionInviteFullOpenWaitlist);
 
   void _switchDate(String k) {
-    if (k == _key) return;
+    if (k == _key || _live != null) return;
     setState(() => _key = k);
     showRallyToast(context, context.l10n.sessionInviteSwitchedDate(k == 'tonight' ? 'tối nay 19/11' : 'Thứ 7 22/11'), icon: Symbols.event_repeat_rounded);
   }
@@ -210,13 +317,24 @@ class _SessionInviteScreenState extends ConsumerState<SessionInviteScreen> {
                 label: context.l10n.sessionInviteRevokeAndNew,
                 icon: Symbols.autorenew_rounded,
                 variant: ButtonVariant.danger,
-                onPressed: () {
+                onPressed: () async {
                   Navigator.of(ctx).pop();
                   final s = _s, old = s.code;
                   String c;
-                  do {
-                    c = List.generate(6, (_) => _alphabet[_rnd.nextInt(_alphabet.length)]).join();
-                  } while (c == old);
+                  if (_live != null) {
+                    try {
+                      c = (await _ctl.regenerate()).code;
+                    } on ApiException catch (e) {
+                      if (mounted) showRallyToast(context, e.message, icon: Symbols.error_rounded);
+                      return;
+                    }
+                    if (!mounted) return;
+                    _liveCode = c;
+                  } else {
+                    do {
+                      c = List.generate(6, (_) => _alphabet[_rnd.nextInt(_alphabet.length)]).join();
+                    } while (c == old);
+                  }
                   final t = _hhmm(_now());
                   setState(() {
                     s.code = c;
@@ -250,7 +368,7 @@ class _SessionInviteScreenState extends ConsumerState<SessionInviteScreen> {
 
   void _setDeadline(String dl) {
     setState(() => _s.dl = dl);
-    _saved(_closeText);
+    _push({'expires_at': _deadline.toUtc().toIso8601String()}, _closeText);
   }
 
   void _openFullscreen() {
@@ -262,21 +380,33 @@ class _SessionInviteScreenState extends ConsumerState<SessionInviteScreen> {
       barrierLabel: context.l10n.commonClose,
       barrierColor: Colors.transparent,
       transitionDuration: 420.ms,
-      pageBuilder: (ctx, _, _) => _Presenter(s: s, slotText: _slotText, countdown: () => _countdown),
+      pageBuilder: (ctx, _, _) => _Presenter(s: s, slotText: _slotText, countdown: () => _countdown, club: (_live?.session.clubName ?? 'CLB Smashers Q7').toUpperCase()),
       transitionBuilder: (ctx, a, _, child) => FadeTransition(opacity: CurvedAnimation(parent: a, curve: AppMotion.easeOut), child: child),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final async = ref.watch(sessionInviteProvider(widget.id));
+    if (async.isLoading && !async.hasValue || async.hasError && !async.hasValue) {
+      return RallyPage(
+        appBar: RallyAppBar(title: context.l10n.sessionInviteTitle, showBack: true),
+        children: [
+          if (async.hasError) SessionsError(error: async.error!, onRetry: () => ref.invalidate(sessionInviteProvider(widget.id))) else const SessionsLoading(cards: 2),
+        ],
+      );
+    }
+    _sync(async.value);
+    final live = _live;
     final s = _s;
+    final clubName = live?.session.clubName ?? 'CLB Smashers Q7';
     final sections = <Widget>[
       if (_showBanner) _Banner(onClose: () => setState(() => _showBanner = false)),
       Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        SectionHeader(title: context.l10n.sessionInvitePickDate, icon: Symbols.event_repeat_rounded, trailing: RallyChip(label: context.l10n.sessionInviteRepeatWeekly, tone: ChipTone.court)),
+        SectionHeader(title: context.l10n.sessionInvitePickDate, icon: Symbols.event_repeat_rounded, trailing: live == null ? RallyChip(label: context.l10n.sessionInviteRepeatWeekly, tone: ChipTone.court) : null),
         Row(children: [
           for (final d in _dates.values) ...[
-            if (d.d.key != 'tonight') const SizedBox(width: 10),
+            if (d.d.key != _dates.keys.first) const SizedBox(width: 10),
             Expanded(
               child: DateOption(
                 kicker: d.d.kicker,
@@ -297,7 +427,7 @@ class _SessionInviteScreenState extends ConsumerState<SessionInviteScreen> {
         ]),
       ]),
       _hero(s),
-      _codeCard(s),
+      _codeCard(s, clubName),
       _activity(s),
       _settings(),
       RallyCard(
@@ -317,7 +447,7 @@ class _SessionInviteScreenState extends ConsumerState<SessionInviteScreen> {
     ];
     return RallyPage(
       appBar: RallyAppBar(
-        kicker: 'CLB Smashers Q7',
+        kicker: clubName,
         title: context.l10n.sessionInviteTitle,
         showBack: true,
         actions: [RallyIconButton(icon: Symbols.autorenew_rounded, tooltip: context.l10n.sessionInviteNewCode, onPressed: _regenerate)],
@@ -417,7 +547,7 @@ class _SessionInviteScreenState extends ConsumerState<SessionInviteScreen> {
         ]),
       );
 
-  Widget _codeCard(_DateState s) => RallyCard(
+  Widget _codeCard(_DateState s, String clubName) => RallyCard(
         child: Column(children: [
           SectionHeader(title: context.l10n.sessionInviteCodeHeader, icon: Symbols.password_rounded, trailing: Text(context.l10n.sessionInviteTapToCopy, style: AppText.small.copyWith(fontSize: 11.5, fontWeight: FontWeight.w600, height: 1.5))),
           Semantics(
@@ -449,7 +579,7 @@ class _SessionInviteScreenState extends ConsumerState<SessionInviteScreen> {
           ),
           const SizedBox(height: 12),
           Row(children: [
-            Expanded(child: RallyButton(label: 'Zalo', icon: Symbols.chat_rounded, variant: ButtonVariant.outline, size: ButtonSize.sm, onPressed: () => showRallyToast(context, context.l10n.sessionInviteZaloToast('CLB Smashers Q7'), icon: Symbols.chat_rounded))),
+            Expanded(child: RallyButton(label: 'Zalo', icon: Symbols.chat_rounded, variant: ButtonVariant.outline, size: ButtonSize.sm, onPressed: () => showRallyToast(context, context.l10n.sessionInviteZaloToast(clubName), icon: Symbols.chat_rounded))),
             const SizedBox(width: 8),
             Expanded(child: RallyButton(label: context.l10n.sessionInvitePoster, icon: Symbols.print_rounded, variant: ButtonVariant.outline, size: ButtonSize.sm, onPressed: () => showRallyToast(context, context.l10n.sessionInvitePosterToast, icon: Symbols.print_rounded))),
             const SizedBox(width: 8),
@@ -477,14 +607,14 @@ class _SessionInviteScreenState extends ConsumerState<SessionInviteScreen> {
         SectionHeader(
           title: context.l10n.sessionInviteActivityTitle,
           icon: Symbols.monitoring_rounded,
-          trailing: RallyButton(label: context.l10n.sessionInviteSimulate, icon: Symbols.add_rounded, variant: ButtonVariant.ghost, size: ButtonSize.sm, onPressed: _simulate),
+          trailing: _live != null ? null : RallyButton(label: context.l10n.sessionInviteSimulate, icon: Symbols.add_rounded, variant: ButtonVariant.ghost, size: ButtonSize.sm, onPressed: _simulate),
         ),
         Row(children: [
           stat('${s.scans}', '', context.l10n.sessionInviteStatScans),
           const SizedBox(width: 8),
           stat('${s.regs}', '', context.l10n.sessionInviteStatRegs, color: AppColors.court600),
           const SizedBox(width: 8),
-          stat(full ? '${s.wait}' : '${s.left}', full ? '/4' : '/${s.d.cap}', full ? context.l10n.sessionInviteStatWaitlist : context.l10n.sessionInviteStatSlotsLeft),
+          stat(full ? '${s.wait}' : '${s.left}', full ? '/${_live?.session.waitlistMax ?? 4}' : '/${s.d.cap}', full ? context.l10n.sessionInviteStatWaitlist : context.l10n.sessionInviteStatSlotsLeft),
         ]),
         const SizedBox(height: 12),
         FullProgress(key: ValueKey('bar${s.filled}$_key'), value: s.filled / s.d.cap),
@@ -548,7 +678,7 @@ class _SessionInviteScreenState extends ConsumerState<SessionInviteScreen> {
           value: _guestsAudience,
           onChanged: (v) {
             setState(() => _guestsAudience = v);
-            _saved(v ? context.l10n.sessionInviteAudienceGuestsToast : context.l10n.sessionInviteAudienceMembersToast);
+            _push({'audience': v ? 'members_and_guests' : 'club_members'}, v ? context.l10n.sessionInviteAudienceGuestsToast : context.l10n.sessionInviteAudienceMembersToast);
           },
         ),
         const SizedBox(height: 16),
@@ -563,7 +693,7 @@ class _SessionInviteScreenState extends ConsumerState<SessionInviteScreen> {
                 Text('${fmtElo(_elo.start)} – ${fmtElo(_elo.end)}', style: AppText.num(13, color: AppColors.court600)),
               ]),
               const SizedBox(height: 4),
-              _EloBand(range: _elo, me: Canon.me.elo!.toDouble()),
+              _EloBand(range: _elo, me: (_live?.session.myRegistration?.rating ?? _live?.roster.where((r) => r.me).firstOrNull?.rating ?? Canon.me.elo!).toDouble().clamp(900, 2000)),
               const SizedBox(height: 4),
               Row(children: [
                 for (final isMin in const [true, false]) ...[
@@ -588,7 +718,7 @@ class _SessionInviteScreenState extends ConsumerState<SessionInviteScreen> {
                           }
                           setState(() => _elo = RangeValues(a.clamp(900, 1950), b.clamp(950, 2000)));
                         },
-                        onChangeEnd: (_) => _saved(context.l10n.sessionInviteGuestEloToast(fmtElo(_elo.start), fmtElo(_elo.end))),
+                        onChangeEnd: (_) => _push({'elo_min': _elo.start.round(), 'elo_max': _elo.end.round()}, context.l10n.sessionInviteGuestEloToast(fmtElo(_elo.start), fmtElo(_elo.end))),
                       ),
                     ]),
                   ),
@@ -617,7 +747,7 @@ class _SessionInviteScreenState extends ConsumerState<SessionInviteScreen> {
           value: _waitlist,
           onChanged: (v) {
             setState(() => _waitlist = v);
-            _saved(v ? context.l10n.sessionInviteWaitlistOnToast : context.l10n.sessionInviteWaitlistOffToast);
+            _push({'allow_waitlist': v}, v ? context.l10n.sessionInviteWaitlistOnToast : context.l10n.sessionInviteWaitlistOffToast);
           },
         ),
         const Divider(height: 16, color: AppColors.ink100),
@@ -635,7 +765,7 @@ class _SessionInviteScreenState extends ConsumerState<SessionInviteScreen> {
               value: _approveGuests,
               onChanged: (v) {
                 setState(() => _approveGuests = v);
-                _saved(v ? context.l10n.sessionInviteApproveGuestsOn : context.l10n.sessionInviteApproveGuestsOff);
+                _push({'requires_approval': v}, v ? context.l10n.sessionInviteApproveGuestsOn : context.l10n.sessionInviteApproveGuestsOff);
               },
             ),
           ),
@@ -693,8 +823,9 @@ class _EloBand extends StatelessWidget {
 
 /// Fullscreen QR presenter (dark, bright QR, code + countdown).
 class _Presenter extends StatefulWidget {
-  const _Presenter({required this.s, required this.slotText, required this.countdown});
+  const _Presenter({required this.s, required this.slotText, required this.countdown, required this.club});
   final _DateState s;
+  final String club;
   final String slotText;
   final String Function() countdown;
   @override
@@ -750,7 +881,7 @@ class _PresenterState extends State<_Presenter> {
                 child: Center(
                   child: SingleChildScrollView(
                     child: Column(children: [
-                      rise(Text(context.l10n.sessionInviteScanToHold('CLB SMASHERS Q7'), textAlign: TextAlign.center, style: AppText.micro.copyWith(color: AppColors.lime400, letterSpacing: .8)), 0),
+                      rise(Text(context.l10n.sessionInviteScanToHold(widget.club), textAlign: TextAlign.center, style: AppText.micro.copyWith(color: AppColors.lime400, letterSpacing: .8)), 0),
                       const SizedBox(height: 4),
                       rise(Text(s.d.title, textAlign: TextAlign.center, style: AppText.h2.copyWith(color: Colors.white)), 1),
                       rise(Text(s.d.short, style: AppText.num(13, weight: FontWeight.w500, color: Colors.white70)), 2),

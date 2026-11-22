@@ -7,7 +7,11 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/mock/canon.dart';
 import '../../../core/mock/providers.dart';
 import '../../../core/ui/ui.dart';
+import '../../sessions/data/session_models.dart';
+import '../../sessions/data/sessions_providers.dart';
+import '../../sessions/presentation/widgets/async_states.dart';
 import '../data/explore_mock.dart';
+import '../data/venue_api.dart';
 import 'widgets/explore_map.dart';
 import 'widgets/explore_segmented.dart';
 import 'widgets/explore_venue_card.dart';
@@ -113,12 +117,33 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
     );
   }
 
+  /// API session → the open-session card model.
+  OpenSession _openOf(SessionDto s) {
+    final l = context.l10n;
+    return OpenSession(
+      id: s.id,
+      dateLabel: '${fmtWeekday(s.start)} ${fmtDate(s.start)}',
+      format: s.rankedDefault ? l.sessionDetailRanked : l.sessionUnranked,
+      distance: '',
+      title: s.title,
+      meta: [fmtTimeRange(s.start, s.end), s.venue?.shortName, s.clubName].whereType<String>().where((x) => x.isNotEmpty).join(' · '),
+      avatars: const [],
+      more: s.registeredCount,
+      filled: s.registeredCount,
+      capacity: s.capacity,
+      eloRange: s.hasElo ? 'Elo ${s.eloMin != null ? fmtElo(s.eloMin!) : '…'} – ${s.eloMax != null ? fmtElo(s.eloMax!) : '…'}' : l.sessionGuestsAnyElo,
+      fee: s.feeEstimate,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final venues = [...ref.watch(venuesProvider)]..sort((a, b) => a.distanceKm.compareTo(b.distanceKm));
+    final venuesAsync = ref.watch(exploreVenuesProvider);
+    final cards = venuesAsync.value ?? const <VenueCardData>[];
     final session = ref.watch(tonightSessionProvider);
     final me = ref.watch(meProvider);
     final open = ref.watch(openSessionsProvider);
+    final liveOpen = ref.watch(openSessionsLiveProvider);
 
     final searchRow = Row(children: [
       Expanded(
@@ -152,7 +177,20 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
       ),
     ]);
 
-    final panel = _seg == _ExSeg.venues ? _venuesPanel(venues, session) : _openPanel(session, me, open);
+    final Widget panel;
+    if (_seg == _ExSeg.venues) {
+      panel = venuesAsync.hasValue
+          ? _venuesPanel(cards, session, liveOpen.value)
+          : venuesAsync.hasError
+              ? SessionsError(error: venuesAsync.error!, onRetry: () => ref.invalidate(exploreVenuesProvider))
+              : const SessionsLoading(cards: 2);
+    } else {
+      panel = liveOpen.isLoading && !liveOpen.hasValue
+          ? const SessionsLoading(cards: 2, hero: false)
+          : liveOpen.hasError && !liveOpen.hasValue
+              ? SessionsError(error: liveOpen.error!, onRetry: () => ref.invalidate(openSessionsLiveProvider))
+              : _openPanel(session, me, open, liveOpen.value);
+    }
 
     return RallyPage(
       appBar: RallyAppBar(
@@ -171,7 +209,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
           ExploreSegmented<_ExSeg>(
             segments: {
               _ExSeg.venues: ExploreSegment(context.l10n.exploreSegVenues, Symbols.location_on_rounded),
-              _ExSeg.open: ExploreSegment(context.l10n.exploreSegOpen, Symbols.sports_tennis_rounded, badge: '3'),
+              _ExSeg.open: ExploreSegment(context.l10n.exploreSegOpen, Symbols.sports_tennis_rounded, badge: liveOpen.value == null ? '3' : (liveOpen.value!.isEmpty ? null : '${liveOpen.value!.length}')),
             },
             value: _seg,
             onChanged: (v) => setState(() => _seg = v),
@@ -199,18 +237,23 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
       ]);
 
   // ───────────────────────── Panel: Sân ─────────────────────────
-  Widget _venuesPanel(List<VenueSummary> venues, SessionSummary session) {
+  Widget _venuesPanel(List<VenueCardData> cards, SessionSummary session, List<SessionDto>? liveOpen) {
+    final venues = [for (final c in cards) c.venue];
     final pins = [
-      for (final v in venues)
+      for (final c in cards)
         MapPinData(
-          x: venueExtras[v.id]!.mapX,
-          y: venueExtras[v.id]!.mapY,
-          label: fmtMoney(v.pricePeak),
-          full: venueExtras[v.id]!.freeTonight == 0,
-          semantic: v.name,
+          x: c.extra.mapX,
+          y: c.extra.mapY,
+          label: fmtMoney(c.venue.pricePeak),
+          full: c.extra.freeTonight == 0,
+          semantic: c.venue.name,
         ),
     ];
     final l = context.l10n;
+    if (cards.isEmpty) {
+      return RallyCard(child: RallyStateView(icon: Symbols.stadium_rounded, title: l.exploreNoVenuesTitle, message: l.exploreNoVenuesBody));
+    }
+    if (_active >= cards.length) _active = 0;
     final chips = <(IconData, String)>[
       (Symbols.near_me_rounded, l.exploreChipNearMe),
       (Symbols.event_available_rounded, l.exploreChipFreeTonight),
@@ -238,7 +281,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
       Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         SectionHeader(title: l.exploreNearest, icon: Symbols.stadium_rounded, trailing: Text(l.exploreNearestHint, style: AppText.small)),
         SizedBox(
-          height: 250,
+          height: 262, // card content is ~258px with the bundled fonts
           child: PageView.builder(
             controller: _page,
             padEnds: false,
@@ -251,7 +294,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
               padding: const EdgeInsets.fromLTRB(0, 4, 12, 12),
               child: ExploreVenueCard(
                 venue: venues[i],
-                extra: venueExtras[venues[i].id]!,
+                extra: cards[i].extra,
                 active: i == _active,
                 onTap: () => context.push('/venues/${venues[i].id}'),
               ),
@@ -270,7 +313,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
             ),
         ]),
       ]),
-      RallyCard(
+      if (liveOpen == null) RallyCard(
         child: Row(children: [
           const IconTile(icon: Symbols.sell_rounded, bg: AppColors.lime100, fg: AppColors.limeText, filled: true),
           const SizedBox(width: 12),
@@ -282,7 +325,12 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
           ),
         ]),
       ),
-      Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      if (liveOpen != null && liveOpen.isNotEmpty)
+        Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          SectionHeader(title: l.exploreLookingForPlayers, icon: Symbols.bolt_rounded, linkLabel: l.exploreSeeSessions(liveOpen.length), onLink: () => setState(() => _seg = _ExSeg.open)),
+          _OpenSessionCard(o: _openOf(liveOpen.first)),
+        ]),
+      if (liveOpen == null) Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         SectionHeader(title: l.exploreLookingForPlayers, icon: Symbols.bolt_rounded, linkLabel: l.exploreSeeSessions(3), onLink: () => setState(() => _seg = _ExSeg.open)),
         RallyCard(
           onTap: () => context.go('/sessions/${session.id}'),
@@ -316,8 +364,9 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
   }
 
   // ───────────────────────── Panel: Kèo mở ─────────────────────────
-  Widget _openPanel(SessionSummary s, Player me, List<OpenSession> open) {
+  Widget _openPanel(SessionSummary s, Player me, List<OpenSession> open, List<SessionDto>? liveOpen) {
     final l = context.l10n;
+    final live = liveOpen != null;
     final chips = [l.exploreChipMatchMyElo, l.exploreSlotTonight, l.exploreSlotWeekend, l.exploreChipMensDoubles, l.exploreChipMixedDoubles];
     final n = s.registered.length;
     return _stagger([
@@ -346,7 +395,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
           ),
         ]),
       ),
-      RallyHeroCard(
+      if (!live) RallyHeroCard(
         onTap: () => context.go('/sessions/${s.id}'),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
@@ -390,7 +439,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
           RallyButton(label: l.exploreHoldLastSlot, icon: Symbols.how_to_reg_rounded, variant: ButtonVariant.lime, expand: true, onPressed: () => context.go('/sessions/${s.id}')),
         ]),
       ),
-      for (final o in open) _OpenSessionCard(o: o),
+      if (live) ...[for (final x in liveOpen) _OpenSessionCard(o: _openOf(x))] else ...[for (final o in open) _OpenSessionCard(o: o)],
       GestureDetector(
         onTap: () => context.push('/new/session'),
         child: Container(
