@@ -214,7 +214,9 @@ class _PopOnChangeState extends State<PopOnChange> with SingleTickerProviderStat
     animation: _c,
     builder: (_, child) {
       final v = _c.value;
-      final s = v < .4 ? 1 + (widget.peak - 1) * AppMotion.spring.transform(v / .4) : widget.peak - (widget.peak - 1) * AppMotion.spring.transform((v - .4) / .6);
+      final s = v < .4
+          ? 1 + (widget.peak - 1) * AppMotion.spring.transform(v / .4)
+          : widget.peak - (widget.peak - 1) * AppMotion.spring.transform((v - .4) / .6);
       return Transform.scale(scale: _c.isAnimating ? s : 1, child: child);
     },
     child: widget.child,
@@ -318,8 +320,11 @@ class FieldLabel extends StatelessWidget {
 /// `.input` text (14.5px) and `textarea.input` (min-height 96, padding 12/14, line-height 21).
 abstract final class WalletInput {
   static TextStyle get text => AppText.body.copyWith(fontSize: 14.5, height: 21 / 14.5);
-  static InputDecoration area({String? hint}) =>
-      InputDecoration(hintText: hint, contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12), constraints: const BoxConstraints(minHeight: 96));
+  static InputDecoration area({String? hint}) => InputDecoration(
+    hintText: hint,
+    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+    constraints: const BoxConstraints(minHeight: 96),
+  );
 }
 
 /// `.input:focus` → 4px court ring at 12% (the theme only recolours the border).

@@ -40,7 +40,7 @@ void main() {
         if (o.path == '/me/sessions') {
           await gate.future;
           if (fail) return err(503, 'SERVICE_UNAVAILABLE', 'Máy chủ đang bảo trì.');
-          return (200, [sessionJson(title: 'Kèo tối nay ở Hoà Bình', mine: regJson(slot: 5))]);
+          return (200, [sessionJson(title: 'Kèo tối nay ở Hoà Bình', start: _laterToday(), mine: regJson(slot: 5))]);
         }
         return (404, null);
       });
@@ -274,4 +274,12 @@ void main() {
       await teardownScreen(tester);
     });
   });
+}
+
+/// A start time later today: the calendar opens on today, so `now + 3h` breaks after 21:00.
+DateTime _laterToday() {
+  final now = DateTime.now();
+  final endOfDay = DateTime(now.year, now.month, now.day, 23, 58);
+  final t = now.add(const Duration(hours: 3));
+  return t.isBefore(endOfDay) ? t : (now.isBefore(endOfDay) ? endOfDay : now);
 }

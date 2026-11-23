@@ -819,7 +819,7 @@ class _DebtCardState extends ConsumerState<_DebtCard> {
                 const Icon(Symbols.running_with_errors_rounded, size: 20, color: AppColors.coral500),
                 const SizedBox(width: 6),
                 Expanded(child: Text(l.walletDebtTitle, style: AppText.section)),
-                if (debts != null && debts.isNotEmpty)
+                if (debts != null && debts.isNotEmpty && widget.fund.caps.remind)
                   Semantics(
                     button: true,
                     child: GestureDetector(

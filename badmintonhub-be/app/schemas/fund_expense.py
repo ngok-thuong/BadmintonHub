@@ -118,10 +118,10 @@ class ExpenseOut(BaseModel):
     created_at: datetime
     # The viewer may approve / reject now (hides the button for the creator, UC-08-06 E1).
     can_approve: bool
+    approvals: list[ApprovalOut] = []
 
 
 class ExpenseDetailOut(ExpenseOut):
-    approvals: list[ApprovalOut]
     # Who can still approve (UC-08-05 step 5 "1 người duyệt · Lan Ngọc (Thủ quỹ)").
     approver_flow: list[ApproverOut]
     available: Money

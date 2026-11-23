@@ -33,6 +33,7 @@ FundTx txFromRow(AppLocalizations l, LedgerRow r) {
     icon: switch (r.kind) {
       'refund' => 'refund',
       'reversal' => 'reversal',
+      'expense_payout' when r.category == 'court' || r.category == 'water' => r.category!,
       'expense_payout' => 'expense',
       _ => r.amount >= 0 ? 'in' : 'expense',
     },

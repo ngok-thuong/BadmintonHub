@@ -399,14 +399,15 @@ class _DebtGraceScreenState extends ConsumerState<DebtGraceScreen> {
                   ],
                 ),
               ),
-              RallyButton(
-                label: l.debtGraceRemind,
-                icon: Symbols.notifications_rounded,
-                size: ButtonSize.sm,
-                variant: ButtonVariant.ghost,
-                loading: _reminding,
-                onPressed: _reminding ? null : () => _remind(vm),
-              ),
+              if (vm.caps.remind)
+                RallyButton(
+                  label: l.debtGraceRemind,
+                  icon: Symbols.notifications_rounded,
+                  size: ButtonSize.sm,
+                  variant: ButtonVariant.ghost,
+                  loading: _reminding,
+                  onPressed: _reminding ? null : () => _remind(vm),
+                ),
             ],
           ),
           const SizedBox(height: 8),

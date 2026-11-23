@@ -78,7 +78,9 @@ class VietQrBox extends StatelessWidget {
                   right: 6,
                   top: 0,
                   height: 46,
-                  child: const _ScanBeam().animate(onPlay: (ctl) => ctl.repeat(reverse: true)).moveY(begin: -30, end: 206, duration: 2400.ms, curve: const Cubic(.45, 0, .55, 1)),
+                  child: const _ScanBeam()
+                      .animate(onPlay: (ctl) => ctl.repeat(reverse: true))
+                      .moveY(begin: -30, end: 206, duration: 2400.ms, curve: const Cubic(.45, 0, .55, 1)),
                 ),
             ],
           ),

@@ -42,8 +42,21 @@ class FundCaps {
     this.updateAccount = false,
     this.updatePolicy = false,
     this.viewDebts = false,
+    this.remind = false,
   });
-  final bool topup, createExpense, approveExpense, payExpense, confirmPayments, grantGrace, waive, refund, reverse, updateAccount, updatePolicy, viewDebts;
+  final bool topup,
+      createExpense,
+      approveExpense,
+      payExpense,
+      confirmPayments,
+      grantGrace,
+      waive,
+      refund,
+      reverse,
+      updateAccount,
+      updatePolicy,
+      viewDebts,
+      remind;
 
   /// Preview (signed out): every button visible, like the prototype.
   static const all = FundCaps(
@@ -59,6 +72,7 @@ class FundCaps {
     updateAccount: true,
     updatePolicy: true,
     viewDebts: true,
+    remind: true,
   );
 
   factory FundCaps.fromJson(Map<String, dynamic> j) => FundCaps(
@@ -74,6 +88,7 @@ class FundCaps {
     updateAccount: _b(j['update_account']),
     updatePolicy: _b(j['update_policy']),
     viewDebts: _b(j['view_debts']),
+    remind: _b(j['remind']),
   );
 
   bool get handlesExpenses => approveExpense || payExpense;
@@ -240,6 +255,7 @@ class LedgerRow {
     this.refType,
     this.userId,
     this.userName,
+    this.category,
   });
   final String id, kind, title;
 
@@ -248,6 +264,9 @@ class LedgerRow {
   final DateTime occurredAt;
   final bool hasReceipt, reversed;
   final String? reversesId, recordedBy, refId, refLabel, refType, userId, userName;
+
+  /// Expense category of a payout (court / shuttle / water / other), for the icon.
+  final String? category;
 
   factory LedgerRow.fromJson(Map<String, dynamic> j) => LedgerRow(
     id: _s(j['id']) ?? '',
@@ -264,6 +283,7 @@ class LedgerRow {
     refType: _s(j['ref_type']),
     userId: _s(j['user_id']),
     userName: _s(j['user_name']),
+    category: _s(j['category']),
   );
 }
 

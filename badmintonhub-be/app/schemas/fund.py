@@ -47,6 +47,7 @@ class FundCapsOut(BaseModel):
     confirm_payments: bool
     create_expense: bool
     approve_expense: bool
+    remind: bool
     pay_expense: bool
     refund: bool
     reverse: bool
@@ -155,6 +156,7 @@ class LedgerRowOut(BaseModel):
     ref_type: str | None
     ref_id: uuid.UUID | None
     ref_label: str | None  # "SMQ7 R4M8TD", "#EXP-1041"
+    category: ExpenseCategory | None = None  # expense payouts: court / shuttle / water / other
     user_id: uuid.UUID | None
     user_name: str | None
     reversed: bool

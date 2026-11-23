@@ -303,6 +303,19 @@ class ExpenseService:
                     paid_entry_id=r.paid_entry_id,
                     created_at=r.created_at,
                     can_approve=can,
+                    approvals=[
+                        ApprovalOut(
+                            approver_id=a.approver_id,
+                            name=names.get(a.approver_id, "Thành viên"),
+                            role=a.approver_role,
+                            step=a.step,
+                            decision=a.decision,
+                            reason_code=a.reason_code,
+                            note=a.note,
+                            decided_at=a.created_at,
+                        )
+                        for a in apps
+                    ],
                 )
             )
         return outs, approvals, names
@@ -311,7 +324,7 @@ class ExpenseService:
         self, req: ExpenseRequest, fund: Fund, ctx: MemberContext
     ) -> ExpenseDetailOut:
         await self.db.refresh(req)
-        (out,), approvals, names = await self._outs([req], ctx)
+        (out,), approvals, _names = await self._outs([req], ctx)
         apps = approvals.get(req.id, [])
         flow: list[ApproverOut] = []
         if req.status in ("draft", "pending"):
@@ -339,19 +352,6 @@ class ExpenseService:
         available = self.ledger.available(fund)
         return ExpenseDetailOut(
             **out.model_dump(),
-            approvals=[
-                ApprovalOut(
-                    approver_id=a.approver_id,
-                    name=names.get(a.approver_id, "Thành viên"),
-                    role=a.approver_role,
-                    step=a.step,
-                    decision=a.decision,
-                    reason_code=a.reason_code,
-                    note=a.note,
-                    decided_at=a.created_at,
-                )
-                for a in apps
-            ],
             approver_flow=flow,
             available=available,
             available_after=available - req.amount,

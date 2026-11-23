@@ -101,6 +101,7 @@ def caps_of(ctx: MemberContext) -> FundCapsOut:
         confirm_payments=c("fund.payment.confirm"),
         create_expense=c("fund.expense.create"),
         approve_expense=c("fund.expense.approve"),
+        remind=c("fund.charge.remind"),
         pay_expense=c("fund.expense.pay"),
         refund=c("fund.refund"),
         reverse=c("fund.entry.reverse"),
@@ -557,6 +558,18 @@ class FundService:
                 )
             ).all()
         )
+        # Payout icon: the expense category with the largest share of the entry.
+        category_of: dict[uuid.UUID, str] = {}
+        for eid, cat, _amt in (
+            await self.db.execute(
+                select(Posting.entry_id, LedgerAccount.category, Posting.amount)
+                .join(LedgerAccount, LedgerAccount.id == Posting.account_id)
+                .where(Posting.entry_id.in_(ids), LedgerAccount.type == "expense")
+                .order_by(Posting.amount)
+            )
+        ).all():
+            if cat:
+                category_of[eid] = cat  # ascending order: the last one written is the largest
         member_of: dict[uuid.UUID, uuid.UUID] = {}
         for eid, uid in (
             await self.db.execute(
@@ -586,6 +599,7 @@ class FundService:
                     ref_label=labels.get(key),
                     user_id=uid,
                     user_name=names.get(uid) if uid else None,
+                    category=category_of.get(e.id),
                     reversed=e.id in reversed_ids,
                     reverses_id=e.reverses_id,
                     has_receipt=bool(receipts.get(key)),

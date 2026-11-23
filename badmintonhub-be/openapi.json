@@ -3039,6 +3039,7 @@
             "type": "integer"
           },
           "approvals": {
+            "default": [],
             "items": {
               "$ref": "#/components/schemas/ApprovalOut"
             },
@@ -3296,7 +3297,6 @@
           "paid_entry_id",
           "created_at",
           "can_approve",
-          "approvals",
           "approver_flow",
           "available",
           "available_after"
@@ -3783,6 +3783,10 @@
             "title": "Refund",
             "type": "boolean"
           },
+          "remind": {
+            "title": "Remind",
+            "type": "boolean"
+          },
           "reverse": {
             "title": "Reverse",
             "type": "boolean"
@@ -3814,6 +3818,7 @@
           "confirm_payments",
           "create_expense",
           "approve_expense",
+          "remind",
           "pay_expense",
           "refund",
           "reverse",
@@ -5402,6 +5407,23 @@
             "title": "Amount",
             "type": "integer"
           },
+          "category": {
+            "anyOf": [
+              {
+                "enum": [
+                  "court",
+                  "shuttle",
+                  "water",
+                  "other"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
           "has_receipt": {
             "title": "Has Receipt",
             "type": "boolean"
@@ -5589,6 +5611,23 @@
           "amount": {
             "title": "Amount",
             "type": "integer"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "enum": [
+                  "court",
+                  "shuttle",
+                  "water",
+                  "other"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
           },
           "has_receipt": {
             "title": "Has Receipt",
@@ -11735,6 +11774,14 @@
           "amount": {
             "title": "Amount",
             "type": "integer"
+          },
+          "approvals": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/ApprovalOut"
+            },
+            "title": "Approvals",
+            "type": "array"
           },
           "approvals_done": {
             "title": "Approvals Done",
