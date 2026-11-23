@@ -115,6 +115,7 @@ async def test_smtp_sends_the_otp_mail(smtp_server):
     assert m["Subject"] == "482916 là mã đăng nhập SmashClub"
     assert "smashclub.test@gmail.com" in m["From"]
     assert m["X-SmashClub-Challenge"] == "chal-123"
+    assert m["Date"] is not None
     parts = {p.get_content_type(): p.get_content() for p in m.iter_parts()}
     assert "482916" in parts["text/plain"] and "482916" in parts["text/html"]
     assert "http" not in parts["text/plain"]  # no links (step 11)
@@ -148,6 +149,7 @@ def test_build_senders_with_smtp(monkeypatch):
     monkeypatch.setattr(settings, "brevo_api_key", "")
     monkeypatch.setattr(settings, "email_provider_order", "smtp")
     monkeypatch.setattr(settings, "smtp_username", "")
+    monkeypatch.setattr(settings, "smtp_from", "")  # not from the local .env
     with pytest.raises(RuntimeError):
         build_email_senders()  # SMTP selected but no credentials
     monkeypatch.setattr(settings, "smtp_username", "smashclub.test@gmail.com")

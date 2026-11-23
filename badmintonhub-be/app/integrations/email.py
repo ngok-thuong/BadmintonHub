@@ -13,7 +13,7 @@ import smtplib
 import ssl
 from dataclasses import dataclass
 from email.message import EmailMessage as MimeMessage
-from email.utils import formataddr, make_msgid, parseaddr
+from email.utils import formataddr, formatdate, make_msgid, parseaddr
 from typing import Any, Protocol
 
 import httpx
@@ -223,6 +223,7 @@ class SmtpSender:
         m["From"] = formataddr((display, self.from_addr))
         m["To"] = msg.to
         m["Subject"] = msg.subject
+        m["Date"] = formatdate(localtime=False)  # missing Date is a spam signal
         domain = self.from_addr.partition("@")[2] or None
         m["Message-ID"] = make_msgid(idstring=msg.idempotency_key[:32], domain=domain)
         m["X-SmashClub-Challenge"] = msg.idempotency_key

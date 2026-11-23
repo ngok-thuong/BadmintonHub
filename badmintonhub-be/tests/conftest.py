@@ -28,6 +28,13 @@ os.environ["DATABASE_URL"] = TEST_DB
 os.environ["LOGIN_METHODS"] = "email,google,facebook,phone"
 os.environ["EMAIL_MX_CHECK"] = "false"
 os.environ["EMAIL_SENDER"] = "console"
+# The developer's .env may hold real email settings (Gmail SMTP): pin the defaults.
+os.environ["EMAIL_PROVIDER_ORDER"] = "resend,brevo"
+os.environ["EMAIL_FROM"] = "SmashClub <no-reply@mail.smashclub.app>"
+os.environ["EMAIL_DAILY_QUOTA"] = "100"
+os.environ["EMAIL_TIMEOUT_SECONDS"] = "5"
+for _k in ("SMTP_USERNAME", "SMTP_PASSWORD", "SMTP_FROM"):
+    os.environ[_k] = ""
 
 from collections.abc import AsyncGenerator  # noqa: E402
 
