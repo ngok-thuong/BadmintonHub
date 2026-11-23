@@ -11,7 +11,7 @@ from app.core.config import settings
 from app.core.db import utcnow
 from app.core.errors import AppError, validation_error
 from app.core.events import publish
-from app.models import PlayerProfile, UserConsent, UserSettings
+from app.models import PlayerProfile, User, UserConsent, UserSettings
 from app.models.enums import SELF_ASSESSED_RATINGS
 from app.models.profile import DEFAULT_NOTIFY
 from app.services.rating.service import RatingService
@@ -111,6 +111,11 @@ class ProfileService:
                 p.display_name = default_display_name(p.full_name)
         if not p.full_name:
             raise validation_error("full_name", "Bắt buộc.", "Vui lòng nhập họ và tên.")
+        # Email / phone accounts have no provider name: the account name (``/auth/me``,
+        # ``UserOut.full_name``) comes from onboarding.
+        user = await self.db.get(User, user_id)
+        if user is not None and not user.full_name:
+            user.full_name = p.full_name
         if self_assessed_rating is None:
             rating, p.needs_rating_review = DEFAULT_SKIPPED_RATING, True
         elif self_assessed_rating not in SELF_ASSESSED_RATINGS:

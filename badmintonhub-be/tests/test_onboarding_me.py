@@ -148,3 +148,17 @@ def test_tier_progress_matches_canon():
     assert tier_for(1548).name == "Bạch Kim III" and tier_for(1548).progress_pct == 72
     assert tier_for(1000).progress_pct is None and tier_for(1000).to_next == 100
     assert tier_for(1800).name == "Kim Cương" and tier_for(1800).next_name is None
+
+
+async def test_onboarding_name_becomes_the_account_name(client, sms):
+    """Email / phone accounts have no provider name: /auth/me shows the onboarding name."""
+    j = await phone_login(client, sms, "+84912000777")
+    assert j["user"]["full_name"] is None
+    r = await client.put(
+        "/api/v1/me/onboarding/profile",
+        headers=j["h"],
+        json={"full_name": "Lan Ngọc", "self_assessed_rating": 1350},
+    )
+    assert r.status_code == 200, r.text
+    me = await client.get("/api/v1/auth/me", headers=j["h"])
+    assert me.json()["full_name"] == "Lan Ngọc"
