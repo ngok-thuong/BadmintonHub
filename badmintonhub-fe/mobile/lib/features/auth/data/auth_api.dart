@@ -28,19 +28,22 @@ ApiException toApiException(Object e) {
 /// Raw /auth and /me account endpoints. Uses a bare [Dio] (no auth interceptor) for the guest calls and
 /// the authed client for everything that needs a session, so refresh itself can never recurse.
 class AuthApi {
-  AuthApi({required this.bare, required this.authed, required this.device});
+  AuthApi({required this.bare, required this.authed, required this.device, this.appCheckToken});
   final Dio bare;
   final Dio authed;
+
+  /// Firebase App Check token for `/auth/otp/request` (header only when it returns a value).
+  final Future<String?> Function()? appCheckToken;
 
   /// Resolves the installation id lazily (secure storage read on first use).
   final Future<DeviceIdentity> Function() device;
 
-  Future<Map<String, dynamic>> _call(Dio dio, String method, String path, [Object? body]) async {
+  Future<Map<String, dynamic>> _call(Dio dio, String method, String path, [Object? body, Map<String, String>? headers]) async {
     try {
       final r = await dio.request<dynamic>(
         path,
         data: body,
-        options: Options(method: method),
+        options: Options(method: method, headers: headers),
       );
       final d = r.data;
       return d is Map<String, dynamic> ? d : <String, dynamic>{};
@@ -63,8 +66,41 @@ class AuthApi {
   Future<OtpChallenge> otpRequestForLink({required String linkToken, String channel = 'sms'}) async =>
       OtpChallenge.fromJson(await _call(bare, 'POST', '/auth/otp/request', {'link_token': linkToken, 'channel': channel}), linkToken: linkToken);
 
-  Future<OtpChallenge> otpResend({required String challengeId, String channel = 'sms'}) async =>
-      OtpChallenge.fromJson(await _call(bare, 'POST', '/auth/otp/resend', {'challenge_id': challengeId, 'channel': channel}));
+  /// [channel] null = email challenge (`{challenge_id}` only).
+  Future<OtpChallenge> otpResend({required String challengeId, String? channel = 'sms'}) async => OtpChallenge.fromJson(
+    await _call(bare, 'POST', '/auth/otp/resend', {'challenge_id': challengeId, 'channel': ?channel}),
+    channel: channel == null ? 'email' : null,
+  );
+
+  // ------------------------------------------------------------------ email OTP
+  Future<Map<String, String>?> _appCheckHeaders() async {
+    String? t;
+    try {
+      t = await appCheckToken?.call();
+    } catch (_) {
+      t = null; // attestation unavailable: let the server decide (CLIENT_ATTESTATION_FAILED / CAPTCHA_REQUIRED)
+    }
+    return t == null || t.isEmpty ? null : {'X-Firebase-AppCheck': t};
+  }
+
+  /// UC-01-08 phase 1: [email] must already be normalised (see `normalizeEmail`).
+  /// [purpose] `login` (guest) or `link_email` (signed in, settings → "Phương thức đăng nhập").
+  Future<OtpChallenge> emailOtpRequest({required String email, String purpose = 'login', String? captchaToken}) async {
+    final dev = await device();
+    final body = {'email': email, 'purpose': purpose, 'device': dev.toJson(), 'captcha_token': ?captchaToken};
+    final j = await _call(purpose == 'login' ? bare : authed, 'POST', '/auth/otp/request', body, await _appCheckHeaders());
+    return OtpChallenge.fromJson(j, purpose: purpose, channel: 'email');
+  }
+
+  /// Delivery state of an email challenge (`queued` → `sent` | `delivery_failed`).
+  Future<OtpDeliveryStatus> otpStatus(String challengeId) async =>
+      OtpDeliveryStatus.parse((await _call(bare, 'GET', '/auth/otp/$challengeId/status'))['status'] as String?);
+
+  /// UC-01-07 step 3: OTP to a new phone before `POST /me/identities {provider:"phone"}`.
+  Future<OtpChallenge> phoneOtpRequestForLink({required String phoneE164, String channel = 'sms'}) async => OtpChallenge.fromJson(
+    await _call(authed, 'POST', '/auth/otp/request', {'phone_e164': phoneE164, 'channel': channel, 'purpose': 'link_phone'}),
+    purpose: 'link_phone',
+  );
 
   Future<AuthResult> otpVerify({required String challengeId, required String code}) => _login('/auth/otp/verify', {'challenge_id': challengeId, 'code': code});
 
@@ -88,19 +124,44 @@ class AuthApi {
   }
 
   // ----------------------------------------------------------------- identities
-  Future<List<AuthIdentity>> identities() async => _identities(() => authed.get<List<dynamic>>('/me/identities'));
+  Future<List<AuthIdentity>> identities() async => _identities(() => authed.get<dynamic>('/me/identities'), reread: false);
 
   /// UC-01-07: links a Google/Facebook identity to the signed-in account (same token/nonce rule as [social]).
   Future<List<AuthIdentity>> linkIdentity({required String provider, required String token, String? nonce}) async =>
-      _identities(() => authed.post<List<dynamic>>('/me/identities', data: {'provider': provider, 'token': token, 'nonce': ?nonce}));
+      _identities(() => authed.post<dynamic>('/me/identities', data: {'provider': provider, 'token': token, 'nonce': ?nonce}));
 
-  Future<List<AuthIdentity>> _identities(Future<Response<List<dynamic>>> Function() call) async {
+  /// Links an email / phone proven by an OTP challenge (`purpose` `link_email` / `link_phone`).
+  Future<List<AuthIdentity>> linkWithOtp({required String provider, required String challengeId, required String code}) async =>
+      _identities(() => authed.post<dynamic>('/me/identities', data: {'provider': provider, 'challenge_id': challengeId, 'code': code}));
+
+  /// `DELETE /me/identities/{id}` with the single-use step-up token (`identity.unlink`).
+  /// Returns the remaining identities when the server sends them, otherwise re-reads the list.
+  Future<List<AuthIdentity>> unlinkIdentity(String id, {String? stepUpToken}) async {
     try {
-      final r = await call();
-      return [for (final i in r.data ?? const []) AuthIdentity.fromJson(i as Map<String, dynamic>)];
+      final r = await authed.delete<dynamic>('/me/identities/$id', options: Options(headers: {'X-Step-Up-Token': ?stepUpToken}));
+      final list = _identityList(r.data);
+      if (list != null) return list;
     } catch (e) {
       throw toApiException(e);
     }
+    return identities();
+  }
+
+  /// Accepts a bare list or `{items: [...]}`; null when the body carries no list.
+  static List<AuthIdentity>? _identityList(Object? d) {
+    final raw = d is List ? d : (d is Map && d['items'] is List ? d['items'] as List : null);
+    return raw == null ? null : [for (final i in raw.whereType<Map>()) AuthIdentity.fromJson(Map<String, dynamic>.from(i))];
+  }
+
+  /// A link call may answer with the new identity only: then the list is re-read.
+  Future<List<AuthIdentity>> _identities(Future<Response<dynamic>> Function() call, {bool reread = true}) async {
+    List<AuthIdentity>? list;
+    try {
+      list = _identityList((await call()).data);
+    } catch (e) {
+      throw toApiException(e);
+    }
+    return list ?? (reread ? identities() : const <AuthIdentity>[]);
   }
 
   // ------------------------------------------------------------------- session

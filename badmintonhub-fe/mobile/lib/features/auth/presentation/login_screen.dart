@@ -1,7 +1,11 @@
 // Login — mirrors prototype/pages/auth/login.html.
-// Dark hero (top ~44%, allowed by DESIGN-SYSTEM §2.3) with the real 3D shuttle; light sheet slides up with the phone form.
-// 9 digits after +84 → "Nhận mã OTP" → POST /auth/otp/request → smash → /login/otp (challenge passed as route extra);
-// Google/Facebook → /auth/social (real). Phone OTP, Google and Facebook are the only sign-in methods.
+// Dark hero (top ~44%, allowed by DESIGN-SYSTEM §2.3) with the real 3D shuttle; light sheet slides up with the form.
+// Methods come from --dart-define=LOGIN_METHODS (default `email,google,facebook`, F01 UC-01-08):
+// - email → "Nhận mã qua email" → POST /auth/otp/request {email, purpose:"login"} → smash → /login/otp;
+//   a @gmail.com address also suggests "Tiếp tục với Google" (no code to wait for);
+// - phone (only when listed) → 9 digits after +84 → "Nhận mã OTP" → same OTP screen;
+// - Google / Facebook → /auth/social.
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
@@ -12,10 +16,15 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/ui/ui.dart';
 import '../../../l10n/l10n.dart';
 import '../data/auth_api.dart';
+import '../data/auth_models.dart';
 import '../data/auth_providers.dart';
+import '../data/client_attestation.dart';
+import '../data/login_methods.dart';
 import '../data/phone.dart';
 import 'widgets/auth_error_banner.dart';
+import 'widgets/auth_errors.dart';
 import 'widgets/social_buttons.dart';
+import '../../onboarding/presentation/widgets/onboarding_widgets.dart' show GoogleLogoPainter;
 import '../../onboarding/presentation/widgets/splash_backdrop.dart' show EllipseGlowPainter;
 
 class LoginScreen extends ConsumerStatefulWidget {
@@ -25,14 +34,48 @@ class LoginScreen extends ConsumerStatefulWidget {
   ConsumerState<LoginScreen> createState() => _LoginScreenState();
 }
 
+enum _Mode { email, phone }
+
 class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _shuttle = Shuttle3DController();
   final _phone = TextEditingController();
   final _focus = FocusNode();
+  final _email = TextEditingController();
+  final _emailFocus = FocusNode();
   int _okPulse = 0;
   bool _wasOk = false;
   bool _sending = false;
   String? _error;
+
+  /// Last server rejection (kept so the rate-limit text can count down live).
+  ApiException? _apiError;
+  int _retryLeft = 0;
+  Timer? _retryTimer;
+  _Mode? _picked;
+
+  _Mode? _modeFor(LoginMethods m) {
+    if (_picked == _Mode.phone && m.phone) return _Mode.phone;
+    if (m.email) return _Mode.email;
+    return m.phone ? _Mode.phone : null;
+  }
+
+  void _toggleMode() {
+    final now = _modeFor(ref.read(loginMethodsProvider));
+    setState(() {
+      _picked = now == _Mode.email ? _Mode.phone : _Mode.email;
+      _clearError();
+    });
+  }
+
+  void _clearError() {
+    _error = null;
+    _apiError = null;
+  }
+
+  String? _errorText(BuildContext context) => _apiError != null ? authErrorText(context, _apiError!, retryLeftS: _retryLeft) : _error;
+
+  String get _normEmail => normalizeEmail(_email.text);
+  bool get _emailOk => isPlausibleEmail(_normEmail);
 
   String get _digits => _phone.text.replaceAll(RegExp(r'\D'), '');
   bool get _ok => _digits.length == 9;
@@ -42,15 +85,77 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   void initState() {
     super.initState();
     _focus.addListener(() => setState(() {}));
+    _emailFocus.addListener(() => setState(() {}));
   }
 
   @override
   void dispose() {
+    _retryTimer?.cancel();
     _shuttle.dispose();
     _phone.dispose();
     _focus.dispose();
+    _email.dispose();
+    _emailFocus.dispose();
     super.dispose();
   }
+
+  /// OTP_RATE_LIMITED: keep the button disabled and count `retry_after_s` down (capped at 1 h on screen).
+  void _startRetryCountdown(int seconds) {
+    _retryTimer?.cancel();
+    _retryLeft = seconds.clamp(0, 3600);
+    _retryTimer = Timer.periodic(const Duration(seconds: 1), (t) {
+      if (!mounted) return t.cancel();
+      setState(() {
+        _retryLeft--;
+        if (_retryLeft <= 0) {
+          t.cancel();
+          _retryLeft = 0;
+          _clearError();
+        }
+      });
+    });
+  }
+
+  Future<void> _goOtp(OtpChallenge challenge) async {
+    _shuttle.smash();
+    final reduced = MediaQuery.disableAnimationsOf(context);
+    await Future<void>.delayed(Duration(milliseconds: reduced ? 0 : 600));
+    if (mounted) context.push('/login/otp', extra: challenge);
+  }
+
+  Future<void> _submitEmail({String? captchaToken}) async {
+    if (_sending || _retryLeft > 0) return;
+    if (!_emailOk) {
+      setState(() => _error = context.l10n.loginEmailInvalid);
+      return;
+    }
+    setState(() {
+      _sending = true;
+      _clearError();
+    });
+    FocusScope.of(context).unfocus();
+    try {
+      final challenge = await ref.read(authControllerProvider.notifier).requestEmailOtp(_normEmail, captchaToken: captchaToken);
+      if (mounted) await _goOtp(challenge);
+    } catch (e) {
+      if (!mounted) return;
+      final err = toApiException(e);
+      final captcha = ref.read(captchaProvider);
+      if (err.code == 'CAPTCHA_REQUIRED' && captchaToken == null && captcha.available) {
+        setState(() => _sending = false);
+        final token = await captcha.solve();
+        if (token != null && mounted) return _submitEmail(captchaToken: token);
+      }
+      if (!mounted) return;
+      final wait = err.retryAfterS;
+      if (err.code == 'OTP_RATE_LIMITED' && wait != null && wait > 0) _startRetryCountdown(wait);
+      setState(() => _apiError = err);
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
+  }
+
+  void _google() => runSocialSignIn(context, ref, (c) => c.signInWithGoogle(), onError: (m) => setState(() => _error = m));
 
   void _changed(String _) {
     final ok = _ok;
@@ -69,18 +174,18 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     }
     setState(() {
       _sending = true;
-      _error = null;
+      _clearError();
     });
     FocusScope.of(context).unfocus();
     try {
       final challenge = await ref.read(authControllerProvider.notifier).requestOtp(e164);
-      if (!mounted) return;
-      _shuttle.smash();
-      final reduced = MediaQuery.disableAnimationsOf(context);
-      await Future<void>.delayed(Duration(milliseconds: reduced ? 0 : 600));
-      if (mounted) context.push('/login/otp', extra: challenge);
+      if (mounted) await _goOtp(challenge);
     } catch (e) {
-      if (mounted) setState(() => _error = toApiException(e).message);
+      if (!mounted) return;
+      final err = toApiException(e);
+      final wait = err.retryAfterS;
+      if (err.code == 'OTP_RATE_LIMITED' && wait != null && wait > 0) _startRetryCountdown(wait);
+      setState(() => _apiError = err);
     } finally {
       if (mounted) setState(() => _sending = false);
     }
@@ -121,7 +226,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 
   Widget _sheet(BuildContext context, double safeBottom) {
-    final focused = _focus.hasFocus;
+    final methods = ref.watch(loginMethodsProvider);
+    final mode = _modeFor(methods);
     return Container(
       width: double.infinity,
       padding: EdgeInsets.fromLTRB(20, 26, 20, safeBottom + 24),
@@ -152,131 +258,37 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             style: AppText.body.copyWith(fontSize: 13.5, height: 20 / 13.5, color: AppColors.muted),
           ),
           const SizedBox(height: 20),
-          Text(context.l10n.loginPhoneLabel, style: AppText.micro.copyWith(letterSpacing: .84)),
-          const SizedBox(height: 6),
-          AnimatedContainer(
-            duration: AppMotion.fast,
-            height: 56,
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: focused ? AppColors.court600 : AppColors.line, width: 1.5),
-              boxShadow: focused ? [BoxShadow(color: AppColors.court600.withValues(alpha: .12), spreadRadius: 4)] : null,
+          if (mode == _Mode.email) ..._emailForm(context),
+          if (mode == _Mode.phone) ..._phoneForm(context),
+          if (methods.email && methods.phone) ...[
+            const SizedBox(height: 4),
+            Center(
+              child: TextButton.icon(
+                key: const Key('login_toggle_mode'),
+                onPressed: _toggleMode,
+                icon: Icon(mode == _Mode.email ? Symbols.smartphone_rounded : Symbols.mail_rounded, size: 18, color: AppColors.court600),
+                label: Text(
+                  mode == _Mode.email ? context.l10n.loginUsePhone : context.l10n.loginUseEmail,
+                  style: AppText.label.copyWith(color: AppColors.court600),
+                ),
+              ),
             ),
-            child: Row(
+          ],
+          if (mode != null && methods.anySocial) ...[
+            SizedBox(height: methods.email && methods.phone ? 8 : 20),
+            Row(
               children: [
-                Container(
-                  height: 40,
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
-                  decoration: BoxDecoration(color: AppColors.ink100, borderRadius: BorderRadius.circular(12)),
-                  child: Row(
-                    children: [
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(2),
-                        child: const SizedBox(width: 20, height: 14, child: CustomPaint(painter: _VnFlagPainter())),
-                      ),
-                      const SizedBox(width: 6),
-                      Text('+84', style: AppText.num(15)),
-                    ],
-                  ),
+                const Expanded(child: Divider(color: AppColors.line, height: 1)),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: Text(context.l10n.authOr, style: AppText.small),
                 ),
-                Expanded(
-                  child: TextField(
-                    controller: _phone,
-                    focusNode: _focus,
-                    keyboardType: TextInputType.phone,
-                    autofillHints: const [AutofillHints.telephoneNumberNational],
-                    textInputAction: TextInputAction.done,
-                    onChanged: (v) {
-                      if (_error != null) setState(() => _error = null);
-                      _changed(v);
-                    },
-                    onSubmitted: (_) => _submit(),
-                    inputFormatters: const [_PhoneFormatter()],
-                    style: AppText.num(18, weight: FontWeight.w600).copyWith(letterSpacing: .36),
-                    cursorColor: AppColors.court600,
-                    decoration: InputDecoration(
-                      isCollapsed: true,
-                      filled: false,
-                      border: InputBorder.none,
-                      enabledBorder: InputBorder.none,
-                      focusedBorder: InputBorder.none,
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 16),
-                      hintText: '912 345 386',
-                      hintStyle: AppText.num(18, weight: FontWeight.w600, color: AppColors.ink300),
-                      semanticCounterText: context.l10n.loginPhoneSemantics,
-                    ),
-                  ),
-                ),
-                AnimatedScale(
-                  scale: _digits.isEmpty ? .6 : 1,
-                  duration: AppMotion.base,
-                  curve: AppMotion.spring,
-                  child: AnimatedOpacity(
-                    opacity: _digits.isEmpty ? 0 : 1,
-                    duration: AppMotion.fast,
-                    child: IgnorePointer(
-                      ignoring: _digits.isEmpty,
-                      child: IconButton(
-                        tooltip: context.l10n.commonDelete,
-                        onPressed: () {
-                          _phone.clear();
-                          _changed('');
-                          _focus.requestFocus();
-                        },
-                        icon: const Icon(Symbols.cancel_rounded, fill: 1, size: 20, color: AppColors.muted),
-                      ),
-                    ),
-                  ),
-                ),
+                const Expanded(child: Divider(color: AppColors.line, height: 1)),
               ],
             ),
-          ),
-          if (_error != null) ...[const SizedBox(height: 10), AuthErrorBanner(_error!)],
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              const Icon(Symbols.info_rounded, size: 14, color: AppColors.muted),
-              const SizedBox(width: 4),
-              Expanded(child: Text(context.l10n.loginPhoneHelper, style: AppText.small)),
-            ],
-          ),
-          const SizedBox(height: 14),
-          // `.pop` (1 → 1.18 → 1, 450ms spring) each time the number becomes complete; idle = no transform.
-          Animate(
-            key: ValueKey(_okPulse),
-            autoPlay: _okPulse > 0,
-            effects: [
-              CustomEffect(
-                duration: 450.ms,
-                builder: (_, v, child) => Transform.scale(
-                  scale: _okPulse == 0 ? 1 : 1 + .18 * (v < .4 ? AppMotion.spring.transform(v / .4) : 1 - AppMotion.spring.transform((v - .4) / .6)),
-                  child: child,
-                ),
-              ),
-            ],
-            child: RallyButton(
-              label: context.l10n.loginGetOtp,
-              trailingIcon: Symbols.arrow_forward_rounded,
-              size: ButtonSize.lg,
-              expand: true,
-              onPressed: _ok && !_sending ? _submit : null,
-            ),
-          ),
-          const SizedBox(height: 20),
-          Row(
-            children: [
-              const Expanded(child: Divider(color: AppColors.line, height: 1)),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Text(context.l10n.authOr, style: AppText.small),
-              ),
-              const Expanded(child: Divider(color: AppColors.line, height: 1)),
-            ],
-          ),
-          const SizedBox(height: 20),
-          const SocialAuthButtons(),
+            const SizedBox(height: 20),
+          ],
+          if (methods.anySocial) SocialAuthButtons(onError: mode == null ? null : (m) => setState(() => _error = m)),
           const SizedBox(height: 24),
           Center(
             child: Text.rich(
@@ -296,6 +308,274 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         ],
       ).animate(delay: 250.ms).fadeIn(duration: 800.ms, curve: AppMotion.easeOut).slideY(begin: .08, end: 0, duration: 800.ms, curve: AppMotion.easeOut),
     );
+  }
+
+  BoxDecoration _fieldDecoration(bool focused) => BoxDecoration(
+    color: AppColors.surface,
+    borderRadius: BorderRadius.circular(16),
+    border: Border.all(color: focused ? AppColors.court600 : AppColors.line, width: 1.5),
+    boxShadow: focused ? [BoxShadow(color: AppColors.court600.withValues(alpha: .12), spreadRadius: 4)] : null,
+  );
+
+  Widget _clearButton({required bool visible, required VoidCallback onPressed}) => AnimatedScale(
+    scale: visible ? 1 : .6,
+    duration: AppMotion.base,
+    curve: AppMotion.spring,
+    child: AnimatedOpacity(
+      opacity: visible ? 1 : 0,
+      duration: AppMotion.fast,
+      child: IgnorePointer(
+        ignoring: !visible,
+        child: IconButton(
+          tooltip: context.l10n.commonDelete,
+          onPressed: onPressed,
+          icon: const Icon(Symbols.cancel_rounded, fill: 1, size: 20, color: AppColors.muted),
+        ),
+      ),
+    ),
+  );
+
+  List<Widget> _emailForm(BuildContext context) {
+    final l = context.l10n;
+    final focused = _emailFocus.hasFocus;
+    final err = _errorText(context);
+    final gmail = isGmail(_normEmail) && _emailOk && ref.watch(loginMethodsProvider).google;
+    return [
+      Text(l.loginEmailLabel, style: AppText.micro.copyWith(letterSpacing: .84)),
+      const SizedBox(height: 6),
+      AnimatedContainer(
+        duration: AppMotion.fast,
+        height: 56,
+        padding: const EdgeInsets.only(left: 14, right: 4),
+        decoration: _fieldDecoration(focused),
+        child: Row(
+          children: [
+            Icon(Symbols.mail_rounded, size: 20, color: focused ? AppColors.court600 : AppColors.muted),
+            Expanded(
+              child: AutofillGroup(
+                child: TextField(
+                  key: const Key('login_email'),
+                  controller: _email,
+                  focusNode: _emailFocus,
+                  keyboardType: TextInputType.emailAddress,
+                  autofillHints: const [AutofillHints.email],
+                  autocorrect: false,
+                  enableSuggestions: false,
+                  textCapitalization: TextCapitalization.none,
+                  textInputAction: TextInputAction.go,
+                  onChanged: (v) {
+                    final ok = _emailOk;
+                    setState(() {
+                      if (_retryLeft == 0) _clearError();
+                      if (ok && !_wasOk) _okPulse++;
+                      _wasOk = ok;
+                    });
+                  },
+                  onSubmitted: (_) => _submitEmail(),
+                  inputFormatters: [FilteringTextInputFormatter.deny(RegExp(r'\s')), LengthLimitingTextInputFormatter(254)],
+                  style: AppText.bodyStrong.copyWith(fontSize: 16.5),
+                  cursorColor: AppColors.court600,
+                  decoration: InputDecoration(
+                    isCollapsed: true,
+                    filled: false,
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 17),
+                    hintText: l.loginEmailHint,
+                    hintStyle: AppText.bodyStrong.copyWith(fontSize: 16.5, color: AppColors.ink300),
+                    semanticCounterText: l.loginEmailSemantics,
+                  ),
+                ),
+              ),
+            ),
+            _clearButton(
+              visible: _email.text.isNotEmpty,
+              onPressed: () {
+                _email.clear();
+                setState(() {
+                  _wasOk = false;
+                  if (_retryLeft == 0) _clearError();
+                });
+                _emailFocus.requestFocus();
+              },
+            ),
+          ],
+        ),
+      ),
+      if (err != null) ...[const SizedBox(height: 10), AuthErrorBanner(err)],
+      const SizedBox(height: 8),
+      Row(
+        children: [
+          const Icon(Symbols.info_rounded, size: 14, color: AppColors.muted),
+          const SizedBox(width: 4),
+          Expanded(child: Text(l.loginEmailHelper, style: AppText.small)),
+        ],
+      ),
+      if (gmail) ...[
+        const SizedBox(height: 10),
+        Container(
+          key: const Key('login_gmail_hint'),
+          padding: const EdgeInsets.fromLTRB(12, 10, 6, 10),
+          decoration: BoxDecoration(color: AppColors.court50, borderRadius: BorderRadius.circular(14)),
+          child: Row(
+            children: [
+              const SizedBox.square(dimension: 18, child: CustomPaint(painter: GoogleLogoPainter())),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(l.loginGmailHint, style: AppText.small.copyWith(color: AppColors.ink700)),
+              ),
+              TextButton(
+                key: const Key('login_gmail_google'),
+                onPressed: _sending ? null : _google,
+                child: Text(l.onboardingContinueWith('Google'), style: AppText.label.copyWith(color: AppColors.court600)),
+              ),
+            ],
+          ),
+        ).animate().fadeIn(duration: 250.ms).slideY(begin: -.1, end: 0, duration: 300.ms, curve: AppMotion.easeOut),
+      ],
+      const SizedBox(height: 14),
+      Animate(
+        key: ValueKey(_okPulse),
+        autoPlay: _okPulse > 0,
+        effects: [
+          CustomEffect(
+            duration: 450.ms,
+            builder: (_, v, child) => Transform.scale(
+              scale: _okPulse == 0 ? 1 : 1 + .18 * (v < .4 ? AppMotion.spring.transform(v / .4) : 1 - AppMotion.spring.transform((v - .4) / .6)),
+              child: child,
+            ),
+          ),
+        ],
+        child: RallyButton(
+          key: const Key('login_email_submit'),
+          label: _retryLeft > 0 ? l.loginRetryIn(fmtCountdown(_retryLeft)) : l.loginGetEmailCode,
+          trailingIcon: _retryLeft > 0 ? null : Symbols.arrow_forward_rounded,
+          size: ButtonSize.lg,
+          expand: true,
+          loading: _sending,
+          onPressed: _emailOk && !_sending && _retryLeft == 0 ? () => _submitEmail() : null,
+        ),
+      ),
+    ];
+  }
+
+  List<Widget> _phoneForm(BuildContext context) {
+    final focused = _focus.hasFocus;
+    return [
+      Text(context.l10n.loginPhoneLabel, style: AppText.micro.copyWith(letterSpacing: .84)),
+      const SizedBox(height: 6),
+      AnimatedContainer(
+        duration: AppMotion.fast,
+        height: 56,
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: focused ? AppColors.court600 : AppColors.line, width: 1.5),
+          boxShadow: focused ? [BoxShadow(color: AppColors.court600.withValues(alpha: .12), spreadRadius: 4)] : null,
+        ),
+        child: Row(
+          children: [
+            Container(
+              height: 40,
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              decoration: BoxDecoration(color: AppColors.ink100, borderRadius: BorderRadius.circular(12)),
+              child: Row(
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(2),
+                    child: const SizedBox(width: 20, height: 14, child: CustomPaint(painter: _VnFlagPainter())),
+                  ),
+                  const SizedBox(width: 6),
+                  Text('+84', style: AppText.num(15)),
+                ],
+              ),
+            ),
+            Expanded(
+              child: TextField(
+                controller: _phone,
+                focusNode: _focus,
+                keyboardType: TextInputType.phone,
+                autofillHints: const [AutofillHints.telephoneNumberNational],
+                textInputAction: TextInputAction.done,
+                onChanged: (v) {
+                  if (_error != null || _apiError != null) setState(_clearError);
+                  _changed(v);
+                },
+                onSubmitted: (_) => _submit(),
+                inputFormatters: const [_PhoneFormatter()],
+                style: AppText.num(18, weight: FontWeight.w600).copyWith(letterSpacing: .36),
+                cursorColor: AppColors.court600,
+                decoration: InputDecoration(
+                  isCollapsed: true,
+                  filled: false,
+                  border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 16),
+                  hintText: '912 345 386',
+                  hintStyle: AppText.num(18, weight: FontWeight.w600, color: AppColors.ink300),
+                  semanticCounterText: context.l10n.loginPhoneSemantics,
+                ),
+              ),
+            ),
+            AnimatedScale(
+              scale: _digits.isEmpty ? .6 : 1,
+              duration: AppMotion.base,
+              curve: AppMotion.spring,
+              child: AnimatedOpacity(
+                opacity: _digits.isEmpty ? 0 : 1,
+                duration: AppMotion.fast,
+                child: IgnorePointer(
+                  ignoring: _digits.isEmpty,
+                  child: IconButton(
+                    tooltip: context.l10n.commonDelete,
+                    onPressed: () {
+                      _phone.clear();
+                      _changed('');
+                      _focus.requestFocus();
+                    },
+                    icon: const Icon(Symbols.cancel_rounded, fill: 1, size: 20, color: AppColors.muted),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+      if (_errorText(context) case final err?) ...[const SizedBox(height: 10), AuthErrorBanner(err)],
+      const SizedBox(height: 8),
+      Row(
+        children: [
+          const Icon(Symbols.info_rounded, size: 14, color: AppColors.muted),
+          const SizedBox(width: 4),
+          Expanded(child: Text(context.l10n.loginPhoneHelper, style: AppText.small)),
+        ],
+      ),
+      const SizedBox(height: 14),
+      // `.pop` (1 → 1.18 → 1, 450ms spring) each time the number becomes complete; idle = no transform.
+      Animate(
+        key: ValueKey(_okPulse),
+        autoPlay: _okPulse > 0,
+        effects: [
+          CustomEffect(
+            duration: 450.ms,
+            builder: (_, v, child) => Transform.scale(
+              scale: _okPulse == 0 ? 1 : 1 + .18 * (v < .4 ? AppMotion.spring.transform(v / .4) : 1 - AppMotion.spring.transform((v - .4) / .6)),
+              child: child,
+            ),
+          ),
+        ],
+        child: RallyButton(
+          label: context.l10n.loginGetOtp,
+          trailingIcon: Symbols.arrow_forward_rounded,
+          size: ButtonSize.lg,
+          expand: true,
+          onPressed: _ok && !_sending ? _submit : null,
+        ),
+      ),
+    ];
   }
 
   WidgetSpan _link(String label) => WidgetSpan(

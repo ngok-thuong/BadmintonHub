@@ -30,9 +30,8 @@
   @keyframes sheet-up { to { transform: none; opacity: 1; } }
   .phone-box { display: flex; align-items: center; height: 56px; background: #fff; border-radius: 16px; border: 1.5px solid var(--line); padding: 0 8px 0 8px; transition: border-color .2s, box-shadow .2s; }
   .phone-box:focus-within { border-color: var(--court); box-shadow: 0 0 0 4px rgba(30,91,255,.12); }
-  .phone-box input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; font-family: "Space Grotesk", monospace; font-size: 18px; font-weight: 600; letter-spacing: .02em; padding: 0 10px; }
+  .phone-box input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; font-size: 16.5px; font-weight: 600; padding: 0 10px; }
   .phone-box input::placeholder { color: #C5C9D8; }
-  .cc-chip { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 10px; border-radius: 12px; background: #EEF0F6; font-weight: 700; }
   .or-line { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 12px; }
   .or-line::before, .or-line::after { content: ""; flex: 1; height: 1px; background: var(--line); }
   .wave { display: inline-block; transform-origin: 70% 80%; animation: wave 2.4s 1.2s ease-in-out 2; }
@@ -71,18 +70,21 @@
   </div>
   <p class="mt-1 text-[13.5px] text-muted">Đăng nhập để vào sân cùng CLB của bạn</p>
 
+  <!-- Email + mã OTP (F01 UC-01-08). Ô SĐT chỉ hiện khi app build với LOGIN_METHODS có "phone". -->
   <form id="form" class="mt-5 field" novalidate>
-    <label class="kicker" for="phone">Số điện thoại di động</label>
+    <label class="kicker" for="email">Email</label>
     <div class="phone-box">
-      <span class="cc-chip">
-        <svg width="20" height="14" viewBox="0 0 30 20" class="rounded-[2px]"><rect width="30" height="20" fill="#DA251D"/><polygon fill="#FFFF00" points="15,4 16.5,8.8 21.5,8.8 17.5,11.8 19,16.5 15,13.5 11,16.5 12.5,11.8 8.5,8.8 13.5,8.8"/></svg>
-        <span class="num text-[15px]">+84</span>
-      </span>
-      <input id="phone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="912 345 386" maxlength="12" aria-label="Số điện thoại">
+      <span class="ms text-muted ml-1.5" aria-hidden="true">mail</span>
+      <input id="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="ten@gmail.com" maxlength="254" aria-label="Địa chỉ email">
       <button type="button" id="clear" class="icon-btn !w-9 !h-9 text-muted" aria-label="Xoá"><span class="ms ms-fill ms-sm">cancel</span></button>
     </div>
-    <p id="hint" class="text-small text-muted flex items-center gap-1 mt-0.5"><span class="ms ms-xs">info</span><span>Nhập 9 số sau +84, bỏ số 0 ở đầu</span></p>
-    <button id="submit" type="submit" class="btn btn-primary btn-lg btn-block mt-2" disabled>Nhận mã OTP<span class="ms">arrow_forward</span></button>
+    <p id="hint" class="text-small text-muted flex items-center gap-1 mt-0.5"><span class="ms ms-xs">info</span><span>Mã 6 số sẽ gửi tới email này, không cần mật khẩu</span></p>
+    <div id="gmail" class="items-center gap-2 rounded-[14px] px-3 py-2.5 mt-1" style="display:none;background:#F2F6FF">
+      <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+      <span class="flex-1 text-small text-ink-700">Dùng Gmail? Vào nhanh hơn, không cần chờ mã:</span>
+      <button type="button" class="font-bold text-[13px] text-court-600" data-success="Đăng nhập Google thành công · Chào Kiệt" data-href="../home/home.html">Tiếp tục với Google</button>
+    </div>
+    <button id="submit" type="submit" class="btn btn-primary btn-lg btn-block mt-2" disabled>Nhận mã qua email<span class="ms">arrow_forward</span></button>
   </form>
 
   <div class="or-line my-5">hoặc</div>
@@ -92,9 +94,9 @@
       <svg width="20" height="20" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
       Tiếp tục với Google
     </button>
-    <button class="btn btn-lg btn-block bg-white shadow-card" data-success="Đăng nhập Apple thành công · Chào Kiệt" data-href="../home/home.html">
-      <svg width="17" height="20" viewBox="0 0 384 512" fill="#0B1026"><path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg>
-      Tiếp tục với Apple
+    <button class="btn btn-lg btn-block bg-white shadow-card" data-success="Đăng nhập Facebook thành công · Chào Kiệt" data-href="../home/home.html">
+      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1877F2"/><path fill="#fff" d="M13.4 19.5v-6h2l.3-2.4h-2.3V9.6c0-.7.2-1.2 1.2-1.2h1.2V6.3c-.2 0-.9-.1-1.8-.1-1.8 0-3 1.1-3 3.1v1.8h-2v2.4h2v6h2.4z"/></svg>
+      Tiếp tục với Facebook
     </button>
   </div>
 
@@ -107,32 +109,33 @@
 
 <script>
   (function () {
-    const input = document.getElementById('phone');
+    const input = document.getElementById('email');
     const btn = document.getElementById('submit');
     const clear = document.getElementById('clear');
-    const digits = () => input.value.replace(/\D/g, '');
-    const format = (d) => [d.slice(0, 3), d.slice(3, 6), d.slice(6, 9)].filter(Boolean).join(' ');
+    const gmail = document.getElementById('gmail');
+    // BR-01-31: bỏ khoảng trắng, chữ thường; không gộp dấu chấm / +tag của Gmail.
+    const norm = () => input.value.replace(/\s/g, '').toLowerCase();
+    const valid = (e) => e.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
+    let wasOk = false;
     function update() {
-      let d = digits();
-      if (d.length > 9 && d[0] === '0') d = d.slice(1);
-      if (d.startsWith('84') && d.length > 9) d = d.slice(2);
-      d = d.slice(0, 9);
-      input.value = format(d);
-      const ok = d.length === 9;
+      const e = norm();
+      const ok = valid(e);
       btn.disabled = !ok;
-      clear.classList.toggle('is-on', d.length > 0);
-      if (ok) { btn.classList.remove('pop'); btn.offsetWidth; btn.classList.add('pop'); }
+      clear.classList.toggle('is-on', input.value.length > 0);
+      gmail.style.display = ok && /@(gmail|googlemail)\.com$/.test(e) ? 'flex' : 'none';
+      if (ok && !wasOk) { btn.classList.remove('pop'); btn.offsetWidth; btn.classList.add('pop'); }
+      wasOk = ok;
     }
     input.addEventListener('input', update);
     clear.addEventListener('click', () => { input.value = ''; update(); input.focus(); });
-    document.getElementById('form').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const d = digits(); if (d.length !== 9) return;
+    document.getElementById('form').addEventListener('submit', (ev) => {
+      ev.preventDefault();
+      const e = norm(); if (!valid(e)) return;
       const el = document.getElementById('shuttle');
-      const go = () => (location.href = 'otp.html?phone=' + d);
+      const go = () => (location.href = 'otp.html?email=' + encodeURIComponent(e));
       if (el._shuttle && !window.SC?.reduced) { el._shuttle.smash(); setTimeout(go, 600); } else go();
     });
-    const pre = new URLSearchParams(location.search).get('phone');
+    const pre = new URLSearchParams(location.search).get('email');
     if (pre) { input.value = pre; update(); }
   })();
 </script>

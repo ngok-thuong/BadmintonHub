@@ -3,6 +3,10 @@
 // Real API: the challenge comes from /login (route extra). Verified → tokens saved → overlay →
 // /onboarding/profile (new user) or /home. Errors (wrong/expired/locked/rate limit) shown in Vietnamese.
 // The demo chip only appears when the backend echoes `debug_code` (development).
+// Email mode (UC-01-08 phase 4, challenge.channel == 'email'): masked email, 5:00 expiry from `expires_at`,
+// resend after `resend_after_s`, "Đổi email", "Mở hộp thư", spam hint after 30 s, and GET /status every
+// 3 s for up to 60 s → `delivery_failed` suggests Google / Facebook instead.
+// A transparent TextField over the boxes carries AutofillHints.oneTimeCode (iOS suggests the code from Mail/SMS).
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -17,7 +21,10 @@ import '../../onboarding/presentation/widgets/onboarding_widgets.dart';
 import '../data/auth_api.dart';
 import '../data/auth_models.dart';
 import '../data/auth_providers.dart';
+import 'widgets/auth_errors.dart';
+import 'widgets/mail_app_launcher.dart';
 import 'widgets/otp_boxes.dart';
+import 'widgets/social_buttons.dart';
 
 class OtpScreen extends ConsumerStatefulWidget {
   /// [challenge] is injected by tests; at runtime it arrives as the route `extra` from the login screen.
@@ -43,6 +50,16 @@ class _OtpScreenState extends ConsumerState<OtpScreen> with SingleTickerProvider
   bool _focusOn = false;
   int _shake = 0;
   final _timers = <Timer>[];
+  final _field = TextEditingController();
+
+  // Email mode only.
+  Timer? _clock;
+  int _expiryLeft = 0;
+  int _elapsed = 0;
+  bool _polling = false;
+  OtpDeliveryStatus _delivery = OtpDeliveryStatus.queued;
+
+  bool get _isEmail => _challenge?.isEmail ?? false;
 
   @override
   void initState() {
@@ -61,6 +78,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> with SingleTickerProvider
     if (extra is OtpChallenge) {
       _challenge = extra;
       _startCountdown(extra.resendAfterS);
+      if (extra.isEmail) _startEmailClock(extra);
     } else {
       // Opened without a challenge (deep link / web reload): go back to enter the number.
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -76,13 +94,77 @@ class _OtpScreenState extends ConsumerState<OtpScreen> with SingleTickerProvider
 
   int get _waitS => _countdown.duration?.inSeconds ?? 60;
 
+  /// 5:00 from `expires_at` (fallback when missing or the device clock is far off), spam hint and
+  /// delivery-status polling all run off one 1 s tick (fake-clock friendly in tests).
+  void _startEmailClock(OtpChallenge ch) {
+    var left = ch.expiresAt?.difference(DateTime.now()).inSeconds ?? 300;
+    if (left <= 0 || left > 900) left = 300;
+    _expiryLeft = left;
+    _elapsed = 0;
+    _delivery = OtpDeliveryStatus.queued;
+    _clock?.cancel();
+    _clock = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted) return;
+      setState(() {
+        if (_expiryLeft > 0) _expiryLeft--;
+        _elapsed++;
+      });
+      if (_elapsed % 3 == 0 && _elapsed <= 60) _poll();
+    });
+  }
+
+  Future<void> _poll() async {
+    final ch = _challenge;
+    if (ch == null || _polling || _delivery == OtpDeliveryStatus.sent || _delivery == OtpDeliveryStatus.deliveryFailed) return;
+    _polling = true;
+    try {
+      final st = await ref.read(authControllerProvider.notifier).otpStatus(ch);
+      if (mounted && ch.challengeId == _challenge?.challengeId && st != OtpDeliveryStatus.unknown) setState(() => _delivery = st);
+    } catch (_) {
+      // status is advisory: keep the code entry usable
+    } finally {
+      _polling = false;
+    }
+  }
+
+  Future<void> _openMail() async {
+    await ref.read(mailAppLauncherProvider).open(); // falls back silently
+  }
+
+  /// Keeps the hidden autofill field in step with the keypad.
+  void _setCode(String c) {
+    _code = c;
+    if (_field.text == c) return;
+    _field.value = TextEditingValue(
+      text: c,
+      selection: TextSelection.collapsed(offset: c.length),
+    );
+  }
+
+  /// Typing / autofill through the system keyboard.
+  void _onField(String v) {
+    final d = v.replaceAll(RegExp(r'\D'), '');
+    final next = d.substring(0, math.min(6, d.length));
+    if (_busy || next == _code) return;
+    if (next.length - _code.length > 1) {
+      _fill(next); // pasted or suggested code: animate like the demo chip
+      return;
+    }
+    setState(() {
+      _setCode(next);
+      _changed();
+    });
+  }
+
   @override
   void dispose() {
     for (final t in _timers) {
       t.cancel();
     }
+    _clock?.cancel();
     _countdown.dispose();
     _keyFocus.dispose();
+    _field.dispose();
     super.dispose();
   }
 
@@ -103,7 +185,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> with SingleTickerProvider
   void _type(String d) {
     if (_busy || _code.length >= 6) return;
     setState(() {
-      _code += d;
+      _setCode(_code + d);
       _changed();
     });
   }
@@ -111,7 +193,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> with SingleTickerProvider
   void _backspace() {
     if (_busy || _code.isEmpty) return;
     setState(() {
-      _code = _code.substring(0, _code.length - 1);
+      _setCode(_code.substring(0, _code.length - 1));
       _changed();
     });
   }
@@ -121,14 +203,14 @@ class _OtpScreenState extends ConsumerState<OtpScreen> with SingleTickerProvider
     if (d.isEmpty || _busy) return false;
     final digits = d.substring(0, math.min(6, d.length));
     setState(() {
-      _code = '';
+      _setCode('');
       _error = false;
     });
     for (var i = 0; i < digits.length; i++) {
       _later(
         i * 70,
         () => setState(() {
-          _code = digits.substring(0, i + 1);
+          _setCode(digits.substring(0, i + 1));
           if (i == digits.length - 1) _changed();
         }),
       );
@@ -136,7 +218,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> with SingleTickerProvider
     return true;
   }
 
-  static const _terminal = {'OTP_TOO_MANY_ATTEMPTS', 'OTP_CHALLENGE_NOT_FOUND', 'PHONE_LOCKED'};
+  static const _terminal = {'OTP_TOO_MANY_ATTEMPTS', 'OTP_CHALLENGE_NOT_FOUND', 'PHONE_LOCKED', 'EMAIL_LOCKED'};
 
   Future<void> _verify() async {
     final ch = _challenge;
@@ -157,14 +239,14 @@ class _OtpScreenState extends ConsumerState<OtpScreen> with SingleTickerProvider
       setState(() {
         _error = true;
         _shake++;
-        _errorText = err.code == 'OTP_INVALID' && left is num ? context.l10n.otpAttemptsLeft(err.message, left.toInt()) : err.message;
+        _errorText = err.code == 'OTP_INVALID' && left is num ? context.l10n.otpAttemptsLeft(err.message, left.toInt()) : authErrorText(context, err);
         // Exhausted / unknown / locked challenges can't be resent: the user has to start over.
         _dead = _terminal.contains(err.code);
       });
       _later(
         900,
         () => setState(() {
-          _code = '';
+          _setCode('');
           _busy = false;
         }),
       );
@@ -193,21 +275,22 @@ class _OtpScreenState extends ConsumerState<OtpScreen> with SingleTickerProvider
       if (!mounted) return;
       setState(() {
         _challenge = next;
-        _code = '';
+        _setCode('');
         _error = false;
       });
       _startCountdown(next.resendAfterS);
+      if (next.isEmail) _startEmailClock(next);
       showRallyToast(
         context,
-        channel == 'zalo' ? context.l10n.otpSentZalo : context.l10n.otpResentSms,
-        icon: channel == 'zalo' ? Symbols.chat_rounded : Symbols.sms_rounded,
+        next.isEmail ? context.l10n.otpResentEmail : (channel == 'zalo' ? context.l10n.otpSentZalo : context.l10n.otpResentSms),
+        icon: next.isEmail ? Symbols.mail_rounded : (channel == 'zalo' ? Symbols.chat_rounded : Symbols.sms_rounded),
       );
     } catch (e) {
       if (!mounted) return;
       final err = toApiException(e);
       final wait = err.retryAfterS;
       setState(() {
-        _errorText = err.message;
+        _errorText = authErrorText(context, err);
         _error = false;
         _dead = _terminal.contains(err.code);
       });
@@ -231,9 +314,87 @@ class _OtpScreenState extends ConsumerState<OtpScreen> with SingleTickerProvider
     return KeyEventResult.ignored;
   }
 
+  /// Expiry line, delivery state, spam hint and the `delivery_failed` fallback (email mode).
+  List<Widget> _emailStatus(BuildContext context) {
+    final l = context.l10n;
+    final failed = _delivery == OtpDeliveryStatus.deliveryFailed;
+    return [
+      const SizedBox(height: 10),
+      Row(
+        key: const Key('otp_expiry'),
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(Symbols.timer_rounded, size: 14, color: _expiryLeft == 0 ? AppColors.coral600 : AppColors.muted),
+          const SizedBox(width: 4),
+          if (_expiryLeft > 0) ...[
+            Text(l.otpExpiresIn, style: AppText.small),
+            Text(fmtCountdown(_expiryLeft), style: AppText.num(12)),
+          ] else
+            Flexible(
+              child: Text(l.otpExpired, style: AppText.smallStrong.copyWith(color: AppColors.coral600)),
+            ),
+        ],
+      ),
+      if (!failed) ...[
+        const SizedBox(height: 6),
+        Text(
+          _delivery == OtpDeliveryStatus.sent ? l.otpEmailSent : l.otpEmailQueued,
+          key: const Key('otp_delivery'),
+          textAlign: TextAlign.center,
+          style: AppText.small.copyWith(fontSize: 11.5),
+        ),
+      ],
+      if (_elapsed >= 30 && !failed) ...[
+        const SizedBox(height: 10),
+        Container(
+          key: const Key('otp_spam_hint'),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          decoration: BoxDecoration(color: AppColors.gold100, borderRadius: BorderRadius.circular(12)),
+          child: Row(
+            children: [
+              const Icon(Symbols.report_rounded, size: 18, color: AppColors.goldText),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(l.otpSpamHint, style: AppText.smallStrong.copyWith(color: AppColors.goldText)),
+              ),
+            ],
+          ),
+        ).animate().fadeIn(duration: 300.ms),
+      ],
+      if (failed) ...[
+        const SizedBox(height: 12),
+        RallyCard(
+          key: const Key('otp_delivery_failed'),
+          tone: CardTone.soft,
+          color: AppColors.coral100,
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  const Icon(Symbols.unsubscribe_rounded, size: 20, color: AppColors.coral600),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(l.otpDeliveryFailedTitle, style: AppText.label.copyWith(color: AppColors.coral600)),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 4),
+              Text(l.otpDeliveryFailedBody(_maskedPhone()), style: AppText.small.copyWith(color: AppColors.ink700)),
+              const SizedBox(height: 12),
+              const SocialAuthButtons(),
+            ],
+          ),
+        ),
+      ],
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     final canResend = _countdown.isCompleted && !_resending && !_dead;
+    final email = _isEmail;
     final sections = <Widget>[
       const OnboardingSteps(step: 1),
       // Heading
@@ -241,8 +402,8 @@ class _OtpScreenState extends ConsumerState<OtpScreen> with SingleTickerProvider
         children: [
           const SizedBox(height: 4),
           RallyChip(
-            label: context.l10n.otpCodeChip,
-            leading: Icon(Symbols.sms_rounded, size: 16, fill: 1, color: AppColors.court700),
+            label: email ? context.l10n.otpEmailChip : context.l10n.otpCodeChip,
+            leading: Icon(email ? Symbols.mail_rounded : Symbols.sms_rounded, size: 16, fill: 1, color: AppColors.court700),
             tone: ChipTone.court,
             large: true,
           ),
@@ -257,7 +418,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> with SingleTickerProvider
                 context.l10n.otpSentTo,
                 style: AppText.body.copyWith(fontSize: 13.5, height: 20 / 13.5, color: AppColors.muted),
               ),
-              Text(_maskedPhone(), style: AppText.num(13.5)),
+              Text(_maskedPhone(), key: const Key('otp_masked'), style: email ? AppText.label.copyWith(fontSize: 13.5) : AppText.num(13.5)),
               if (!(_challenge?.isLink ?? false)) ...[
                 Text(
                   ' · ',
@@ -268,7 +429,10 @@ class _OtpScreenState extends ConsumerState<OtpScreen> with SingleTickerProvider
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(context.l10n.otpChangeNumber, style: AppText.label.copyWith(color: AppColors.court600, fontSize: 13.5)),
+                      Text(
+                        email ? context.l10n.otpChangeEmail : context.l10n.otpChangeNumber,
+                        style: AppText.label.copyWith(color: AppColors.court600, fontSize: 13.5),
+                      ),
                       const Icon(Symbols.chevron_right_rounded, size: 16, color: AppColors.court600),
                     ],
                   ),
@@ -296,7 +460,29 @@ class _OtpScreenState extends ConsumerState<OtpScreen> with SingleTickerProvider
             effects: [ShakeEffect(hz: 10, offset: const Offset(4, 0), rotation: 0, duration: 500.ms)],
             child: Semantics(
               label: context.l10n.otpBoxesSemantics(_code.length),
-              child: OtpBoxes(value: _code, error: _error, ok: _ok, focused: _focusOn && !_busy ? math.min(_code.length, 5) : null),
+              child: Stack(
+                children: [
+                  OtpBoxes(value: _code, error: _error, ok: _ok, focused: _focusOn && !_busy ? math.min(_code.length, 5) : null),
+                  // Tapping the boxes opens the system keyboard; iOS offers the code from Mail / Messages.
+                  Positioned.fill(
+                    child: Opacity(
+                      opacity: 0,
+                      child: TextField(
+                        key: const Key('otp_autofill'),
+                        controller: _field,
+                        autofillHints: const [AutofillHints.oneTimeCode],
+                        keyboardType: TextInputType.number,
+                        inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(6)],
+                        showCursor: false,
+                        enableInteractiveSelection: false,
+                        enabled: !_busy && !_dead,
+                        decoration: const InputDecoration(counterText: '', border: InputBorder.none, filled: false),
+                        onChanged: _onField,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
           const SizedBox(height: 8),
@@ -363,15 +549,27 @@ class _OtpScreenState extends ConsumerState<OtpScreen> with SingleTickerProvider
             runSpacing: 8,
             children: [
               RallyButton(
+                key: const Key('otp_resend'),
                 label: context.l10n.otpResend,
                 icon: Symbols.refresh_rounded,
                 size: ButtonSize.sm,
                 variant: ButtonVariant.ghost,
-                onPressed: canResend ? () => _resend('sms') : null,
+                onPressed: canResend ? () => _resend(email ? 'email' : 'sms') : null,
               ),
-              _ZaloButton(onPressed: canResend ? () => _resend('zalo') : null),
+              if (email)
+                RallyButton(
+                  key: const Key('otp_open_mail'),
+                  label: context.l10n.otpOpenMail,
+                  icon: Symbols.mail_rounded,
+                  size: ButtonSize.sm,
+                  variant: ButtonVariant.outline,
+                  onPressed: _openMail,
+                )
+              else
+                _ZaloButton(onPressed: canResend ? () => _resend('zalo') : null),
             ],
           ),
+          if (email) ..._emailStatus(context),
           const SizedBox(height: 10),
           if (_dead) ...[
             RallyButton(
@@ -423,7 +621,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> with SingleTickerProvider
                 children: [
                   Text(context.l10n.otpSecurityTitle, style: AppText.label),
                   const SizedBox(height: 2),
-                  Text(context.l10n.otpSecurityBody, style: AppText.small),
+                  Text(email ? context.l10n.otpEmailSecurityBody : context.l10n.otpSecurityBody, style: AppText.small),
                 ],
               ),
             ),

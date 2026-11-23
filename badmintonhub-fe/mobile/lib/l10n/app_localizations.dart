@@ -15486,6 +15486,408 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Trả bằng tiền trả trước'**
   String get fundSettlePaidFromCredit;
+
+  /// No description provided for @loginEmailLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'EMAIL'**
+  String get loginEmailLabel;
+
+  /// No description provided for @loginEmailSemantics.
+  ///
+  /// In vi, this message translates to:
+  /// **'Địa chỉ email'**
+  String get loginEmailSemantics;
+
+  /// No description provided for @loginEmailHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'ten@gmail.com'**
+  String get loginEmailHint;
+
+  /// No description provided for @loginEmailHelper.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã 6 số sẽ gửi tới email này, không cần mật khẩu'**
+  String get loginEmailHelper;
+
+  /// No description provided for @loginEmailInvalid.
+  ///
+  /// In vi, this message translates to:
+  /// **'Email chưa đúng. Kiểm tra lại, ví dụ ten@gmail.com.'**
+  String get loginEmailInvalid;
+
+  /// No description provided for @loginGetEmailCode.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhận mã qua email'**
+  String get loginGetEmailCode;
+
+  /// No description provided for @loginGmailHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dùng Gmail? Vào nhanh hơn, không cần chờ mã:'**
+  String get loginGmailHint;
+
+  /// No description provided for @loginUsePhone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dùng số điện thoại'**
+  String get loginUsePhone;
+
+  /// No description provided for @loginUseEmail.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dùng email'**
+  String get loginUseEmail;
+
+  /// No description provided for @loginRetryIn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thử lại sau {time}'**
+  String loginRetryIn(String time);
+
+  /// No description provided for @authErrEmailDisposable.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không dùng được email tạm thời. Hãy dùng email bạn dùng hằng ngày.'**
+  String get authErrEmailDisposable;
+
+  /// No description provided for @authErrEmailLocked.
+  ///
+  /// In vi, this message translates to:
+  /// **'Email này đang tạm khoá vì nhập sai mã nhiều lần. Thử lại sau {time}.'**
+  String authErrEmailLocked(String time);
+
+  /// No description provided for @authErrEmailLockedNoTime.
+  ///
+  /// In vi, this message translates to:
+  /// **'Email này đang tạm khoá vì nhập sai mã nhiều lần. Thử lại sau 30 phút.'**
+  String get authErrEmailLockedNoTime;
+
+  /// No description provided for @authErrEmailUndeliverable.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không gửi được thư tới email này. Kiểm tra lại địa chỉ hoặc đăng nhập bằng Google / Facebook.'**
+  String get authErrEmailUndeliverable;
+
+  /// No description provided for @authErrRateLimited.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn đã xin mã quá nhiều lần. Thử lại sau {time}.'**
+  String authErrRateLimited(String time);
+
+  /// No description provided for @authErrRateLimitedNoTime.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn đã xin mã quá nhiều lần. Thử lại sau ít phút.'**
+  String get authErrRateLimitedNoTime;
+
+  /// No description provided for @authErrResendTooSoon.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chờ {seconds} giây nữa rồi gửi lại mã.'**
+  String authErrResendTooSoon(int seconds);
+
+  /// No description provided for @authErrCaptchaRequired.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cần xác minh thêm bạn không phải máy. Bước này sắp có trên app, tạm thời hãy đăng nhập bằng Google hoặc Facebook.'**
+  String get authErrCaptchaRequired;
+
+  /// No description provided for @authErrAttestation.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không xác minh được ứng dụng. Cập nhật SmashClub từ cửa hàng chính thức rồi thử lại.'**
+  String get authErrAttestation;
+
+  /// No description provided for @authErrMethodDisabled.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cách đăng nhập này đang tạm tắt. Hãy dùng Google hoặc Facebook.'**
+  String get authErrMethodDisabled;
+
+  /// No description provided for @authErrStepUpChannel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tài khoản chưa có email hay số điện thoại để nhận mã xác thực. Thêm phương thức đăng nhập rồi thử lại.'**
+  String get authErrStepUpChannel;
+
+  /// No description provided for @authErrLastIdentity.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không gỡ được cách đăng nhập cuối cùng. Thêm một cách khác trước rồi gỡ.'**
+  String get authErrLastIdentity;
+
+  /// No description provided for @authErrIdentityInUse.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cách đăng nhập này đã gắn với một tài khoản SmashClub khác. Đăng nhập tài khoản đó và gỡ trước.'**
+  String get authErrIdentityInUse;
+
+  /// No description provided for @otpEmailChip.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã 6 số qua email'**
+  String get otpEmailChip;
+
+  /// No description provided for @otpChangeEmail.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đổi email'**
+  String get otpChangeEmail;
+
+  /// No description provided for @otpExpiresIn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã hết hạn sau '**
+  String get otpExpiresIn;
+
+  /// No description provided for @otpExpired.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã đã hết hạn. Bấm Gửi lại để nhận mã mới.'**
+  String get otpExpired;
+
+  /// No description provided for @otpOpenMail.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở hộp thư'**
+  String get otpOpenMail;
+
+  /// No description provided for @otpSpamHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa thấy thư? Kiểm tra mục Spam / Quảng cáo.'**
+  String get otpSpamHint;
+
+  /// No description provided for @otpResentEmail.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã gửi lại mã qua email'**
+  String get otpResentEmail;
+
+  /// No description provided for @otpEmailQueued.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang gửi thư…'**
+  String get otpEmailQueued;
+
+  /// No description provided for @otpEmailSent.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thư đã gửi, thường tới trong vài giây'**
+  String get otpEmailSent;
+
+  /// No description provided for @otpDeliveryFailedTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không gửi được email'**
+  String get otpDeliveryFailedTitle;
+
+  /// No description provided for @otpDeliveryFailedBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa gửi được mã tới {email}. Thử gửi lại sau ít phút, hoặc đăng nhập bằng Google / Facebook.'**
+  String otpDeliveryFailedBody(String email);
+
+  /// No description provided for @otpEmailSecurityBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã có hiệu lực trong 5 phút. SmashClub không bao giờ hỏi mã này, kể cả Ban quản trị CLB.'**
+  String get otpEmailSecurityBody;
+
+  /// No description provided for @settingsSignInMethods.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phương thức đăng nhập'**
+  String get settingsSignInMethods;
+
+  /// No description provided for @settingsSignInMethodsSub.
+  ///
+  /// In vi, this message translates to:
+  /// **'Email, Google, Facebook'**
+  String get settingsSignInMethodsSub;
+
+  /// No description provided for @signInMethodsKicker.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tài khoản'**
+  String get signInMethodsKicker;
+
+  /// No description provided for @signInMethodsInUse.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang dùng'**
+  String get signInMethodsInUse;
+
+  /// No description provided for @signInMethodsAddSection.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm cách đăng nhập'**
+  String get signInMethodsAddSection;
+
+  /// No description provided for @signInMethodsLinkedOn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Liên kết {date}'**
+  String signInMethodsLinkedOn(String date);
+
+  /// No description provided for @signInMethodsRemove.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gỡ'**
+  String get signInMethodsRemove;
+
+  /// No description provided for @signInMethodsLink.
+  ///
+  /// In vi, this message translates to:
+  /// **'Liên kết'**
+  String get signInMethodsLink;
+
+  /// No description provided for @signInMethodsHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giữ ít nhất 2 cách đăng nhập để không mất tài khoản khi đổi máy hoặc mất email.'**
+  String get signInMethodsHint;
+
+  /// No description provided for @signInMethodsLoadErrorTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tải được danh sách'**
+  String get signInMethodsLoadErrorTitle;
+
+  /// No description provided for @signInMethodsLoadErrorBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kiểm tra kết nối mạng rồi thử lại.'**
+  String get signInMethodsLoadErrorBody;
+
+  /// No description provided for @signInMethodsEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có cách đăng nhập nào'**
+  String get signInMethodsEmpty;
+
+  /// No description provided for @signInMethodsSignedOutTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn chưa đăng nhập'**
+  String get signInMethodsSignedOutTitle;
+
+  /// No description provided for @signInMethodsSignedOutBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng nhập để xem và thêm cách đăng nhập cho tài khoản.'**
+  String get signInMethodsSignedOutBody;
+
+  /// No description provided for @signInMethodsProviderEmail.
+  ///
+  /// In vi, this message translates to:
+  /// **'Email'**
+  String get signInMethodsProviderEmail;
+
+  /// No description provided for @signInMethodsProviderPhone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số điện thoại'**
+  String get signInMethodsProviderPhone;
+
+  /// No description provided for @signInMethodsLinkedToast.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã liên kết {provider}'**
+  String signInMethodsLinkedToast(String provider);
+
+  /// No description provided for @signInMethodsUnlinkedToast.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã gỡ {provider}'**
+  String signInMethodsUnlinkedToast(String provider);
+
+  /// No description provided for @signInMethodsUnlinkTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gỡ {provider}?'**
+  String signInMethodsUnlinkTitle(String provider);
+
+  /// No description provided for @signInMethodsUnlinkBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn sẽ không đăng nhập bằng {provider} được nữa. Cần xác thực lại để gỡ.'**
+  String signInMethodsUnlinkBody(String provider);
+
+  /// No description provided for @signInMethodsUnlinkConfirm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gỡ liên kết'**
+  String get signInMethodsUnlinkConfirm;
+
+  /// No description provided for @signInMethodsUnlinkStepUp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gỡ cách đăng nhập là thao tác nhạy cảm, nhập mã để xác nhận đúng là bạn.'**
+  String get signInMethodsUnlinkStepUp;
+
+  /// No description provided for @linkEmailTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Liên kết email'**
+  String get linkEmailTitle;
+
+  /// No description provided for @linkEmailSubtitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập email, mã 6 số sẽ gửi tới đó để xác nhận email là của bạn.'**
+  String get linkEmailSubtitle;
+
+  /// No description provided for @linkPhoneTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Liên kết số điện thoại'**
+  String get linkPhoneTitle;
+
+  /// No description provided for @linkPhoneSubtitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập số di động, mã 6 số sẽ gửi qua SMS.'**
+  String get linkPhoneSubtitle;
+
+  /// No description provided for @linkSendCode.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi mã'**
+  String get linkSendCode;
+
+  /// No description provided for @linkCodeSentTo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập mã 6 số đã gửi tới {masked}'**
+  String linkCodeSentTo(String masked);
+
+  /// No description provided for @linkCodeLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'MÃ XÁC THỰC'**
+  String get linkCodeLabel;
+
+  /// No description provided for @stepUpOtpSentToEmail.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã đã gửi tới {email}'**
+  String stepUpOtpSentToEmail(String email);
+
+  /// No description provided for @stepUpAddMethod.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm phương thức đăng nhập'**
+  String get stepUpAddMethod;
+
+  /// No description provided for @signInMethodsGoLogin.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng nhập'**
+  String get signInMethodsGoLogin;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

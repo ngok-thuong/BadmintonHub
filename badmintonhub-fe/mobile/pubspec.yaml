@@ -52,6 +52,7 @@ dependencies:
   flutter_facebook_auth: ^7.3.3
   crypto: ^3.0.8
   uuid: ^4.6.0
+  url_launcher: ^6.3.3
 
 dev_dependencies:
   flutter_test:

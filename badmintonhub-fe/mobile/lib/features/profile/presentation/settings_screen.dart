@@ -10,6 +10,7 @@ import '../data/profile_mock.dart';
 import '../../auth/data/auth_api.dart' show toApiException;
 import '../../auth/data/auth_models.dart';
 import '../../auth/data/auth_providers.dart';
+import '../../auth/presentation/widgets/auth_errors.dart';
 import '../../../l10n/l10n.dart';
 import 'widgets/account_sheets.dart';
 import 'widgets/rich_segmented.dart';
@@ -56,6 +57,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   Widget _noDivider(Widget w) => w is SettingRow
       ? SettingRow(
+          key: w.key,
           tileSize: w.tileSize,
           icon: w.icon,
           bg: w.bg,
@@ -329,6 +331,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       ]),
       _group(l.settingsAccount, color: AppColors.coral600, [
         SettingRow(
+          key: const Key('settings_sign_in_methods'),
+          tileSize: 36,
+          icon: Symbols.passkey_rounded,
+          bg: AppColors.court100,
+          fg: AppColors.court600,
+          title: l.settingsSignInMethods,
+          subtitle: l.settingsSignInMethodsSub,
+          onTap: () => context.push('/me/settings/sign-in-methods'),
+        ),
+        SettingRow(
           tileSize: 36,
           icon: Symbols.logout_rounded,
           bg: AppColors.ink100,
@@ -518,7 +530,8 @@ class _DeleteAccount extends ConsumerStatefulWidget {
   ConsumerState<_DeleteAccount> createState() => _DeleteAccountState();
 }
 
-/// Signed in → real flow (F02 UC-02-08): step-up OTP to the account's phone, then DELETE /me.
+/// Signed in → real flow (F02 UC-02-08): step-up OTP to the account's phone (or verified email when there
+/// is no phone, F01 UC-01-08), then DELETE /me.
 /// Signed out (prototype preview by URL) → the original mock behaviour.
 class _DeleteAccountState extends ConsumerState<_DeleteAccount> {
   final _c = TextEditingController();
@@ -548,13 +561,14 @@ class _DeleteAccountState extends ConsumerState<_DeleteAccount> {
   Future<void> _delete() async {
     if (!_signedIn) return _leave(context.l10n.settingsDeletedToast);
     final ctrl = ref.read(authControllerProvider.notifier);
-    final hasPhone = ref.read(authControllerProvider).user?.phoneMasked != null;
+    final user = ref.read(authControllerProvider).user;
+    final hasChannel = user?.phoneMasked != null || (user?.email != null && user!.emailVerified);
     setState(() {
       _busy = true;
       _error = null;
     });
     try {
-      if (hasPhone && _stepUp == null) {
+      if (hasChannel && _stepUp == null) {
         final ch = await ctrl.startDeletionStepUp();
         if (mounted) setState(() => _stepUp = ch);
         return;
@@ -562,7 +576,7 @@ class _DeleteAccountState extends ConsumerState<_DeleteAccount> {
       await ctrl.deleteAccount(confirm: _c.text.trim(), stepUp: _stepUp, otp: _stepUp == null ? null : _otp.text.trim());
       if (mounted) _leave(context.l10n.settingsDeletedToast);
     } catch (e) {
-      if (mounted) setState(() => _error = toApiException(e).message);
+      if (mounted) setState(() => _error = authErrorText(context, toApiException(e)));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -696,7 +710,7 @@ class _DeleteAccountState extends ConsumerState<_DeleteAccount> {
       ),
       if (_stepUp != null) ...[
         const SizedBox(height: 12),
-        Text(context.l10n.settingsDeleteOtpPrompt(_stepUp!.maskedPhone), style: AppText.label),
+        Text(context.l10n.settingsDeleteOtpPrompt(_stepUp!.destination), style: AppText.label),
         const SizedBox(height: 6),
         TextField(
           key: const Key('delete_otp'),

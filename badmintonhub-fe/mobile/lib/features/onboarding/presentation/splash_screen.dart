@@ -12,6 +12,7 @@ import '../../../core/mock/providers.dart';
 import '../../../core/ui/ui.dart';
 import '../../auth/data/auth_models.dart';
 import '../../auth/data/auth_providers.dart';
+import '../../auth/data/login_methods.dart';
 import '../../auth/presentation/widgets/social_buttons.dart';
 import '../../../l10n/l10n.dart';
 import 'widgets/onboarding_widgets.dart';
@@ -56,6 +57,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
   @override
   Widget build(BuildContext context) {
     final me = ref.watch(meProvider);
+    final methods = ref.watch(loginMethodsProvider);
     final session = ref.watch(tonightSessionProvider);
     final pad = MediaQuery.paddingOf(context);
     return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -180,26 +182,28 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                               expand: true,
                               onPressed: _start,
                             ),
-                            const SizedBox(height: 10),
+                            if (methods.anySocial) const SizedBox(height: 10),
                             Row(
                               children: [
-                                Expanded(
-                                  child: SocialLoginButton(
-                                    provider: SocialProvider.google,
-                                    glass: true,
-                                    label: 'Google',
-                                    onPressed: () => _social((c) => c.signInWithGoogle()),
+                                if (methods.google)
+                                  Expanded(
+                                    child: SocialLoginButton(
+                                      provider: SocialProvider.google,
+                                      glass: true,
+                                      label: 'Google',
+                                      onPressed: () => _social((c) => c.signInWithGoogle()),
+                                    ),
                                   ),
-                                ),
-                                const SizedBox(width: 10),
-                                Expanded(
-                                  child: SocialLoginButton(
-                                    provider: SocialProvider.facebook,
-                                    glass: true,
-                                    label: 'Facebook',
-                                    onPressed: () => _social((c) => c.signInWithFacebook()),
+                                if (methods.google && methods.facebook) const SizedBox(width: 10),
+                                if (methods.facebook)
+                                  Expanded(
+                                    child: SocialLoginButton(
+                                      provider: SocialProvider.facebook,
+                                      glass: true,
+                                      label: 'Facebook',
+                                      onPressed: () => _social((c) => c.signInWithFacebook()),
+                                    ),
                                   ),
-                                ),
                               ],
                             ),
                           ],

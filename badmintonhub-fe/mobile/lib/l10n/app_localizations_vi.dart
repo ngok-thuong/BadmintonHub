@@ -8784,4 +8784,229 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get fundSettlePaidFromCredit => 'Trả bằng tiền trả trước';
+
+  @override
+  String get loginEmailLabel => 'EMAIL';
+
+  @override
+  String get loginEmailSemantics => 'Địa chỉ email';
+
+  @override
+  String get loginEmailHint => 'ten@gmail.com';
+
+  @override
+  String get loginEmailHelper => 'Mã 6 số sẽ gửi tới email này, không cần mật khẩu';
+
+  @override
+  String get loginEmailInvalid => 'Email chưa đúng. Kiểm tra lại, ví dụ ten@gmail.com.';
+
+  @override
+  String get loginGetEmailCode => 'Nhận mã qua email';
+
+  @override
+  String get loginGmailHint => 'Dùng Gmail? Vào nhanh hơn, không cần chờ mã:';
+
+  @override
+  String get loginUsePhone => 'Dùng số điện thoại';
+
+  @override
+  String get loginUseEmail => 'Dùng email';
+
+  @override
+  String loginRetryIn(String time) {
+    return 'Thử lại sau $time';
+  }
+
+  @override
+  String get authErrEmailDisposable => 'Không dùng được email tạm thời. Hãy dùng email bạn dùng hằng ngày.';
+
+  @override
+  String authErrEmailLocked(String time) {
+    return 'Email này đang tạm khoá vì nhập sai mã nhiều lần. Thử lại sau $time.';
+  }
+
+  @override
+  String get authErrEmailLockedNoTime => 'Email này đang tạm khoá vì nhập sai mã nhiều lần. Thử lại sau 30 phút.';
+
+  @override
+  String get authErrEmailUndeliverable => 'Không gửi được thư tới email này. Kiểm tra lại địa chỉ hoặc đăng nhập bằng Google / Facebook.';
+
+  @override
+  String authErrRateLimited(String time) {
+    return 'Bạn đã xin mã quá nhiều lần. Thử lại sau $time.';
+  }
+
+  @override
+  String get authErrRateLimitedNoTime => 'Bạn đã xin mã quá nhiều lần. Thử lại sau ít phút.';
+
+  @override
+  String authErrResendTooSoon(int seconds) {
+    return 'Chờ $seconds giây nữa rồi gửi lại mã.';
+  }
+
+  @override
+  String get authErrCaptchaRequired => 'Cần xác minh thêm bạn không phải máy. Bước này sắp có trên app, tạm thời hãy đăng nhập bằng Google hoặc Facebook.';
+
+  @override
+  String get authErrAttestation => 'Không xác minh được ứng dụng. Cập nhật SmashClub từ cửa hàng chính thức rồi thử lại.';
+
+  @override
+  String get authErrMethodDisabled => 'Cách đăng nhập này đang tạm tắt. Hãy dùng Google hoặc Facebook.';
+
+  @override
+  String get authErrStepUpChannel => 'Tài khoản chưa có email hay số điện thoại để nhận mã xác thực. Thêm phương thức đăng nhập rồi thử lại.';
+
+  @override
+  String get authErrLastIdentity => 'Không gỡ được cách đăng nhập cuối cùng. Thêm một cách khác trước rồi gỡ.';
+
+  @override
+  String get authErrIdentityInUse => 'Cách đăng nhập này đã gắn với một tài khoản SmashClub khác. Đăng nhập tài khoản đó và gỡ trước.';
+
+  @override
+  String get otpEmailChip => 'Mã 6 số qua email';
+
+  @override
+  String get otpChangeEmail => 'Đổi email';
+
+  @override
+  String get otpExpiresIn => 'Mã hết hạn sau ';
+
+  @override
+  String get otpExpired => 'Mã đã hết hạn. Bấm Gửi lại để nhận mã mới.';
+
+  @override
+  String get otpOpenMail => 'Mở hộp thư';
+
+  @override
+  String get otpSpamHint => 'Chưa thấy thư? Kiểm tra mục Spam / Quảng cáo.';
+
+  @override
+  String get otpResentEmail => 'Đã gửi lại mã qua email';
+
+  @override
+  String get otpEmailQueued => 'Đang gửi thư…';
+
+  @override
+  String get otpEmailSent => 'Thư đã gửi, thường tới trong vài giây';
+
+  @override
+  String get otpDeliveryFailedTitle => 'Không gửi được email';
+
+  @override
+  String otpDeliveryFailedBody(String email) {
+    return 'Chưa gửi được mã tới $email. Thử gửi lại sau ít phút, hoặc đăng nhập bằng Google / Facebook.';
+  }
+
+  @override
+  String get otpEmailSecurityBody => 'Mã có hiệu lực trong 5 phút. SmashClub không bao giờ hỏi mã này, kể cả Ban quản trị CLB.';
+
+  @override
+  String get settingsSignInMethods => 'Phương thức đăng nhập';
+
+  @override
+  String get settingsSignInMethodsSub => 'Email, Google, Facebook';
+
+  @override
+  String get signInMethodsKicker => 'Tài khoản';
+
+  @override
+  String get signInMethodsInUse => 'Đang dùng';
+
+  @override
+  String get signInMethodsAddSection => 'Thêm cách đăng nhập';
+
+  @override
+  String signInMethodsLinkedOn(String date) {
+    return 'Liên kết $date';
+  }
+
+  @override
+  String get signInMethodsRemove => 'Gỡ';
+
+  @override
+  String get signInMethodsLink => 'Liên kết';
+
+  @override
+  String get signInMethodsHint => 'Giữ ít nhất 2 cách đăng nhập để không mất tài khoản khi đổi máy hoặc mất email.';
+
+  @override
+  String get signInMethodsLoadErrorTitle => 'Không tải được danh sách';
+
+  @override
+  String get signInMethodsLoadErrorBody => 'Kiểm tra kết nối mạng rồi thử lại.';
+
+  @override
+  String get signInMethodsEmpty => 'Chưa có cách đăng nhập nào';
+
+  @override
+  String get signInMethodsSignedOutTitle => 'Bạn chưa đăng nhập';
+
+  @override
+  String get signInMethodsSignedOutBody => 'Đăng nhập để xem và thêm cách đăng nhập cho tài khoản.';
+
+  @override
+  String get signInMethodsProviderEmail => 'Email';
+
+  @override
+  String get signInMethodsProviderPhone => 'Số điện thoại';
+
+  @override
+  String signInMethodsLinkedToast(String provider) {
+    return 'Đã liên kết $provider';
+  }
+
+  @override
+  String signInMethodsUnlinkedToast(String provider) {
+    return 'Đã gỡ $provider';
+  }
+
+  @override
+  String signInMethodsUnlinkTitle(String provider) {
+    return 'Gỡ $provider?';
+  }
+
+  @override
+  String signInMethodsUnlinkBody(String provider) {
+    return 'Bạn sẽ không đăng nhập bằng $provider được nữa. Cần xác thực lại để gỡ.';
+  }
+
+  @override
+  String get signInMethodsUnlinkConfirm => 'Gỡ liên kết';
+
+  @override
+  String get signInMethodsUnlinkStepUp => 'Gỡ cách đăng nhập là thao tác nhạy cảm, nhập mã để xác nhận đúng là bạn.';
+
+  @override
+  String get linkEmailTitle => 'Liên kết email';
+
+  @override
+  String get linkEmailSubtitle => 'Nhập email, mã 6 số sẽ gửi tới đó để xác nhận email là của bạn.';
+
+  @override
+  String get linkPhoneTitle => 'Liên kết số điện thoại';
+
+  @override
+  String get linkPhoneSubtitle => 'Nhập số di động, mã 6 số sẽ gửi qua SMS.';
+
+  @override
+  String get linkSendCode => 'Gửi mã';
+
+  @override
+  String linkCodeSentTo(String masked) {
+    return 'Nhập mã 6 số đã gửi tới $masked';
+  }
+
+  @override
+  String get linkCodeLabel => 'MÃ XÁC THỰC';
+
+  @override
+  String stepUpOtpSentToEmail(String email) {
+    return 'Mã đã gửi tới $email';
+  }
+
+  @override
+  String get stepUpAddMethod => 'Thêm phương thức đăng nhập';
+
+  @override
+  String get signInMethodsGoLogin => 'Đăng nhập';
 }
