@@ -1,0 +1,11 @@
+// Google / Facebook sign-in build settings, referenced from Runner/Info.plist as $(NAME).
+// Placeholders below keep the app building; real values go in the gitignored Secrets.xcconfig
+// (template: Secrets.xcconfig.example), which overrides them. See docs/AUTH-SETUP.md.
+// Note: "//" starts a comment in xcconfig, so never put URLs here.
+FACEBOOK_APP_ID = 000000000000000
+FACEBOOK_CLIENT_TOKEN = 00000000000000000000000000000000
+FACEBOOK_DISPLAY_NAME = SmashClub
+GOOGLE_IOS_CLIENT_ID = 000000000000-placeholder.apps.googleusercontent.com
+GOOGLE_REVERSED_CLIENT_ID = com.googleusercontent.apps.000000000000-placeholder
+
+#include? "Secrets.xcconfig"

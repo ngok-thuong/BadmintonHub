@@ -14,6 +14,9 @@ CLAUDE.local.md
 key.properties
 google-services.json
 GoogleService-Info.plist
+# Google/Facebook sign-in values for native builds (templates: *.example), see badmintonhub-fe/mobile/docs/AUTH-SETUP.md
+**/android/secrets.properties
+**/ios/Flutter/Secrets.xcconfig
 
 # Flutter / Dart
 .dart_tool/

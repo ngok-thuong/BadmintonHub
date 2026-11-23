@@ -10,14 +10,13 @@ import 'package:badminton_hub/features/auth/data/phone.dart';
 import 'package:badminton_hub/features/auth/data/session_manager.dart';
 import 'package:badminton_hub/features/auth/data/social_sign_in.dart';
 import 'package:badminton_hub/features/auth/data/token_storage.dart';
-import 'package:badminton_hub/features/auth/presentation/email_login_screen.dart';
 import 'package:badminton_hub/features/auth/presentation/otp_screen.dart';
-import 'package:badminton_hub/features/auth/presentation/register_screen.dart';
 import 'package:badminton_hub/l10n/l10n.dart';
 import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
 import 'package:dio/dio.dart';
 import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -71,31 +70,62 @@ class JsonEncoderShim {
 Future<DeviceIdentity> _device() async => DeviceIdentity(installationId: 'inst-1', platform: 'android');
 
 class _FakeSocial implements SocialSignIn {
-  AppleCredential? appleCred = const AppleCredential(idToken: 'apple-id-token', rawNonce: 'raw-nonce', authorizationCode: 'code-1', fullName: 'Bích Phương');
-  @override
-  Future<AppleCredential?> apple() async => appleCred;
   String? google = 'g-id-token';
-  String? facebook = 'fb-access';
+  SocialCredential? fb = const SocialCredential(token: 'fb-access');
   @override
   Future<String?> googleIdToken() async => google;
   @override
-  Future<String?> facebookAccessToken() async => facebook;
+  Future<SocialCredential?> facebook() async => fb;
 }
+
+/// Records what the Facebook SDK was asked for and returns a scripted result.
+class _FbSdk {
+  _FbSdk(this.result);
+  final LoginResult result;
+  LoginTracking? tracking;
+  String? nonce;
+  List<String>? permissions;
+
+  Future<LoginResult> call({required List<String> permissions, required LoginTracking loginTracking, String? nonce}) async {
+    this.permissions = permissions;
+    tracking = loginTracking;
+    this.nonce = nonce;
+    return result;
+  }
+}
+
+LoginResult _limited(String jwt) => LoginResult(
+  status: LoginStatus.success,
+  accessToken: LimitedToken(userId: 'fb1', userName: 'A', userEmail: null, nonce: 'n', tokenString: jwt),
+);
+
+LoginResult _classic(String token) => LoginResult(
+  status: LoginStatus.success,
+  accessToken: ClassicToken(
+    declinedPermissions: const [],
+    grantedPermissions: const ['email'],
+    userId: 'fb1',
+    expires: DateTime(2030),
+    tokenString: token,
+    applicationId: '123',
+  ),
+);
 
 void main() {
   group('authRedirect', () {
     test('waits while session restore is in flight', () {
       expect(authRedirect(AuthStatus.unknown, '/home', requireAuth: true), isNull);
     });
-    test('signed-in users skip login/register', () {
-      for (final p in ['/login', '/login/email', '/register']) {
+    test('signed-in users skip login', () {
+      for (final p in ['/login', '/login/']) {
         expect(authRedirect(AuthStatus.signedIn, p, requireAuth: true), '/home');
       }
       expect(authRedirect(AuthStatus.signedIn, '/clubs', requireAuth: true), isNull);
     });
     test('signed-out is bounced only when REQUIRE_AUTH and route is private', () {
       expect(authRedirect(AuthStatus.signedOut, '/clubs', requireAuth: true), '/login');
-      expect(authRedirect(AuthStatus.signedOut, '/login/email', requireAuth: true), isNull);
+      expect(authRedirect(AuthStatus.signedOut, '/login/otp', requireAuth: true), isNull);
+      expect(authRedirect(AuthStatus.signedOut, '/register', requireAuth: true), '/login'); // email sign-up is gone
       expect(authRedirect(AuthStatus.signedOut, '/c/ABC', requireAuth: true), isNull);
       expect(authRedirect(AuthStatus.signedOut, '/clubs', requireAuth: false), isNull);
     });
@@ -152,10 +182,10 @@ void main() {
       expect(session.refreshToken, 'r1');
     });
 
-    test('does not loop on 401 from /auth/login', () async {
-      final adapter = _Adapter((_) => (401, {'code': 'INVALID_CREDENTIALS', 'message': 'Sai'}));
+    test('does not loop on 401 from /auth/otp/verify', () async {
+      final adapter = _Adapter((_) => (401, {'code': 'OTP_INVALID', 'message': 'Sai'}));
       final dio = build(adapter);
-      await expectLater(dio.post<dynamic>('/auth/login'), throwsA(isA<DioException>()));
+      await expectLater(dio.post<dynamic>('/auth/otp/verify'), throwsA(isA<DioException>()));
       expect(adapter.calls.length, 1);
     });
   });
@@ -171,12 +201,18 @@ void main() {
       social = _FakeSocial();
       adapter = _Adapter((o) {
         final p = o.path;
-        if (p == '/auth/login') {
-          return (o.data['password'] == 'good-password')
-              ? (200, _resp('a1', 'r1'))
-              : (401, {'code': 'INVALID_CREDENTIALS', 'message': 'Email hoặc mật khẩu không đúng.'});
+        if (p == '/auth/otp/verify') {
+          return (o.data['code'] == '123456') ? (200, _resp('a1', 'r1')) : (400, {'code': 'OTP_INVALID', 'message': 'Mã không đúng, vui lòng thử lại.'});
         }
-        if (p == '/auth/register') return (201, {..._resp('a1', 'r1'), 'is_new_user': true});
+        if (p == '/me/identities') {
+          return (
+            201,
+            [
+              {'id': 'i1', 'provider': 'phone', 'display': '+84 901 ••• 567', 'linked_at': '2026-11-01T00:00:00Z'},
+              {'id': 'i2', 'provider': o.data['provider'], 'display': 'a@b.co', 'linked_at': '2026-11-23T00:00:00Z'},
+            ],
+          );
+        }
         if (p == '/auth/social') return (200, _resp('s-${o.data['provider']}', 'sr'));
         if (p == '/auth/logout') return (204, {});
         if (p == '/auth/me') return (200, _user.toJson());
@@ -221,22 +257,14 @@ void main() {
       expect(adapter.calls.any((o) => o.path == '/me'), isTrue);
     });
 
-    test('login success stores tokens; failure throws ApiException with server message', () async {
+    test('OTP verify success stores tokens; failure throws ApiException with server message', () async {
       final ctl = await boot();
-      await expectLater(ctl.login('a@b.co', 'bad-password'), throwsA(isA<ApiException>().having((e) => e.message, 'message', contains('không đúng'))));
+      const ch = OtpChallenge(challengeId: 'c1', masked: 'x', resendAfterS: 60, channel: 'sms');
+      await expectLater(ctl.verifyOtp(ch, '000000'), throwsA(isA<ApiException>().having((e) => e.message, 'message', contains('không đúng'))));
       expect(c.read(authControllerProvider).status, AuthStatus.signedOut);
-      await ctl.login('a@b.co', 'good-password');
+      await ctl.verifyOtp(ch, '123456');
       expect(c.read(authControllerProvider).status, AuthStatus.signedIn);
       expect((await storage.readTokens())!.accessToken, 'a1');
-    });
-
-    test('register sends full_name and signs in', () async {
-      final ctl = await boot();
-      final r = await ctl.register('a@b.co', 'good-password', 'A B');
-      expect(r.isNewUser, isTrue);
-      final sent = adapter.calls.firstWhere((o) => o.path == '/auth/register').data as Map;
-      expect(sent['full_name'], 'A B');
-      expect(c.read(authControllerProvider).user!.email, 'a@b.co');
     });
 
     test('Google / Facebook send the provider token to /auth/social; cancel is a no-op', () async {
@@ -257,6 +285,12 @@ void main() {
         'device': {'installation_id': 'inst-1', 'platform': 'android', 'app_version': '1.0.0', 'timezone': 'Asia/Ho_Chi_Minh', 'locale': 'vi'},
       });
       await ctl.signOut();
+      social.fb = const SocialCredential(token: 'fb.limited.jwt', nonce: 'raw-nonce');
+      await ctl.signInWithFacebook();
+      sent = adapter.calls.lastWhere((o) => o.path == '/auth/social').data as Map;
+      expect((sent['provider'], sent['token'], sent['nonce']), ('facebook', 'fb.limited.jwt', 'raw-nonce'));
+      expect(sent.containsKey('authorization_code'), isFalse);
+      await ctl.signOut();
       social.google = null;
       expect(await ctl.signInWithGoogle(), isNull);
       expect(c.read(authControllerProvider).status, AuthStatus.signedOut);
@@ -264,7 +298,7 @@ void main() {
 
     test('signOut calls /auth/logout and wipes storage', () async {
       final ctl = await boot();
-      await ctl.login('a@b.co', 'good-password');
+      await ctl.signInWithGoogle();
       await ctl.signOut();
       expect(adapter.calls.any((o) => o.path == '/auth/logout'), isTrue);
       expect(await storage.readTokens(), isNull);
@@ -276,8 +310,76 @@ void main() {
       // SdkSocialSignIn is used for real here (no dart-define set in tests).
       final real = SdkSocialSignIn();
       await expectLater(real.googleIdToken(), throwsA(isA<ApiException>().having((e) => e.code, 'code', 'PROVIDER_NOT_CONFIGURED')));
-      await expectLater(real.facebookAccessToken(), throwsA(isA<ApiException>().having((e) => e.code, 'code', 'PROVIDER_NOT_CONFIGURED')));
+      await expectLater(real.facebook(), throwsA(isA<ApiException>().having((e) => e.code, 'code', 'PROVIDER_NOT_CONFIGURED')));
       expect(ctl, isNotNull);
+    });
+
+    test('linking Google / Facebook from settings posts to /me/identities with the same token rule', () async {
+      final ctl = await boot();
+      await ctl.signInWithGoogle();
+      social.fb = const SocialCredential(token: 'fb.limited.jwt', nonce: 'raw-nonce');
+      final ids = await ctl.linkFacebook();
+      expect(ids!.map((i) => i.provider), ['phone', 'facebook']);
+      var sent = adapter.calls.lastWhere((o) => o.path == '/me/identities');
+      expect(sent.method, 'POST');
+      expect(sent.data, {'provider': 'facebook', 'token': 'fb.limited.jwt', 'nonce': 'raw-nonce'});
+      await ctl.linkGoogle();
+      sent = adapter.calls.lastWhere((o) => o.path == '/me/identities');
+      expect(sent.data, {'provider': 'google', 'token': 'g-id-token'});
+      social.fb = null;
+      final callsBefore = adapter.calls.length;
+      expect(await ctl.linkFacebook(), isNull); // cancelled: nothing sent
+      expect(adapter.calls.length, callsBefore);
+    });
+  });
+
+  group('Facebook SDK platform rule', () {
+    test('iOS: Limited Login with sha256(raw nonce); JWT + raw nonce go to the server', () async {
+      final sdk = _FbSdk(_limited('header.payload.sig'));
+      final s = SdkSocialSignIn(facebookLogin: sdk.call, isIOS: () => true, fbAppId: '123');
+      final cred = await s.facebook();
+      expect(sdk.tracking, LoginTracking.limited);
+      expect(sdk.permissions, ['public_profile', 'email']);
+      expect(cred!.token, 'header.payload.sig');
+      expect(cred.nonce, hasLength(32));
+      expect(sdk.nonce, sha256Hex(cred.nonce!)); // SDK got the hash, server gets the raw value
+      expect(sdk.nonce, matches(RegExp(r'^[0-9a-f]{64}$')));
+    });
+
+    test('iOS: a fresh nonce per login', () async {
+      final sdk = _FbSdk(_limited('header.payload.sig'));
+      final s = SdkSocialSignIn(facebookLogin: sdk.call, isIOS: () => true, fbAppId: '123');
+      final a = (await s.facebook())!.nonce;
+      final b = (await s.facebook())!.nonce;
+      expect(a, isNot(b));
+    });
+
+    test('iOS returning a classic token (tracking allowed) sends no nonce', () async {
+      final sdk = _FbSdk(_classic('EAAB-classic'));
+      final cred = await SdkSocialSignIn(facebookLogin: sdk.call, isIOS: () => true, fbAppId: '123').facebook();
+      expect((cred!.token, cred.nonce), ('EAAB-classic', null));
+    });
+
+    test('Android: classic access token, no nonce asked or sent', () async {
+      final sdk = _FbSdk(_classic('EAAB-classic'));
+      final cred = await SdkSocialSignIn(facebookLogin: sdk.call, isIOS: () => false, fbAppId: '123').facebook();
+      expect(sdk.tracking, LoginTracking.enabled);
+      expect(sdk.nonce, isNull);
+      expect((cred!.token, cred.nonce), ('EAAB-classic', null));
+    });
+
+    test('cancel -> null; failure -> SOCIAL_SDK_ERROR', () async {
+      final cancel = _FbSdk(LoginResult(status: LoginStatus.cancelled));
+      expect(await SdkSocialSignIn(facebookLogin: cancel.call, isIOS: () => false, fbAppId: '123').facebook(), isNull);
+      final fail = _FbSdk(LoginResult(status: LoginStatus.failed, message: 'boom'));
+      await expectLater(
+        SdkSocialSignIn(facebookLogin: fail.call, isIOS: () => true, fbAppId: '123').facebook(),
+        throwsA(isA<ApiException>().having((e) => e.code, 'code', 'SOCIAL_SDK_ERROR')),
+      );
+    });
+
+    test('randomNonce uses the URL-safe alphabet', () {
+      expect(randomNonce(), matches(RegExp(r'^[0-9A-Za-z\-._]{32}$')));
     });
   });
 
@@ -325,74 +427,6 @@ void main() {
         ),
       );
     }
-
-    testWidgets('email login: client validation, server error banner, then success -> /home', (tester) async {
-      tester.view.physicalSize = const Size(800, 1600);
-      addTearDown(tester.view.reset);
-      final storage = MemoryTokenStorage();
-      final adapter = _Adapter(
-        (o) => o.data['password'] == 'good-password'
-            ? (200, _resp('a1', 'r1'))
-            : (401, {'code': 'INVALID_CREDENTIALS', 'message': 'Email hoặc mật khẩu không đúng.'}),
-      );
-      await tester.pumpWidget(host(const EmailLoginScreen(), adapter, storage));
-      await tester.runAsync(() => GoogleFonts.pendingFonts());
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 50));
-
-      await tester.tap(find.text('Đăng nhập').last);
-      await tester.pump();
-      expect(find.text('Email không hợp lệ'), findsOneWidget);
-      expect(adapter.calls, isEmpty);
-
-      await tester.enterText(find.byKey(const Key('login_email')), 'a@b.co');
-      await tester.enterText(find.byKey(const Key('login_password')), 'bad-password');
-      await tester.tap(find.text('Đăng nhập').last);
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 50));
-      expect(find.byKey(const Key('auth_error')), findsOneWidget);
-      expect(find.text('Email hoặc mật khẩu không đúng.'), findsOneWidget);
-
-      await tester.enterText(find.byKey(const Key('login_password')), 'good-password');
-      await tester.tap(find.text('Đăng nhập').last);
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 50));
-      await tester.pumpAndSettle();
-      expect(find.text('HOME'), findsOneWidget);
-      expect((await storage.readTokens())!.refreshToken, 'r1');
-    });
-
-    testWidgets('register: validation then success -> onboarding', (tester) async {
-      tester.view.physicalSize = const Size(800, 1600);
-      addTearDown(tester.view.reset);
-      final storage = MemoryTokenStorage();
-      final adapter = _Adapter((o) => (201, {..._resp('a1', 'r1'), 'is_new_user': true, 'onboarding_step': 'profile'}));
-      await tester.pumpWidget(host(const RegisterScreen(), adapter, storage));
-      await tester.runAsync(() => GoogleFonts.pendingFonts());
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 50));
-
-      await tester.enterText(find.byKey(const Key('register_name')), 'A B');
-      await tester.enterText(find.byKey(const Key('register_email')), 'a@b.co');
-      await tester.enterText(find.byKey(const Key('register_password')), 'short');
-      await tester.tap(find.text('Đăng ký').last);
-      await tester.pump();
-      expect(find.text('Mật khẩu tối thiểu 8 ký tự'), findsOneWidget);
-      expect(adapter.calls, isEmpty);
-
-      await tester.enterText(find.byKey(const Key('register_password')), 'long-enough-pw');
-      await tester.tap(find.text('Đăng ký').last);
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 50));
-      await tester.pumpAndSettle();
-      expect(find.text('ONBOARDING'), findsOneWidget);
-      expect(adapter.calls.single.path, '/auth/register');
-      // Let fonts requested by the destination route finish before teardown, otherwise the
-      // system-fonts-changed frame callback fires after the tree is disposed.
-      await tester.runAsync(() => GoogleFonts.pendingFonts());
-      await tester.pump(const Duration(milliseconds: 100));
-      await tester.pumpAndSettle();
-    });
 
     Future<void> settleFonts(WidgetTester tester) async {
       await tester.runAsync(() => GoogleFonts.pendingFonts());
@@ -553,7 +587,7 @@ void main() {
     });
   });
 
-  group('auth flows (onboarding, link, apple, delete)', () {
+  group('auth flows (onboarding, link, delete)', () {
     Future<(ProviderContainer, _Adapter, MemoryTokenStorage)> boot((int, Object) Function(RequestOptions) h, {_FakeSocial? social}) async {
       final storage = MemoryTokenStorage();
       final adapter = _Adapter(h);
@@ -626,16 +660,6 @@ void main() {
       final sent = adapter.calls.lastWhere((o) => o.path == '/auth/link/confirm').data as Map;
       expect((sent['link_token'], sent['challenge_id'], sent['code']), ('lt-123456789', 'c9', '654321'));
       expect(c.read(authControllerProvider).status, AuthStatus.signedIn);
-    });
-
-    test('Apple sends id_token + raw nonce + authorization_code + first-login name', () async {
-      final (c, adapter, _) = await boot((o) => o.path == '/auth/social' ? (200, _resp('a', 'r')) : (401, {'code': 'X', 'message': 'x'}));
-      await c.read(authControllerProvider.notifier).signInWithApple();
-      final sent = adapter.calls.lastWhere((o) => o.path == '/auth/social').data as Map;
-      expect(
-        (sent['provider'], sent['token'], sent['nonce'], sent['authorization_code'], sent['full_name']),
-        ('apple', 'apple-id-token', 'raw-nonce', 'code-1', 'Bích Phương'),
-      );
     });
 
     test('delete account: step-up OTP then DELETE /me with the token; signs out', () async {

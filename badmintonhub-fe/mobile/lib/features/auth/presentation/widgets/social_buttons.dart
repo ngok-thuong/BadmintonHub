@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb, TargetPlatform;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -9,13 +8,8 @@ import '../../../onboarding/presentation/widgets/onboarding_widgets.dart';
 import '../../data/auth_api.dart';
 import '../../data/auth_models.dart';
 import '../../data/auth_providers.dart';
-import '../../data/social_sign_in.dart' show appleServiceId;
 
-/// BR-01-12: iOS always offers Apple next to Google. Android/web only when the web flow is configured
-/// (BR-01-13, open question F01 §11.6).
-bool get showAppleSignIn => (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) || appleServiceId.isNotEmpty;
-
-/// Runs a provider sign-in and routes the result. Shared by Login, Register and Splash.
+/// Runs a provider sign-in and routes the result. Shared by Login and Splash.
 /// - cancelled → nothing; success → onboarding or home;
 /// - `ACCOUNT_LINK_REQUIRED` → OTP to that account's phone, then `/auth/link/confirm` on the OTP screen.
 Future<void> runSocialSignIn(
@@ -45,7 +39,7 @@ Future<void> runSocialSignIn(
   }
 }
 
-/// Google + Apple (+ Facebook) buttons wired to the API (provider SDK -> /auth/social).
+/// Google + Facebook buttons wired to the API (provider SDK -> /auth/social).
 class SocialAuthButtons extends ConsumerStatefulWidget {
   const SocialAuthButtons({super.key, this.onError});
   final ValueChanged<String>? onError;
@@ -76,10 +70,6 @@ class _SocialAuthButtonsState extends ConsumerState<SocialAuthButtons> {
         child: Column(
           children: [
             SocialLoginButton(provider: SocialProvider.google, onPressed: () => _run((c) => c.signInWithGoogle())),
-            if (showAppleSignIn) ...[
-              const SizedBox(height: 10),
-              SocialLoginButton(provider: SocialProvider.apple, onPressed: () => _run((c) => c.signInWithApple())),
-            ],
             const SizedBox(height: 10),
             SocialLoginButton(provider: SocialProvider.facebook, onPressed: () => _run((c) => c.signInWithFacebook())),
           ],

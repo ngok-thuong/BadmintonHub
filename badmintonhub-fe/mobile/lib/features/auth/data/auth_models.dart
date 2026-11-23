@@ -91,7 +91,7 @@ class OtpChallenge {
   /// Only present when the backend runs with OTP_DEBUG_ECHO in development; drives the demo chip.
   final String? debugCode;
 
-  /// Set client-side when this OTP proves the phone of an existing account before a Google/Apple
+  /// Set client-side when this OTP proves the phone of an existing account before a Google/Facebook
   /// identity is linked to it (`ACCOUNT_LINK_REQUIRED` → `/auth/link/confirm`).
   final String? linkToken;
 
@@ -171,6 +171,26 @@ class AuthSessionInfo {
     current: j['current'] as bool? ?? false,
     platform: j['platform'] as String?,
     lastActiveAt: DateTime.tryParse(j['last_active_at'] as String? ?? ''),
+  );
+}
+
+/// One row of GET/POST /me/identities.
+class AuthIdentity {
+  const AuthIdentity({required this.id, required this.provider, this.display, this.linkedAt});
+  final String id;
+
+  /// `phone` | `google` | `facebook`.
+  final String provider;
+
+  /// Masked phone or provider email.
+  final String? display;
+  final DateTime? linkedAt;
+
+  factory AuthIdentity.fromJson(Map<String, dynamic> j) => AuthIdentity(
+    id: j['id'] as String,
+    provider: j['provider'] as String,
+    display: j['display'] as String?,
+    linkedAt: DateTime.tryParse(j['linked_at'] as String? ?? ''),
   );
 }
 

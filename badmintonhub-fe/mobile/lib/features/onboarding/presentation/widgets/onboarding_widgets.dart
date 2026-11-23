@@ -42,7 +42,7 @@ class OnboardingSteps extends StatelessWidget {
 }
 
 /// White social sign-in button (Login sheet, `.btn.btn-lg.bg-white.shadow-card`) or glass variant (Splash, `.btn.btn-glass`).
-enum SocialProvider { google, apple, facebook }
+enum SocialProvider { google, facebook }
 
 class SocialLoginButton extends StatelessWidget {
   const SocialLoginButton({super.key, required this.provider, required this.onPressed, this.glass = false, this.label});
@@ -58,7 +58,6 @@ class SocialLoginButton extends StatelessWidget {
         label ??
         switch (provider) {
           SocialProvider.google => context.l10n.onboardingContinueWith('Google'),
-          SocialProvider.apple => context.l10n.onboardingContinueWith('Apple'),
           SocialProvider.facebook => context.l10n.onboardingContinueWith('Facebook'),
         };
     final fg = glass ? Colors.white : AppColors.ink900;
@@ -66,11 +65,6 @@ class SocialLoginButton extends StatelessWidget {
       SocialProvider.google => SizedBox.square(
         dimension: glass ? 18 : 20,
         child: const CustomPaint(painter: GoogleLogoPainter()),
-      ),
-      SocialProvider.apple => SizedBox(
-        width: glass ? 16 : 17,
-        height: glass ? 18 : 20,
-        child: CustomPaint(painter: AppleLogoPainter(fg)),
       ),
       SocialProvider.facebook => SizedBox.square(
         dimension: glass ? 18 : 20,
@@ -250,27 +244,6 @@ class GoogleLogoPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
-
-/// Apple logo (prototype path, viewBox 384×512).
-class AppleLogoPainter extends CustomPainter {
-  const AppleLogoPainter(this.color);
-  final Color color;
-  static final _path = svgPath(
-    'M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z',
-  );
-  @override
-  void paint(Canvas canvas, Size size) {
-    final k = math.min(size.width / 384, size.height / 512);
-    canvas.save();
-    canvas.translate((size.width - 384 * k) / 2, (size.height - 512 * k) / 2);
-    canvas.scale(k);
-    canvas.drawPath(_path, Paint()..color = color);
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(AppleLogoPainter old) => old.color != color;
 }
 
 /// Splash top-left mark: `.brand-mark !bg-white/10` (34px, radius 11) with the 22px shuttle glyph.

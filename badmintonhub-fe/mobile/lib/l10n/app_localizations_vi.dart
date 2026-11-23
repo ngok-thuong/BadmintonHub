@@ -126,67 +126,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get clubTabMembers => 'Thành viên';
 
   @override
-  String get authShowPassword => 'Hiện mật khẩu';
-
-  @override
-  String get authHidePassword => 'Ẩn mật khẩu';
-
-  @override
-  String get authEmailInvalid => 'Email không hợp lệ';
-
-  @override
-  String get authPasswordMin => 'Mật khẩu tối thiểu 8 ký tự';
-
-  @override
-  String get authPasswordRequired => 'Nhập mật khẩu';
-
-  @override
-  String get authPasswordLabel => 'Mật khẩu';
-
-  @override
   String get authOr => 'hoặc';
 
   @override
   String get authLoginSuccess => 'Đăng nhập thành công';
-
-  @override
-  String get emailLoginTitle => 'Đăng nhập bằng email';
-
-  @override
-  String get emailLoginSubtitle => 'Dùng email và mật khẩu bạn đã đăng ký.';
-
-  @override
-  String get emailLoginGotoRegister => 'Chưa có tài khoản? Đăng ký';
-
-  @override
-  String get loginSubmit => 'Đăng nhập';
-
-  @override
-  String get registerNameLength => 'Họ tên từ 2 đến 50 ký tự';
-
-  @override
-  String get registerSuccess => 'Tạo tài khoản thành công';
-
-  @override
-  String get registerTitle => 'Tạo tài khoản';
-
-  @override
-  String get registerSubtitle => 'Đăng ký bằng email để vào sân cùng CLB của bạn.';
-
-  @override
-  String get registerNameLabel => 'Họ và tên';
-
-  @override
-  String get registerNameHint => 'Nguyễn Văn A';
-
-  @override
-  String get registerPasswordHint => 'Tối thiểu 8 ký tự';
-
-  @override
-  String get registerSubmit => 'Đăng ký';
-
-  @override
-  String get registerGotoLogin => 'Đã có tài khoản? Đăng nhập';
 
   @override
   String get loginWelcomeBack => 'Chào mừng trở lại';
@@ -205,12 +148,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get loginGetOtp => 'Nhận mã OTP';
-
-  @override
-  String get loginUseEmail => 'Dùng email và mật khẩu';
-
-  @override
-  String get loginGotoRegister => 'Chưa có tài khoản? Đăng ký bằng email';
 
   @override
   String get loginTermsPrefix => 'Bằng việc tiếp tục, bạn đồng ý với ';

@@ -10,10 +10,8 @@ import '../../features/admin/presentation/audit_detail_screen.dart';
 import '../../features/admin/presentation/member_access_screen.dart';
 import '../../features/admin/presentation/security_log_screen.dart';
 import '../../features/auth/data/auth_providers.dart';
-import '../../features/auth/presentation/email_login_screen.dart';
 import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/otp_screen.dart';
-import '../../features/auth/presentation/register_screen.dart';
 import '../../features/billing/presentation/paywall_screen.dart';
 import '../../features/club/presentation/club_create_screen.dart';
 import '../../features/club/presentation/club_discover_screen.dart';
@@ -60,7 +58,7 @@ final rootNavigatorKey = GlobalKey<NavigatorState>();
 /// screens are still mock-backed and are previewed by URL without an account.
 const _requireAuth = bool.fromEnvironment('REQUIRE_AUTH');
 
-const _publicPrefixes = ['/splash', '/login', '/register', '/s/', '/c/'];
+const _publicPrefixes = ['/splash', '/login', '/s/', '/c/'];
 
 /// Reachable while signed in but before onboarding step 2 is saved (BR-01-15, BR-01-21: invite links
 /// stay reachable so the deep link can resume after step 2).
@@ -71,7 +69,7 @@ String? authRedirect(AuthStatus status, String path, {bool requireAuth = _requir
   if (status == AuthStatus.unknown) return null; // session restore in flight
   final isPublic = _publicPrefixes.any(path.startsWith);
   if (status == AuthStatus.signedIn) {
-    final onAuthPage = path == '/login' || path.startsWith('/login/') || path == '/register' || path == '/splash';
+    final onAuthPage = path == '/login' || path.startsWith('/login/') || path == '/splash';
     if (needsOnboarding) {
       if (path == '/login/otp') return null; // the OTP screen plays its success overlay, then navigates
       return _onboardingAllowed.any(path.startsWith) ? null : '/onboarding/profile';
@@ -148,8 +146,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(parentNavigatorKey: rootNavigatorKey, path: '/splash', builder: (c, s) => const SplashScreen()),
       GoRoute(parentNavigatorKey: rootNavigatorKey, path: '/login', builder: (c, s) => const LoginScreen()),
-      GoRoute(parentNavigatorKey: rootNavigatorKey, path: '/login/email', builder: (c, s) => const EmailLoginScreen()),
-      GoRoute(parentNavigatorKey: rootNavigatorKey, path: '/register', builder: (c, s) => const RegisterScreen()),
       GoRoute(parentNavigatorKey: rootNavigatorKey, path: '/login/otp', builder: (c, s) => const OtpScreen()),
       GoRoute(parentNavigatorKey: rootNavigatorKey, path: '/onboarding/profile', builder: (c, s) => const ProfileSetupScreen()),
       GoRoute(parentNavigatorKey: rootNavigatorKey, path: '/onboarding/club', builder: (c, s) => const JoinClubOnboardingScreen()),

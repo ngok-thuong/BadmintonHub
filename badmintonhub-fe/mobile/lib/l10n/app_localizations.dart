@@ -319,42 +319,6 @@ abstract class AppLocalizations {
   /// **'Thành viên'**
   String get clubTabMembers;
 
-  /// No description provided for @authShowPassword.
-  ///
-  /// In vi, this message translates to:
-  /// **'Hiện mật khẩu'**
-  String get authShowPassword;
-
-  /// No description provided for @authHidePassword.
-  ///
-  /// In vi, this message translates to:
-  /// **'Ẩn mật khẩu'**
-  String get authHidePassword;
-
-  /// No description provided for @authEmailInvalid.
-  ///
-  /// In vi, this message translates to:
-  /// **'Email không hợp lệ'**
-  String get authEmailInvalid;
-
-  /// No description provided for @authPasswordMin.
-  ///
-  /// In vi, this message translates to:
-  /// **'Mật khẩu tối thiểu 8 ký tự'**
-  String get authPasswordMin;
-
-  /// No description provided for @authPasswordRequired.
-  ///
-  /// In vi, this message translates to:
-  /// **'Nhập mật khẩu'**
-  String get authPasswordRequired;
-
-  /// No description provided for @authPasswordLabel.
-  ///
-  /// In vi, this message translates to:
-  /// **'Mật khẩu'**
-  String get authPasswordLabel;
-
   /// No description provided for @authOr.
   ///
   /// In vi, this message translates to:
@@ -366,84 +330,6 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Đăng nhập thành công'**
   String get authLoginSuccess;
-
-  /// No description provided for @emailLoginTitle.
-  ///
-  /// In vi, this message translates to:
-  /// **'Đăng nhập bằng email'**
-  String get emailLoginTitle;
-
-  /// No description provided for @emailLoginSubtitle.
-  ///
-  /// In vi, this message translates to:
-  /// **'Dùng email và mật khẩu bạn đã đăng ký.'**
-  String get emailLoginSubtitle;
-
-  /// No description provided for @emailLoginGotoRegister.
-  ///
-  /// In vi, this message translates to:
-  /// **'Chưa có tài khoản? Đăng ký'**
-  String get emailLoginGotoRegister;
-
-  /// No description provided for @loginSubmit.
-  ///
-  /// In vi, this message translates to:
-  /// **'Đăng nhập'**
-  String get loginSubmit;
-
-  /// No description provided for @registerNameLength.
-  ///
-  /// In vi, this message translates to:
-  /// **'Họ tên từ 2 đến 50 ký tự'**
-  String get registerNameLength;
-
-  /// No description provided for @registerSuccess.
-  ///
-  /// In vi, this message translates to:
-  /// **'Tạo tài khoản thành công'**
-  String get registerSuccess;
-
-  /// No description provided for @registerTitle.
-  ///
-  /// In vi, this message translates to:
-  /// **'Tạo tài khoản'**
-  String get registerTitle;
-
-  /// No description provided for @registerSubtitle.
-  ///
-  /// In vi, this message translates to:
-  /// **'Đăng ký bằng email để vào sân cùng CLB của bạn.'**
-  String get registerSubtitle;
-
-  /// No description provided for @registerNameLabel.
-  ///
-  /// In vi, this message translates to:
-  /// **'Họ và tên'**
-  String get registerNameLabel;
-
-  /// No description provided for @registerNameHint.
-  ///
-  /// In vi, this message translates to:
-  /// **'Nguyễn Văn A'**
-  String get registerNameHint;
-
-  /// No description provided for @registerPasswordHint.
-  ///
-  /// In vi, this message translates to:
-  /// **'Tối thiểu 8 ký tự'**
-  String get registerPasswordHint;
-
-  /// No description provided for @registerSubmit.
-  ///
-  /// In vi, this message translates to:
-  /// **'Đăng ký'**
-  String get registerSubmit;
-
-  /// No description provided for @registerGotoLogin.
-  ///
-  /// In vi, this message translates to:
-  /// **'Đã có tài khoản? Đăng nhập'**
-  String get registerGotoLogin;
 
   /// No description provided for @loginWelcomeBack.
   ///
@@ -480,18 +366,6 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Nhận mã OTP'**
   String get loginGetOtp;
-
-  /// No description provided for @loginUseEmail.
-  ///
-  /// In vi, this message translates to:
-  /// **'Dùng email và mật khẩu'**
-  String get loginUseEmail;
-
-  /// No description provided for @loginGotoRegister.
-  ///
-  /// In vi, this message translates to:
-  /// **'Chưa có tài khoản? Đăng ký bằng email'**
-  String get loginGotoRegister;
 
   /// No description provided for @loginTermsPrefix.
   ///

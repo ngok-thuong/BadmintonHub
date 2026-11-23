@@ -72,28 +72,34 @@ class AuthApi {
   Future<AuthResult> linkConfirm({required String linkToken, required String challengeId, required String code}) =>
       _login('/auth/link/confirm', {'link_token': linkToken, 'challenge_id': challengeId, 'code': code});
 
-  // ---------------------------------------------------------------- social/email
-  Future<AuthResult> register({required String email, required String password, required String fullName}) =>
-      _login('/auth/register', {'email': email, 'password': password, 'full_name': fullName});
-
-  Future<AuthResult> login({required String email, required String password}) => _login('/auth/login', {'email': email, 'password': password});
-
-  /// [provider] = `google` | `apple` (token = id_token) | `facebook` (token = access token).
+  // --------------------------------------------------------------------- social
+  /// [provider] = `google` (token = id_token) | `facebook` (token = access token, or the Limited Login
+  /// JWT on iOS together with the raw [nonce]).
   /// Throws [AccountLinkRequired] when the email matches an account that has a phone.
-  Future<AuthResult> social({required String provider, required String token, String? nonce, String? authorizationCode, String? fullName}) async {
+  Future<AuthResult> social({required String provider, required String token, String? nonce, String? fullName}) async {
     try {
-      return await _login('/auth/social', {
-        'provider': provider,
-        'token': token,
-        'nonce': ?nonce,
-        'authorization_code': ?authorizationCode,
-        'full_name': ?fullName,
-      });
+      return await _login('/auth/social', {'provider': provider, 'token': token, 'nonce': ?nonce, 'full_name': ?fullName});
     } on ApiException catch (e) {
       if (e.code == 'ACCOUNT_LINK_REQUIRED' && e.details['link_token'] is String) {
         throw AccountLinkRequired(linkToken: e.details['link_token'] as String, maskedPhone: e.details['masked_phone'] as String? ?? '', message: e.message);
       }
       rethrow;
+    }
+  }
+
+  // ----------------------------------------------------------------- identities
+  Future<List<AuthIdentity>> identities() async => _identities(() => authed.get<List<dynamic>>('/me/identities'));
+
+  /// UC-01-07: links a Google/Facebook identity to the signed-in account (same token/nonce rule as [social]).
+  Future<List<AuthIdentity>> linkIdentity({required String provider, required String token, String? nonce}) async =>
+      _identities(() => authed.post<List<dynamic>>('/me/identities', data: {'provider': provider, 'token': token, 'nonce': ?nonce}));
+
+  Future<List<AuthIdentity>> _identities(Future<Response<List<dynamic>>> Function() call) async {
+    try {
+      final r = await call();
+      return [for (final i in r.data ?? const []) AuthIdentity.fromJson(i as Map<String, dynamic>)];
+    } catch (e) {
+      throw toApiException(e);
     }
   }
 

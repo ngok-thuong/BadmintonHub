@@ -1,13 +1,40 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+    // On the classpath only; applied below when google-services.json is present.
+    id("com.google.gms.google-services") apply false
 }
+
+// Firebase/Google config is gitignored. Without it the app still builds: google_sign_in 7 takes
+// serverClientId from --dart-define (see docs/AUTH-SETUP.md).
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
+// Facebook SDK values come from the gitignored android/secrets.properties (template:
+// secrets.properties.example) or env vars; harmless placeholders keep the build working without them.
+val secrets = Properties().apply {
+    val f = rootProject.file("secrets.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
+
+fun secret(key: String, fallback: String): String =
+    (secrets.getProperty(key) ?: System.getenv(key))?.trim()?.takeIf { it.isNotEmpty() } ?: fallback
+
+val facebookAppId = secret("FACEBOOK_APP_ID", "000000000000000")
+val facebookClientToken = secret("FACEBOOK_CLIENT_TOKEN", "00000000000000000000000000000000")
 
 android {
     namespace = "com.badmintonhub.badminton_hub"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
+
+    buildFeatures {
+        resValues = true
+    }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -27,6 +54,12 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+
+        // Read by the Facebook SDK via @string/... in AndroidManifest.xml (a numeric app id must be a
+        // string resource, not a literal meta-data value).
+        resValue("string", "facebook_app_id", facebookAppId)
+        resValue("string", "facebook_client_token", facebookClientToken)
+        resValue("string", "fb_login_protocol_scheme", "fb$facebookAppId")
     }
 
     buildTypes {
