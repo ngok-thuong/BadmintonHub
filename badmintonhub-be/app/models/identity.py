@@ -29,7 +29,6 @@ class User(Timestamped, Base):
     email: Mapped[str | None] = mapped_column(String(320), unique=True, index=True)
     email_verified_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
     phone_e164: Mapped[str | None] = mapped_column(String(20), unique=True)
-    password_hash: Mapped[str | None] = mapped_column(Text)
     full_name: Mapped[str | None] = mapped_column(String(100))
     avatar_url: Mapped[str | None] = mapped_column(Text)
     status: Mapped[str] = mapped_column(String(16), default="active")
@@ -44,7 +43,7 @@ class User(Timestamped, Base):
 
 
 class UserIdentity(Base):
-    """Links a user to a login method (phone | google | apple | facebook)."""
+    """Links a user to a login method (phone | google | facebook)."""
 
     __tablename__ = "user_identities"
     __table_args__ = (
@@ -62,7 +61,6 @@ class UserIdentity(Base):
     provider_uid: Mapped[str] = mapped_column(String(128))
     provider_email: Mapped[str | None] = mapped_column(String(320))
     email_verified: Mapped[bool] = mapped_column(default=False)
-    provider_refresh_token_enc: Mapped[str | None] = mapped_column(Text)
     linked_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
 
     user: Mapped[User] = relationship(back_populates="identities")

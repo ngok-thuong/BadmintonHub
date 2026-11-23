@@ -7,7 +7,7 @@
 - **Backend (BE):** Python 3.12 + FastAPI, SQLAlchemy 2 (async), Alembic, Pydantic v2
 - **Database:** PostgreSQL + PostGIS (tìm sân theo vị trí)
 - **Cache / queue / realtime:** Redis (pub/sub, rate limit), ARQ cho job nền (nhắc lịch, tính ranking)
-- **Auth:** JWT access + refresh token; đăng nhập Google/Apple
+- **Auth:** JWT access + refresh token; đăng nhập SĐT + OTP, Google, Facebook (không Apple, không email + mật khẩu)
 - **Push:** Firebase Cloud Messaging (FCM/APNs)
 - **Tooling:** `uv`, `ruff`, `pytest`, `mypy`; Docker Compose cho môi trường dev
 

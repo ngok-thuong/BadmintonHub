@@ -69,13 +69,11 @@ async def test_link_google_owned_by_someone_else(client, sms, verifiers):
 
 
 async def test_link_phone_to_social_account(client, sms, verifiers):
-    verifiers["apple"].add(
-        "tok-apple-1234", uid="a-1", email="z@privaterelay.appleid.com", email_verified=True
-    )
+    verifiers["facebook"].add("tok-fb-12345678", uid="f-1", email=None)
     s = (
         await client.post(
             f"{A}/social",
-            json={"provider": "apple", "token": "tok-apple-1234", "full_name": "Bích Phương"},
+            json={"provider": "facebook", "token": "tok-fb-12345678", "full_name": "Bích Phương"},
         )
     ).json()
     assert s["user"]["full_name"] == "Bích Phương"
@@ -89,7 +87,7 @@ async def test_link_phone_to_social_account(client, sms, verifiers):
         headers=h,
         json={"provider": "phone", "challenge_id": r.json()["challenge_id"], "code": sms.last_code},
     )
-    assert link.status_code == 201 and {i["provider"] for i in link.json()} == {"apple", "phone"}
+    assert link.status_code == 201 and {i["provider"] for i in link.json()} == {"facebook", "phone"}
     # Now the same phone logs into that account.
     again = await phone_login(client, sms, "+84912345386")
     assert again["user"]["id"] == s["user"]["id"]

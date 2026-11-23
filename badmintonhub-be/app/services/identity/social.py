@@ -4,7 +4,6 @@ or raises AppError. They are injected through `get_social_verifiers` so tests ca
 import asyncio
 import hashlib
 import hmac
-import time
 from dataclasses import dataclass
 from typing import Protocol
 
@@ -14,7 +13,6 @@ from google.auth.exceptions import GoogleAuthError
 from google.auth.transport import requests as google_requests
 from google.oauth2 import id_token as google_id_token
 
-from app.core import security
 from app.core.config import settings
 from app.core.errors import AppError
 
@@ -27,8 +25,6 @@ class SocialProfile:
     email_verified: bool
     name: str | None
     picture: str | None
-    # Apple refresh token (Fernet-encrypted) kept to revoke on account deletion (BR-01-12).
-    refresh_token_enc: str | None = None
 
 
 class SocialVerifier(Protocol):
@@ -90,7 +86,57 @@ class GoogleVerifier:
 
 
 class FacebookVerifier:
+    """Two token shapes (F01 UC-01-02):
+
+    - **Android / classic login:** a user ``access_token``. Checked with Graph ``debug_token``
+      (valid AND issued for our app) then ``/me`` with ``appsecret_proof``.
+    - **iOS Limited Login** (default on iOS 17+ with ATT off): an OIDC ``authentication_token``
+      (JWT). Verified offline against Facebook's JWKS: iss, aud = our app id, exp, nonce.
+    """
+
+    LIMITED_ISSUERS = ["https://www.facebook.com", "https://facebook.com"]
+    _jwks = jwt.PyJWKClient(
+        "https://limited.facebook.com/.well-known/oauth/openid/jwks/",
+        cache_keys=True,
+        lifespan=3600,
+    )
+
     async def verify(self, token: str, nonce: str | None = None) -> SocialProfile:
+        if token.count(".") == 2:
+            return await self._limited(token, nonce)
+        return await self._graph(token)
+
+    async def _limited(self, token: str, nonce: str | None) -> SocialProfile:
+        app_id = settings.facebook_app_id
+        if not app_id:
+            raise _not_configured("Facebook")
+        try:
+            key = await asyncio.to_thread(self._jwks.get_signing_key_from_jwt, token)
+            claims = jwt.decode(
+                token,
+                key.key,
+                algorithms=["RS256"],
+                audience=app_id,
+                issuer=self.LIMITED_ISSUERS,
+                options={"require": ["exp", "iat", "sub", "aud", "iss"]},
+            )
+        except (jwt.PyJWTError, jwt.PyJWKClientError):
+            raise _invalid() from None
+        # Limited Login always carries the nonce the app generated; require it.
+        if nonce is None or not nonce_matches(claims.get("nonce"), nonce):
+            raise _invalid("Nonce không khớp.")
+        return SocialProfile(
+            provider="facebook",
+            uid=str(claims["sub"]),
+            email=claims.get("email"),
+            # Facebook does not state that this email is confirmed: never use it to match an
+            # existing account (BR-01-10 row 5).
+            email_verified=False,
+            name=claims.get("name"),
+            picture=claims.get("picture"),
+        )
+
+    async def _graph(self, token: str) -> SocialProfile:
         app_id, secret = settings.facebook_app_id, settings.facebook_app_secret
         if not app_id or not secret:
             raise _not_configured("Facebook")
@@ -134,110 +180,5 @@ class FacebookVerifier:
         )
 
 
-class AppleVerifier:
-    """Sign in with Apple: verify the identity token against Apple's JWKS (iss, aud, exp,
-    nonce). If an ``authorization_code`` is given and server keys are configured, exchange it
-    for a refresh token so the grant can be revoked when the account is deleted."""
-
-    ISSUER = "https://appleid.apple.com"
-    _jwks = jwt.PyJWKClient("https://appleid.apple.com/auth/keys", cache_keys=True, lifespan=3600)
-
-    def __init__(self, authorization_code: str | None = None, full_name: str | None = None):
-        self.code = authorization_code
-        self.full_name = full_name
-
-    async def verify(self, token: str, nonce: str | None = None) -> SocialProfile:
-        audiences = settings.apple_client_ids
-        if not audiences:
-            raise _not_configured("Apple")
-        try:
-            key = await asyncio.to_thread(self._jwks.get_signing_key_from_jwt, token)
-            claims = jwt.decode(
-                token,
-                key.key,
-                algorithms=["RS256"],
-                audience=audiences,
-                issuer=self.ISSUER,
-                options={"require": ["exp", "iat", "sub", "aud", "iss"]},
-            )
-        except (jwt.PyJWTError, jwt.PyJWKClientError):
-            raise _invalid() from None
-        if not nonce_matches(claims.get("nonce"), nonce):
-            raise _invalid("Nonce không khớp.")
-        email = claims.get("email")
-        verified = claims.get("email_verified") in (True, "true")
-        refresh_enc = None
-        if self.code:
-            rt = await apple_exchange_code(self.code, str(claims["aud"]))
-            refresh_enc = security.encrypt_field(rt) if rt else None
-        return SocialProfile(
-            provider="apple",
-            uid=str(claims["sub"]),
-            email=email,
-            email_verified=bool(email and verified),
-            name=(self.full_name or None),
-            picture=None,
-            refresh_token_enc=refresh_enc,
-        )
-
-
-def _apple_client_secret(client_id: str) -> str | None:
-    if not (settings.apple_team_id and settings.apple_key_id and settings.apple_private_key):
-        return None
-    now = int(time.time())
-    return jwt.encode(
-        {
-            "iss": settings.apple_team_id,
-            "iat": now,
-            "exp": now + 300,
-            "aud": AppleVerifier.ISSUER,
-            "sub": client_id,
-        },
-        settings.apple_private_key,
-        algorithm="ES256",
-        headers={"kid": settings.apple_key_id},
-    )
-
-
-async def apple_exchange_code(code: str, client_id: str) -> str | None:
-    secret = _apple_client_secret(client_id)
-    if secret is None:
-        return None
-    try:
-        async with httpx.AsyncClient(timeout=10) as client:
-            r = await client.post(
-                f"{AppleVerifier.ISSUER}/auth/token",
-                data={
-                    "client_id": client_id,
-                    "client_secret": secret,
-                    "code": code,
-                    "grant_type": "authorization_code",
-                },
-            )
-    except httpx.HTTPError:
-        return None
-    return r.json().get("refresh_token") if r.status_code == 200 else None
-
-
-async def apple_revoke(refresh_token: str, client_id: str) -> bool:
-    secret = _apple_client_secret(client_id)
-    if secret is None:
-        return False
-    try:
-        async with httpx.AsyncClient(timeout=10) as client:
-            r = await client.post(
-                f"{AppleVerifier.ISSUER}/auth/revoke",
-                data={
-                    "client_id": client_id,
-                    "client_secret": secret,
-                    "token": refresh_token,
-                    "token_type_hint": "refresh_token",
-                },
-            )
-    except httpx.HTTPError:
-        return False
-    return r.status_code == 200
-
-
 def get_social_verifiers() -> dict[str, SocialVerifier]:
-    return {"google": GoogleVerifier(), "facebook": FacebookVerifier(), "apple": AppleVerifier()}
+    return {"google": GoogleVerifier(), "facebook": FacebookVerifier()}

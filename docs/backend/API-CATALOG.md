@@ -63,7 +63,7 @@
 | F01 | `POST` | `/auth/otp/resend` | Khách | Gửi lại mã mới qua `sms`/`zalo` | `OTP_RESEND_TOO_SOON`, `OTP_RATE_LIMITED`, `CHANNEL_UNAVAILABLE`, `OTP_CHALLENGE_NOT_FOUND` |
 | F01 | `POST` | `/auth/otp/verify` | Khách | Xác thực, tạo/đăng nhập user, trả token | `OTP_INVALID`, `OTP_EXPIRED`, `OTP_TOO_MANY_ATTEMPTS`, `ACCOUNT_SUSPENDED` |
 | F01 | `POST` | `/auth/refresh` | Có refresh token | Xoay vòng token | `REFRESH_TOKEN_INVALID`, `REFRESH_TOKEN_REUSED`, `SESSION_REVOKED`, `ACCOUNT_DELETED` |
-| F01 | `POST` | `/auth/social` | Khách | Đăng nhập Google / Apple / Facebook; body `{provider, token, nonce?, authorization_code?, full_name?, device?}` | `SOCIAL_TOKEN_INVALID`, `ACCOUNT_LINK_REQUIRED`, `ACCOUNT_SUSPENDED` |
+| F01 | `POST` | `/auth/social` | Khách | Đăng nhập Google / Facebook; body `{provider, token, nonce?, full_name?, device?}` (Facebook iOS: token Limited Login + nonce bắt buộc) | `SOCIAL_TOKEN_INVALID`, `ACCOUNT_LINK_REQUIRED`, `ACCOUNT_SUSPENDED` |
 | F04 | `POST` | `/auth/step-up` | Đăng nhập | Body `{purpose, club_id, payload_hash}` → `{challenge_id, level, otp_channel, expires_at}` | `STEP_UP_LOCKED`, `RATE_LIMITED` |
 | F04 | `POST` | `/auth/step-up/{challenge_id}/verify` | Chủ challenge | Body `{otp?, device_signature?}` → `{step_up_token, expires_at}` | `STEP_UP_INVALID`, `STEP_UP_EXPIRED`, `STEP_UP_LOCKED` |
 

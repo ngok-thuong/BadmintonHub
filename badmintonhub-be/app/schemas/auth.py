@@ -2,7 +2,7 @@ import uuid
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from app.models.enums import OtpChannel, Platform
 
@@ -59,35 +59,14 @@ class LinkConfirmIn(OtpVerifyIn):
     link_token: str = Field(min_length=10, max_length=128)
 
 
-# ---------------------------------------------------------------- email / social
-class RegisterRequest(BaseModel):
-    email: EmailStr
-    password: str = Field(min_length=8, max_length=128)
-    full_name: str = Field(min_length=2, max_length=50)
-    device: DeviceIn | None = None
-
-    @field_validator("full_name")
-    @classmethod
-    def _strip(cls, v: str) -> str:
-        v = v.strip()
-        if len(v) < 2:
-            raise ValueError("full_name too short")
-        return v
-
-
-class LoginRequest(BaseModel):
-    email: EmailStr
-    password: str = Field(min_length=1, max_length=128)
-    device: DeviceIn | None = None
-
-
+# ---------------------------------------------------------------------- social
 class SocialLoginRequest(BaseModel):
-    provider: Literal["google", "apple", "facebook"]
-    # Google / Apple: the id_token (JWT). Facebook: the user access_token.
+    provider: Literal["google", "facebook"]
+    # Google: the id_token (JWT). Facebook: the user access_token (Android) or the Limited
+    # Login authentication_token (JWT, iOS) — the server tells them apart.
     token: str = Field(min_length=10, max_length=4096)
+    # Raw nonce (the SDK got sha256(nonce)); required for Facebook Limited Login.
     nonce: str | None = Field(default=None, max_length=256)
-    # Apple only: one-time code (for revocation) and the name Apple returns on first login.
-    authorization_code: str | None = Field(default=None, max_length=1024)
     full_name: str | None = Field(default=None, max_length=100)
     device: DeviceIn | None = None
 
@@ -106,7 +85,6 @@ class UserOut(BaseModel):
     phone_masked: str | None = None
     full_name: str | None
     avatar_url: str | None
-    has_password: bool
     providers: list[str]
     created_at: datetime
 
@@ -142,14 +120,13 @@ class IdentityOut(BaseModel):
 
 
 class LinkIdentityIn(BaseModel):
-    provider: Literal["phone", "google", "apple", "facebook"]
+    provider: Literal["phone", "google", "facebook"]
     # phone: OTP challenge (purpose=link_phone) + code
     challenge_id: uuid.UUID | None = None
     code: str | None = Field(default=None, pattern=r"^\d{6}$")
     # social
     token: str | None = Field(default=None, min_length=10, max_length=4096)
     nonce: str | None = Field(default=None, max_length=256)
-    authorization_code: str | None = Field(default=None, max_length=1024)
 
 
 class StepUpStartIn(BaseModel):

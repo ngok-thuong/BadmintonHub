@@ -115,7 +115,6 @@ def verifiers() -> dict[str, FakeVerifier]:
     return {
         "google": FakeVerifier("google"),
         "facebook": FakeVerifier("facebook"),
-        "apple": FakeVerifier("apple"),
     }
 
 

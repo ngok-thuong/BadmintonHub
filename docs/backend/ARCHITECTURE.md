@@ -25,7 +25,7 @@ flowchart LR
     BANK[Dịch vụ báo Có<br/>VietQR webhook]
     GP[Google Play<br/>Developer API + RTDN]
     AS[App Store<br/>Server API + ASN v2]
-    OAUTH[Google / Apple<br/>Sign-in]
+    OAUTH[Google / Facebook<br/>Sign-in]
   end
   APP -- HTTPS REST / WSS --> LB --> API
   WEB --> LB
@@ -122,7 +122,7 @@ sequenceDiagram
 **UnitOfWork:** mỗi request ghi dữ liệu chạy trong một transaction (`async with uow:`). Sự kiện outbox được ghi trong cùng transaction đó, nên commit hay rollback thì cả hai cùng theo.
 
 ## 4. Xác thực
-- **Đăng nhập:** OTP qua SMS hoặc Zalo, Google, Apple (F01). Server cấp:
+- **Đăng nhập:** OTP qua SMS hoặc Zalo, Google, Facebook (F01; không Apple, không mật khẩu). Server cấp:
   - **Access token** JWT, sống 15 phút, ký HS256 (dev) hoặc ES256 (prod). Claims: `sub`, `sid` (auth_session), `iat`, `exp`, `ver`.
   - **Refresh token** ngẫu nhiên 256 bit, sống 30 ngày, **xoay vòng mỗi lần dùng**. Server chỉ lưu `refresh_token_hash` (SHA-256) và `prev_refresh_token_hash`. Nếu một refresh token cũ bị dùng lại (phát hiện qua prev hash), server **thu hồi cả phiên** (BR-01-23).
 - **Thu hồi phiên tức thời:** lưu `auth_sessions.revoked_at`, kèm danh sách chặn `sid` trong Redis có TTL bằng thời gian sống còn lại của access token.
@@ -193,7 +193,7 @@ Mức cô lập mặc định là `READ COMMITTED`. Các nghiệp vụ tiền v�
 | `BANK_PROVIDER`, `BANK_WEBHOOK_SECRET` | `mock` | Xem ASYNC-INTEGRATIONS §4 |
 | `GOOGLE_PLAY_PACKAGE`, `GOOGLE_PLAY_SA_JSON` | — | |
 | `APPSTORE_ISSUER_ID`, `APPSTORE_KEY_ID`, `APPSTORE_PRIVATE_KEY`, `APPSTORE_BUNDLE_ID` | — | |
-| `OAUTH_GOOGLE_CLIENT_IDS`, `APPLE_TEAM_ID`, `APPLE_CLIENT_ID` | — | |
+| `GOOGLE_CLIENT_ID` (nhiều client cách nhau dấu phẩy), `FACEBOOK_APP_ID`, `FACEBOOK_APP_SECRET` | — | |
 | `PUBLIC_LINK_BASE` | `https://smashclub.app` | Domain deep link (đang là placeholder) |
 | `SENTRY_DSN`, `OTEL_EXPORTER_OTLP_ENDPOINT` | — | |
 

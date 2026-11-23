@@ -80,7 +80,8 @@ Entitlement gắn theo **CLB**, không theo người mua (F12). Khi người mua
 - **Vòng đời:** chứng từ quỹ giữ 10 năm. Media của bài đã xoá thì xoá sau 30 ngày. File upload mà không finalize thì xoá sau 24 giờ.
 - Khi dev, MinIO chạy trong Docker Compose (cổng 9000 và 9001).
 
-## 8. Đăng nhập Google và Apple
-- **Google:** kiểm `id_token` (JWKS của Google; `aud` thuộc `OAUTH_GOOGLE_CLIENT_IDS`, gồm client của Android, iOS và web).
-- **Apple:** kiểm `identity_token` (JWKS của Apple). Lưu `provider_refresh_token_enc` để gọi API **revoke** khi người dùng xoá tài khoản; đây là yêu cầu bắt buộc của App Store.
-- Apple có thể ẩn email (private relay), nên không dựa vào email để hợp nhất tài khoản Apple.
+## 8. Đăng nhập Google và Facebook
+- **Google:** kiểm `id_token` (JWKS của Google; `aud` thuộc `GOOGLE_CLIENT_ID` (nhiều client cách nhau dấu phẩy), gồm client của Android, iOS và web).
+- **Facebook Android (access token):** Graph `debug_token` bằng app token `APP_ID|APP_SECRET` (token hợp lệ và đúng App ID), rồi `/me` kèm `appsecret_proof`. Email Graph trả về là email Facebook đã xác nhận.
+- **Facebook iOS (Limited Login):** `authentication_token` là JWT OIDC, kiểm offline bằng JWKS `https://limited.facebook.com/.well-known/oauth/openid/jwks/`, `iss` = `https://www.facebook.com`, `aud` = App ID, `exp`, `nonce` (bắt buộc). Email trong token coi là chưa xác minh.
+- Sign in with Apple **không dùng** (quyết định 23/11/2026).

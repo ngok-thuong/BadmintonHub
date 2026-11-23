@@ -218,9 +218,7 @@ async def link_identity(
     else:
         if not body.token:
             raise AppError(422, "VALIDATION_ERROR", "Thiếu token của nhà cung cấp.")
-        profile = await verify_social(
-            verifiers, body.provider, body.token, body.nonce, body.authorization_code
-        )
+        profile = await verify_social(verifiers, body.provider, body.token, body.nonce)
         await svc.link_social(auth.user, profile)
     await db.commit()
     return _identities(user_out(auth.user), auth)

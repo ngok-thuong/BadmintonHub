@@ -34,7 +34,6 @@ async def purge_deleted_accounts(sm: async_sessionmaker[AsyncSession]) -> int:
             u.avatar_url = None
             u.email = None
             u.phone_e164 = None
-            u.password_hash = None
             u.email_verified_at = None
             u.anonymized_at = utcnow()
             p = await db.get(PlayerProfile, u.id)

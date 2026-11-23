@@ -47,12 +47,12 @@ Mũi tên liền là gọi service đồng bộ. Mũi tên đứt là sự kiệ
 
 ## M1 · identity (F01)
 - **Trách nhiệm:**
-  - Đăng nhập bằng OTP, Google, Apple; hợp nhất danh tính khi trùng.
+  - Đăng nhập bằng OTP, Google, Facebook; hợp nhất danh tính khi trùng.
   - Phiên làm việc và xoay vòng refresh token; thiết bị và push token; ghi nhận đồng ý điều khoản.
 - **Hàm chính:**
   - `OtpService.request(phone, channel, purpose)`: rate-limit, sinh mã 6 số, lưu `code_hash`, gửi qua `integrations.sms` hoặc `zalo`. Hiệu lực 5 phút; được gửi lại sau 60 giây; tối đa 5 lần nhập sai.
   - `OtpService.verify(phone, code)` → `AuthService.login_or_register(identity)` → `(user, is_new)`.
-  - `AuthService.social_login(provider, id_token)`: kiểm chữ ký Google hoặc Apple, map sang `user_identities`. Nếu trùng email hoặc SĐT đã xác minh thì hợp nhất (BR-01-10).
+  - `AuthService.social_login(provider, id_token)`: kiểm token Google hoặc Facebook (access token hoặc Limited Login JWT), map sang `user_identities`. Nếu trùng email hoặc SĐT đã xác minh thì hợp nhất (BR-01-10).
   - `AuthService.refresh(refresh_token)`: xoay token; phát hiện token cũ bị dùng lại thì thu hồi cả phiên.
   - `AuthService.revoke(session_id | all)`, `DeviceService.upsert(installation_id, push_token, platform, tz, locale, public_key)`.
 - **Sự kiện phát:** `UserRegistered`, `UserLoggedIn`, `SessionRevoked`.

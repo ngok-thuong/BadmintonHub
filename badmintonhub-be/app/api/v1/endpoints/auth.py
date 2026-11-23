@@ -20,13 +20,11 @@ from app.schemas.auth import (
     AuthResponse,
     DeviceIn,
     LinkConfirmIn,
-    LoginRequest,
     OtpRequestIn,
     OtpRequestOut,
     OtpResendIn,
     OtpVerifyIn,
     RefreshRequest,
-    RegisterRequest,
     SocialLoginRequest,
     UserOut,
 )
@@ -136,14 +134,11 @@ async def verify_social(
     provider: str,
     token: str,
     nonce: str | None,
-    authorization_code: str | None = None,
     full_name: str | None = None,
 ) -> SocialProfile:
     verifier = verifiers.get(provider)
     if verifier is None:
         raise AppError(422, "PROVIDER_UNSUPPORTED", "Nhà cung cấp không được hỗ trợ.")
-    if hasattr(verifier, "code") and authorization_code:
-        verifier.code = authorization_code
     profile = await verifier.verify(token, nonce)
     if not profile.name and full_name and full_name.strip():
         profile = dataclasses.replace(profile, name=full_name.strip())
@@ -154,31 +149,8 @@ async def verify_social(
 async def social(
     body: SocialLoginRequest, verifiers: Verifiers, db: DbSession, redis: RedisDep, request: Request
 ) -> AuthResponse:
-    profile = await verify_social(
-        verifiers, body.provider, body.token, body.nonce, body.authorization_code, body.full_name
-    )
+    profile = await verify_social(verifiers, body.provider, body.token, body.nonce, body.full_name)
     res = await _auth(db, redis, request, body.device).social_login(profile)
-    await db.commit()
-    return res
-
-
-# ------------------------------------------------------- email/password
-@router.post("/register", response_model=AuthResponse, status_code=status.HTTP_201_CREATED)
-async def register(
-    body: RegisterRequest, db: DbSession, redis: RedisDep, request: Request
-) -> AuthResponse:
-    res = await _auth(db, redis, request, body.device).register(
-        body.email, body.password, body.full_name
-    )
-    await db.commit()
-    return res
-
-
-@router.post("/login", response_model=AuthResponse)
-async def login(
-    body: LoginRequest, db: DbSession, redis: RedisDep, request: Request
-) -> AuthResponse:
-    res = await _auth(db, redis, request, body.device).login(body.email, body.password)
     await db.commit()
     return res
 

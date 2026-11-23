@@ -63,18 +63,12 @@ class Settings(BaseSettings):
     # Comma-separated OAuth client ids accepted as `aud` of a Google id_token
     # (web + Android + iOS client ids).
     google_client_id: str = ""
-    # Comma-separated Apple audiences: iOS bundle id + Services ID (Android web flow).
-    apple_client_id: str = ""
     facebook_app_id: str = ""
     facebook_app_secret: str = ""
     facebook_graph_version: str = "v21.0"
 
     # Fernet key for *_enc columns (ARCHITECTURE §8). Dev derives one from jwt_secret.
     field_encryption_key: str = ""
-    # Apple: Sign in with Apple server-to-server (code exchange + token revoke on deletion).
-    apple_team_id: str = ""
-    apple_key_id: str = ""
-    apple_private_key: str = ""  # contents of the .p8 (PEM)
 
     # --- Legal (BR-01-30) ---------------------------------------------------
     terms_version: str = "2026-11"
@@ -98,10 +92,6 @@ class Settings(BaseSettings):
     @property
     def google_client_ids(self) -> list[str]:
         return [c.strip() for c in self.google_client_id.split(",") if c.strip()]
-
-    @property
-    def apple_client_ids(self) -> list[str]:
-        return [c.strip() for c in self.apple_client_id.split(",") if c.strip()]
 
 
 settings = Settings()

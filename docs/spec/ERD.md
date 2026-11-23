@@ -76,7 +76,6 @@ erDiagram
     uuid id PK
     text phone_e164 UK "nullable, +84…"
     citext email UK "nullable"
-    text password_hash "nullable, argon2id (đăng nhập email, v1.2)"
     text full_name "nullable"
     text avatar_url "nullable"
     text status "active|suspended|deleted"
@@ -89,12 +88,11 @@ erDiagram
   user_identities {
     uuid id PK
     uuid user_id FK
-    text provider "phone|google|apple|facebook"
+    text provider "phone|google|facebook"
     text provider_uid UK "kèm provider"
     timestamptz linked_at
     citext provider_email
     bool email_verified
-    text provider_refresh_token_enc "thu hồi Apple khi xoá TK"
   }
   auth_sessions {
     uuid id PK
@@ -1007,6 +1005,7 @@ Mỗi file tương ứng với một domain ở trên, kèm schema Pydantic cùn
 |---|---|---|
 | 1.0 | 19/11/2026 | Bản đầu: khoảng 55 bảng, 9 domain |
 | 1.1 | 20/11/2026 | Gộp các đề xuất từ F01–F12. **Bảng mới (7):** `user_consents`, `data_export_requests`, `leaderboard_snapshots`, `club_ownership_transfers`, `grace_period_charges`, `audit_checkpoints`, cùng extension `unaccent`. **Cột mới** ở 30 bảng: phiên và thiết bị (xoay vòng refresh token, khoá thiết bị cho step-up), OTP theo mục đích, xoá tài khoản 72 giờ, `club_member_roles.club_id`, override quyền có hạn, buổi (huỷ miễn phí theo buổi, Elo mặc định, tất toán), khách không tài khoản, undo điểm, khoá ghi điểm, quỹ (miễn giảm, chứng từ, webhook), ân hạn nhiều khoản, thông báo (ưu tiên, gom nhóm, chống trùng), bài viết (hiển thị, ghim có hạn), gói (trạng thái `pending`, base plan, offer). **Enum:** thống nhất `audience` (`public`), bỏ `holds` và thêm `equity` và `income_other` cho tài khoản sổ, thêm `match_void`, `session_penalty`, `switch_ends`; `auth_method` bỏ `password`. **Bất biến mới:** I-15 đến I-22 |
+| 1.7 | 23/11/2026 | Migration **0012** (phạm vi đăng nhập mới: SĐT + OTP, Google, Facebook): bỏ `users.password_hash` (bỏ email + mật khẩu của bản 1.2), bỏ `user_identities.provider_refresh_token_enc` (chỉ dùng thu hồi token Apple), `user_identities.provider` chỉ còn `phone`, `google`, `facebook` (xoá danh tính `apple`) |
 | 1.6 | 22/11/2026 | Hiện thực Sprint 4 quỹ (migration **0011**): 12 bảng quỹ theo §8 cùng trigger `ledger_check_balance`/`ledger_check_entry` (deferred, I-05), `ledger_immutable`, `fund_balance_cache`, `fund_held_cache`; mỗi CLB có sẵn 1 `funds`. **Cột thêm so với §8:** `funds` thêm `account_no_hash` (HMAC số TK để webhook tìm quỹ mà không giải mã), `bank_linked_at`, `opening_balance_at`, `expense_seq` (cấp mã `EXP-xxxx`); `ledger_accounts` UNIQUE `(fund_id, type, user_id, category)` NULLS NOT DISTINCT; `journal_entries` thêm `allocations` (charge_id → số tiền, để đảo bút toán mở lại đúng khoản) và `created_at`; `charges` thêm `title`, `created_by`; `payment_intents` thêm `code` (UNIQUE), `paid_at`, `cancelled_at`; `bank_transactions` thêm `provider`, `processed_at`, `attempts` (xử lý lại khi lỗi), `user_id`, `entry_id`, `flags` (late, duplicate, ambiguous…), `proof_media_id`; `expense_requests` thêm `description`, `submitted_at`, `decided_at`, `paid_by`; `expense_approvals` thêm `approver_role`, `reason_code`; `fund_holds` thêm `closed_at`; `grace_periods` thêm `note`, `guarantor_charge_id`, `closed_at` |
 | 1.5 | 22/11/2026 | Migration **0010**: `sessions.changed_at` (lần cuối đổi giờ/sân/sân con; mở cửa sổ huỷ miễn phí 24 giờ, BR-05-15) |
 | 1.4 | 22/11/2026 | Hiện thực Sprint 2–3 (migration **0005–0009**): `venues` thêm `price_regular`, `price_peak` (giá CANON, dùng ước tính phí buổi tới khi có `pricing_rules`); `clubs` thêm `version` (If-Match) và ràng buộc `invite_only ⇒ NOT listed` (BR-03-07); `club_join_requests` thêm `reject_reason`, `share_reason`; `sessions` thêm `occurrence_date` (UNIQUE cùng `series_id`), `version`; `session_series` thêm `materialized_until`, `created_by`; `audit_logs.auth_method` thêm `none`; `audit_logs` có trigger `audit_chain` (seq, prev_hash, hash) và `audit_immutable` (chặn UPDATE/DELETE) |

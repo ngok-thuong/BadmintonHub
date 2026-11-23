@@ -19,7 +19,7 @@
 
 ## Sprint 1: Danh tính & hồ sơ (F01, F02 lõi)
 - [x] Migration 0003–0004. Seed `tier_definitions` và mùa 2026.
-- [x] Đăng nhập OTP (SMS console / eSMS / SpeedSMS, Zalo console), Google, Apple, (Facebook, email: ngoài phạm vi gốc); hợp nhất danh tính `ACCOUNT_LINK_REQUIRED` → `/auth/link/confirm`; refresh token xoay vòng + cửa sổ 30 giây; tối đa 10 phiên; thiết bị và push token.
+- [x] Đăng nhập OTP (SMS console / eSMS / SpeedSMS, Zalo console), Google, Facebook (Android access token + iOS Limited Login). *23/11/2026: bỏ Apple và email + mật khẩu (migration 0012).* hợp nhất danh tính `ACCOUNT_LINK_REQUIRED` → `/auth/link/confirm`; refresh token xoay vòng + cửa sổ 30 giây; tối đa 10 phiên; thiết bị và push token.
 - [x] Onboarding gán Elo khởi điểm; `GET /me`, `PATCH /me/profile`, `/me/settings`, `/tiers`, `/seasons`; gate `ONBOARDING_REQUIRED`. *Chưa có:* xem hồ sơ người khác (`/players/{id}`) — làm cùng CLB vì cần lọc quyền riêng tư theo CLB chung.
 - [x] Rate-limit OTP (SĐT 5/giờ + 10/ngày, IP 20/giờ, thiết bị 10/giờ), khoá SĐT sau 3 challenge sai. *Chưa có:* App Check / CAPTCHA (BR-01-09), rate-limit đăng nhập email.
 - [x] Step-up bằng OTP (`/me/step-up`), liên kết / gỡ danh tính (`/me/identities`), danh sách phiên.
@@ -72,4 +72,4 @@
 ## Phụ thuộc vào quyết định chưa chốt
 - **D-01 (ranh giới Miễn phí và Pro)** ảnh hưởng tới `EntitlementService` và các nhánh `PLAN_REQUIRED` ở sprint 4 và 9. Cần chốt **trước sprint 4**.
 - **D-05 (hết ân hạn)** ảnh hưởng tới job `grace_expire` (sprint 4).
-- **D-06 (phát hành iOS cùng lúc)** ảnh hưởng tới Apple Sign-in (sprint 1) và StoreKit (sprint 9).
+- **D-06 (phát hành iOS cùng lúc)** ảnh hưởng tới StoreKit (sprint 9) và rủi ro review 4.8 do không có Sign in with Apple (xem README D-06).

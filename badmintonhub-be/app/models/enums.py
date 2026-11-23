@@ -4,7 +4,7 @@ schemas so code and DB cannot drift (DATABASE.md §2)."""
 from typing import Literal, get_args
 
 UserStatus = Literal["active", "suspended", "deleted"]
-IdentityProvider = Literal["phone", "google", "apple", "facebook"]
+IdentityProvider = Literal["phone", "google", "facebook"]
 Platform = Literal["ios", "android", "web"]
 OtpChannel = Literal["sms", "zalo"]
 # link_account: OTP proving ownership of an existing account's phone before a social

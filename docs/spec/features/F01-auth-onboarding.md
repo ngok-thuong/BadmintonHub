@@ -11,7 +11,7 @@
 |---|---|
 | Đăng nhập / đăng ký bằng SĐT Việt Nam (+84) và OTP 6 số qua SMS | P0 |
 | Gửi lại OTP, kênh dự phòng Zalo (ZNS) | P0 |
-| Đăng nhập Google (Android, iOS) và Apple (iOS bắt buộc, Android qua web flow) | P0 |
+| Đăng nhập Google và Facebook (Android, iOS; Facebook iOS dùng Limited Login) | P0 |
 | Hợp nhất danh tính khi trùng SĐT hoặc email | P0 (luồng cơ bản), P1 (liên kết trong Cài đặt) |
 | Onboarding bước 2 (hồ sơ chơi cầu, Elo khởi điểm) và bước 3 (vào CLB) | P0 |
 | JWT access 15 phút, refresh token xoay vòng, đăng xuất, đăng xuất mọi thiết bị | P0 |
@@ -19,7 +19,9 @@
 | Liên kết / huỷ liên kết phương thức đăng nhập | P1 |
 | Danh sách thiết bị đang đăng nhập, đăng xuất từng thiết bị | P1 |
 
-**Ngoài phạm vi:** mật khẩu (app không dùng mật khẩu); đăng nhập Facebook, Zalo OAuth; SĐT nước ngoài (P2); hợp nhất hai tài khoản **đều đã có dữ liệu** (xử lý thủ công qua hỗ trợ); passkey (P2).
+> **Quyết định 23/11/2026:** đăng nhập chỉ gồm **SĐT + OTP, Google, Facebook**. Bỏ Sign in with Apple và email + mật khẩu (đã từng làm, đã gỡ ở migration 0012). Rủi ro App Store 4.8: xem D-06.
+
+**Ngoài phạm vi:** mật khẩu, đăng nhập email + mật khẩu (app không dùng mật khẩu); Sign in with Apple; Zalo OAuth; SĐT nước ngoài (P2); hợp nhất hai tài khoản **đều đã có dữ liệu** (xử lý thủ công qua hỗ trợ); passkey (P2).
 
 ## 2. Actor & quyền
 Quyền ở module này là **quyền cấp tài khoản** (chủ thể là chính người dùng), không gắn CLB. Quyền theo CLB thuộc F04.
@@ -71,28 +73,32 @@ Quyền ở module này là **quyền cấp tài khoản** (chủ thể là chí
 - **Màn hình:** `badmintonhub-fe/prototype/pages/auth/login.html` (`/login`), `auth/otp.html` (`/login/otp`).
 - **API:** `POST /api/v1/auth/otp/request`, `POST /api/v1/auth/otp/verify`.
 
-### UC-01-02 · Đăng nhập bằng Google / Apple
-- **Mô tả:** Đăng nhập bằng tài khoản Google hoặc Apple, không cần OTP.
+### UC-01-02 · Đăng nhập bằng Google / Facebook
+- **Mô tả:** Đăng nhập bằng tài khoản Google hoặc Facebook, không cần OTP.
 - **Actor:** Khách. **Ưu tiên:** P0.
-- **Tiền điều kiện:** iOS: có Apple ID trên máy. Android: Google Play Services (hoặc Credential Manager).
-- **Kích hoạt:** Bấm "Tiếp tục với Google" hoặc "Tiếp tục với Apple" ở `auth/login` hoặc `onboarding/splash`.
+- **Tiền điều kiện:** Android: Google Play Services (hoặc Credential Manager) cho Google; app Facebook hoặc trình duyệt cho Facebook.
+- **Kích hoạt:** Bấm "Tiếp tục với Google" hoặc "Tiếp tục với Facebook" ở `auth/login` hoặc `onboarding/splash`.
 
 **Luồng chính**
 1. App sinh `nonce` ngẫu nhiên (32 byte), gửi `sha256(nonce)` cho SDK nhà cung cấp.
-2. SDK trả `id_token` (Apple kèm `authorization_code`, và `full_name` **chỉ lần đầu**).
-3. App gọi `POST /auth/social {provider, id_token, nonce, authorization_code?, full_name?, device}`.
-4. Server xác minh chữ ký JWKS, `iss`, `aud` (client id iOS/Android/web), `exp`, `nonce`.
+2. SDK trả token:
+   - Google: `id_token` (JWT).
+   - Facebook Android: `access_token` thường.
+   - Facebook iOS (Limited Login, mặc định từ iOS 17 khi không bật theo dõi quảng cáo): `authentication_token` dạng JWT OIDC, có `nonce`.
+3. App gọi `POST /auth/social {provider, token, nonce?, full_name?, device}` (nonce bắt buộc với Facebook Limited Login).
+4. Server xác minh:
+   - Google và Facebook Limited Login: chữ ký JWKS, `iss`, `aud` (client id hoặc App ID của mình), `exp`, `nonce`.
+   - Facebook access token: Graph `debug_token` (hợp lệ và đúng App ID) rồi `/me` kèm `appsecret_proof`.
 5. Tìm `user_identities(provider, provider_uid=sub)`:
    - Có → đăng nhập.
-   - Chưa có → áp dụng bảng hợp nhất (BR-01-10). Nếu không trùng ai: tạo `users` (`email` = email đã xác minh, nếu không phải email ẩn Apple thì vẫn lưu), `user_identities`, `user_settings`; lưu `full_name` vào `player_profiles.full_name` nếu có.
-6. Với Apple: server đổi `authorization_code` lấy refresh token Apple để có thể **thu hồi** khi xoá tài khoản (BR-01-12).
-7. Trả token như UC-01-01 bước 8.
+   - Chưa có → áp dụng bảng hợp nhất (BR-01-10). Nếu không trùng ai: tạo `users` (`email` = email đã xác minh; email chưa xác minh thì không lưu), `user_identities`, `user_settings`; lưu `full_name` vào `player_profiles.full_name` nếu có.
+6. Trả token như UC-01-01 bước 8.
 
 **Luồng thay thế / ngoại lệ**
 - **A1 · Trùng email với tài khoản có SĐT:** server trả `ACCOUNT_LINK_REQUIRED` (409, `details.link_token`, `details.masked_phone`). App mở `auth/otp` để xác thực SĐT của tài khoản đó; thành công thì liên kết danh tính và đăng nhập (BR-01-10 dòng 4).
 - **A2 · Người dùng huỷ hộp thoại SDK:** không gọi API, ở lại màn login, không hiện lỗi.
 - **E1 · Token sai / hết hạn / sai nonce:** `SOCIAL_TOKEN_INVALID` (401).
-- **E2 · Apple không trả email lẫn tên:** vẫn tạo tài khoản; onboarding bắt buộc nhập "Họ và tên" (BR-01-16).
+- **E2 · Facebook không trả email** (người dùng không cấp quyền, hoặc tài khoản đăng ký bằng SĐT): vẫn tạo tài khoản, không có email; email Facebook Limited Login luôn coi là **chưa xác minh** nên không dùng để hợp nhất.
 - **E3 · Tài khoản bị đình chỉ:** `ACCOUNT_SUSPENDED`.
 
 - **Hậu điều kiện:** như UC-01-01.
@@ -132,7 +138,7 @@ Quyền ở module này là **quyền cấp tài khoản** (chủ thể là chí
 
 **Luồng chính**
 1. Màn `onboarding/profile-setup` hiện thanh tiến trình bước 2/3.
-2. Nếu chưa có `player_profiles.full_name` (đăng nhập bằng SĐT, hoặc Apple ẩn tên), hiện thêm trường **Họ và tên** bắt buộc (BR-01-16).
+2. Nếu chưa có `player_profiles.full_name` (đăng nhập bằng SĐT, hoặc Facebook không trả tên), hiện thêm trường **Họ và tên** bắt buộc (BR-01-16).
 3. Người dùng chọn **một** mức trình độ (bắt buộc): Mới chơi 1.000 · Phong trào 1.200 · Khá 1.350 · Thi đấu 1.500. Thẻ "Elo khởi điểm" đếm số và hiện hạng suy ra (1.350 → Vàng III).
 4. Chọn nội dung thi đấu (nhiều): Đơn nam `MS`, Đôi nam `MD`, Đôi nam nữ `XD`, Đơn nữ `WS`, Đôi nữ `WD`.
 5. Chọn tay thuận: phải `right` / trái `left`.
@@ -217,20 +223,20 @@ Quyền ở module này là **quyền cấp tài khoản** (chủ thể là chí
 - **API:** `POST /api/v1/auth/refresh`, `POST /api/v1/auth/logout`, `POST /api/v1/auth/logout-all`, `GET /api/v1/me/auth-sessions`, `DELETE /api/v1/me/auth-sessions/{id}`, `PUT /api/v1/me/devices/{installation_id}`.
 
 ### UC-01-07 · Liên kết hoặc huỷ liên kết phương thức đăng nhập
-- **Mô tả:** Người chơi thêm Google / Apple / SĐT vào tài khoản, hoặc gỡ một phương thức.
+- **Mô tả:** Người chơi thêm Google / Facebook / SĐT vào tài khoản, hoặc gỡ một phương thức.
 - **Actor:** Người chơi. **Ưu tiên:** P1.
 - **Tiền điều kiện:** Đã đăng nhập.
 - **Kích hoạt:** Mục tài khoản ở `profile/settings` (dòng "+84 912 ••• 386 · Google").
 
 **Luồng chính (liên kết)**
-1. Màn "Phương thức đăng nhập" liệt kê `user_identities` (SĐT, Google, Apple) và ngày `linked_at`.
+1. Màn "Phương thức đăng nhập" liệt kê `user_identities` (SĐT, Google, Facebook) và ngày `linked_at`.
 2. Chọn "Liên kết Google" → SDK → `POST /me/identities {provider:"google", id_token, nonce}`.
 3. Liên kết SĐT: `POST /auth/otp/request {purpose:"link_phone"}` → OTP → `POST /me/identities {provider:"phone", challenge_id, code}`.
 4. Server tạo `user_identities`, ghi nhật ký bảo mật, gửi `security_identity_linked`.
 
 **Luồng chính (huỷ liên kết)**
 1. Bấm "Gỡ" ở một phương thức → step-up (UC-04-05, `purpose='identity.unlink'`).
-2. `DELETE /me/identities/{id}` kèm `step_up_id`. Server xoá bản ghi; với Apple gọi API thu hồi token.
+2. `DELETE /me/identities/{id}` kèm `step_up_id`. Server xoá bản ghi.
 
 **Luồng thay thế / ngoại lệ**
 - **A1 · Đổi SĐT:** = liên kết SĐT mới (OTP) rồi gỡ SĐT cũ; `users.phone_e164` cập nhật theo SĐT mới.
@@ -255,10 +261,10 @@ Quyền ở module này là **quyền cấp tài khoản** (chủ thể là chí
 | BR-01-07 | `otp/request` luôn trả cùng một dạng phản hồi dù SĐT có tài khoản hay chưa; `is_new_user` chỉ trả sau verify | Chống dò SĐT (enumeration) |
 | BR-01-08 | `code_hash = HMAC-SHA256(pepper, challenge_id ‖ code)`; so sánh hằng-thời-gian; không log mã OTP | 6 số dễ bẻ offline nếu chỉ băm thường |
 | BR-01-09 | Sau 3 lần gửi/giờ từ một IP hoặc App Check thất bại, bắt buộc CAPTCHA dự phòng | Bot không có attestation hợp lệ |
-| BR-01-10 | **Hợp nhất danh tính** theo bảng: (1) SĐT chưa có → tạo mới; (2) SĐT đã có → đăng nhập; (3) `provider_uid` đã có → đăng nhập; (4) social mới mà **email đã xác minh** trùng `users.email` → `ACCOUNT_LINK_REQUIRED`, phải OTP SĐT của tài khoản đó rồi mới liên kết; nếu tài khoản đó không có SĐT → yêu cầu đăng nhập bằng phương thức cũ; (5) email Apple ẩn (`privaterelay.appleid.com`) hoặc email chưa xác minh → không dùng để khớp; (6) liên kết danh tính đang thuộc tài khoản khác: chỉ cho hợp nhất khi tài khoản kia **rỗng** (chưa onboarded, không CLB, không trận, không bút toán), tài khoản rỗng bị đánh dấu `deleted`; còn lại `IDENTITY_IN_USE` | Không bao giờ hợp nhất im lặng: tránh chiếm tài khoản qua email |
+| BR-01-10 | **Hợp nhất danh tính** theo bảng: (1) SĐT chưa có → tạo mới; (2) SĐT đã có → đăng nhập; (3) `provider_uid` đã có → đăng nhập; (4) social mới mà **email đã xác minh** trùng `users.email` → `ACCOUNT_LINK_REQUIRED`, phải OTP SĐT của tài khoản đó rồi mới liên kết; nếu tài khoản đó không có SĐT → yêu cầu đăng nhập bằng phương thức cũ; (5) email chưa xác minh (kể cả email Facebook Limited Login) → không dùng để khớp; (6) liên kết danh tính đang thuộc tài khoản khác: chỉ cho hợp nhất khi tài khoản kia **rỗng** (chưa onboarded, không CLB, không trận, không bút toán), tài khoản rỗng bị đánh dấu `deleted`; còn lại `IDENTITY_IN_USE` | Không bao giờ hợp nhất im lặng: tránh chiếm tài khoản qua email |
 | BR-01-11 | `UNIQUE (provider, provider_uid)` trên `user_identities`; một user tối đa 1 danh tính mỗi provider | Tránh trùng |
-| BR-01-12 | Trên **iOS**, nút "Tiếp tục với Apple" luôn hiện khi có nút Google, cùng kích thước và vị trí ngang hàng (App Store Review Guideline 4.8). Khi xoá tài khoản phải gọi Apple REST API thu hồi token | Bắt buộc để qua review |
-| BR-01-13 | Android hiện Apple qua web flow (`sign_in_with_apple`) để người chuyển từ iPhone sang vẫn đăng nhập được | Liên tục danh tính đa nền tảng |
+| BR-01-12 | *(Đã bỏ 23/11/2026: Sign in with Apple.)* Facebook trên iOS dùng Limited Login; app gửi `sha256(nonce)` cho SDK và nonce gốc cho server | Facebook iOS 17+ không trả access token thường khi không bật ATT |
+| BR-01-13 | *(Đã bỏ 23/11/2026.)* Không có nút Apple trên mọi nền tảng | Quyết định phạm vi |
 | BR-01-14 | Có **SĐT demo cho App Review / Play review** (cấu hình ẩn, mã cố định, chỉ hoạt động khi bật cờ `review_mode`, giới hạn 1 tài khoản demo) | Reviewer không nhận được SMS VN |
 | BR-01-15 | Mọi API (trừ `/auth/*`, `/me/devices`, `/invites/{code}`, `/me/onboarding/*`) trả `ONBOARDING_REQUIRED` (403) khi `onboarded_at IS NULL` | Bảo đảm có Elo trước khi đăng ký buổi, ghép cặp |
 | BR-01-16 | `player_profiles.full_name` bắt buộc trước khi xong bước 2, dài 2–50 ký tự, chuẩn hoá NFC, lọc từ cấm; `display_name` mặc định = tên gọi cuối (≤ 20 ký tự) | Danh sách thành viên và BXH cần tên thật |
@@ -363,7 +369,7 @@ sequenceDiagram
 | Bảng (ERD) | Dùng cho | Field quan trọng |
 |---|---|---|
 | `users` | Tài khoản | `phone_e164` (UK, nullable), `email` (citext UK, nullable), `status` (`active`/`suspended`/`deleted`), `last_seen_at`, `deleted_at` |
-| `user_identities` | Phương thức đăng nhập | `provider` (`phone`/`google`/`apple`), `provider_uid`, `linked_at` |
+| `user_identities` | Phương thức đăng nhập | `provider` (`phone`/`google`/`facebook`), `provider_uid`, `linked_at` |
 | `otp_challenges` | OTP | `phone_e164`, `code_hash`, `channel` (`sms`/`zalo`), `attempts`, `expires_at`, `consumed_at` |
 | `auth_sessions` | Phiên / refresh | `device_id`, `refresh_token_hash`, `expires_at`, `revoked_at`, `created_at` |
 | `devices` | Thiết bị, push | `platform` (`ios`/`android`), `push_token`, `app_version`, `last_active_at` |
@@ -384,7 +390,7 @@ sequenceDiagram
 | `otp_challenges` | `user_id uuid NULL` (ERD vẽ quan hệ users – otp_challenges nhưng chưa có cột), `purpose text` (`login`/`link_phone`/`step_up`), `send_count int`, `last_sent_at timestamptz`, `ip inet` | BR-01-03, BR-01-05; dùng chung cho step-up |
 | `auth_sessions` | `prev_refresh_token_hash text`, `rotated_at timestamptz`, `last_active_at timestamptz`, `ip inet`, `user_agent text` | BR-01-23 phát hiện dùng lại; danh sách thiết bị |
 | `devices` | `installation_id uuid UNIQUE`, `timezone text`, `locale text`, `push_token` UNIQUE (partial, khác NULL) | BR-01-26; giờ yên lặng F11 |
-| `user_identities` | `provider_email citext`, `email_verified bool`, `provider_refresh_token_enc text` | BR-01-10 (5); thu hồi Apple token (BR-01-12) |
+| `user_identities` | `provider_email citext`, `email_verified bool` | BR-01-10 (5) |
 | `users` | `email_verified_at timestamptz` | Nút "Xác minh" email ở `profile-edit` |
 | *(mới)* | Bảng ghi nhận đồng ý: `user_id`, `document` (`terms`/`privacy`/`location`/`marketing`), `version`, `granted_at`, `withdrawn_at` | BR-01-30, Nghị định 13/2023 |
 | *(mới)* | Log bảo mật cấp tài khoản (không gắn CLB, `audit_logs.club_id` là bắt buộc theo ngữ cảnh CLB) | BR-01-29 |
@@ -396,10 +402,9 @@ Tất cả dưới `/api/v1`, JSON, lỗi dạng `{code, message, details}` kèm
 |---|---|---|---|---|
 | POST | `/auth/otp/request` | Khách | Tạo challenge, gửi OTP (`channel`, `purpose`) | `PHONE_INVALID`, `OTP_RATE_LIMITED`, `PHONE_LOCKED`, `CLIENT_ATTESTATION_FAILED`, `SMS_DELIVERY_FAILED` |
 | POST | `/auth/otp/resend` | Khách | Gửi lại mã mới qua `sms`/`zalo` | `OTP_RESEND_TOO_SOON`, `OTP_RATE_LIMITED`, `CHANNEL_UNAVAILABLE`, `OTP_CHALLENGE_NOT_FOUND` |
-| POST | `/auth/register`, `/auth/login` | Khách | Đăng ký / đăng nhập email + mật khẩu (đã làm, ngoài phạm vi gốc) | `EMAIL_TAKEN`, `INVALID_CREDENTIALS` |
 | GET | `/auth/me` | Người chơi | Thông tin tài khoản của phiên hiện tại | `TOKEN_EXPIRED`, `SESSION_REVOKED` |
 | POST | `/auth/otp/verify` | Khách | Xác thực, tạo/đăng nhập user, trả token | `OTP_INVALID`, `OTP_EXPIRED`, `OTP_TOO_MANY_ATTEMPTS`, `ACCOUNT_SUSPENDED` |
-| POST | `/auth/social` | Khách | Đăng nhập Google / Apple / Facebook; body `{provider, token, nonce?, authorization_code?, full_name?, device?}` | `SOCIAL_TOKEN_INVALID`, `ACCOUNT_LINK_REQUIRED`, `ACCOUNT_SUSPENDED` |
+| POST | `/auth/social` | Khách | Đăng nhập Google / Facebook; body `{provider, token, nonce?, full_name?, device?}` (Facebook iOS: token Limited Login + nonce bắt buộc) | `SOCIAL_TOKEN_INVALID`, `ACCOUNT_LINK_REQUIRED`, `ACCOUNT_SUSPENDED` |
 | POST | `/auth/link/confirm` | Khách có `link_token` | Hoàn tất liên kết sau OTP SĐT (`/auth/otp/request {link_token}` gửi mã tới SĐT của tài khoản) | `LINK_TOKEN_EXPIRED`, `OTP_INVALID` |
 | POST | `/auth/refresh` | Có refresh token | Xoay vòng token | `REFRESH_TOKEN_INVALID`, `REFRESH_TOKEN_REUSED`, `SESSION_REVOKED`, `ACCOUNT_DELETED` |
 | POST | `/auth/logout` | Người chơi | Thu hồi phiên hiện tại | — |
@@ -444,7 +449,7 @@ Chi tiết nội dung, deep link ở [F11 §8](F11-notifications-search.md#8-th�
 | **Bảo mật** | Refresh token chỉ trong secure storage; không ghi token vào log; TLS 1.2+; certificate pinning cho `/auth/*` (P1); chặn screenshot màn OTP trên Android (`FLAG_SECURE`) không bắt buộc |
 | **SMS pumping** | Chỉ +84; App Check; hạn mức IP; cảnh báo khi chi phí SMS/giờ vượt ngưỡng; tạm tắt SMS, chuyển Zalo khi bị tấn công |
 | **Quyền riêng tư** | Không trả thông tin tồn tại tài khoản trước verify; SĐT luôn che `+84 912 ••• 386` trên UI; email che `kiet•••@gmail.com` |
-| **iOS** | Sign in with Apple bắt buộc (4.8); tự điền OTP bằng `textContentType=.oneTimeCode`; Keychain có `kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly` |
+| **iOS** | Không có Sign in with Apple (rủi ro review 4.8, xem D-06); Facebook Limited Login; tự điền OTP bằng `textContentType=.oneTimeCode`; Keychain có `kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly` |
 | **Android** | SMS Retriever API (cần hash app trong nội dung SMS: `<#> Ma SmashClub: 482916 … FA+9qCX9VSu`); Credential Manager cho Google; Keystore |
 | **Đổi máy** | Cài lại app sinh `installation_id` mới → được coi là thiết bị mới (BR-01-27) |
 | **Hiệu năng** | `otp/request` p95 ≤ 300 ms (gửi SMS bất đồng bộ qua ARQ); SMS tới máy p95 ≤ 15 giây |
@@ -459,7 +464,7 @@ Chi tiết nội dung, deep link ở [F11 §8](F11-notifications-search.md#8-th�
 - *Given* một SĐT đã xin 5 OTP trong 60 phút, *When* xin lần thứ 6, *Then* trả `OTP_RATE_LIMITED` kèm `retry_after_s > 0` và không gửi SMS.
 
 **UC-01-02**
-- *Given* máy iOS, *When* mở `auth/login`, *Then* có cả nút Google và Apple cùng kích thước.
+- *Given* máy iOS, *When* đăng nhập Facebook (Limited Login), *Then* app gửi token JWT kèm nonce gốc; server từ chối nếu thiếu nonce, sai nonce, sai App ID hoặc sai `iss`.
 - *Given* email Google `kiet…@gmail.com` (đã xác minh) trùng email của tài khoản có SĐT `+84 912 ••• 386`, chưa có danh tính Google, *When* đăng nhập Google, *Then* trả `ACCOUNT_LINK_REQUIRED` với `masked_phone`, không tạo user mới; sau OTP đúng thì danh tính Google được gắn vào tài khoản cũ.
 - *Given* `id_token` có `nonce` khác nonce gửi lên, *When* gọi `/auth/social`, *Then* trả `SOCIAL_TOKEN_INVALID`.
 
@@ -494,6 +499,6 @@ Chi tiết nội dung, deep link ở [F11 §8](F11-notifications-search.md#8-th�
 3. **Social login có bắt buộc thêm SĐT không?** Bắt buộc giúp hợp nhất và step-up OTP, nhưng có thể vướng App Store 5.1.1 (không đòi dữ liệu không cần thiết). Đề xuất: tuỳ chọn, chỉ bắt buộc khi nhận vai trò Chủ nhiệm/Thủ quỹ (BR-01-28).
 4. **"Đăng xuất mọi thiết bị" (P0)** chưa có trên `profile/settings.html` (chỉ có "Đăng xuất"). Cần thêm dòng "Thiết bị đang đăng nhập" trong mục Tài khoản.
 5. **Màn liên kết phương thức đăng nhập** (UC-01-07) chưa có trong prototype và IA. Đề xuất route `/me/settings/sign-in-methods`.
-6. Có hiện nút Apple trên Android (BR-01-13) hay chỉ iOS?
+6. ~~Có hiện nút Apple trên Android?~~ Đã chốt 23/11/2026: bỏ Apple trên mọi nền tảng.
 7. Kênh Zalo ZNS cần template OTP được duyệt và chi phí riêng: dùng nhà cung cấp nào, có làm kênh mặc định khi SMS lỗi tự động không?
 8. Độ tuổi tối thiểu (Nghị định 13: trẻ em dưới 16 tuổi cần đồng ý của cha mẹ): app có giới hạn ≥ 16 tuổi khi đăng ký không? Xem F02 §11.

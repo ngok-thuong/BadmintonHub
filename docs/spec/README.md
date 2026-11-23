@@ -142,7 +142,7 @@ flowchart LR
 | D-03 | Mùa giải tính theo **năm** (ERD) hay theo **quý** (prototype BXH) | **Theo năm.** BXH thêm bộ lọc tháng | F02, F06 |
 | D-04 | Đổi tài khoản ngân hàng nhận tiền của quỹ: ai được phép | Chủ nhiệm, kèm xác thực lại và thông báo cho mọi thành viên, áp dụng sau 24 giờ (có thời gian khiếu nại) | F04, F08 |
 | D-05 | Hết 7 ngày ân hạn mà thành viên vẫn chưa trả | Chuyển khoản nợ sang người bảo lãnh (bút toán `guarantee_transfer`); thành viên vẫn ở trạng thái hạn chế cho đến khi trả cho người bảo lãnh | F08 |
-| D-06 | Phát hành **iOS cùng lúc** với Android, hay Android trước | Phát hành cùng lúc (Flutter); App Store bắt buộc có Sign in with Apple; dùng StoreKit 2 cho gói Pro | F01, F12 |
+| D-06 | Phát hành **iOS cùng lúc** với Android, hay Android trước | Phát hành cùng lúc (Flutter); dùng StoreKit 2 cho gói Pro. **23/11/2026: đã bỏ Sign in with Apple.** Rủi ro: App Store Guideline 4.8 yêu cầu app có đăng nhập bên thứ ba (Google, Facebook) phải có thêm một cách đăng nhập "tương đương về quyền riêng tư" (chỉ lấy tên + email, cho ẩn email, không theo dõi quảng cáo). Đăng nhập SĐT + OTP của chính app có thể không được Apple coi là đủ. Nếu bị từ chối khi review iOS: bật lại Sign in with Apple chỉ trên iOS, hoặc ẩn Google/Facebook trên iOS | F01, F12 |
 | D-07 | Nút "Nhắn tin" trên hồ sơ người chơi khi chat nằm ngoài phạm vi | Ở MVP, mở Zalo hoặc gọi điện (nếu người đó cho hiện SĐT). Đánh dấu "Sắp có" | F02 |
 | D-08 | Khách không có tài khoản có được giữ slot không (`guest_name`) | Có, nhưng chỉ khi Ban chuyên môn thêm tay. Đăng ký qua QR bắt buộc đăng nhập | F05, F10 |
 

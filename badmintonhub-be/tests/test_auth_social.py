@@ -25,7 +25,7 @@ async def test_google_creates_user_then_logs_in_same_user(client, verifiers):
     assert r.status_code == 200
     j = r.json()
     assert j["is_new_user"] is True and j["user"]["email"] == "g@example.com"
-    assert j["user"]["providers"] == ["google"] and j["user"]["has_password"] is False
+    assert j["user"]["providers"] == ["google"]
     assert j["user"]["email_verified"] is True and j["user"]["full_name"] == "Gia Gia"
     again = await client.post(f"{P}/social", json=body("google"))
     assert again.json()["is_new_user"] is False
@@ -56,51 +56,38 @@ async def test_unsupported_provider_422(client):
 
 
 async def test_links_to_existing_user_by_verified_email(client, verifiers, sessionmaker):
-    reg = await client.post(
-        f"{P}/register",
-        json={"email": "k@example.com", "password": "s3cret-pass", "full_name": "Kiet"},
-    )
-    uid = reg.json()["user"]["id"]
     verifiers["google"].add("tok-1234567890", uid="g-7", email="k@example.com", email_verified=True)
     verifiers["facebook"].add(
-        "tok-fb-1234567", uid="f-7", email="k@example.com", email_verified=True
+        "tok-fb-1234567", uid="f-7", email="K@example.com", email_verified=True
     )
     g = await client.post(f"{P}/social", json=body("google"))
     f = await client.post(f"{P}/social", json=body("facebook", "tok-fb-1234567"))
-    assert g.json()["user"]["id"] == f.json()["user"]["id"] == uid
-    assert g.json()["is_new_user"] is False
+    assert g.json()["user"]["id"] == f.json()["user"]["id"]
+    assert f.json()["is_new_user"] is False
     assert f.json()["user"]["providers"] == ["facebook", "google"]
     async with sessionmaker() as s:
         assert len((await s.scalars(select(User))).all()) == 1
         assert len((await s.scalars(select(UserIdentity))).all()) == 2
 
 
-async def test_social_link_wipes_password_of_unverified_squatter(client, verifiers):
-    """Pre-hijack defence: password registered with an unproven email must not survive linking."""
-    await client.post(
-        f"{P}/register",
-        json={"email": "v@example.com", "password": "attacker-pass", "full_name": "Evil"},
-    )
-    verifiers["google"].add("tok-1234567890", uid="g-v", email="v@example.com", email_verified=True)
-    g = await client.post(f"{P}/social", json=body("google"))
-    assert g.json()["user"]["has_password"] is False
-    login = await client.post(
-        f"{P}/login", json={"email": "v@example.com", "password": "attacker-pass"}
-    )
-    assert login.status_code == 401
-
-
 async def test_unverified_provider_email_never_links(client, verifiers):
-    reg = await client.post(
-        f"{P}/register",
-        json={"email": "u@example.com", "password": "s3cret-pass", "full_name": "Real"},
+    verifiers["google"].add("tok-1234567890", uid="g-u", email="u@example.com", email_verified=True)
+    g = await client.post(f"{P}/social", json=body("google"))
+    verifiers["facebook"].add(
+        "tok-fb-1234567", uid="f-u", email="u@example.com", email_verified=False
     )
-    verifiers["google"].add(
-        "tok-1234567890", uid="g-u", email="u@example.com", email_verified=False
-    )
-    r = await client.post(f"{P}/social", json=body("google"))
-    assert r.json()["user"]["id"] != reg.json()["user"]["id"]
+    r = await client.post(f"{P}/social", json=body("facebook", "tok-fb-1234567"))
+    assert r.json()["user"]["id"] != g.json()["user"]["id"]
     assert r.json()["user"]["email"] is None
+
+
+async def test_removed_login_methods_are_gone(client):
+    """F01 scope (23/11/2026): no Sign in with Apple, no email/password."""
+    r = await client.post(f"{P}/social", json=body("apple"))
+    assert r.status_code == 422
+    for path in ("/register", "/login"):
+        r = await client.post(f"{P}{path}", json={"email": "a@b.co", "password": "x" * 10})
+        assert r.status_code in (404, 405)
 
 
 async def test_suspended_user_blocked(client, verifiers, sessionmaker):
@@ -245,3 +232,70 @@ async def test_facebook_not_configured(monkeypatch):
     with pytest.raises(AppError) as ei:
         await FacebookVerifier().verify("t" * 20)
     assert ei.value.status_code == 503
+
+
+def _limited_token(key, **claims):
+    import time
+
+    import jwt as pyjwt
+
+    now = int(time.time())
+    base = {
+        "iss": "https://www.facebook.com",
+        "aud": "APP1",
+        "sub": "fb-ios-1",
+        "iat": now,
+        "exp": now + 600,
+        "name": "Minh Quân",
+        "email": "mq@example.com",
+        "picture": "https://pic",
+        "nonce": "n" * 32,
+    }
+    base.update(claims)
+    return pyjwt.encode(base, key, algorithm="RS256", headers={"kid": "k1"})
+
+
+async def test_facebook_limited_login_ios(monkeypatch):
+    """iOS Limited Login: OIDC JWT verified against Facebook's JWKS, nonce required, the email
+    is kept unverified (never used to merge accounts)."""
+    import pytest
+    from cryptography.hazmat.primitives.asymmetric import rsa
+
+    from app.core.errors import AppError
+    from app.services.identity.social import FacebookVerifier
+
+    key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+
+    class _Key:
+        def __init__(self, k):
+            self.key = k
+
+    monkeypatch.setattr(settings, "facebook_app_id", "APP1")
+    monkeypatch.setattr(settings, "facebook_app_secret", "")  # not needed for Limited Login
+    monkeypatch.setattr(
+        FacebookVerifier._jwks, "get_signing_key_from_jwt", lambda t: _Key(key.public_key())
+    )
+    v = FacebookVerifier()
+    p = await v.verify(_limited_token(key), "n" * 32)
+    assert (p.provider, p.uid, p.name, p.email, p.email_verified) == (
+        "facebook",
+        "fb-ios-1",
+        "Minh Quân",
+        "mq@example.com",
+        False,
+    )
+    import hashlib
+
+    hashed = hashlib.sha256(b"raw-nonce-value-123").hexdigest()
+    p = await v.verify(_limited_token(key, nonce=hashed), "raw-nonce-value-123")
+    assert p.uid == "fb-ios-1"
+    for tok, nonce in [
+        (_limited_token(key), None),  # nonce is mandatory
+        (_limited_token(key), "other-nonce"),
+        (_limited_token(key, aud="OTHER_APP"), "n" * 32),
+        (_limited_token(key, iss="https://evil.example"), "n" * 32),
+        (_limited_token(key, exp=1), "n" * 32),
+    ]:
+        with pytest.raises(AppError) as ei:
+            await v.verify(tok, nonce)
+        assert ei.value.code == "SOCIAL_TOKEN_INVALID"

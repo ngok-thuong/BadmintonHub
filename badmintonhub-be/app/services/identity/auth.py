@@ -1,5 +1,5 @@
-"""Auth business logic (module M1, F01): phone OTP login, social login + identity merge
-(BR-01-10), email/password (out-of-scope extra, kept), refresh rotation (BR-01-22/23),
+"""Auth business logic (module M1, F01): phone OTP login, Google / Facebook login + identity
+merge (BR-01-10), refresh rotation (BR-01-22/23),
 sessions (BR-01-25), logout (BR-01-24/26), identities (UC-01-07), account deletion T0 (F02)."""
 
 import json
@@ -26,7 +26,6 @@ from app.services.identity.social import SocialProfile
 from app.services.profile.service import ProfileService
 
 LINK_TOKEN_TTL_S = 600
-APPLE_RELAY = "privaterelay.appleid.com"
 
 
 def normalize_email(email: str) -> str:
@@ -41,7 +40,6 @@ def user_out(user: User) -> UserOut:
         phone_masked=mask_phone(user.phone_e164) if user.phone_e164 else None,
         full_name=user.full_name,
         avatar_url=user.avatar_url,
-        has_password=user.password_hash is not None,
         providers=sorted({i.provider for i in user.identities}),
         created_at=user.created_at,
     )
@@ -106,36 +104,6 @@ class AuthService:
                 await self.db.refresh(user, ["identities"])
         return await self._issue(user, is_new=is_new, method="phone")
 
-    # ------------------------------------------------------------ email/password
-    async def register(self, email: str, password: str, full_name: str) -> AuthResponse:
-        email = normalize_email(email)
-        if await self._user_by_email(email):
-            raise AppError(409, "EMAIL_TAKEN", "Email này đã được đăng ký.")
-        user = User(
-            email=email, password_hash=security.hash_password(password), full_name=full_name
-        )
-        self.db.add(user)
-        try:
-            await self.db.flush()
-        except IntegrityError:
-            await self.db.rollback()
-            raise AppError(409, "EMAIL_TAKEN", "Email này đã được đăng ký.") from None
-        await ProfileService(self.db).init_user(user.id, full_name)
-        await self.db.refresh(user, ["identities"])
-        publish(self.db, "user.registered", "user", user.id, {"method": "email"})
-        return await self._issue(user, is_new=True, method="email")
-
-    async def login(self, email: str, password: str) -> AuthResponse:
-        user = await self._user_by_email(normalize_email(email))
-        ok = security.verify_password(password, user.password_hash if user else None)
-        if not user or not ok:
-            raise AppError(401, "INVALID_CREDENTIALS", "Email hoặc mật khẩu không đúng.")
-        self._ensure_active(user)
-        if user.password_hash and security.needs_rehash(user.password_hash):
-            user.password_hash = security.hash_password(password)
-        return await self._issue(user, method="email")
-
-    # ------------------------------------------------------------------- social
     async def social_login(self, profile: SocialProfile) -> AuthResponse:
         identity = await self._identity(profile.provider, profile.uid)
         is_new = False
@@ -145,8 +113,8 @@ class AuthService:
         else:
             user = None
             email = normalize_email(profile.email) if profile.email else None
-            # BR-01-10 (5): Apple relay / unverified emails never match an account.
-            matchable = bool(email and profile.email_verified and not email.endswith(APPLE_RELAY))
+            # BR-01-10 (5): unverified provider emails never match an account.
+            matchable = bool(email and profile.email_verified)
             if matchable and email:
                 user = await self._user_by_email(email)
             if user:
@@ -155,9 +123,6 @@ class AuthService:
                     # BR-01-10 (4): never merge silently into a phone account.
                     await self._start_link(user, profile, email)
                 if user.email_verified_at is None:
-                    # The email was never proven by whoever registered it with a password.
-                    # Proven now by the provider -> drop that password (no squatter access).
-                    user.password_hash = None
                     user.email_verified_at = utcnow()
             else:
                 is_new = True
@@ -194,7 +159,6 @@ class AuthService:
                 provider_uid=profile.uid,
                 provider_email=email,
                 email_verified=profile.email_verified,
-                provider_refresh_token_enc=profile.refresh_token_enc,
             )
         )
         try:
@@ -221,7 +185,6 @@ class AuthService:
             "email_verified": profile.email_verified,
             "name": profile.name,
             "picture": profile.picture,
-            "refresh_token_enc": profile.refresh_token_enc,
         }
         await self.redis.set(f"link:{token}", json.dumps(pending), ex=LINK_TOKEN_TTL_S)
         assert user.phone_e164
@@ -262,9 +225,6 @@ class AuthService:
             email_verified=bool(data["email_verified"]),
             name=data["name"] if isinstance(data["name"], str) else None,
             picture=data["picture"] if isinstance(data["picture"], str) else None,
-            refresh_token_enc=data.get("refresh_token_enc")
-            if isinstance(data.get("refresh_token_enc"), str)
-            else None,  # type: ignore[arg-type]
         )
         if await self._identity(profile.provider, profile.uid) is None:
             await self._attach_identity(user, profile, profile.email)
@@ -304,7 +264,7 @@ class AuthService:
         if ident is None:
             raise AppError(404, "IDENTITY_NOT_FOUND", "Không tìm thấy phương thức đăng nhập.")
         remaining = [i for i in user.identities if i.id != identity_id]
-        if not remaining and user.password_hash is None:
+        if not remaining:
             raise AppError(409, "LAST_IDENTITY", "Không thể gỡ phương thức đăng nhập cuối cùng.")
         if ident.provider == "phone":
             user.phone_e164 = None
@@ -450,10 +410,9 @@ class AuthService:
         user.deletion_requested_at = now
         user.phone_e164 = None
         user.email = None
-        user.password_hash = None
         await self.logout_all(user.id)
         await self.db.execute(delete(Device).where(Device.user_id == user.id))
-        # A3: signing in again with the same phone / Google / Apple creates a NEW account.
+        # A3: signing in again with the same phone / Google / Facebook creates a NEW account.
         await self.db.execute(delete(UserIdentity).where(UserIdentity.user_id == user.id))
         publish(self.db, "account.deletion_requested", "user", user.id, {})
         await self.db.flush()
