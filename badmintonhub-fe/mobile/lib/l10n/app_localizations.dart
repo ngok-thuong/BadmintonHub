@@ -15888,6 +15888,174 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Đăng nhập'**
   String get signInMethodsGoLogin;
+
+  /// No description provided for @bioKindFace.
+  ///
+  /// In vi, this message translates to:
+  /// **'Face ID / khuôn mặt'**
+  String get bioKindFace;
+
+  /// No description provided for @bioKindFingerprint.
+  ///
+  /// In vi, this message translates to:
+  /// **'vân tay'**
+  String get bioKindFingerprint;
+
+  /// No description provided for @bioKindGeneric.
+  ///
+  /// In vi, this message translates to:
+  /// **'sinh trắc học'**
+  String get bioKindGeneric;
+
+  /// No description provided for @bioUnlockWith.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở khoá bằng {method}'**
+  String bioUnlockWith(String method);
+
+  /// No description provided for @bioPromptReason.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xác nhận để mở khoá SmashClub'**
+  String get bioPromptReason;
+
+  /// No description provided for @bioPromptEnableReason.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xác nhận để bật mở khoá nhanh cho SmashClub'**
+  String get bioPromptEnableReason;
+
+  /// No description provided for @bioPromptTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở khoá SmashClub'**
+  String get bioPromptTitle;
+
+  /// No description provided for @bioLockKicker.
+  ///
+  /// In vi, this message translates to:
+  /// **'PHIÊN ĐANG KHOÁ'**
+  String get bioLockKicker;
+
+  /// No description provided for @bioLockTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở khoá để tiếp tục'**
+  String get bioLockTitle;
+
+  /// No description provided for @bioLockBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phiên của {name} được khoá trên máy này. Mở khoá bằng {method} hoặc đăng nhập lại.'**
+  String bioLockBody(String name, String method);
+
+  /// No description provided for @bioLockBodyNoBio.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phiên của {name} được khoá trên máy này. Sinh trắc học hiện không dùng được, hãy đăng nhập bằng Email OTP.'**
+  String bioLockBodyNoBio(String name);
+
+  /// No description provided for @bioUseEmailOtp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dùng Email OTP'**
+  String get bioUseEmailOtp;
+
+  /// No description provided for @bioOtherMethods.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cách đăng nhập khác'**
+  String get bioOtherMethods;
+
+  /// No description provided for @bioFailed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa nhận ra. Thử lại hoặc dùng Email OTP.'**
+  String get bioFailed;
+
+  /// No description provided for @bioTempLockout.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thử sai quá nhiều lần. Đợi một lát rồi thử lại, hoặc dùng Email OTP.'**
+  String get bioTempLockout;
+
+  /// No description provided for @bioPermLockout.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sinh trắc học đang bị khoá trên máy. Mở khoá máy bằng mật mã để bật lại, tạm thời hãy dùng Email OTP.'**
+  String get bioPermLockout;
+
+  /// No description provided for @bioUnavailable.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sinh trắc học hiện không dùng được trên máy. Hãy đăng nhập bằng Email OTP.'**
+  String get bioUnavailable;
+
+  /// No description provided for @bioSessionExpired.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phiên đã hết hạn, đăng nhập lại'**
+  String get bioSessionExpired;
+
+  /// No description provided for @bioNetwork.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.'**
+  String get bioNetwork;
+
+  /// No description provided for @bioError.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không mở được sinh trắc học. Thử lại hoặc dùng Email OTP.'**
+  String get bioError;
+
+  /// No description provided for @settingsSecurity.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bảo mật'**
+  String get settingsSecurity;
+
+  /// No description provided for @bioToggleSub.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở app không cần nhập mã. Dữ liệu sinh trắc học không rời khỏi máy.'**
+  String get bioToggleSub;
+
+  /// No description provided for @bioUnsupported.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thiết bị này không hỗ trợ mở khoá bằng sinh trắc học.'**
+  String get bioUnsupported;
+
+  /// No description provided for @bioNotEnrolled.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa cài vân tay hay khuôn mặt. Vào Cài đặt của máy để thêm, rồi quay lại đây.'**
+  String get bioNotEnrolled;
+
+  /// No description provided for @bioWeakOnly.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cảm biến của máy chưa đủ an toàn để mở khoá phiên (cần sinh trắc học loại mạnh).'**
+  String get bioWeakOnly;
+
+  /// No description provided for @bioEnabledToast.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã bật mở khoá bằng {method}'**
+  String bioEnabledToast(String method);
+
+  /// No description provided for @bioDisabledToast.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã tắt mở khoá bằng {method}'**
+  String bioDisabledToast(String method);
+
+  /// No description provided for @bioEnableFailed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa bật được mở khoá nhanh. Thử lại sau.'**
+  String get bioEnableFailed;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

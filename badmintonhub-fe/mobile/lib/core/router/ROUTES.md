@@ -1,10 +1,11 @@
-# Route ↔ màn ↔ prototype (45)
+# Route ↔ màn ↔ prototype (46)
 
 | Route | Màn (class) | File | Prototype |
 |---|---|---|---|
 | `/splash` | `SplashScreen` | `lib/features/onboarding/presentation/splash_screen.dart` | `prototype/pages/onboarding/splash.html` |
 | `/login` | `LoginScreen` | `lib/features/auth/presentation/login_screen.dart` | `prototype/pages/auth/login.html` |
 | `/login/otp` | `OtpScreen` | `lib/features/auth/presentation/otp_screen.dart` | `prototype/pages/auth/otp.html` |
+| `/unlock` | `UnlockScreen` | `lib/features/auth/biometric/unlock_screen.dart` | — *(màn khoá sinh trắc học, F01 UC-01-09)* |
 | `/onboarding/profile` | `ProfileSetupScreen` | `lib/features/onboarding/presentation/profile_setup_screen.dart` | `prototype/pages/onboarding/profile-setup.html` |
 | `/onboarding/club` | `JoinClubOnboardingScreen` | `lib/features/onboarding/presentation/join_club_onboarding_screen.dart` | `prototype/pages/onboarding/join-club.html` |
 | `/home` | `HomeScreen` | `lib/features/home/presentation/home_screen.dart` | `prototype/pages/home/home.html` |

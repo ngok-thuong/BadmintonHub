@@ -80,3 +80,8 @@ kotlin {
 flutter {
     source = "../.."
 }
+
+dependencies {
+    // Theme.AppCompat for LaunchTheme/NormalTheme: local_auth's BiometricPrompt crashes on Android 8 and below without it.
+    implementation("androidx.appcompat:appcompat:1.7.0")
+}

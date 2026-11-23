@@ -15,7 +15,7 @@ import 'club_models.dart';
 final clubLiveModeProvider = Provider<bool?>((ref) {
   return switch (ref.watch(authControllerProvider.select((s) => s.status))) {
     AuthStatus.signedIn => true,
-    AuthStatus.signedOut => false,
+    AuthStatus.signedOut || AuthStatus.locked => false,
     AuthStatus.unknown => null,
   };
 });
