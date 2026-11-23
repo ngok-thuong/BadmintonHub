@@ -249,6 +249,85 @@ Quyền ở module này là **quyền cấp tài khoản** (chủ thể là chí
 - **Màn hình:** `profile/settings.html` (cần thêm màn con, xem §11).
 - **API:** `GET/POST /api/v1/me/identities`, `DELETE /api/v1/me/identities/{id}`.
 
+### UC-01-08 · Đăng nhập / đăng ký bằng email + OTP (không mật khẩu) — P0 (đề xuất 23/11/2026)
+> Phương án miễn phí thay cho SMS: người dùng nhận mã 6 số qua email. **SĐT + OTP vẫn giữ trong code nhưng tắt bằng cấu hình** `LOGIN_METHODS` (mặc định `email,google,facebook`), bật lại khi cần mà không phải viết lại. Mọi thông số dưới đây là giá trị mặc định, đặt trong `config.py`.
+
+**Điều kiện hạ tầng (bắt buộc trước khi bật ở production)**
+- Một **tên miền riêng** (ví dụ `smashclub.app`), gửi từ `no-reply@mail.smashclub.app` (subdomain riêng để không ảnh hưởng uy tín email chính).
+- DNS của subdomain gửi: **SPF**, **DKIM** (cả Resend lẫn Brevo), **DMARC** `p=quarantine` và `rua` để nhận báo cáo. Không có đủ 3 bản ghi thì Gmail coi là thư rác hoặc từ chối.
+- Tài khoản Resend (nhà cung cấp chính) và Brevo (dự phòng), API key để trong `.env`, **không** commit.
+- Firebase App Check (Play Integrity / App Attest) cho app; CAPTCHA (Cloudflare Turnstile, miễn phí) làm dự phòng.
+
+**Luồng chính**
+
+*Giai đoạn 1 · Nhập email (app)*
+1. Người dùng nhập email (mọi nhà cung cấp, không chỉ Gmail). App chuẩn hoá: bỏ khoảng trắng, chữ thường. Kiểm tra cú pháp cơ bản ở app, kiểm tra đầy đủ ở server.
+2. Nếu email là `@gmail.com`, app gợi ý thêm "Tiếp tục với Google" (nhanh hơn, không cần mã), nhưng vẫn cho gửi mã.
+3. App lấy App Check token, gọi `POST /auth/otp/request {email, purpose:"login", device}` kèm header `X-Firebase-AppCheck` và `X-Installation-Id`.
+
+*Giai đoạn 2 · Kiểm tra và tạo mã (server, trong 1 request, p95 ≤ 300 ms)*
+4. Kiểm tra App Check. Thiếu hoặc sai mà đang bật bắt buộc thì `CLIENT_ATTESTATION_FAILED` (401). Nếu IP/thiết bị đã vượt ngưỡng nghi ngờ (BR-01-33) thì yêu cầu CAPTCHA: `CAPTCHA_REQUIRED` (428), app hiện Turnstile rồi gửi lại kèm `captcha_token`.
+5. Kiểm tra email (BR-01-31): cú pháp RFC 5321 rút gọn, dài ≤ 254, tên miền có bản ghi MX (cache 24 giờ), không thuộc danh sách email dùng một lần. Sai thì `EMAIL_INVALID` (422) hoặc `EMAIL_DISPOSABLE` (422).
+6. Kiểm tra khoá và hạn mức **trước khi** tạo mã (BR-01-32): email đang bị khoá thì `EMAIL_LOCKED` (423, kèm `locked_until`); vượt hạn mức email / IP / thiết bị / toàn hệ thống thì `OTP_RATE_LIMITED` (429, kèm `retry_after_s`).
+7. Huỷ mọi challenge `pending` cũ của email đó với cùng `purpose` (chỉ mã mới nhất có hiệu lực).
+8. Sinh mã 6 số bằng CSPRNG (`secrets.randbelow(10**6)`, giữ số 0 đầu). Lưu `otp_challenges` (bảng sẵn có, thêm cột `email`, `channel='email'`): `code_hash = HMAC-SHA256(pepper, challenge_id ‖ code)`, `expires_at = now + 5 phút`, `attempts = 0`, `max_attempts = 5`, `status='pending'`. **Không** lưu mã gốc ở bất kỳ đâu (DB, Redis, log, outbox).
+9. Đưa việc gửi vào hàng đợi ARQ `send_email_otp(challenge_id)`. Mã được mã hoá (Fernet) trong payload job, xoá khỏi hàng đợi khi gửi xong.
+10. Trả `200 {challenge_id, masked_email:"ki•••@gmail.com", expires_at, resend_after_s:60}`. **Luôn trả cùng một dạng** dù email đã có tài khoản hay chưa (không lộ ai đang dùng app). Thời gian xử lý gần như nhau ở hai nhánh.
+
+*Giai đoạn 3 · Gửi email (worker)*
+11. Worker giải mã mã, dựng email: tiêu đề `482916 là mã đăng nhập SmashClub` (mã ở đầu để thông báo trên máy hiện luôn), nội dung text + HTML đơn giản, ghi rõ "Mã hết hạn sau 5 phút. Không chia sẻ mã cho ai. SmashClub không bao giờ hỏi mã này." Không có link đăng nhập (tránh bị dùng để lừa đảo, và tránh máy quét link của email công ty "bấm" trước).
+12. Gửi qua **Resend** với header `Idempotency-Key = challenge_id`.
+13. Quy tắc chuyển sang **Brevo** (BR-01-34): chỉ khi lỗi mạng, timeout (5 giây), HTTP 429 hoặc 5xx, hoặc Resend báo hết hạn mức ngày. **Không** chuyển khi 4xx khác (địa chỉ sai, bị chặn, bounce cứng): đánh dấu `delivery_failed` và dừng. Khi chuyển, gửi **đúng mã cũ** (không sinh mã mới), nên nếu cả hai cùng tới thì người dùng chỉ thấy 2 email giống nhau.
+14. Thử lại tối đa 3 lần trong 60 giây (1 s, 5 s, 20 s), xen kẽ hai nhà cung cấp. Hết lượt mà không gửi được thì challenge chuyển `delivery_failed`. App poll `GET /auth/otp/{challenge_id}/status` (hoặc nhận qua WebSocket nếu đã có) để hiện "Không gửi được email, thử lại sau".
+15. Ghi log: nhà cung cấp, `message_id`, kết quả, thời gian. **Không** ghi mã, không ghi email đầy đủ (chỉ dạng che).
+16. Webhook bounce / complaint của Resend và Brevo (có kiểm chữ ký): bounce cứng hoặc bị báo spam thì đưa email vào danh sách chặn gửi 30 ngày (`EMAIL_UNDELIVERABLE`).
+
+*Giai đoạn 4 · Nhập mã (app)*
+17. App mở màn 6 ô số, đồng hồ 5:00, nút "Gửi lại" sau 60 giây, nút "Đổi email", nút "Mở hộp thư" (mở app Gmail/Mail). iOS bật `textContentType=.oneTimeCode` để gợi ý mã từ Mail; Android dán từ clipboard.
+18. Nhập đủ 6 số thì tự gửi `POST /auth/otp/verify {challenge_id, code, device}`.
+
+*Giai đoạn 5 · Xác minh (server, 1 transaction)*
+19. Khoá dòng challenge (`SELECT … FOR UPDATE`).
+20. Lần lượt kiểm tra (BR-01-35):
+    - không tồn tại → `OTP_CHALLENGE_NOT_FOUND` (404);
+    - `status` khác `pending` (đã dùng, đã huỷ, đã bị thay bằng mã mới) → `OTP_INVALID` (400);
+    - `now > expires_at` → `OTP_EXPIRED` (400);
+    - **tăng `attempts` trước**, rồi mới so sánh;
+    - so sánh HMAC bằng `hmac.compare_digest`;
+    - sai và `attempts >= 5` → challenge `failed`, đếm 1 lần "cạn lượt" cho email; 3 lần cạn lượt trong 24 giờ thì khoá email 30 phút → `OTP_TOO_MANY_ATTEMPTS` (429);
+    - sai → `OTP_INVALID` (400) kèm `attempts_left`.
+21. Đúng: đặt `status='verified'`, `consumed_at=now` bằng `UPDATE … WHERE id=? AND consumed_at IS NULL` (chỉ 1 request thắng khi bấm 2 lần), commit phần này cùng phần tạo tài khoản.
+
+*Giai đoạn 6 · Tìm hoặc tạo tài khoản*
+22. Tìm `user_identities(provider='email', provider_uid=<email chuẩn hoá>)`:
+    - có → đăng nhập user đó;
+    - chưa có, nhưng có `users.email = <email>` (tài khoản tạo bằng Google/Facebook có email **đã xác minh**) → gắn danh tính `email` vào tài khoản đó và đăng nhập (an toàn vì mã OTP chứng minh người này sở hữu hộp thư);
+    - chưa có gì → tạo `users(email, email_verified_at=now)`, `user_identities(provider='email')`, `user_settings`, `player_profiles`; `is_new_user=true`, onboarding bắt buộc nhập "Họ và tên".
+23. Tài khoản `suspended` → `ACCOUNT_SUSPENDED` (403); đang chờ xoá → hoà vào luồng xoá như UC hiện có.
+24. Ghi `security_new_login` (F11) nếu thiết bị mới; outbox `user.registered` / `user.logged_in`.
+
+*Giai đoạn 7 · Cấp phiên*
+25. Cấp access token JWT 15 phút và refresh token ngẫu nhiên (lưu hash), gắn `auth_sessions` với `device_id`, xoay vòng như BR-01-22/23 (đã có).
+26. Trả `AuthResponse {access_token, refresh_token, expires_in, user, is_new_user, onboarding_step}`.
+
+*Giai đoạn 8 · Vào app*
+27. App lưu token trong secure storage (Keychain `AfterFirstUnlockThisDeviceOnly` / Android Keystore), không lưu ở SharedPreferences, không log.
+28. `onboarding_step` = `profile` → `/onboarding/profile`; `done` → `/home` (hoặc deep link đang chờ).
+
+**Luồng thay thế / ngoại lệ**
+- **A1 · Gửi lại mã:** `POST /auth/otp/resend {challenge_id}` sau ≥ 60 giây; tạo **mã mới** trong cùng challenge (mã cũ hết hiệu lực), giữ nguyên `attempts`, gia hạn 5 phút; tối đa 3 lần mỗi challenge, tính vào hạn mức email.
+- **A2 · Đổi email giữa chừng:** quay lại giai đoạn 1; challenge cũ tự hết hạn.
+- **A3 · Email vào thư rác / chậm:** màn OTP gợi ý "Kiểm tra mục Spam / Quảng cáo" sau 30 giây.
+- **A4 · Đăng nhập Google sau này với cùng email:** BR-01-10 gộp vào cùng tài khoản (email Google đã xác minh).
+- **E1 · Nhà cung cấp email sập cả hai:** `delivery_failed`, app gợi ý đăng nhập Google/Facebook.
+- **E2 · Hết hạn mức miễn phí trong ngày:** dừng gửi (không vượt quota), `OTP_RATE_LIMITED` với `retry_after_s` tới đầu ngày hôm sau, báo động cho quản trị (BR-01-36).
+
+**Xác thực lại (step-up) bằng email**
+- Tài khoản không có SĐT (hoặc SĐT đang tắt) thì `POST /me/step-up` gửi mã qua **email đã xác minh** (`purpose='step_up'`), cùng các luật trên. Thao tác tiền (duyệt chi, ghi đã chi, xác nhận, đảo bút toán) vẫn bắt buộc step-up; không có email lẫn SĐT thì `STEP_UP_CHANNEL_REQUIRED` (409).
+- Mã step-up gắn `purpose` và `payload_hash` như hiện nay (I-22), dùng 1 lần, hết hạn 5 phút.
+
+- **Quy tắc:** BR-01-31 … BR-01-37. **Màn hình:** `auth/login` (ô email), `auth/otp` (dùng chung với SĐT). **API:** `POST /auth/otp/request`, `POST /auth/otp/resend`, `GET /auth/otp/{id}/status`, `POST /auth/otp/verify`, `POST /webhooks/email/{provider}`.
+
 ## 4. Quy tắc nghiệp vụ
 | ID | Quy tắc | Lý do |
 |---|---|---|
@@ -282,6 +361,13 @@ Quyền ở module này là **quyền cấp tài khoản** (chủ thể là chí
 | BR-01-28 | Không gỡ được phương thức đăng nhập cuối cùng; gỡ cần step-up; Chủ nhiệm, Thủ quỹ phải còn ít nhất một SĐT đã xác thực | Step-up OTP và nhắc nợ cần SĐT |
 | BR-01-29 | Mọi sự kiện xác thực (đăng nhập, thất bại, khoá, liên kết, gỡ, thu hồi) được ghi log bảo mật cấp tài khoản, giữ 12 tháng | NFR-05, điều tra sự cố |
 | BR-01-30 | Màn login hiển thị điều khoản và chính sách quyền riêng tư; ghi nhận phiên bản và thời điểm đồng ý khi tạo tài khoản | Nghị định 13/2023 (F02 §9) |
+| BR-01-31 | Email đăng nhập: chuẩn hoá chữ thường, bỏ khoảng trắng; **không** gộp dấu chấm hay phần `+tag` của Gmail (mỗi chuỗi là một tài khoản riêng, tránh nhầm chủ); ≤ 254 ký tự; tên miền có MX; chặn danh sách email dùng một lần (cập nhật hằng tuần) | Email dễ tạo hơn SĐT, cần chặn tài khoản ảo |
+| BR-01-32 | Hạn mức gửi mã email: 60 giây giữa 2 lần; 5 lần / email / giờ; 10 lần / email / ngày; 20 lần / IP / giờ; 10 lần / thiết bị / giờ; trần toàn hệ thống = 80% hạn mức miễn phí của nhà cung cấp trong ngày | Hạn mức miễn phí nhỏ (Resend khoảng 100/ngày): bot có thể khoá đăng nhập của mọi người |
+| BR-01-33 | Bắt CAPTCHA (Turnstile) khi: App Check lỗi, IP gửi ≥ 3 mã / giờ cho ≥ 3 email khác nhau, hoặc hệ thống đã dùng ≥ 50% hạn mức ngày | Chống email bombing và đốt quota |
+| BR-01-34 | Gửi email bằng job nền; Resend chính, Brevo dự phòng; chỉ chuyển nhà cung cấp khi lỗi mạng / timeout / 429 / 5xx / hết quota; luôn gửi lại **đúng mã đã sinh**; idempotency key = `challenge_id` | Không gửi mã khác nhau, không treo request |
+| BR-01-35 | Xác minh OTP email: mã 6 số CSPRNG, HMAC-SHA256 có pepper, hết hạn 5 phút, tối đa 5 lần thử (tăng `attempts` trước khi so), so sánh hằng-thời-gian, dùng 1 lần (UPDATE có điều kiện), mã mới huỷ mã cũ; 3 lần cạn lượt trong 24 giờ thì khoá email 30 phút | 6 số chỉ có 10⁶ khả năng |
+| BR-01-36 | Giám sát: cảnh báo khi dùng ≥ 70% hạn mức ngày, khi tỉ lệ gửi lỗi > 5% trong 15 phút, khi bounce > 2%; log không chứa mã OTP và chỉ có email đã che | Phát hiện tấn công và sự cố nhà cung cấp |
+| BR-01-37 | Phản hồi `otp/request` giống nhau cho email đã / chưa có tài khoản; nội dung email không chứa link đăng nhập; tài khoản demo cho App Review là một email cố định với mã cố định, chỉ chạy khi bật `review_mode` | Chống dò tài khoản, chống phishing, qua được review |
 
 ## 5. Trạng thái & luồng
 ### 5.1 Đăng nhập bằng OTP
@@ -400,6 +486,9 @@ Tất cả dưới `/api/v1`, JSON, lỗi dạng `{code, message, details}` kèm
 
 | Method | Endpoint | Quyền | Mô tả | Lỗi chính |
 |---|---|---|---|---|
+| POST | `/auth/otp/request` | Khách | **Email (UC-01-08):** body `{email, purpose, device, captcha_token?}`, header App Check; trả `{challenge_id, masked_email, expires_at, resend_after_s}`, luôn cùng dạng | `EMAIL_INVALID`, `EMAIL_DISPOSABLE`, `EMAIL_LOCKED`, `EMAIL_UNDELIVERABLE`, `OTP_RATE_LIMITED`, `CAPTCHA_REQUIRED`, `CLIENT_ATTESTATION_FAILED` |
+| GET | `/auth/otp/{challenge_id}/status` | Khách có `challenge_id` | Trạng thái gửi email: `queued`, `sent`, `delivery_failed` | `OTP_CHALLENGE_NOT_FOUND` |
+| POST | `/webhooks/email/{provider}` | Chữ ký Resend / Brevo | Bounce, complaint → chặn gửi 30 ngày | `WEBHOOK_SIGNATURE_INVALID` |
 | POST | `/auth/otp/request` | Khách | Tạo challenge, gửi OTP (`channel`, `purpose`) | `PHONE_INVALID`, `OTP_RATE_LIMITED`, `PHONE_LOCKED`, `CLIENT_ATTESTATION_FAILED`, `SMS_DELIVERY_FAILED` |
 | POST | `/auth/otp/resend` | Khách | Gửi lại mã mới qua `sms`/`zalo` | `OTP_RESEND_TOO_SOON`, `OTP_RATE_LIMITED`, `CHANNEL_UNAVAILABLE`, `OTP_CHALLENGE_NOT_FOUND` |
 | GET | `/auth/me` | Người chơi | Thông tin tài khoản của phiên hiện tại | `TOKEN_EXPIRED`, `SESSION_REVOKED` |
@@ -492,6 +581,21 @@ Chi tiết nội dung, deep link ở [F11 §8](F11-notifications-search.md#8-th�
 **UC-01-07 (P1)**
 - *Given* tài khoản chỉ còn danh tính SĐT, *When* gỡ SĐT, *Then* trả `LAST_IDENTITY`.
 - *Given* Google `sub` đã thuộc tài khoản khác có CLB, *When* liên kết, *Then* trả `IDENTITY_IN_USE`.
+
+**UC-01-08 (email OTP)**
+- *Given* email `kiet@gmail.com` chưa có tài khoản, *When* xin mã rồi nhập đúng trong 5 phút, *Then* tạo `users(email_verified_at)` + `user_identities(provider='email')`, `is_new_user=true`, `onboarding_step='profile'`.
+- *Given* email đã có tài khoản và email chưa có tài khoản, *When* xin mã, *Then* hai phản hồi giống hệt về dạng và mã HTTP.
+- *Given* vừa xin mã 30 giây trước, *When* xin lại, *Then* `OTP_RESEND_TOO_SOON` với `retry_after_s=30`; mã cũ vẫn dùng được.
+- *Given* đã nhập sai 4 lần, *When* nhập sai lần 5, *Then* `OTP_TOO_MANY_ATTEMPTS` và mã đúng nhập sau đó cũng bị từ chối.
+- *Given* mã gửi lúc 10:00:00, *When* nhập đúng lúc 10:05:01, *Then* `OTP_EXPIRED`.
+- *Given* hai request verify cùng mã đúng cùng lúc, *When* xử lý, *Then* đúng 1 request nhận token, request kia `OTP_INVALID`.
+- *Given* Resend trả 503, *When* worker gửi, *Then* gửi qua Brevo với **cùng mã**; *Given* Resend trả 422 (địa chỉ không nhận thư), *Then* không gọi Brevo, challenge `delivery_failed`.
+- *Given* IP đã xin mã cho 3 email khác nhau trong 1 giờ, *When* xin cho email thứ 4, *Then* `CAPTCHA_REQUIRED`.
+- *Given* hệ thống đã dùng 80% hạn mức ngày, *When* có yêu cầu mới, *Then* `OTP_RATE_LIMITED` và có cảnh báo quản trị.
+- *Given* tài khoản Google có email `kiet@gmail.com` đã xác minh, *When* đăng nhập bằng email OTP `kiet@gmail.com`, *Then* vào **cùng** tài khoản, có thêm danh tính `email`.
+- *Given* `k.iet+abc@gmail.com`, *When* đăng nhập, *Then* là tài khoản khác với `kiet@gmail.com` (không gộp alias).
+- *Given* Thủ quỹ không có SĐT, *When* duyệt chi, *Then* step-up gửi mã qua email và duyệt thành công sau khi nhập đúng.
+- *Given* log và hàng đợi sau một lần đăng nhập, *When* tìm chuỗi mã 6 số, *Then* không thấy ở đâu (trừ email đã gửi).
 
 ## 11. Câu hỏi mở
 1. **Họ tên ở bước 2:** prototype `profile-setup` không có trường "Họ và tên", trong khi đăng nhập bằng SĐT không có tên. Đề xuất thêm trường khi thiếu (BR-01-16). PO xác nhận?
