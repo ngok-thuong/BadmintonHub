@@ -10,6 +10,7 @@ from app.api.v1.endpoints import (
     fund_payments,
     health,
     invites,
+    matches,
     me,
     members,
     roles,
@@ -35,3 +36,5 @@ api_router.include_router(fund.router)
 api_router.include_router(fund_payments.router)
 api_router.include_router(fund_expense.router)
 api_router.include_router(fund_debt.router)
+# Sprint 5: matches, live scoring, Elo, leaderboard (F06)
+api_router.include_router(matches.router)

@@ -1,13 +1,13 @@
 # Danh mục API (sinh tự động)
 
 > **Không sửa tay.** File này được sinh từ mục `## 7. API` của `docs/spec/features/F*.md` bằng `python3 docs/backend/tools/gen_api_catalog.py`.
-> Tổng **195 endpoint** (đã bỏ trùng), tất cả nằm dưới tiền tố `/api/v1`. Quy ước chung xem [API-CONVENTIONS.md](API-CONVENTIONS.md).
+> Tổng **196 endpoint** (đã bỏ trùng), tất cả nằm dưới tiền tố `/api/v1`. Quy ước chung xem [API-CONVENTIONS.md](API-CONVENTIONS.md).
 
 | Nhóm | Số endpoint |
 |---|---|
 | `/clubs` | 45 |
 | `/me` | 29 |
-| `/sessions` | 22 |
+| `/sessions` | 23 |
 | `/funds` | 14 |
 | `/auth` | 11 |
 | `/matches` | 10 |
@@ -232,7 +232,7 @@
 | F06 | `GET` | `/matches/{id}` | Thành viên | Snapshot trạng thái, `last_seq`, xác nhận | — |
 | F06 | `GET` | `/matches/{id}/confirm-qr` | Người ghi điểm | Token QR xác nhận (5 phút) | — |
 | F06 | `POST` | `/matches/{id}/confirmations` | `match.confirm` (người trong đội) | Xác nhận hoặc khiếu nại | `NOT_PARTICIPANT`, `ALREADY_CONFIRMED`, `CONFIRM_QR_INVALID`, `MATCH_NOT_FINISHED`, `DISPUTE_WINDOW_CLOSED` |
-| F06 | `POST` | `/matches/{id}/events` | Người ghi điểm | Gửi 1..200 sự kiện (`point`, `undo`, `serve_change`, `pause`, `resume`) | `NOT_SCORER`, `SCORER_CONFLICT`, `SEQ_GAP`, `SEQ_CONFLICT`, `SCORE_STATE_MISMATCH`, `MATCH_FINISHED`, `NOTHING_TO_UNDO` |
+| F06 | `POST` | `/matches/{id}/events` | Người ghi điểm | Gửi 1..200 sự kiện (`point`, `undo`, `serve_change`, `pause`, `resume`) | `NOT_SCORER`, `SCORER_CONFLICT`, `SEQ_GAP`, `SEQ_CONFLICT`, `SCORE_STATE_MISMATCH`, `MATCH_FINISHED`, `NOTHING_TO_UNDO`, `MATCH_PAUSED`, `MATCH_NOT_STARTED` |
 | F06 | `GET` | `/matches/{id}/events?after_seq=` | Thành viên | Lấy bù sự kiện | — |
 | F06 | `POST` | `/matches/{id}/resolve` | `match.score` | Xử lý khiếu nại | `INVALID_GAME_SCORE`, `SELF_RESOLVE_FORBIDDEN` |
 | F06 | `POST` | `/matches/{id}/scorer` | Người ghi điểm hoặc BCM | Chuyển khoá ghi điểm | — |
@@ -352,6 +352,7 @@
 | F05 | `POST` | `/sessions/{id}/finish` | `session.update` | Kết thúc buổi sớm | `SESSION_NOT_ONGOING` |
 | F10 | `GET` | `/sessions/{id}/invite?date=` | `session.invite` | Mã đang hoạt động của buổi (tự tạo nếu chưa có), kèm thống kê tóm tắt | `PERMISSION_DENIED`, `INVITE_EXPIRED` |
 | F10 | `POST` | `/sessions/{id}/invites` | `session.invite` | Tạo mã cho buổi hoặc cho một ngày của buổi lặp lại | `PLAN_FEATURE_REQUIRED`, `VALIDATION_ERROR` |
+| F06 | `GET` | `/sessions/{id}/matches` | Thành viên | Danh sách trận của buổi (đang đấu, chờ sân, đã xong) | — |
 | F06 | `POST` | `/sessions/{id}/matches` | `match.create` | Tạo trận | `PLAYER_NOT_CHECKED_IN`, `PLAYER_BUSY`, `EVENT_TYPE_MISMATCH`, `COURT_BUSY`, `PLAYER_NOT_RANKED_ELIGIBLE` |
 | F06 | `POST` | `/sessions/{id}/matches/results` | `match.score` | Nhập kết quả đã đấu | `INVALID_GAME_SCORE`, `INVALID_MATCH_SCORE` |
 | F06 | `POST` | `/sessions/{id}/pairing/suggest` | `match.create` | Gợi ý đội hình cân bằng (§3.1) | `NOT_ENOUGH_PLAYERS` |

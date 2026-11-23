@@ -50,9 +50,9 @@
 - [ ] *Còn:* media (biên lai đang lưu id), thông báo push (đang phát outbox event), realtime kênh `club:{id}:fund`, xuất báo cáo (P1, Pro), D-01 chưa chốt nên chưa chặn theo gói.
 
 ## Sprint 5: Trận đấu & Elo (F06)
-- [ ] Migration 0010. Viết `ScoringEngine` dạng logic thuần, có test đủ luật BWF (deuce, chạm 30, đổi sân, undo).
-- [ ] Gợi ý ghép cặp; tạo trận; ghi điểm (REST theo lô, có `client_event_id`); khoá ghi điểm; realtime kênh `match:{id}`.
-- [ ] Xác nhận và khiếu nại; tự xác nhận khi quá hạn; tính Elo idempotent; huỷ trận thì đảo Elo; bảng xếp hạng.
+- [x] Migration 0013 (5 bảng trận, FK `rating_events.match_id`). `ScoringEngine` logic thuần, test đủ luật BWF §3.2 (deuce, chạm 30, đổi sân sau game và ở 11 game quyết định, nghỉ 60/120 giây, xoay ô giao đôi, undo qua ranh giới game) + property test (hypothesis).
+- [x] Băng ghế chờ + `waited_turns`; gợi ý ghép cặp (cân bằng / bốc thăm, seed tái lập); xem trước Elo; tạo trận (kể cả lưu đội hình chờ); bắt đầu; ghi điểm REST theo lô (`client_event_id`, `seq`, server replay engine); khoá ghi điểm theo thiết bị + chuyển khoá; nhập kết quả đã đấu. *Chưa:* realtime kênh `match:{id}` / SSE (đang phát outbox `match.score_updated`), link livescore công khai (P1).
+- [x] Xác nhận tap/QR, khiếu nại, BCM xử lý (giữ / sửa điểm / huỷ); job `match_auto_confirm`; tính Elo idempotent (CANON +18/−14); huỷ trận đã xác nhận (step-up, 7 ngày) thì đảo Elo; chỉnh Elo tay (UC-06-07); BXH tháng / mùa / tất cả. *Chưa:* cache 15 phút và mũi tên ▲▼ (cần `leaderboard_snapshots`, P1), thông báo push (Sprint 6).
 
 ## Sprint 6: Thông báo & hoàn thiện MVP (F11 thông báo)
 - [ ] Migration 0012. Ánh xạ sự kiện sang thông báo (các loại thuộc P0 trong F11); gửi qua FCM; giờ yên lặng; thực hiện hành động trong thông báo.

@@ -1146,6 +1146,85 @@
         "title": "BankTransactionOut",
         "type": "object"
       },
+      "BenchPlayerOut": {
+        "properties": {
+          "avatar_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avatar Key"
+          },
+          "display_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name"
+          },
+          "fits": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fits"
+          },
+          "gender": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gender"
+          },
+          "provisional": {
+            "default": false,
+            "title": "Provisional",
+            "type": "boolean"
+          },
+          "rating": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rating"
+          },
+          "user_id": {
+            "format": "uuid",
+            "title": "User Id",
+            "type": "string"
+          },
+          "waited_turns": {
+            "default": 0,
+            "title": "Waited Turns",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "user_id"
+        ],
+        "title": "BenchPlayerOut",
+        "type": "object"
+      },
       "BeneficiaryIn": {
         "properties": {
           "account_no": {
@@ -2524,6 +2603,153 @@
         "title": "ClubPublicOut",
         "type": "object"
       },
+      "ConfirmIn": {
+        "properties": {
+          "decision": {
+            "default": "confirm",
+            "enum": [
+              "confirm",
+              "dispute"
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "method": {
+            "default": "tap",
+            "enum": [
+              "tap",
+              "qr"
+            ],
+            "title": "Method",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "qr_token": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Qr Token"
+          },
+          "team": {
+            "enum": [
+              "A",
+              "B"
+            ],
+            "title": "Team",
+            "type": "string"
+          }
+        },
+        "required": [
+          "team"
+        ],
+        "title": "ConfirmIn",
+        "type": "object"
+      },
+      "ConfirmQrOut": {
+        "properties": {
+          "expires_at": {
+            "format": "date-time",
+            "title": "Expires At",
+            "type": "string"
+          },
+          "token": {
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token",
+          "expires_at"
+        ],
+        "title": "ConfirmQrOut",
+        "type": "object"
+      },
+      "ConfirmationOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "decision": {
+            "enum": [
+              "confirm",
+              "dispute"
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "display_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name"
+          },
+          "method": {
+            "enum": [
+              "tap",
+              "qr"
+            ],
+            "title": "Method",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "team": {
+            "enum": [
+              "A",
+              "B"
+            ],
+            "title": "Team",
+            "type": "string"
+          },
+          "user_id": {
+            "format": "uuid",
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "team",
+          "user_id",
+          "method",
+          "decision",
+          "created_at"
+        ],
+        "title": "ConfirmationOut",
+        "type": "object"
+      },
       "CountAmountOut": {
         "properties": {
           "amount": {
@@ -2942,6 +3168,143 @@
           "total"
         ],
         "title": "DuesProgressOut",
+        "type": "object"
+      },
+      "EloPreviewOut": {
+        "description": "UC-06-01 step 5 / UC-06-04 step 1: team sums / averages, E_A and the Δ either way.",
+        "properties": {
+          "avg_a": {
+            "title": "Avg A",
+            "type": "number"
+          },
+          "avg_b": {
+            "title": "Avg B",
+            "type": "number"
+          },
+          "delta_if_a_wins": {
+            "title": "Delta If A Wins",
+            "type": "integer"
+          },
+          "delta_if_b_wins": {
+            "title": "Delta If B Wins",
+            "type": "integer"
+          },
+          "diff": {
+            "title": "Diff",
+            "type": "integer"
+          },
+          "expected_a": {
+            "title": "Expected A",
+            "type": "number"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "sum_a": {
+            "title": "Sum A",
+            "type": "integer"
+          },
+          "sum_b": {
+            "title": "Sum B",
+            "type": "integer"
+          },
+          "win_pct_a": {
+            "title": "Win Pct A",
+            "type": "integer"
+          },
+          "win_pct_b": {
+            "title": "Win Pct B",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "sum_a",
+          "sum_b",
+          "avg_a",
+          "avg_b",
+          "diff",
+          "expected_a",
+          "win_pct_a",
+          "win_pct_b",
+          "delta_if_a_wins",
+          "delta_if_b_wins",
+          "label"
+        ],
+        "title": "EloPreviewOut",
+        "type": "object"
+      },
+      "EventsAckOut": {
+        "properties": {
+          "accepted": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Accepted",
+            "type": "array"
+          },
+          "duplicates": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Duplicates",
+            "type": "array"
+          },
+          "last_seq": {
+            "title": "Last Seq",
+            "type": "integer"
+          },
+          "rejected": {
+            "items": {
+              "$ref": "#/components/schemas/RejectedEventOut"
+            },
+            "title": "Rejected",
+            "type": "array"
+          },
+          "state": {
+            "$ref": "#/components/schemas/LiveStateOut"
+          },
+          "status": {
+            "enum": [
+              "scheduled",
+              "live",
+              "paused",
+              "finished",
+              "confirmed",
+              "disputed",
+              "void"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accepted",
+          "duplicates",
+          "rejected",
+          "last_seq",
+          "status",
+          "state"
+        ],
+        "title": "EventsAckOut",
+        "type": "object"
+      },
+      "EventsIn": {
+        "properties": {
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/ScoreEventIn"
+            },
+            "maxItems": 200,
+            "minItems": 1,
+            "title": "Events",
+            "type": "array"
+          }
+        },
+        "required": [
+          "events"
+        ],
+        "title": "EventsIn",
         "type": "object"
       },
       "ExpenseCreateIn": {
@@ -3980,6 +4343,60 @@
           "categories"
         ],
         "title": "FundSummaryOut",
+        "type": "object"
+      },
+      "GameIn": {
+        "properties": {
+          "a": {
+            "maximum": 99.0,
+            "minimum": 0.0,
+            "title": "A",
+            "type": "integer"
+          },
+          "b": {
+            "maximum": 99.0,
+            "minimum": 0.0,
+            "title": "B",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "a",
+          "b"
+        ],
+        "title": "GameIn",
+        "type": "object"
+      },
+      "GameOut": {
+        "properties": {
+          "a": {
+            "title": "A",
+            "type": "integer"
+          },
+          "b": {
+            "title": "B",
+            "type": "integer"
+          },
+          "no": {
+            "title": "No",
+            "type": "integer"
+          },
+          "w": {
+            "enum": [
+              "A",
+              "B"
+            ],
+            "title": "W",
+            "type": "string"
+          }
+        },
+        "required": [
+          "no",
+          "a",
+          "b",
+          "w"
+        ],
+        "title": "GameOut",
         "type": "object"
       },
       "GraceBriefOut": {
@@ -5606,6 +6023,264 @@
         "title": "JournalEntryOut",
         "type": "object"
       },
+      "LeaderboardMeOut": {
+        "properties": {
+          "next_tier_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Tier Name"
+          },
+          "provisional": {
+            "title": "Provisional",
+            "type": "boolean"
+          },
+          "provisional_left": {
+            "title": "Provisional Left",
+            "type": "integer"
+          },
+          "rank": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rank"
+          },
+          "rating": {
+            "title": "Rating",
+            "type": "integer"
+          },
+          "row": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LeaderboardRowOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tier_name": {
+            "title": "Tier Name",
+            "type": "string"
+          },
+          "to_next_tier": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "To Next Tier"
+          }
+        },
+        "required": [
+          "rank",
+          "provisional",
+          "provisional_left",
+          "row",
+          "rating",
+          "tier_name",
+          "next_tier_name",
+          "to_next_tier"
+        ],
+        "title": "LeaderboardMeOut",
+        "type": "object"
+      },
+      "LeaderboardOut": {
+        "properties": {
+          "club_id": {
+            "format": "uuid",
+            "title": "Club Id",
+            "type": "string"
+          },
+          "generated_at": {
+            "format": "date-time",
+            "title": "Generated At",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/LeaderboardRowOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "me": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LeaderboardMeOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          },
+          "period": {
+            "enum": [
+              "month",
+              "season",
+              "all"
+            ],
+            "title": "Period",
+            "type": "string"
+          },
+          "period_key": {
+            "title": "Period Key",
+            "type": "string"
+          },
+          "season_id": {
+            "format": "uuid",
+            "title": "Season Id",
+            "type": "string"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "club_id",
+          "period",
+          "period_key",
+          "season_id",
+          "items",
+          "next_cursor",
+          "total",
+          "me",
+          "generated_at"
+        ],
+        "title": "LeaderboardOut",
+        "type": "object"
+      },
+      "LeaderboardRowOut": {
+        "properties": {
+          "avatar_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avatar Key"
+          },
+          "delta": {
+            "title": "Delta",
+            "type": "integer"
+          },
+          "display_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name"
+          },
+          "games": {
+            "title": "Games",
+            "type": "integer"
+          },
+          "losses": {
+            "title": "Losses",
+            "type": "integer"
+          },
+          "rank": {
+            "title": "Rank",
+            "type": "integer"
+          },
+          "rank_change": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rank Change"
+          },
+          "rating": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rating"
+          },
+          "rating_hidden": {
+            "title": "Rating Hidden",
+            "type": "boolean"
+          },
+          "tier_code": {
+            "title": "Tier Code",
+            "type": "string"
+          },
+          "tier_name": {
+            "title": "Tier Name",
+            "type": "string"
+          },
+          "user_id": {
+            "format": "uuid",
+            "title": "User Id",
+            "type": "string"
+          },
+          "win_pct": {
+            "title": "Win Pct",
+            "type": "integer"
+          },
+          "wins": {
+            "title": "Wins",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rank",
+          "user_id",
+          "display_name",
+          "avatar_key",
+          "rating",
+          "rating_hidden",
+          "tier_code",
+          "tier_name",
+          "games",
+          "wins",
+          "losses",
+          "win_pct",
+          "delta"
+        ],
+        "title": "LeaderboardRowOut",
+        "type": "object"
+      },
       "LedgerRowOut": {
         "properties": {
           "amount": {
@@ -5886,6 +6561,112 @@
         "title": "LinkIdentityIn",
         "type": "object"
       },
+      "LiveStateOut": {
+        "properties": {
+          "a_on_left": {
+            "title": "A On Left",
+            "type": "boolean"
+          },
+          "break_seconds": {
+            "title": "Break Seconds",
+            "type": "integer"
+          },
+          "can_undo": {
+            "title": "Can Undo",
+            "type": "boolean"
+          },
+          "game_no": {
+            "title": "Game No",
+            "type": "integer"
+          },
+          "games": {
+            "items": {
+              "$ref": "#/components/schemas/GameOut"
+            },
+            "title": "Games",
+            "type": "array"
+          },
+          "games_won_a": {
+            "title": "Games Won A",
+            "type": "integer"
+          },
+          "games_won_b": {
+            "title": "Games Won B",
+            "type": "integer"
+          },
+          "paused": {
+            "title": "Paused",
+            "type": "boolean"
+          },
+          "phase": {
+            "title": "Phase",
+            "type": "string"
+          },
+          "receiver_position": {
+            "title": "Receiver Position",
+            "type": "integer"
+          },
+          "score_a": {
+            "title": "Score A",
+            "type": "integer"
+          },
+          "score_b": {
+            "title": "Score B",
+            "type": "integer"
+          },
+          "server_position": {
+            "title": "Server Position",
+            "type": "integer"
+          },
+          "server_side": {
+            "enum": [
+              "left",
+              "right"
+            ],
+            "title": "Server Side",
+            "type": "string"
+          },
+          "server_team": {
+            "enum": [
+              "A",
+              "B"
+            ],
+            "title": "Server Team",
+            "type": "string"
+          },
+          "undo_target_seq": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Undo Target Seq"
+          }
+        },
+        "required": [
+          "game_no",
+          "score_a",
+          "score_b",
+          "server_team",
+          "server_side",
+          "server_position",
+          "receiver_position",
+          "games",
+          "games_won_a",
+          "games_won_b",
+          "phase",
+          "paused",
+          "a_on_left",
+          "break_seconds",
+          "can_undo",
+          "undo_target_seq"
+        ],
+        "title": "LiveStateOut",
+        "type": "object"
+      },
       "LoginRequest": {
         "properties": {
           "device": {
@@ -6091,6 +6872,524 @@
           }
         },
         "title": "MarkPaidIn",
+        "type": "object"
+      },
+      "MatchCreate": {
+        "properties": {
+          "best_of": {
+            "default": 3,
+            "enum": [
+              1,
+              3
+            ],
+            "title": "Best Of",
+            "type": "integer"
+          },
+          "court_label": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Court Label"
+          },
+          "event_type": {
+            "enum": [
+              "MS",
+              "WS",
+              "MD",
+              "WD",
+              "XD"
+            ],
+            "title": "Event Type",
+            "type": "string"
+          },
+          "is_ranked": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Ranked"
+          },
+          "point_cap": {
+            "anyOf": [
+              {
+                "maximum": 30.0,
+                "minimum": 11.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Point Cap"
+          },
+          "points_to_win": {
+            "default": 21,
+            "enum": [
+              11,
+              15,
+              21
+            ],
+            "title": "Points To Win",
+            "type": "integer"
+          },
+          "queue": {
+            "default": false,
+            "title": "Queue",
+            "type": "boolean"
+          },
+          "scorer_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scorer Id"
+          },
+          "team_a": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 2,
+            "minItems": 1,
+            "title": "Team A",
+            "type": "array"
+          },
+          "team_b": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 2,
+            "minItems": 1,
+            "title": "Team B",
+            "type": "array"
+          }
+        },
+        "required": [
+          "event_type",
+          "team_a",
+          "team_b"
+        ],
+        "title": "MatchCreate",
+        "type": "object"
+      },
+      "MatchOut": {
+        "properties": {
+          "best_of": {
+            "title": "Best Of",
+            "type": "integer"
+          },
+          "club_id": {
+            "format": "uuid",
+            "title": "Club Id",
+            "type": "string"
+          },
+          "confirm_deadline_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirm Deadline At"
+          },
+          "confirmations": {
+            "items": {
+              "$ref": "#/components/schemas/ConfirmationOut"
+            },
+            "title": "Confirmations",
+            "type": "array"
+          },
+          "confirmed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirmed At"
+          },
+          "court_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Court Label"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "format": "uuid",
+            "title": "Created By",
+            "type": "string"
+          },
+          "end_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Reason"
+          },
+          "ended_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended At"
+          },
+          "event_type": {
+            "enum": [
+              "MS",
+              "WS",
+              "MD",
+              "WD",
+              "XD"
+            ],
+            "title": "Event Type",
+            "type": "string"
+          },
+          "expected_a": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected A"
+          },
+          "games": {
+            "items": {
+              "$ref": "#/components/schemas/GameOut"
+            },
+            "title": "Games",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_ranked": {
+            "title": "Is Ranked",
+            "type": "boolean"
+          },
+          "k_factor": {
+            "title": "K Factor",
+            "type": "integer"
+          },
+          "last_seq": {
+            "title": "Last Seq",
+            "type": "integer"
+          },
+          "participants": {
+            "items": {
+              "$ref": "#/components/schemas/ParticipantOut"
+            },
+            "title": "Participants",
+            "type": "array"
+          },
+          "point_cap": {
+            "title": "Point Cap",
+            "type": "integer"
+          },
+          "points_to_win": {
+            "title": "Points To Win",
+            "type": "integer"
+          },
+          "preview": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EloPreviewOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "scorer_id": {
+            "format": "uuid",
+            "title": "Scorer Id",
+            "type": "string"
+          },
+          "scorer_locked": {
+            "title": "Scorer Locked",
+            "type": "boolean"
+          },
+          "session_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Session Id"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "state": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LiveStateOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "enum": [
+              "scheduled",
+              "live",
+              "paused",
+              "finished",
+              "confirmed",
+              "disputed",
+              "void"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "void_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Void Reason"
+          },
+          "winner_team": {
+            "anyOf": [
+              {
+                "enum": [
+                  "A",
+                  "B"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Winner Team"
+          }
+        },
+        "required": [
+          "id",
+          "session_id",
+          "club_id",
+          "event_type",
+          "is_ranked",
+          "best_of",
+          "points_to_win",
+          "point_cap",
+          "court_label",
+          "scorer_id",
+          "scorer_locked",
+          "status",
+          "winner_team",
+          "started_at",
+          "ended_at",
+          "k_factor",
+          "expected_a",
+          "end_reason",
+          "confirm_deadline_at",
+          "confirmed_at",
+          "void_reason",
+          "last_seq",
+          "created_by",
+          "created_at",
+          "participants",
+          "games"
+        ],
+        "title": "MatchOut",
+        "type": "object"
+      },
+      "MatchResultCreate": {
+        "properties": {
+          "best_of": {
+            "default": 3,
+            "enum": [
+              1,
+              3
+            ],
+            "title": "Best Of",
+            "type": "integer"
+          },
+          "court_label": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Court Label"
+          },
+          "ended_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended At"
+          },
+          "event_type": {
+            "enum": [
+              "MS",
+              "WS",
+              "MD",
+              "WD",
+              "XD"
+            ],
+            "title": "Event Type",
+            "type": "string"
+          },
+          "games": {
+            "items": {
+              "$ref": "#/components/schemas/GameIn"
+            },
+            "maxItems": 5,
+            "minItems": 1,
+            "title": "Games",
+            "type": "array"
+          },
+          "is_ranked": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Ranked"
+          },
+          "point_cap": {
+            "anyOf": [
+              {
+                "maximum": 30.0,
+                "minimum": 11.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Point Cap"
+          },
+          "points_to_win": {
+            "default": 21,
+            "enum": [
+              11,
+              15,
+              21
+            ],
+            "title": "Points To Win",
+            "type": "integer"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "team_a": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 2,
+            "minItems": 1,
+            "title": "Team A",
+            "type": "array"
+          },
+          "team_b": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 2,
+            "minItems": 1,
+            "title": "Team B",
+            "type": "array"
+          }
+        },
+        "required": [
+          "event_type",
+          "team_a",
+          "team_b",
+          "games"
+        ],
+        "title": "MatchResultCreate",
         "type": "object"
       },
       "MeInvite": {
@@ -7495,6 +8794,110 @@
         "title": "Page[VenueOut]",
         "type": "object"
       },
+      "ParticipantOut": {
+        "properties": {
+          "avatar_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avatar Key"
+          },
+          "delta": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delta"
+          },
+          "display_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name"
+          },
+          "gender": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gender"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          },
+          "provisional": {
+            "default": false,
+            "title": "Provisional",
+            "type": "boolean"
+          },
+          "rating": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rating"
+          },
+          "rating_after": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rating After"
+          },
+          "rating_before": {
+            "title": "Rating Before",
+            "type": "integer"
+          },
+          "team": {
+            "enum": [
+              "A",
+              "B"
+            ],
+            "title": "Team",
+            "type": "string"
+          },
+          "user_id": {
+            "format": "uuid",
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id",
+          "team",
+          "position",
+          "rating_before"
+        ],
+        "title": "ParticipantOut",
+        "type": "object"
+      },
       "PaymentIntentIn": {
         "properties": {
           "allocations": {
@@ -8251,6 +9654,77 @@
         "title": "ProofIn",
         "type": "object"
       },
+      "RatingAdjustIn": {
+        "properties": {
+          "delta": {
+            "maximum": 1000.0,
+            "minimum": -1000.0,
+            "title": "Delta",
+            "type": "integer"
+          },
+          "note": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "delta"
+        ],
+        "title": "RatingAdjustIn",
+        "type": "object"
+      },
+      "RatingAdjustOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "delta": {
+            "title": "Delta",
+            "type": "integer"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "rating_after": {
+            "title": "Rating After",
+            "type": "integer"
+          },
+          "rating_before": {
+            "title": "Rating Before",
+            "type": "integer"
+          },
+          "tier_after": {
+            "title": "Tier After",
+            "type": "string"
+          },
+          "tier_before": {
+            "title": "Tier Before",
+            "type": "string"
+          },
+          "user_id": {
+            "format": "uuid",
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id",
+          "rating_before",
+          "rating_after",
+          "delta",
+          "note",
+          "tier_before",
+          "tier_after",
+          "created_at"
+        ],
+        "title": "RatingAdjustOut",
+        "type": "object"
+      },
       "RatingOut": {
         "properties": {
           "games_played": {
@@ -8339,6 +9813,43 @@
           "to_next_tier"
         ],
         "title": "RatingOut",
+        "type": "object"
+      },
+      "RatingPreviewIn": {
+        "properties": {
+          "k_factor": {
+            "default": 32,
+            "maximum": 64.0,
+            "minimum": 1.0,
+            "title": "K Factor",
+            "type": "integer"
+          },
+          "team_a": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 2,
+            "minItems": 1,
+            "title": "Team A",
+            "type": "array"
+          },
+          "team_b": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 2,
+            "minItems": 1,
+            "title": "Team B",
+            "type": "array"
+          }
+        },
+        "required": [
+          "team_a",
+          "team_b"
+        ],
+        "title": "RatingPreviewIn",
         "type": "object"
       },
       "ReceiptOut": {
@@ -8803,6 +10314,29 @@
         "title": "RegistrationRemoveIn",
         "type": "object"
       },
+      "RejectedEventOut": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "seq": {
+            "title": "Seq",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "seq",
+          "code",
+          "message"
+        ],
+        "title": "RejectedEventOut",
+        "type": "object"
+      },
       "RemindIn": {
         "properties": {
           "user_ids": {
@@ -8888,6 +10422,47 @@
           "reason"
         ],
         "title": "RemoveMemberIn",
+        "type": "object"
+      },
+      "ResolveIn": {
+        "properties": {
+          "action": {
+            "enum": [
+              "keep",
+              "edit",
+              "void"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "games": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/GameIn"
+                },
+                "maxItems": 5,
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Games"
+          },
+          "note": {
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "action",
+          "note"
+        ],
+        "title": "ResolveIn",
         "type": "object"
       },
       "ReverseIn": {
@@ -9137,6 +10712,267 @@
           }
         },
         "title": "SchedulesPut",
+        "type": "object"
+      },
+      "ScoreEventIn": {
+        "properties": {
+          "client_event_id": {
+            "format": "uuid",
+            "title": "Client Event Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "point",
+              "undo",
+              "serve_change",
+              "pause",
+              "resume"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "occurred_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Occurred At"
+          },
+          "reverts_seq": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reverts Seq"
+          },
+          "score_a_after": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score A After"
+          },
+          "score_b_after": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score B After"
+          },
+          "seq": {
+            "minimum": 1.0,
+            "title": "Seq",
+            "type": "integer"
+          },
+          "server_side": {
+            "anyOf": [
+              {
+                "enum": [
+                  "right",
+                  "left"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Server Side"
+          },
+          "server_team": {
+            "anyOf": [
+              {
+                "enum": [
+                  "A",
+                  "B"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Server Team"
+          },
+          "team": {
+            "anyOf": [
+              {
+                "enum": [
+                  "A",
+                  "B"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Team"
+          }
+        },
+        "required": [
+          "client_event_id",
+          "seq",
+          "kind"
+        ],
+        "title": "ScoreEventIn",
+        "type": "object"
+      },
+      "ScoreEventOut": {
+        "properties": {
+          "client_event_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Event Id"
+          },
+          "game_no": {
+            "title": "Game No",
+            "type": "integer"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "occurred_at": {
+            "format": "date-time",
+            "title": "Occurred At",
+            "type": "string"
+          },
+          "received_at": {
+            "format": "date-time",
+            "title": "Received At",
+            "type": "string"
+          },
+          "reverts_seq": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reverts Seq"
+          },
+          "score_a_after": {
+            "title": "Score A After",
+            "type": "integer"
+          },
+          "score_b_after": {
+            "title": "Score B After",
+            "type": "integer"
+          },
+          "seq": {
+            "title": "Seq",
+            "type": "integer"
+          },
+          "server_side": {
+            "anyOf": [
+              {
+                "enum": [
+                  "right",
+                  "left"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Server Side"
+          },
+          "server_team": {
+            "anyOf": [
+              {
+                "enum": [
+                  "A",
+                  "B"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Server Team"
+          },
+          "team": {
+            "anyOf": [
+              {
+                "enum": [
+                  "A",
+                  "B"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Team"
+          }
+        },
+        "required": [
+          "seq",
+          "game_no",
+          "kind",
+          "team",
+          "score_a_after",
+          "score_b_after",
+          "server_team",
+          "server_side",
+          "client_event_id",
+          "reverts_seq",
+          "occurred_at",
+          "received_at"
+        ],
+        "title": "ScoreEventOut",
+        "type": "object"
+      },
+      "ScorerIn": {
+        "properties": {
+          "user_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Id"
+          }
+        },
+        "title": "ScorerIn",
         "type": "object"
       },
       "SeasonOut": {
@@ -11121,6 +12957,105 @@
         "title": "StepUpTokenOut",
         "type": "object"
       },
+      "SuggestIn": {
+        "properties": {
+          "event_type": {
+            "enum": [
+              "MS",
+              "WS",
+              "MD",
+              "WD",
+              "XD"
+            ],
+            "title": "Event Type",
+            "type": "string"
+          },
+          "locked": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 4,
+            "title": "Locked",
+            "type": "array"
+          },
+          "mode": {
+            "default": "balanced",
+            "enum": [
+              "balanced",
+              "random"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "seed": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seed"
+          }
+        },
+        "required": [
+          "event_type"
+        ],
+        "title": "SuggestIn",
+        "type": "object"
+      },
+      "SuggestOut": {
+        "properties": {
+          "event_type": {
+            "enum": [
+              "MS",
+              "WS",
+              "MD",
+              "WD",
+              "XD"
+            ],
+            "title": "Event Type",
+            "type": "string"
+          },
+          "mode": {
+            "title": "Mode",
+            "type": "string"
+          },
+          "preview": {
+            "$ref": "#/components/schemas/EloPreviewOut"
+          },
+          "seed": {
+            "title": "Seed",
+            "type": "integer"
+          },
+          "team_a": {
+            "items": {
+              "$ref": "#/components/schemas/BenchPlayerOut"
+            },
+            "title": "Team A",
+            "type": "array"
+          },
+          "team_b": {
+            "items": {
+              "$ref": "#/components/schemas/BenchPlayerOut"
+            },
+            "title": "Team B",
+            "type": "array"
+          }
+        },
+        "required": [
+          "event_type",
+          "mode",
+          "seed",
+          "team_a",
+          "team_b",
+          "preview"
+        ],
+        "title": "SuggestOut",
+        "type": "object"
+      },
       "TierOut": {
         "properties": {
           "code": {
@@ -11677,6 +13612,21 @@
           "court_count"
         ],
         "title": "VenueOut",
+        "type": "object"
+      },
+      "VoidIn": {
+        "properties": {
+          "reason": {
+            "maxLength": 300,
+            "minLength": 3,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "VoidIn",
         "type": "object"
       },
       "WaiveIn": {
@@ -14172,6 +16122,98 @@
         ]
       }
     },
+    "/api/v1/clubs/{club_id}/leaderboard": {
+      "get": {
+        "operationId": "leaderboard_api_v1_clubs__club_id__leaderboard_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "club_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Club Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "period",
+            "required": false,
+            "schema": {
+              "default": "month",
+              "enum": [
+                "month",
+                "season",
+                "all"
+              ],
+              "title": "Period",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 512,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeaderboardOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Leaderboard",
+        "tags": [
+          "matches"
+        ]
+      }
+    },
     "/api/v1/clubs/{club_id}/members": {
       "get": {
         "operationId": "list_members_api_v1_clubs__club_id__members_get",
@@ -14757,6 +16799,108 @@
         "summary": "Remove Member",
         "tags": [
           "members"
+        ]
+      }
+    },
+    "/api/v1/clubs/{club_id}/members/{user_id}/rating-adjustments": {
+      "post": {
+        "operationId": "adjust_rating_api_v1_clubs__club_id__members__user_id__rating_adjustments_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "club_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Club Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "User Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Step-Up-Token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 128,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Step-Up-Token"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-installation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Installation-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RatingAdjustIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RatingAdjustOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Adjust Rating",
+        "tags": [
+          "matches"
         ]
       }
     },
@@ -17363,6 +19507,554 @@
         ]
       }
     },
+    "/api/v1/matches/{match_id}": {
+      "get": {
+        "operationId": "get_match_api_v1_matches__match_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "match_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Match Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Match",
+        "tags": [
+          "matches"
+        ]
+      }
+    },
+    "/api/v1/matches/{match_id}/confirm-qr": {
+      "get": {
+        "operationId": "confirm_qr_api_v1_matches__match_id__confirm_qr_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "match_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Match Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfirmQrOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Confirm Qr",
+        "tags": [
+          "matches"
+        ]
+      }
+    },
+    "/api/v1/matches/{match_id}/confirmations": {
+      "post": {
+        "operationId": "confirm_api_v1_matches__match_id__confirmations_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "match_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Match Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Confirm",
+        "tags": [
+          "matches"
+        ]
+      }
+    },
+    "/api/v1/matches/{match_id}/events": {
+      "get": {
+        "operationId": "list_events_api_v1_matches__match_id__events_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "match_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Match Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "after_seq",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "After Seq",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 500,
+              "maximum": 1000,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ScoreEventOut"
+                  },
+                  "title": "Response List Events Api V1 Matches  Match Id  Events Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Events",
+        "tags": [
+          "matches"
+        ]
+      },
+      "post": {
+        "operationId": "post_events_api_v1_matches__match_id__events_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "match_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Match Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EventsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventsAckOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Post Events",
+        "tags": [
+          "matches"
+        ]
+      }
+    },
+    "/api/v1/matches/{match_id}/resolve": {
+      "post": {
+        "operationId": "resolve_api_v1_matches__match_id__resolve_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "match_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Match Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResolveIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Resolve",
+        "tags": [
+          "matches"
+        ]
+      }
+    },
+    "/api/v1/matches/{match_id}/scorer": {
+      "post": {
+        "operationId": "transfer_scorer_api_v1_matches__match_id__scorer_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "match_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Match Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/ScorerIn"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Transfer Scorer",
+        "tags": [
+          "matches"
+        ]
+      }
+    },
+    "/api/v1/matches/{match_id}/start": {
+      "post": {
+        "operationId": "start_match_api_v1_matches__match_id__start_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "match_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Match Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Start Match",
+        "tags": [
+          "matches"
+        ]
+      }
+    },
+    "/api/v1/matches/{match_id}/void": {
+      "post": {
+        "operationId": "void_match_api_v1_matches__match_id__void_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "match_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Match Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Step-Up-Token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 128,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Step-Up-Token"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-installation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Installation-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VoidIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Void Match",
+        "tags": [
+          "matches"
+        ]
+      }
+    },
     "/api/v1/me": {
       "delete": {
         "operationId": "delete_me_api_v1_me_delete",
@@ -18594,6 +21286,52 @@
         ]
       }
     },
+    "/api/v1/ratings/preview": {
+      "post": {
+        "operationId": "rating_preview_api_v1_ratings_preview_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RatingPreviewIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EloPreviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Rating Preview",
+        "tags": [
+          "matches"
+        ]
+      }
+    },
     "/api/v1/seasons": {
       "get": {
         "operationId": "seasons_api_v1_seasons_get",
@@ -18619,6 +21357,33 @@
           }
         ],
         "summary": "Seasons",
+        "tags": [
+          "catalog"
+        ]
+      }
+    },
+    "/api/v1/seasons/current": {
+      "get": {
+        "description": "F06 UC-06-08: the one ``is_current`` season (I-18).",
+        "operationId": "current_season_api_v1_seasons_current_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SeasonOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Current Season",
         "tags": [
           "catalog"
         ]
@@ -18752,6 +21517,81 @@
         "summary": "Patch Session",
         "tags": [
           "sessions"
+        ]
+      }
+    },
+    "/api/v1/sessions/{session_id}/bench": {
+      "get": {
+        "operationId": "bench_api_v1_sessions__session_id__bench_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Session Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "event_type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "MS",
+                    "WS",
+                    "MD",
+                    "WD",
+                    "XD"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Event Type"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/BenchPlayerOut"
+                  },
+                  "title": "Response Bench Api V1 Sessions  Session Id  Bench Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Bench",
+        "tags": [
+          "matches"
         ]
       }
     },
@@ -19152,6 +21992,264 @@
         "summary": "Create Session Invite",
         "tags": [
           "invites"
+        ]
+      }
+    },
+    "/api/v1/sessions/{session_id}/matches": {
+      "get": {
+        "operationId": "session_matches_api_v1_sessions__session_id__matches_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MatchOut"
+                  },
+                  "title": "Response Session Matches Api V1 Sessions  Session Id  Matches Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Session Matches",
+        "tags": [
+          "matches"
+        ]
+      },
+      "post": {
+        "operationId": "create_match_api_v1_sessions__session_id__matches_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Session Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MatchCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Match",
+        "tags": [
+          "matches"
+        ]
+      }
+    },
+    "/api/v1/sessions/{session_id}/matches/results": {
+      "post": {
+        "operationId": "enter_result_api_v1_sessions__session_id__matches_results_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Session Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MatchResultCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Enter Result",
+        "tags": [
+          "matches"
+        ]
+      }
+    },
+    "/api/v1/sessions/{session_id}/pairing/suggest": {
+      "post": {
+        "operationId": "pairing_suggest_api_v1_sessions__session_id__pairing_suggest_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SuggestIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuggestOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Pairing Suggest",
+        "tags": [
+          "matches"
         ]
       }
     },
