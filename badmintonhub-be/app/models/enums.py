@@ -151,3 +151,29 @@ PAYOUT_MODES = get_args(PayoutMode)
 APPROVAL_DECISIONS = get_args(ApprovalDecision)
 HOLD_STATUSES = get_args(HoldStatus)
 REJECT_REASONS = get_args(RejectReason)
+
+# --- matches (ERD §7, §10, F06) -----------------------------------------------------------
+# ``MatchStatus`` above is the bank-transaction matching state (F08); the match lifecycle is
+# ``MatchLifecycle`` so both names stay unambiguous.
+MatchLifecycle = Literal["scheduled", "live", "paused", "finished", "confirmed", "disputed", "void"]
+Team = Literal["A", "B"]
+ServeSide = Literal["left", "right"]
+# Client-sent kinds (F06 §7.1) plus the server-derived ``game_end`` / ``match_end`` /
+# ``switch_ends`` rows (D-06-06).
+ScoreEventKind = Literal[
+    "point", "undo", "serve_change", "pause", "resume", "switch_ends", "game_end", "match_end"
+]
+ClientEventKind = Literal["point", "undo", "serve_change", "pause", "resume"]
+MatchEndReason = Literal["completed", "retired", "walkover", "cancelled"]
+ConfirmMethod = Literal["tap", "qr"]
+ConfirmDecision = Literal["confirm", "dispute"]
+LeaderboardPeriod = Literal["month", "season", "all"]
+
+MATCH_LIFECYCLE_STATUSES = get_args(MatchLifecycle)
+TEAMS = get_args(Team)
+SERVE_SIDES = get_args(ServeSide)
+SCORE_EVENT_KINDS = get_args(ScoreEventKind)
+DERIVED_EVENT_KINDS = ("switch_ends", "game_end", "match_end")
+MATCH_END_REASONS = get_args(MatchEndReason)
+CONFIRM_METHODS = get_args(ConfirmMethod)
+CONFIRM_DECISIONS = get_args(ConfirmDecision)

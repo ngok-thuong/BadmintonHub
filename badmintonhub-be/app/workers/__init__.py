@@ -9,6 +9,7 @@ from app.core.config import settings
 from app.core.db import SessionLocal
 from app.core.logging import configure_logging
 from app.workers.jobs import fund as fund_jobs
+from app.workers.jobs import matches as match_jobs
 from app.workers.jobs.accounts import purge_deleted_accounts
 from app.workers.jobs.fund_payments import expire_payment_intents, retry_bank_reconcile
 from app.workers.jobs.platform import purge, relay_outbox
@@ -84,6 +85,10 @@ async def expense_ttl(ctx: dict[str, Any]) -> dict[str, int]:
     return await fund_jobs.expense_ttl(SessionLocal)
 
 
+async def match_auto_confirm(ctx: dict[str, Any]) -> dict[str, int]:
+    return await match_jobs.match_auto_confirm(SessionLocal)
+
+
 async def startup(ctx: dict[str, Any]) -> None:
     configure_logging(json=settings.log_json)
 
@@ -105,6 +110,7 @@ class WorkerSettings:
         debt_auto_remind,
         grace_expire,
         expense_ttl,
+        match_auto_confirm,
     ]
     cron_jobs = [
         cron(outbox_relay, second=set(range(0, 60, 2)), run_at_startup=True, unique=True),
@@ -125,6 +131,8 @@ class WorkerSettings:
         cron(debt_auto_remind, hour={2}, minute={0}, unique=True),  # 09:00 VN
         cron(grace_expire, minute=set(range(1, 60, 5)), second={10}, unique=True),
         cron(expense_ttl, hour={18}, minute={0}, unique=True),  # 01:00 VN
+        # F06 BR-06-19: every 10 minutes.
+        cron(match_auto_confirm, minute=set(range(3, 60, 10)), second={40}, unique=True),
     ]
     on_startup = startup
     redis_settings = RedisSettings.from_dsn(settings.redis_url)

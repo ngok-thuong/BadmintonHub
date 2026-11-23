@@ -1,15 +1,27 @@
-"""Rating module (M3) — the parts needed by onboarding/profile: seasons, tiers, initial Elo."""
+"""Rating module (M3): seasons, tiers, initial Elo (onboarding) and the match Elo (F06)."""
 
 import uuid
 from dataclasses import dataclass
 from datetime import date
+from decimal import Decimal
 
 from sqlalchemy import select
+from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.db import new_id
 from app.core.errors import AppError
 from app.core.events import publish
-from app.models import PlayerRating, RatingEvent, Season, TierDefinition
+from app.models import (
+    Match,
+    MatchParticipant,
+    PlayerProfile,
+    PlayerRating,
+    RatingEvent,
+    Season,
+    TierDefinition,
+)
+from app.services.rating.elo import delta_for, expected_score, team_average
 
 PROVISIONAL_GAMES = 5
 
@@ -137,3 +149,254 @@ class RatingService:
         await self.db.flush()
         publish(self.db, "rating.initialized", "user", user_id, {"rating": rating})
         return pr
+
+
+# ------------------------------------------------------------------ match Elo (UC-06-06)
+@dataclass(frozen=True)
+class RatingChange:
+    user_id: uuid.UUID
+    team: str
+    before: int
+    after: int
+    delta: int
+    tier_before: str
+    tier_after: str
+
+
+class EloService:
+    """Applies / reverses the Elo of a confirmed ranked match (M3 owns ``player_ratings`` and
+    ``rating_events``). Both are idempotent: a match moves each player once (``reason =
+    'match'``) and is reversed once (``match_void``); ``uq_rating_events_match_user`` is the
+    database backstop."""
+
+    def __init__(self, db: AsyncSession) -> None:
+        self.db = db
+        self.ratings = RatingService(db)
+
+    async def ensure_rating(
+        self, user_id: uuid.UUID, season: Season, *, lock: bool = False
+    ) -> PlayerRating:
+        """UC-06-06 E2: a player without a rating this season starts from last season's rating
+        (keeping its ``provisional_left``), else from ``self_assessed_rating`` with 5
+        provisional games."""
+        q = select(PlayerRating).where(
+            PlayerRating.user_id == user_id, PlayerRating.season_id == season.id
+        )
+        if lock:
+            q = q.with_for_update().execution_options(populate_existing=True)
+        pr = await self.db.scalar(q)
+        if pr is not None:
+            return pr
+        prev = await self.db.scalar(
+            select(PlayerRating)
+            .join(Season, Season.id == PlayerRating.season_id)
+            .where(PlayerRating.user_id == user_id, Season.id != season.id)
+            .order_by(Season.starts_on.desc())
+            .limit(1)
+        )
+        if prev is not None:
+            rating, left = prev.rating, prev.provisional_left
+        else:
+            p = await self.db.get(PlayerProfile, user_id)
+            rating = (p.self_assessed_rating if p else None) or 1200
+            left = PROVISIONAL_GAMES
+        await self.db.execute(
+            pg_insert(PlayerRating)
+            .values(
+                id=new_id(),
+                user_id=user_id,
+                season_id=season.id,
+                rating=rating,
+                peak_rating=rating,
+                games_played=0,
+                wins=0,
+                provisional_left=left,
+            )
+            .on_conflict_do_nothing(index_elements=["user_id", "season_id"])
+        )
+        pr = await self.db.scalar(
+            select(PlayerRating)
+            .where(PlayerRating.user_id == user_id, PlayerRating.season_id == season.id)
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        )
+        assert pr is not None
+        return pr
+
+    async def applied(self, match_id: uuid.UUID, reason: str = "match") -> bool:
+        return (
+            await self.db.scalar(
+                select(RatingEvent.id)
+                .where(RatingEvent.match_id == match_id, RatingEvent.reason == reason)
+                .limit(1)
+            )
+        ) is not None
+
+    async def apply_match(self, match: Match) -> list[RatingChange]:
+        """BR-06-22/23/24: only ``confirmed`` + ``is_ranked``; the Elo used is the current one
+        (at confirmation), locked in ``user_id`` order to avoid deadlocks between matches
+        confirmed at the same time. Returns [] when there is nothing (more) to do."""
+        if not match.is_ranked or match.status != "confirmed" or match.winner_team is None:
+            return []
+        if await self.applied(match.id):
+            return []  # UC-06-06 E1
+        season = await self.ratings.current_season()
+        parts = list(
+            (
+                await self.db.scalars(
+                    select(MatchParticipant)
+                    .where(MatchParticipant.match_id == match.id)
+                    .order_by(MatchParticipant.user_id)
+                )
+            ).all()
+        )
+        prs = {p.user_id: await self.ensure_rating(p.user_id, season, lock=True) for p in parts}
+        avg = {
+            t: team_average([prs[p.user_id].rating for p in parts if p.team == t])
+            for t in ("A", "B")
+        }
+        e_a = expected_score(avg["A"], avg["B"])
+        d_a = delta_for(e_a, match.winner_team == "A", match.k_factor)
+        changes: list[RatingChange] = []
+        for p in parts:
+            pr = prs[p.user_id]
+            d = d_a if p.team == "A" else -d_a
+            won = p.team == match.winner_team
+            before = pr.rating
+            pr.rating = before + d
+            pr.peak_rating = max(pr.peak_rating, pr.rating)
+            pr.games_played += 1
+            pr.wins += int(won)
+            used = pr.provisional_left > 0
+            pr.provisional_left = max(0, pr.provisional_left - 1)
+            p.rating_before, p.rating_after, p.delta = before, pr.rating, d
+            self.db.add(
+                RatingEvent(
+                    user_id=p.user_id,
+                    match_id=match.id,
+                    season_id=season.id,
+                    rating_before=before,
+                    rating_after=pr.rating,
+                    delta=d,
+                    reason="match",
+                    provisional_used=used,
+                )
+            )
+            changes.append(
+                RatingChange(
+                    p.user_id,
+                    p.team,
+                    before,
+                    pr.rating,
+                    d,
+                    tier_for(before).code,
+                    tier_for(pr.rating).code,
+                )
+            )
+        match.expected_a = Decimal(str(round(e_a, 4)))
+        await self.db.flush()
+        self._publish(match, changes, "match")
+        return changes
+
+    async def reverse_match(
+        self, match: Match, actor_id: uuid.UUID | None, note: str | None
+    ) -> list[RatingChange]:
+        """BR-06-26 / UC-06-05 A1: compensating ``match_void`` rows (Δ = −Δ old); the old rows
+        are never touched. games_played, wins and provisional_left are rolled back too."""
+        if await self.applied(match.id, "match_void"):
+            return []
+        events = list(
+            (
+                await self.db.scalars(
+                    select(RatingEvent)
+                    .where(RatingEvent.match_id == match.id, RatingEvent.reason == "match")
+                    .order_by(RatingEvent.user_id)
+                )
+            ).all()
+        )
+        if not events:
+            return []
+        teams: dict[uuid.UUID, str] = {
+            u: t
+            for u, t in (
+                await self.db.execute(
+                    select(MatchParticipant.user_id, MatchParticipant.team).where(
+                        MatchParticipant.match_id == match.id
+                    )
+                )
+            ).all()
+        }
+        changes: list[RatingChange] = []
+        for ev in events:
+            pr = await self.db.scalar(
+                select(PlayerRating)
+                .where(PlayerRating.user_id == ev.user_id, PlayerRating.season_id == ev.season_id)
+                .with_for_update()
+                .execution_options(populate_existing=True)
+            )
+            if pr is None:
+                continue
+            won = teams.get(ev.user_id) == match.winner_team
+            before = pr.rating
+            pr.rating = before - ev.delta
+            if ev.provisional_used:
+                pr.provisional_left = min(PROVISIONAL_GAMES, pr.provisional_left + 1)
+            pr.games_played = max(0, pr.games_played - 1)
+            pr.wins = max(0, pr.wins - int(won))
+            self.db.add(
+                RatingEvent(
+                    user_id=ev.user_id,
+                    match_id=match.id,
+                    season_id=ev.season_id,
+                    rating_before=before,
+                    rating_after=pr.rating,
+                    delta=-ev.delta,
+                    reason="match_void",
+                    adjusted_by=actor_id,
+                    note=note,
+                )
+            )
+            changes.append(
+                RatingChange(
+                    ev.user_id,
+                    teams.get(ev.user_id, "A"),
+                    before,
+                    pr.rating,
+                    -ev.delta,
+                    tier_for(before).code,
+                    tier_for(pr.rating).code,
+                )
+            )
+        await self.db.flush()
+        self._publish(match, changes, "match_void")
+        return changes
+
+    def _publish(self, match: Match, changes: list[RatingChange], reason: str) -> None:
+        for c in changes:
+            publish(
+                self.db,
+                "rating.updated",
+                "user",
+                c.user_id,
+                {
+                    "match_id": str(match.id),
+                    "club_id": str(match.club_id),
+                    "reason": reason,
+                    "before": c.before,
+                    "after": c.after,
+                    "delta": c.delta,
+                    "tier_before": c.tier_before,
+                    "tier_after": c.tier_after,
+                },
+            )
+            if c.tier_before != c.tier_after:
+                publish(
+                    self.db,
+                    "rating.tier_changed",
+                    "user",
+                    c.user_id,
+                    {"from": c.tier_before, "to": c.tier_after, "match_id": str(match.id)},
+                )
+        if changes:
+            # F06 §7.2 club:{id}:leaderboard (realtime is out of scope: outbox event).
+            publish(self.db, "leaderboard.updated", "club", match.club_id, {"reason": reason})

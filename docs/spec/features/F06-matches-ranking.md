@@ -425,8 +425,9 @@ sequenceDiagram
 | POST | `/ratings/preview` | Thành viên | `{team_a:[ids], team_b:[ids]}` → `E_A`, Δ khi thắng và khi thua | — |
 | POST | `/sessions/{id}/matches` | `match.create` | Tạo trận | `PLAYER_NOT_CHECKED_IN`, `PLAYER_BUSY`, `EVENT_TYPE_MISMATCH`, `COURT_BUSY`, `PLAYER_NOT_RANKED_ELIGIBLE` |
 | POST | `/matches/{id}/start` | Người ghi điểm | `scheduled → live`, nhận khoá ghi điểm | `COURT_BUSY` |
+| GET | `/sessions/{id}/matches` | Thành viên | Danh sách trận của buổi (đang đấu, chờ sân, đã xong) | — |
 | GET | `/matches/{id}` | Thành viên | Snapshot trạng thái, `last_seq`, xác nhận | — |
-| POST | `/matches/{id}/events` | Người ghi điểm | Gửi 1..200 sự kiện (`point`, `undo`, `serve_change`, `pause`, `resume`) | `NOT_SCORER`, `SCORER_CONFLICT`, `SEQ_GAP`, `SEQ_CONFLICT`, `SCORE_STATE_MISMATCH`, `MATCH_FINISHED`, `NOTHING_TO_UNDO` |
+| POST | `/matches/{id}/events` | Người ghi điểm | Gửi 1..200 sự kiện (`point`, `undo`, `serve_change`, `pause`, `resume`) | `NOT_SCORER`, `SCORER_CONFLICT`, `SEQ_GAP`, `SEQ_CONFLICT`, `SCORE_STATE_MISMATCH`, `MATCH_FINISHED`, `NOTHING_TO_UNDO`, `MATCH_PAUSED`, `MATCH_NOT_STARTED` |
 | GET | `/matches/{id}/events?after_seq=` | Thành viên | Lấy bù sự kiện | — |
 | POST | `/matches/{id}/scorer` | Người ghi điểm hoặc BCM | Chuyển khoá ghi điểm | — |
 | GET | `/matches/{id}/confirm-qr` | Người ghi điểm | Token QR xác nhận (5 phút) | — |

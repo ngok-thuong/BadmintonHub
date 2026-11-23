@@ -59,12 +59,21 @@ class RatingEvent(Timestamped, Base):
     __table_args__ = (
         CheckConstraint(check_in("reason", RATING_REASONS), name="reason"),
         Index("ix_rating_events_user_created", "user_id", text("created_at DESC")),
+        # UC-06-06 E1 / BR-06-22: a match moves a player's Elo at most once, and is reversed at
+        # most once (BR-06-26), so re-running the Elo job is a no-op.
+        Index(
+            "uq_rating_events_match_user",
+            "match_id",
+            "user_id",
+            "reason",
+            unique=True,
+            postgresql_where=text("reason IN ('match', 'match_void')"),
+        ),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=new_id)
     user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
-    # FK to matches is added by migration 0010 (DATABASE.md §3).
-    match_id: Mapped[uuid.UUID | None] = mapped_column()
+    match_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("matches.id"))
     season_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("seasons.id", ondelete="CASCADE"))
     rating_before: Mapped[int] = mapped_column(Integer)
     rating_after: Mapped[int] = mapped_column(Integer)
@@ -72,3 +81,6 @@ class RatingEvent(Timestamped, Base):
     reason: Mapped[str] = mapped_column(String(16))
     adjusted_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
     note: Mapped[str | None] = mapped_column(Text)
+    # Beyond ERD §3 (ERD §14 v1.7): this ``match`` row consumed one provisional game, so a
+    # ``match_void`` gives it back exactly (UC-06-05 A1).
+    provisional_used: Mapped[bool] = mapped_column(default=False, server_default="false")

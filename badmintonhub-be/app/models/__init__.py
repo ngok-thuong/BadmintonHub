@@ -30,6 +30,7 @@ from app.models.identity import (
 )
 from app.models.infra import IdempotencyKey, OutboxEvent
 from app.models.invite import Invite, InviteRedemption
+from app.models.match import Match, MatchConfirmation, MatchGame, MatchParticipant, ScoreEvent
 from app.models.profile import PlayerProfile, UserSettings
 from app.models.rating import PlayerRating, RatingEvent, Season, TierDefinition
 from app.models.rbac import AuditLog, ClubMemberRole, StepUpChallenge
@@ -43,6 +44,11 @@ from app.models.session import (
 from app.models.venue import Court, Venue
 
 __all__ = [
+    "Match",
+    "MatchConfirmation",
+    "MatchGame",
+    "MatchParticipant",
+    "ScoreEvent",
     "BankTransaction",
     "Charge",
     "ExpenseApproval",
