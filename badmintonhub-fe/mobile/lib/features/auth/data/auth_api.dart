@@ -93,8 +93,7 @@ class AuthApi {
   }
 
   /// Delivery state of an email challenge (`queued` → `sent` | `delivery_failed`).
-  Future<OtpDeliveryStatus> otpStatus(String challengeId) async =>
-      _status(await _call(bare, 'GET', '/auth/otp/$challengeId/status'));
+  Future<OtpDeliveryStatus> otpStatus(String challengeId) async => _status(await _call(bare, 'GET', '/auth/otp/$challengeId/status'));
 
   /// UC-01-07 step 3: OTP to a new phone before `POST /me/identities {provider:"phone"}`.
   Future<OtpChallenge> phoneOtpRequestForLink({required String phoneE164, String channel = 'sms'}) async => OtpChallenge.fromJson(

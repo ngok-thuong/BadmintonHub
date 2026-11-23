@@ -117,7 +117,7 @@ void main() {
       expect(authRedirect(AuthStatus.unknown, '/home', requireAuth: true), isNull);
     });
     test('signed-in users skip login', () {
-      for (final p in ['/login', '/login/']) {
+      for (final p in ['/login', '/login/', '/register']) {
         expect(authRedirect(AuthStatus.signedIn, p, requireAuth: true), '/home');
       }
       expect(authRedirect(AuthStatus.signedIn, '/clubs', requireAuth: true), isNull);
@@ -125,7 +125,7 @@ void main() {
     test('signed-out is bounced only when REQUIRE_AUTH and route is private', () {
       expect(authRedirect(AuthStatus.signedOut, '/clubs', requireAuth: true), '/login');
       expect(authRedirect(AuthStatus.signedOut, '/login/otp', requireAuth: true), isNull);
-      expect(authRedirect(AuthStatus.signedOut, '/register', requireAuth: true), '/login'); // email sign-up is gone
+      expect(authRedirect(AuthStatus.signedOut, '/register', requireAuth: true), isNull); // sign-up screen is public
       expect(authRedirect(AuthStatus.signedOut, '/c/ABC', requireAuth: true), isNull);
       expect(authRedirect(AuthStatus.signedOut, '/clubs', requireAuth: false), isNull);
     });

@@ -375,6 +375,89 @@ void main() {
     });
   });
 
+  group('register screen', () {
+    Future<void> pumpRegister(WidgetTester t, ScriptedAdapter a) async {
+      phone(t, height: 3400);
+      await t.pumpWidget(host(const LoginScreen(register: true), _guest(a, MemoryTokenStorage())));
+      await fonts(t);
+      await settle(t, 1500);
+    }
+
+    testWidgets('steps, "Đăng ký với …", consent required before email code or Google; then OTP in register flow', (t) async {
+      final a = ScriptedAdapter((o) => o.path == '/auth/otp/request' ? (200, _emailChallenge()) : err(404, 'NOT_FOUND', 'x'));
+      await pumpRegister(t, a);
+      expect(find.text('Tạo tài khoản'), findsNWidgets(2)); // heading + submit
+      expect(find.text('Email'), findsOneWidget);
+      expect(find.text('Hồ sơ'), findsOneWidget);
+      expect(find.text('Đăng ký với Google'), findsOneWidget);
+      expect(find.text('Đăng ký với Facebook'), findsOneWidget);
+      expect(find.text('Chào mừng trở lại'), findsNothing);
+
+      await t.enterText(find.byKey(const Key('login_email')), 'kiet@gmail.com');
+      await settle(t, 400);
+      expect(t.widget<RallyButton>(find.byKey(const Key('login_email_submit'))).onPressed, isNull); // not agreed yet
+
+      await t.tap(find.text('Đăng ký với Google'));
+      await _land(t);
+      await settle(t, 300);
+      expect(find.textContaining('Hãy đồng ý Điều khoản'), findsOneWidget);
+      expect(a.to('POST', '/auth/social'), isEmpty);
+
+      await t.tap(find.descendant(of: find.byKey(const Key('register_consent')), matching: find.byType(Checkbox)));
+      await settle(t, 300);
+      expect(find.textContaining('Hãy đồng ý Điều khoản'), findsNothing);
+      await t.tap(find.byKey(const Key('login_email_submit')));
+      await _land(t);
+      await settle(t, 1200);
+      expect(a.to('POST', '/auth/otp/request').single.data, {'email': 'kiet@gmail.com', 'purpose': 'login', 'device': _dev});
+      expect(find.text('ROUTE /login/otp'), findsOneWidget);
+      await unmount(t);
+    });
+
+    testWidgets('login ⇄ register links', (t) async {
+      final a = ScriptedAdapter((o) => err(404, 'NOT_FOUND', 'x'));
+      await pumpRegister(t, a);
+      await t.tap(find.byKey(const Key('auth_go_login')));
+      await settle(t, 600);
+      expect(find.text('ROUTE /login'), findsOneWidget);
+      await unmount(t);
+
+      phone(t, height: 3200);
+      await t.pumpWidget(host(const LoginScreen(), _guest(a, MemoryTokenStorage())));
+      await fonts(t);
+      await settle(t, 1500);
+      expect(find.text('Chưa có tài khoản?'), findsOneWidget);
+      await t.tap(find.byKey(const Key('auth_go_register')));
+      await settle(t, 600);
+      expect(find.text('ROUTE /register'), findsOneWidget);
+      await unmount(t);
+    });
+
+    testWidgets('register flow OTP: own kicker/title; an existing account is signed in with a note', (t) async {
+      final a = ScriptedAdapter((o) {
+        if (o.path == '/auth/otp/ec1/status') return (200, {'status': 'sent'});
+        if (o.path == '/auth/otp/verify') return (200, _auth(isNew: false));
+        return err(404, 'NOT_FOUND', 'x');
+      });
+      final ch = OtpChallenge.fromJson(_emailChallenge(debug: '482916'));
+      phone(t, height: 4400);
+      await t.pumpWidget(host(OtpScreen(challenge: ch, register: true), _guest(a, MemoryTokenStorage())));
+      await fonts(t);
+      await t.pump(const Duration(milliseconds: 100));
+      expect(find.text('BƯỚC 1/3 · TẠO TÀI KHOẢN'), findsOneWidget);
+      expect(find.text('Xác nhận email'), findsOneWidget);
+      await settle(t, 2600);
+      await t.tap(find.byKey(const Key('otp_demo_chip')));
+      await t.pump(const Duration(seconds: 1));
+      await _land(t);
+      await t.pump(const Duration(seconds: 2));
+      expect(find.text('Email này đã có tài khoản, bạn đã được đăng nhập.'), findsOneWidget);
+      await t.pump(const Duration(seconds: 1));
+      expect(find.text('ROUTE /home'), findsOneWidget);
+      await unmount(t);
+    });
+  });
+
   group('otp screen (email)', () {
     Future<void> pumpOtp(WidgetTester t, ScriptedAdapter a, OtpChallenge ch, {_FakeMail? mail}) async {
       phone(t, height: 4400);

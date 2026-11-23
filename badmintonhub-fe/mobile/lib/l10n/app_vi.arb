@@ -7054,5 +7054,29 @@
       }
     }
   },
-  "bioEnableFailed": "Chưa bật được mở khoá nhanh. Thử lại sau."
+  "bioEnableFailed": "Chưa bật được mở khoá nhanh. Thử lại sau.",
+  "registerTitle": "Tạo tài khoản",
+  "registerSubtitle": "Chỉ cần email, không cần mật khẩu. Ba bước là vào sân.",
+  "registerHeroTagline": "Tham gia cộng đồng cầu lông quanh bạn",
+  "registerChip": "TÀI KHOẢN MỚI",
+  "registerStepVerify": "Email",
+  "registerStepProfile": "Hồ sơ",
+  "registerStepClub": "Vào CLB",
+  "registerStepsSemantics": "Bước 1 trên 3: xác thực email",
+  "registerSubmit": "Tạo tài khoản",
+  "registerAgreePrefix": "Tôi đồng ý với ",
+  "registerAgreeRequired": "Hãy đồng ý Điều khoản sử dụng và Chính sách quyền riêng tư để tạo tài khoản.",
+  "registerHaveAccount": "Đã có tài khoản?",
+  "registerGoLogin": "Đăng nhập",
+  "registerWith": "Đăng ký với {provider}",
+  "@registerWith": {"placeholders": {"provider": {"type": "String"}}},
+  "loginNoAccount": "Chưa có tài khoản?",
+  "loginGoRegister": "Tạo tài khoản",
+  "splashCreateAccount": "Tạo tài khoản",
+  "splashHaveAccount": "Tôi đã có tài khoản",
+  "splashOrContinue": "hoặc tiếp tục với",
+  "otpRegisterKicker": "Bước 1/3 · Tạo tài khoản",
+  "otpRegisterTitle": "Xác nhận email",
+  "authExistingAccountSignedIn": "Email này đã có tài khoản, bạn đã được đăng nhập.",
+  "authNewAccountCreated": "Chưa có tài khoản với email này, SmashClub đã tạo mới cho bạn."
 }

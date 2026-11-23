@@ -9103,4 +9103,75 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get bioEnableFailed => 'Chưa bật được mở khoá nhanh. Thử lại sau.';
+
+  @override
+  String get registerTitle => 'Tạo tài khoản';
+
+  @override
+  String get registerSubtitle => 'Chỉ cần email, không cần mật khẩu. Ba bước là vào sân.';
+
+  @override
+  String get registerHeroTagline => 'Tham gia cộng đồng cầu lông quanh bạn';
+
+  @override
+  String get registerChip => 'TÀI KHOẢN MỚI';
+
+  @override
+  String get registerStepVerify => 'Email';
+
+  @override
+  String get registerStepProfile => 'Hồ sơ';
+
+  @override
+  String get registerStepClub => 'Vào CLB';
+
+  @override
+  String get registerStepsSemantics => 'Bước 1 trên 3: xác thực email';
+
+  @override
+  String get registerSubmit => 'Tạo tài khoản';
+
+  @override
+  String get registerAgreePrefix => 'Tôi đồng ý với ';
+
+  @override
+  String get registerAgreeRequired => 'Hãy đồng ý Điều khoản sử dụng và Chính sách quyền riêng tư để tạo tài khoản.';
+
+  @override
+  String get registerHaveAccount => 'Đã có tài khoản?';
+
+  @override
+  String get registerGoLogin => 'Đăng nhập';
+
+  @override
+  String registerWith(String provider) {
+    return 'Đăng ký với $provider';
+  }
+
+  @override
+  String get loginNoAccount => 'Chưa có tài khoản?';
+
+  @override
+  String get loginGoRegister => 'Tạo tài khoản';
+
+  @override
+  String get splashCreateAccount => 'Tạo tài khoản';
+
+  @override
+  String get splashHaveAccount => 'Tôi đã có tài khoản';
+
+  @override
+  String get splashOrContinue => 'hoặc tiếp tục với';
+
+  @override
+  String get otpRegisterKicker => 'Bước 1/3 · Tạo tài khoản';
+
+  @override
+  String get otpRegisterTitle => 'Xác nhận email';
+
+  @override
+  String get authExistingAccountSignedIn => 'Email này đã có tài khoản, bạn đã được đăng nhập.';
+
+  @override
+  String get authNewAccountCreated => 'Chưa có tài khoản với email này, SmashClub đã tạo mới cho bạn.';
 }

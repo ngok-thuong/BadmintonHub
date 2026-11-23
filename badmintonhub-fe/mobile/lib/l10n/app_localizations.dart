@@ -16056,6 +16056,144 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Chưa bật được mở khoá nhanh. Thử lại sau.'**
   String get bioEnableFailed;
+
+  /// No description provided for @registerTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo tài khoản'**
+  String get registerTitle;
+
+  /// No description provided for @registerSubtitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉ cần email, không cần mật khẩu. Ba bước là vào sân.'**
+  String get registerSubtitle;
+
+  /// No description provided for @registerHeroTagline.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tham gia cộng đồng cầu lông quanh bạn'**
+  String get registerHeroTagline;
+
+  /// No description provided for @registerChip.
+  ///
+  /// In vi, this message translates to:
+  /// **'TÀI KHOẢN MỚI'**
+  String get registerChip;
+
+  /// No description provided for @registerStepVerify.
+  ///
+  /// In vi, this message translates to:
+  /// **'Email'**
+  String get registerStepVerify;
+
+  /// No description provided for @registerStepProfile.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hồ sơ'**
+  String get registerStepProfile;
+
+  /// No description provided for @registerStepClub.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vào CLB'**
+  String get registerStepClub;
+
+  /// No description provided for @registerStepsSemantics.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bước 1 trên 3: xác thực email'**
+  String get registerStepsSemantics;
+
+  /// No description provided for @registerSubmit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo tài khoản'**
+  String get registerSubmit;
+
+  /// No description provided for @registerAgreePrefix.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tôi đồng ý với '**
+  String get registerAgreePrefix;
+
+  /// No description provided for @registerAgreeRequired.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hãy đồng ý Điều khoản sử dụng và Chính sách quyền riêng tư để tạo tài khoản.'**
+  String get registerAgreeRequired;
+
+  /// No description provided for @registerHaveAccount.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã có tài khoản?'**
+  String get registerHaveAccount;
+
+  /// No description provided for @registerGoLogin.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng nhập'**
+  String get registerGoLogin;
+
+  /// No description provided for @registerWith.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng ký với {provider}'**
+  String registerWith(String provider);
+
+  /// No description provided for @loginNoAccount.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có tài khoản?'**
+  String get loginNoAccount;
+
+  /// No description provided for @loginGoRegister.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo tài khoản'**
+  String get loginGoRegister;
+
+  /// No description provided for @splashCreateAccount.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo tài khoản'**
+  String get splashCreateAccount;
+
+  /// No description provided for @splashHaveAccount.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tôi đã có tài khoản'**
+  String get splashHaveAccount;
+
+  /// No description provided for @splashOrContinue.
+  ///
+  /// In vi, this message translates to:
+  /// **'hoặc tiếp tục với'**
+  String get splashOrContinue;
+
+  /// No description provided for @otpRegisterKicker.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bước 1/3 · Tạo tài khoản'**
+  String get otpRegisterKicker;
+
+  /// No description provided for @otpRegisterTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xác nhận email'**
+  String get otpRegisterTitle;
+
+  /// No description provided for @authExistingAccountSignedIn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Email này đã có tài khoản, bạn đã được đăng nhập.'**
+  String get authExistingAccountSignedIn;
+
+  /// No description provided for @authNewAccountCreated.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có tài khoản với email này, SmashClub đã tạo mới cho bạn.'**
+  String get authNewAccountCreated;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

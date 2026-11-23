@@ -60,7 +60,7 @@ final rootNavigatorKey = GlobalKey<NavigatorState>();
 /// screens are still mock-backed and are previewed by URL without an account.
 const _requireAuth = bool.fromEnvironment('REQUIRE_AUTH');
 
-const _publicPrefixes = ['/splash', '/login', '/s/', '/c/'];
+const _publicPrefixes = ['/splash', '/login', '/register', '/s/', '/c/'];
 
 /// Reachable while signed in but before onboarding step 2 is saved (BR-01-15, BR-01-21: invite links
 /// stay reachable so the deep link can resume after step 2).
@@ -73,7 +73,7 @@ String? authRedirect(AuthStatus status, String path, {bool requireAuth = _requir
   if (status == AuthStatus.locked) return path == '/unlock' || path == '/login' || path.startsWith('/login/') ? null : '/unlock';
   final isPublic = _publicPrefixes.any(path.startsWith);
   if (status == AuthStatus.signedIn) {
-    final onAuthPage = path == '/login' || path.startsWith('/login/') || path == '/splash' || path == '/unlock';
+    final onAuthPage = path == '/login' || path.startsWith('/login/') || path == '/register' || path == '/splash' || path == '/unlock';
     if (needsOnboarding) {
       if (path == '/login/otp') return null; // the OTP screen plays its success overlay, then navigates
       return _onboardingAllowed.any(path.startsWith) ? null : '/onboarding/profile';
@@ -151,6 +151,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(parentNavigatorKey: rootNavigatorKey, path: '/splash', builder: (c, s) => const SplashScreen()),
       GoRoute(parentNavigatorKey: rootNavigatorKey, path: '/login', builder: (c, s) => const LoginScreen()),
+      GoRoute(parentNavigatorKey: rootNavigatorKey, path: '/register', builder: (c, s) => const LoginScreen(register: true)),
       GoRoute(parentNavigatorKey: rootNavigatorKey, path: '/login/otp', builder: (c, s) => const OtpScreen()),
       GoRoute(parentNavigatorKey: rootNavigatorKey, path: '/unlock', builder: (c, s) => const UnlockScreen()),
       GoRoute(parentNavigatorKey: rootNavigatorKey, path: '/onboarding/profile', builder: (c, s) => const ProfileSetupScreen()),

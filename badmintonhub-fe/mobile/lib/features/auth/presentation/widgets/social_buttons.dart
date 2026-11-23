@@ -43,8 +43,14 @@ Future<void> runSocialSignIn(
 /// Google + Facebook buttons wired to the API (provider SDK -> /auth/social); each only when listed in
 /// LOGIN_METHODS (see [loginMethodsProvider]).
 class SocialAuthButtons extends ConsumerStatefulWidget {
-  const SocialAuthButtons({super.key, this.onError});
+  const SocialAuthButtons({super.key, this.onError, this.guard, this.label});
   final ValueChanged<String>? onError;
+
+  /// Runs before the provider dialog; false = stop (e.g. sign-up consent not ticked yet).
+  final bool Function()? guard;
+
+  /// Button text from the provider name ("Đăng ký với Google"); default "Tiếp tục với …".
+  final String Function(String provider)? label;
 
   @override
   ConsumerState<SocialAuthButtons> createState() => _SocialAuthButtonsState();
@@ -55,6 +61,7 @@ class _SocialAuthButtonsState extends ConsumerState<SocialAuthButtons> {
 
   Future<void> _run(Future<AuthResult?> Function(AuthController c) action) async {
     if (_busy) return;
+    if (widget.guard?.call() == false) return;
     setState(() => _busy = true);
     try {
       await runSocialSignIn(context, ref, action, onError: widget.onError);
@@ -72,9 +79,11 @@ class _SocialAuthButtonsState extends ConsumerState<SocialAuthButtons> {
         opacity: _busy ? .6 : 1,
         child: Column(
           children: [
-            if (m.google) SocialLoginButton(provider: SocialProvider.google, onPressed: () => _run((c) => c.signInWithGoogle())),
+            if (m.google)
+              SocialLoginButton(provider: SocialProvider.google, label: widget.label?.call('Google'), onPressed: () => _run((c) => c.signInWithGoogle())),
             if (m.google && m.facebook) const SizedBox(height: 10),
-            if (m.facebook) SocialLoginButton(provider: SocialProvider.facebook, onPressed: () => _run((c) => c.signInWithFacebook())),
+            if (m.facebook)
+              SocialLoginButton(provider: SocialProvider.facebook, label: widget.label?.call('Facebook'), onPressed: () => _run((c) => c.signInWithFacebook())),
           ],
         ),
       ),

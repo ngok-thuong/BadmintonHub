@@ -1,6 +1,7 @@
 // Splash (J0 start) — mirrors prototype/pages/onboarding/splash.html.
 // Dark stage (allowed by DESIGN-SYSTEM §2.3): perspective court floor, orbit, 3D shuttle (drag / double-tap),
-// staggered wordmark, CTA "Bắt đầu" → smash → /login; Google/Facebook → real /auth/social.
+// staggered wordmark, CTAs "Tạo tài khoản" → smash → /register and "Tôi đã có tài khoản" → /login;
+// Google/Facebook → real /auth/social.
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
@@ -35,7 +36,8 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
     super.dispose();
   }
 
-  void _start() {
+  /// Smash the shuttle, then open [path] (`/register` or `/login`).
+  void _go(String path) {
     if (_leaving) return;
     _leaving = true;
     final reduced = MediaQuery.disableAnimationsOf(context);
@@ -43,7 +45,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
     Future.delayed(Duration(milliseconds: reduced ? 0 : 650), () {
       if (!mounted) return;
       _leaving = false;
-      context.push('/login');
+      context.push(path);
     });
   }
 
@@ -175,14 +177,42 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                         Column(
                           children: [
                             RallyButton(
-                              label: context.l10n.splashStart,
+                              key: const Key('splash_register'),
+                              label: context.l10n.splashCreateAccount,
+                              icon: Symbols.person_add_rounded,
                               trailingIcon: Symbols.arrow_forward_rounded,
                               variant: ButtonVariant.lime,
                               size: ButtonSize.lg,
                               expand: true,
-                              onPressed: _start,
+                              onPressed: () => _go('/register'),
                             ),
-                            if (methods.anySocial) const SizedBox(height: 10),
+                            const SizedBox(height: 10),
+                            RallyButton(
+                              key: const Key('splash_login'),
+                              label: context.l10n.splashHaveAccount,
+                              icon: Symbols.login_rounded,
+                              variant: ButtonVariant.glass,
+                              size: ButtonSize.md,
+                              expand: true,
+                              onPressed: () => _go('/login'),
+                            ),
+                            if (methods.anySocial) ...[
+                              const SizedBox(height: 14),
+                              Row(
+                                children: [
+                                  Expanded(child: Divider(color: Colors.white.withValues(alpha: .14), height: 1)),
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                                    child: Text(
+                                      context.l10n.splashOrContinue,
+                                      style: AppText.small.copyWith(fontSize: 11.5, color: Colors.white.withValues(alpha: .5)),
+                                    ),
+                                  ),
+                                  Expanded(child: Divider(color: Colors.white.withValues(alpha: .14), height: 1)),
+                                ],
+                              ),
+                              const SizedBox(height: 12),
+                            ],
                             Row(
                               children: [
                                 if (methods.google)

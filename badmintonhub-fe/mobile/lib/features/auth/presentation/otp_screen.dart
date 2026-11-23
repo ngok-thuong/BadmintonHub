@@ -28,8 +28,11 @@ import 'widgets/social_buttons.dart';
 
 class OtpScreen extends ConsumerStatefulWidget {
   /// [challenge] is injected by tests; at runtime it arrives as the route `extra` from the login screen.
-  const OtpScreen({super.key, this.challenge});
+  const OtpScreen({super.key, this.challenge, this.register});
   final OtpChallenge? challenge;
+
+  /// Sign-up flow (`/login/otp?flow=register`); null = read the query parameter.
+  final bool? register;
 
   @override
   ConsumerState<OtpScreen> createState() => _OtpScreenState();
@@ -60,6 +63,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> with SingleTickerProvider
   OtpDeliveryStatus _delivery = OtpDeliveryStatus.queued;
 
   bool get _isEmail => _challenge?.isEmail ?? false;
+  bool _register = false;
 
   @override
   void initState() {
@@ -74,6 +78,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> with SingleTickerProvider
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_challenge != null) return;
+    _register = widget.register ?? (widget.challenge == null && GoRouterState.of(context).uri.queryParameters['flow'] == 'register');
     final extra = widget.challenge ?? GoRouterState.of(context).extra;
     if (extra is OtpChallenge) {
       _challenge = extra;
@@ -82,7 +87,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> with SingleTickerProvider
     } else {
       // Opened without a challenge (deep link / web reload): go back to enter the number.
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) context.go('/login');
+        if (mounted) context.go(_register ? '/register' : '/login');
       });
     }
   }
@@ -230,7 +235,15 @@ class _OtpScreenState extends ConsumerState<OtpScreen> with SingleTickerProvider
       setState(() => _ok = true);
       HapticFeedback.lightImpact();
       _later(250, () => setState(() => _done = true));
-      _later(1500, () => context.go(AuthController.landingFor(res)));
+      // Passwordless: one endpoint signs in or creates the account. Tell the user when that differs
+      // from the button they pressed (sign-up on a known email, sign-in on a new one).
+      final note = _register && !res.isNewUser
+          ? context.l10n.authExistingAccountSignedIn
+          : (!_register && res.isNewUser && _isEmail ? context.l10n.authNewAccountCreated : null);
+      _later(1500, () {
+        if (note != null) showRallyToast(context, note, icon: Symbols.info_rounded);
+        context.go(AuthController.landingFor(res));
+      });
     } catch (e) {
       if (!mounted) return;
       final err = toApiException(e);
@@ -425,7 +438,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> with SingleTickerProvider
                   style: AppText.body.copyWith(fontSize: 13.5, height: 20 / 13.5, color: AppColors.muted),
                 ),
                 GestureDetector(
-                  onTap: () => context.canPop() ? context.pop() : context.go('/login'),
+                  onTap: () => context.canPop() ? context.pop() : context.go(_register ? '/register' : '/login'),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -577,7 +590,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> with SingleTickerProvider
               icon: Symbols.refresh_rounded,
               size: ButtonSize.sm,
               variant: ButtonVariant.ghost,
-              onPressed: () => context.canPop() ? context.pop() : context.go('/login'),
+              onPressed: () => context.canPop() ? context.pop() : context.go(_register ? '/register' : '/login'),
             ),
             const SizedBox(height: 10),
           ],
@@ -646,10 +659,10 @@ class _OtpScreenState extends ConsumerState<OtpScreen> with SingleTickerProvider
         children: [
           RallyPage(
             appBar: RallyAppBar(
-              kicker: context.l10n.otpKicker,
-              title: context.l10n.otpTitle,
+              kicker: _register ? context.l10n.otpRegisterKicker : context.l10n.otpKicker,
+              title: _register ? context.l10n.otpRegisterTitle : context.l10n.otpTitle,
               showBack: true,
-              onBack: () => context.canPop() ? context.pop() : context.go('/login'),
+              onBack: () => context.canPop() ? context.pop() : context.go(_register ? '/register' : '/login'),
             ),
             gap: 16,
             padding: EdgeInsets.fromLTRB(16, 8, 16, MediaQuery.paddingOf(context).bottom + 20),

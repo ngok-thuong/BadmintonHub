@@ -5,6 +5,9 @@
 //   a @gmail.com address also suggests "Tiếp tục với Google" (no code to wait for);
 // - phone (only when listed) → 9 digits after +84 → "Nhận mã OTP" → same OTP screen;
 // - Google / Facebook → /auth/social.
+// `/register` reuses this screen with [LoginScreen.register]: same passwordless email OTP (the server
+// creates the account on first verify), plus a 3-step indicator, explicit consent (BR-01-30) and
+// "Đăng ký với …" labels. Both screens link to each other; Splash opens either.
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -28,7 +31,10 @@ import '../../onboarding/presentation/widgets/onboarding_widgets.dart' show Goog
 import '../../onboarding/presentation/widgets/splash_backdrop.dart' show EllipseGlowPainter;
 
 class LoginScreen extends ConsumerStatefulWidget {
-  const LoginScreen({super.key});
+  const LoginScreen({super.key, this.register = false});
+
+  /// Sign-up variant (`/register`).
+  final bool register;
 
   @override
   ConsumerState<LoginScreen> createState() => _LoginScreenState();
@@ -52,6 +58,18 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   int _retryLeft = 0;
   Timer? _retryTimer;
   _Mode? _picked;
+
+  /// Register only: Terms + Privacy ticked (BR-01-30). Login keeps the passive "by continuing" line.
+  bool _agreed = false;
+
+  bool get _reg => widget.register;
+
+  /// Register needs the consent box first; shows why otherwise.
+  bool _consentOk() {
+    if (!_reg || _agreed) return true;
+    setState(() => _error = context.l10n.registerAgreeRequired);
+    return false;
+  }
 
   _Mode? _modeFor(LoginMethods m) {
     if (_picked == _Mode.phone && m.phone) return _Mode.phone;
@@ -120,11 +138,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     _shuttle.smash();
     final reduced = MediaQuery.disableAnimationsOf(context);
     await Future<void>.delayed(Duration(milliseconds: reduced ? 0 : 600));
-    if (mounted) context.push('/login/otp', extra: challenge);
+    if (mounted) context.push(_reg ? '/login/otp?flow=register' : '/login/otp', extra: challenge);
   }
 
   Future<void> _submitEmail({String? captchaToken}) async {
     if (_sending || _retryLeft > 0) return;
+    if (!_consentOk()) return;
     if (!_emailOk) {
       setState(() => _error = context.l10n.loginEmailInvalid);
       return;
@@ -155,7 +174,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     }
   }
 
-  void _google() => runSocialSignIn(context, ref, (c) => c.signInWithGoogle(), onError: (m) => setState(() => _error = m));
+  void _google() {
+    if (!_consentOk()) return;
+    runSocialSignIn(context, ref, (c) => c.signInWithGoogle(), onError: (m) => setState(() => _error = m));
+  }
 
   void _changed(String _) {
     final ok = _ok;
@@ -167,6 +189,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   Future<void> _submit() async {
     if (!_ok || _sending) return;
+    if (!_consentOk()) return;
     final e164 = _e164;
     if (e164 == null) {
       setState(() => _error = context.l10n.loginPhoneInvalid);
@@ -195,6 +218,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Widget build(BuildContext context) {
     final mq = MediaQuery.of(context);
     final screenH = mq.size.height;
+    // Same hero on both: the 3D shuttle sizes from the width and clips in a shorter stage.
     final heroH = (screenH * .44).clamp(330.0, 480.0);
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
@@ -209,7 +233,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 right: 0,
                 top: 0,
                 height: heroH,
-                child: _Hero(shuttle: _shuttle),
+                child: _Hero(shuttle: _shuttle, register: _reg),
               ),
               Padding(
                 padding: EdgeInsets.only(top: heroH - 28),
@@ -241,10 +265,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         children: [
           Row(
             children: [
-              Text(context.l10n.loginWelcomeBack, style: AppText.h1.copyWith(fontSize: 23, height: 28 / 23)),
+              Text(_reg ? context.l10n.registerTitle : context.l10n.loginWelcomeBack, style: AppText.h1.copyWith(fontSize: 23, height: 28 / 23)),
               const SizedBox(width: 8),
               // @keyframes wave (2.4s, delay 1.2s, ×2, origin 70% 80%): 0 → 14° → -8° → 14° → -8° → 0 over the first 60%.
-              const Text('👋', style: TextStyle(fontSize: 22))
+              Text(_reg ? '🏸' : '👋', style: const TextStyle(fontSize: 22))
                   .animate(delay: 1200.ms, onPlay: (c) => c.repeat(count: 2))
                   .custom(
                     duration: 2400.ms,
@@ -254,9 +278,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           ),
           const SizedBox(height: 4),
           Text(
-            context.l10n.loginSubtitle,
+            _reg ? context.l10n.registerSubtitle : context.l10n.loginSubtitle,
             style: AppText.body.copyWith(fontSize: 13.5, height: 20 / 13.5, color: AppColors.muted),
           ),
+          if (_reg) ...[const SizedBox(height: 16), const RegisterSteps()],
           const SizedBox(height: 20),
           if (mode == _Mode.email) ..._emailForm(context),
           if (mode == _Mode.phone) ..._phoneForm(context),
@@ -288,23 +313,31 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             ),
             const SizedBox(height: 20),
           ],
-          if (methods.anySocial) SocialAuthButtons(onError: mode == null ? null : (m) => setState(() => _error = m)),
-          const SizedBox(height: 24),
-          Center(
-            child: Text.rich(
-              TextSpan(
-                style: AppText.small.copyWith(fontSize: 11.5, height: 18 / 11.5),
-                children: [
-                  TextSpan(text: context.l10n.loginTermsPrefix),
-                  _link(context.l10n.loginTerms),
-                  TextSpan(text: context.l10n.loginTermsAnd),
-                  _link(context.l10n.loginPrivacy),
-                  TextSpan(text: context.l10n.loginTermsSuffix),
-                ],
-              ),
-              textAlign: TextAlign.center,
+          if (methods.anySocial)
+            SocialAuthButtons(
+              onError: mode == null ? null : (m) => setState(() => _error = m),
+              guard: _reg ? _consentOk : null,
+              label: _reg ? (p) => context.l10n.registerWith(p) : null,
             ),
-          ),
+          const SizedBox(height: 20),
+          _switchLink(context),
+          const SizedBox(height: 12),
+          if (!_reg)
+            Center(
+              child: Text.rich(
+                TextSpan(
+                  style: AppText.small.copyWith(fontSize: 11.5, height: 18 / 11.5),
+                  children: [
+                    TextSpan(text: context.l10n.loginTermsPrefix),
+                    _link(context.l10n.loginTerms),
+                    TextSpan(text: context.l10n.loginTermsAnd),
+                    _link(context.l10n.loginPrivacy),
+                    TextSpan(text: context.l10n.loginTermsSuffix),
+                  ],
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ),
         ],
       ).animate(delay: 250.ms).fadeIn(duration: 800.ms, curve: AppMotion.easeOut).slideY(begin: .08, end: 0, duration: 800.ms, curve: AppMotion.easeOut),
     );
@@ -434,6 +467,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           ),
         ).animate().fadeIn(duration: 250.ms).slideY(begin: -.1, end: 0, duration: 300.ms, curve: AppMotion.easeOut),
       ],
+      if (_reg) ...[const SizedBox(height: 12), _consentBox(context)],
       const SizedBox(height: 14),
       Animate(
         key: ValueKey(_okPulse),
@@ -449,12 +483,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         ],
         child: RallyButton(
           key: const Key('login_email_submit'),
-          label: _retryLeft > 0 ? l.loginRetryIn(fmtCountdown(_retryLeft)) : l.loginGetEmailCode,
+          label: _retryLeft > 0 ? l.loginRetryIn(fmtCountdown(_retryLeft)) : (_reg ? l.registerSubmit : l.loginGetEmailCode),
           trailingIcon: _retryLeft > 0 ? null : Symbols.arrow_forward_rounded,
           size: ButtonSize.lg,
           expand: true,
           loading: _sending,
-          onPressed: _emailOk && !_sending && _retryLeft == 0 ? () => _submitEmail() : null,
+          onPressed: _emailOk && !_sending && _retryLeft == 0 && (!_reg || _agreed) ? () => _submitEmail() : null,
         ),
       ),
     ];
@@ -553,6 +587,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           Expanded(child: Text(context.l10n.loginPhoneHelper, style: AppText.small)),
         ],
       ),
+      if (_reg) ...[const SizedBox(height: 12), _consentBox(context)],
       const SizedBox(height: 14),
       // `.pop` (1 → 1.18 → 1, 450ms spring) each time the number becomes complete; idle = no transform.
       Animate(
@@ -572,13 +607,88 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           trailingIcon: Symbols.arrow_forward_rounded,
           size: ButtonSize.lg,
           expand: true,
-          onPressed: _ok && !_sending ? _submit : null,
+          onPressed: _ok && !_sending && (!_reg || _agreed) ? _submit : null,
         ),
       ),
     ];
   }
 
-  WidgetSpan _link(String label) => WidgetSpan(
+  /// "Tôi đồng ý với Điều khoản sử dụng và Chính sách quyền riêng tư của SmashClub." (register only).
+  Widget _consentBox(BuildContext context) {
+    final l = context.l10n;
+    void toggle() => setState(() {
+      _agreed = !_agreed;
+      if (_agreed && _error == l.registerAgreeRequired) _error = null;
+    });
+    return Semantics(
+      checked: _agreed,
+      button: true,
+      child: InkWell(
+        key: const Key('register_consent'),
+        borderRadius: BorderRadius.circular(12),
+        onTap: toggle,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 44),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(
+                width: 32,
+                height: 32,
+                child: Checkbox(
+                  value: _agreed,
+                  onChanged: (_) => toggle(),
+                  activeColor: AppColors.court600,
+                  side: const BorderSide(color: AppColors.ink300, width: 1.5),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text.rich(
+                    TextSpan(
+                      style: AppText.small.copyWith(fontSize: 12.5, height: 19 / 12.5, color: AppColors.ink700),
+                      children: [
+                        TextSpan(text: l.registerAgreePrefix),
+                        _link(l.loginTerms, size: 12.5),
+                        TextSpan(text: l.loginTermsAnd),
+                        _link(l.loginPrivacy, size: 12.5),
+                        TextSpan(text: l.loginTermsSuffix),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// "Chưa có tài khoản? Tạo tài khoản" ⇄ "Đã có tài khoản? Đăng nhập" (replaces this screen).
+  Widget _switchLink(BuildContext context) {
+    final l = context.l10n;
+    return Center(
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(_reg ? l.registerHaveAccount : l.loginNoAccount, style: AppText.small.copyWith(fontSize: 13.5, color: AppColors.muted)),
+          TextButton(
+            key: Key(_reg ? 'auth_go_login' : 'auth_go_register'),
+            onPressed: () => context.pushReplacement(_reg ? '/login' : '/register'),
+            style: TextButton.styleFrom(minimumSize: const Size(44, 44), padding: const EdgeInsets.symmetric(horizontal: 6)),
+            child: Text(_reg ? l.registerGoLogin : l.loginGoRegister, style: AppText.label.copyWith(color: AppColors.court600)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  WidgetSpan _link(String label, {double size = 11.5}) => WidgetSpan(
     alignment: PlaceholderAlignment.baseline,
     baseline: TextBaseline.alphabetic,
     child: GestureDetector(
@@ -586,7 +696,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       child: Text(
         label,
         style: AppText.small.copyWith(
-          fontSize: 11.5,
+          fontSize: size,
           fontWeight: FontWeight.w600,
           color: AppColors.court600,
           decoration: TextDecoration.underline,
@@ -598,8 +708,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 }
 
 class _Hero extends StatelessWidget {
-  const _Hero({required this.shuttle});
+  const _Hero({required this.shuttle, this.register = false});
   final Shuttle3DController shuttle;
+  final bool register;
 
   Widget _in(Widget child, int delayMs) => child
       .animate(delay: delayMs.ms)
@@ -640,7 +751,7 @@ class _Hero extends StatelessWidget {
                         ),
                       ),
                       const Spacer(),
-                      RallyChip(label: 'RALLY', tone: ChipTone.glass, leading: const LiveDot(size: 6)),
+                      RallyChip(label: register ? context.l10n.registerChip : 'RALLY', tone: ChipTone.glass, leading: const LiveDot(size: 6)),
                     ],
                   ),
                   50,
@@ -677,7 +788,10 @@ class _Hero extends StatelessWidget {
                                 style: AppText.display.copyWith(fontSize: 38, height: 40 / 38, letterSpacing: -.05 * 38, color: Colors.white),
                               ),
                               const SizedBox(height: 4),
-                              Text(context.l10n.loginHeroTagline, style: AppText.small.copyWith(fontSize: 12.5, color: Colors.white.withValues(alpha: .6))),
+                              Text(
+                                register ? context.l10n.registerHeroTagline : context.l10n.loginHeroTagline,
+                                style: AppText.small.copyWith(fontSize: 12.5, color: Colors.white.withValues(alpha: .6)),
+                              ),
                             ],
                           ),
                         ),
@@ -690,6 +804,65 @@ class _Hero extends StatelessWidget {
             ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// 3-step progress of sign-up: 1 Xác thực email (current) · 2 Hồ sơ · 3 Vào CLB (onboarding steps).
+class RegisterSteps extends StatelessWidget {
+  const RegisterSteps({super.key, this.current = 0});
+  final int current;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final labels = [l.registerStepVerify, l.registerStepProfile, l.registerStepClub];
+    Widget dot(int i) {
+      final on = i <= current;
+      return AnimatedContainer(
+        duration: AppMotion.base,
+        width: 24,
+        height: 24,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: on ? AppColors.court600 : AppColors.surface,
+          shape: BoxShape.circle,
+          border: Border.all(color: on ? AppColors.court600 : AppColors.line, width: 1.5),
+        ),
+        child: Text(
+          '${i + 1}',
+          style: AppText.num(12, weight: FontWeight.w700, color: on ? Colors.white : AppColors.muted),
+        ),
+      );
+    }
+
+    return Semantics(
+      label: l.registerStepsSemantics,
+      child: ExcludeSemantics(
+        child: Row(
+          children: [
+            for (var i = 0; i < labels.length; i++) ...[
+              dot(i),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  labels[i],
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.small.copyWith(
+                    fontSize: 12,
+                    fontWeight: i == current ? FontWeight.w700 : FontWeight.w500,
+                    color: i == current ? AppColors.ink900 : AppColors.muted,
+                  ),
+                ),
+              ),
+              if (i < labels.length - 1)
+                Expanded(
+                  child: Container(height: 1.5, margin: const EdgeInsets.symmetric(horizontal: 8), color: i < current ? AppColors.court600 : AppColors.line),
+                ),
+            ],
+          ],
+        ),
       ),
     );
   }

@@ -55,7 +55,8 @@
 | `pages/invite/scan.html` | *(immersive)* | *(mới)* máy quét QR | `/scan` |
 
 | `pages/auth/login.html` | *(immersive)* | Đăng nhập (mobile): email + mã OTP (mặc định), Google, Facebook; ô SĐT chỉ khi `LOGIN_METHODS` có `phone` | `/login` |
-| `pages/auth/otp.html` | — | Nhập mã OTP (dùng chung email / SĐT; `?email=` hoặc `?phone=`) | `/login/otp` |
+| *(chưa có prototype, dùng chung layout `login.html`)* | *(immersive)* | Tạo tài khoản: cùng email OTP không mật khẩu (server tạo tài khoản ở lần xác thực đầu), thêm thanh 3 bước (Email · Hồ sơ · Vào CLB), ô **bắt buộc** đồng ý Điều khoản + Chính sách (BR-01-30), nút "Đăng ký với Google / Facebook"; Splash: "Tạo tài khoản" (lime) → đây, "Tôi đã có tài khoản" (glass) → `/login`; hai màn có liên kết qua lại | `/register` |
+| `pages/auth/otp.html` | — | Nhập mã OTP (dùng chung email / SĐT; `?email=` hoặc `?phone=`); `?flow=register` đổi tiêu đề thành "Xác nhận email" và báo khi email đã có tài khoản | `/login/otp` |
 | *(chưa có prototype)* | *(immersive)* | Màn khoá sinh trắc học (F01 UC-01-09): nửa trên tối như Đăng nhập, nút Face ID / vân tay + "Dùng Email OTP" | `/unlock` |
 | `pages/onboarding/profile-setup.html` | — | Onboarding 2/3 – Hồ sơ chơi cầu | `/onboarding/profile` |
 | `pages/onboarding/join-club.html` | — | Onboarding 3/3 – Tham gia CLB | `/onboarding/club` |
