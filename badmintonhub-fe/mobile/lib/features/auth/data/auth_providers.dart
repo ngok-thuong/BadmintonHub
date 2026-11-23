@@ -117,11 +117,6 @@ class AuthController extends Notifier<AuthState> {
   /// Where to go right after a successful sign-in (F01 UC-01-01 step 9).
   static String landingFor(AuthResult r) => r.needsOnboarding ? '/onboarding/profile' : '/home';
 
-  Future<AuthResult> login(String email, String password) async => _finish(await _api.login(email: email, password: password));
-
-  Future<AuthResult> register(String email, String password, String fullName) async =>
-      _finish(await _api.register(email: email, password: password, fullName: fullName));
-
   Future<OtpChallenge> requestOtp(String phoneE164, {String channel = 'sms'}) => _api.otpRequest(phoneE164: phoneE164, channel: channel);
 
   Future<OtpChallenge> requestLinkOtp(String linkToken, {String channel = 'sms'}) => _api.otpRequestForLink(linkToken: linkToken, channel: channel);
@@ -143,17 +138,27 @@ class AuthController extends Notifier<AuthState> {
     return _finish(await _api.social(provider: 'google', token: token));
   }
 
-  Future<AuthResult?> signInWithApple() async {
-    final c = await ref.read(socialSignInProvider).apple();
+  /// iOS sends the Limited Login JWT + raw nonce; Android the classic access token (see [SdkSocialSignIn.facebook]).
+  Future<AuthResult?> signInWithFacebook() async {
+    final c = await ref.read(socialSignInProvider).facebook();
     if (c == null) return null;
-    return _finish(await _api.social(provider: 'apple', token: c.idToken, nonce: c.rawNonce, authorizationCode: c.authorizationCode, fullName: c.fullName));
+    return _finish(await _api.social(provider: 'facebook', token: c.token, nonce: c.nonce));
   }
 
-  Future<AuthResult?> signInWithFacebook() async {
-    final token = await ref.read(socialSignInProvider).facebookAccessToken();
+  /// UC-01-07 (settings → "Phương thức đăng nhập"). Null = user cancelled the provider dialog.
+  Future<List<AuthIdentity>?> linkGoogle() async {
+    final token = await ref.read(socialSignInProvider).googleIdToken();
     if (token == null) return null;
-    return _finish(await _api.social(provider: 'facebook', token: token));
+    return _api.linkIdentity(provider: 'google', token: token);
   }
+
+  Future<List<AuthIdentity>?> linkFacebook() async {
+    final c = await ref.read(socialSignInProvider).facebook();
+    if (c == null) return null;
+    return _api.linkIdentity(provider: 'facebook', token: c.token, nonce: c.nonce);
+  }
+
+  Future<List<AuthIdentity>> identities() => _api.identities();
 
   /// Onboarding step 2 saved on the server → stop forcing /onboarding.
   Future<void> markOnboarded({String? fullName}) async {

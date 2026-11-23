@@ -2,51 +2,70 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:crypto/crypto.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
-import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
 import 'auth_models.dart';
 
 // Public client identifiers (NOT secrets). Supply at build time, e.g.
 //   flutter run --dart-define=GOOGLE_SERVER_CLIENT_ID=xxx.apps.googleusercontent.com \
-//               --dart-define=GOOGLE_CLIENT_ID=<ios/web client id> --dart-define=FACEBOOK_APP_ID=123456
-// The backend (GOOGLE_CLIENT_ID env) must accept the `aud` of the resulting id_token: that is
-// GOOGLE_SERVER_CLIENT_ID when set (Android), otherwise GOOGLE_CLIENT_ID.
+//               --dart-define=GOOGLE_CLIENT_ID=<ios client id> --dart-define=FACEBOOK_APP_ID=123456
+// The backend (GOOGLE_CLIENT_ID env, comma-separated) must accept the `aud` of the resulting id_token:
+// that is GOOGLE_SERVER_CLIENT_ID when set, otherwise GOOGLE_CLIENT_ID. Native SDK config (Facebook
+// App ID / client token, URL schemes) lives in android/secrets.properties and ios/Flutter/Secrets.xcconfig,
+// see docs/AUTH-SETUP.md.
 const googleClientId = String.fromEnvironment('GOOGLE_CLIENT_ID');
 const googleServerClientId = String.fromEnvironment('GOOGLE_SERVER_CLIENT_ID');
 const facebookAppId = String.fromEnvironment('FACEBOOK_APP_ID');
-// Android/web Apple sign-in goes through the web flow (BR-01-13): Services ID + a redirect URL that
-// bounces back to the app (sign_in_with_apple docs). iOS uses the native sheet and needs neither.
-const appleServiceId = String.fromEnvironment('APPLE_SERVICE_ID');
-const appleRedirectUri = String.fromEnvironment('APPLE_REDIRECT_URI');
 
-/// What the backend needs from Sign in with Apple (F01 UC-01-02).
-class AppleCredential {
-  const AppleCredential({required this.idToken, required this.rawNonce, this.authorizationCode, this.fullName});
-  final String idToken;
-  final String rawNonce;
-  final String? authorizationCode;
+/// What `POST /auth/social` and `POST /me/identities` need from a provider SDK.
+class SocialCredential {
+  const SocialCredential({required this.token, this.nonce});
 
-  /// Apple only returns the name on the very first sign-in.
-  final String? fullName;
+  /// Google: id_token. Facebook: classic access token (Android) or the Limited Login OIDC
+  /// `authentication_token` JWT (iOS).
+  final String token;
+
+  /// Raw nonce whose sha256 the SDK embedded in the JWT; only set for Facebook Limited Login.
+  final String? nonce;
 }
 
-String _randomNonce([int length = 32]) {
-  const chars = '0123456789ABCDEFGHIJKLMNOPQRSTUVXYZabcdefghijklmnopqrstuvwxyz-._';
+/// Cryptographically secure random nonce (URL-safe alphabet).
+String randomNonce([int length = 32]) {
+  const chars = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-._';
   final r = Random.secure();
   return List.generate(length, (_) => chars[r.nextInt(chars.length)]).join();
 }
 
+/// sha256(raw) as lowercase hex: what the Facebook iOS SDK expects as `nonce`.
+String sha256Hex(String raw) => sha256.convert(utf8.encode(raw)).toString();
+
+/// `FacebookAuth.instance.login` seam so the platform/nonce rule is unit-testable.
+typedef FacebookLoginFn = Future<LoginResult> Function({required List<String> permissions, required LoginTracking loginTracking, String? nonce});
+
+Future<LoginResult> _sdkFacebookLogin({required List<String> permissions, required LoginTracking loginTracking, String? nonce}) =>
+    FacebookAuth.instance.login(permissions: permissions, loginTracking: loginTracking, nonce: nonce);
+
+bool _isIOS() => !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
+
 /// Result of a provider SDK dialog. `null` = user cancelled (not an error).
 abstract class SocialSignIn {
   Future<String?> googleIdToken();
-  Future<String?> facebookAccessToken();
-  Future<AppleCredential?> apple();
+  Future<SocialCredential?> facebook();
 }
 
 class SdkSocialSignIn implements SocialSignIn {
+  SdkSocialSignIn({FacebookLoginFn? facebookLogin, bool Function()? isIOS, String Function()? nonce, String? fbAppId})
+    : _fbLogin = facebookLogin ?? _sdkFacebookLogin,
+      _isIos = isIOS ?? _isIOS,
+      _nonce = nonce ?? randomNonce,
+      _fbAppId = fbAppId ?? facebookAppId;
+
+  final FacebookLoginFn _fbLogin;
+  final bool Function() _isIos;
+  final String Function() _nonce;
+  final String _fbAppId;
   bool _googleReady = false;
   bool _fbReady = false;
 
@@ -75,49 +94,35 @@ class SdkSocialSignIn implements SocialSignIn {
     }
   }
 
+  /// iOS: Limited Login (no ATT prompt needed) — the SDK gets sha256(rawNonce) and returns an OIDC JWT;
+  /// the server verifies the JWT and that its `nonce` equals sha256(raw nonce we send).
+  /// Android/web: classic access token, no nonce.
   @override
-  Future<String?> facebookAccessToken() async {
-    if (facebookAppId.isEmpty) {
+  Future<SocialCredential?> facebook() async {
+    if (_fbAppId.isEmpty) {
       throw const ApiException('PROVIDER_NOT_CONFIGURED', 'Đăng nhập Facebook chưa được cấu hình trong app (FACEBOOK_APP_ID).');
     }
     if (kIsWeb && !_fbReady) {
-      await FacebookAuth.instance.webAndDesktopInitialize(appId: facebookAppId, cookie: true, xfbml: true, version: 'v21.0');
+      await FacebookAuth.instance.webAndDesktopInitialize(appId: _fbAppId, cookie: true, xfbml: true, version: 'v21.0');
       _fbReady = true;
     }
-    final res = await FacebookAuth.instance.login(permissions: const ['public_profile', 'email']);
+    final ios = _isIos();
+    final raw = ios ? _nonce() : null;
+    final res = await _fbLogin(
+      permissions: const ['public_profile', 'email'],
+      loginTracking: ios ? LoginTracking.limited : LoginTracking.enabled,
+      nonce: raw == null ? null : sha256Hex(raw),
+    );
     switch (res.status) {
       case LoginStatus.success:
-        final t = res.accessToken?.tokenString;
-        if (t == null) throw const ApiException('SOCIAL_TOKEN_INVALID', 'Facebook không trả access token.');
-        return t;
+        final t = res.accessToken;
+        if (t == null || t.tokenString.isEmpty) throw const ApiException('SOCIAL_TOKEN_INVALID', 'Facebook không trả token.');
+        // If the user already allowed tracking, iOS may still hand back a classic token: no nonce then.
+        return SocialCredential(token: t.tokenString, nonce: t.type == AccessTokenType.limited ? raw : null);
       case LoginStatus.cancelled:
         return null;
       default:
         throw ApiException('SOCIAL_SDK_ERROR', res.message ?? 'Đăng nhập Facebook thất bại.');
-    }
-  }
-
-  @override
-  Future<AppleCredential?> apple() async {
-    final useWeb = kIsWeb || !(await SignInWithApple.isAvailable());
-    if (useWeb && (appleServiceId.isEmpty || appleRedirectUri.isEmpty)) {
-      throw const ApiException('PROVIDER_NOT_CONFIGURED', 'Đăng nhập Apple chưa được cấu hình trong app (APPLE_SERVICE_ID).');
-    }
-    // The SDK gets sha256(nonce); the raw nonce goes to our server, which re-hashes it (UC-01-02 step 1).
-    final raw = _randomNonce();
-    try {
-      final c = await SignInWithApple.getAppleIDCredential(
-        scopes: const [AppleIDAuthorizationScopes.email, AppleIDAuthorizationScopes.fullName],
-        nonce: sha256.convert(utf8.encode(raw)).toString(),
-        webAuthenticationOptions: useWeb ? WebAuthenticationOptions(clientId: appleServiceId, redirectUri: Uri.parse(appleRedirectUri)) : null,
-      );
-      final token = c.identityToken;
-      if (token == null) throw const ApiException('SOCIAL_TOKEN_INVALID', 'Apple không trả identity token.');
-      final name = [c.familyName, c.givenName].whereType<String>().where((s) => s.trim().isNotEmpty).join(' ');
-      return AppleCredential(idToken: token, rawNonce: raw, authorizationCode: c.authorizationCode, fullName: name.isEmpty ? null : name);
-    } on SignInWithAppleAuthorizationException catch (e) {
-      if (e.code == AuthorizationErrorCode.canceled) return null;
-      throw ApiException('SOCIAL_SDK_ERROR', 'Đăng nhập Apple thất bại (${e.code.name}).');
     }
   }
 }

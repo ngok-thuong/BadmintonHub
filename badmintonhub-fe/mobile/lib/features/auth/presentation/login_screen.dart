@@ -1,7 +1,7 @@
 // Login — mirrors prototype/pages/auth/login.html.
 // Dark hero (top ~44%, allowed by DESIGN-SYSTEM §2.3) with the real 3D shuttle; light sheet slides up with the phone form.
 // 9 digits after +84 → "Nhận mã OTP" → POST /auth/otp/request → smash → /login/otp (challenge passed as route extra);
-// Google/Facebook → /auth/social (real); email → /login/email, /register.
+// Google/Facebook → /auth/social (real). Phone OTP, Google and Facebook are the only sign-in methods.
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
@@ -14,7 +14,7 @@ import '../../../l10n/l10n.dart';
 import '../data/auth_api.dart';
 import '../data/auth_providers.dart';
 import '../data/phone.dart';
-import 'widgets/auth_form.dart' show AuthErrorBanner;
+import 'widgets/auth_error_banner.dart';
 import 'widgets/social_buttons.dart';
 import '../../onboarding/presentation/widgets/splash_backdrop.dart' show EllipseGlowPainter;
 
@@ -277,26 +277,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           ),
           const SizedBox(height: 20),
           const SocialAuthButtons(),
-          const SizedBox(height: 14),
-          RallyButton(
-            label: context.l10n.loginUseEmail,
-            icon: Symbols.mail_rounded,
-            variant: ButtonVariant.ghost,
-            expand: true,
-            onPressed: () => context.push('/login/email'),
-          ),
-          const SizedBox(height: 6),
-          Center(
-            child: TextButton(
-              key: const Key('goto_register'),
-              onPressed: () => context.push('/register'),
-              child: Text(
-                context.l10n.loginGotoRegister,
-                style: AppText.small.copyWith(fontWeight: FontWeight.w700, color: AppColors.court600),
-              ),
-            ),
-          ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 24),
           Center(
             child: Text.rich(
               TextSpan(

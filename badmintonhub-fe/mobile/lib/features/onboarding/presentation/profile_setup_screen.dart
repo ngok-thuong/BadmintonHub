@@ -2,7 +2,7 @@
 // Self-rated level → starting Elo (count-up) + tier chip; formats, hand, areas, free time slots.
 // "Tiếp tục" → PUT /me/onboarding/profile (creates the season rating) → /onboarding/club.
 // "Bỏ qua" → same call without a level: server uses 1.200 and reminds later (BR-01-18).
-// "Họ và tên" is shown only when the account has no name yet (phone / hidden Apple name, BR-01-16).
+// "Họ và tên" is shown only when the account has no name yet (phone sign-up, or a provider that shared no name, BR-01-16).
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
