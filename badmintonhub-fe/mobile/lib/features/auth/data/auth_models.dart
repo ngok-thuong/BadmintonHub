@@ -71,7 +71,8 @@ class AuthTokens {
   final String refreshToken;
 }
 
-/// Response of POST /auth/otp/request and /auth/otp/resend.
+/// Response of POST /auth/otp/request and /auth/otp/resend (phone: `masked`; email: `masked_email`).
+/// Parsing is tolerant: unknown fields are ignored and everything but `challenge_id` is optional.
 class OtpChallenge {
   const OtpChallenge({
     required this.challengeId,
@@ -81,10 +82,15 @@ class OtpChallenge {
     this.expiresAt,
     this.debugCode,
     this.linkToken,
+    this.purpose = 'login',
   });
   final String challengeId;
+
+  /// `+84 912 ••• 386` or `ki•••@gmail.com`.
   final String masked;
   final int resendAfterS;
+
+  /// `sms` | `zalo` | `email`.
   final String channel;
   final DateTime? expiresAt;
 
@@ -95,27 +101,52 @@ class OtpChallenge {
   /// identity is linked to it (`ACCOUNT_LINK_REQUIRED` → `/auth/link/confirm`).
   final String? linkToken;
 
+  /// `login` | `link_email` | `link_phone` (client-side: what the code will be used for).
+  final String purpose;
+
   bool get isLink => linkToken != null;
+  bool get isEmail => channel == 'email';
 
-  factory OtpChallenge.fromJson(Map<String, dynamic> j, {String? linkToken}) => OtpChallenge(
-    challengeId: j['challenge_id'] as String,
-    masked: j['masked'] as String? ?? '',
-    resendAfterS: (j['resend_after_s'] as num?)?.toInt() ?? 60,
-    channel: j['channel'] as String? ?? 'sms',
-    expiresAt: DateTime.tryParse(j['expires_at'] as String? ?? ''),
-    debugCode: j['debug_code'] as String?,
-    linkToken: linkToken,
-  );
+  factory OtpChallenge.fromJson(Map<String, dynamic> j, {String? linkToken, String? purpose, String? channel}) {
+    final maskedEmail = j['masked_email'] as String?;
+    return OtpChallenge(
+      challengeId: j['challenge_id'] as String,
+      masked: maskedEmail ?? j['masked'] as String? ?? '',
+      resendAfterS: (j['resend_after_s'] as num?)?.toInt() ?? 60,
+      channel: j['channel'] as String? ?? channel ?? (maskedEmail != null ? 'email' : 'sms'),
+      expiresAt: DateTime.tryParse(j['expires_at'] as String? ?? ''),
+      debugCode: j['debug_code'] as String?,
+      linkToken: linkToken,
+      purpose: purpose ?? j['purpose'] as String? ?? 'login',
+    );
+  }
 
+  /// A resend keeps what only the client knows (link token, purpose, email channel, masked address).
   OtpChallenge renewed(OtpChallenge fresh) => OtpChallenge(
     challengeId: fresh.challengeId,
-    masked: fresh.masked,
+    masked: fresh.masked.isEmpty ? masked : fresh.masked,
     resendAfterS: fresh.resendAfterS,
-    channel: fresh.channel,
+    channel: isEmail ? 'email' : fresh.channel,
     expiresAt: fresh.expiresAt,
     debugCode: fresh.debugCode,
     linkToken: linkToken,
+    purpose: purpose,
   );
+}
+
+/// Email delivery state from GET /auth/otp/{id}/status (`queued` | `sent` | `delivery_failed`).
+enum OtpDeliveryStatus {
+  queued,
+  sent,
+  deliveryFailed,
+  unknown;
+
+  static OtpDeliveryStatus parse(String? s) => switch (s) {
+    'queued' => queued,
+    'sent' => sent,
+    'delivery_failed' => deliveryFailed,
+    _ => unknown,
+  };
 }
 
 /// Response of login / social / otp verify / link confirm / refresh.
@@ -144,6 +175,9 @@ class ApiException implements Exception {
 
   /// Seconds to wait before retrying (OTP_RATE_LIMITED / OTP_RESEND_TOO_SOON), if the server said so.
   int? get retryAfterS => details['retry_after_s'] is num ? (details['retry_after_s'] as num).toInt() : null;
+
+  /// EMAIL_LOCKED / PHONE_LOCKED: when the lock ends, if the server said so.
+  DateTime? get lockedUntil => DateTime.tryParse('${details['locked_until'] ?? ''}')?.toLocal();
 
   @override
   String toString() => 'ApiException($code): $message';
@@ -179,33 +213,52 @@ class AuthIdentity {
   const AuthIdentity({required this.id, required this.provider, this.display, this.linkedAt});
   final String id;
 
-  /// `phone` | `google` | `facebook`.
+  /// `phone` | `email` | `google` | `facebook`.
   final String provider;
 
-  /// Masked phone or provider email.
+  /// Masked phone or (masked) email.
   final String? display;
   final DateTime? linkedAt;
 
   factory AuthIdentity.fromJson(Map<String, dynamic> j) => AuthIdentity(
-    id: j['id'] as String,
-    provider: j['provider'] as String,
-    display: j['display'] as String?,
+    id: '${j['id']}',
+    provider: j['provider'] as String? ?? '',
+    display: j['display'] as String? ?? j['masked_email'] as String? ?? j['email'] as String? ?? j['phone_masked'] as String?,
     linkedAt: DateTime.tryParse(j['linked_at'] as String? ?? ''),
   );
 }
 
-/// POST /me/step-up response.
+/// POST /me/step-up response. `channel` = `sms` (default) | `email` (account without a phone, UC-01-08).
 class StepUpChallenge {
-  const StepUpChallenge({required this.challengeId, required this.maskedPhone, required this.resendAfterS, this.debugCode});
+  const StepUpChallenge({
+    required this.challengeId,
+    required this.maskedPhone,
+    required this.resendAfterS,
+    this.debugCode,
+    this.channel = 'sms',
+    this.maskedEmail,
+  });
   final String challengeId;
   final String maskedPhone;
   final int resendAfterS;
   final String? debugCode;
+  final String channel;
+  final String? maskedEmail;
 
-  factory StepUpChallenge.fromJson(Map<String, dynamic> j) => StepUpChallenge(
-    challengeId: j['challenge_id'] as String,
-    maskedPhone: j['masked_phone'] as String? ?? '',
-    resendAfterS: (j['resend_after_s'] as num?)?.toInt() ?? 60,
-    debugCode: j['debug_code'] as String?,
-  );
+  bool get isEmail => channel == 'email';
+
+  /// Where the code went: `ki•••@gmail.com` or `+84 912 ••• 386`.
+  String get destination => isEmail ? (maskedEmail ?? maskedPhone) : maskedPhone;
+
+  factory StepUpChallenge.fromJson(Map<String, dynamic> j) {
+    final maskedEmail = j['masked_email'] as String?;
+    return StepUpChallenge(
+      challengeId: j['challenge_id'] as String,
+      maskedPhone: j['masked_phone'] as String? ?? '',
+      resendAfterS: (j['resend_after_s'] as num?)?.toInt() ?? 60,
+      debugCode: j['debug_code'] as String?,
+      channel: j['channel'] as String? ?? (maskedEmail != null && j['masked_phone'] == null ? 'email' : 'sms'),
+      maskedEmail: maskedEmail,
+    );
+  }
 }

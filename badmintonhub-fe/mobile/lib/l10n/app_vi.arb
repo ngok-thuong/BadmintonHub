@@ -6837,5 +6837,156 @@
   },
   "fundSettleCollected": "Thu từ thành viên",
   "fundSettleCharges": "Khoản phải thu đã tạo",
-  "fundSettlePaidFromCredit": "Trả bằng tiền trả trước"
+  "fundSettlePaidFromCredit": "Trả bằng tiền trả trước",
+  "loginEmailLabel": "EMAIL",
+  "loginEmailSemantics": "Địa chỉ email",
+  "loginEmailHint": "ten@gmail.com",
+  "loginEmailHelper": "Mã 6 số sẽ gửi tới email này, không cần mật khẩu",
+  "loginEmailInvalid": "Email chưa đúng. Kiểm tra lại, ví dụ ten@gmail.com.",
+  "loginGetEmailCode": "Nhận mã qua email",
+  "loginGmailHint": "Dùng Gmail? Vào nhanh hơn, không cần chờ mã:",
+  "loginUsePhone": "Dùng số điện thoại",
+  "loginUseEmail": "Dùng email",
+  "loginRetryIn": "Thử lại sau {time}",
+  "@loginRetryIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "authErrEmailDisposable": "Không dùng được email tạm thời. Hãy dùng email bạn dùng hằng ngày.",
+  "authErrEmailLocked": "Email này đang tạm khoá vì nhập sai mã nhiều lần. Thử lại sau {time}.",
+  "@authErrEmailLocked": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "authErrEmailLockedNoTime": "Email này đang tạm khoá vì nhập sai mã nhiều lần. Thử lại sau 30 phút.",
+  "authErrEmailUndeliverable": "Không gửi được thư tới email này. Kiểm tra lại địa chỉ hoặc đăng nhập bằng Google / Facebook.",
+  "authErrRateLimited": "Bạn đã xin mã quá nhiều lần. Thử lại sau {time}.",
+  "@authErrRateLimited": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "authErrRateLimitedNoTime": "Bạn đã xin mã quá nhiều lần. Thử lại sau ít phút.",
+  "authErrResendTooSoon": "Chờ {seconds} giây nữa rồi gửi lại mã.",
+  "@authErrResendTooSoon": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "authErrCaptchaRequired": "Cần xác minh thêm bạn không phải máy. Bước này sắp có trên app, tạm thời hãy đăng nhập bằng Google hoặc Facebook.",
+  "authErrAttestation": "Không xác minh được ứng dụng. Cập nhật SmashClub từ cửa hàng chính thức rồi thử lại.",
+  "authErrMethodDisabled": "Cách đăng nhập này đang tạm tắt. Hãy dùng Google hoặc Facebook.",
+  "authErrStepUpChannel": "Tài khoản chưa có email hay số điện thoại để nhận mã xác thực. Thêm phương thức đăng nhập rồi thử lại.",
+  "authErrLastIdentity": "Không gỡ được cách đăng nhập cuối cùng. Thêm một cách khác trước rồi gỡ.",
+  "authErrIdentityInUse": "Cách đăng nhập này đã gắn với một tài khoản SmashClub khác. Đăng nhập tài khoản đó và gỡ trước.",
+  "otpEmailChip": "Mã 6 số qua email",
+  "otpChangeEmail": "Đổi email",
+  "otpExpiresIn": "Mã hết hạn sau ",
+  "otpExpired": "Mã đã hết hạn. Bấm Gửi lại để nhận mã mới.",
+  "otpOpenMail": "Mở hộp thư",
+  "otpSpamHint": "Chưa thấy thư? Kiểm tra mục Spam / Quảng cáo.",
+  "otpResentEmail": "Đã gửi lại mã qua email",
+  "otpEmailQueued": "Đang gửi thư…",
+  "otpEmailSent": "Thư đã gửi, thường tới trong vài giây",
+  "otpDeliveryFailedTitle": "Không gửi được email",
+  "otpDeliveryFailedBody": "Chưa gửi được mã tới {email}. Thử gửi lại sau ít phút, hoặc đăng nhập bằng Google / Facebook.",
+  "@otpDeliveryFailedBody": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "otpEmailSecurityBody": "Mã có hiệu lực trong 5 phút. SmashClub không bao giờ hỏi mã này, kể cả Ban quản trị CLB.",
+  "settingsSignInMethods": "Phương thức đăng nhập",
+  "settingsSignInMethodsSub": "Email, Google, Facebook",
+  "signInMethodsKicker": "Tài khoản",
+  "signInMethodsInUse": "Đang dùng",
+  "signInMethodsAddSection": "Thêm cách đăng nhập",
+  "signInMethodsLinkedOn": "Liên kết {date}",
+  "@signInMethodsLinkedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "signInMethodsRemove": "Gỡ",
+  "signInMethodsLink": "Liên kết",
+  "signInMethodsHint": "Giữ ít nhất 2 cách đăng nhập để không mất tài khoản khi đổi máy hoặc mất email.",
+  "signInMethodsLoadErrorTitle": "Không tải được danh sách",
+  "signInMethodsLoadErrorBody": "Kiểm tra kết nối mạng rồi thử lại.",
+  "signInMethodsEmpty": "Chưa có cách đăng nhập nào",
+  "signInMethodsSignedOutTitle": "Bạn chưa đăng nhập",
+  "signInMethodsSignedOutBody": "Đăng nhập để xem và thêm cách đăng nhập cho tài khoản.",
+  "signInMethodsProviderEmail": "Email",
+  "signInMethodsProviderPhone": "Số điện thoại",
+  "signInMethodsLinkedToast": "Đã liên kết {provider}",
+  "@signInMethodsLinkedToast": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "signInMethodsUnlinkedToast": "Đã gỡ {provider}",
+  "@signInMethodsUnlinkedToast": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "signInMethodsUnlinkTitle": "Gỡ {provider}?",
+  "@signInMethodsUnlinkTitle": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "signInMethodsUnlinkBody": "Bạn sẽ không đăng nhập bằng {provider} được nữa. Cần xác thực lại để gỡ.",
+  "@signInMethodsUnlinkBody": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "signInMethodsUnlinkConfirm": "Gỡ liên kết",
+  "signInMethodsUnlinkStepUp": "Gỡ cách đăng nhập là thao tác nhạy cảm, nhập mã để xác nhận đúng là bạn.",
+  "linkEmailTitle": "Liên kết email",
+  "linkEmailSubtitle": "Nhập email, mã 6 số sẽ gửi tới đó để xác nhận email là của bạn.",
+  "linkPhoneTitle": "Liên kết số điện thoại",
+  "linkPhoneSubtitle": "Nhập số di động, mã 6 số sẽ gửi qua SMS.",
+  "linkSendCode": "Gửi mã",
+  "linkCodeSentTo": "Nhập mã 6 số đã gửi tới {masked}",
+  "@linkCodeSentTo": {
+    "placeholders": {
+      "masked": {
+        "type": "String"
+      }
+    }
+  },
+  "linkCodeLabel": "MÃ XÁC THỰC",
+  "stepUpOtpSentToEmail": "Mã đã gửi tới {email}",
+  "@stepUpOtpSentToEmail": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "stepUpAddMethod": "Thêm phương thức đăng nhập",
+  "signInMethodsGoLogin": "Đăng nhập"
 }

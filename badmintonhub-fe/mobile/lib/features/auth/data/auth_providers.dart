@@ -7,6 +7,8 @@ import '../../../core/network/device_info.dart';
 import '../../../core/network/dio_client.dart';
 import 'auth_api.dart';
 import 'auth_models.dart';
+import 'client_attestation.dart';
+import 'login_methods.dart' show normalizeEmail;
 import 'session_manager.dart';
 import 'social_sign_in.dart';
 import 'token_storage.dart';
@@ -48,7 +50,12 @@ final dioProvider = Provider<Dio>((ref) {
 
 final authApiProvider = Provider<AuthApi>((ref) {
   final session = ref.watch(sessionManagerProvider);
-  final api = AuthApi(bare: _withDevice(buildBaseDio(), ref), authed: ref.watch(dioProvider), device: () => ref.read(deviceIdentityProvider.future));
+  final api = AuthApi(
+    bare: _withDevice(buildBaseDio(), ref),
+    authed: ref.watch(dioProvider),
+    device: () => ref.read(deviceIdentityProvider.future),
+    appCheckToken: () => ref.read(appCheckProvider).token(),
+  );
   session.refreshCall = api.refresh;
   return api;
 });
@@ -121,8 +128,14 @@ class AuthController extends Notifier<AuthState> {
 
   Future<OtpChallenge> requestLinkOtp(String linkToken, {String channel = 'sms'}) => _api.otpRequestForLink(linkToken: linkToken, channel: channel);
 
+  /// Email challenges resend with `{challenge_id}` only (a new code in the same challenge, UC-01-08 A1).
   Future<OtpChallenge> resendOtp(OtpChallenge ch, {String channel = 'sms'}) async =>
-      ch.renewed(await _api.otpResend(challengeId: ch.challengeId, channel: channel));
+      ch.renewed(await _api.otpResend(challengeId: ch.challengeId, channel: ch.isEmail ? null : channel));
+
+  /// UC-01-08: [email] is normalised here (BR-01-31). [captchaToken] after `CAPTCHA_REQUIRED`.
+  Future<OtpChallenge> requestEmailOtp(String email, {String? captchaToken}) => _api.emailOtpRequest(email: normalizeEmail(email), captchaToken: captchaToken);
+
+  Future<OtpDeliveryStatus> otpStatus(OtpChallenge ch) => _api.otpStatus(ch.challengeId);
 
   /// Verifies the code: plain phone login, or the link confirmation when [ch] came from a link token.
   Future<AuthResult> verifyOtp(OtpChallenge ch, String code) async => _finish(
@@ -160,6 +173,18 @@ class AuthController extends Notifier<AuthState> {
 
   Future<List<AuthIdentity>> identities() => _api.identities();
 
+  /// Settings → link email: OTP (`purpose:"link_email"`) then `POST /me/identities {provider:"email"}`.
+  Future<OtpChallenge> requestLinkEmailOtp(String email) => _api.emailOtpRequest(email: normalizeEmail(email), purpose: 'link_email');
+
+  /// Settings → link phone (only when LOGIN_METHODS has `phone`).
+  Future<OtpChallenge> requestLinkPhoneOtp(String phoneE164) => _api.phoneOtpRequestForLink(phoneE164: phoneE164);
+
+  Future<List<AuthIdentity>> linkWithOtp(OtpChallenge ch, String code) =>
+      _api.linkWithOtp(provider: ch.purpose == 'link_phone' ? 'phone' : 'email', challengeId: ch.challengeId, code: code);
+
+  /// Needs a step-up token (`identity.unlink`): 403 STEP_UP_REQUIRED without one.
+  Future<List<AuthIdentity>> unlinkIdentity(String id, {String? stepUpToken}) => _api.unlinkIdentity(id, stepUpToken: stepUpToken);
+
   /// Onboarding step 2 saved on the server → stop forcing /onboarding.
   Future<void> markOnboarded({String? fullName}) async {
     final u = state.user;
@@ -192,7 +217,7 @@ class AuthController extends Notifier<AuthState> {
 
   Future<List<AuthSessionInfo>> sessions() => _api.sessions();
 
-  /// F02 UC-02-08: step-up OTP (when the account has a phone) then DELETE /me.
+  /// F02 UC-02-08: step-up OTP (to the phone, or the verified email when there is no phone) then DELETE /me.
   Future<StepUpChallenge> startDeletionStepUp() => _api.startStepUp('account.delete');
 
   Future<void> deleteAccount({required String confirm, StepUpChallenge? stepUp, String? otp}) async {

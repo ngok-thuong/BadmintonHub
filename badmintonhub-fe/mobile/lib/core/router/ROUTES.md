@@ -1,4 +1,4 @@
-# Route ↔ màn ↔ prototype (44)
+# Route ↔ màn ↔ prototype (45)
 
 | Route | Màn (class) | File | Prototype |
 |---|---|---|---|
@@ -39,6 +39,7 @@
 | `/clubs/:id/audit/:aid` | `AuditDetailScreen` | `lib/features/admin/presentation/audit_detail_screen.dart` | `prototype/pages/admin/audit-detail.html` |
 | `/me` | `ProfileScreen` | `lib/features/profile/presentation/profile_screen.dart` | `prototype/pages/profile/profile.html` |
 | `/me/settings` | `SettingsScreen` | `lib/features/profile/presentation/settings_screen.dart` | `prototype/pages/profile/settings.html` |
+| `/me/settings/sign-in-methods` | `SignInMethodsScreen` | `lib/features/auth/presentation/sign_in_methods_screen.dart` | — *(chưa có trong prototype, F01 §11 câu 5)* |
 | `/me/edit` | `ProfileEditScreen` | `lib/features/profile/presentation/profile_edit_screen.dart` | `prototype/pages/profile/profile-edit.html` |
 | `/players/:id` | `PlayerScreen` | `lib/features/profile/presentation/player_screen.dart` | `prototype/pages/profile/player.html` |
 | `/search` | `SearchScreen` | `lib/features/system/presentation/search_screen.dart` | `prototype/pages/system/search.html` |

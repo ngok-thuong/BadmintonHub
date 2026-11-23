@@ -1,4 +1,4 @@
-// Skeleton of all 44 routes (docs/design/IA.md). Screens: lib/features/<feature>/presentation/.
+// Skeleton of all 45 routes (docs/design/IA.md). Screens: lib/features/<feature>/presentation/.
 // Tabs: Trang chủ · Lịch đấu · Khám phá · CLB · Cá nhân (StatefulShellRoute keeps each tab's stack).
 // Pushed full-screen routes (forms, immersive, details without bottom nav) use the root navigator.
 import 'package:material_ui/material_ui.dart';
@@ -12,6 +12,7 @@ import '../../features/admin/presentation/security_log_screen.dart';
 import '../../features/auth/data/auth_providers.dart';
 import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/otp_screen.dart';
+import '../../features/auth/presentation/sign_in_methods_screen.dart';
 import '../../features/billing/presentation/paywall_screen.dart';
 import '../../features/club/presentation/club_create_screen.dart';
 import '../../features/club/presentation/club_discover_screen.dart';
@@ -233,6 +234,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (c, s) => AuditDetailScreen(id: s.pathParameters['id']!, aid: s.pathParameters['aid']!),
       ),
       GoRoute(parentNavigatorKey: rootNavigatorKey, path: '/me/settings', builder: (c, s) => const SettingsScreen()),
+      GoRoute(parentNavigatorKey: rootNavigatorKey, path: '/me/settings/sign-in-methods', builder: (c, s) => const SignInMethodsScreen()),
       GoRoute(parentNavigatorKey: rootNavigatorKey, path: '/me/edit', builder: (c, s) => const ProfileEditScreen()),
       GoRoute(
         parentNavigatorKey: rootNavigatorKey,

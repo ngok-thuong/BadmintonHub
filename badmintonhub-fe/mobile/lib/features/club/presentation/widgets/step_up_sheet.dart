@@ -1,31 +1,46 @@
-// Step-up re-auth (F04 UC-04-05) against the API: POST /me/step-up {purpose} → OTP by SMS → POST …:complete
+// Step-up re-auth (F04 UC-04-05) against the API: POST /me/step-up {purpose} → OTP by SMS, or by email for
+// accounts without a phone (`channel:"email"`, F01 UC-01-08) → POST …:complete
 // → single-use `X-Step-Up-Token`. [runWithStepUp] wraps any sensitive call: it tries without a token and, on
 // 403 STEP_UP_REQUIRED, asks for the code and retries once with the fresh token.
+// STEP_UP_CHANNEL_REQUIRED (no email nor phone to send to) points to settings → "Phương thức đăng nhập".
 import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/ui/ui.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../auth/data/auth_models.dart';
+import '../../../auth/presentation/widgets/auth_errors.dart';
 import '../../data/club_api.dart';
 import 'club_motion.dart';
 
+/// Route of the screen that adds an email / phone to receive step-up codes.
+const signInMethodsRoute = '/me/settings/sign-in-methods';
+
 /// Returns null when the user dismissed the sheet; rethrows every other [ApiException].
+/// [purpose] is the fallback when the 403 does not name one.
 Future<T?> runWithStepUp<T>(
   BuildContext context, {
   required Future<T> Function(String? stepUpToken) action,
   String? clubId,
   String? subtitle,
   Widget? summary,
+  String? purpose,
 }) async {
   try {
     return await action(null);
   } on ApiException catch (e) {
     if (e.code != 'STEP_UP_REQUIRED' || !context.mounted) rethrow;
-    final token = await showStepUpOtpSheet(context, purpose: e.details['purpose'] as String? ?? '', clubId: clubId, subtitle: subtitle, summary: summary);
+    final token = await showStepUpOtpSheet(
+      context,
+      purpose: e.details['purpose'] as String? ?? purpose ?? '',
+      clubId: clubId,
+      subtitle: subtitle,
+      summary: summary,
+    );
     if (token == null) return null;
     return action(token);
   }
@@ -54,6 +69,7 @@ class _StepUpOtpPanelState extends ConsumerState<StepUpOtpPanel> {
   final _focus = FocusNode();
   StepUpChallenge? _ch;
   String? _error;
+  bool _needsChannel = false;
   bool _busy = true;
   int _left = 0;
   int _shake = 0;
@@ -80,6 +96,7 @@ class _StepUpOtpPanelState extends ConsumerState<StepUpOtpPanel> {
     setState(() {
       _busy = true;
       _error = null;
+      _needsChannel = false;
     });
     try {
       final ch = await _repo.startStepUp(widget.purpose, clubId: widget.clubId);
@@ -95,10 +112,23 @@ class _StepUpOtpPanelState extends ConsumerState<StepUpOtpPanel> {
       });
       _focus.requestFocus();
     } on ApiException catch (e) {
-      if (mounted) setState(() => _error = e.message);
+      if (mounted) {
+        setState(() {
+          _error = authErrorText(context, e);
+          _needsChannel = e.code == 'STEP_UP_CHANNEL_REQUIRED';
+        });
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  /// Leaves the sheet for settings → "Phương thức đăng nhập" (unless that is where we already are).
+  void _addMethod() {
+    final router = GoRouter.maybeOf(context);
+    Navigator.of(context).pop();
+    if (router == null) return;
+    if (router.routerDelegate.currentConfiguration.uri.path != signInMethodsRoute) router.push(signInMethodsRoute);
   }
 
   Future<void> _onChanged(String v) async {
@@ -114,7 +144,7 @@ class _StepUpOtpPanelState extends ConsumerState<StepUpOtpPanel> {
       if (!mounted) return;
       HapticFeedback.heavyImpact();
       setState(() {
-        _error = e.message;
+        _error = authErrorText(context, e);
         _shake++;
         _otp.clear();
         _busy = false;
@@ -147,7 +177,8 @@ class _StepUpOtpPanelState extends ConsumerState<StepUpOtpPanel> {
         ),
         const SizedBox(height: 12),
         Text(
-          ch == null ? (_error == null ? l.stepUpSending : '') : l.stepUpOtpSentTo(ch.maskedPhone),
+          ch == null ? (_error == null ? l.stepUpSending : '') : (ch.isEmail ? l.stepUpOtpSentToEmail(ch.destination) : l.stepUpOtpSentTo(ch.maskedPhone)),
+          key: const Key('step-up-sent-to'),
           textAlign: TextAlign.center,
           style: AppText.bodyStrong.copyWith(fontSize: 13.5, fontWeight: FontWeight.w700),
         ),
@@ -167,6 +198,7 @@ class _StepUpOtpPanelState extends ConsumerState<StepUpOtpPanel> {
                     maxLength: 6,
                     autofocus: false,
                     keyboardType: TextInputType.number,
+                    autofillHints: const [AutofillHints.oneTimeCode],
                     inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                     showCursor: false,
                     enabled: ch != null && !_busy,
@@ -191,7 +223,7 @@ class _StepUpOtpPanelState extends ConsumerState<StepUpOtpPanel> {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(Symbols.sms_rounded, size: 14, color: AppColors.muted),
+              Icon(ch.isEmail ? Symbols.mail_rounded : Symbols.sms_rounded, size: 14, color: AppColors.muted),
               const SizedBox(width: 4),
               _left > 0
                   ? Text(l.stepUpResendIn(_left), style: AppText.small)
@@ -212,7 +244,16 @@ class _StepUpOtpPanelState extends ConsumerState<StepUpOtpPanel> {
         ],
         if (ch == null && _error != null && !_busy) ...[
           const SizedBox(height: 12),
-          RallyButton(label: l.commonRetry, icon: Symbols.refresh_rounded, variant: ButtonVariant.outline, onPressed: _start),
+          if (_needsChannel)
+            RallyButton(
+              key: const Key('step-up-add-method'),
+              label: l.stepUpAddMethod,
+              icon: Symbols.add_link_rounded,
+              variant: ButtonVariant.outline,
+              onPressed: _addMethod,
+            )
+          else
+            RallyButton(label: l.commonRetry, icon: Symbols.refresh_rounded, variant: ButtonVariant.outline, onPressed: _start),
         ],
         if (widget.summary != null) ...[const SizedBox(height: 16), widget.summary!],
         const SizedBox(height: 12),

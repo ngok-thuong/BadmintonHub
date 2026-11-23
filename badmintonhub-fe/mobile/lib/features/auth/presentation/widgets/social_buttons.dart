@@ -8,6 +8,7 @@ import '../../../onboarding/presentation/widgets/onboarding_widgets.dart';
 import '../../data/auth_api.dart';
 import '../../data/auth_models.dart';
 import '../../data/auth_providers.dart';
+import '../../data/login_methods.dart';
 
 /// Runs a provider sign-in and routes the result. Shared by Login and Splash.
 /// - cancelled → nothing; success → onboarding or home;
@@ -39,7 +40,8 @@ Future<void> runSocialSignIn(
   }
 }
 
-/// Google + Facebook buttons wired to the API (provider SDK -> /auth/social).
+/// Google + Facebook buttons wired to the API (provider SDK -> /auth/social); each only when listed in
+/// LOGIN_METHODS (see [loginMethodsProvider]).
 class SocialAuthButtons extends ConsumerStatefulWidget {
   const SocialAuthButtons({super.key, this.onError});
   final ValueChanged<String>? onError;
@@ -63,15 +65,16 @@ class _SocialAuthButtonsState extends ConsumerState<SocialAuthButtons> {
 
   @override
   Widget build(BuildContext context) {
+    final m = ref.watch(loginMethodsProvider);
     return IgnorePointer(
       ignoring: _busy,
       child: Opacity(
         opacity: _busy ? .6 : 1,
         child: Column(
           children: [
-            SocialLoginButton(provider: SocialProvider.google, onPressed: () => _run((c) => c.signInWithGoogle())),
-            const SizedBox(height: 10),
-            SocialLoginButton(provider: SocialProvider.facebook, onPressed: () => _run((c) => c.signInWithFacebook())),
+            if (m.google) SocialLoginButton(provider: SocialProvider.google, onPressed: () => _run((c) => c.signInWithGoogle())),
+            if (m.google && m.facebook) const SizedBox(height: 10),
+            if (m.facebook) SocialLoginButton(provider: SocialProvider.facebook, onPressed: () => _run((c) => c.signInWithFacebook())),
           ],
         ),
       ),
