@@ -205,7 +205,7 @@ void main() {
           case '/auth/otp/resend':
             return (200, {'challenge_id': 'ec1', 'expires_at': DateTime.now().add(const Duration(minutes: 5)).toIso8601String(), 'resend_after_s': 60});
           case '/auth/otp/ec1/status':
-            return (200, {'status': status});
+            return (200, {'delivery_status': status});
           case '/auth/otp/verify':
             return body['code'] == '482916' ? (200, _auth()) : err(400, 'OTP_INVALID', 'Mã không đúng.', {'attempts_left': 4});
           case '/me/identities':
@@ -434,7 +434,7 @@ void main() {
 
     testWidgets('spam hint after 30 s; delivery_failed suggests Google / Facebook; polling stops after 60 s', (t) async {
       var status = 'queued';
-      final a = ScriptedAdapter((o) => o.path == '/auth/otp/ec1/status' ? (200, {'status': status}) : err(404, 'NOT_FOUND', 'x'));
+      final a = ScriptedAdapter((o) => o.path == '/auth/otp/ec1/status' ? (200, {'delivery_status': status}) : err(404, 'NOT_FOUND', 'x'));
       await pumpOtp(t, a, OtpChallenge.fromJson(_emailChallenge()));
       expect(find.text('Đang gửi thư…'), findsOneWidget);
       await _seconds(t, 29);
