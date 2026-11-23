@@ -54,9 +54,11 @@
 | `pages/sessions/session-join.html` | Lịch đấu | *(mới)* trang đích QR buổi | `/s/:code` |
 | `pages/invite/scan.html` | *(immersive)* | *(mới)* máy quét QR | `/scan` |
 
-| `pages/auth/login.html` | *(immersive)* | Đăng nhập (mobile): email + mã OTP (mặc định), Google, Facebook; ô SĐT chỉ khi `LOGIN_METHODS` có `phone` | `/login` |
-| *(chưa có prototype, dùng chung layout `login.html`)* | *(immersive)* | Tạo tài khoản: cùng email OTP không mật khẩu (server tạo tài khoản ở lần xác thực đầu), thêm thanh 3 bước (Email · Hồ sơ · Vào CLB), ô **bắt buộc** đồng ý Điều khoản + Chính sách (BR-01-30), nút "Đăng ký với Google / Facebook"; Splash: "Tạo tài khoản" (lime) → đây, "Tôi đã có tài khoản" (glass) → `/login`; hai màn có liên kết qua lại | `/register` |
-| `pages/auth/otp.html` | — | Nhập mã OTP (dùng chung email / SĐT; `?email=` hoặc `?phone=`); `?flow=register` đổi tiêu đề thành "Xác nhận email" và báo khi email đã có tài khoản | `/login/otp` |
+| `pages/auth/login.html` | *(immersive)* | Đăng nhập (mobile): **email + mật khẩu** (mặc định, không OTP; nút chính "Đăng nhập", "Quên mật khẩu?" dưới ô mật khẩu, khoá/giới hạn đếm ngược trên nút), "Đăng nhập bằng mã email" đổi sang form mã email (và ngược lại), Google, Facebook; ô SĐT chỉ khi `LOGIN_METHODS` có `phone`; thiếu `password` trong `LOGIN_METHODS` thì chỉ có form mã email | `/login` |
+| *(chưa có prototype, dùng chung layout `login.html`)* | *(immersive)* | Tạo tài khoản bước 1: email + mã OTP (server tạo tài khoản ở lần xác thực đầu), thanh 3 bước (Email · Mật khẩu · Hồ sơ), ô **bắt buộc** đồng ý Điều khoản + Chính sách (BR-01-30), nút "Đăng ký với Google / Facebook"; Splash: "Tạo tài khoản" (lime) → đây, "Tôi đã có tài khoản" (glass) → `/login`; hai màn có liên kết qua lại | `/register` |
+| *(chưa có prototype)* | — | Tạo tài khoản bước 2 – Đặt mật khẩu (bắt buộc, không có nút quay lại / bỏ qua): mật khẩu + nhập lại, ẩn/hiện, checklist (≥ 8 ký tự, khớp nhau), gợi ý độ mạnh, "Lưu mật khẩu" → `POST /me/password` → onboarding. Chỉ vào được khi đã đăng nhập; tài khoản email mới chưa có mật khẩu bị giữ ở đây | `/register/password` |
+| *(chưa có prototype)* | — | Quên mật khẩu (công khai): email → "Gửi mã" (`purpose:"reset_password"`) → cùng màn: 6 ô mã + mật khẩu mới + nhập lại, gửi lại mã có đếm ngược → "Đặt lại mật khẩu" (`POST /auth/password/reset`, các thiết bị khác bị đăng xuất) → toast → trang chủ | `/forgot-password` |
+| `pages/auth/otp.html` | — | Nhập mã OTP (dùng chung email / SĐT; `?email=` hoặc `?phone=`); `?flow=register` đổi tiêu đề thành "Xác nhận email", báo khi email đã có tài khoản và chuyển sang `/register/password` nếu tài khoản chưa có mật khẩu | `/login/otp` |
 | *(chưa có prototype)* | *(immersive)* | Màn khoá sinh trắc học (F01 UC-01-09): nửa trên tối như Đăng nhập, nút Face ID / vân tay + "Dùng Email OTP" | `/unlock` |
 | `pages/onboarding/profile-setup.html` | — | Onboarding 2/3 – Hồ sơ chơi cầu | `/onboarding/profile` |
 | `pages/onboarding/join-club.html` | — | Onboarding 3/3 – Tham gia CLB | `/onboarding/club` |
@@ -65,7 +67,7 @@
 | `pages/system/offline.html` | — | Mất kết nối mạng (light) | — |
 | `pages/system/states.html` | — | Mẫu trạng thái lỗi & rỗng (light) | — |
 | `pages/profile/settings.html` | Cá nhân | Cài đặt + xoá tài khoản | `/me/settings` |
-| *(chưa có prototype)* | Cá nhân | Phương thức đăng nhập (F01 UC-01-07): liệt kê, liên kết Google / Facebook / email (SĐT khi bật), gỡ có step-up | `/me/settings/sign-in-methods` |
+| *(chưa có prototype)* | Cá nhân | Phương thức đăng nhập (F01 UC-01-07): liệt kê, liên kết Google / Facebook / email (SĐT khi bật), gỡ có step-up; hàng **Mật khẩu**: "Đặt mật khẩu" / "Đổi mật khẩu" (sheet: mật khẩu hiện tại nếu có + mới + nhập lại; step-up khi server yêu cầu) | `/me/settings/sign-in-methods` |
 | `pages/profile/profile-edit.html` | Cá nhân | Sửa hồ sơ | `/me/edit` |
 | `pages/profile/player.html` | — | Hồ sơ người chơi khác (`?p=HN`) | `/players/:id` |
 | `pages/billing/paywall.html` | — | Nâng cấp CLB Pro | `/clubs/:id/upgrade` |
@@ -85,10 +87,13 @@ J8 Cộng đồng     club ─Bảng tin─▶ feed ─▶ post-detail │ feed 
 J10 Mời vào buổi session-create/detail ─▶ session-invite (QR) ┄quét┄▶ session-join ─▶ session-detail
 J11 Mời vào CLB   clubs ─▶ club-create ─▶ club-invite (QR) ┄quét┄▶ club-join ─▶ clubs
 J12 Tự tìm CLB    clubs ─▶ club-discover ─▶ club-join
-J0 Khởi động    splash ─▶ login (email) ─Nhận mã qua email─▶ otp ─▶ onboarding-profile ─▶ onboarding-club ─▶ home │ login ─Google/Facebook─▶ home
+J0 Khởi động    splash ─Tạo tài khoản─▶ register ─▶ otp ─▶ register/password ─▶ onboarding-profile ─▶ onboarding-club ─▶ home
+                 splash ─Tôi đã có tài khoản─▶ login (email + mật khẩu) ─Đăng nhập─▶ home │ login ─Google/Facebook─▶ home
+                 login ─Đăng nhập bằng mã email─▶ otp ─▶ home │ login ─Quên mật khẩu?─▶ forgot-password ─Đặt lại─▶ home
                  (đã bật sinh trắc học) splash ─▶ unlock ─Face ID / vân tay─▶ home │ unlock ─Dùng Email OTP─▶ login
 J13 Tài khoản    profile ─▶ settings ─▶ profile-edit │ settings ─Đăng xuất─▶ login │ settings ─Xoá TK─▶ (sheet) ─▶ splash
                  settings ─Phương thức đăng nhập─▶ sign-in-methods ─Liên kết email─▶ (sheet mã OTP) │ ─Gỡ─▶ (step-up, mã qua SMS hoặc email)
+                 sign-in-methods ─Đặt / Đổi mật khẩu─▶ (sheet) ─(step-up khi cần)─▶ sign-in-methods
 J14 Nâng cấp     club / members (24/20) ─▶ paywall ─Dùng thử─▶ club
 J15 Người chơi   members / leaderboard / search ─▶ player ─Mời vào kèo─▶ session-invite
 J9 Cá nhân       profile ─Elo─▶ leaderboard │ profile ─CLB của tôi─▶ club │ profile ─Quản trị─▶ members/security-log

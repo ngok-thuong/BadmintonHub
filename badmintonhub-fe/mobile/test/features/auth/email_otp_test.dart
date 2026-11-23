@@ -159,10 +159,10 @@ void main() {
 
     test('LOGIN_METHODS parsing and email normalisation (BR-01-31: no Gmail alias folding)', () {
       final d = LoginMethods.parse(loginMethodsDefine);
-      expect((d.email, d.google, d.facebook, d.phone), (true, true, true, false));
+      expect((d.email, d.password, d.google, d.facebook, d.phone), (true, true, true, true, false));
       final p = LoginMethods.parse(' Phone , google ');
       expect((p.email, p.phone, p.google, p.facebook), (false, true, true, false));
-      expect(LoginMethods.parse('').email, isTrue);
+      expect((LoginMethods.parse('').email, LoginMethods.parse('').password), (true, true));
       expect(normalizeEmail('  Kiet@Gmail.COM '), 'kiet@gmail.com');
       expect(normalizeEmail('K.iet+abc@gmail.com'), 'k.iet+abc@gmail.com');
       expect(isPlausibleEmail('kiet@gmail.com'), isTrue);

@@ -1,13 +1,16 @@
 // Login — mirrors prototype/pages/auth/login.html.
 // Dark hero (top ~44%, allowed by DESIGN-SYSTEM §2.3) with the real 3D shuttle; light sheet slides up with the form.
-// Methods come from --dart-define=LOGIN_METHODS (default `email,google,facebook`, F01 UC-01-08):
+// Methods come from --dart-define=LOGIN_METHODS (default `email,password,google,facebook`, F01 UC-01-08):
+// - password (login only) → email + password → "Đăng nhập" → POST /auth/password/login (no OTP);
+//   "Quên mật khẩu?" → /forgot-password; PASSWORD_LOCKED / RATE_LIMITED count down on the button;
+//   "Đăng nhập bằng mã email" swaps in the email-code form (and back). Without `password`: code form only;
 // - email → "Nhận mã qua email" → POST /auth/otp/request {email, purpose:"login"} → smash → /login/otp;
 //   a @gmail.com address also suggests "Tiếp tục với Google" (no code to wait for);
 // - phone (only when listed) → 9 digits after +84 → "Nhận mã OTP" → same OTP screen;
 // - Google / Facebook → /auth/social.
-// `/register` reuses this screen with [LoginScreen.register]: same passwordless email OTP (the server
-// creates the account on first verify), plus a 3-step indicator, explicit consent (BR-01-30) and
-// "Đăng ký với …" labels. Both screens link to each other; Splash opens either.
+// `/register` reuses this screen with [LoginScreen.register]: email OTP first (the server creates the
+// account on first verify), then /register/password; plus the Email · Mật khẩu · Hồ sơ indicator,
+// explicit consent (BR-01-30) and "Đăng ký với …" labels. Both screens link to each other; Splash opens either.
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -26,6 +29,7 @@ import '../data/login_methods.dart';
 import '../data/phone.dart';
 import 'widgets/auth_error_banner.dart';
 import 'widgets/auth_errors.dart';
+import 'widgets/password_fields.dart';
 import 'widgets/social_buttons.dart';
 import '../../onboarding/presentation/widgets/onboarding_widgets.dart' show GoogleLogoPainter;
 import '../../onboarding/presentation/widgets/splash_backdrop.dart' show EllipseGlowPainter;
@@ -40,7 +44,7 @@ class LoginScreen extends ConsumerStatefulWidget {
   ConsumerState<LoginScreen> createState() => _LoginScreenState();
 }
 
-enum _Mode { email, phone }
+enum _Mode { password, email, phone }
 
 class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _shuttle = Shuttle3DController();
@@ -48,6 +52,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _focus = FocusNode();
   final _email = TextEditingController();
   final _emailFocus = FocusNode();
+  final _password = TextEditingController();
+  final _passwordFocus = FocusNode();
   int _okPulse = 0;
   bool _wasOk = false;
   bool _sending = false;
@@ -62,6 +68,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   /// Register only: Terms + Privacy ticked (BR-01-30). Login keeps the passive "by continuing" line.
   bool _agreed = false;
 
+  /// Wrong password: shake the form (500 ms, §10.2 "Lỗi").
+  int _shake = 0;
+
   bool get _reg => widget.register;
 
   /// Register needs the consent box first; shows why otherwise.
@@ -71,19 +80,28 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     return false;
   }
 
+  /// Login defaults to email + password when offered; sign-up always starts with the email code.
   _Mode? _modeFor(LoginMethods m) {
     if (_picked == _Mode.phone && m.phone) return _Mode.phone;
+    if (_picked == _Mode.email && m.email) return _Mode.email;
+    if (!_reg && m.password) return _Mode.password;
     if (m.email) return _Mode.email;
     return m.phone ? _Mode.phone : null;
   }
 
-  void _toggleMode() {
-    final now = _modeFor(ref.read(loginMethodsProvider));
-    setState(() {
-      _picked = now == _Mode.email ? _Mode.phone : _Mode.email;
-      _clearError();
-    });
-  }
+  /// A lock on one method must not block the other (PASSWORD_LOCKED says "hoặc đăng nhập bằng mã email").
+  void _switchTo(_Mode? picked) => setState(() {
+    _picked = picked;
+    _retryTimer?.cancel();
+    _retryLeft = 0;
+    _clearError();
+  });
+
+  /// Email (code or password) ⇄ phone.
+  void _toggleMode() => _switchTo(_modeFor(ref.read(loginMethodsProvider)) == _Mode.phone ? null : _Mode.phone);
+
+  /// "Đăng nhập bằng mã email" ⇄ "Đăng nhập bằng mật khẩu".
+  void _toggleCode() => _switchTo(_modeFor(ref.read(loginMethodsProvider)) == _Mode.password ? _Mode.email : null);
 
   void _clearError() {
     _error = null;
@@ -106,6 +124,48 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     _emailFocus.addListener(() => setState(() {}));
   }
 
+  bool get _passwordReady => _emailOk && _password.text.isNotEmpty && !_sending && _retryLeft == 0;
+
+  /// POST /auth/password/login → landing. 401 INVALID_CREDENTIALS inline; 429 PASSWORD_LOCKED /
+  /// RATE_LIMITED keep the button disabled with the `retry_after_s` countdown.
+  Future<void> _submitPassword() async {
+    if (_sending || _retryLeft > 0 || _password.text.isEmpty) return;
+    if (!_emailOk) {
+      setState(() => _error = context.l10n.loginEmailInvalid);
+      return;
+    }
+    setState(() {
+      _sending = true;
+      _clearError();
+    });
+    FocusScope.of(context).unfocus();
+    try {
+      final res = await ref.read(authControllerProvider.notifier).signInWithPassword(_normEmail, _password.text);
+      if (!mounted) return;
+      TextInput.finishAutofillContext(); // offer to save the credentials
+      HapticFeedback.lightImpact();
+      showRallyToast(context, context.l10n.authLoginSuccess);
+      context.go(AuthController.landingFor(res));
+    } catch (e) {
+      if (!mounted) return;
+      final err = toApiException(e);
+      HapticFeedback.heavyImpact();
+      final wait = err.retryAfterS;
+      if ((err.code == 'PASSWORD_LOCKED' || err.code == 'RATE_LIMITED') && wait != null && wait > 0) _startRetryCountdown(wait);
+      setState(() {
+        _apiError = err;
+        _shake++;
+      });
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
+  }
+
+  void _forgot() {
+    final email = _emailOk ? _normEmail : null;
+    context.push('/forgot-password', extra: email);
+  }
+
   @override
   void dispose() {
     _retryTimer?.cancel();
@@ -114,6 +174,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     _focus.dispose();
     _email.dispose();
     _emailFocus.dispose();
+    _password.dispose();
+    _passwordFocus.dispose();
     super.dispose();
   }
 
@@ -283,8 +345,24 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           ),
           if (_reg) ...[const SizedBox(height: 16), const RegisterSteps()],
           const SizedBox(height: 20),
+          if (mode == _Mode.password) ..._passwordForm(context),
           if (mode == _Mode.email) ..._emailForm(context),
           if (mode == _Mode.phone) ..._phoneForm(context),
+          if (!_reg && methods.password && methods.email && mode != _Mode.phone) ...[
+            const SizedBox(height: 4),
+            Center(
+              child: TextButton.icon(
+                key: const Key('login_toggle_code'),
+                onPressed: _toggleCode,
+                style: TextButton.styleFrom(minimumSize: const Size(44, 44)),
+                icon: Icon(mode == _Mode.password ? Symbols.pin_rounded : Symbols.password_rounded, size: 18, color: AppColors.court600),
+                label: Text(
+                  mode == _Mode.password ? context.l10n.loginUseEmailCode : context.l10n.loginUsePassword,
+                  style: AppText.label.copyWith(color: AppColors.court600),
+                ),
+              ),
+            ),
+          ],
           if (methods.email && methods.phone) ...[
             const SizedBox(height: 4),
             Center(
@@ -300,7 +378,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             ),
           ],
           if (mode != null && methods.anySocial) ...[
-            SizedBox(height: methods.email && methods.phone ? 8 : 20),
+            SizedBox(height: (methods.email && methods.phone) || (!_reg && methods.password && methods.email) ? 8 : 20),
             Row(
               children: [
                 const Expanded(child: Divider(color: AppColors.line, height: 1)),
@@ -368,74 +446,180 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     ),
   );
 
-  List<Widget> _emailForm(BuildContext context) {
+  /// Email box shared by the code and password forms. [password]: "next" moves to the password field.
+  Widget _emailBox(BuildContext context, {required bool password}) {
     final l = context.l10n;
     final focused = _emailFocus.hasFocus;
-    final err = _errorText(context);
-    final gmail = isGmail(_normEmail) && _emailOk && ref.watch(loginMethodsProvider).google;
-    return [
-      Text(l.loginEmailLabel, style: AppText.micro.copyWith(letterSpacing: .84)),
-      const SizedBox(height: 6),
-      AnimatedContainer(
-        duration: AppMotion.fast,
-        height: 56,
-        padding: const EdgeInsets.only(left: 14, right: 4),
-        decoration: _fieldDecoration(focused),
-        child: Row(
-          children: [
-            Icon(Symbols.mail_rounded, size: 20, color: focused ? AppColors.court600 : AppColors.muted),
-            Expanded(
-              child: AutofillGroup(
-                child: TextField(
-                  key: const Key('login_email'),
-                  controller: _email,
-                  focusNode: _emailFocus,
-                  keyboardType: TextInputType.emailAddress,
-                  autofillHints: const [AutofillHints.email],
-                  autocorrect: false,
-                  enableSuggestions: false,
-                  textCapitalization: TextCapitalization.none,
-                  textInputAction: TextInputAction.go,
-                  onChanged: (v) {
-                    final ok = _emailOk;
-                    setState(() {
-                      if (_retryLeft == 0) _clearError();
-                      if (ok && !_wasOk) _okPulse++;
-                      _wasOk = ok;
-                    });
-                  },
-                  onSubmitted: (_) => _submitEmail(),
-                  inputFormatters: [FilteringTextInputFormatter.deny(RegExp(r'\s')), LengthLimitingTextInputFormatter(254)],
-                  style: AppText.bodyStrong.copyWith(fontSize: 16.5),
-                  cursorColor: AppColors.court600,
-                  decoration: InputDecoration(
-                    isCollapsed: true,
-                    filled: false,
-                    border: InputBorder.none,
-                    enabledBorder: InputBorder.none,
-                    focusedBorder: InputBorder.none,
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 17),
-                    hintText: l.loginEmailHint,
-                    hintStyle: AppText.bodyStrong.copyWith(fontSize: 16.5, color: AppColors.ink300),
-                    semanticCounterText: l.loginEmailSemantics,
-                  ),
-                ),
+    return AnimatedContainer(
+      duration: AppMotion.fast,
+      height: 56,
+      padding: const EdgeInsets.only(left: 14, right: 4),
+      decoration: _fieldDecoration(focused),
+      child: Row(
+        children: [
+          Icon(Symbols.mail_rounded, size: 20, color: focused ? AppColors.court600 : AppColors.muted),
+          Expanded(
+            child: TextField(
+              key: const Key('login_email'),
+              controller: _email,
+              focusNode: _emailFocus,
+              keyboardType: TextInputType.emailAddress,
+              autofillHints: const [AutofillHints.email],
+              autocorrect: false,
+              enableSuggestions: false,
+              textCapitalization: TextCapitalization.none,
+              textInputAction: password ? TextInputAction.next : TextInputAction.go,
+              onChanged: (v) {
+                final ok = _emailOk;
+                setState(() {
+                  if (_retryLeft == 0) _clearError();
+                  if (ok && !_wasOk && !password) _okPulse++;
+                  _wasOk = ok;
+                });
+              },
+              onSubmitted: (_) => password ? _passwordFocus.requestFocus() : _submitEmail(),
+              inputFormatters: [FilteringTextInputFormatter.deny(RegExp(r'\s')), LengthLimitingTextInputFormatter(254)],
+              style: AppText.bodyStrong.copyWith(fontSize: 16.5),
+              cursorColor: AppColors.court600,
+              decoration: InputDecoration(
+                isCollapsed: true,
+                filled: false,
+                border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 17),
+                hintText: l.loginEmailHint,
+                hintStyle: AppText.bodyStrong.copyWith(fontSize: 16.5, color: AppColors.ink300),
+                semanticCounterText: l.loginEmailSemantics,
               ),
             ),
-            _clearButton(
-              visible: _email.text.isNotEmpty,
-              onPressed: () {
-                _email.clear();
-                setState(() {
-                  _wasOk = false;
-                  if (_retryLeft == 0) _clearError();
-                });
-                _emailFocus.requestFocus();
-              },
+          ),
+          _clearButton(
+            visible: _email.text.isNotEmpty,
+            onPressed: () {
+              _email.clear();
+              setState(() {
+                _wasOk = false;
+                if (_retryLeft == 0) _clearError();
+              });
+              _emailFocus.requestFocus();
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// "Dùng Gmail? …" + "Tiếp tục với Google" once the address is a valid Gmail.
+  List<Widget> _gmailHint(BuildContext context) {
+    final l = context.l10n;
+    final gmail = isGmail(_normEmail) && _emailOk && ref.watch(loginMethodsProvider).google;
+    if (!gmail) return const [];
+    return [
+      const SizedBox(height: 10),
+      Container(
+        key: const Key('login_gmail_hint'),
+        padding: const EdgeInsets.fromLTRB(12, 10, 6, 10),
+        decoration: BoxDecoration(color: AppColors.court50, borderRadius: BorderRadius.circular(14)),
+        child: Row(
+          children: [
+            const SizedBox.square(dimension: 18, child: CustomPaint(painter: GoogleLogoPainter())),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(l.loginGmailHint, style: AppText.small.copyWith(color: AppColors.ink700)),
+            ),
+            TextButton(
+              key: const Key('login_gmail_google'),
+              onPressed: _sending ? null : _google,
+              child: Text(l.onboardingContinueWith('Google'), style: AppText.label.copyWith(color: AppColors.court600)),
             ),
           ],
         ),
+      ).animate().fadeIn(duration: 250.ms).slideY(begin: -.1, end: 0, duration: 300.ms, curve: AppMotion.easeOut),
+    ];
+  }
+
+  /// `.pop` (1 → 1.18 → 1, 450ms spring) each time the input becomes complete; idle = no transform.
+  Widget _pulse(Widget child) => Animate(
+    key: ValueKey(_okPulse),
+    autoPlay: _okPulse > 0,
+    effects: [
+      CustomEffect(
+        duration: 450.ms,
+        builder: (_, v, child) => Transform.scale(
+          scale: _okPulse == 0 ? 1 : 1 + .18 * (v < .4 ? AppMotion.spring.transform(v / .4) : 1 - AppMotion.spring.transform((v - .4) / .6)),
+          child: child,
+        ),
       ),
+    ],
+    child: child,
+  );
+
+  /// Email + password in one AutofillGroup (password managers fill both), "Quên mật khẩu?" under the
+  /// password, one primary "Đăng nhập".
+  List<Widget> _passwordForm(BuildContext context) {
+    final l = context.l10n;
+    final err = _errorText(context);
+    return [
+      Animate(
+        key: ValueKey('shake$_shake'),
+        autoPlay: _shake > 0 && !MediaQuery.disableAnimationsOf(context),
+        effects: [ShakeEffect(hz: 10, offset: const Offset(4, 0), rotation: 0, duration: 500.ms)],
+        child: AutofillGroup(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AuthFieldLabel(l.loginEmailLabel),
+              const SizedBox(height: 6),
+              _emailBox(context, password: true),
+              const SizedBox(height: 14),
+              PasswordField(
+                fieldKey: const Key('login_password'),
+                controller: _password,
+                focusNode: _passwordFocus,
+                label: l.loginPasswordLabel,
+                hint: l.loginPasswordHint,
+                error: _apiError?.code == 'INVALID_CREDENTIALS',
+                onChanged: (_) => setState(() {
+                  if (_retryLeft == 0) _clearError();
+                }),
+                onSubmitted: (_) => _submitPassword(),
+              ),
+            ],
+          ),
+        ),
+      ),
+      Align(
+        alignment: Alignment.centerRight,
+        child: TextButton(
+          key: const Key('login_forgot'),
+          onPressed: _sending ? null : _forgot,
+          style: TextButton.styleFrom(minimumSize: const Size(44, 44), padding: const EdgeInsets.symmetric(horizontal: 6)),
+          child: Text(l.loginForgotPassword, style: AppText.label.copyWith(color: AppColors.court600)),
+        ),
+      ),
+      if (err != null) ...[AuthErrorBanner(err), const SizedBox(height: 10)],
+      ..._gmailHint(context),
+      const SizedBox(height: 10),
+      RallyButton(
+        key: const Key('login_password_submit'),
+        label: _retryLeft > 0 ? l.loginRetryIn(fmtCountdown(_retryLeft)) : l.loginSubmit,
+        trailingIcon: _retryLeft > 0 ? null : Symbols.arrow_forward_rounded,
+        size: ButtonSize.lg,
+        expand: true,
+        loading: _sending,
+        onPressed: _passwordReady ? _submitPassword : null,
+      ),
+    ];
+  }
+
+  List<Widget> _emailForm(BuildContext context) {
+    final l = context.l10n;
+    final err = _errorText(context);
+    return [
+      AuthFieldLabel(l.loginEmailLabel),
+      const SizedBox(height: 6),
+      AutofillGroup(child: _emailBox(context, password: false)),
       if (err != null) ...[const SizedBox(height: 10), AuthErrorBanner(err)],
       const SizedBox(height: 8),
       Row(
@@ -445,43 +629,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           Expanded(child: Text(l.loginEmailHelper, style: AppText.small)),
         ],
       ),
-      if (gmail) ...[
-        const SizedBox(height: 10),
-        Container(
-          key: const Key('login_gmail_hint'),
-          padding: const EdgeInsets.fromLTRB(12, 10, 6, 10),
-          decoration: BoxDecoration(color: AppColors.court50, borderRadius: BorderRadius.circular(14)),
-          child: Row(
-            children: [
-              const SizedBox.square(dimension: 18, child: CustomPaint(painter: GoogleLogoPainter())),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(l.loginGmailHint, style: AppText.small.copyWith(color: AppColors.ink700)),
-              ),
-              TextButton(
-                key: const Key('login_gmail_google'),
-                onPressed: _sending ? null : _google,
-                child: Text(l.onboardingContinueWith('Google'), style: AppText.label.copyWith(color: AppColors.court600)),
-              ),
-            ],
-          ),
-        ).animate().fadeIn(duration: 250.ms).slideY(begin: -.1, end: 0, duration: 300.ms, curve: AppMotion.easeOut),
-      ],
+      ..._gmailHint(context),
       if (_reg) ...[const SizedBox(height: 12), _consentBox(context)],
       const SizedBox(height: 14),
-      Animate(
-        key: ValueKey(_okPulse),
-        autoPlay: _okPulse > 0,
-        effects: [
-          CustomEffect(
-            duration: 450.ms,
-            builder: (_, v, child) => Transform.scale(
-              scale: _okPulse == 0 ? 1 : 1 + .18 * (v < .4 ? AppMotion.spring.transform(v / .4) : 1 - AppMotion.spring.transform((v - .4) / .6)),
-              child: child,
-            ),
-          ),
-        ],
-        child: RallyButton(
+      _pulse(
+        RallyButton(
           key: const Key('login_email_submit'),
           label: _retryLeft > 0 ? l.loginRetryIn(fmtCountdown(_retryLeft)) : (_reg ? l.registerSubmit : l.loginGetEmailCode),
           trailingIcon: _retryLeft > 0 ? null : Symbols.arrow_forward_rounded,
@@ -809,7 +961,8 @@ class _Hero extends StatelessWidget {
   }
 }
 
-/// 3-step progress of sign-up: 1 Xác thực email (current) · 2 Hồ sơ · 3 Vào CLB (onboarding steps).
+/// Sign-up progress: 1 Email (OTP on /register → /login/otp) · 2 Mật khẩu (/register/password) · 3 Hồ sơ
+/// (onboarding; joining a club stays an optional onboarding step after it). Done steps show a tick.
 class RegisterSteps extends StatelessWidget {
   const RegisterSteps({super.key, this.current = 0});
   final int current;
@@ -817,7 +970,7 @@ class RegisterSteps extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final labels = [l.registerStepVerify, l.registerStepProfile, l.registerStepClub];
+    final labels = [l.registerStepVerify, l.registerStepPassword, l.registerStepProfile];
     Widget dot(int i) {
       final on = i <= current;
       return AnimatedContainer(
@@ -830,15 +983,17 @@ class RegisterSteps extends StatelessWidget {
           shape: BoxShape.circle,
           border: Border.all(color: on ? AppColors.court600 : AppColors.line, width: 1.5),
         ),
-        child: Text(
-          '${i + 1}',
-          style: AppText.num(12, weight: FontWeight.w700, color: on ? Colors.white : AppColors.muted),
-        ),
+        child: i < current
+            ? const Icon(Symbols.check_rounded, size: 14, weight: 700, color: Colors.white)
+            : Text(
+                '${i + 1}',
+                style: AppText.num(12, weight: FontWeight.w700, color: on ? Colors.white : AppColors.muted),
+              ),
       );
     }
 
     return Semantics(
-      label: l.registerStepsSemantics,
+      label: l.registerStepsSemantics(current + 1, labels.length, labels[current]),
       child: ExcludeSemantics(
         child: Row(
           children: [

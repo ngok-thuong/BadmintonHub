@@ -9,6 +9,7 @@ class AuthUser {
     required this.providers,
     this.phoneMasked,
     this.onboardingStep = 'done',
+    this.hasPassword = false,
   });
 
   final String id;
@@ -27,6 +28,9 @@ class AuthUser {
 
   bool get needsOnboarding => onboardingStep != 'done';
 
+  /// `has_password` (false when the server omits it): drives /register/password and the settings row.
+  final bool hasPassword;
+
   factory AuthUser.fromJson(Map<String, dynamic> j, {String? onboardingStep}) => AuthUser(
     id: j['id'] as String,
     email: j['email'] as String?,
@@ -36,6 +40,7 @@ class AuthUser {
     providers: [for (final p in (j['providers'] as List? ?? const [])) p as String],
     phoneMasked: j['phone_masked'] as String?,
     onboardingStep: onboardingStep ?? j['onboarding_step'] as String? ?? 'done',
+    hasPassword: j['has_password'] as bool? ?? false,
   );
 
   Map<String, dynamic> toJson() => {
@@ -47,9 +52,10 @@ class AuthUser {
     'providers': providers,
     'phone_masked': phoneMasked,
     'onboarding_step': onboardingStep,
+    'has_password': hasPassword,
   };
 
-  AuthUser copyWith({String? fullName, String? onboardingStep}) => AuthUser(
+  AuthUser copyWith({String? fullName, String? onboardingStep, bool? hasPassword}) => AuthUser(
     id: id,
     email: email,
     emailVerified: emailVerified,
@@ -58,6 +64,7 @@ class AuthUser {
     providers: providers,
     phoneMasked: phoneMasked,
     onboardingStep: onboardingStep ?? this.onboardingStep,
+    hasPassword: hasPassword ?? this.hasPassword,
   );
 
   bool get hasName => fullName?.trim().isNotEmpty ?? false;
@@ -101,7 +108,7 @@ class OtpChallenge {
   /// identity is linked to it (`ACCOUNT_LINK_REQUIRED` → `/auth/link/confirm`).
   final String? linkToken;
 
-  /// `login` | `link_email` | `link_phone` (client-side: what the code will be used for).
+  /// `login` | `reset_password` | `link_email` | `link_phone` (client-side: what the code will be used for).
   final String purpose;
 
   bool get isLink => linkToken != null;
@@ -175,6 +182,9 @@ class ApiException implements Exception {
 
   /// Seconds to wait before retrying (OTP_RATE_LIMITED / OTP_RESEND_TOO_SOON), if the server said so.
   int? get retryAfterS => details['retry_after_s'] is num ? (details['retry_after_s'] as num).toInt() : null;
+
+  /// WEAK_PASSWORD: `too_short` | `too_long` | `common` | `contains_email`.
+  String? get reason => details['reason'] as String?;
 
   /// EMAIL_LOCKED / PHONE_LOCKED: when the lock ends, if the server said so.
   DateTime? get lockedUntil => DateTime.tryParse('${details['locked_until'] ?? ''}')?.toLocal();

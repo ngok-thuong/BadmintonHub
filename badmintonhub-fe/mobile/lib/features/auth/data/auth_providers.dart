@@ -73,6 +73,14 @@ class AuthState {
 
   /// Signed in but onboarding step 2 not saved yet → router keeps the user in /onboarding.
   bool get needsOnboarding => status == AuthStatus.signedIn && (user?.needsOnboarding ?? false);
+
+  /// A fresh email sign-up that has not set its password yet (no Google / Facebook identity, onboarding
+  /// not done): the router keeps it on /register/password, so leaving the app does not skip the step.
+  bool get needsPassword {
+    final u = user;
+    if (!needsOnboarding || u == null || u.hasPassword) return false;
+    return u.providers.contains('email') && !u.providers.any((p) => p == 'google' || p == 'facebook' || p == 'phone');
+  }
 }
 
 class AuthController extends Notifier<AuthState> {
@@ -154,6 +162,15 @@ class AuthController extends Notifier<AuthState> {
   /// Where to go right after a successful sign-in (F01 UC-01-01 step 9).
   static String landingFor(AuthResult r) => r.needsOnboarding ? '/onboarding/profile' : '/home';
 
+  /// Same rule from the current state (after `/register/password`, where only the user is at hand).
+  String get landing => state.needsOnboarding ? '/onboarding/profile' : '/home';
+
+  /// After an email code: sign-ups must set a password before onboarding (product rule). True for the
+  /// register flow, and for a brand-new account made by "Đăng nhập bằng mã email", as long as the
+  /// account has no password yet and this build offers password sign-in. Phone / link codes never do.
+  static bool needsPasswordSetup(AuthResult r, {required bool register, required bool passwordEnabled, bool emailCode = true}) =>
+      passwordEnabled && emailCode && !r.user.hasPassword && (register || r.isNewUser);
+
   Future<OtpChallenge> requestOtp(String phoneE164, {String channel = 'sms'}) => _api.otpRequest(phoneE164: phoneE164, channel: channel);
 
   Future<OtpChallenge> requestLinkOtp(String linkToken, {String channel = 'sms'}) => _api.otpRequestForLink(linkToken: linkToken, channel: channel);
@@ -173,6 +190,29 @@ class AuthController extends Notifier<AuthState> {
         ? await _api.linkConfirm(linkToken: ch.linkToken!, challengeId: ch.challengeId, code: code)
         : await _api.otpVerify(challengeId: ch.challengeId, code: code),
   );
+
+  /// Email + password (no OTP). [email] is normalised here (BR-01-31).
+  Future<AuthResult> signInWithPassword(String email, String password) async =>
+      _finish(await _api.passwordLogin(email: normalizeEmail(email), password: password));
+
+  /// "Quên mật khẩu?": code to the email (`purpose:"reset_password"`), resent with [resendOtp].
+  Future<OtpChallenge> requestPasswordReset(String email) => _api.emailOtpRequest(email: normalizeEmail(email), purpose: 'reset_password');
+
+  /// Code + new password in one call; the server revokes every session and signs this device in again.
+  Future<AuthResult> resetPassword(OtpChallenge ch, String code, String password) async =>
+      _finish(await _api.passwordReset(challengeId: ch.challengeId, code: code, password: password));
+
+  /// `POST /me/password` (set after sign-up, or change from settings). Throws STEP_UP_REQUIRED when the
+  /// server wants a re-auth: wrap the call in `runWithStepUp`. Marks the cached user `hasPassword`.
+  Future<void> setPassword(String password, {String? currentPassword, String? stepUpToken}) async {
+    await _api.setPassword(password: password, currentPassword: currentPassword, stepUpToken: stepUpToken);
+    final u = state.user;
+    if (u == null || !ref.mounted) return;
+    final next = u.copyWith(hasPassword: true);
+    state = AuthState(state.status, next);
+    final t = _session.tokens;
+    if (t != null) await _session.persist(t, next).catchError((_) {});
+  }
 
   /// Returns null when the user cancelled the provider dialog. Throws [AccountLinkRequired].
   Future<AuthResult?> signInWithGoogle() async {

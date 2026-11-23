@@ -15508,7 +15508,7 @@ abstract class AppLocalizations {
   /// No description provided for @loginEmailHelper.
   ///
   /// In vi, this message translates to:
-  /// **'Mã 6 số sẽ gửi tới email này, không cần mật khẩu'**
+  /// **'Mã 6 số sẽ gửi tới email này, không cần nhập mật khẩu'**
   String get loginEmailHelper;
 
   /// No description provided for @loginEmailInvalid.
@@ -16066,7 +16066,7 @@ abstract class AppLocalizations {
   /// No description provided for @registerSubtitle.
   ///
   /// In vi, this message translates to:
-  /// **'Chỉ cần email, không cần mật khẩu. Ba bước là vào sân.'**
+  /// **'Xác nhận email, đặt mật khẩu là vào sân.'**
   String get registerSubtitle;
 
   /// No description provided for @registerHeroTagline.
@@ -16093,17 +16093,17 @@ abstract class AppLocalizations {
   /// **'Hồ sơ'**
   String get registerStepProfile;
 
-  /// No description provided for @registerStepClub.
+  /// No description provided for @registerStepPassword.
   ///
   /// In vi, this message translates to:
-  /// **'Vào CLB'**
-  String get registerStepClub;
+  /// **'Mật khẩu'**
+  String get registerStepPassword;
 
   /// No description provided for @registerStepsSemantics.
   ///
   /// In vi, this message translates to:
-  /// **'Bước 1 trên 3: xác thực email'**
-  String get registerStepsSemantics;
+  /// **'Bước {step} trên {total}: {label}'**
+  String registerStepsSemantics(int step, int total, String label);
 
   /// No description provided for @registerSubmit.
   ///
@@ -16194,6 +16194,384 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Chưa có tài khoản với email này, SmashClub đã tạo mới cho bạn.'**
   String get authNewAccountCreated;
+
+  /// No description provided for @loginPasswordLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'MẬT KHẨU'**
+  String get loginPasswordLabel;
+
+  /// No description provided for @loginPasswordHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập mật khẩu'**
+  String get loginPasswordHint;
+
+  /// No description provided for @loginForgotPassword.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quên mật khẩu?'**
+  String get loginForgotPassword;
+
+  /// No description provided for @loginSubmit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng nhập'**
+  String get loginSubmit;
+
+  /// No description provided for @loginUseEmailCode.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng nhập bằng mã email'**
+  String get loginUseEmailCode;
+
+  /// No description provided for @loginUsePassword.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng nhập bằng mật khẩu'**
+  String get loginUsePassword;
+
+  /// No description provided for @passwordShow.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hiện mật khẩu'**
+  String get passwordShow;
+
+  /// No description provided for @passwordHide.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ẩn mật khẩu'**
+  String get passwordHide;
+
+  /// No description provided for @passwordNewLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'MẬT KHẨU MỚI'**
+  String get passwordNewLabel;
+
+  /// No description provided for @passwordConfirmLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'NHẬP LẠI MẬT KHẨU'**
+  String get passwordConfirmLabel;
+
+  /// No description provided for @passwordCurrentLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'MẬT KHẨU HIỆN TẠI'**
+  String get passwordCurrentLabel;
+
+  /// No description provided for @passwordNewHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ít nhất 8 ký tự'**
+  String get passwordNewHint;
+
+  /// No description provided for @passwordConfirmHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập lại mật khẩu'**
+  String get passwordConfirmHint;
+
+  /// No description provided for @passwordCurrentHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mật khẩu đang dùng'**
+  String get passwordCurrentHint;
+
+  /// No description provided for @passwordRuleLength.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ít nhất 8 ký tự'**
+  String get passwordRuleLength;
+
+  /// No description provided for @passwordRuleMatch.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hai lần nhập khớp nhau'**
+  String get passwordRuleMatch;
+
+  /// No description provided for @passwordRuleMet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đạt: {rule}'**
+  String passwordRuleMet(String rule);
+
+  /// No description provided for @passwordRuleUnmet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa đạt: {rule}'**
+  String passwordRuleUnmet(String rule);
+
+  /// No description provided for @passwordStrengthLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Độ mạnh: '**
+  String get passwordStrengthLabel;
+
+  /// No description provided for @passwordStrengthWeak.
+  ///
+  /// In vi, this message translates to:
+  /// **'Yếu'**
+  String get passwordStrengthWeak;
+
+  /// No description provided for @passwordStrengthFair.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khá'**
+  String get passwordStrengthFair;
+
+  /// No description provided for @passwordStrengthStrong.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mạnh'**
+  String get passwordStrengthStrong;
+
+  /// No description provided for @passwordStrengthTip.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm chữ hoa, số hoặc ký tự đặc biệt để mật khẩu mạnh hơn.'**
+  String get passwordStrengthTip;
+
+  /// No description provided for @setPasswordTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đặt mật khẩu'**
+  String get setPasswordTitle;
+
+  /// No description provided for @setPasswordHeading.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo mật khẩu'**
+  String get setPasswordHeading;
+
+  /// No description provided for @setPasswordBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lần sau bạn đăng nhập bằng {email} và mật khẩu này.'**
+  String setPasswordBody(String email);
+
+  /// No description provided for @setPasswordBodyNoEmail.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lần sau bạn đăng nhập bằng email và mật khẩu này.'**
+  String get setPasswordBodyNoEmail;
+
+  /// No description provided for @setPasswordSubmit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu mật khẩu'**
+  String get setPasswordSubmit;
+
+  /// No description provided for @setPasswordSaved.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã lưu mật khẩu'**
+  String get setPasswordSaved;
+
+  /// No description provided for @setPasswordNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'SmashClub chỉ lưu bản mã hoá của mật khẩu. Quên thì đặt lại bằng mã gửi qua email.'**
+  String get setPasswordNote;
+
+  /// No description provided for @forgotKicker.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quên mật khẩu'**
+  String get forgotKicker;
+
+  /// No description provided for @forgotTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đặt lại mật khẩu'**
+  String get forgotTitle;
+
+  /// No description provided for @forgotHeading.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhận mã đặt lại'**
+  String get forgotHeading;
+
+  /// No description provided for @forgotBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập email đã đăng ký. SmashClub gửi mã 6 số để bạn đặt mật khẩu mới.'**
+  String get forgotBody;
+
+  /// No description provided for @forgotSendCode.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi mã'**
+  String get forgotSendCode;
+
+  /// No description provided for @forgotCodeLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'MÃ 6 SỐ'**
+  String get forgotCodeLabel;
+
+  /// No description provided for @forgotCodeSentTo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nếu {email} có tài khoản, mã 6 số đã được gửi tới đó.'**
+  String forgotCodeSentTo(String email);
+
+  /// No description provided for @forgotSubmit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đặt lại mật khẩu'**
+  String get forgotSubmit;
+
+  /// No description provided for @forgotDone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã đặt lại mật khẩu'**
+  String get forgotDone;
+
+  /// No description provided for @forgotSessionsNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đặt lại xong, mọi thiết bị khác đang đăng nhập sẽ bị đăng xuất.'**
+  String get forgotSessionsNote;
+
+  /// No description provided for @signInMethodsPasswordSection.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mật khẩu'**
+  String get signInMethodsPasswordSection;
+
+  /// No description provided for @signInMethodsPasswordTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mật khẩu'**
+  String get signInMethodsPasswordTitle;
+
+  /// No description provided for @signInMethodsPasswordOn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng nhập bằng email và mật khẩu'**
+  String get signInMethodsPasswordOn;
+
+  /// No description provided for @signInMethodsPasswordOff.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa đặt · đang đăng nhập bằng mã email'**
+  String get signInMethodsPasswordOff;
+
+  /// No description provided for @signInMethodsSetPassword.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đặt mật khẩu'**
+  String get signInMethodsSetPassword;
+
+  /// No description provided for @signInMethodsChangePassword.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đổi mật khẩu'**
+  String get signInMethodsChangePassword;
+
+  /// No description provided for @changePasswordSubtitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đổi xong, các thiết bị khác đang đăng nhập sẽ bị đăng xuất.'**
+  String get changePasswordSubtitle;
+
+  /// No description provided for @setPasswordSheetSubtitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm mật khẩu để lần sau đăng nhập nhanh bằng email.'**
+  String get setPasswordSheetSubtitle;
+
+  /// No description provided for @changePasswordDone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã đổi mật khẩu'**
+  String get changePasswordDone;
+
+  /// No description provided for @passwordStepUp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đổi mật khẩu là thao tác nhạy cảm, nhập mã để xác nhận đúng là bạn.'**
+  String get passwordStepUp;
+
+  /// No description provided for @authErrInvalidCredentials.
+  ///
+  /// In vi, this message translates to:
+  /// **'Email hoặc mật khẩu không đúng.'**
+  String get authErrInvalidCredentials;
+
+  /// No description provided for @authErrPasswordLocked.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sai mật khẩu quá nhiều lần. Thử lại sau {time} hoặc đăng nhập bằng mã email.'**
+  String authErrPasswordLocked(String time);
+
+  /// No description provided for @authErrPasswordLockedNoTime.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sai mật khẩu quá nhiều lần. Thử lại sau 15 phút hoặc đăng nhập bằng mã email.'**
+  String get authErrPasswordLockedNoTime;
+
+  /// No description provided for @authErrTooManyTries.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn thử quá nhiều lần. Thử lại sau {time}.'**
+  String authErrTooManyTries(String time);
+
+  /// No description provided for @authErrTooManyTriesNoTime.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn thử quá nhiều lần. Thử lại sau ít phút.'**
+  String get authErrTooManyTriesNoTime;
+
+  /// No description provided for @authErrInvalidPassword.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mật khẩu hiện tại không đúng.'**
+  String get authErrInvalidPassword;
+
+  /// No description provided for @authErrPasswordTooShort.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mật khẩu cần ít nhất 8 ký tự.'**
+  String get authErrPasswordTooShort;
+
+  /// No description provided for @authErrPasswordTooLong.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mật khẩu tối đa 128 ký tự.'**
+  String get authErrPasswordTooLong;
+
+  /// No description provided for @authErrPasswordCommon.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mật khẩu này quá phổ biến, hãy chọn mật khẩu khác.'**
+  String get authErrPasswordCommon;
+
+  /// No description provided for @authErrPasswordContainsEmail.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mật khẩu không được chứa phần tên email.'**
+  String get authErrPasswordContainsEmail;
+
+  /// No description provided for @authErrPasswordWeak.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mật khẩu chưa đủ an toàn, hãy chọn mật khẩu khác.'**
+  String get authErrPasswordWeak;
+
+  /// No description provided for @authErrPasswordMismatch.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hai lần nhập mật khẩu chưa khớp.'**
+  String get authErrPasswordMismatch;
+
+  /// No description provided for @authErrEmailRequired.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm email vào tài khoản trước khi đặt mật khẩu: mục \"Thêm cách đăng nhập\" → Email.'**
+  String get authErrEmailRequired;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

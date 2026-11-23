@@ -117,7 +117,7 @@ void main() {
       expect(authRedirect(AuthStatus.unknown, '/home', requireAuth: true), isNull);
     });
     test('signed-in users skip login', () {
-      for (final p in ['/login', '/login/', '/register']) {
+      for (final p in ['/login', '/login/', '/register', '/forgot-password']) {
         expect(authRedirect(AuthStatus.signedIn, p, requireAuth: true), '/home');
       }
       expect(authRedirect(AuthStatus.signedIn, '/clubs', requireAuth: true), isNull);

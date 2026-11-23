@@ -84,11 +84,13 @@ class AuthApi {
   }
 
   /// UC-01-08 phase 1: [email] must already be normalised (see `normalizeEmail`).
-  /// [purpose] `login` (guest) or `link_email` (signed in, settings → "Phương thức đăng nhập").
+  /// [purpose] `login` / `reset_password` (guest) or `link_email` (signed in, settings → "Phương thức đăng nhập").
+  /// `reset_password` always succeeds (enumeration-safe): the code only arrives when the account exists.
   Future<OtpChallenge> emailOtpRequest({required String email, String purpose = 'login', String? captchaToken}) async {
     final dev = await device();
     final body = {'email': email, 'purpose': purpose, 'device': dev.toJson(), 'captcha_token': ?captchaToken};
-    final j = await _call(purpose == 'login' ? bare : authed, 'POST', '/auth/otp/request', body, await _appCheckHeaders());
+    final guest = purpose == 'login' || purpose == 'reset_password';
+    final j = await _call(guest ? bare : authed, 'POST', '/auth/otp/request', body, await _appCheckHeaders());
     return OtpChallenge.fromJson(j, purpose: purpose, channel: 'email');
   }
 
@@ -106,6 +108,20 @@ class AuthApi {
   /// Finishes an `ACCOUNT_LINK_REQUIRED` flow.
   Future<AuthResult> linkConfirm({required String linkToken, required String challengeId, required String code}) =>
       _login('/auth/link/confirm', {'link_token': linkToken, 'challenge_id': challengeId, 'code': code});
+
+  // ------------------------------------------------------------------- password
+  /// `POST /auth/password/login`: 401 INVALID_CREDENTIALS, 429 PASSWORD_LOCKED / RATE_LIMITED (`retry_after_s`).
+  Future<AuthResult> passwordLogin({required String email, required String password}) => _login('/auth/password/login', {'email': email, 'password': password});
+
+  /// `POST /auth/password/reset` with the `reset_password` challenge: every session is revoked, a new one issued.
+  Future<AuthResult> passwordReset({required String challengeId, required String code, required String password}) =>
+      _login('/auth/password/reset', {'challenge_id': challengeId, 'code': code, 'password': password});
+
+  /// `POST /me/password` → 204. First set right after sign-up needs nothing else; later [currentPassword]
+  /// (account has one) or [stepUpToken] (403 STEP_UP_REQUIRED). 400 INVALID_PASSWORD, 422 WEAK_PASSWORD.
+  Future<void> setPassword({required String password, String? currentPassword, String? stepUpToken}) async {
+    await _call(authed, 'POST', '/me/password', {'password': password, 'current_password': ?currentPassword, 'step_up_token': ?stepUpToken});
+  }
 
   // --------------------------------------------------------------------- social
   /// [provider] = `google` (token = id_token) | `facebook` (token = access token, or the Limited Login
