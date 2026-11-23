@@ -14,6 +14,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -395,6 +396,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             SocialAuthButtons(
               onError: mode == null ? null : (m) => setState(() => _error = m),
               guard: _reg ? _consentOk : null,
+              locked: _reg && !_agreed,
               label: _reg ? (p) => context.l10n.registerWith(p) : null,
             ),
           const SizedBox(height: 20),
@@ -513,7 +515,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   /// "Dùng Gmail? …" + "Tiếp tục với Google" once the address is a valid Gmail.
   List<Widget> _gmailHint(BuildContext context) {
     final l = context.l10n;
-    final gmail = isGmail(_normEmail) && _emailOk && ref.watch(loginMethodsProvider).google;
+    final gmail = isGmail(_normEmail) && _emailOk && ref.watch(loginMethodsProvider).google && !kIsWeb; // web: Google only via its rendered button below
     if (!gmail) return const [];
     return [
       const SizedBox(height: 10),

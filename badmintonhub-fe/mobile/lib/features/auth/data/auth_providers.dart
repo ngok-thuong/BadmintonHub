@@ -221,6 +221,9 @@ class AuthController extends Notifier<AuthState> {
     return _finish(await _api.social(provider: 'google', token: token));
   }
 
+  /// Web: the id_token comes from Google's own rendered button (see `GoogleWebButton`), not a dialog.
+  Future<AuthResult> signInWithGoogleIdToken(String idToken) async => _finish(await _api.social(provider: 'google', token: idToken));
+
   /// iOS sends the Limited Login JWT + raw nonce; Android the classic access token (see [SdkSocialSignIn.facebook]).
   Future<AuthResult?> signInWithFacebook() async {
     final c = await ref.read(socialSignInProvider).facebook();

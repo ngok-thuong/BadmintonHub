@@ -4,6 +4,7 @@
 // Google/Facebook → real /auth/social.
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -14,6 +15,8 @@ import '../../../core/ui/ui.dart';
 import '../../auth/data/auth_models.dart';
 import '../../auth/data/auth_providers.dart';
 import '../../auth/data/login_methods.dart';
+import '../../auth/data/social_sign_in.dart' show googleConfigured;
+import '../../auth/presentation/widgets/google_web_button.dart';
 import '../../auth/presentation/widgets/social_buttons.dart';
 import '../../../l10n/l10n.dart';
 import 'widgets/onboarding_widgets.dart';
@@ -217,12 +220,15 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                               children: [
                                 if (methods.google)
                                   Expanded(
-                                    child: SocialLoginButton(
-                                      provider: SocialProvider.google,
-                                      glass: true,
-                                      label: 'Google',
-                                      onPressed: () => _social((c) => c.signInWithGoogle()),
-                                    ),
+                                    // Web: Google's own rendered button (no programmatic dialog there).
+                                    child: kIsWeb && googleConfigured
+                                        ? GoogleWebButton(dark: true, onIdToken: (t) => _social((c) => c.signInWithGoogleIdToken(t)))
+                                        : SocialLoginButton(
+                                            provider: SocialProvider.google,
+                                            glass: true,
+                                            label: 'Google',
+                                            onPressed: () => _social((c) => c.signInWithGoogle()),
+                                          ),
                                   ),
                                 if (methods.google && methods.facebook) const SizedBox(width: 10),
                                 if (methods.facebook)

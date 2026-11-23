@@ -91,6 +91,15 @@ Tạo trong **Google Cloud Console → APIs & Services**, cùng một project (n
    - Android **không cần** `google-services.json`. Nếu sau này thêm Firebase (FCM), đặt file vào `android/app/google-services.json` (đã gitignore). Plugin `com.google.gms.google-services` chỉ được áp dụng khi có file này.
 4. Backend: `GOOGLE_CLIENT_ID=<web client id>,<ios client id>[,<android client id>]`.
 
+### Google trên web (Flutter web)
+Trên web, `google_sign_in` không mở được hộp thoại bằng code: app hiện **nút chính chủ của Google** (`GoogleWebButton`, `lib/features/auth/presentation/widgets/google_web_button_web.dart`) thay cho nút của app, trên Splash, Đăng nhập, Đăng ký và màn OTP. Bản Android/iOS không bị ảnh hưởng (import có điều kiện).
+1. Client **Web application** → *Authorized JavaScript origins*: thêm `http://localhost:8092` và `http://localhost` (thêm domain thật khi deploy). Không cần redirect URI.
+2. Chạy: `flutter run -d web-server --web-port 8092 --dart-define=GOOGLE_SERVER_CLIENT_ID=<web client id>`.
+3. Backend: Web client id phải có trong `GOOGLE_CLIENT_ID`.
+4. Màn Đăng ký: khi chưa tick đồng ý điều khoản, một lớp trong suốt chặn nút Google và nhắc tick (nút là iframe của Google nên không chặn trực tiếp được).
+5. Nút hiện "Getting ready" mãi: sai client id hoặc origin hiện tại chưa có trong *Authorized JavaScript origins*.
+6. Liên kết Google trong *Cài đặt → Phương thức đăng nhập* trên web chưa hỗ trợ (vẫn dùng hộp thoại, chỉ có trên app).
+
 ## 4. Chạy app
 
 ```bash

@@ -49,6 +49,21 @@ Future<LoginResult> _sdkFacebookLogin({required List<String> permissions, requir
 
 bool _isIOS() => !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
 
+/// Client id for the web build: the "Web application" OAuth client (its origin list must contain the
+/// page origin, e.g. http://localhost:8092). Same value as GOOGLE_SERVER_CLIENT_ID on Android.
+String get googleWebClientId => googleServerClientId.isNotEmpty ? googleServerClientId : googleClientId;
+
+bool get googleConfigured => googleClientId.isNotEmpty || googleServerClientId.isNotEmpty;
+
+Future<void>? _googleInit;
+
+/// One-time `GoogleSignIn.instance.initialize` shared by the native dialog and the web button.
+/// Web takes only `clientId` (serverClientId is not supported there).
+Future<void> initGoogleSignIn() => _googleInit ??= GoogleSignIn.instance.initialize(
+  clientId: kIsWeb ? googleWebClientId : (googleClientId.isEmpty ? null : googleClientId),
+  serverClientId: kIsWeb || googleServerClientId.isEmpty ? null : googleServerClientId,
+);
+
 /// Result of a provider SDK dialog. `null` = user cancelled (not an error).
 abstract class SocialSignIn {
   Future<String?> googleIdToken();
@@ -76,7 +91,7 @@ class SdkSocialSignIn implements SocialSignIn {
     }
     final g = GoogleSignIn.instance;
     if (!_googleReady) {
-      await g.initialize(clientId: googleClientId.isEmpty ? null : googleClientId, serverClientId: googleServerClientId.isEmpty ? null : googleServerClientId);
+      await initGoogleSignIn();
       _googleReady = true;
     }
     if (!g.supportsAuthenticate()) {

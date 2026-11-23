@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -9,6 +10,8 @@ import '../../data/auth_api.dart';
 import '../../data/auth_models.dart';
 import '../../data/auth_providers.dart';
 import '../../data/login_methods.dart';
+import '../../data/social_sign_in.dart' show googleConfigured;
+import 'google_web_button.dart';
 
 /// Runs a provider sign-in and routes the result. Shared by Login and Splash.
 /// - cancelled → nothing; success → onboarding or home;
@@ -43,14 +46,19 @@ Future<void> runSocialSignIn(
 /// Google + Facebook buttons wired to the API (provider SDK -> /auth/social); each only when listed in
 /// LOGIN_METHODS (see [loginMethodsProvider]).
 class SocialAuthButtons extends ConsumerStatefulWidget {
-  const SocialAuthButtons({super.key, this.onError, this.guard, this.label});
+  const SocialAuthButtons({super.key, this.onError, this.guard, this.label, this.locked = false});
   final ValueChanged<String>? onError;
 
   /// Runs before the provider dialog; false = stop (e.g. sign-up consent not ticked yet).
   final bool Function()? guard;
 
   /// Button text from the provider name ("Đăng ký với Google"); default "Tiếp tục với …".
+  /// Also switches the web Google button to "Đăng ký bằng Google".
   final String Function(String provider)? label;
+
+  /// True while [guard] would refuse (sign-up consent not ticked). Google's web button is an iframe we
+  /// cannot intercept, so a transparent layer catches the tap and runs [guard] to explain why.
+  final bool locked;
 
   @override
   ConsumerState<SocialAuthButtons> createState() => _SocialAuthButtonsState();
@@ -58,6 +66,17 @@ class SocialAuthButtons extends ConsumerStatefulWidget {
 
 class _SocialAuthButtonsState extends ConsumerState<SocialAuthButtons> {
   bool _busy = false;
+
+  Widget _lockable(Widget child) => !widget.locked
+      ? child
+      : Stack(
+          children: [
+            child,
+            Positioned.fill(
+              child: GestureDetector(key: const Key('google_web_locked'), behavior: HitTestBehavior.opaque, onTap: () => widget.guard?.call()),
+            ),
+          ],
+        );
 
   Future<void> _run(Future<AuthResult?> Function(AuthController c) action) async {
     if (_busy) return;
@@ -79,7 +98,14 @@ class _SocialAuthButtonsState extends ConsumerState<SocialAuthButtons> {
         opacity: _busy ? .6 : 1,
         child: Column(
           children: [
-            if (m.google)
+            if (m.google && kIsWeb && googleConfigured)
+              _lockable(
+                GoogleWebButton(
+                  text: widget.label != null ? GoogleWebButtonText.signUpWith : GoogleWebButtonText.continueWith,
+                  onIdToken: (t) => _run((c) => c.signInWithGoogleIdToken(t)),
+                ),
+              )
+            else if (m.google)
               SocialLoginButton(provider: SocialProvider.google, label: widget.label?.call('Google'), onPressed: () => _run((c) => c.signInWithGoogle())),
             if (m.google && m.facebook) const SizedBox(height: 10),
             if (m.facebook)
