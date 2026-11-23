@@ -4,12 +4,18 @@ schemas so code and DB cannot drift (DATABASE.md §2)."""
 from typing import Literal, get_args
 
 UserStatus = Literal["active", "suspended", "deleted"]
-IdentityProvider = Literal["phone", "google", "facebook"]
+IdentityProvider = Literal["phone", "email", "google", "facebook"]
 Platform = Literal["ios", "android", "web"]
-OtpChannel = Literal["sms", "zalo"]
+OtpChannel = Literal["sms", "zalo", "email"]
+PhoneChannel = Literal["sms", "zalo"]
 # link_account: OTP proving ownership of an existing account's phone before a social
-# identity is attached to it (BR-01-10 row 4).
-OtpPurpose = Literal["login", "link_phone", "link_account", "step_up"]
+# identity is attached to it (BR-01-10 row 4). link_email: add an email identity (UC-01-07).
+OtpPurpose = Literal["login", "link_phone", "link_email", "link_account", "step_up"]
+# pending -> verified | failed (attempts exhausted) | cancelled (a newer code replaced it).
+OtpStatus = Literal["pending", "verified", "failed", "cancelled"]
+# Email OTP delivery (UC-01-08 step 14); phone codes are sent synchronously ("sent").
+OtpDeliveryStatus = Literal["queued", "sent", "delivery_failed"]
+EmailSuppressionReason = Literal["hard_bounce", "complaint", "manual"]
 ConsentDocument = Literal["terms", "privacy", "location", "marketing"]
 Handedness = Literal["right", "left"]
 Gender = Literal["male", "female", "other"]
@@ -26,6 +32,9 @@ IDENTITY_PROVIDERS = get_args(IdentityProvider)
 PLATFORMS = get_args(Platform)
 OTP_CHANNELS = get_args(OtpChannel)
 OTP_PURPOSES = get_args(OtpPurpose)
+OTP_STATUSES = get_args(OtpStatus)
+OTP_DELIVERY_STATUSES = get_args(OtpDeliveryStatus)
+EMAIL_SUPPRESSION_REASONS = get_args(EmailSuppressionReason)
 CONSENT_DOCUMENTS = get_args(ConsentDocument)
 HANDEDNESS = get_args(Handedness)
 GENDERS = get_args(Gender)

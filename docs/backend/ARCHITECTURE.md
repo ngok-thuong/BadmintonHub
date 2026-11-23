@@ -189,7 +189,23 @@ Mức cô lập mặc định là `READ COMMITTED`. Các nghiệp vụ tiền v�
 | `FIELD_ENCRYPTION_KEY` | — | Khoá Fernet |
 | `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY` | `http://localhost:9000` | MinIO khi dev |
 | `FCM_CREDENTIALS_JSON` | — | Service account |
-| `SMS_PROVIDER`, `SMS_API_KEY`, `ZALO_ZNS_*` | `console` | `console` thì chỉ in OTP ra log khi dev |
+| `SMS_PROVIDER`, `SMS_API_KEY`, `ZALO_ZNS_*` | `console` | `console` thì chỉ in OTP ra log khi dev. Chỉ dùng khi `LOGIN_METHODS` có `phone` |
+| `LOGIN_METHODS` | `email,google,facebook` | Phương thức đăng nhập đang bật (`email`, `phone`, `google`, `facebook`). Tắt `phone` thì mọi yêu cầu OTP SĐT trả `LOGIN_METHOD_DISABLED` (F01 UC-01-08) |
+| `OTP_PEPPER` | — (dev dùng `JWT_SECRET`) | Khoá HMAC của `code_hash`, bắt buộc ở staging/prod |
+| `EMAIL_SENDER` | `console` | `console` (log email đã che; mã chỉ in khi `OTP_DEBUG_ECHO=true` ở môi trường dev) hoặc `real` |
+| `EMAIL_PROVIDER_ORDER` | `resend,brevo` | Thứ tự nhà cung cấp; chỉ chuyển khi lỗi mạng / timeout / 429 / 5xx / hết quota (BR-01-34) |
+| `RESEND_API_KEY`, `BREVO_API_KEY` | — | Bí mật, chỉ đặt trong `.env` / secret manager |
+| `EMAIL_FROM` | `SmashClub <no-reply@mail.smashclub.app>` | Địa chỉ gửi trên subdomain riêng (xem `EMAIL-SETUP.md`) |
+| `EMAIL_DISPATCH` | `arq` | `arq` = job nền `send_email_otp` (cần worker); `inline` = gửi ngay trong request (chỉ dev) |
+| `EMAIL_TIMEOUT_SECONDS`, `EMAIL_RETRY_DELAYS` | `5`, `1,5,20` | Timeout mỗi lần gọi và độ trễ các lần thử lại (xen kẽ nhà cung cấp) |
+| `EMAIL_OTP_PER_HOUR`, `EMAIL_OTP_PER_DAY`, `EMAIL_OTP_PER_IP_HOUR`, `EMAIL_OTP_PER_DEVICE_HOUR` | `5`, `10`, `20`, `10` | Hạn mức BR-01-32 |
+| `EMAIL_DAILY_QUOTA`, `EMAIL_DAILY_CAP_PCT`, `EMAIL_QUOTA_WARN_PCT`, `EMAIL_CAPTCHA_QUOTA_PCT` | `100`, `80`, `70`, `50` | Hạn mức miễn phí/ngày (UTC) của nhà cung cấp chính; dừng ở 80 %, cảnh báo ở 70 %, bắt CAPTCHA từ 50 % |
+| `EMAIL_CAPTCHA_IP_DISTINCT`, `EMAIL_LOCK_AFTER_EXHAUSTED`, `EMAIL_LOCK_MINUTES`, `EMAIL_SUPPRESSION_DAYS` | `3`, `3`, `30`, `30` | BR-01-33, BR-01-35, thời gian chặn gửi sau bounce cứng / complaint |
+| `EMAIL_MX_CHECK`, `EMAIL_MX_TIMEOUT_SECONDS` | `true`, `2` | Kiểm tra MX (cache Redis 24 giờ; DNS lỗi / timeout thì cho qua) |
+| `RESEND_WEBHOOK_SECRET`, `BREVO_WEBHOOK_TOKEN` | — | `whsec_…` của Resend (Svix); token ngẫu nhiên trong `?token=` của webhook Brevo. Chưa đặt thì webhook luôn trả 401 |
+| `APP_CHECK_REQUIRED`, `FIREBASE_PROJECT_NUMBER` | `false`, — | Có số project thì kiểm Firebase App Check; `APP_CHECK_REQUIRED=true` thì thiếu / sai trả `CLIENT_ATTESTATION_FAILED`, ngược lại chuyển sang CAPTCHA |
+| `TURNSTILE_SECRET` | — | Cloudflare Turnstile (CAPTCHA dự phòng). Chưa đặt: dev chấp nhận mọi token, môi trường khác luôn từ chối |
+| `REVIEW_MODE`, `REVIEW_EMAIL`, `REVIEW_PHONE`, `REVIEW_CODE` | `false`, —, —, — | Tài khoản demo cho App Review (mã cố định, không gửi gì, BR-01-14 / BR-01-37) |
 | `BANK_PROVIDER`, `BANK_WEBHOOK_SECRET` | `mock` | Xem ASYNC-INTEGRATIONS §4 |
 | `GOOGLE_PLAY_PACKAGE`, `GOOGLE_PLAY_SA_JSON` | — | |
 | `APPSTORE_ISSUER_ID`, `APPSTORE_KEY_ID`, `APPSTORE_PRIVATE_KEY`, `APPSTORE_BUNDLE_ID` | — | |

@@ -88,8 +88,8 @@ erDiagram
   user_identities {
     uuid id PK
     uuid user_id FK
-    text provider "phone|google|facebook"
-    text provider_uid UK "kèm provider"
+    text provider "phone|email|google|facebook"
+    text provider_uid UK "kèm provider; email = địa chỉ đã chuẩn hoá"
     timestamptz linked_at
     citext provider_email
     bool email_verified
@@ -122,17 +122,28 @@ erDiagram
   }
   otp_challenges {
     uuid id PK
-    text phone_e164
+    text phone_e164 "nullable; đúng 1 trong phone_e164 / email"
+    citext email "nullable (UC-01-08)"
     text code_hash
-    text channel "sms|zalo"
+    text channel "sms|zalo|email"
+    text status "pending|verified|failed|cancelled"
     int attempts
     timestamptz expires_at
     timestamptz consumed_at
     uuid user_id FK "nullable"
-    text purpose "login|link_phone|step_up"
+    text purpose "login|link_phone|link_email|link_account|step_up"
     int send_count
     timestamptz last_sent_at
     inet ip
+    text delivery_status "queued|sent|delivery_failed"
+    text provider "resend|brevo|console"
+    text provider_message_id
+  }
+  email_suppressions {
+    citext email PK
+    text reason "hard_bounce|complaint|manual"
+    text provider
+    timestamptz until "chặn gửi tới lúc này (30 ngày)"
   }
   player_profiles {
     uuid user_id PK,FK
@@ -996,7 +1007,7 @@ erDiagram
 | Elo sau trận | `R' = R + K·(S − E)`, K = 32, S ∈ {1, 0}. Áp dụng cho từng người theo E của đội mình. K cố định = 32 cho mọi trận xếp hạng (CANON). Trong 5 trận đầu (`provisional_left > 0`), Elo được gắn nhãn "tạm" và không hiện trên BXH |
 
 ## 13. Ánh xạ sang SQLAlchemy (`badmintonhub-be/app/models/`)
-`identity.py` (users, user_identities, auth_sessions, devices, otp_challenges, user_consents, data_export_requests) · `profile.py` · `rating.py` · `club.py` · `venue.py` · `session.py` · `match.py` · `fund.py` · `social.py` · `invite.py` · `notification.py` · `billing.py` · `audit.py`.
+`identity.py` (users, user_identities, auth_sessions, devices, otp_challenges, email_suppressions, user_consents, data_export_requests) · `profile.py` · `rating.py` · `club.py` · `venue.py` · `session.py` · `match.py` · `fund.py` · `social.py` · `invite.py` · `notification.py` · `billing.py` · `audit.py`.
 
 Mỗi file tương ứng với một domain ở trên, kèm schema Pydantic cùng tên trong `app/schemas/`.
 
@@ -1005,6 +1016,7 @@ Mỗi file tương ứng với một domain ở trên, kèm schema Pydantic cùn
 |---|---|---|
 | 1.0 | 19/11/2026 | Bản đầu: khoảng 55 bảng, 9 domain |
 | 1.1 | 20/11/2026 | Gộp các đề xuất từ F01–F12. **Bảng mới (7):** `user_consents`, `data_export_requests`, `leaderboard_snapshots`, `club_ownership_transfers`, `grace_period_charges`, `audit_checkpoints`, cùng extension `unaccent`. **Cột mới** ở 30 bảng: phiên và thiết bị (xoay vòng refresh token, khoá thiết bị cho step-up), OTP theo mục đích, xoá tài khoản 72 giờ, `club_member_roles.club_id`, override quyền có hạn, buổi (huỷ miễn phí theo buổi, Elo mặc định, tất toán), khách không tài khoản, undo điểm, khoá ghi điểm, quỹ (miễn giảm, chứng từ, webhook), ân hạn nhiều khoản, thông báo (ưu tiên, gom nhóm, chống trùng), bài viết (hiển thị, ghim có hạn), gói (trạng thái `pending`, base plan, offer). **Enum:** thống nhất `audience` (`public`), bỏ `holds` và thêm `equity` và `income_other` cho tài khoản sổ, thêm `match_void`, `session_penalty`, `switch_ends`; `auth_method` bỏ `password`. **Bất biến mới:** I-15 đến I-22 |
+| 1.9 | 23/11/2026 | Đăng nhập email + OTP (F01 UC-01-08, migration **0014**): `otp_challenges` thêm `email` (nullable), `phone_e164` thành nullable, CHECK đúng một trong hai (`num_nonnulls(phone_e164, email) = 1`) và `channel='email'` ⇔ có `email`; `channel` thêm `email`; cột `status` (`pending`/`verified`/`failed`/`cancelled`, mã mới huỷ mã cũ) thay cho trạng thái chỉ suy ra từ cột; theo dõi gửi nền `delivery_status` (`queued`/`sent`/`delivery_failed`), `provider`, `provider_message_id`; `purpose` thêm `link_email`; index `(email, created_at)`. `user_identities.provider` thêm `email` (`provider_uid` = email chuẩn hoá). Bảng mới `email_suppressions` (bounce cứng / bị báo spam, chặn gửi 30 ngày). Email vẫn là `varchar` chữ thường thay cho `citext` |
 | 1.8 | 23/11/2026 | Hiện thực Sprint 5 trận đấu (migration **0013**, sau `0012` của auth): 5 bảng §7 kèm D-06-01…04, D-06-06; FK `rating_events.match_id`. **Cột thêm so với §7/§3:** `matches.created_by` (người tạo), `matches.last_seq` (seq client cuối cùng đã nhận, kiểm tra nhanh `SEQ_GAP`), `matches.confirmed_at` (cửa sổ huỷ 7 ngày, UC-06-05 A1), `matches.void_reason`; `rating_events.provisional_used` (dòng `match` đã tiêu 1 trận tạm, để `match_void` trả lại đúng `provisional_left`). **Ràng buộc:** `uq_matches_session_court_live` (BR-06-03: 1 trận `live`/`paused` mỗi sân của buổi); I-09 cài là `UNIQUE (match_id, client_event_id)` và `UNIQUE (match_id, seq) WHERE kind NOT IN ('switch_ends','game_end','match_end')` — các dòng dẫn xuất do server sinh lặp lại `seq` của sự kiện gây ra chúng và không có `client_event_id`; `uq_rating_events_match_user (match_id, user_id, reason) WHERE reason IN ('match','match_void')` (Elo idempotent, UC-06-06 E1); trigger `score_events_append_only` (BR-06-08). `match_confirmations` thêm `created_at`/`updated_at`. Tự xác nhận / BCM xác nhận thay không chèn dòng cho đội im lặng (I-14 giữ nguyên `method tap|qr`) |
 | 1.7 | 23/11/2026 | Migration **0012** (phạm vi đăng nhập mới: SĐT + OTP, Google, Facebook): bỏ `users.password_hash` (bỏ email + mật khẩu của bản 1.2), bỏ `user_identities.provider_refresh_token_enc` (chỉ dùng thu hồi token Apple), `user_identities.provider` chỉ còn `phone`, `google`, `facebook` (xoá danh tính `apple`) |
 | 1.6 | 22/11/2026 | Hiện thực Sprint 4 quỹ (migration **0011**): 12 bảng quỹ theo §8 cùng trigger `ledger_check_balance`/`ledger_check_entry` (deferred, I-05), `ledger_immutable`, `fund_balance_cache`, `fund_held_cache`; mỗi CLB có sẵn 1 `funds`. **Cột thêm so với §8:** `funds` thêm `account_no_hash` (HMAC số TK để webhook tìm quỹ mà không giải mã), `bank_linked_at`, `opening_balance_at`, `expense_seq` (cấp mã `EXP-xxxx`); `ledger_accounts` UNIQUE `(fund_id, type, user_id, category)` NULLS NOT DISTINCT; `journal_entries` thêm `allocations` (charge_id → số tiền, để đảo bút toán mở lại đúng khoản) và `created_at`; `charges` thêm `title`, `created_by`; `payment_intents` thêm `code` (UNIQUE), `paid_at`, `cancelled_at`; `bank_transactions` thêm `provider`, `processed_at`, `attempts` (xử lý lại khi lỗi), `user_id`, `entry_id`, `flags` (late, duplicate, ambiguous…), `proof_media_id`; `expense_requests` thêm `description`, `submitted_at`, `decided_at`, `paid_by`; `expense_approvals` thêm `approver_role`, `reason_code`; `fund_holds` thêm `closed_at`; `grace_periods` thêm `note`, `guarantor_charge_id`, `closed_at` |

@@ -4,7 +4,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from app.models.enums import OtpChannel, Platform
+from app.models.enums import OtpChannel, PhoneChannel, Platform
 
 
 class DeviceIn(BaseModel):
@@ -20,33 +20,53 @@ class DeviceIn(BaseModel):
 
 # ------------------------------------------------------------------------- OTP
 class OtpRequestIn(BaseModel):
-    """Either ``phone_e164`` (login / link_phone) or ``link_token`` (after
+    """Exactly one target: ``email`` (UC-01-08: login / link_email), ``phone_e164`` (login /
+    link_phone, only when phone login is enabled) or ``link_token`` (after
     ACCOUNT_LINK_REQUIRED: the code goes to that account's phone)."""
 
+    email: str | None = Field(default=None, max_length=320)
     phone_e164: str | None = Field(default=None, max_length=32)
     link_token: str | None = Field(default=None, max_length=128)
-    channel: OtpChannel = "sms"
-    purpose: Literal["login", "link_phone"] = "login"
+    channel: PhoneChannel = "sms"  # phone only; email always uses "email"
+    purpose: Literal["login", "link_phone", "link_email"] = "login"
+    device: DeviceIn | None = None
+    # Cloudflare Turnstile token, sent again after a CAPTCHA_REQUIRED answer (BR-01-33).
+    captcha_token: str | None = Field(default=None, max_length=4096)
 
     @model_validator(mode="after")
     def _one_target(self) -> "OtpRequestIn":
-        if bool(self.phone_e164) == bool(self.link_token):
-            raise ValueError("cần đúng một trong phone_e164 hoặc link_token")
+        if sum(bool(x) for x in (self.email, self.phone_e164, self.link_token)) != 1:
+            raise ValueError("cần đúng một trong email, phone_e164 hoặc link_token")
+        if self.purpose == "link_email" and not self.email:
+            raise ValueError("purpose link_email cần email")
+        if self.purpose == "link_phone" and not self.phone_e164:
+            raise ValueError("purpose link_phone cần phone_e164")
         return self
 
 
 class OtpRequestOut(BaseModel):
+    """Always the same shape whether or not the target has an account (BR-01-07, BR-01-37)."""
+
     challenge_id: uuid.UUID
     expires_at: datetime
     resend_after_s: int
     masked: str
+    masked_email: str | None = None  # email challenges
     channel: OtpChannel
     debug_code: str | None = None  # development only (OTP_DEBUG_ECHO)
 
 
+class OtpStatusOut(BaseModel):
+    """``GET /auth/otp/{id}/status``: delivery state of the email (UC-01-08 step 14)."""
+
+    challenge_id: uuid.UUID
+    channel: OtpChannel
+    delivery_status: Literal["queued", "sent", "delivery_failed"]
+
+
 class OtpResendIn(BaseModel):
     challenge_id: uuid.UUID
-    channel: OtpChannel = "sms"
+    channel: OtpChannel = "sms"  # ignored for email challenges
 
 
 class OtpVerifyIn(BaseModel):
@@ -120,8 +140,8 @@ class IdentityOut(BaseModel):
 
 
 class LinkIdentityIn(BaseModel):
-    provider: Literal["phone", "google", "facebook"]
-    # phone: OTP challenge (purpose=link_phone) + code
+    provider: Literal["phone", "email", "google", "facebook"]
+    # phone / email: OTP challenge (purpose=link_phone / link_email) + code
     challenge_id: uuid.UUID | None = None
     code: str | None = Field(default=None, pattern=r"^\d{6}$")
     # social
@@ -138,7 +158,9 @@ class StepUpStartIn(BaseModel):
 class StepUpStartOut(BaseModel):
     challenge_id: uuid.UUID
     methods: list[str]
-    masked_phone: str
+    channel: Literal["sms", "email"]
+    masked_phone: str | None = None
+    masked_email: str | None = None
     expires_at: datetime
     resend_after_s: int
     debug_code: str | None = None

@@ -1,6 +1,7 @@
 """Step-up re-authentication (ARCHITECTURE §6, API-CONVENTIONS §5, F04 UC-04-05).
 
-MVP method is OTP to the account's verified phone; biometric (device key signature) plugs in
+MVP method is an OTP: to the account's phone when phone login is enabled, otherwise to its
+verified email (F01 UC-01-08, step-up over email); biometric (device key signature) plugs in
 later through ``devices.public_key``. A step-up token is single use and bound to one
 ``purpose`` and, when given, to the exact request body (``payload_hash``, I-22).
 """
@@ -18,6 +19,7 @@ from fastapi.encoders import jsonable_encoder
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config import settings
 from app.core.db import utcnow
 from app.core.errors import AppError
 from app.models import User
@@ -44,9 +46,20 @@ def step_up_required(purpose: str) -> AppError:
 @dataclass
 class StepUpStarted:
     challenge: StepUpChallenge
-    masked_phone: str
+    channel: str  # sms | email
+    masked: str
     resend_after_s: int
     debug_code: str | None
+
+
+def step_up_channel(user: User) -> str | None:
+    """``sms`` when the account has a phone and phone login is on, else ``email`` when it has a
+    verified email, else None (STEP_UP_CHANNEL_REQUIRED)."""
+    if user.phone_e164 and settings.login_enabled("phone"):
+        return "sms"
+    if user.email and user.email_verified_at is not None:
+        return "email"
+    return None
 
 
 class StepUpService:
@@ -61,14 +74,20 @@ class StepUpService:
         payload_hash_b64: str | None,
         club_id: uuid.UUID | None = None,
     ) -> StepUpStarted:
-        if not user.phone_e164:
+        channel = step_up_channel(user)
+        if channel is None:
             raise AppError(
                 409,
-                "PHONE_REQUIRED",
-                "Cần liên kết số điện thoại để xác thực lại.",
+                "STEP_UP_CHANNEL_REQUIRED",
+                "Cần liên kết email hoặc số điện thoại đã xác minh để xác thực lại.",
                 {"purpose": purpose},
             )
-        sent = await self.otp.request(user.phone_e164, "sms", "step_up", user.id)
+        if channel == "sms":
+            assert user.phone_e164
+            sent = await self.otp.request(user.phone_e164, "sms", "step_up", user.id)
+        else:
+            assert user.email
+            sent = await self.otp.request_email(user.email, "step_up", user.id, guest=False)
         ph = base64.b64decode(payload_hash_b64) if payload_hash_b64 else None
         ch = StepUpChallenge(
             user_id=user.id,
@@ -82,7 +101,7 @@ class StepUpService:
         )
         self.db.add(ch)
         await self.db.flush()
-        return StepUpStarted(ch, sent.masked, sent.resend_after_s, sent.debug_code)
+        return StepUpStarted(ch, channel, sent.masked, sent.resend_after_s, sent.debug_code)
 
     async def complete(self, user: User, challenge_id: uuid.UUID, otp: str) -> tuple[str, int]:
         ch = await self.db.scalar(

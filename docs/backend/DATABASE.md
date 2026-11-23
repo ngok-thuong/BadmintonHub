@@ -7,7 +7,7 @@
 
 | Domain | MVP (P0) | P1 |
 |---|---|---|
-| Danh tính & hồ sơ | `users`, `user_identities`, `auth_sessions`, `devices`, `otp_challenges`, `user_consents`, `player_profiles`, `user_settings` (8) | `user_blocks`, `reports`, `data_export_requests` (3) |
+| Danh tính & hồ sơ | `users`, `user_identities`, `auth_sessions`, `devices`, `otp_challenges`, `email_suppressions`, `user_consents`, `player_profiles`, `user_settings` (9) | `user_blocks`, `reports`, `data_export_requests` (3) |
 | Elo | `seasons`, `tier_definitions`, `player_ratings`, `rating_events` (4) | `badges`, `user_badges`, `leaderboard_snapshots` (3) |
 | CLB | `clubs`, `club_members`, `club_schedules`, `club_join_requests`, `club_invitations`, `club_finance_policies` (6) | `club_ownership_transfers` (1) |
 | Phân quyền & audit | `club_member_roles`, `step_up_challenges`, `audit_logs` (3) | `member_permission_overrides`, `audit_checkpoints` (2) |
@@ -62,7 +62,7 @@ flowchart LR
 | 0104 | `member_permission_overrides`, `club_ownership_transfers`, `audit_checkpoints` | |
 | 0105 | `user_blocks`, `reports`, `data_export_requests`, `badges` (kèm seed), `user_badges`, `leaderboard_snapshots` | |
 
-**Thứ tự đã hiện thực (22/11/2026):** 0001 extensions → 0002 hạ tầng → 0003 identity + profile (+ `step_up_challenges`) → 0004 rating → 0005 venues lõi → 0006 clubs → 0007 rbac + audit → **0008 sessions → 0009 invites → 0010 `sessions.changed_at` → 0011 quỹ** (12 bảng, trigger sổ kép, FK `fund_holds.session_id` / `expense_requests.session_id` đặt luôn vì bảng buổi đã có) → 0012 dọn auth → **0013 trận đấu** (5 bảng §7, FK `rating_events.match_id`, I-09, I-14, trigger `score_events_append_only`, `uq_rating_events_match_user`; ERD §14 v1.7). Thông báo dùng số kế tiếp.
+**Thứ tự đã hiện thực (22/11/2026):** 0001 extensions → 0002 hạ tầng → 0003 identity + profile (+ `step_up_challenges`) → 0004 rating → 0005 venues lõi → 0006 clubs → 0007 rbac + audit → **0008 sessions → 0009 invites → 0010 `sessions.changed_at` → 0011 quỹ** (12 bảng, trigger sổ kép, FK `fund_holds.session_id` / `expense_requests.session_id` đặt luôn vì bảng buổi đã có) → 0012 dọn auth → **0013 trận đấu** (5 bảng §7, FK `rating_events.match_id`, I-09, I-14, trigger `score_events_append_only`, `uq_rating_events_match_user`; ERD §14 v1.8) → **0014 đăng nhập email + OTP** (`otp_challenges.email` / `status` / `delivery_status`, `user_identities.provider = 'email'`, bảng `email_suppressions`; ERD §14 v1.9). Thông báo dùng số kế tiếp.
 
 **Quy tắc viết migration:**
 - Viết tay và **review** file autogenerate, vì autogenerate không sinh được trigger, EXCLUDE hay partial index.

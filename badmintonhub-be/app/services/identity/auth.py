@@ -1,5 +1,5 @@
-"""Auth business logic (module M1, F01): phone OTP login, Google / Facebook login + identity
-merge (BR-01-10), refresh rotation (BR-01-22/23),
+"""Auth business logic (module M1, F01): email OTP login (UC-01-08), phone OTP login, Google /
+Facebook login + identity merge (BR-01-10), refresh rotation (BR-01-22/23),
 sessions (BR-01-25), logout (BR-01-24/26), identities (UC-01-07), account deletion T0 (F02)."""
 
 import json
@@ -21,15 +21,14 @@ from app.core.events import publish
 from app.models import AuthSession, Device, OtpChallenge, User, UserIdentity
 from app.schemas.auth import AuthResponse, UserOut
 from app.services.identity.devices import DeviceInfo, DeviceService
+from app.services.identity.email import normalize_email
 from app.services.identity.phone import mask_phone
 from app.services.identity.social import SocialProfile
 from app.services.profile.service import ProfileService
 
 LINK_TOKEN_TTL_S = 600
 
-
-def normalize_email(email: str) -> str:
-    return email.strip().lower()
+__all__ = ["AuthService", "normalize_email", "user_out"]
 
 
 def user_out(user: User) -> UserOut:
@@ -75,6 +74,7 @@ class AuthService:
     async def phone_login(self, challenge: OtpChallenge) -> AuthResponse:
         """UC-01-01 step 7: the challenge is already consumed by OtpService.verify."""
         phone = challenge.phone_e164
+        assert phone is not None
         user = await self._user_by_phone(phone)
         is_new = False
         if user is None:
@@ -104,6 +104,69 @@ class AuthService:
                 await self.db.refresh(user, ["identities"])
         return await self._issue(user, is_new=is_new, method="phone")
 
+    async def email_login(self, challenge: OtpChallenge) -> AuthResponse:
+        """UC-01-08 step 22: identity ``email`` → that user; else a user whose ``users.email``
+        (only ever set from a verified provider email) matches → attach the identity (the OTP
+        proves mailbox ownership); else create the account."""
+        email = challenge.email
+        assert email is not None
+        ident = await self._identity("email", email)
+        is_new = False
+        if ident is not None:
+            user = await self.db.get(User, ident.user_id)
+            assert user is not None
+            self._ensure_active(user)
+        else:
+            user = await self._user_by_email(email)
+            if user is not None:
+                self._ensure_active(user)
+                await self._attach_email(user, email)
+            else:
+                is_new = True
+                try:
+                    async with self.db.begin_nested():
+                        user = User(email=email, email_verified_at=utcnow())
+                        self.db.add(user)
+                        await self.db.flush()
+                        self.db.add(self._email_identity(user.id, email))
+                        await self.db.flush()
+                except IntegrityError:
+                    # Concurrent first login with the same email: the other request won.
+                    is_new = False
+                    user = await self._user_by_email(email)
+                    if user is None:
+                        raise
+                    self._ensure_active(user)
+                if is_new:
+                    await ProfileService(self.db).init_user(user.id)
+                    await self.db.refresh(user, ["identities"])
+                    publish(self.db, "user.registered", "user", user.id, {"method": "email"})
+        if user.email_verified_at is None:
+            user.email_verified_at = utcnow()
+        return await self._issue(user, is_new=is_new, method="email")
+
+    @staticmethod
+    def _email_identity(user_id: uuid.UUID, email: str) -> UserIdentity:
+        return UserIdentity(
+            user_id=user_id,
+            provider="email",
+            provider_uid=email,
+            provider_email=email,
+            email_verified=True,
+        )
+
+    async def _attach_email(self, user: User, email: str) -> None:
+        if any(i.provider == "email" for i in user.identities):
+            return
+        self.db.add(self._email_identity(user.id, email))
+        try:
+            async with self.db.begin_nested():
+                await self.db.flush()
+        except IntegrityError:
+            raise AppError(409, "IDENTITY_IN_USE", "Email này đã thuộc tài khoản khác.") from None
+        await self.db.refresh(user, ["identities"])
+        publish(self.db, "identity.linked", "user", user.id, {"provider": "email"})
+
     async def social_login(self, profile: SocialProfile) -> AuthResponse:
         identity = await self._identity(profile.provider, profile.uid)
         is_new = False
@@ -119,9 +182,11 @@ class AuthService:
                 user = await self._user_by_email(email)
             if user:
                 self._ensure_active(user)
-                if user.phone_e164:
-                    # BR-01-10 (4): never merge silently into a phone account.
+                if user.phone_e164 and settings.login_enabled("phone"):
+                    # BR-01-10 (4): never merge silently into a phone account; prove the phone.
                     await self._start_link(user, profile, email)
+                # Otherwise users.email was proven by a verified provider or by an email OTP
+                # (email identity), so the verified social email may join it (BR-01-10 (4b)).
                 if user.email_verified_at is None:
                     user.email_verified_at = utcnow()
             else:
@@ -245,6 +310,7 @@ class AuthService:
 
     async def link_phone(self, user: User, challenge: OtpChallenge) -> User:
         phone = challenge.phone_e164
+        assert phone is not None
         other = await self._user_by_phone(phone)
         if other is not None and other.id != user.id:
             raise AppError(409, "IDENTITY_IN_USE", "Số điện thoại này đã thuộc tài khoản khác.")
@@ -259,6 +325,35 @@ class AuthService:
         publish(self.db, "identity.linked", "user", user.id, {"provider": "phone"})
         return user
 
+    async def link_email(self, user: User, challenge: OtpChallenge) -> User:
+        """UC-01-07 for email: the OTP (purpose link_email) proved ownership of the mailbox.
+        Replaces an existing email identity (one per provider, BR-01-11)."""
+        email = challenge.email
+        assert email is not None
+        ident = await self._identity("email", email)
+        if ident is not None:
+            if ident.user_id == user.id:
+                return user
+            raise AppError(409, "IDENTITY_IN_USE", "Email này đã thuộc tài khoản khác.")
+        other = await self._user_by_email(email)
+        if other is not None and other.id != user.id:
+            raise AppError(409, "IDENTITY_IN_USE", "Email này đã thuộc tài khoản khác.")
+        old = next((i for i in user.identities if i.provider == "email"), None)
+        if old is not None:
+            await self.db.delete(old)
+            await self.db.flush()
+        user.email = email
+        user.email_verified_at = utcnow()
+        self.db.add(self._email_identity(user.id, email))
+        try:
+            async with self.db.begin_nested():
+                await self.db.flush()
+        except IntegrityError:
+            raise AppError(409, "IDENTITY_IN_USE", "Email này đã thuộc tài khoản khác.") from None
+        await self.db.refresh(user, ["identities"])
+        publish(self.db, "identity.linked", "user", user.id, {"provider": "email"})
+        return user
+
     async def unlink(self, user: User, identity_id: uuid.UUID) -> User:
         ident = next((i for i in user.identities if i.id == identity_id), None)
         if ident is None:
@@ -268,6 +363,12 @@ class AuthService:
             raise AppError(409, "LAST_IDENTITY", "Không thể gỡ phương thức đăng nhập cuối cùng.")
         if ident.provider == "phone":
             user.phone_e164 = None
+        if ident.provider == "email" and user.email == ident.provider_uid:
+            # Keep users.email only if another remaining login still vouches for it; otherwise
+            # an email OTP could silently re-attach to this account (UC-01-08 step 22).
+            if not any(i.email_verified and i.provider_email == user.email for i in remaining):
+                user.email = None
+                user.email_verified_at = None
         await self.db.delete(ident)
         await self.db.flush()
         await self.db.refresh(user, ["identities"])

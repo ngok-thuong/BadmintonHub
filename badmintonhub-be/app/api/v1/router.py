@@ -16,12 +16,14 @@ from app.api.v1.endpoints import (
     roles,
     sessions,
     venues,
+    webhooks_email,
 )
 
 api_router = APIRouter()
 api_router.include_router(health.router, tags=["health"])
 api_router.include_router(auth.router)
 api_router.include_router(me.router)
+api_router.include_router(webhooks_email.router)
 api_router.include_router(catalog.router)
 # Sprint 2: clubs, members, roles/audit (F03, F04)
 api_router.include_router(clubs.router)

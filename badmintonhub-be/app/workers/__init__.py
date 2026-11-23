@@ -4,6 +4,7 @@ from typing import Any
 
 from arq import cron
 from arq.connections import RedisSettings
+from arq.worker import func
 
 from app.core.config import settings
 from app.core.db import SessionLocal
@@ -11,6 +12,7 @@ from app.core.logging import configure_logging
 from app.workers.jobs import fund as fund_jobs
 from app.workers.jobs import matches as match_jobs
 from app.workers.jobs.accounts import purge_deleted_accounts
+from app.workers.jobs.email import send_email_otp
 from app.workers.jobs.fund_payments import expire_payment_intents, retry_bank_reconcile
 from app.workers.jobs.platform import purge, relay_outbox
 from app.workers.jobs.sessions import (
@@ -111,6 +113,8 @@ class WorkerSettings:
         grace_expire,
         expense_ttl,
         match_auto_confirm,
+        # F01 UC-01-08: never keep the (encrypted) code in Redis after the job ran.
+        func(send_email_otp, keep_result=0, max_tries=1, timeout=90),
     ]
     cron_jobs = [
         cron(outbox_relay, second=set(range(0, 60, 2)), run_at_startup=True, unique=True),

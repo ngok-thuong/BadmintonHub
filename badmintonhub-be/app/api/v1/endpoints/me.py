@@ -10,6 +10,7 @@ from fastapi import APIRouter, Depends, Request, Response, status
 from app.api.v1.endpoints.auth import Otp, Verifiers, verify_social
 from app.core.deps import Current, DbSession, Onboarded, RedisDep, StepUpToken, client_meta
 from app.core.errors import AppError
+from app.integrations.email import mask_email
 from app.schemas.auth import (
     AuthSessionOut,
     IdentityOut,
@@ -41,7 +42,7 @@ from app.services.identity.devices import DeviceInfo, DeviceService
 from app.services.identity.phone import mask_phone
 from app.services.profile.service import ProfileService
 from app.services.rating.service import RatingService, tier_for
-from app.services.rbac.step_up import StepUpService
+from app.services.rbac.step_up import StepUpService, step_up_channel
 
 router = APIRouter(prefix="/me", tags=["me"])
 
@@ -192,7 +193,13 @@ def _identities(user_out_: UserOut, auth: Current) -> list[IdentityOut]:
         IdentityOut(
             id=i.id,
             provider=i.provider,
-            display=mask_phone(i.provider_uid) if i.provider == "phone" else i.provider_email,
+            display=(
+                mask_phone(i.provider_uid)
+                if i.provider == "phone"
+                else mask_email(i.provider_uid)
+                if i.provider == "email"
+                else i.provider_email
+            ),
             linked_at=i.linked_at,
         )
         for i in sorted(auth.user.identities, key=lambda i: i.linked_at)
@@ -215,6 +222,13 @@ async def link_identity(
         if ch.user_id != auth.user.id:
             raise AppError(400, "OTP_INVALID", "Mã không đúng, vui lòng thử lại.")
         await svc.link_phone(auth.user, ch)
+    elif body.provider == "email":
+        if body.challenge_id is None or body.code is None:
+            raise AppError(422, "VALIDATION_ERROR", "Thiếu challenge_id hoặc code.")
+        ch = await otp.verify(body.challenge_id, body.code, ("link_email",))
+        if ch.user_id != auth.user.id:
+            raise AppError(400, "OTP_INVALID", "Mã không đúng, vui lòng thử lại.")
+        await svc.link_email(auth.user, ch)
     else:
         if not body.token:
             raise AppError(422, "VALIDATION_ERROR", "Thiếu token của nhà cung cấp.")
@@ -248,10 +262,13 @@ async def step_up_start(
         auth.user, body.purpose, body.payload_hash, body.club_id
     )
     await db.commit()
+    await otp.dispatch_pending()
     return StepUpStartOut(
         challenge_id=started.challenge.id,
         methods=["otp"],
-        masked_phone=started.masked_phone,
+        channel="email" if started.channel == "email" else "sms",
+        masked_phone=started.masked if started.channel == "sms" else None,
+        masked_email=started.masked if started.channel == "email" else None,
         expires_at=started.challenge.expires_at,
         resend_after_s=started.resend_after_s,
         debug_code=started.debug_code,
@@ -280,7 +297,7 @@ async def deletion_check(auth: Current, db: DbSession) -> DeletionCheckOut:
         can_delete=not blockers,
         blockers=blockers,
         warnings=[],
-        requires_step_up=auth.user.phone_e164 is not None,
+        requires_step_up=step_up_channel(auth.user) is not None,
     )
 
 
@@ -303,7 +320,7 @@ async def delete_me(
             "Bạn đang giữ vai trò quản trị ở CLB. Hãy chuyển giao trước khi xoá.",
             {"clubs": blockers},
         )
-    if auth.user.phone_e164 is not None:
+    if step_up_channel(auth.user) is not None:
         await StepUpService(db, otp).consume(auth.user, "account.delete", step_up_token)
     await svc.delete_account(auth.user)
     await db.commit()

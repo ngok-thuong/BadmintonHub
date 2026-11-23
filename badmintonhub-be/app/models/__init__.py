@@ -23,6 +23,7 @@ from app.models.fund import (
 from app.models.identity import (
     AuthSession,
     Device,
+    EmailSuppression,
     OtpChallenge,
     User,
     UserConsent,
@@ -80,6 +81,7 @@ __all__ = [
     "Venue",
     "AuthSession",
     "Device",
+    "EmailSuppression",
     "IdempotencyKey",
     "OtpChallenge",
     "OutboxEvent",
