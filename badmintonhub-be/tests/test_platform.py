@@ -74,3 +74,18 @@ def test_cursor_roundtrip():
     assert decode_cursor(c) == ("2026-11-22T10:00:00+00:00", "abc")
     with pytest.raises(AppError):
         decode_cursor("!!!")
+
+
+async def test_cors_accepts_any_localhost_port_in_development(client):
+    """flutter web picks a random port: preflight from localhost:<any> must pass in dev."""
+    r = await client.options(
+        "/api/v1/auth/otp/request",
+        headers={"Origin": "http://localhost:53421", "Access-Control-Request-Method": "POST"},
+    )
+    assert r.status_code == 200
+    assert r.headers["access-control-allow-origin"] == "http://localhost:53421"
+    r = await client.options(
+        "/api/v1/auth/otp/request",
+        headers={"Origin": "https://evil.example", "Access-Control-Request-Method": "POST"},
+    )
+    assert "access-control-allow-origin" not in r.headers

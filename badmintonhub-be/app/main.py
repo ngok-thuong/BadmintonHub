@@ -25,6 +25,9 @@ register_error_handlers(app)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origin_list,
+    # Development: `flutter run -d chrome` picks a random port each run; accept any localhost
+    # origin. Staging / production only allow CORS_ORIGINS.
+    allow_origin_regex=r"https?://(localhost|127\.0\.0\.1)(:\d+)?" if settings.is_dev else None,
     allow_methods=["*"],
     allow_headers=["*"],
     expose_headers=["X-Trace-Id", "Retry-After"],
