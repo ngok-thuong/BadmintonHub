@@ -9,7 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.core.db import utcnow
 from app.core.events import handlers_for
-from app.models import AuthSession, IdempotencyKey, OtpChallenge, OutboxEvent
+from app.models import AuthSession, EmailSuppression, IdempotencyKey, OtpChallenge, OutboxEvent
 
 log = structlog.get_logger("jobs")
 MAX_ATTEMPTS = 10
@@ -62,6 +62,7 @@ async def purge(sm: async_sessionmaker[AsyncSession]) -> dict[str, int]:
             ),
             "idempotency": delete(IdempotencyKey).where(IdempotencyKey.expires_at < now),
             "outbox": delete(OutboxEvent).where(OutboxEvent.published_at < now - timedelta(days=7)),
+            "email_suppressions": delete(EmailSuppression).where(EmailSuppression.until < now),
         }.items():
             res: Any = await db.execute(stmt)
             out[name] = res.rowcount or 0

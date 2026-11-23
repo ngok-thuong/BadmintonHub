@@ -3234,6 +3234,24 @@
         "title": "EloPreviewOut",
         "type": "object"
       },
+      "EmailWebhookAckOut": {
+        "properties": {
+          "ok": {
+            "default": true,
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "suppressed": {
+            "title": "Suppressed",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "suppressed"
+        ],
+        "title": "EmailWebhookAckOut",
+        "type": "object"
+      },
       "EventsAckOut": {
         "properties": {
           "accepted": {
@@ -6522,6 +6540,7 @@
           "provider": {
             "enum": [
               "phone",
+              "email",
               "google",
               "facebook"
             ],
@@ -8410,8 +8429,20 @@
         "type": "object"
       },
       "OtpRequestIn": {
-        "description": "Either ``phone_e164`` (login / link_phone) or ``link_token`` (after\nACCOUNT_LINK_REQUIRED: the code goes to that account's phone).",
+        "description": "Exactly one target: ``email`` (UC-01-08: login / link_email), ``phone_e164`` (login /\nlink_phone, only when phone login is enabled) or ``link_token`` (after\nACCOUNT_LINK_REQUIRED: the code goes to that account's phone).",
         "properties": {
+          "captcha_token": {
+            "anyOf": [
+              {
+                "maxLength": 4096,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Captcha Token"
+          },
           "channel": {
             "default": "sms",
             "enum": [
@@ -8420,6 +8451,28 @@
             ],
             "title": "Channel",
             "type": "string"
+          },
+          "device": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DeviceIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "email": {
+            "anyOf": [
+              {
+                "maxLength": 320,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
           },
           "link_token": {
             "anyOf": [
@@ -8449,7 +8502,8 @@
             "default": "login",
             "enum": [
               "login",
-              "link_phone"
+              "link_phone",
+              "link_email"
             ],
             "title": "Purpose",
             "type": "string"
@@ -8459,6 +8513,7 @@
         "type": "object"
       },
       "OtpRequestOut": {
+        "description": "Always the same shape whether or not the target has an account (BR-01-07, BR-01-37).",
         "properties": {
           "challenge_id": {
             "format": "uuid",
@@ -8468,7 +8523,8 @@
           "channel": {
             "enum": [
               "sms",
-              "zalo"
+              "zalo",
+              "email"
             ],
             "title": "Channel",
             "type": "string"
@@ -8492,6 +8548,17 @@
           "masked": {
             "title": "Masked",
             "type": "string"
+          },
+          "masked_email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Masked Email"
           },
           "resend_after_s": {
             "title": "Resend After S",
@@ -8519,7 +8586,8 @@
             "default": "sms",
             "enum": [
               "sms",
-              "zalo"
+              "zalo",
+              "email"
             ],
             "title": "Channel",
             "type": "string"
@@ -8529,6 +8597,41 @@
           "challenge_id"
         ],
         "title": "OtpResendIn",
+        "type": "object"
+      },
+      "OtpStatusOut": {
+        "description": "``GET /auth/otp/{id}/status``: delivery state of the email (UC-01-08 step 14).",
+        "properties": {
+          "challenge_id": {
+            "format": "uuid",
+            "title": "Challenge Id",
+            "type": "string"
+          },
+          "channel": {
+            "enum": [
+              "sms",
+              "zalo",
+              "email"
+            ],
+            "title": "Channel",
+            "type": "string"
+          },
+          "delivery_status": {
+            "enum": [
+              "queued",
+              "sent",
+              "delivery_failed"
+            ],
+            "title": "Delivery Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "challenge_id",
+          "channel",
+          "delivery_status"
+        ],
+        "title": "OtpStatusOut",
         "type": "object"
       },
       "OtpVerifyIn": {
@@ -12802,6 +12905,14 @@
             "title": "Challenge Id",
             "type": "string"
           },
+          "channel": {
+            "enum": [
+              "sms",
+              "email"
+            ],
+            "title": "Channel",
+            "type": "string"
+          },
           "debug_code": {
             "anyOf": [
               {
@@ -12818,9 +12929,27 @@
             "title": "Expires At",
             "type": "string"
           },
+          "masked_email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Masked Email"
+          },
           "masked_phone": {
-            "title": "Masked Phone",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Masked Phone"
           },
           "methods": {
             "items": {
@@ -12837,7 +12966,7 @@
         "required": [
           "challenge_id",
           "methods",
-          "masked_phone",
+          "channel",
           "expires_at",
           "resend_after_s"
         ],
@@ -14127,6 +14256,23 @@
         "parameters": [
           {
             "in": "header",
+            "name": "x-firebase-appcheck",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 4096,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Firebase-Appcheck"
+            }
+          },
+          {
+            "in": "header",
             "name": "x-installation-id",
             "required": false,
             "schema": {
@@ -14301,6 +14447,66 @@
           }
         },
         "summary": "Otp Verify",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/otp/{challenge_id}/status": {
+      "get": {
+        "operationId": "otp_status_api_v1_auth_otp__challenge_id__status_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "challenge_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Challenge Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-installation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Installation-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OtpStatusOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Otp Status",
         "tags": [
           "auth"
         ]
@@ -23037,6 +23243,69 @@
         "summary": "Bank Webhook",
         "tags": [
           "fund"
+        ]
+      }
+    },
+    "/api/v1/webhooks/email/{provider}": {
+      "post": {
+        "operationId": "email_webhook_api_v1_webhooks_email__provider__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "provider",
+            "required": true,
+            "schema": {
+              "enum": [
+                "resend",
+                "brevo"
+              ],
+              "title": "Provider",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 256,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmailWebhookAckOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Email Webhook",
+        "tags": [
+          "webhooks"
         ]
       }
     },

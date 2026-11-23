@@ -31,6 +31,7 @@ Tiến trình `worker` chạy các job từ hàng đợi. Tiến trình `schedul
 | `media_transcode` | hàng đợi (media-worker) | ffmpeg: H.264 720p và thumbnail; cập nhật `post_media.status` | media |
 | `account_purge` | mỗi giờ | `deletion_requested_at` đã quá 72 giờ thì ẩn danh hoá | M2 |
 | `otp_cleanup`, `auth_session_purge`, `idempotency_purge`, `outbox_purge` | hằng ngày | Dọn dữ liệu tạm (DATABASE §8) | platform |
+| `send_email_otp` | theo yêu cầu (enqueue sau commit `otp/request`, `otp/resend`, step-up) | Gửi mã OTP email qua Resend, dự phòng Brevo, thử lại 1 s / 5 s / 20 s, cập nhật `delivery_status`; mã nằm trong payload ở dạng Fernet, `keep_result=0` (F01 UC-01-08, `EMAIL-SETUP.md`) | identity |
 | `audit_checkpoint` | 00:15 hằng ngày | Tính Merkle root theo CLB, ký, ghi `audit_checkpoints` | M5 |
 | `billing_reconcile` | 02:00 hằng ngày | Đối chiếu trạng thái gói với Google Play và App Store | M14 |
 

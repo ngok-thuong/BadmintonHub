@@ -24,6 +24,10 @@ if not TEST_DB:
 os.environ["JWT_SECRET"] = "test-secret-" + "x" * 40
 os.environ["ENVIRONMENT"] = "test"
 os.environ["DATABASE_URL"] = TEST_DB
+# Phone OTP is off by default (F01 UC-01-08); the phone suites keep running with it on.
+os.environ["LOGIN_METHODS"] = "email,google,facebook,phone"
+os.environ["EMAIL_MX_CHECK"] = "false"
+os.environ["EMAIL_SENDER"] = "console"
 
 from collections.abc import AsyncGenerator  # noqa: E402
 
@@ -179,6 +183,121 @@ def _senders(client, sms):  # `client` first: it clears dependency_overrides on 
 
     app.dependency_overrides[get_otp_senders] = lambda: {"sms": sms, "zalo": sms}
     return sms
+
+
+class FakeEmailProvider:
+    """Stands in for Resend / Brevo. ``script`` holds exceptions (or None = success) consumed
+    one per send; once empty every send succeeds. Delivered messages go to the shared log."""
+
+    def __init__(self, name: str, log: list) -> None:
+        self.name = name
+        self.log = log
+        self.sent: list = []  # EmailMessage
+        self.calls = 0
+        self.script: list = []
+
+    async def send(self, msg) -> str:
+        self.calls += 1
+        if self.script:
+            err = self.script.pop(0)
+            if err is not None:
+                raise err
+        self.sent.append(msg)
+        self.log.append(msg)
+        return f"{self.name}-msg-{len(self.sent)}"
+
+
+class EmailBox:
+    """Both fake providers plus helpers to read the codes that were "delivered"."""
+
+    def __init__(self) -> None:
+        self.messages: list = []  # every delivered EmailMessage, in order
+        self.resend = FakeEmailProvider("resend", self.messages)
+        self.brevo = FakeEmailProvider("brevo", self.messages)
+        self.sleeps: list[float] = []
+
+    @property
+    def providers(self) -> list:
+        return [self.resend, self.brevo]
+
+    def codes_for(self, email: str) -> list[str]:
+        return [m.subject.split()[0] for m in self.messages if m.to == email]
+
+    def last_code(self, email: str | None = None) -> str:
+        msgs = [m for m in self.messages if email is None or m.to == email]
+        assert msgs, "no email sent"
+        return msgs[-1].subject.split()[0]
+
+    async def sleep(self, s: float) -> None:
+        self.sleeps.append(s)
+
+
+@pytest.fixture
+def mail() -> EmailBox:
+    return EmailBox()
+
+
+class FakeCaptcha:
+    def __init__(self) -> None:
+        self.valid = {"captcha-ok"}
+        self.calls: list[str] = []
+
+    async def verify(self, token: str, ip: str | None) -> bool:
+        self.calls.append(token)
+        return token in self.valid
+
+
+@pytest.fixture
+def captcha() -> FakeCaptcha:
+    return FakeCaptcha()
+
+
+@pytest.fixture(autouse=True)
+def _email_dispatch(client, sessionmaker, redis, mail, captcha):
+    from app.integrations.attestation import get_app_check_verifier, get_captcha_verifier
+    from app.services.identity.email_delivery import InlineEmailDispatcher, get_email_dispatcher
+
+    app.dependency_overrides[get_email_dispatcher] = lambda: InlineEmailDispatcher(
+        sessionmaker, redis, mail.providers, sleep=mail.sleep
+    )
+    app.dependency_overrides[get_app_check_verifier] = lambda: None
+    app.dependency_overrides[get_captcha_verifier] = lambda: captcha
+    return mail
+
+
+@pytest.fixture
+def log_events():
+    """Every structlog event dict emitted during the test (processor inserted in place, so
+    loggers cached on first use see it too)."""
+    import structlog
+
+    events: list[dict] = []
+    procs = structlog.get_config()["processors"]
+
+    def _capture(_, __, ev):
+        events.append(dict(ev))
+        return ev
+
+    procs.insert(0, _capture)
+    yield events
+    procs.remove(_capture)
+
+
+async def email_login(client, mail, email="kiet@gmail.com", device=None) -> dict:
+    """Full email OTP login; returns the AuthResponse JSON plus an ``h`` auth header dict."""
+    body: dict = {"email": email}
+    if device:
+        body["device"] = device
+    r = await client.post("/api/v1/auth/otp/request", json=body)
+    assert r.status_code == 200, r.text
+    v = {"challenge_id": r.json()["challenge_id"], "code": mail.last_code(email.strip().lower())}
+    if device:
+        v["device"] = device
+    res = await client.post("/api/v1/auth/otp/verify", json=v)
+    assert res.status_code == 200, res.text
+    j = res.json()
+    j["h"] = {"Authorization": f"Bearer {j['access_token']}"}
+    return j
 
 
 async def phone_login(client, sms, phone="+84901234567", device=None) -> dict:

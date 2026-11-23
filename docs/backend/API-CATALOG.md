@@ -59,12 +59,12 @@
 | F01 | `POST` | `/auth/logout` | Người chơi | Thu hồi phiên hiện tại | — |
 | F01 | `POST` | `/auth/logout-all` | Người chơi | Thu hồi mọi phiên | — |
 | F01 | `GET` | `/auth/me` | Người chơi | Thông tin tài khoản của phiên hiện tại | `TOKEN_EXPIRED`, `SESSION_REVOKED` |
-| F01 | `POST` | `/auth/otp/request` | Khách | **Email (UC-01-08):** body `{email, purpose, device, captcha_token?}`, header App Check; trả `{challenge_id, masked_email, expires_at, resend_after_s}`, luôn cùng dạng | `EMAIL_INVALID`, `EMAIL_DISPOSABLE`, `EMAIL_LOCKED`, `EMAIL_UNDELIVERABLE`, `OTP_RATE_LIMITED`, `CAPTCHA_REQUIRED`, `CLIENT_ATTESTATION_FAILED` |
-| F01 | `POST` | `/auth/otp/resend` | Khách | Gửi lại mã mới qua `sms`/`zalo` | `OTP_RESEND_TOO_SOON`, `OTP_RATE_LIMITED`, `CHANNEL_UNAVAILABLE`, `OTP_CHALLENGE_NOT_FOUND` |
-| F01 | `POST` | `/auth/otp/verify` | Khách | Xác thực, tạo/đăng nhập user, trả token | `OTP_INVALID`, `OTP_EXPIRED`, `OTP_TOO_MANY_ATTEMPTS`, `ACCOUNT_SUSPENDED` |
-| F01 | `GET` | `/auth/otp/{challenge_id}/status` | Khách có `challenge_id` | Trạng thái gửi email: `queued`, `sent`, `delivery_failed` | `OTP_CHALLENGE_NOT_FOUND` |
+| F01 | `POST` | `/auth/otp/request` | Khách (`purpose=link_email`: Người chơi) | **Email (UC-01-08):** body `{email, purpose (login/link_email), device?, captcha_token?}`, header `X-Firebase-AppCheck`, `X-Installation-Id`; trả `{challenge_id, masked_email, masked, channel:"email", expires_at, resend_after_s}`, luôn cùng dạng | `EMAIL_INVALID`, `EMAIL_DISPOSABLE`, `EMAIL_LOCKED`, `EMAIL_UNDELIVERABLE`, `OTP_RESEND_TOO_SOON`, `OTP_RATE_LIMITED`, `CAPTCHA_REQUIRED`, `CLIENT_ATTESTATION_FAILED`, `LOGIN_METHOD_DISABLED` |
+| F01 | `POST` | `/auth/otp/resend` | Khách | Gửi lại mã mới trong cùng challenge (`sms`/`zalo`; email tự dùng kênh email) | `OTP_RESEND_TOO_SOON`, `OTP_RATE_LIMITED`, `CHANNEL_UNAVAILABLE`, `OTP_CHALLENGE_NOT_FOUND`, `EMAIL_LOCKED` |
+| F01 | `POST` | `/auth/otp/verify` | Khách | Xác thực (SĐT hoặc email), tạo/đăng nhập user, trả token | `OTP_INVALID`, `OTP_EXPIRED`, `OTP_TOO_MANY_ATTEMPTS` (email: 429, SĐT: 400), `OTP_CHALLENGE_NOT_FOUND`, `EMAIL_LOCKED`, `ACCOUNT_SUSPENDED` |
+| F01 | `GET` | `/auth/otp/{challenge_id}/status` | Khách có `challenge_id` | Trạng thái gửi email: trả `{challenge_id, channel, delivery_status}` với `queued`, `sent`, `delivery_failed` | `OTP_CHALLENGE_NOT_FOUND` |
 | F01 | `POST` | `/auth/refresh` | Có refresh token | Xoay vòng token | `REFRESH_TOKEN_INVALID`, `REFRESH_TOKEN_REUSED`, `SESSION_REVOKED`, `ACCOUNT_DELETED` |
-| F01 | `POST` | `/auth/social` | Khách | Đăng nhập Google / Facebook; body `{provider, token, nonce?, full_name?, device?}` (Facebook iOS: token Limited Login + nonce bắt buộc) | `SOCIAL_TOKEN_INVALID`, `ACCOUNT_LINK_REQUIRED`, `ACCOUNT_SUSPENDED` |
+| F01 | `POST` | `/auth/social` | Khách | Đăng nhập Google / Facebook; body `{provider, token, nonce?, full_name?, device?}` (Facebook iOS: token Limited Login + nonce bắt buộc) | `SOCIAL_TOKEN_INVALID`, `ACCOUNT_LINK_REQUIRED`, `ACCOUNT_SUSPENDED`, `LOGIN_METHOD_DISABLED` |
 | F04 | `POST` | `/auth/step-up` | Đăng nhập | Body `{purpose, club_id, payload_hash}` → `{challenge_id, level, otp_channel, expires_at}` | `STEP_UP_LOCKED`, `RATE_LIMITED` |
 | F04 | `POST` | `/auth/step-up/{challenge_id}/verify` | Chủ challenge | Body `{otp?, device_signature?}` → `{step_up_token, expires_at}` | `STEP_UP_INVALID`, `STEP_UP_EXPIRED`, `STEP_UP_LOCKED` |
 
@@ -260,7 +260,7 @@
 | F01 | `PUT` | `/me/devices/{installation_id}` | Người chơi | Upsert `platform`, `push_token`, `app_version` | `VALIDATION_ERROR` |
 | F02 | `POST` | `/me/email:verify` | Người chơi | Gửi link xác minh email | `EMAIL_RATE_LIMITED` |
 | F01 | `GET` | `/me/identities` | Người chơi | Danh sách danh tính | — |
-| F01 | `POST` | `/me/identities` | Người chơi | Liên kết danh tính (P1) | `IDENTITY_IN_USE`, `SOCIAL_TOKEN_INVALID`, `OTP_INVALID` |
+| F01 | `POST` | `/me/identities` | Người chơi | Liên kết danh tính (P1): `{provider:"google"/"facebook", token, nonce?}` hoặc `{provider:"phone"/"email", challenge_id, code}` (OTP `purpose` `link_phone` / `link_email`) | `IDENTITY_IN_USE`, `SOCIAL_TOKEN_INVALID`, `OTP_INVALID` |
 | F01 | `DELETE` | `/me/identities/{id}` | Người chơi + step-up | Gỡ danh tính (P1) | `LAST_IDENTITY`, `STEP_UP_REQUIRED`, `PHONE_REQUIRED_FOR_ROLE` |
 | F11 | `GET` | `/me/notifications/unread-count` | Người chơi | `{total, session_match, fund, club}` | — |
 | F11 | `DELETE` | `/me/notifications/{id}` | Người chơi | Xoá cứng | `NOTIFICATION_NOT_FOUND` |
@@ -393,7 +393,7 @@
 |---|---|---|---|---|---|
 | F12 | `POST` | `/webhooks/app-store/asn` | **JWS x5c** (Apple Root CA G3) | Nhận ASN v2 | `401 WEBHOOK_SIGNATURE_INVALID` |
 | F08 | `POST` | `/webhooks/bank/{provider}` | **Chữ ký HMAC** + IP allowlist | Nhận biến động. Luôn trả 200 nếu chữ ký đúng | `WEBHOOK_SIGNATURE_INVALID`, `WEBHOOK_TIMESTAMP_SKEW` |
-| F01 | `POST` | `/webhooks/email/{provider}` | Chữ ký Resend / Brevo | Bounce, complaint → chặn gửi 30 ngày | `WEBHOOK_SIGNATURE_INVALID` |
+| F01 | `POST` | `/webhooks/email/{provider}` | Chữ ký Svix (Resend) / `?token=` (Brevo) | `provider` = `resend` hoặc `brevo`. Bounce cứng, complaint → chặn gửi 30 ngày; trả `{ok, suppressed}` | `WEBHOOK_SIGNATURE_INVALID` |
 | F12 | `POST` | `/webhooks/google-play/rtdn` | **OIDC JWT** của Pub/Sub (`aud`, `email`) | Nhận RTDN | `401 WEBHOOK_SIGNATURE_INVALID` |
 | F09 | `POST` | `/webhooks/media/{provider}` | **Chữ ký HMAC** (nếu dùng dịch vụ transcode hoặc kiểm duyệt managed) | Nhận kết quả transcode và kiểm duyệt | `WEBHOOK_SIGNATURE_INVALID` |
 

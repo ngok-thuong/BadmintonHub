@@ -6,7 +6,7 @@
 ## 0. Bản đồ module
 | # | Module | Đặc tả | Giai đoạn | Bảng sở hữu | Service chính |
 |---|---|---|---|---|---|
-| M1 | `identity` | F01 | P0 | `users`, `user_identities`, `auth_sessions`, `devices`, `otp_challenges`, `user_consents` | `AuthService`, `OtpService`, `DeviceService` |
+| M1 | `identity` | F01 | P0 | `users`, `user_identities`, `auth_sessions`, `devices`, `otp_challenges`, `email_suppressions`, `user_consents` | `AuthService`, `OtpService`, `DeviceService` |
 | M2 | `profile` | F02 | P0 | `player_profiles`, `user_settings`, `user_blocks`, `reports`, `data_export_requests` | `ProfileService`, `PrivacyService`, `AccountDeletionService` |
 | M3 | `rating` | F02, F06 | P0 | `seasons`, `player_ratings`, `rating_events`, `tier_definitions`, `badges`, `user_badges`, `leaderboard_snapshots` | `EloService`, `LeaderboardService`, `BadgeService` |
 | M4 | `clubs` | F03 | P0 | `clubs`, `club_members`, `club_schedules`, `club_join_requests`, `club_invitations`, `club_ownership_transfers` | `ClubService`, `MembershipService`, `JoinRequestService` |

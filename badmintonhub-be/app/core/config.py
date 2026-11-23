@@ -59,6 +59,49 @@ class Settings(BaseSettings):
     esms_sms_type: str = "8"
     zalo_provider: str = "console"  # console | disabled
 
+    # --- Login methods (F01 UC-01-08) ----------------------------------------
+    # Comma-separated subset of: email, phone, google, facebook. Phone OTP stays in the code
+    # but is off by default (SMS costs money); turning it back on needs no code change.
+    login_methods: str = "email,google,facebook"
+
+    # --- Email OTP (UC-01-08, BR-01-31 … BR-01-37) ----------------------------
+    # console: log the masked address (and the code only with OTP_DEBUG_ECHO in development);
+    # real: send through the providers in EMAIL_PROVIDER_ORDER.
+    email_sender: str = "console"  # console | real
+    email_provider_order: str = "resend,brevo"
+    resend_api_key: str = ""
+    brevo_api_key: str = ""
+    email_from: str = "SmashClub <no-reply@mail.smashclub.app>"
+    email_timeout_seconds: float = 5.0
+    # Delays before the retries of one send (BR-01-34: 1 s, 5 s, 20 s, providers alternate).
+    email_retry_delays: str = "1,5,20"
+    # arq: enqueue send_email_otp for the worker; inline: send inside the request (dev only).
+    email_dispatch: str = "arq"  # arq | inline
+    # BR-01-32 quotas
+    email_otp_per_hour: int = 5
+    email_otp_per_day: int = 10
+    email_otp_per_ip_hour: int = 20
+    email_otp_per_device_hour: int = 10
+    email_daily_quota: int = 100  # free daily quota of the primary provider (Resend: 100)
+    email_daily_cap_pct: int = 80  # hard stop at 80 % of the free quota
+    email_quota_warn_pct: int = 70  # BR-01-36 warning
+    email_captcha_quota_pct: int = 50  # BR-01-33: CAPTCHA once 50 % of the quota is used
+    email_captcha_ip_distinct: int = 3  # BR-01-33: ≥ 3 different emails from one IP in 1 h
+    email_lock_after_exhausted: int = 3  # BR-01-35: 3 exhausted challenges in 24 h …
+    email_lock_minutes: int = 30  # … lock the address for 30 min
+    email_suppression_days: int = 30  # hard bounce / complaint
+    email_mx_check: bool = True  # BR-01-31 (off in tests)
+    email_mx_timeout_seconds: float = 2.0
+    # Webhook secrets: Resend (Svix, "whsec_…") and a random token for Brevo (?token=…).
+    resend_webhook_secret: str = ""
+    brevo_webhook_token: str = ""
+    # Client attestation (UC-01-08 step 4)
+    app_check_required: bool = False
+    firebase_project_number: str = ""  # enables App Check verification when set
+    turnstile_secret: str = ""  # Cloudflare Turnstile siteverify secret
+    # App Review demo email (BR-01-37): fixed address + REVIEW_CODE, only with REVIEW_MODE.
+    review_email: str = ""
+
     # --- Social login (placeholders only; real values come from env) ------
     # Comma-separated OAuth client ids accepted as `aud` of a Google id_token
     # (web + Android + iOS client ids).
@@ -88,6 +131,25 @@ class Settings(BaseSettings):
     @property
     def cors_origin_list(self) -> list[str]:
         return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
+
+    @property
+    def login_method_list(self) -> list[str]:
+        return [m.strip().lower() for m in self.login_methods.split(",") if m.strip()]
+
+    def login_enabled(self, method: str) -> bool:
+        return method in self.login_method_list
+
+    @property
+    def email_provider_list(self) -> list[str]:
+        return [p.strip().lower() for p in self.email_provider_order.split(",") if p.strip()]
+
+    @property
+    def email_retry_delay_list(self) -> list[float]:
+        return [float(d) for d in self.email_retry_delays.split(",") if d.strip()]
+
+    @property
+    def email_daily_cap(self) -> int:
+        return self.email_daily_quota * self.email_daily_cap_pct // 100
 
     @property
     def google_client_ids(self) -> list[str]:

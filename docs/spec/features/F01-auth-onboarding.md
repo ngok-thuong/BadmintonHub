@@ -326,6 +326,13 @@ Quyền ở module này là **quyền cấp tài khoản** (chủ thể là chí
 - Tài khoản không có SĐT (hoặc SĐT đang tắt) thì `POST /me/step-up` gửi mã qua **email đã xác minh** (`purpose='step_up'`), cùng các luật trên. Thao tác tiền (duyệt chi, ghi đã chi, xác nhận, đảo bút toán) vẫn bắt buộc step-up; không có email lẫn SĐT thì `STEP_UP_CHANNEL_REQUIRED` (409).
 - Mã step-up gắn `purpose` và `payload_hash` như hiện nay (I-22), dùng 1 lần, hết hạn 5 phút.
 
+**Ghi chú hiện thực (23/11/2026)**
+- Khoảng cách 60 giây giữa 2 lần xin mã tính theo cặp email + `purpose`; step-up không áp khoảng cách này (mỗi thao tác tiền cần 1 mã riêng) nhưng vẫn tính vào hạn mức giờ / ngày, và mã step-up mới huỷ mã step-up cũ.
+- Đếm hạn mức toàn hệ thống theo ngày UTC (giống chu kỳ quota của nhà cung cấp); `retry_after_s` của E2 tính tới 00:00 UTC.
+- CAPTCHA (BR-01-33): App Check lỗi khi không bắt buộc, IP đã xin mã cho ≥ 3 email khác nhau trong 1 giờ, hoặc đã dùng ≥ 50 % hạn mức ngày. Token sai cũng trả `CAPTCHA_REQUIRED` (428).
+- Webhook Brevo không có chữ ký nên dùng token bí mật trong query; Brevo không hỗ trợ idempotency key (chỉ Resend), challenge id được gắn vào header tuỳ chỉnh để truy vết.
+- Gỡ danh tính `email` thì xoá luôn `users.email` (trừ khi một danh tính còn lại có cùng email đã xác minh), để email OTP không tự gắn lại vào tài khoản cũ.
+
 - **Quy tắc:** BR-01-31 … BR-01-37. **Màn hình:** `auth/login` (ô email), `auth/otp` (dùng chung với SĐT). **API:** `POST /auth/otp/request`, `POST /auth/otp/resend`, `GET /auth/otp/{id}/status`, `POST /auth/otp/verify`, `POST /webhooks/email/{provider}`.
 
 ## 4. Quy tắc nghiệp vụ
@@ -340,7 +347,7 @@ Quyền ở module này là **quyền cấp tài khoản** (chủ thể là chí
 | BR-01-07 | `otp/request` luôn trả cùng một dạng phản hồi dù SĐT có tài khoản hay chưa; `is_new_user` chỉ trả sau verify | Chống dò SĐT (enumeration) |
 | BR-01-08 | `code_hash = HMAC-SHA256(pepper, challenge_id ‖ code)`; so sánh hằng-thời-gian; không log mã OTP | 6 số dễ bẻ offline nếu chỉ băm thường |
 | BR-01-09 | Sau 3 lần gửi/giờ từ một IP hoặc App Check thất bại, bắt buộc CAPTCHA dự phòng | Bot không có attestation hợp lệ |
-| BR-01-10 | **Hợp nhất danh tính** theo bảng: (1) SĐT chưa có → tạo mới; (2) SĐT đã có → đăng nhập; (3) `provider_uid` đã có → đăng nhập; (4) social mới mà **email đã xác minh** trùng `users.email` → `ACCOUNT_LINK_REQUIRED`, phải OTP SĐT của tài khoản đó rồi mới liên kết; nếu tài khoản đó không có SĐT → yêu cầu đăng nhập bằng phương thức cũ; (5) email chưa xác minh (kể cả email Facebook Limited Login) → không dùng để khớp; (6) liên kết danh tính đang thuộc tài khoản khác: chỉ cho hợp nhất khi tài khoản kia **rỗng** (chưa onboarded, không CLB, không trận, không bút toán), tài khoản rỗng bị đánh dấu `deleted`; còn lại `IDENTITY_IN_USE` | Không bao giờ hợp nhất im lặng: tránh chiếm tài khoản qua email |
+| BR-01-10 | **Hợp nhất danh tính** theo bảng: (1) SĐT chưa có → tạo mới; (2) SĐT đã có → đăng nhập; (3) `provider_uid` đã có → đăng nhập; (4) social mới mà **email đã xác minh** trùng `users.email`: nếu tài khoản đó có SĐT **và** đăng nhập SĐT đang bật → `ACCOUNT_LINK_REQUIRED`, phải OTP SĐT của tài khoản đó rồi mới liên kết; nếu không (tài khoản không có SĐT, hoặc SĐT đang tắt) → gộp vào tài khoản đó, vì `users.email` chỉ được ghi từ email đã xác minh (Google/Facebook) hoặc đã chứng minh bằng email OTP (danh tính `email`); (4b) email OTP trùng `users.email` → gắn danh tính `email` vào tài khoản đó (UC-01-08 bước 22); (5) email chưa xác minh (kể cả email Facebook Limited Login) → không dùng để khớp; (6) liên kết danh tính đang thuộc tài khoản khác: chỉ cho hợp nhất khi tài khoản kia **rỗng** (chưa onboarded, không CLB, không trận, không bút toán), tài khoản rỗng bị đánh dấu `deleted`; còn lại `IDENTITY_IN_USE` | Không bao giờ hợp nhất im lặng: tránh chiếm tài khoản qua email |
 | BR-01-11 | `UNIQUE (provider, provider_uid)` trên `user_identities`; một user tối đa 1 danh tính mỗi provider | Tránh trùng |
 | BR-01-12 | *(Đã bỏ 23/11/2026: Sign in with Apple.)* Facebook trên iOS dùng Limited Login; app gửi `sha256(nonce)` cho SDK và nonce gốc cho server | Facebook iOS 17+ không trả access token thường khi không bật ATT |
 | BR-01-13 | *(Đã bỏ 23/11/2026.)* Không có nút Apple trên mọi nền tảng | Quyết định phạm vi |
@@ -455,8 +462,9 @@ sequenceDiagram
 | Bảng (ERD) | Dùng cho | Field quan trọng |
 |---|---|---|
 | `users` | Tài khoản | `phone_e164` (UK, nullable), `email` (citext UK, nullable), `status` (`active`/`suspended`/`deleted`), `last_seen_at`, `deleted_at` |
-| `user_identities` | Phương thức đăng nhập | `provider` (`phone`/`google`/`facebook`), `provider_uid`, `linked_at` |
-| `otp_challenges` | OTP | `phone_e164`, `code_hash`, `channel` (`sms`/`zalo`), `attempts`, `expires_at`, `consumed_at` |
+| `user_identities` | Phương thức đăng nhập | `provider` (`phone`/`email`/`google`/`facebook`), `provider_uid` (email: địa chỉ đã chuẩn hoá), `linked_at` |
+| `otp_challenges` | OTP | `phone_e164` hoặc `email` (đúng một), `code_hash`, `channel` (`sms`/`zalo`/`email`), `status` (`pending`/`verified`/`failed`/`cancelled`), `attempts`, `expires_at`, `consumed_at`, `delivery_status` (`queued`/`sent`/`delivery_failed`), `provider`, `provider_message_id` |
+| `email_suppressions` | Chặn gửi email (UC-01-08 bước 16) | `email` (PK), `reason` (`hard_bounce`/`complaint`/`manual`), `until` |
 | `auth_sessions` | Phiên / refresh | `device_id`, `refresh_token_hash`, `expires_at`, `revoked_at`, `created_at` |
 | `devices` | Thiết bị, push | `platform` (`ios`/`android`), `push_token`, `app_version`, `last_active_at` |
 | `player_profiles` | Bước 2 | `full_name`, `display_name`, `handedness`, `events`, `areas`, `time_slots`, `self_assessed_rating`, `onboarded_at` |
@@ -486,14 +494,14 @@ Tất cả dưới `/api/v1`, JSON, lỗi dạng `{code, message, details}` kèm
 
 | Method | Endpoint | Quyền | Mô tả | Lỗi chính |
 |---|---|---|---|---|
-| POST | `/auth/otp/request` | Khách | **Email (UC-01-08):** body `{email, purpose, device, captcha_token?}`, header App Check; trả `{challenge_id, masked_email, expires_at, resend_after_s}`, luôn cùng dạng | `EMAIL_INVALID`, `EMAIL_DISPOSABLE`, `EMAIL_LOCKED`, `EMAIL_UNDELIVERABLE`, `OTP_RATE_LIMITED`, `CAPTCHA_REQUIRED`, `CLIENT_ATTESTATION_FAILED` |
-| GET | `/auth/otp/{challenge_id}/status` | Khách có `challenge_id` | Trạng thái gửi email: `queued`, `sent`, `delivery_failed` | `OTP_CHALLENGE_NOT_FOUND` |
-| POST | `/webhooks/email/{provider}` | Chữ ký Resend / Brevo | Bounce, complaint → chặn gửi 30 ngày | `WEBHOOK_SIGNATURE_INVALID` |
-| POST | `/auth/otp/request` | Khách | Tạo challenge, gửi OTP (`channel`, `purpose`) | `PHONE_INVALID`, `OTP_RATE_LIMITED`, `PHONE_LOCKED`, `CLIENT_ATTESTATION_FAILED`, `SMS_DELIVERY_FAILED` |
-| POST | `/auth/otp/resend` | Khách | Gửi lại mã mới qua `sms`/`zalo` | `OTP_RESEND_TOO_SOON`, `OTP_RATE_LIMITED`, `CHANNEL_UNAVAILABLE`, `OTP_CHALLENGE_NOT_FOUND` |
+| POST | `/auth/otp/request` | Khách (`purpose=link_email`: Người chơi) | **Email (UC-01-08):** body `{email, purpose (login/link_email), device?, captcha_token?}`, header `X-Firebase-AppCheck`, `X-Installation-Id`; trả `{challenge_id, masked_email, masked, channel:"email", expires_at, resend_after_s}`, luôn cùng dạng | `EMAIL_INVALID`, `EMAIL_DISPOSABLE`, `EMAIL_LOCKED`, `EMAIL_UNDELIVERABLE`, `OTP_RESEND_TOO_SOON`, `OTP_RATE_LIMITED`, `CAPTCHA_REQUIRED`, `CLIENT_ATTESTATION_FAILED`, `LOGIN_METHOD_DISABLED` |
+| GET | `/auth/otp/{challenge_id}/status` | Khách có `challenge_id` | Trạng thái gửi email: trả `{challenge_id, channel, delivery_status}` với `queued`, `sent`, `delivery_failed` | `OTP_CHALLENGE_NOT_FOUND` |
+| POST | `/webhooks/email/{provider}` | Chữ ký Svix (Resend) / `?token=` (Brevo) | `provider` = `resend` hoặc `brevo`. Bounce cứng, complaint → chặn gửi 30 ngày; trả `{ok, suppressed}` | `WEBHOOK_SIGNATURE_INVALID` |
+| POST | `/auth/otp/request` | Khách | **SĐT (chỉ khi `LOGIN_METHODS` có `phone`):** tạo challenge, gửi OTP (`phone_e164` hoặc `link_token`, `channel`, `purpose`) | `PHONE_INVALID`, `OTP_RATE_LIMITED`, `PHONE_LOCKED`, `CLIENT_ATTESTATION_FAILED`, `SMS_DELIVERY_FAILED`, `LOGIN_METHOD_DISABLED` |
+| POST | `/auth/otp/resend` | Khách | Gửi lại mã mới trong cùng challenge (`sms`/`zalo`; email tự dùng kênh email) | `OTP_RESEND_TOO_SOON`, `OTP_RATE_LIMITED`, `CHANNEL_UNAVAILABLE`, `OTP_CHALLENGE_NOT_FOUND`, `EMAIL_LOCKED` |
 | GET | `/auth/me` | Người chơi | Thông tin tài khoản của phiên hiện tại | `TOKEN_EXPIRED`, `SESSION_REVOKED` |
-| POST | `/auth/otp/verify` | Khách | Xác thực, tạo/đăng nhập user, trả token | `OTP_INVALID`, `OTP_EXPIRED`, `OTP_TOO_MANY_ATTEMPTS`, `ACCOUNT_SUSPENDED` |
-| POST | `/auth/social` | Khách | Đăng nhập Google / Facebook; body `{provider, token, nonce?, full_name?, device?}` (Facebook iOS: token Limited Login + nonce bắt buộc) | `SOCIAL_TOKEN_INVALID`, `ACCOUNT_LINK_REQUIRED`, `ACCOUNT_SUSPENDED` |
+| POST | `/auth/otp/verify` | Khách | Xác thực (SĐT hoặc email), tạo/đăng nhập user, trả token | `OTP_INVALID`, `OTP_EXPIRED`, `OTP_TOO_MANY_ATTEMPTS` (email: 429, SĐT: 400), `OTP_CHALLENGE_NOT_FOUND`, `EMAIL_LOCKED`, `ACCOUNT_SUSPENDED` |
+| POST | `/auth/social` | Khách | Đăng nhập Google / Facebook; body `{provider, token, nonce?, full_name?, device?}` (Facebook iOS: token Limited Login + nonce bắt buộc) | `SOCIAL_TOKEN_INVALID`, `ACCOUNT_LINK_REQUIRED`, `ACCOUNT_SUSPENDED`, `LOGIN_METHOD_DISABLED` |
 | POST | `/auth/link/confirm` | Khách có `link_token` | Hoàn tất liên kết sau OTP SĐT (`/auth/otp/request {link_token}` gửi mã tới SĐT của tài khoản) | `LINK_TOKEN_EXPIRED`, `OTP_INVALID` |
 | POST | `/auth/refresh` | Có refresh token | Xoay vòng token | `REFRESH_TOKEN_INVALID`, `REFRESH_TOKEN_REUSED`, `SESSION_REVOKED`, `ACCOUNT_DELETED` |
 | POST | `/auth/logout` | Người chơi | Thu hồi phiên hiện tại | — |
@@ -505,9 +513,9 @@ Tất cả dưới `/api/v1`, JSON, lỗi dạng `{code, message, details}` kèm
 | POST | `/me/onboarding:complete` | Người chơi | Ghi lựa chọn bước 3 (phễu) | — |
 | GET | `/clubs/suggestions?context=onboarding` | Người chơi | Gợi ý CLB (F03) | — |
 | GET | `/me/identities` | Người chơi | Danh sách danh tính | — |
-| POST | `/me/identities` | Người chơi | Liên kết danh tính (P1) | `IDENTITY_IN_USE`, `SOCIAL_TOKEN_INVALID`, `OTP_INVALID` |
+| POST | `/me/identities` | Người chơi | Liên kết danh tính (P1): `{provider:"google"/"facebook", token, nonce?}` hoặc `{provider:"phone"/"email", challenge_id, code}` (OTP `purpose` `link_phone` / `link_email`) | `IDENTITY_IN_USE`, `SOCIAL_TOKEN_INVALID`, `OTP_INVALID` |
 | DELETE | `/me/identities/{id}` | Người chơi + step-up | Gỡ danh tính (P1) | `LAST_IDENTITY`, `STEP_UP_REQUIRED`, `PHONE_REQUIRED_FOR_ROLE` |
-| POST | `/me/step-up` · `/me/step-up/{id}:complete` | Người chơi | Xác thực lại bằng OTP (UC-04-05), trả `step_up_token` dùng 1 lần qua header `X-Step-Up-Token` | `PHONE_REQUIRED`, `OTP_INVALID`, `STEP_UP_EXPIRED` |
+| POST | `/me/step-up` · `/me/step-up/{id}:complete` | Người chơi | Xác thực lại bằng OTP (UC-04-05): qua SĐT nếu có và đăng nhập SĐT đang bật, ngược lại qua email đã xác minh; trả `{channel, masked_phone?, masked_email?}` rồi `step_up_token` dùng 1 lần qua header `X-Step-Up-Token` | `STEP_UP_CHANNEL_REQUIRED`, `OTP_INVALID`, `STEP_UP_EXPIRED` |
 
 **Ví dụ** `POST /auth/otp/verify` → `200`
 ```json
