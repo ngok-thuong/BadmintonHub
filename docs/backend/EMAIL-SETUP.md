@@ -113,7 +113,7 @@ Chưa đặt secret / token thì endpoint luôn trả `401 WEBHOOK_SIGNATURE_INV
 
 ## 6. Biến môi trường cần đặt ở staging / production
 ```env
-LOGIN_METHODS=email,google,facebook      # thêm ",phone" khi bật lại SMS
+LOGIN_METHODS=email,password,google,facebook   # thêm ",phone" khi bật lại SMS
 EMAIL_SENDER=real
 EMAIL_PROVIDER_ORDER=resend,brevo
 EMAIL_FROM="SmashClub <no-reply@mail.smashclub.app>"

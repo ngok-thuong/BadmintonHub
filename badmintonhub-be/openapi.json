@@ -8429,7 +8429,7 @@
         "type": "object"
       },
       "OtpRequestIn": {
-        "description": "Exactly one target: ``email`` (UC-01-08: login / link_email), ``phone_e164`` (login /\nlink_phone, only when phone login is enabled) or ``link_token`` (after\nACCOUNT_LINK_REQUIRED: the code goes to that account's phone).",
+        "description": "Exactly one target: ``email`` (UC-01-08: login / link_email; UC-01-11: reset_password),\n``phone_e164`` (login /\nlink_phone, only when phone login is enabled) or ``link_token`` (after\nACCOUNT_LINK_REQUIRED: the code goes to that account's phone).",
         "properties": {
           "captcha_token": {
             "anyOf": [
@@ -8503,7 +8503,8 @@
             "enum": [
               "login",
               "link_phone",
-              "link_email"
+              "link_email",
+              "reset_password"
             ],
             "title": "Purpose",
             "type": "string"
@@ -8955,6 +8956,77 @@
           "rating_before"
         ],
         "title": "ParticipantOut",
+        "type": "object"
+      },
+      "PasswordLoginIn": {
+        "description": "UC-01-10: email + password, no OTP. Never creates an account.",
+        "properties": {
+          "device": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DeviceIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "email": {
+            "maxLength": 320,
+            "minLength": 1,
+            "title": "Email",
+            "type": "string"
+          },
+          "password": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "title": "Password",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ],
+        "title": "PasswordLoginIn",
+        "type": "object"
+      },
+      "PasswordResetIn": {
+        "description": "UC-01-11: code from ``/auth/otp/request {purpose:\"reset_password\"}`` + new password.",
+        "properties": {
+          "challenge_id": {
+            "format": "uuid",
+            "title": "Challenge Id",
+            "type": "string"
+          },
+          "code": {
+            "pattern": "^\\d{6}$",
+            "title": "Code",
+            "type": "string"
+          },
+          "device": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DeviceIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "password": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "title": "Password",
+            "type": "string"
+          }
+        },
+        "required": [
+          "challenge_id",
+          "code",
+          "password"
+        ],
+        "title": "PasswordResetIn",
         "type": "object"
       },
       "PaymentIntentIn": {
@@ -12425,6 +12497,46 @@
         "title": "SessionPreview",
         "type": "object"
       },
+      "SetPasswordIn": {
+        "description": "``POST /me/password``: first password (fresh session or step-up) or a change (current\npassword or step-up).",
+        "properties": {
+          "current_password": {
+            "anyOf": [
+              {
+                "maxLength": 1024,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Password"
+          },
+          "password": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "title": "Password",
+            "type": "string"
+          },
+          "step_up_token": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Step Up Token"
+          }
+        },
+        "required": [
+          "password"
+        ],
+        "title": "SetPasswordIn",
+        "type": "object"
+      },
       "SettingsOut": {
         "properties": {
           "elo_visibility": {
@@ -13277,6 +13389,10 @@
             ],
             "title": "Full Name"
           },
+          "has_password": {
+            "title": "Has Password",
+            "type": "boolean"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
@@ -13308,6 +13424,7 @@
           "full_name",
           "avatar_url",
           "providers",
+          "has_password",
           "created_at"
         ],
         "title": "UserOut",
@@ -14507,6 +14624,109 @@
           }
         },
         "summary": "Otp Status",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/password/login": {
+      "post": {
+        "description": "UC-01-10: email + password, no OTP. Never creates an account (sign-up = email OTP).",
+        "operationId": "password_login_api_v1_auth_password_login_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordLoginIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Password Login",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/password/reset": {
+      "post": {
+        "description": "UC-01-11: forgot-password code + new password; revokes every session, signs in.",
+        "operationId": "password_reset_api_v1_auth_password_reset_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-installation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Installation-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordResetIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Password Reset",
         "tags": [
           "auth"
         ]
@@ -20685,6 +20905,65 @@
           }
         ],
         "summary": "Onboarding Complete",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/v1/me/password": {
+      "post": {
+        "description": "F01 BR-01-47: set the first password or change it. Re-authentication: a fresh session\n(first password), ``current_password`` (change) or a step-up token for\n``purpose=\"password.change\"`` (both).",
+        "operationId": "set_password_api_v1_me_password_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-installation-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Installation-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetPasswordIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Set Password",
         "tags": [
           "me"
         ]

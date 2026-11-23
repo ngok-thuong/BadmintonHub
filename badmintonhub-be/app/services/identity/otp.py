@@ -1,5 +1,5 @@
 """OTP challenges over SMS / Zalo (F01 UC-01-01, UC-01-03; BR-01-01 … BR-01-08, BR-01-14) and
-over email (UC-01-08; BR-01-31 … BR-01-37).
+over email (UC-01-08; BR-01-31 … BR-01-37; forgot password UC-01-11, BR-01-48).
 
 Counters that must survive across challenges (rate limits, exhausted challenges, phone / email
 locks, the daily email quota) live in Redis; per-challenge state lives in ``otp_challenges``.
@@ -321,8 +321,10 @@ class OtpService:
         await self.redis.zadd(k, {_email_tag(email): utcnow().timestamp()})
         await self.redis.expire(k, 3600)
 
-    async def _consume_email_quota(self, email: str) -> None:
-        """Per email / IP / device sliding windows, then the global daily cap (BR-01-32)."""
+    async def _consume_email_quota(self, email: str, *, sends: bool = True) -> None:
+        """Per email / IP / device sliding windows, then the global daily cap (BR-01-32).
+        ``sends=False`` (decoy reset challenge, nothing is mailed) applies every check but does
+        not count against the provider's daily quota."""
         limits = self._email_limits(email)
         res = await self.limiter.check(*limits)
         if not res.allowed:
@@ -333,7 +335,8 @@ class OtpService:
             log.error("email_quota_exhausted", used=used, cap=settings.email_daily_cap)
             raise _rate_limited(seconds_to_next_day())
         await self.limiter.hit(*limits)
-        await count_issued(self.redis)
+        if sends:
+            await count_issued(self.redis)
 
     # ----------------------------------------------------------------- request
     async def request(
@@ -383,9 +386,13 @@ class OtpService:
         guest: bool = True,
         app_check_token: str | None = None,
         captcha_token: str | None = None,
+        deliver: bool = True,
     ) -> OtpSent:
         """UC-01-08 steps 4–10. The response never depends on whether the address has an
-        account (BR-01-37): nothing here looks at ``users``."""
+        account (BR-01-37): nothing here looks at ``users``.
+
+        ``deliver=False`` (UC-01-11, forgot password for an address without an account): the
+        same checks, limits and response, but a decoy challenge whose code is never mailed."""
         if self.email is None:
             raise AppError(500, "SERVER_MISCONFIGURED", "Chưa cấu hình gửi email.")
         email = normalize_email(raw_email)
@@ -399,7 +406,7 @@ class OtpService:
             await self._ensure_email_not_locked(email)
             if purpose != "step_up":
                 await self._ensure_request_gap(email, purpose)
-            await self._consume_email_quota(email)
+            await self._consume_email_quota(email, sends=deliver)
             if guest:
                 await self._note_ip_email(email)
         # Step 7: only the newest code for this email + purpose is valid.
@@ -429,13 +436,19 @@ class OtpService:
             expires_at=now + timedelta(seconds=settings.otp_ttl_seconds),
             user_id=user_id,
             ip=self.ip,
-            delivery_status="sent" if review else "queued",
+            delivery_status="sent" if (review or not deliver) else "queued",
         )
         self.db.add(ch)
         await self.db.flush()
-        if not review:
+        if deliver and not review:
             self._outgoing.append(make_job(cid, code, 1))
-        log.info("email_otp_issued", purpose=purpose, to=mask_email(email), review=review)
+        log.info(
+            "email_otp_issued",
+            purpose=purpose,
+            to=mask_email(email),
+            review=review,
+            decoy=not deliver,
+        )
         return OtpSent(ch, mask_email(email), settings.otp_resend_after_seconds, self._echo(code))
 
     async def _ensure_request_gap(self, email: str, purpose: str) -> None:
@@ -538,18 +551,20 @@ class OtpService:
         against the email quotas."""
         assert ch.email is not None
         review = self._is_review_email(ch.email)
+        # Decoy forgot-password challenge (no account behind it): never mail anything.
+        decoy = ch.purpose == "reset_password" and ch.user_id is None
         if not review:
-            await self._consume_email_quota(ch.email)
+            await self._consume_email_quota(ch.email, sends=not decoy)
         code = self._new_email_code(ch.email)
         ch.code_hash = code_hash(ch.id, code)
         ch.send_count += 1
         ch.last_sent_at = now
         ch.expires_at = now + timedelta(seconds=settings.otp_ttl_seconds)
-        ch.delivery_status = "sent" if review else "queued"
+        ch.delivery_status = "sent" if (review or decoy) else "queued"
         ch.provider = None
         ch.provider_message_id = None
         await self.db.flush()
-        if not review:
+        if not (review or decoy):
             self._outgoing.append(make_job(ch.id, code, ch.send_count))
         return OtpSent(
             ch, mask_email(ch.email), settings.otp_resend_after_seconds, self._echo(code)

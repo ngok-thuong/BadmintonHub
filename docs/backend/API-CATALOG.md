@@ -1,15 +1,15 @@
 # Danh mục API (sinh tự động)
 
 > **Không sửa tay.** File này được sinh từ mục `## 7. API` của `docs/spec/features/F*.md` bằng `python3 docs/backend/tools/gen_api_catalog.py`.
-> Tổng **199 endpoint** (đã bỏ trùng), tất cả nằm dưới tiền tố `/api/v1`. Quy ước chung xem [API-CONVENTIONS.md](API-CONVENTIONS.md).
+> Tổng **202 endpoint** (đã bỏ trùng), tất cả nằm dưới tiền tố `/api/v1`. Quy ước chung xem [API-CONVENTIONS.md](API-CONVENTIONS.md).
 
 | Nhóm | Số endpoint |
 |---|---|
 | `/clubs` | 45 |
-| `/me` | 29 |
+| `/me` | 30 |
 | `/sessions` | 23 |
+| `/auth` | 14 |
 | `/funds` | 14 |
-| `/auth` | 12 |
 | `/matches` | 10 |
 | `/venues` | 7 |
 | `/expense-requests` | 6 |
@@ -58,11 +58,13 @@
 | F01 | `POST` | `/auth/link/confirm` | Khách có `link_token` | Hoàn tất liên kết sau OTP SĐT (`/auth/otp/request {link_token}` gửi mã tới SĐT của tài khoản) | `LINK_TOKEN_EXPIRED`, `OTP_INVALID` |
 | F01 | `POST` | `/auth/logout` | Người chơi | Thu hồi phiên hiện tại | — |
 | F01 | `POST` | `/auth/logout-all` | Người chơi | Thu hồi mọi phiên | — |
-| F01 | `GET` | `/auth/me` | Người chơi | Thông tin tài khoản của phiên hiện tại | `TOKEN_EXPIRED`, `SESSION_REVOKED` |
-| F01 | `POST` | `/auth/otp/request` | Khách (`purpose=link_email`: Người chơi) | **Email (UC-01-08):** body `{email, purpose (login/link_email), device?, captcha_token?}`, header `X-Firebase-AppCheck`, `X-Installation-Id`; trả `{challenge_id, masked_email, masked, channel:"email", expires_at, resend_after_s}`, luôn cùng dạng | `EMAIL_INVALID`, `EMAIL_DISPOSABLE`, `EMAIL_LOCKED`, `EMAIL_UNDELIVERABLE`, `OTP_RESEND_TOO_SOON`, `OTP_RATE_LIMITED`, `CAPTCHA_REQUIRED`, `CLIENT_ATTESTATION_FAILED`, `LOGIN_METHOD_DISABLED` |
+| F01 | `GET` | `/auth/me` | Người chơi | Thông tin tài khoản của phiên hiện tại (`UserOut` có `has_password`; `AuthResponse.user` cùng dạng) | `TOKEN_EXPIRED`, `SESSION_REVOKED` |
+| F01 | `POST` | `/auth/otp/request` | Khách (`purpose=link_email`: Người chơi) | **Email (UC-01-08, UC-01-11):** body `{email, purpose (login/link_email/reset_password), device?, captcha_token?}` (`reset_password` cần `password` trong `LOGIN_METHODS`; email không có tài khoản thì không gửi thư, phản hồi vẫn giống hệt), header `X-Firebase-AppCheck`, `X-Installation-Id`; trả `{challenge_id, masked_email, masked, channel:"email", expires_at, resend_after_s}`, luôn cùng dạng | `EMAIL_INVALID`, `EMAIL_DISPOSABLE`, `EMAIL_LOCKED`, `EMAIL_UNDELIVERABLE`, `OTP_RESEND_TOO_SOON`, `OTP_RATE_LIMITED`, `CAPTCHA_REQUIRED`, `CLIENT_ATTESTATION_FAILED`, `LOGIN_METHOD_DISABLED` |
 | F01 | `POST` | `/auth/otp/resend` | Khách | Gửi lại mã mới trong cùng challenge (`sms`/`zalo`; email tự dùng kênh email) | `OTP_RESEND_TOO_SOON`, `OTP_RATE_LIMITED`, `CHANNEL_UNAVAILABLE`, `OTP_CHALLENGE_NOT_FOUND`, `EMAIL_LOCKED` |
 | F01 | `POST` | `/auth/otp/verify` | Khách | Xác thực (SĐT hoặc email), tạo/đăng nhập user, trả token | `OTP_INVALID`, `OTP_EXPIRED`, `OTP_TOO_MANY_ATTEMPTS` (email: 429, SĐT: 400), `OTP_CHALLENGE_NOT_FOUND`, `EMAIL_LOCKED`, `ACCOUNT_SUSPENDED` |
 | F01 | `GET` | `/auth/otp/{challenge_id}/status` | Khách có `challenge_id` | Trạng thái gửi email: trả `{challenge_id, channel, delivery_status}` với `queued`, `sent`, `delivery_failed` | `OTP_CHALLENGE_NOT_FOUND` |
+| F01 | `POST` | `/auth/password/login` | Khách | **UC-01-10:** body `{email, password, device?}` → `AuthResponse` (`is_new_user=false`); không tạo tài khoản | `INVALID_CREDENTIALS`, `PASSWORD_LOCKED`, `RATE_LIMITED`, `ACCOUNT_SUSPENDED`, `LOGIN_METHOD_DISABLED` |
+| F01 | `POST` | `/auth/password/reset` | Khách có `challenge_id` | **UC-01-11:** body `{challenge_id, code, password, device?}` → `AuthResponse`; thu hồi mọi phiên cũ | `WEAK_PASSWORD`, `OTP_INVALID`, `OTP_EXPIRED`, `OTP_TOO_MANY_ATTEMPTS`, `OTP_CHALLENGE_NOT_FOUND`, `EMAIL_LOCKED`, `ACCOUNT_SUSPENDED`, `LOGIN_METHOD_DISABLED` |
 | F01 | `POST` | `/auth/refresh` | Có refresh token | Xoay vòng token | `REFRESH_TOKEN_INVALID`, `REFRESH_TOKEN_REUSED`, `SESSION_REVOKED`, `ACCOUNT_DELETED` |
 | F01 | `POST` | `/auth/social` | Khách | Đăng nhập Google / Facebook; body `{provider, token, nonce?, full_name?, device?}` (Facebook iOS: token Limited Login + nonce bắt buộc) | `SOCIAL_TOKEN_INVALID`, `ACCOUNT_LINK_REQUIRED`, `ACCOUNT_SUSPENDED`, `LOGIN_METHOD_DISABLED` |
 | F04 | `POST` | `/auth/step-up` | Đăng nhập | Body `{purpose, club_id, payload_hash}` → `{challenge_id, level, otp_channel, expires_at}` | `STEP_UP_LOCKED`, `RATE_LIMITED` |
@@ -270,6 +272,7 @@
 | F11 | `GET` | `/me/notifications?filter=all\|session_match\|fund\|club&club_id=&cursor=&limit=20` | Người chơi | Danh sách, mới nhất trước, cursor `(created_at, id)` | `VALIDATION_ERROR` |
 | F01 | `PUT` | `/me/onboarding/profile` | Người chơi mới | Lưu bước 2, tạo `player_ratings` | `VALIDATION_ERROR`, `ALREADY_ONBOARDED` |
 | F01 | `POST` | `/me/onboarding:complete` | Người chơi | Ghi lựa chọn bước 3 (phễu) | — |
+| F01 | `POST` | `/me/password` | Người chơi (kể cả chưa onboarded) | **BR-01-47:** body `{password, current_password?, step_up_token?}` → `204`; đặt lần đầu (phiên ≤ 15 phút hoặc step-up `password.change`) hoặc đổi (mật khẩu hiện tại hoặc step-up); đổi thì thu hồi các phiên khác | `WEAK_PASSWORD`, `INVALID_PASSWORD`, `STEP_UP_REQUIRED`, `PASSWORD_LOCKED`, `EMAIL_REQUIRED` |
 | F03 | `PUT` | `/me/primary-club` | Thành viên CLB đó | `{club_id}` | `NOT_A_MEMBER` |
 | F02 | `PATCH` | `/me/profile` | Người chơi | Sửa hồ sơ (`If-Match`) | `VALIDATION_ERROR`, `DISPLAY_NAME_NOT_ALLOWED`, `PRECONDITION_FAILED`, `SELF_RATING_LOCKED` |
 | F05 | `GET` | `/me/sessions?from&to&filter` | Đăng nhập | Lịch của tôi, gồm CLB và kèo mở | `RANGE_TOO_LARGE` |

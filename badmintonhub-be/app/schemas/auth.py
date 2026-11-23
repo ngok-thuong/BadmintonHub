@@ -20,7 +20,8 @@ class DeviceIn(BaseModel):
 
 # ------------------------------------------------------------------------- OTP
 class OtpRequestIn(BaseModel):
-    """Exactly one target: ``email`` (UC-01-08: login / link_email), ``phone_e164`` (login /
+    """Exactly one target: ``email`` (UC-01-08: login / link_email; UC-01-11: reset_password),
+    ``phone_e164`` (login /
     link_phone, only when phone login is enabled) or ``link_token`` (after
     ACCOUNT_LINK_REQUIRED: the code goes to that account's phone)."""
 
@@ -28,7 +29,7 @@ class OtpRequestIn(BaseModel):
     phone_e164: str | None = Field(default=None, max_length=32)
     link_token: str | None = Field(default=None, max_length=128)
     channel: PhoneChannel = "sms"  # phone only; email always uses "email"
-    purpose: Literal["login", "link_phone", "link_email"] = "login"
+    purpose: Literal["login", "link_phone", "link_email", "reset_password"] = "login"
     device: DeviceIn | None = None
     # Cloudflare Turnstile token, sent again after a CAPTCHA_REQUIRED answer (BR-01-33).
     captcha_token: str | None = Field(default=None, max_length=4096)
@@ -37,8 +38,8 @@ class OtpRequestIn(BaseModel):
     def _one_target(self) -> "OtpRequestIn":
         if sum(bool(x) for x in (self.email, self.phone_e164, self.link_token)) != 1:
             raise ValueError("cần đúng một trong email, phone_e164 hoặc link_token")
-        if self.purpose == "link_email" and not self.email:
-            raise ValueError("purpose link_email cần email")
+        if self.purpose in ("link_email", "reset_password") and not self.email:
+            raise ValueError(f"purpose {self.purpose} cần email")
         if self.purpose == "link_phone" and not self.phone_e164:
             raise ValueError("purpose link_phone cần phone_e164")
         return self
@@ -91,6 +92,35 @@ class SocialLoginRequest(BaseModel):
     device: DeviceIn | None = None
 
 
+# -------------------------------------------------------------------- password
+# Bodies accept up to 1024 characters so the policy can answer WEAK_PASSWORD/too_long (128)
+# while still bounding the argon2 work.
+class PasswordLoginIn(BaseModel):
+    """UC-01-10: email + password, no OTP. Never creates an account."""
+
+    email: str = Field(min_length=1, max_length=320)
+    password: str = Field(min_length=1, max_length=1024)
+    device: DeviceIn | None = None
+
+
+class PasswordResetIn(BaseModel):
+    """UC-01-11: code from ``/auth/otp/request {purpose:"reset_password"}`` + new password."""
+
+    challenge_id: uuid.UUID
+    code: str = Field(pattern=r"^\d{6}$")
+    password: str = Field(min_length=1, max_length=1024)
+    device: DeviceIn | None = None
+
+
+class SetPasswordIn(BaseModel):
+    """``POST /me/password``: first password (fresh session or step-up) or a change (current
+    password or step-up)."""
+
+    password: str = Field(min_length=1, max_length=1024)
+    current_password: str | None = Field(default=None, max_length=1024)
+    step_up_token: str | None = Field(default=None, max_length=128)
+
+
 class RefreshRequest(BaseModel):
     refresh_token: str = Field(min_length=10, max_length=512)
 
@@ -106,6 +136,7 @@ class UserOut(BaseModel):
     full_name: str | None
     avatar_url: str | None
     providers: list[str]
+    has_password: bool
     created_at: datetime
 
 

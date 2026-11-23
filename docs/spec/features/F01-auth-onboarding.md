@@ -1,6 +1,6 @@
 # F01 · Xác thực & Onboarding
 
-> **Ưu tiên:** P0 (UC-01-01 … UC-01-06, UC-01-08), P1 (UC-01-07, UC-01-09).
+> **Ưu tiên:** P0 (UC-01-01 … UC-01-06, UC-01-08, UC-01-10, UC-01-11), P1 (UC-01-07, UC-01-09).
 > Liên kết: [README](../README.md) · [USE-CASES §F01](../USE-CASES.md#f01--xác-thực--onboarding) · [ERD §2](../ERD.md#2-danh-tính--hồ-sơ) · [IA](../../design/IA.md) · [CANON](../../design/CANON.md#đăng-nhập-onboarding-và-tài-khoản)
 > Phiên bản 1.0 · 19/11/2026 · Bản nháp để review.
 
@@ -16,22 +16,26 @@
 | Onboarding bước 2 (hồ sơ chơi cầu, Elo khởi điểm) và bước 3 (vào CLB) | P0 |
 | JWT access 15 phút, refresh token xoay vòng, đăng xuất, đăng xuất mọi thiết bị | P0 |
 | Đăng ký thiết bị và push token (FCM, APNs qua FCM) | P0 |
+| Đăng nhập email + mật khẩu (đăng ký vẫn xác thực email bằng OTP rồi đặt mật khẩu), đổi mật khẩu, quên mật khẩu (UC-01-10, UC-01-11) | P0 |
 | Liên kết / huỷ liên kết phương thức đăng nhập | P1 |
 | Danh sách thiết bị đang đăng nhập, đăng xuất từng thiết bị | P1 |
 
 > **Quyết định 23/11/2026:** đăng nhập chỉ gồm **SĐT + OTP, Google, Facebook**. Bỏ Sign in with Apple và email + mật khẩu (đã từng làm, đã gỡ ở migration 0012). Rủi ro App Store 4.8: xem D-06.
+>
+> **Quyết định PO (thay quyết định trên về mật khẩu):** đăng ký vẫn xác thực email bằng **mã OTP**, sau đó người dùng **đặt mật khẩu**; đăng nhập thường ngày = **email + mật khẩu, không cần OTP** (UC-01-10). Đăng nhập bằng mã email (UC-01-08) giữ làm cách phụ; Google, Facebook, sinh trắc học không đổi. Quên mật khẩu = mã OTP email rồi đặt mật khẩu mới (UC-01-11). Migration **0015** thêm lại `users.password_hash` (argon2id). Vẫn không có Sign in with Apple.
 
-**Ngoài phạm vi:** mật khẩu, đăng nhập email + mật khẩu (app không dùng mật khẩu); Sign in with Apple; Zalo OAuth; SĐT nước ngoài (P2); hợp nhất hai tài khoản **đều đã có dữ liệu** (xử lý thủ công qua hỗ trợ); passkey (P2).
+**Ngoài phạm vi:** tạo tài khoản chỉ bằng email + mật khẩu (không qua OTP); quy tắc ghép ký tự bắt buộc, đổi mật khẩu định kỳ, gọi HIBP; Sign in with Apple; Zalo OAuth; SĐT nước ngoài (P2); hợp nhất hai tài khoản **đều đã có dữ liệu** (xử lý thủ công qua hỗ trợ); passkey (P2).
 
 ## 2. Actor & quyền
 Quyền ở module này là **quyền cấp tài khoản** (chủ thể là chính người dùng), không gắn CLB. Quyền theo CLB thuộc F04.
 
 | Actor | Permission key | Ghi chú |
 |---|---|---|
-| Khách | `auth.otp.request`, `auth.otp.verify`, `auth.social.login` | Bị rate-limit theo SĐT, IP, thiết bị |
+| Khách | `auth.otp.request`, `auth.otp.verify`, `auth.social.login`, `auth.password.login`, `auth.password.reset` | Bị rate-limit theo SĐT, email, IP, thiết bị |
 | Người chơi mới (chưa có `player_profiles.onboarded_at`) | `onboarding.profile.submit`, `onboarding.complete` | Mọi API khác trả `ONBOARDING_REQUIRED` (trừ `/auth/*`, `/me/devices`, `/invites/{code}`) |
 | Người chơi | `auth.session.refresh`, `auth.session.revoke`, `auth.session.revoke_all`, `device.register` | Chỉ trên phiên của chính mình |
 | Người chơi | `auth.identity.link`, `auth.identity.unlink` | `unlink` bắt buộc step-up (UC-04-05) |
+| Người chơi (kể cả chưa onboarded) | `auth.password.set` | Đặt lần đầu: phiên ≤ 15 phút hoặc step-up; đổi: mật khẩu hiện tại hoặc step-up (BR-01-47) |
 | Hệ thống | `auth.session.purge` | Job dọn phiên hết hạn, OTP cũ |
 
 ## 3. Use case chi tiết
@@ -249,8 +253,8 @@ Quyền ở module này là **quyền cấp tài khoản** (chủ thể là chí
 - **Màn hình:** `profile/settings.html` (cần thêm màn con, xem §11).
 - **API:** `GET/POST /api/v1/me/identities`, `DELETE /api/v1/me/identities/{id}`.
 
-### UC-01-08 · Đăng nhập / đăng ký bằng email + OTP (không mật khẩu) — P0 (đề xuất 23/11/2026)
-> Phương án miễn phí thay cho SMS: người dùng nhận mã 6 số qua email. **SĐT + OTP vẫn giữ trong code nhưng tắt bằng cấu hình** `LOGIN_METHODS` (mặc định `email,google,facebook`), bật lại khi cần mà không phải viết lại. Mọi thông số dưới đây là giá trị mặc định, đặt trong `config.py`.
+### UC-01-08 · Đăng nhập / đăng ký bằng email + OTP — P0 (đề xuất 23/11/2026; là cách **đăng ký** bằng email, đăng nhập bằng mã là cách phụ từ khi có UC-01-10)
+> Phương án miễn phí thay cho SMS: người dùng nhận mã 6 số qua email. **SĐT + OTP vẫn giữ trong code nhưng tắt bằng cấu hình** `LOGIN_METHODS` (mặc định `email,password,google,facebook`), bật lại khi cần mà không phải viết lại. Mọi thông số dưới đây là giá trị mặc định, đặt trong `config.py`.
 
 **Điều kiện hạ tầng (bắt buộc trước khi bật ở production)**
 - Một **tên miền riêng** (ví dụ `smashclub.app`), gửi từ `no-reply@mail.smashclub.app` (subdomain riêng để không ảnh hưởng uy tín email chính).
@@ -372,6 +376,52 @@ Quyền ở module này là **quyền cấp tài khoản** (chủ thể là chí
 
 - **Quy tắc:** BR-01-38 … BR-01-42. **Màn hình:** `/unlock`, `profile/settings` (mục Bảo mật). **API:** không có endpoint mới (`POST /auth/refresh`, `POST /auth/logout`, `POST /auth/logout-all`).
 
+### UC-01-10 · Đăng nhập bằng email + mật khẩu — P0 (quyết định PO)
+> Đăng nhập thường ngày không cần chờ email. Tài khoản **chỉ** được tạo qua email OTP (UC-01-08); mật khẩu đặt sau khi email đã được xác minh. Đăng nhập bằng mật khẩu **không bao giờ** tạo tài khoản.
+
+- **Actor:** Khách (đã có tài khoản và đã đặt mật khẩu). **Tiền điều kiện:** `LOGIN_METHODS` có `password`.
+
+**Luồng chính (đăng ký → đặt mật khẩu)**
+1. Người dùng mới đăng ký bằng email OTP (UC-01-08), nhận `AuthResponse` với `is_new_user=true`, `user.has_password=false`.
+2. App mở bước "Tạo mật khẩu" và gọi `POST /me/password {password}`. Phiên vừa tạo (≤ 15 phút) nên không cần nhập lại mã (BR-01-47). Sai chính sách thì `WEAK_PASSWORD` (422) kèm `details.reason` (BR-01-44).
+3. Thành công `204`; `GET /auth/me` trả `has_password=true`. Tiếp tục onboarding như thường (`/me/password` không bị chặn bởi `ONBOARDING_REQUIRED`).
+
+**Luồng chính (đăng nhập)**
+1. Màn Đăng nhập: ô email + ô mật khẩu, nút "Đăng nhập", liên kết "Quên mật khẩu?" (UC-01-11) và "Đăng nhập bằng mã email" (UC-01-08).
+2. App gọi `POST /auth/password/login {email, password, device}`.
+3. Server chuẩn hoá email (BR-01-31), kiểm tra khoá theo email và hạn mức IP (BR-01-46), tìm `users.email`, so mật khẩu bằng argon2id. Không có tài khoản hoặc tài khoản chưa có mật khẩu thì **vẫn chạy argon2 với một hash giả** để thời gian phản hồi như nhau.
+4. Sai email, sai mật khẩu, tài khoản chưa đặt mật khẩu → cùng một lỗi `INVALID_CREDENTIALS` (401) "Email hoặc mật khẩu không đúng.", đếm 1 lần sai cho email và IP.
+5. Đúng: tài khoản `suspended` → `ACCOUNT_SUSPENDED` (403) như luồng OTP; xoá bộ đếm sai của email; nếu tham số argon2 đã đổi thì băm lại (`check_needs_rehash`); cấp phiên như UC-01-08 bước 25–26 (`is_new_user=false`, outbox `user.logged_in {method:"password"}`).
+
+**Đổi mật khẩu (Cài đặt → Bảo mật)**
+- `POST /me/password {password, current_password}`: sai mật khẩu hiện tại → `INVALID_PASSWORD` (400), tính vào khoá; hoặc thay `current_password` bằng `step_up_token` (step-up `purpose="password.change"`, UC-04-05). Không có cả hai → `STEP_UP_REQUIRED` (403). Đổi xong **thu hồi mọi phiên khác** (giữ phiên hiện tại), outbox `auth.password_changed {kind:"change"}`.
+- Đặt lần đầu từ phiên cũ hơn 15 phút (ví dụ tài khoản Google muốn thêm mật khẩu): cần `step_up_token`, không có thì `STEP_UP_REQUIRED` (403, `details.purpose="password.change"`).
+
+**Luồng thay thế / ngoại lệ**
+- **E1 · Sai 5 lần trong 15 phút:** email bị khoá 15 phút → `PASSWORD_LOCKED` (429, `details.retry_after_s`); app gợi ý "Đăng nhập bằng mã email" hoặc "Quên mật khẩu?". Email không tồn tại cũng bị khoá y hệt (không lộ tài khoản).
+- **E2 · Một IP sai ≥ 30 lần trong 15 phút:** `RATE_LIMITED` (429, `retry_after_s`).
+- **E3 · Tắt phương thức:** `LOGIN_METHODS` không có `password` → `LOGIN_METHOD_DISABLED` (422).
+- **E4 · Tài khoản đã xoá:** `users.email` và `password_hash` bị xoá ở T0 → như email không tồn tại.
+- **E5 · Tài khoản không có email** (chỉ SĐT): `POST /me/password` → `EMAIL_REQUIRED` (409), cần liên kết email trước.
+
+- **Quy tắc:** BR-01-43 … BR-01-47. **API:** `POST /auth/password/login`, `POST /me/password`.
+
+### UC-01-11 · Quên mật khẩu — P0 (quyết định PO)
+- **Actor:** Khách. **Tiền điều kiện:** `LOGIN_METHODS` có `password`.
+
+**Luồng chính**
+1. Màn "Quên mật khẩu?": nhập email → `POST /auth/otp/request {email, purpose:"reset_password", device}` (cùng header App Check, `captcha_token` như UC-01-08).
+2. Server áp **đúng các kiểm tra và hạn mức** của mã đăng nhập email (BR-01-31 … BR-01-33; khoảng cách 60 giây tính riêng theo `purpose`). Có tài khoản với danh tính `email` của địa chỉ này thì gửi mã, tiêu đề `482916 là mã đặt lại mật khẩu SmashClub`. **Không có thì không gửi gì** nhưng vẫn tạo một challenge "mồi" và trả phản hồi **giống hệt** (BR-01-48); gửi lại (`/auth/otp/resend`) challenge mồi cũng không gửi thư.
+3. App mở màn nhập mã 6 số + mật khẩu mới, gọi `POST /auth/password/reset {challenge_id, code, password, device}`.
+4. Server kiểm tra chính sách mật khẩu **trước** khi dùng mã (sai chính sách không làm mất mã), rồi xác minh mã y như `otp/verify` (tăng `attempts` trước khi so, tối đa 5 lần, dùng 1 lần; `OTP_INVALID` kèm `attempts_left`, `OTP_EXPIRED`, `OTP_TOO_MANY_ATTEMPTS`). Mã `reset_password` không dùng được ở `/auth/otp/verify` và ngược lại. Challenge mồi luôn trả `OTP_INVALID`.
+5. Đúng: đặt `password_hash`, `password_changed_at`; **thu hồi mọi phiên** của tài khoản (BR-01-24); gỡ khoá mật khẩu của email (BR-01-46); outbox `auth.password_changed {kind:"reset"}`; cấp phiên mới trên thiết bị này và trả `AuthResponse` (`is_new_user=false`).
+6. Tài khoản chưa có mật khẩu cũng dùng được luồng này để đặt mật khẩu lần đầu.
+
+**Ghi chú hiện thực**
+- Challenge mồi có `user_id = NULL`, `delivery_status='sent'` ngay (không có job gửi), không tính vào quota ngày của nhà cung cấp nhưng vẫn tính hạn mức email / IP / thiết bị. Khác biệt duy nhất còn quan sát được: `GET /auth/otp/{id}/status` của challenge thật đi `queued` → `sent` sau vài trăm ms, challenge mồi là `sent` ngay.
+
+- **Quy tắc:** BR-01-44, BR-01-45, BR-01-48. **API:** `POST /auth/otp/request` (`purpose=reset_password`), `POST /auth/otp/resend`, `POST /auth/password/reset`.
+
 ## 4. Quy tắc nghiệp vụ
 | ID | Quy tắc | Lý do |
 |---|---|---|
@@ -389,7 +439,7 @@ Quyền ở module này là **quyền cấp tài khoản** (chủ thể là chí
 | BR-01-12 | *(Đã bỏ 23/11/2026: Sign in with Apple.)* Facebook trên iOS dùng Limited Login; app gửi `sha256(nonce)` cho SDK và nonce gốc cho server | Facebook iOS 17+ không trả access token thường khi không bật ATT |
 | BR-01-13 | *(Đã bỏ 23/11/2026.)* Không có nút Apple trên mọi nền tảng | Quyết định phạm vi |
 | BR-01-14 | Có **SĐT demo cho App Review / Play review** (cấu hình ẩn, mã cố định, chỉ hoạt động khi bật cờ `review_mode`, giới hạn 1 tài khoản demo) | Reviewer không nhận được SMS VN |
-| BR-01-15 | Mọi API (trừ `/auth/*`, `/me/devices`, `/invites/{code}`, `/me/onboarding/*`) trả `ONBOARDING_REQUIRED` (403) khi `onboarded_at IS NULL` | Bảo đảm có Elo trước khi đăng ký buổi, ghép cặp |
+| BR-01-15 | Mọi API (trừ `/auth/*`, `/me/devices`, `/invites/{code}`, `/me/onboarding/*`, `/me/password`) trả `ONBOARDING_REQUIRED` (403) khi `onboarded_at IS NULL` | Bảo đảm có Elo trước khi đăng ký buổi, ghép cặp |
 | BR-01-16 | `player_profiles.full_name` bắt buộc trước khi xong bước 2, dài 2–50 ký tự, chuẩn hoá NFC, lọc từ cấm; `display_name` mặc định = tên gọi cuối (≤ 20 ký tự) | Danh sách thành viên và BXH cần tên thật |
 | BR-01-17 | Elo khởi điểm = `self_assessed_rating` ∈ {1.000 Mới chơi, 1.200 Phong trào, 1.350 Khá, 1.500 Thi đấu}; `provisional_left=5` | CANON; F02 BR-02-01 |
 | BR-01-18 | Không chọn sẵn mức trình độ. Bỏ qua thì dùng 1.200 và nhắc hoàn thiện | Tránh lệch Elo do chọn mặc định |
@@ -417,6 +467,12 @@ Quyền ở module này là **quyền cấp tài khoản** (chủ thể là chí
 | BR-01-40 | Có phiên + cờ bật thì app phải qua màn khoá, không tự vào bằng token đã lưu; Email OTP / Google / Facebook luôn dùng được | Sinh trắc học là tiện ích, không được thành điểm kẹt |
 | BR-01-41 | Mọi lần xoay vòng refresh token phải ghi vào kho; refresh bị từ chối hoặc kho không đọc được thì xoá kho, tắt cờ, đăng nhập lại; lỗi mạng thì giữ nguyên | Token cũ trong kho sẽ bị coi là reuse và thu hồi phiên |
 | BR-01-42 | Đăng xuất, đăng xuất mọi thiết bị, xoá tài khoản và lần chạy đầu sau khi cài lại đều xoá kho + cờ | Keychain iOS còn lại sau khi gỡ app |
+| BR-01-43 | Tài khoản email chỉ được tạo qua email OTP (UC-01-08); mật khẩu đặt **sau** khi email đã xác minh. `POST /auth/password/login` không bao giờ tạo tài khoản. Mật khẩu so với tài khoản có `users.email` (chỉ ghi từ email đã xác minh) | Mật khẩu không thay được bước chứng minh sở hữu hộp thư |
+| BR-01-44 | Chính sách mật khẩu (NIST SP 800-63B): **8–128 ký tự** tính theo Unicode code point (sau chuẩn hoá NFC), cho phép khoảng trắng / cụm từ, **không** bắt buộc chữ hoa, số, ký tự đặc biệt; chặn danh sách ~10.000 mật khẩu phổ biến đi kèm repo (`app/data/common_passwords.txt`, so không phân biệt hoa thường); chặn mật khẩu chứa phần tên email (nếu phần đó ≥ 4 ký tự). Vi phạm → `WEAK_PASSWORD` (422) với `details.reason` ∈ `too_short`, `too_long`, `common`, `contains_email`. Không gọi HIBP | Quy tắc ghép ký tự làm mật khẩu dễ đoán hơn; danh sách chặn hiệu quả hơn |
+| BR-01-45 | Lưu `users.password_hash` bằng **argon2id** (`argon2-cffi`, tham số RFC 9106: t=3, m=64 MiB, p=4); băm lại khi đăng nhập nếu tham số đổi; chuẩn hoá NFC trước khi băm và khi so (gõ tiếng Việt trên iOS / Android cho cùng kết quả); không bao giờ ghi mật khẩu vào log, outbox, response | Chống bẻ offline khi lộ DB |
+| BR-01-46 | Đăng nhập sai: cùng một lỗi `INVALID_CREDENTIALS` cho sai email / sai mật khẩu / chưa có mật khẩu, luôn chạy argon2 (hash giả khi không có). **5 lần sai** cho một email (đã chuẩn hoá) trong **15 phút** → khoá email đó **15 phút** (`PASSWORD_LOCKED` 429, `retry_after_s`), kể cả email không tồn tại; **30 lần sai / IP / 15 phút** → `RATE_LIMITED` (429). Đếm bằng Redis sliding window; đăng nhập đúng xoá bộ đếm của email; đặt lại mật khẩu gỡ khoá. Sai mật khẩu hiện tại ở `/me/password` cũng tính | Chống dò mật khẩu và rải mật khẩu (password spraying) |
+| BR-01-47 | `POST /me/password`: đặt lần đầu chỉ cần phiên tạo ≤ **15 phút** trước (vừa đăng ký / đăng nhập), ngược lại cần step-up (`purpose="password.change"`); đổi mật khẩu cần `current_password` hoặc step-up. Đổi xong thu hồi **mọi phiên khác** (giữ phiên hiện tại); ghi `password_changed_at` và log bảo mật (`auth.password_changed`). Tài khoản không có email → `EMAIL_REQUIRED` | Người cầm máy đang mở không đổi được mật khẩu để chiếm tài khoản |
+| BR-01-48 | Quên mật khẩu: mã OTP email `purpose=reset_password`, cùng hạn mức với mã đăng nhập email; phản hồi giống hệt dù email có tài khoản hay không (không có thì challenge mồi, không gửi thư, không tính vào quota nhà cung cấp); đặt lại thành công thu hồi **mọi phiên** rồi cấp phiên mới | Chống dò tài khoản; kẻ đã chiếm phiên bị đá ra |
 
 ## 5. Trạng thái & luồng
 ### 5.1 Đăng nhập bằng OTP
@@ -503,9 +559,9 @@ sequenceDiagram
 ## 6. Dữ liệu
 | Bảng (ERD) | Dùng cho | Field quan trọng |
 |---|---|---|
-| `users` | Tài khoản | `phone_e164` (UK, nullable), `email` (citext UK, nullable), `status` (`active`/`suspended`/`deleted`), `last_seen_at`, `deleted_at` |
+| `users` | Tài khoản | `phone_e164` (UK, nullable), `email` (citext UK, nullable), `password_hash` (argon2id, NULL = chưa có mật khẩu), `password_changed_at`, `status` (`active`/`suspended`/`deleted`), `last_seen_at`, `deleted_at` |
 | `user_identities` | Phương thức đăng nhập | `provider` (`phone`/`email`/`google`/`facebook`), `provider_uid` (email: địa chỉ đã chuẩn hoá), `linked_at` |
-| `otp_challenges` | OTP | `phone_e164` hoặc `email` (đúng một), `code_hash`, `channel` (`sms`/`zalo`/`email`), `status` (`pending`/`verified`/`failed`/`cancelled`), `attempts`, `expires_at`, `consumed_at`, `delivery_status` (`queued`/`sent`/`delivery_failed`), `provider`, `provider_message_id` |
+| `otp_challenges` | OTP | `phone_e164` hoặc `email` (đúng một), `code_hash`, `channel` (`sms`/`zalo`/`email`), `purpose` (`login`/`link_phone`/`link_email`/`link_account`/`step_up`/`reset_password`), `status` (`pending`/`verified`/`failed`/`cancelled`), `attempts`, `expires_at`, `consumed_at`, `delivery_status` (`queued`/`sent`/`delivery_failed`), `provider`, `provider_message_id` |
 | `email_suppressions` | Chặn gửi email (UC-01-08 bước 16) | `email` (PK), `reason` (`hard_bounce`/`complaint`/`manual`), `until` |
 | `auth_sessions` | Phiên / refresh | `device_id`, `refresh_token_hash`, `expires_at`, `revoked_at`, `created_at` |
 | `devices` | Thiết bị, push | `platform` (`ios`/`android`), `push_token`, `app_version`, `last_active_at` |
@@ -536,12 +592,14 @@ Tất cả dưới `/api/v1`, JSON, lỗi dạng `{code, message, details}` kèm
 
 | Method | Endpoint | Quyền | Mô tả | Lỗi chính |
 |---|---|---|---|---|
-| POST | `/auth/otp/request` | Khách (`purpose=link_email`: Người chơi) | **Email (UC-01-08):** body `{email, purpose (login/link_email), device?, captcha_token?}`, header `X-Firebase-AppCheck`, `X-Installation-Id`; trả `{challenge_id, masked_email, masked, channel:"email", expires_at, resend_after_s}`, luôn cùng dạng | `EMAIL_INVALID`, `EMAIL_DISPOSABLE`, `EMAIL_LOCKED`, `EMAIL_UNDELIVERABLE`, `OTP_RESEND_TOO_SOON`, `OTP_RATE_LIMITED`, `CAPTCHA_REQUIRED`, `CLIENT_ATTESTATION_FAILED`, `LOGIN_METHOD_DISABLED` |
+| POST | `/auth/otp/request` | Khách (`purpose=link_email`: Người chơi) | **Email (UC-01-08, UC-01-11):** body `{email, purpose (login/link_email/reset_password), device?, captcha_token?}` (`reset_password` cần `password` trong `LOGIN_METHODS`; email không có tài khoản thì không gửi thư, phản hồi vẫn giống hệt), header `X-Firebase-AppCheck`, `X-Installation-Id`; trả `{challenge_id, masked_email, masked, channel:"email", expires_at, resend_after_s}`, luôn cùng dạng | `EMAIL_INVALID`, `EMAIL_DISPOSABLE`, `EMAIL_LOCKED`, `EMAIL_UNDELIVERABLE`, `OTP_RESEND_TOO_SOON`, `OTP_RATE_LIMITED`, `CAPTCHA_REQUIRED`, `CLIENT_ATTESTATION_FAILED`, `LOGIN_METHOD_DISABLED` |
 | GET | `/auth/otp/{challenge_id}/status` | Khách có `challenge_id` | Trạng thái gửi email: trả `{challenge_id, channel, delivery_status}` với `queued`, `sent`, `delivery_failed` | `OTP_CHALLENGE_NOT_FOUND` |
 | POST | `/webhooks/email/{provider}` | Chữ ký Svix (Resend) / `?token=` (Brevo) | `provider` = `resend` hoặc `brevo`. Bounce cứng, complaint → chặn gửi 30 ngày; trả `{ok, suppressed}` | `WEBHOOK_SIGNATURE_INVALID` |
 | POST | `/auth/otp/request` | Khách | **SĐT (chỉ khi `LOGIN_METHODS` có `phone`):** tạo challenge, gửi OTP (`phone_e164` hoặc `link_token`, `channel`, `purpose`) | `PHONE_INVALID`, `OTP_RATE_LIMITED`, `PHONE_LOCKED`, `CLIENT_ATTESTATION_FAILED`, `SMS_DELIVERY_FAILED`, `LOGIN_METHOD_DISABLED` |
 | POST | `/auth/otp/resend` | Khách | Gửi lại mã mới trong cùng challenge (`sms`/`zalo`; email tự dùng kênh email) | `OTP_RESEND_TOO_SOON`, `OTP_RATE_LIMITED`, `CHANNEL_UNAVAILABLE`, `OTP_CHALLENGE_NOT_FOUND`, `EMAIL_LOCKED` |
-| GET | `/auth/me` | Người chơi | Thông tin tài khoản của phiên hiện tại | `TOKEN_EXPIRED`, `SESSION_REVOKED` |
+| GET | `/auth/me` | Người chơi | Thông tin tài khoản của phiên hiện tại (`UserOut` có `has_password`; `AuthResponse.user` cùng dạng) | `TOKEN_EXPIRED`, `SESSION_REVOKED` |
+| POST | `/auth/password/login` | Khách | **UC-01-10:** body `{email, password, device?}` → `AuthResponse` (`is_new_user=false`); không tạo tài khoản | `INVALID_CREDENTIALS`, `PASSWORD_LOCKED`, `RATE_LIMITED`, `ACCOUNT_SUSPENDED`, `LOGIN_METHOD_DISABLED` |
+| POST | `/auth/password/reset` | Khách có `challenge_id` | **UC-01-11:** body `{challenge_id, code, password, device?}` → `AuthResponse`; thu hồi mọi phiên cũ | `WEAK_PASSWORD`, `OTP_INVALID`, `OTP_EXPIRED`, `OTP_TOO_MANY_ATTEMPTS`, `OTP_CHALLENGE_NOT_FOUND`, `EMAIL_LOCKED`, `ACCOUNT_SUSPENDED`, `LOGIN_METHOD_DISABLED` |
 | POST | `/auth/otp/verify` | Khách | Xác thực (SĐT hoặc email), tạo/đăng nhập user, trả token | `OTP_INVALID`, `OTP_EXPIRED`, `OTP_TOO_MANY_ATTEMPTS` (email: 429, SĐT: 400), `OTP_CHALLENGE_NOT_FOUND`, `EMAIL_LOCKED`, `ACCOUNT_SUSPENDED` |
 | POST | `/auth/social` | Khách | Đăng nhập Google / Facebook; body `{provider, token, nonce?, full_name?, device?}` (Facebook iOS: token Limited Login + nonce bắt buộc) | `SOCIAL_TOKEN_INVALID`, `ACCOUNT_LINK_REQUIRED`, `ACCOUNT_SUSPENDED`, `LOGIN_METHOD_DISABLED` |
 | POST | `/auth/link/confirm` | Khách có `link_token` | Hoàn tất liên kết sau OTP SĐT (`/auth/otp/request {link_token}` gửi mã tới SĐT của tài khoản) | `LINK_TOKEN_EXPIRED`, `OTP_INVALID` |
@@ -557,6 +615,7 @@ Tất cả dưới `/api/v1`, JSON, lỗi dạng `{code, message, details}` kèm
 | GET | `/me/identities` | Người chơi | Danh sách danh tính | — |
 | POST | `/me/identities` | Người chơi | Liên kết danh tính (P1): `{provider:"google"/"facebook", token, nonce?}` hoặc `{provider:"phone"/"email", challenge_id, code}` (OTP `purpose` `link_phone` / `link_email`) | `IDENTITY_IN_USE`, `SOCIAL_TOKEN_INVALID`, `OTP_INVALID` |
 | DELETE | `/me/identities/{id}` | Người chơi + step-up | Gỡ danh tính (P1) | `LAST_IDENTITY`, `STEP_UP_REQUIRED`, `PHONE_REQUIRED_FOR_ROLE` |
+| POST | `/me/password` | Người chơi (kể cả chưa onboarded) | **BR-01-47:** body `{password, current_password?, step_up_token?}` → `204`; đặt lần đầu (phiên ≤ 15 phút hoặc step-up `password.change`) hoặc đổi (mật khẩu hiện tại hoặc step-up); đổi thì thu hồi các phiên khác | `WEAK_PASSWORD`, `INVALID_PASSWORD`, `STEP_UP_REQUIRED`, `PASSWORD_LOCKED`, `EMAIL_REQUIRED` |
 | POST | `/me/step-up` · `/me/step-up/{id}:complete` | Người chơi | Xác thực lại bằng OTP (UC-04-05): qua SĐT nếu có và đăng nhập SĐT đang bật, ngược lại qua email đã xác minh; trả `{channel, masked_phone?, masked_email?}` rồi `step_up_token` dùng 1 lần qua header `X-Step-Up-Token` | `STEP_UP_CHANNEL_REQUIRED`, `OTP_INVALID`, `STEP_UP_EXPIRED` |
 
 **Ví dụ** `POST /auth/otp/verify` → `200`
@@ -577,7 +636,7 @@ Tất cả dưới `/api/v1`, JSON, lỗi dạng `{code, message, details}` kèm
 
 Chi tiết nội dung, deep link ở [F11 §8](F11-notifications-search.md#8-thông-báo--sự-kiện).
 
-**Event nội bộ (outbox):** `user.registered`, `user.logged_in`, `auth.otp_failed`, `auth.phone_locked`, `auth.session_revoked`, `auth.token_reuse_detected`, `identity.linked`, `identity.unlinked`, `device.registered`, `device.push_token_changed`, `onboarding.profile_completed`, `onboarding.completed {club_choice}`.
+**Event nội bộ (outbox):** `user.registered`, `user.logged_in`, `auth.otp_failed`, `auth.phone_locked`, `auth.password_changed {kind: set/change/reset, sessions_revoked}`, `auth.session_revoked`, `auth.token_reuse_detected`, `identity.linked`, `identity.unlinked`, `device.registered`, `device.push_token_changed`, `onboarding.profile_completed`, `onboarding.completed {club_choice}`.
 
 ## 9. Trường hợp biên & NFR riêng
 | Chủ đề | Xử lý |
@@ -654,6 +713,20 @@ Chi tiết nội dung, deep link ở [F11 §8](F11-notifications-search.md#8-th�
 - *Given* refresh trả `REFRESH_TOKEN_REUSED`, *Then* kho bị xoá, cờ tắt, hiện "Phiên đã hết hạn, đăng nhập lại" và về `/login`; *Given* mất mạng, *Then* kho giữ nguyên.
 - *Given* interceptor vừa xoay vòng token, *Then* kho chứa refresh token mới nhất.
 - *Given* đăng xuất, *Then* kho và cờ của user đó bị xoá.
+
+**UC-01-10 (email + mật khẩu)**
+- *Given* vừa đăng ký bằng email OTP, *When* gọi `POST /me/password {password:"cầu lông sáng thứ bảy"}`, *Then* `204`, `GET /auth/me` trả `has_password=true` và `POST /auth/password/login` bằng email + mật khẩu đó trả `AuthResponse` của cùng tài khoản.
+- *Given* email không tồn tại, mật khẩu sai, hoặc tài khoản chưa có mật khẩu, *When* đăng nhập, *Then* cả ba trả `INVALID_CREDENTIALS` (401) cùng nội dung.
+- *Given* đã sai 5 lần trong 15 phút, *When* đăng nhập lần 6 (kể cả đúng mật khẩu), *Then* `PASSWORD_LOCKED` (429) với `retry_after_s > 0`; *Given* sai 4 lần rồi đúng, *Then* bộ đếm về 0.
+- *Given* `password123`, `PassWord123`, 7 ký tự, 129 ký tự, `kiet-cau-long-2026` với email `kiet@gmail.com`, *When* đặt mật khẩu, *Then* `WEAK_PASSWORD` với `reason` lần lượt `common`, `common`, `too_short`, `too_long`, `contains_email`.
+- *Given* phiên đã tạo hơn 15 phút và chưa có mật khẩu, *When* đặt mật khẩu không kèm step-up, *Then* `STEP_UP_REQUIRED`.
+- *Given* đăng nhập trên 2 máy, *When* đổi mật khẩu trên máy A bằng mật khẩu hiện tại, *Then* máy B bị `SESSION_REVOKED`, máy A vẫn dùng được.
+- *Given* `LOGIN_METHODS` không có `password`, *Then* `LOGIN_METHOD_DISABLED`.
+
+**UC-01-11 (quên mật khẩu)**
+- *Given* email có tài khoản và email chưa có tài khoản, *When* xin mã `reset_password`, *Then* hai phản hồi giống hệt về dạng, mã HTTP và header; chỉ email có tài khoản nhận thư "… là mã đặt lại mật khẩu SmashClub".
+- *Given* mã đúng và mật khẩu mới hợp lệ, *When* `POST /auth/password/reset`, *Then* mọi refresh token cũ bị từ chối, token mới dùng được, mật khẩu cũ sai, mật khẩu mới đúng, khoá mật khẩu (nếu có) được gỡ.
+- *Given* mật khẩu mới yếu, *When* reset, *Then* `WEAK_PASSWORD` và mã vẫn còn dùng được.
 
 ## 11. Câu hỏi mở
 1. **Họ tên ở bước 2:** prototype `profile-setup` không có trường "Họ và tên", trong khi đăng nhập bằng SĐT không có tên. Đề xuất thêm trường khi thiếu (BR-01-16). PO xác nhận?

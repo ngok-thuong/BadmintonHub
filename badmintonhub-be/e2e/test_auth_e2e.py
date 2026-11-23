@@ -5,7 +5,7 @@ Not part of ``uv run pytest`` (lives outside ``tests/``). Run:
     E2E_BASE_URL=http://127.0.0.1:8096 uv run pytest e2e -q
 
 The server must run with ENVIRONMENT=development, OTP_DEBUG_ECHO=true, EMAIL_SENDER=console,
-EMAIL_DISPATCH=arq (the real worker sends the email), LOGIN_METHODS=email,google,facebook,
+EMAIL_DISPATCH=arq (the real worker sends the email), LOGIN_METHODS=email,password,google,facebook,
 BREVO_WEBHOOK_TOKEN=e2e-brevo-token, and IP/device/captcha limits raised (one client IP runs
 every test). See docs/backend/E2E.md.
 """
@@ -198,6 +198,7 @@ def test_phone_login_is_disabled(c):
 
 
 def test_removed_methods_and_unconfigured_social(c):
+    # Email + password lives at /auth/password/login; there is no /auth/login or /register.
     assert c.post("/auth/login", json={"email": "a@b.co", "password": "x" * 10}).status_code in (
         404,
         405,
@@ -286,6 +287,110 @@ def test_bounce_webhook_suppresses_the_address(c):
     assert r.status_code == 422 and r.json()["code"] == "EMAIL_UNDELIVERABLE"
     bad = c.post("/webhooks/email/brevo?token=wrong", json={"event": "hard_bounce", "email": addr})
     assert bad.status_code == 401
+
+
+# ------------------------------------------------------------------ password (UC-01-10/11)
+PASSWORD = "cầu lông sáng thứ bảy"
+NEW_PASSWORD = "vợt mới căng 11kg"
+
+
+def password_login(c: httpx.Client, addr: str, password: str) -> httpx.Response:
+    return c.post(
+        "/auth/password/login", json={"email": addr, "password": password, "device": device()}
+    )
+
+
+def test_sign_up_with_email_otp_then_password_login(c):
+    addr = email("pw")
+    j = login(c, addr)  # sign-up = email OTP
+    assert j["is_new_user"] is True and j["user"]["has_password"] is False
+    weak = c.post("/me/password", headers=j["h"], json={"password": "password123"})
+    assert weak.status_code == 422 and weak.json()["code"] == "WEAK_PASSWORD"
+    assert weak.json()["details"]["reason"] == "common"
+    r = c.post("/me/password", headers=j["h"], json={"password": PASSWORD})
+    assert r.status_code == 204, r.text
+    assert c.get("/auth/me", headers=j["h"]).json()["has_password"] is True
+    assert c.post("/auth/logout", headers=j["h"]).status_code == 204
+
+    r = password_login(c, addr, PASSWORD)
+    assert r.status_code == 200, r.text
+    out = r.json()
+    assert out["is_new_user"] is False and out["user"]["id"] == j["user"]["id"]
+    assert out["user"]["has_password"] is True
+    # Wrong password and unknown email look the same.
+    bad = password_login(c, addr, "không phải mật khẩu")
+    unknown = password_login(c, email("pw-unknown"), PASSWORD)
+    assert bad.status_code == unknown.status_code == 401
+    assert bad.json()["code"] == unknown.json()["code"] == "INVALID_CREDENTIALS"
+    # Change needs the current password; other sessions are revoked.
+    h = {"Authorization": f"Bearer {out['access_token']}"}
+    other = password_login(c, addr, PASSWORD).json()
+    r = c.post(
+        "/me/password",
+        headers=h,
+        json={"password": NEW_PASSWORD, "current_password": "không phải mật khẩu"},
+    )
+    assert r.status_code == 400 and r.json()["code"] == "INVALID_PASSWORD"
+    r = c.post(
+        "/me/password", headers=h, json={"password": NEW_PASSWORD, "current_password": PASSWORD}
+    )
+    assert r.status_code == 204, r.text
+    assert c.get("/auth/me", headers=h).status_code == 200
+    rr = c.post("/auth/refresh", json={"refresh_token": other["refresh_token"]})
+    assert rr.status_code == 401
+    assert password_login(c, addr, NEW_PASSWORD).status_code == 200
+
+
+def test_password_lock_after_five_failures(c):
+    addr = email("pw-lock")
+    j = login(c, addr)
+    assert c.post("/me/password", headers=j["h"], json={"password": PASSWORD}).status_code == 204
+    for _ in range(5):
+        assert password_login(c, addr, "không phải mật khẩu").status_code == 401
+    r = password_login(c, addr, PASSWORD)
+    assert r.status_code == 429 and r.json()["code"] == "PASSWORD_LOCKED"
+    assert r.json()["details"]["retry_after_s"] > 0
+
+
+def test_forgot_password(c):
+    addr = email("pw-reset")
+    j = login(c, addr)
+    assert c.post("/me/password", headers=j["h"], json={"password": PASSWORD}).status_code == 204
+    ch = request_code(c, addr, "reset_password")
+    assert wait_sent(c, ch["challenge_id"]) == "sent"
+    r = c.post(
+        "/auth/password/reset",
+        json={
+            "challenge_id": ch["challenge_id"],
+            "code": ch["debug_code"],
+            "password": NEW_PASSWORD,
+            "device": device(),
+        },
+    )
+    assert r.status_code == 200, r.text
+    out = r.json()
+    assert out["user"]["id"] == j["user"]["id"] and out["user"]["has_password"] is True
+    # Every older session is revoked; the new one works.
+    assert c.get("/auth/me", headers=j["h"]).status_code == 401
+    assert c.post("/auth/refresh", json={"refresh_token": j["refresh_token"]}).status_code == 401
+    new_h = {"Authorization": f"Bearer {out['access_token']}"}
+    assert c.get("/auth/me", headers=new_h).status_code == 200
+    assert password_login(c, addr, PASSWORD).status_code == 401
+    assert password_login(c, addr, NEW_PASSWORD).status_code == 200
+
+
+def test_forgot_password_unknown_email_looks_the_same(c):
+    known = email("pw-known")
+    login(c, known)
+    a = request_code(c, known, "reset_password")
+    b = request_code(c, email("pw-nobody"), "reset_password")
+    assert set(a) == set(b)
+    # The decoy code never resets anything.
+    r = c.post(
+        "/auth/password/reset",
+        json={"challenge_id": b["challenge_id"], "code": b["debug_code"], "password": PASSWORD},
+    )
+    assert r.status_code == 400 and r.json()["code"] == "OTP_INVALID"
 
 
 def test_protected_routes_require_a_valid_token(c):

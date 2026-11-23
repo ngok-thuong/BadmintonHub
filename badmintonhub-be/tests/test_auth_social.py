@@ -82,7 +82,8 @@ async def test_unverified_provider_email_never_links(client, verifiers):
 
 
 async def test_removed_login_methods_are_gone(client):
-    """F01 scope (23/11/2026): no Sign in with Apple, no email/password."""
+    """F01 scope: no Sign in with Apple; email + password lives at /auth/password/login only
+    (no /register: accounts are created by email OTP)."""
     r = await client.post(f"{P}/social", json=body("apple"))
     assert r.status_code == 422
     for path in ("/register", "/login"):

@@ -20,7 +20,7 @@ export ENVIRONMENT=development OTP_DEBUG_ECHO=true EMAIL_SENDER=console EMAIL_DI
 export DATABASE_URL=postgresql+asyncpg://badminton:badminton@localhost:5496/badmintonhub
 export REDIS_URL=redis://localhost:6396/0
 export JWT_SECRET=e2e-jwt-secret-0123456789abcdef0123456789abcdef OTP_PEPPER=e2e-pepper
-export LOGIN_METHODS=email,google,facebook EMAIL_MX_CHECK=false BREVO_WEBHOOK_TOKEN=e2e-brevo-token
+export LOGIN_METHODS=email,password,google,facebook EMAIL_MX_CHECK=false BREVO_WEBHOOK_TOKEN=e2e-brevo-token
 # Mọi test chạy từ 1 IP: nới hạn mức theo IP / thiết bị / CAPTCHA (hạn mức theo email giữ nguyên)
 export EMAIL_OTP_PER_IP_HOUR=1000 EMAIL_OTP_PER_DEVICE_HOUR=1000 EMAIL_DAILY_QUOTA=100000 EMAIL_CAPTCHA_IP_DISTINCT=1000
 

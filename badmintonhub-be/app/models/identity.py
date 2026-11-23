@@ -35,6 +35,9 @@ class User(Timestamped, Base):
     full_name: Mapped[str | None] = mapped_column(String(100))
     avatar_url: Mapped[str | None] = mapped_column(Text)
     status: Mapped[str] = mapped_column(String(16), default="active")
+    # argon2id hash (F01 BR-01-45); NULL = no password, sign in with email code / social only.
+    password_hash: Mapped[str | None] = mapped_column(Text)
+    password_changed_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
     last_seen_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
     deleted_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
     deletion_requested_at: Mapped[datetime | None] = mapped_column(UTCDateTime)

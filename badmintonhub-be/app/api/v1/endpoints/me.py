@@ -15,6 +15,7 @@ from app.schemas.auth import (
     AuthSessionOut,
     IdentityOut,
     LinkIdentityIn,
+    SetPasswordIn,
     StepUpCompleteIn,
     StepUpStartIn,
     StepUpStartOut,
@@ -37,7 +38,7 @@ from app.schemas.me import (
     SettingsPatch,
 )
 from app.services.clubs.membership import MembershipService
-from app.services.identity.auth import AuthService, user_out
+from app.services.identity.auth import PASSWORD_STEP_UP_PURPOSE, AuthService, user_out
 from app.services.identity.devices import DeviceInfo, DeviceService
 from app.services.identity.phone import mask_phone
 from app.services.profile.service import ProfileService
@@ -251,6 +252,27 @@ async def unlink_identity(
     await svc.unlink(auth.user, identity_id)
     await db.commit()
     return _identities(user_out(auth.user), auth)
+
+
+# --------------------------------------------------------------- password
+@router.post("/password", status_code=status.HTTP_204_NO_CONTENT)
+async def set_password(
+    body: SetPasswordIn, auth: Current, svc: Auth, otp: Otp, db: DbSession
+) -> Response:
+    """F01 BR-01-47: set the first password or change it. Re-authentication: a fresh session
+    (first password), ``current_password`` (change) or a step-up token for
+    ``purpose="password.change"`` (both)."""
+
+    async def step_up() -> object:
+        return await StepUpService(db, otp).consume(
+            auth.user, PASSWORD_STEP_UP_PURPOSE, body.step_up_token
+        )
+
+    await svc.set_password(
+        auth.user, auth.session_id, body.password, body.current_password, step_up
+    )
+    await db.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 # ---------------------------------------------------------------- step-up

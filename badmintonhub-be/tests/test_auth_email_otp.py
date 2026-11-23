@@ -515,7 +515,7 @@ async def test_default_login_methods_exclude_phone():
 
     s = Settings(_env_file=None, login_methods="email,google,facebook")
     assert s.login_method_list == ["email", "google", "facebook"]
-    assert Settings.model_fields["login_methods"].default == "email,google,facebook"
+    assert Settings.model_fields["login_methods"].default == "email,password,google,facebook"
     assert not s.login_enabled("phone")
 
 

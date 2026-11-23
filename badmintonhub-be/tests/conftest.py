@@ -25,7 +25,7 @@ os.environ["JWT_SECRET"] = "test-secret-" + "x" * 40
 os.environ["ENVIRONMENT"] = "test"
 os.environ["DATABASE_URL"] = TEST_DB
 # Phone OTP is off by default (F01 UC-01-08); the phone suites keep running with it on.
-os.environ["LOGIN_METHODS"] = "email,google,facebook,phone"
+os.environ["LOGIN_METHODS"] = "email,password,google,facebook,phone"
 os.environ["EMAIL_MX_CHECK"] = "false"
 os.environ["EMAIL_SENDER"] = "console"
 # The developer's .env may hold real email settings (Gmail SMTP): pin the defaults.

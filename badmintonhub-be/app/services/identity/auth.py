@@ -1,13 +1,16 @@
-"""Auth business logic (module M1, F01): email OTP login (UC-01-08), phone OTP login, Google /
+"""Auth business logic (module M1, F01): email OTP login (UC-01-08), email + password login and
+forgot password (UC-01-10, UC-01-11), phone OTP login, Google /
 Facebook login + identity merge (BR-01-10), refresh rotation (BR-01-22/23),
 sessions (BR-01-25), logout (BR-01-24/26), identities (UC-01-07), account deletion T0 (F02)."""
 
 import json
 import secrets
 import uuid
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import timedelta
 
+import structlog
 from redis.asyncio import Redis
 from sqlalchemy import delete, func, select, update
 from sqlalchemy.exc import IntegrityError
@@ -18,15 +21,30 @@ from app.core.config import settings
 from app.core.db import utcnow
 from app.core.errors import AppError, auth_required
 from app.core.events import publish
+from app.integrations.email import mask_email
 from app.models import AuthSession, Device, OtpChallenge, User, UserIdentity
 from app.schemas.auth import AuthResponse, UserOut
 from app.services.identity.devices import DeviceInfo, DeviceService
 from app.services.identity.email import normalize_email
+from app.services.identity.password import (
+    PasswordGuard,
+    check_policy,
+    hash_password,
+    invalid_credentials,
+    invalid_password,
+    needs_rehash,
+    verify_password,
+)
 from app.services.identity.phone import mask_phone
 from app.services.identity.social import SocialProfile
 from app.services.profile.service import ProfileService
 
 LINK_TOKEN_TTL_S = 600
+PASSWORD_STEP_UP_PURPOSE = "password.change"
+# Validates and burns a step-up token for PASSWORD_STEP_UP_PURPOSE (raises STEP_UP_REQUIRED).
+StepUpConsumer = Callable[[], Awaitable[object]]
+
+log = structlog.get_logger("auth")
 
 __all__ = ["AuthService", "normalize_email", "user_out"]
 
@@ -40,6 +58,7 @@ def user_out(user: User) -> UserOut:
         full_name=user.full_name,
         avatar_url=user.avatar_url,
         providers=sorted({i.provider for i in user.identities}),
+        has_password=user.password_hash is not None,
         created_at=user.created_at,
     )
 
@@ -297,6 +316,160 @@ class AuthService:
             user.email_verified_at = utcnow()
         return await self._issue(user, method=profile.provider)
 
+    # --------------------------------------------------------------- password
+    def _guard(self) -> PasswordGuard:
+        if self.redis is None:
+            raise AppError(500, "SERVER_MISCONFIGURED", "Redis chưa sẵn sàng.")
+        return PasswordGuard(self.redis, self.ip)
+
+    async def password_login(self, raw_email: str, password: str) -> AuthResponse:
+        """UC-01-10. Never creates an account. Unknown email, wrong password and an account
+        without a password all answer INVALID_CREDENTIALS after the same argon2 work."""
+        email = normalize_email(raw_email)
+        guard = self._guard()
+        await guard.ensure_allowed(email)
+        user = await self._user_by_email(email) if email else None
+        if not await verify_password(user.password_hash if user else None, password):
+            await guard.record_failure(email)
+            # Log only (no DB write): a commit for known emails would make them slower.
+            log.info("password_login_failed", to=mask_email(email) if email else None)
+            raise invalid_credentials()
+        assert user is not None and user.password_hash is not None
+        self._ensure_active(user)
+        await guard.clear(email)
+        if needs_rehash(user.password_hash):
+            user.password_hash = await hash_password(password)
+        return await self._issue(user, method="password")
+
+    async def set_password(
+        self,
+        user: User,
+        session_id: uuid.UUID,
+        password: str,
+        current_password: str | None,
+        step_up: StepUpConsumer,
+    ) -> None:
+        """``POST /me/password`` (BR-01-47). First password: allowed from a session created at
+        most ``password_fresh_session_minutes`` ago, else a step-up token. Change: the current
+        password (wrong = INVALID_PASSWORD, counts toward the lock) or a step-up token; other
+        sessions are revoked."""
+        if not user.email:
+            raise AppError(
+                409,
+                "EMAIL_REQUIRED",
+                "Cần liên kết email trước khi đặt mật khẩu.",
+            )
+        check_policy(password, user.email)
+        changing = user.password_hash is not None
+        if changing:
+            if current_password:
+                guard = self._guard()
+                await guard.ensure_allowed(user.email)
+                if not await verify_password(user.password_hash, current_password):
+                    await guard.record_failure(user.email)
+                    publish(self.db, "auth.password_failed", "user", user.id, {})
+                    raise invalid_password(persist=True)
+                await guard.clear(user.email)
+            else:
+                await step_up()
+        else:
+            session = await self.db.get(AuthSession, session_id)
+            fresh = session is not None and session.created_at >= utcnow() - timedelta(
+                minutes=settings.password_fresh_session_minutes
+            )
+            if not fresh:
+                await step_up()
+        user.password_hash = await hash_password(password)
+        user.password_changed_at = utcnow()
+        revoked = 0
+        if changing:
+            revoked = await self.revoke_other_sessions(user.id, session_id)
+        kind = "change" if changing else "set"
+        publish(
+            self.db,
+            "auth.password_changed",
+            "user",
+            user.id,
+            {"kind": kind, "sessions_revoked": revoked},
+        )
+        log.info("password_changed", user_id=str(user.id), kind=kind)
+        await self.db.flush()
+
+    async def reset_target(self, raw_email: str) -> User | None:
+        """UC-01-11 step 2: the account a forgot-password code may be mailed to (it has an
+        ``email`` identity for this address), or None (decoy challenge, nothing is sent)."""
+        ident = await self._identity("email", normalize_email(raw_email))
+        if ident is None:
+            return None
+        user = await self.db.get(User, ident.user_id)
+        if user is None or user.deleted_at is not None or user.status == "deleted":
+            return None
+        return user
+
+    async def precheck_reset(self, challenge_id: uuid.UUID, password: str) -> None:
+        """Applies the policy before the code is checked, so a weak password does not burn
+        the single-use code. An unknown challenge is left to OtpService.verify."""
+        # Columns only: loading the entity here would let verify's FOR UPDATE read a stale copy.
+        row = (
+            await self.db.execute(
+                select(OtpChallenge.purpose, OtpChallenge.email).where(
+                    OtpChallenge.id == challenge_id
+                )
+            )
+        ).first()
+        if row is not None and row.purpose == "reset_password":
+            check_policy(password, row.email)
+
+    async def reset_password(self, challenge: OtpChallenge, password: str) -> AuthResponse:
+        """UC-01-11: the code (purpose reset_password) is already consumed by OtpService.verify.
+        Sets the password, revokes every session, lifts the lock and signs in on this device."""
+        email = challenge.email
+        assert email is not None
+        user = await self.reset_target(email)
+        if user is None or challenge.user_id != user.id:
+            # Decoy challenge or the identity moved meanwhile: same answer as a wrong code.
+            raise AppError(
+                400,
+                "OTP_INVALID",
+                "Mã không đúng, vui lòng thử lại.",
+                {"attempts_left": max(0, settings.otp_max_attempts - challenge.attempts)},
+            )
+        self._ensure_active(user)
+        check_policy(password, email)
+        user.password_hash = await hash_password(password)
+        user.password_changed_at = utcnow()
+        if user.email_verified_at is None:
+            user.email_verified_at = utcnow()
+        revoked = await self.logout_all(user.id)
+        await self._guard().unlock(email)
+        publish(
+            self.db,
+            "auth.password_changed",
+            "user",
+            user.id,
+            {"kind": "reset", "sessions_revoked": revoked},
+        )
+        log.info("password_changed", user_id=str(user.id), kind="reset")
+        return await self._issue(user, method="password_reset")
+
+    async def revoke_other_sessions(self, user_id: uuid.UUID, keep: uuid.UUID) -> int:
+        sessions = list(
+            (
+                await self.db.scalars(
+                    select(AuthSession).where(
+                        AuthSession.user_id == user_id,
+                        AuthSession.revoked_at.is_(None),
+                        AuthSession.id != keep,
+                    )
+                )
+            ).all()
+        )
+        now = utcnow()
+        for s in sessions:
+            s.revoked_at = now
+        await self._revoke_side_effects(sessions)
+        return len(sessions)
+
     # ------------------------------------------------------------- identities
     async def link_social(self, user: User, profile: SocialProfile) -> User:
         existing = await self._identity(profile.provider, profile.uid)
@@ -511,6 +684,7 @@ class AuthService:
         user.deletion_requested_at = now
         user.phone_e164 = None
         user.email = None
+        user.password_hash = None
         await self.logout_all(user.id)
         await self.db.execute(delete(Device).where(Device.user_id == user.id))
         # A3: signing in again with the same phone / Google / Facebook creates a NEW account.

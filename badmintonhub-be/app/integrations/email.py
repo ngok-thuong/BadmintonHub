@@ -61,6 +61,7 @@ _PURPOSE_LABEL = {
     "login": "đăng nhập",
     "link_email": "liên kết email",
     "step_up": "xác thực",
+    "reset_password": "đặt lại mật khẩu",
 }
 
 

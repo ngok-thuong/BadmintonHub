@@ -33,6 +33,8 @@ from app.schemas.auth import (
     OtpResendIn,
     OtpStatusOut,
     OtpVerifyIn,
+    PasswordLoginIn,
+    PasswordResetIn,
     RefreshRequest,
     SocialLoginRequest,
     UserOut,
@@ -126,6 +128,19 @@ async def otp_request(
         if body.purpose == "link_email":
             auth = await get_current_auth(db, redis, creds)
             sent = await otp.request_email(body.email, "link_email", auth.user.id, guest=False)
+        elif body.purpose == "reset_password":
+            # UC-01-11: same checks and answer whether or not the address has an account; for
+            # an unknown one the challenge is a decoy and no email is sent (BR-01-48).
+            _ensure_method("password")
+            target = await _auth(db, redis, request).reset_target(body.email)
+            sent = await otp.request_email(
+                body.email,
+                "reset_password",
+                target.id if target else None,
+                app_check_token=x_firebase_appcheck,
+                captcha_token=body.captcha_token,
+                deliver=target is not None,
+            )
         else:
             _ensure_method("email")
             sent = await otp.request_email(
@@ -190,6 +205,32 @@ async def link_confirm(
     await svc.pending_link(body.link_token)  # LINK_TOKEN_EXPIRED before burning the code
     ch = await otp.verify(body.challenge_id, body.code, ("link_account",))
     res = await svc.confirm_link(body.link_token, ch)
+    await db.commit()
+    return res
+
+
+# ------------------------------------------------------------- password
+@router.post("/password/login", response_model=AuthResponse)
+async def password_login(
+    body: PasswordLoginIn, db: DbSession, redis: RedisDep, request: Request
+) -> AuthResponse:
+    """UC-01-10: email + password, no OTP. Never creates an account (sign-up = email OTP)."""
+    _ensure_method("password")
+    res = await _auth(db, redis, request, body.device).password_login(body.email, body.password)
+    await db.commit()
+    return res
+
+
+@router.post("/password/reset", response_model=AuthResponse)
+async def password_reset(
+    body: PasswordResetIn, otp: Otp, db: DbSession, redis: RedisDep, request: Request
+) -> AuthResponse:
+    """UC-01-11: forgot-password code + new password; revokes every session, signs in."""
+    _ensure_method("password")
+    svc = _auth(db, redis, request, body.device)
+    await svc.precheck_reset(body.challenge_id, body.password)  # WEAK_PASSWORD before the code
+    ch = await otp.verify(body.challenge_id, body.code, ("reset_password",))
+    res = await svc.reset_password(ch, body.password)
     await db.commit()
     return res
 

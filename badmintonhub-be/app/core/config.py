@@ -60,9 +60,19 @@ class Settings(BaseSettings):
     zalo_provider: str = "console"  # console | disabled
 
     # --- Login methods (F01 UC-01-08) ----------------------------------------
-    # Comma-separated subset of: email, phone, google, facebook. Phone OTP stays in the code
-    # but is off by default (SMS costs money); turning it back on needs no code change.
-    login_methods: str = "email,google,facebook"
+    # Comma-separated subset of: email (email OTP), password (email + password), phone,
+    # google, facebook. Phone OTP stays in the code but is off by default (SMS costs money);
+    # turning it back on needs no code change.
+    login_methods: str = "email,password,google,facebook"
+
+    # --- Password (F01 UC-01-10, UC-01-11; BR-01-44 … BR-01-48) -------------------
+    password_min_length: int = 8
+    password_max_length: int = 128
+    password_max_failures: int = 5  # failures per email within password_lock_minutes …
+    password_lock_minutes: int = 15  # … lock that email this long (PASSWORD_LOCKED)
+    password_ip_max_failures: int = 30  # failures per IP within password_lock_minutes
+    # First password without re-authentication only from a session this young.
+    password_fresh_session_minutes: int = 15
 
     # --- Email OTP (UC-01-08, BR-01-31 … BR-01-37) ----------------------------
     # console: log the masked address (and the code only with OTP_DEBUG_ECHO in development);

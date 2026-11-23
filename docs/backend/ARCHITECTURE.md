@@ -190,7 +190,7 @@ Mức cô lập mặc định là `READ COMMITTED`. Các nghiệp vụ tiền v�
 | `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY` | `http://localhost:9000` | MinIO khi dev |
 | `FCM_CREDENTIALS_JSON` | — | Service account |
 | `SMS_PROVIDER`, `SMS_API_KEY`, `ZALO_ZNS_*` | `console` | `console` thì chỉ in OTP ra log khi dev. Chỉ dùng khi `LOGIN_METHODS` có `phone` |
-| `LOGIN_METHODS` | `email,google,facebook` | Phương thức đăng nhập đang bật (`email`, `phone`, `google`, `facebook`). Tắt `phone` thì mọi yêu cầu OTP SĐT trả `LOGIN_METHOD_DISABLED` (F01 UC-01-08) |
+| `LOGIN_METHODS` | `email,password,google,facebook` | Phương thức đăng nhập đang bật (`email` = mã OTP email, `password` = email + mật khẩu và quên mật khẩu, `phone`, `google`, `facebook`). Tắt `phone` thì mọi yêu cầu OTP SĐT trả `LOGIN_METHOD_DISABLED` (F01 UC-01-08) |
 | `OTP_PEPPER` | — (dev dùng `JWT_SECRET`) | Khoá HMAC của `code_hash`, bắt buộc ở staging/prod |
 | `EMAIL_SENDER` | `console` | `console` (log email đã che; mã chỉ in khi `OTP_DEBUG_ECHO=true` ở môi trường dev) hoặc `real` |
 | `EMAIL_PROVIDER_ORDER` | `resend,brevo` | Thứ tự nhà cung cấp; chỉ chuyển khi lỗi mạng / timeout / 429 / 5xx / hết quota (BR-01-34) |

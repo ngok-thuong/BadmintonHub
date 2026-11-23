@@ -23,6 +23,7 @@ dependencies = [
     "uuid-utils>=1.2.0",
     "cryptography>=50.0.2",
     "dnspython>=2.7",
+    "argon2-cffi>=25.1.0",
 ]
 
 [dependency-groups]
