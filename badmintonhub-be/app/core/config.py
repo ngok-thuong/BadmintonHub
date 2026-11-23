@@ -71,6 +71,13 @@ class Settings(BaseSettings):
     email_provider_order: str = "resend,brevo"
     resend_api_key: str = ""
     brevo_api_key: str = ""
+    # SMTP (provider "smtp" in EMAIL_PROVIDER_ORDER): Gmail + App Password needs no own domain.
+    smtp_host: str = "smtp.gmail.com"
+    smtp_port: int = 465
+    smtp_security: str = "ssl"  # ssl (465) | starttls (587) | none
+    smtp_username: str = ""  # the Gmail address
+    smtp_password: str = ""  # 16-character Google App Password (not the account password)
+    smtp_from: str = ""  # default = smtp_username (Gmail rewrites any other From anyway)
     email_from: str = "SmashClub <no-reply@mail.smashclub.app>"
     email_timeout_seconds: float = 5.0
     # Delays before the retries of one send (BR-01-34: 1 s, 5 s, 20 s, providers alternate).

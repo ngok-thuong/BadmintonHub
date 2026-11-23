@@ -8,8 +8,12 @@ the worker knows whether to try the next provider (``EmailRetryable``: network, 
 Nothing here ever logs the code or the full address (only ``mask_email``).
 """
 
+import asyncio
+import smtplib
+import ssl
 from dataclasses import dataclass
-from email.utils import parseaddr
+from email.message import EmailMessage as MimeMessage
+from email.utils import formataddr, make_msgid, parseaddr
 from typing import Any, Protocol
 
 import httpx
@@ -183,6 +187,98 @@ class BrevoSender(_HttpEmail):
         return str(data.get("messageId", "")) if isinstance(data, dict) else ""
 
 
+class SmtpSender:
+    """Plain SMTP: Gmail with an App Password by default (no own domain needed, ~500/day), or
+    any SMTP server (Zoho, Mailgun / SES SMTP…). smtplib runs in a worker thread.
+
+    Error classes for the fallback rule (BR-01-34):
+    - connection errors, timeouts, disconnects, 4xx replies (421 / 451 / 454 throttling) and
+      Gmail's ``550 5.4.5`` daily quota → ``EmailRetryable`` (next provider, same code);
+    - authentication failure → ``EmailPermanent`` + an error log (misconfiguration);
+    - any other 5xx (recipient refused, policy) → ``EmailPermanent``.
+    """
+
+    name = "smtp"
+
+    def __init__(
+        self,
+        host: str,
+        port: int,
+        username: str,
+        password: str,
+        *,
+        security: str = "ssl",  # ssl (465) | starttls (587) | none (local test servers)
+        from_addr: str | None = None,
+        smtp_factory: Any = None,
+    ) -> None:
+        self.host, self.port = host, port
+        self.username, self.password = username, password
+        self.security = security
+        self.from_addr = from_addr or username
+        self._factory = smtp_factory
+
+    def _mime(self, msg: EmailMessage) -> MimeMessage:
+        display, _ = _sender_identity()
+        m = MimeMessage()
+        m["From"] = formataddr((display, self.from_addr))
+        m["To"] = msg.to
+        m["Subject"] = msg.subject
+        domain = self.from_addr.partition("@")[2] or None
+        m["Message-ID"] = make_msgid(idstring=msg.idempotency_key[:32], domain=domain)
+        m["X-SmashClub-Challenge"] = msg.idempotency_key
+        m.set_content(msg.text)
+        m.add_alternative(msg.html, subtype="html")
+        return m
+
+    def _connect(self) -> smtplib.SMTP:
+        timeout = settings.email_timeout_seconds
+        if self._factory is not None:
+            return self._factory(self.host, self.port, timeout=timeout)  # type: ignore[no-any-return]
+        if self.security == "ssl":
+            ctx = ssl.create_default_context()
+            return smtplib.SMTP_SSL(self.host, self.port, timeout=timeout, context=ctx)
+        return smtplib.SMTP(self.host, self.port, timeout=timeout)
+
+    def _send_sync(self, mime: MimeMessage) -> None:
+        with self._connect() as smtp:
+            if self.security == "starttls":
+                smtp.starttls(context=ssl.create_default_context())
+            if self.username:
+                smtp.login(self.username, self.password)
+            smtp.send_message(mime)
+
+    async def send(self, msg: EmailMessage) -> str:
+        mime = self._mime(msg)
+        try:
+            await asyncio.to_thread(self._send_sync, mime)
+        except smtplib.SMTPAuthenticationError as e:
+            log.error("email_smtp_auth_failed", host=self.host, code=e.smtp_code)
+            raise EmailPermanent(f"smtp:auth:{e.smtp_code}") from None
+        except smtplib.SMTPRecipientsRefused as e:
+            codes = [c for c, _ in e.recipients.values()]
+            log.warning("email_provider_rejected", provider=self.name, status=codes)
+            if all(400 <= c < 500 for c in codes):
+                raise EmailRetryable(f"smtp:{codes}") from None
+            raise EmailPermanent(f"smtp:{codes}") from None
+        except smtplib.SMTPResponseException as e:
+            text = (
+                (e.smtp_error or b"").decode(errors="replace")
+                if isinstance(e.smtp_error, bytes)
+                else str(e.smtp_error)
+            )
+            quota = e.smtp_code == 550 and "5.4.5" in text
+            if 400 <= e.smtp_code < 500 or quota:
+                log.warning("email_provider_retryable", provider=self.name, status=e.smtp_code)
+                raise EmailRetryable(f"smtp:{e.smtp_code}") from None
+            log.warning("email_provider_rejected", provider=self.name, status=e.smtp_code)
+            raise EmailPermanent(f"smtp:{e.smtp_code}") from None
+        except (smtplib.SMTPException, OSError, TimeoutError) as e:
+            # SMTPServerDisconnected, SMTPConnectError, socket errors, timeouts, TLS errors
+            log.warning("email_http_failed", provider=self.name, error=type(e).__name__)
+            raise EmailRetryable(f"smtp:{type(e).__name__}") from None
+        return str(mime["Message-ID"]).strip("<>")
+
+
 def build_email_senders() -> list[EmailSender]:
     """Providers in EMAIL_PROVIDER_ORDER that have an API key; ``console`` in development."""
     if settings.email_sender == "console":
@@ -197,8 +293,21 @@ def build_email_senders() -> list[EmailSender]:
             out.append(ResendSender(settings.resend_api_key))
         elif p == "brevo" and settings.brevo_api_key:
             out.append(BrevoSender(settings.brevo_api_key))
-        elif p not in ("resend", "brevo"):
+        elif p == "smtp" and settings.smtp_username and settings.smtp_password:
+            out.append(
+                SmtpSender(
+                    settings.smtp_host,
+                    settings.smtp_port,
+                    settings.smtp_username,
+                    settings.smtp_password,
+                    security=settings.smtp_security,
+                    from_addr=settings.smtp_from or None,
+                )
+            )
+        elif p not in ("resend", "brevo", "smtp"):
             raise RuntimeError(f"EMAIL_PROVIDER_ORDER chứa nhà cung cấp lạ: {p}")
     if not out:
-        raise RuntimeError("EMAIL_SENDER=real cần RESEND_API_KEY hoặc BREVO_API_KEY")
+        raise RuntimeError(
+            "EMAIL_SENDER=real cần RESEND_API_KEY, BREVO_API_KEY hoặc SMTP_USERNAME + SMTP_PASSWORD"
+        )
     return out

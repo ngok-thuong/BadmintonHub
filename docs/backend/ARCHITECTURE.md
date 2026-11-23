@@ -195,6 +195,7 @@ Mức cô lập mặc định là `READ COMMITTED`. Các nghiệp vụ tiền v�
 | `EMAIL_SENDER` | `console` | `console` (log email đã che; mã chỉ in khi `OTP_DEBUG_ECHO=true` ở môi trường dev) hoặc `real` |
 | `EMAIL_PROVIDER_ORDER` | `resend,brevo` | Thứ tự nhà cung cấp; chỉ chuyển khi lỗi mạng / timeout / 429 / 5xx / hết quota (BR-01-34) |
 | `RESEND_API_KEY`, `BREVO_API_KEY` | — | Bí mật, chỉ đặt trong `.env` / secret manager |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURITY`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM` | `smtp.gmail.com`, `465`, `ssl`, —, —, = username | Nhà cung cấp `smtp` trong `EMAIL_PROVIDER_ORDER` (Gmail + App Password, không cần tên miền; xem EMAIL-SETUP §0). Mật khẩu là bí mật |
 | `EMAIL_FROM` | `SmashClub <no-reply@mail.smashclub.app>` | Địa chỉ gửi trên subdomain riêng (xem `EMAIL-SETUP.md`) |
 | `EMAIL_DISPATCH` | `arq` | `arq` = job nền `send_email_otp` (cần worker); `inline` = gửi ngay trong request (chỉ dev) |
 | `EMAIL_TIMEOUT_SECONDS`, `EMAIL_RETRY_DELAYS` | `5`, `1,5,20` | Timeout mỗi lần gọi và độ trễ các lần thử lại (xen kẽ nhà cung cấp) |
