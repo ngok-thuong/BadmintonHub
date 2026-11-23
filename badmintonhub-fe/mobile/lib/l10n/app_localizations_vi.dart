@@ -8795,7 +8795,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get loginEmailHint => 'ten@gmail.com';
 
   @override
-  String get loginEmailHelper => 'Mã 6 số sẽ gửi tới email này, không cần mật khẩu';
+  String get loginEmailHelper => 'Mã 6 số sẽ gửi tới email này, không cần nhập mật khẩu';
 
   @override
   String get loginEmailInvalid => 'Email chưa đúng. Kiểm tra lại, ví dụ ten@gmail.com.';
@@ -9108,7 +9108,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get registerTitle => 'Tạo tài khoản';
 
   @override
-  String get registerSubtitle => 'Chỉ cần email, không cần mật khẩu. Ba bước là vào sân.';
+  String get registerSubtitle => 'Xác nhận email, đặt mật khẩu là vào sân.';
 
   @override
   String get registerHeroTagline => 'Tham gia cộng đồng cầu lông quanh bạn';
@@ -9123,10 +9123,12 @@ class AppLocalizationsVi extends AppLocalizations {
   String get registerStepProfile => 'Hồ sơ';
 
   @override
-  String get registerStepClub => 'Vào CLB';
+  String get registerStepPassword => 'Mật khẩu';
 
   @override
-  String get registerStepsSemantics => 'Bước 1 trên 3: xác thực email';
+  String registerStepsSemantics(int step, int total, String label) {
+    return 'Bước $step trên $total: $label';
+  }
 
   @override
   String get registerSubmit => 'Tạo tài khoản';
@@ -9174,4 +9176,205 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get authNewAccountCreated => 'Chưa có tài khoản với email này, SmashClub đã tạo mới cho bạn.';
+
+  @override
+  String get loginPasswordLabel => 'MẬT KHẨU';
+
+  @override
+  String get loginPasswordHint => 'Nhập mật khẩu';
+
+  @override
+  String get loginForgotPassword => 'Quên mật khẩu?';
+
+  @override
+  String get loginSubmit => 'Đăng nhập';
+
+  @override
+  String get loginUseEmailCode => 'Đăng nhập bằng mã email';
+
+  @override
+  String get loginUsePassword => 'Đăng nhập bằng mật khẩu';
+
+  @override
+  String get passwordShow => 'Hiện mật khẩu';
+
+  @override
+  String get passwordHide => 'Ẩn mật khẩu';
+
+  @override
+  String get passwordNewLabel => 'MẬT KHẨU MỚI';
+
+  @override
+  String get passwordConfirmLabel => 'NHẬP LẠI MẬT KHẨU';
+
+  @override
+  String get passwordCurrentLabel => 'MẬT KHẨU HIỆN TẠI';
+
+  @override
+  String get passwordNewHint => 'Ít nhất 8 ký tự';
+
+  @override
+  String get passwordConfirmHint => 'Nhập lại mật khẩu';
+
+  @override
+  String get passwordCurrentHint => 'Mật khẩu đang dùng';
+
+  @override
+  String get passwordRuleLength => 'Ít nhất 8 ký tự';
+
+  @override
+  String get passwordRuleMatch => 'Hai lần nhập khớp nhau';
+
+  @override
+  String passwordRuleMet(String rule) {
+    return 'Đạt: $rule';
+  }
+
+  @override
+  String passwordRuleUnmet(String rule) {
+    return 'Chưa đạt: $rule';
+  }
+
+  @override
+  String get passwordStrengthLabel => 'Độ mạnh: ';
+
+  @override
+  String get passwordStrengthWeak => 'Yếu';
+
+  @override
+  String get passwordStrengthFair => 'Khá';
+
+  @override
+  String get passwordStrengthStrong => 'Mạnh';
+
+  @override
+  String get passwordStrengthTip => 'Thêm chữ hoa, số hoặc ký tự đặc biệt để mật khẩu mạnh hơn.';
+
+  @override
+  String get setPasswordTitle => 'Đặt mật khẩu';
+
+  @override
+  String get setPasswordHeading => 'Tạo mật khẩu';
+
+  @override
+  String setPasswordBody(String email) {
+    return 'Lần sau bạn đăng nhập bằng $email và mật khẩu này.';
+  }
+
+  @override
+  String get setPasswordBodyNoEmail => 'Lần sau bạn đăng nhập bằng email và mật khẩu này.';
+
+  @override
+  String get setPasswordSubmit => 'Lưu mật khẩu';
+
+  @override
+  String get setPasswordSaved => 'Đã lưu mật khẩu';
+
+  @override
+  String get setPasswordNote => 'SmashClub chỉ lưu bản mã hoá của mật khẩu. Quên thì đặt lại bằng mã gửi qua email.';
+
+  @override
+  String get forgotKicker => 'Quên mật khẩu';
+
+  @override
+  String get forgotTitle => 'Đặt lại mật khẩu';
+
+  @override
+  String get forgotHeading => 'Nhận mã đặt lại';
+
+  @override
+  String get forgotBody => 'Nhập email đã đăng ký. SmashClub gửi mã 6 số để bạn đặt mật khẩu mới.';
+
+  @override
+  String get forgotSendCode => 'Gửi mã';
+
+  @override
+  String get forgotCodeLabel => 'MÃ 6 SỐ';
+
+  @override
+  String forgotCodeSentTo(String email) {
+    return 'Nếu $email có tài khoản, mã 6 số đã được gửi tới đó.';
+  }
+
+  @override
+  String get forgotSubmit => 'Đặt lại mật khẩu';
+
+  @override
+  String get forgotDone => 'Đã đặt lại mật khẩu';
+
+  @override
+  String get forgotSessionsNote => 'Đặt lại xong, mọi thiết bị khác đang đăng nhập sẽ bị đăng xuất.';
+
+  @override
+  String get signInMethodsPasswordSection => 'Mật khẩu';
+
+  @override
+  String get signInMethodsPasswordTitle => 'Mật khẩu';
+
+  @override
+  String get signInMethodsPasswordOn => 'Đăng nhập bằng email và mật khẩu';
+
+  @override
+  String get signInMethodsPasswordOff => 'Chưa đặt · đang đăng nhập bằng mã email';
+
+  @override
+  String get signInMethodsSetPassword => 'Đặt mật khẩu';
+
+  @override
+  String get signInMethodsChangePassword => 'Đổi mật khẩu';
+
+  @override
+  String get changePasswordSubtitle => 'Đổi xong, các thiết bị khác đang đăng nhập sẽ bị đăng xuất.';
+
+  @override
+  String get setPasswordSheetSubtitle => 'Thêm mật khẩu để lần sau đăng nhập nhanh bằng email.';
+
+  @override
+  String get changePasswordDone => 'Đã đổi mật khẩu';
+
+  @override
+  String get passwordStepUp => 'Đổi mật khẩu là thao tác nhạy cảm, nhập mã để xác nhận đúng là bạn.';
+
+  @override
+  String get authErrInvalidCredentials => 'Email hoặc mật khẩu không đúng.';
+
+  @override
+  String authErrPasswordLocked(String time) {
+    return 'Sai mật khẩu quá nhiều lần. Thử lại sau $time hoặc đăng nhập bằng mã email.';
+  }
+
+  @override
+  String get authErrPasswordLockedNoTime => 'Sai mật khẩu quá nhiều lần. Thử lại sau 15 phút hoặc đăng nhập bằng mã email.';
+
+  @override
+  String authErrTooManyTries(String time) {
+    return 'Bạn thử quá nhiều lần. Thử lại sau $time.';
+  }
+
+  @override
+  String get authErrTooManyTriesNoTime => 'Bạn thử quá nhiều lần. Thử lại sau ít phút.';
+
+  @override
+  String get authErrInvalidPassword => 'Mật khẩu hiện tại không đúng.';
+
+  @override
+  String get authErrPasswordTooShort => 'Mật khẩu cần ít nhất 8 ký tự.';
+
+  @override
+  String get authErrPasswordTooLong => 'Mật khẩu tối đa 128 ký tự.';
+
+  @override
+  String get authErrPasswordCommon => 'Mật khẩu này quá phổ biến, hãy chọn mật khẩu khác.';
+
+  @override
+  String get authErrPasswordContainsEmail => 'Mật khẩu không được chứa phần tên email.';
+
+  @override
+  String get authErrPasswordWeak => 'Mật khẩu chưa đủ an toàn, hãy chọn mật khẩu khác.';
+
+  @override
+  String get authErrPasswordMismatch => 'Hai lần nhập mật khẩu chưa khớp.';
+
+  @override
+  String get authErrEmailRequired => 'Thêm email vào tài khoản trước khi đặt mật khẩu: mục \"Thêm cách đăng nhập\" → Email.';
 }

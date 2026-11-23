@@ -1,4 +1,4 @@
-// Skeleton of all 46 routes (docs/design/IA.md). Screens: lib/features/<feature>/presentation/.
+// Skeleton of all 49 routes (docs/design/IA.md). Screens: lib/features/<feature>/presentation/.
 // Tabs: Trang chủ · Lịch đấu · Khám phá · CLB · Cá nhân (StatefulShellRoute keeps each tab's stack).
 // Pushed full-screen routes (forms, immersive, details without bottom nav) use the root navigator.
 import 'package:material_ui/material_ui.dart';
@@ -10,8 +10,11 @@ import '../../features/admin/presentation/audit_detail_screen.dart';
 import '../../features/admin/presentation/member_access_screen.dart';
 import '../../features/admin/presentation/security_log_screen.dart';
 import '../../features/auth/data/auth_providers.dart';
+import '../../features/auth/data/login_methods.dart';
+import '../../features/auth/presentation/forgot_password_screen.dart';
 import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/otp_screen.dart';
+import '../../features/auth/presentation/set_password_screen.dart';
 import '../../features/auth/biometric/unlock_screen.dart';
 import '../../features/auth/presentation/sign_in_methods_screen.dart';
 import '../../features/billing/presentation/paywall_screen.dart';
@@ -60,27 +63,34 @@ final rootNavigatorKey = GlobalKey<NavigatorState>();
 /// screens are still mock-backed and are previewed by URL without an account.
 const _requireAuth = bool.fromEnvironment('REQUIRE_AUTH');
 
-const _publicPrefixes = ['/splash', '/login', '/register', '/s/', '/c/'];
+const _publicPrefixes = ['/splash', '/login', '/register', '/forgot-password', '/s/', '/c/'];
+
+/// Sign-up step 2 (set the password): needs the session the email code just created.
+const setPasswordRoute = '/register/password';
 
 /// Reachable while signed in but before onboarding step 2 is saved (BR-01-15, BR-01-21: invite links
 /// stay reachable so the deep link can resume after step 2).
-const _onboardingAllowed = ['/onboarding/', '/s/', '/c/', '/scan', '/new/club', '/discover/clubs'];
+const _onboardingAllowed = ['/onboarding/', '/s/', '/c/', '/scan', '/new/club', '/discover/clubs', setPasswordRoute];
 
-/// Pure redirect rule (unit-tested).
-String? authRedirect(AuthStatus status, String path, {bool requireAuth = _requireAuth, bool needsOnboarding = false}) {
+/// Pure redirect rule (unit-tested). [needsPassword]: fresh email sign-up without a password yet
+/// (see [AuthState.needsPassword]) → held on /register/password.
+String? authRedirect(AuthStatus status, String path, {bool requireAuth = _requireAuth, bool needsOnboarding = false, bool needsPassword = false}) {
   if (status == AuthStatus.unknown) return null; // session restore in flight
   // Biometric lock (UC-01-09): only the lock screen and the other sign-in methods are reachable.
-  if (status == AuthStatus.locked) return path == '/unlock' || path == '/login' || path.startsWith('/login/') ? null : '/unlock';
+  if (status == AuthStatus.locked) {
+    return path == '/unlock' || path == '/login' || path.startsWith('/login/') || path == '/forgot-password' ? null : '/unlock';
+  }
   final isPublic = _publicPrefixes.any(path.startsWith);
   if (status == AuthStatus.signedIn) {
-    final onAuthPage = path == '/login' || path.startsWith('/login/') || path == '/register' || path == '/splash' || path == '/unlock';
-    if (needsOnboarding) {
-      if (path == '/login/otp') return null; // the OTP screen plays its success overlay, then navigates
-      return _onboardingAllowed.any(path.startsWith) ? null : '/onboarding/profile';
-    }
-    return onAuthPage && path != '/login/otp' && path != '/splash' ? '/home' : null;
+    final onAuthPage =
+        path == '/login' || path.startsWith('/login/') || path == '/register' || path == '/forgot-password' || path == '/splash' || path == '/unlock';
+    if (path == '/login/otp') return null; // the OTP screen plays its success overlay, then navigates
+    if (needsPassword) return path == setPasswordRoute ? null : setPasswordRoute;
+    if (needsOnboarding) return _onboardingAllowed.any(path.startsWith) ? null : '/onboarding/profile';
+    return onAuthPage && path != '/splash' ? '/home' : null;
   }
   if (path == '/unlock') return '/login';
+  if (path == setPasswordRoute) return '/register'; // no session (deep link / reload): start the sign-up again
   return (requireAuth && !isPublic) ? '/login' : null;
 }
 
@@ -95,7 +105,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     refreshListenable: authChanges,
     redirect: (context, state) {
       final auth = ref.read(authControllerProvider);
-      return authRedirect(auth.status, state.uri.path, needsOnboarding: auth.needsOnboarding);
+      final password = ref.read(loginMethodsProvider).password;
+      return authRedirect(auth.status, state.uri.path, needsOnboarding: auth.needsOnboarding, needsPassword: password && auth.needsPassword);
     },
     routes: [
       StatefulShellRoute.indexedStack(
@@ -152,6 +163,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(parentNavigatorKey: rootNavigatorKey, path: '/splash', builder: (c, s) => const SplashScreen()),
       GoRoute(parentNavigatorKey: rootNavigatorKey, path: '/login', builder: (c, s) => const LoginScreen()),
       GoRoute(parentNavigatorKey: rootNavigatorKey, path: '/register', builder: (c, s) => const LoginScreen(register: true)),
+      GoRoute(parentNavigatorKey: rootNavigatorKey, path: setPasswordRoute, builder: (c, s) => const SetPasswordScreen()),
+      GoRoute(
+        parentNavigatorKey: rootNavigatorKey,
+        path: '/forgot-password',
+        builder: (c, s) => ForgotPasswordScreen(initialEmail: s.extra is String ? s.extra as String : null),
+      ),
       GoRoute(parentNavigatorKey: rootNavigatorKey, path: '/login/otp', builder: (c, s) => const OtpScreen()),
       GoRoute(parentNavigatorKey: rootNavigatorKey, path: '/unlock', builder: (c, s) => const UnlockScreen()),
       GoRoute(parentNavigatorKey: rootNavigatorKey, path: '/onboarding/profile', builder: (c, s) => const ProfileSetupScreen()),

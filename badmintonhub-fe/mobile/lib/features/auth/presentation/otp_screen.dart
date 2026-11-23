@@ -2,6 +2,8 @@
 // Custom numeric keypad (+ paste), OtpBoxes, ring countdown (resend_after_s), resend via SMS/Zalo.
 // Real API: the challenge comes from /login (route extra). Verified → tokens saved → overlay →
 // /onboarding/profile (new user) or /home. Errors (wrong/expired/locked/rate limit) shown in Vietnamese.
+// Sign-ups (`?flow=register`, or a brand-new account from the email-code login) without a password go to
+// /register/password first (LOGIN_METHODS has `password`; see AuthController.needsPasswordSetup).
 // The demo chip only appears when the backend echoes `debug_code` (development).
 // Email mode (UC-01-08 phase 4, challenge.channel == 'email'): masked email, 5:00 expiry from `expires_at`,
 // resend after `resend_after_s`, "Đổi email", "Mở hộp thư", spam hint after 30 s, and GET /status every
@@ -21,6 +23,7 @@ import '../../onboarding/presentation/widgets/onboarding_widgets.dart';
 import '../data/auth_api.dart';
 import '../data/auth_models.dart';
 import '../data/auth_providers.dart';
+import '../data/login_methods.dart';
 import 'widgets/auth_errors.dart';
 import 'widgets/mail_app_launcher.dart';
 import 'widgets/otp_boxes.dart';
@@ -240,9 +243,15 @@ class _OtpScreenState extends ConsumerState<OtpScreen> with SingleTickerProvider
       final note = _register && !res.isNewUser
           ? context.l10n.authExistingAccountSignedIn
           : (!_register && res.isNewUser && _isEmail ? context.l10n.authNewAccountCreated : null);
+      final setPassword = AuthController.needsPasswordSetup(
+        res,
+        register: _register,
+        passwordEnabled: ref.read(loginMethodsProvider).password,
+        emailCode: _isEmail && !ch.isLink,
+      );
       _later(1500, () {
         if (note != null) showRallyToast(context, note, icon: Symbols.info_rounded);
-        context.go(AuthController.landingFor(res));
+        context.go(setPassword ? '/register/password' : AuthController.landingFor(res));
       });
     } catch (e) {
       if (!mounted) return;

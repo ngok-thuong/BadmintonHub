@@ -3,6 +3,9 @@
 // email (OTP purpose `link_email` → POST /me/identities {provider:"email", challenge_id, code}) and phone
 // (only when LOGIN_METHODS has `phone`); unlink → step-up `identity.unlink` → DELETE /me/identities/{id}.
 // LAST_IDENTITY / IDENTITY_IN_USE show as an inline banner. Not in the prototype yet (F01 §11 Q5).
+// "Mật khẩu" row (LOGIN_METHODS has `password`): "Đặt mật khẩu" when the account has none, else "Đổi mật
+// khẩu" (current password required) → sheet → POST /me/password; STEP_UP_REQUIRED → step-up sheet → retry
+// with `step_up_token`. Changing it signs out the other devices (server side).
 import 'dart:async';
 
 import 'package:flutter/services.dart';
@@ -21,6 +24,7 @@ import '../data/login_methods.dart';
 import '../data/phone.dart';
 import 'widgets/auth_error_banner.dart';
 import 'widgets/auth_errors.dart';
+import 'widgets/password_fields.dart';
 
 String providerLabel(BuildContext context, String provider) => switch (provider) {
   'email' => context.l10n.signInMethodsProviderEmail,
@@ -115,6 +119,21 @@ class _SignInMethodsScreenState extends ConsumerState<SignInMethodsScreen> {
     }
   }
 
+  Future<void> _editPassword(bool hasPassword) async {
+    if (_busy != null) return;
+    final l = context.l10n;
+    setState(() => _error = null);
+    final ok = await showRallySheet<bool>(
+      context,
+      title: hasPassword ? l.signInMethodsChangePassword : l.signInMethodsSetPassword,
+      subtitle: hasPassword ? l.changePasswordSubtitle : l.setPasswordSheetSubtitle,
+      child: PasswordChangePanel(hasPassword: hasPassword),
+    );
+    if (ok != true || !mounted) return;
+    HapticFeedback.lightImpact();
+    _toast(hasPassword ? l.changePasswordDone : l.setPasswordSaved, Symbols.lock_rounded);
+  }
+
   Future<void> _unlink(AuthIdentity id) async {
     final l = context.l10n;
     final label = providerLabel(context, id.provider);
@@ -185,6 +204,7 @@ class _SignInMethodsScreenState extends ConsumerState<SignInMethodsScreen> {
       );
     }
     final items = _items;
+    final hasPassword = auth.user?.hasPassword ?? false;
     final sections = <Widget>[
       if (_error != null) AuthErrorBanner(_error!),
       if (items == null && (_loadFailed && !_loading))
@@ -240,6 +260,22 @@ class _SignInMethodsScreenState extends ConsumerState<SignInMethodsScreen> {
               ),
           ]),
       ],
+      if (ref.watch(loginMethodsProvider).password)
+        _group(l.signInMethodsPasswordSection, [
+          _MethodRow(
+            key: const Key('password_row'),
+            provider: 'password',
+            title: l.signInMethodsPasswordTitle,
+            subtitle: hasPassword ? l.signInMethodsPasswordOn : l.signInMethodsPasswordOff,
+            trailing: RallyButton(
+              key: const Key('password_edit'),
+              label: hasPassword ? l.signInMethodsChangePassword : l.signInMethodsSetPassword,
+              size: ButtonSize.sm,
+              variant: hasPassword ? ButtonVariant.ghost : ButtonVariant.outline,
+              onPressed: _busy == null ? () => _editPassword(hasPassword) : null,
+            ),
+          ),
+        ]),
       RallyCard(
         tone: CardTone.soft,
         color: AppColors.court50,
@@ -312,7 +348,12 @@ class _ProviderTile extends StatelessWidget {
       _ => null,
     };
     if (logo == null) {
-      return IconTile(icon: provider == 'phone' ? Symbols.smartphone_rounded : Symbols.mail_rounded, bg: AppColors.court100, fg: AppColors.court600, size: 36);
+      final icon = switch (provider) {
+        'phone' => Symbols.smartphone_rounded,
+        'password' => Symbols.password_rounded,
+        _ => Symbols.mail_rounded,
+      };
+      return IconTile(icon: icon, bg: AppColors.court100, fg: AppColors.court600, size: 36);
     }
     return Container(
       width: 36,
@@ -567,6 +608,111 @@ class _LinkOtpPanelState extends ConsumerState<LinkOtpPanel> {
         const SizedBox(height: 8),
         RallyButton(label: l.commonCancel, variant: ButtonVariant.ghost, expand: true, onPressed: () => Navigator.of(context).pop()),
       ],
+    );
+  }
+}
+
+/// Sheet body: (current password when the account has one) + new + confirm → POST /me/password.
+/// STEP_UP_REQUIRED opens the step-up sheet and retries once with the token. Pops `true` when saved.
+class PasswordChangePanel extends ConsumerStatefulWidget {
+  const PasswordChangePanel({super.key, required this.hasPassword});
+  final bool hasPassword;
+  @override
+  ConsumerState<PasswordChangePanel> createState() => _PasswordChangePanelState();
+}
+
+class _PasswordChangePanelState extends ConsumerState<PasswordChangePanel> {
+  final _current = TextEditingController();
+  final _password = TextEditingController();
+  final _confirm = TextEditingController();
+  bool _busy = false;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    for (final c in [_current, _password, _confirm]) {
+      c.addListener(_changed);
+    }
+  }
+
+  void _changed() {
+    if (mounted) setState(() => _error = null);
+  }
+
+  @override
+  void dispose() {
+    _current.dispose();
+    _password.dispose();
+    _confirm.dispose();
+    super.dispose();
+  }
+
+  bool get _ready => (!widget.hasPassword || _current.text.isNotEmpty) && NewPasswordFields.valid(_password.text, _confirm.text) && !_busy;
+
+  Future<void> _save() async {
+    if (!_ready) return;
+    final ctrl = ref.read(authControllerProvider.notifier);
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final done = await runWithStepUp<bool>(
+        context,
+        purpose: 'password.change',
+        subtitle: context.l10n.passwordStepUp,
+        action: (token) async {
+          await ctrl.setPassword(_password.text, currentPassword: widget.hasPassword ? _current.text : null, stepUpToken: token);
+          return true;
+        },
+      );
+      if (!mounted || done != true) return;
+      TextInput.finishAutofillContext();
+      Navigator.of(context).pop(true);
+    } catch (e) {
+      if (!mounted) return;
+      HapticFeedback.heavyImpact();
+      setState(() => _error = authErrorText(context, toApiException(e)));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return AutofillGroup(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (widget.hasPassword) ...[
+            PasswordField(
+              fieldKey: const Key('password_current'),
+              controller: _current,
+              label: l.passwordCurrentLabel,
+              hint: l.passwordCurrentHint,
+              enabled: !_busy,
+              error: _error != null && _error == l.authErrInvalidPassword,
+              textInputAction: TextInputAction.next,
+            ),
+            const SizedBox(height: 14),
+          ],
+          NewPasswordFields(password: _password, confirm: _confirm, enabled: !_busy, keyPrefix: 'password_new', onSubmitted: _save),
+          if (_error != null) ...[const SizedBox(height: 12), AuthErrorBanner(_error!)],
+          const SizedBox(height: 16),
+          RallyButton(
+            key: const Key('password_save'),
+            label: widget.hasPassword ? l.signInMethodsChangePassword : l.setPasswordSubmit,
+            icon: Symbols.lock_rounded,
+            expand: true,
+            loading: _busy,
+            onPressed: _ready ? _save : null,
+          ),
+          const SizedBox(height: 8),
+          RallyButton(label: l.commonCancel, variant: ButtonVariant.ghost, expand: true, onPressed: _busy ? null : () => Navigator.of(context).pop()),
+        ],
+      ),
     );
   }
 }

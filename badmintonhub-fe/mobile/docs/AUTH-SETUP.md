@@ -1,7 +1,15 @@
 # Cấu hình đăng nhập Google và Facebook (app mobile)
 
-App chỉ có 3 cách đăng nhập: **số điện thoại + OTP**, **Google**, **Facebook** (quyết định sản phẩm 23/11/2026; đã bỏ Sign in with Apple và email/mật khẩu).
-OTP không cần cấu hình gì ở app. Tài liệu này hướng dẫn tạo app Facebook, OAuth client Google và nơi đặt từng giá trị.
+Cách đăng nhập do `--dart-define=LOGIN_METHODS` quyết định (mặc định `email,password,google,facebook`):
+
+| Giá trị | Cách đăng nhập |
+|---|---|
+| `password` | **Email + mật khẩu** (mặc định ở `/login`). Đăng ký xác thực email bằng mã OTP rồi đặt mật khẩu (`/register/password`); "Quên mật khẩu?" → `/forgot-password` |
+| `email` | **Mã 6 số qua email** (không mật khẩu): nút "Đăng nhập bằng mã email" trên `/login`, và là bước 1 của đăng ký. Thiếu `password` thì `/login` chỉ có form này |
+| `google` · `facebook` | Đăng nhập bằng Google / Facebook (cấu hình bên dưới) |
+| `phone` | Số điện thoại + OTP (tắt mặc định) |
+
+Không có Sign in with Apple. Email, mật khẩu và OTP không cần cấu hình gì ở app (backend gửi mail). Tài liệu này hướng dẫn tạo app Facebook, OAuth client Google và nơi đặt từng giá trị.
 
 > **Không commit secret.** Các file thật đều bị gitignore: `android/secrets.properties`, `ios/Flutter/Secrets.xcconfig`, `android/app/google-services.json`, `GoogleService-Info.plist`. Repo chỉ chứa file mẫu `*.example`. Thiếu các file này thì app vẫn build được (dùng giá trị giả), chỉ có nút Google/Facebook báo lỗi khi bấm.
 
