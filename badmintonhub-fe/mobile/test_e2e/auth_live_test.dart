@@ -4,7 +4,7 @@
 //   flutter test test_e2e --dart-define=API_BASE_URL=http://127.0.0.1:8096/api/v1
 //
 // The server must run in development with OTP_DEBUG_ECHO=true (codes come back as debug_code)
-// and LOGIN_METHODS=email,google,facebook. See docs/backend/E2E.md.
+// and LOGIN_METHODS=email,password,google,facebook. See docs/backend/E2E.md.
 import 'dart:math';
 
 import 'package:badminton_hub/core/network/device_info.dart';
@@ -109,6 +109,60 @@ void main() {
     await c2.read(authControllerProvider.notifier).signOut();
     expect(c2.read(authControllerProvider).status, AuthStatus.signedOut);
     expect(await storage.readTokens(), isNull);
+  });
+
+  test('password: sign-up OTP → set password → sign out → password sign-in → forgot → reset', () async {
+    final storage = MemoryTokenStorage();
+    final c = _app(storage);
+    addTearDown(c.dispose);
+    await _settled(c);
+    final ctl = c.read(authControllerProvider.notifier);
+    final email = _email('pw');
+    final r = await _login(c, email);
+    expect(r.isNewUser, isTrue);
+    expect(r.user.hasPassword, isFalse);
+
+    // Weak password is refused with a reason; a good one is accepted on the fresh session.
+    await expectLater(
+      ctl.setPassword('12345678'),
+      throwsA(isA<ApiException>().having((e) => (e.code, e.details['reason']), 'weak', ('WEAK_PASSWORD', 'common'))),
+    );
+    await ctl.setPassword('Cau long toi thu 5!');
+    await ctl.signOut();
+    expect(c.read(authControllerProvider).status, AuthStatus.signedOut);
+
+    // Wrong password: generic error; right password: signed in without any code.
+    await expectLater(ctl.signInWithPassword(email, 'sai mat khau 123'), throwsA(isA<ApiException>().having((e) => e.code, 'code', 'INVALID_CREDENTIALS')));
+    final li = await ctl.signInWithPassword(email, 'Cau long toi thu 5!');
+    expect(li.isNewUser, isFalse);
+    expect(li.user.hasPassword, isTrue);
+    expect(c.read(authControllerProvider).status, AuthStatus.signedIn);
+    final oldRefresh = (await storage.readTokens())!.refreshToken;
+
+    // Forgot password from another device: code by email → new password → every session revoked.
+    final other = _app(MemoryTokenStorage());
+    addTearDown(other.dispose);
+    await _settled(other);
+    final octl = other.read(authControllerProvider.notifier);
+    final ch = await octl.requestPasswordReset(email);
+    expect(ch.debugCode, isNotNull);
+    final rr = await octl.resetPassword(ch, ch.debugCode!, 'Mat khau moi cua toi 2026');
+    expect(other.read(authControllerProvider).status, AuthStatus.signedIn);
+    expect(rr.user.email, email);
+
+    // The first device's refresh token no longer works; the old password neither; the new one does.
+    final third = _app(MemoryTokenStorage());
+    addTearDown(third.dispose);
+    await _settled(third);
+    final tctl = third.read(authControllerProvider.notifier);
+    await expectLater(tctl.signInWithPassword(email, 'Cau long toi thu 5!'), throwsA(isA<ApiException>()));
+    await tctl.signInWithPassword(email, 'Mat khau moi cua toi 2026');
+    final staleStorage = MemoryTokenStorage();
+    await staleStorage.saveTokens(AuthTokens(accessToken: 'x', refreshToken: oldRefresh));
+    final stale = _app(staleStorage);
+    addTearDown(stale.dispose);
+    await _settled(stale);
+    expect(stale.read(authControllerProvider).status, AuthStatus.signedOut);
   });
 
   test('wrong code surfaces the server error, right code still works', () async {
