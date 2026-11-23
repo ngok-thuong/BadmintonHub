@@ -26,6 +26,8 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<!-- Google / Facebook sign-in: values are build settings from Flutter/Auth.xcconfig, overridden by the
 	     gitignored Flutter/Secrets.xcconfig (docs/AUTH-SETUP.md). -->
+	<key>NSFaceIDUsageDescription</key>
+	<string>SmashClub dùng Face ID để mở khoá phiên đăng nhập trên máy này. Dữ liệu khuôn mặt không rời khỏi máy.</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>

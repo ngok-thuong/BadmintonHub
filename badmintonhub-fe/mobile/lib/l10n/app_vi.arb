@@ -6988,5 +6988,71 @@
     }
   },
   "stepUpAddMethod": "Thêm phương thức đăng nhập",
-  "signInMethodsGoLogin": "Đăng nhập"
+  "signInMethodsGoLogin": "Đăng nhập",
+  "bioKindFace": "Face ID / khuôn mặt",
+  "bioKindFingerprint": "vân tay",
+  "bioKindGeneric": "sinh trắc học",
+  "bioUnlockWith": "Mở khoá bằng {method}",
+  "@bioUnlockWith": {
+    "placeholders": {
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "bioPromptReason": "Xác nhận để mở khoá SmashClub",
+  "bioPromptEnableReason": "Xác nhận để bật mở khoá nhanh cho SmashClub",
+  "bioPromptTitle": "Mở khoá SmashClub",
+  "bioLockKicker": "PHIÊN ĐANG KHOÁ",
+  "bioLockTitle": "Mở khoá để tiếp tục",
+  "bioLockBody": "Phiên của {name} được khoá trên máy này. Mở khoá bằng {method} hoặc đăng nhập lại.",
+  "@bioLockBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "bioLockBodyNoBio": "Phiên của {name} được khoá trên máy này. Sinh trắc học hiện không dùng được, hãy đăng nhập bằng Email OTP.",
+  "@bioLockBodyNoBio": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "bioUseEmailOtp": "Dùng Email OTP",
+  "bioOtherMethods": "Cách đăng nhập khác",
+  "bioFailed": "Chưa nhận ra. Thử lại hoặc dùng Email OTP.",
+  "bioTempLockout": "Thử sai quá nhiều lần. Đợi một lát rồi thử lại, hoặc dùng Email OTP.",
+  "bioPermLockout": "Sinh trắc học đang bị khoá trên máy. Mở khoá máy bằng mật mã để bật lại, tạm thời hãy dùng Email OTP.",
+  "bioUnavailable": "Sinh trắc học hiện không dùng được trên máy. Hãy đăng nhập bằng Email OTP.",
+  "bioSessionExpired": "Phiên đã hết hạn, đăng nhập lại",
+  "bioNetwork": "Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.",
+  "bioError": "Không mở được sinh trắc học. Thử lại hoặc dùng Email OTP.",
+  "settingsSecurity": "Bảo mật",
+  "bioToggleSub": "Mở app không cần nhập mã. Dữ liệu sinh trắc học không rời khỏi máy.",
+  "bioUnsupported": "Thiết bị này không hỗ trợ mở khoá bằng sinh trắc học.",
+  "bioNotEnrolled": "Chưa cài vân tay hay khuôn mặt. Vào Cài đặt của máy để thêm, rồi quay lại đây.",
+  "bioWeakOnly": "Cảm biến của máy chưa đủ an toàn để mở khoá phiên (cần sinh trắc học loại mạnh).",
+  "bioEnabledToast": "Đã bật mở khoá bằng {method}",
+  "@bioEnabledToast": {
+    "placeholders": {
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "bioDisabledToast": "Đã tắt mở khoá bằng {method}",
+  "@bioDisabledToast": {
+    "placeholders": {
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "bioEnableFailed": "Chưa bật được mở khoá nhanh. Thử lại sau."
 }

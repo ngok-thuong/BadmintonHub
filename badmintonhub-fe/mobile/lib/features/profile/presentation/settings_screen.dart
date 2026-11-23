@@ -9,6 +9,7 @@ import '../../../core/ui/ui.dart';
 import '../data/profile_mock.dart';
 import '../../auth/data/auth_api.dart' show toApiException;
 import '../../auth/data/auth_models.dart';
+import '../../auth/biometric/biometric_toggle.dart';
 import '../../auth/data/auth_providers.dart';
 import '../../auth/presentation/widgets/auth_errors.dart';
 import '../../../l10n/l10n.dart';
@@ -329,6 +330,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ),
         ),
       ]),
+      if (ref.watch(authControllerProvider.select((s) => s.status)) == AuthStatus.signedIn) _group(l.settingsSecurity, [const BiometricToggleRow()]),
       _group(l.settingsAccount, color: AppColors.coral600, [
         SettingRow(
           key: const Key('settings_sign_in_methods'),

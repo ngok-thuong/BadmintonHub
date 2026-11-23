@@ -5,6 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/device_info.dart';
 import '../../../core/network/dio_client.dart';
+import '../biometric/biometric_auth_service.dart';
+import '../biometric/biometric_capability.dart';
+import '../biometric/biometric_providers.dart';
 import 'auth_api.dart';
 import 'auth_models.dart';
 import 'client_attestation.dart';
@@ -60,7 +63,8 @@ final authApiProvider = Provider<AuthApi>((ref) {
   return api;
 });
 
-enum AuthStatus { unknown, signedOut, signedIn }
+/// `locked`: a stored session exists but biometric unlock is on for that user → /unlock (UC-01-09).
+enum AuthStatus { unknown, signedOut, locked, signedIn }
 
 class AuthState {
   const AuthState(this.status, [this.user]);
@@ -78,7 +82,12 @@ class AuthController extends Notifier<AuthState> {
   AuthState build() {
     final session = ref.read(sessionManagerProvider);
     ref.read(authApiProvider); // wires session.refreshCall
-    _sub = session.onSessionExpired.listen((_) => state = const AuthState(AuthStatus.signedOut));
+    session.onTokens = (t, u) => _bio.syncRotation(t, u);
+    _sub = session.onSessionExpired.listen((_) async {
+      final uid = state.user?.id;
+      if (uid != null) await _bio.disable(uid).catchError((_) {});
+      state = const AuthState(AuthStatus.signedOut);
+    });
     ref.onDispose(() => _sub?.cancel());
     unawaited(_restore());
     return const AuthState(AuthStatus.unknown);
@@ -86,31 +95,52 @@ class AuthController extends Notifier<AuthState> {
 
   SessionManager get _session => ref.read(sessionManagerProvider);
   AuthApi get _api => ref.read(authApiProvider);
+  BiometricAuthService get _bio => ref.read(biometricServiceProvider);
 
   Future<void> _restore() async {
+    // Read everything up front: the provider can be disposed while restore is still awaiting platform calls.
+    final session = _session, bio = _bio, api = _api;
+    void emit(AuthState s) {
+      if (ref.mounted) state = s;
+    }
+
     AuthTokens? tokens;
     try {
-      tokens = await _session.load();
+      tokens = await session.load();
     } catch (_) {
       tokens = null; // secure storage unavailable (e.g. blocked in a private tab) -> behave as signed out
     }
     if (tokens == null) {
-      state = const AuthState(AuthStatus.signedOut);
+      emit(const AuthState(AuthStatus.signedOut));
       return;
     }
-    final cached = await _session.storage.readUser().catchError((_) => null);
-    if (cached != null) state = AuthState(AuthStatus.signedIn, cached);
+    final cached = await session.storage.readUser().catchError((_) => null);
+    await bio.init().catchError((_) {});
+    final locked = cached != null && await bio.isEnabled(cached.id).catchError((_) => false);
+    if (locked) {
+      // Never enter with the stored tokens: the lock screen unlocks the vaulted refresh token (UC-01-09).
+      session.forget();
+      emit(AuthState(AuthStatus.locked, cached));
+      return;
+    }
+    if (tokens.refreshToken == vaultedRefreshMarker) {
+      // The vault held the refresh token but biometric is off now (reinstall wipe, failed sync): sign in again.
+      await session.clear();
+      emit(const AuthState(AuthStatus.signedOut));
+      return;
+    }
+    if (cached != null) emit(AuthState(AuthStatus.signedIn, cached));
     try {
-      final user = await _api.account(); // interceptor refreshes the access token if needed
-      await _session.storage.save(_session.tokens!, user);
-      state = AuthState(AuthStatus.signedIn, user);
+      final user = await api.account(); // interceptor refreshes the access token if needed
+      await session.persist(session.tokens!, user);
+      emit(AuthState(AuthStatus.signedIn, user));
     } on ApiException catch (e) {
       // Offline at launch keeps the cached session; a real rejection signs out.
       if (e.status == 401 || e.status == 403) {
-        await _session.clear();
-        state = const AuthState(AuthStatus.signedOut);
+        await session.clear();
+        emit(const AuthState(AuthStatus.signedOut));
       } else if (cached == null) {
-        state = const AuthState(AuthStatus.signedOut);
+        emit(const AuthState(AuthStatus.signedOut));
       }
     }
   }
@@ -192,12 +222,56 @@ class AuthController extends Notifier<AuthState> {
     final next = u.copyWith(onboardingStep: 'done', fullName: fullName);
     state = AuthState(AuthStatus.signedIn, next);
     final t = _session.tokens;
-    if (t != null) await _session.storage.save(t, next).catchError((_) {});
+    if (t != null) await _session.persist(t, next).catchError((_) {});
   }
 
   Future<void> _signedOut() async {
+    final uid = state.user?.id;
+    if (uid != null) await _bio.disable(uid).catchError((_) {});
     await _session.clear();
     state = const AuthState(AuthStatus.signedOut);
+  }
+
+  // ------------------------------------------------------------- biometric (UC-01-09)
+  /// Lock screen: prompt → vault → POST /auth/refresh. `expired` already wiped the vault; this signs out.
+  Future<UnlockResult> unlockWithBiometric(BiometricPromptTexts texts) async {
+    final user = state.user;
+    if (state.status != AuthStatus.locked || user == null) return const UnlockResult(UnlockOutcome.error);
+    final r = await _bio.unlock(user.id, texts);
+    switch (r.outcome) {
+      case UnlockOutcome.success:
+        await _finish(r.auth!);
+      case UnlockOutcome.expired:
+        await _session.clear();
+        state = const AuthState(AuthStatus.signedOut);
+      default:
+        break;
+    }
+    return r;
+  }
+
+  Future<bool> biometricEnabled() async {
+    final uid = state.user?.id;
+    return uid != null && await _bio.isEnabled(uid).catchError((_) => false);
+  }
+
+  /// Settings toggle on: one successful prompt, then the refresh token moves into the vault.
+  Future<BiometricPromptResult> enableBiometric(BiometricPromptTexts texts) async {
+    final user = state.user;
+    final tokens = _session.tokens;
+    if (state.status != AuthStatus.signedIn || user == null || tokens == null) return BiometricPromptResult.error;
+    final r = await _bio.enable(user, tokens, texts);
+    if (r == BiometricPromptResult.success) await _session.persist(tokens, user);
+    return r;
+  }
+
+  /// Settings toggle off: flag + vault gone, plain storage gets the full token pair back.
+  Future<void> disableBiometric() async {
+    final user = state.user;
+    if (user == null) return;
+    await _bio.disable(user.id);
+    final tokens = _session.tokens;
+    if (tokens != null) await _session.persist(tokens, user);
   }
 
   Future<void> signOut() async {

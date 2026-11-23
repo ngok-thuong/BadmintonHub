@@ -9009,4 +9009,98 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get signInMethodsGoLogin => 'Đăng nhập';
+
+  @override
+  String get bioKindFace => 'Face ID / khuôn mặt';
+
+  @override
+  String get bioKindFingerprint => 'vân tay';
+
+  @override
+  String get bioKindGeneric => 'sinh trắc học';
+
+  @override
+  String bioUnlockWith(String method) {
+    return 'Mở khoá bằng $method';
+  }
+
+  @override
+  String get bioPromptReason => 'Xác nhận để mở khoá SmashClub';
+
+  @override
+  String get bioPromptEnableReason => 'Xác nhận để bật mở khoá nhanh cho SmashClub';
+
+  @override
+  String get bioPromptTitle => 'Mở khoá SmashClub';
+
+  @override
+  String get bioLockKicker => 'PHIÊN ĐANG KHOÁ';
+
+  @override
+  String get bioLockTitle => 'Mở khoá để tiếp tục';
+
+  @override
+  String bioLockBody(String name, String method) {
+    return 'Phiên của $name được khoá trên máy này. Mở khoá bằng $method hoặc đăng nhập lại.';
+  }
+
+  @override
+  String bioLockBodyNoBio(String name) {
+    return 'Phiên của $name được khoá trên máy này. Sinh trắc học hiện không dùng được, hãy đăng nhập bằng Email OTP.';
+  }
+
+  @override
+  String get bioUseEmailOtp => 'Dùng Email OTP';
+
+  @override
+  String get bioOtherMethods => 'Cách đăng nhập khác';
+
+  @override
+  String get bioFailed => 'Chưa nhận ra. Thử lại hoặc dùng Email OTP.';
+
+  @override
+  String get bioTempLockout => 'Thử sai quá nhiều lần. Đợi một lát rồi thử lại, hoặc dùng Email OTP.';
+
+  @override
+  String get bioPermLockout => 'Sinh trắc học đang bị khoá trên máy. Mở khoá máy bằng mật mã để bật lại, tạm thời hãy dùng Email OTP.';
+
+  @override
+  String get bioUnavailable => 'Sinh trắc học hiện không dùng được trên máy. Hãy đăng nhập bằng Email OTP.';
+
+  @override
+  String get bioSessionExpired => 'Phiên đã hết hạn, đăng nhập lại';
+
+  @override
+  String get bioNetwork => 'Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.';
+
+  @override
+  String get bioError => 'Không mở được sinh trắc học. Thử lại hoặc dùng Email OTP.';
+
+  @override
+  String get settingsSecurity => 'Bảo mật';
+
+  @override
+  String get bioToggleSub => 'Mở app không cần nhập mã. Dữ liệu sinh trắc học không rời khỏi máy.';
+
+  @override
+  String get bioUnsupported => 'Thiết bị này không hỗ trợ mở khoá bằng sinh trắc học.';
+
+  @override
+  String get bioNotEnrolled => 'Chưa cài vân tay hay khuôn mặt. Vào Cài đặt của máy để thêm, rồi quay lại đây.';
+
+  @override
+  String get bioWeakOnly => 'Cảm biến của máy chưa đủ an toàn để mở khoá phiên (cần sinh trắc học loại mạnh).';
+
+  @override
+  String bioEnabledToast(String method) {
+    return 'Đã bật mở khoá bằng $method';
+  }
+
+  @override
+  String bioDisabledToast(String method) {
+    return 'Đã tắt mở khoá bằng $method';
+  }
+
+  @override
+  String get bioEnableFailed => 'Chưa bật được mở khoá nhanh. Thử lại sau.';
 }

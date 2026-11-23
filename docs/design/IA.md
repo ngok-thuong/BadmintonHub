@@ -56,6 +56,7 @@
 
 | `pages/auth/login.html` | *(immersive)* | Đăng nhập (mobile): email + mã OTP (mặc định), Google, Facebook; ô SĐT chỉ khi `LOGIN_METHODS` có `phone` | `/login` |
 | `pages/auth/otp.html` | — | Nhập mã OTP (dùng chung email / SĐT; `?email=` hoặc `?phone=`) | `/login/otp` |
+| *(chưa có prototype)* | *(immersive)* | Màn khoá sinh trắc học (F01 UC-01-09): nửa trên tối như Đăng nhập, nút Face ID / vân tay + "Dùng Email OTP" | `/unlock` |
 | `pages/onboarding/profile-setup.html` | — | Onboarding 2/3 – Hồ sơ chơi cầu | `/onboarding/profile` |
 | `pages/onboarding/join-club.html` | — | Onboarding 3/3 – Tham gia CLB | `/onboarding/club` |
 | `pages/system/notifications.html` | (từ chuông header) | Thông báo | `/notifications` |
@@ -84,6 +85,7 @@ J10 Mời vào buổi session-create/detail ─▶ session-invite (QR) ┄quét�
 J11 Mời vào CLB   clubs ─▶ club-create ─▶ club-invite (QR) ┄quét┄▶ club-join ─▶ clubs
 J12 Tự tìm CLB    clubs ─▶ club-discover ─▶ club-join
 J0 Khởi động    splash ─▶ login (email) ─Nhận mã qua email─▶ otp ─▶ onboarding-profile ─▶ onboarding-club ─▶ home │ login ─Google/Facebook─▶ home
+                 (đã bật sinh trắc học) splash ─▶ unlock ─Face ID / vân tay─▶ home │ unlock ─Dùng Email OTP─▶ login
 J13 Tài khoản    profile ─▶ settings ─▶ profile-edit │ settings ─Đăng xuất─▶ login │ settings ─Xoá TK─▶ (sheet) ─▶ splash
                  settings ─Phương thức đăng nhập─▶ sign-in-methods ─Liên kết email─▶ (sheet mã OTP) │ ─Gỡ─▶ (step-up, mã qua SMS hoặc email)
 J14 Nâng cấp     club / members (24/20) ─▶ paywall ─Dùng thử─▶ club

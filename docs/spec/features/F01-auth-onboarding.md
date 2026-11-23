@@ -1,6 +1,6 @@
 # F01 · Xác thực & Onboarding
 
-> **Ưu tiên:** P0 (UC-01-01 … UC-01-06), P1 (UC-01-07).
+> **Ưu tiên:** P0 (UC-01-01 … UC-01-06, UC-01-08), P1 (UC-01-07, UC-01-09).
 > Liên kết: [README](../README.md) · [USE-CASES §F01](../USE-CASES.md#f01--xác-thực--onboarding) · [ERD §2](../ERD.md#2-danh-tính--hồ-sơ) · [IA](../../design/IA.md) · [CANON](../../design/CANON.md#đăng-nhập-onboarding-và-tài-khoản)
 > Phiên bản 1.0 · 19/11/2026 · Bản nháp để review.
 
@@ -328,6 +328,43 @@ Quyền ở module này là **quyền cấp tài khoản** (chủ thể là chí
 
 - **Quy tắc:** BR-01-31 … BR-01-37. **Màn hình:** `auth/login` (ô email), `auth/otp` (dùng chung với SĐT). **API:** `POST /auth/otp/request`, `POST /auth/otp/resend`, `GET /auth/otp/{id}/status`, `POST /auth/otp/verify`, `POST /webhooks/email/{provider}`.
 
+### UC-01-09 · Đăng nhập sinh trắc học (Face ID / vân tay) — P1 (23/11/2026, chỉ app)
+> Mở app bằng Face ID / Touch ID / vân tay thay vì nhập lại mã. **Không đổi backend hay API**: sinh trắc học chỉ mở khoá refresh token đã lưu trên máy, rồi gọi `POST /auth/refresh` (xoay vòng như BR-01-22/23). Email OTP và Google / Facebook luôn là đường dự phòng. Dữ liệu sinh trắc học không bao giờ rời máy: `local_auth` chỉ trả đạt / không đạt.
+
+- **Actor:** Người chơi đã đăng nhập trên máy này. **Ưu tiên:** P1.
+- **Tiền điều kiện:** máy có sinh trắc học **loại mạnh** đã đăng ký (iOS: Face ID / Touch ID; Android: Class 3 `BIOMETRIC_STRONG`). Máy chỉ có sinh trắc học yếu (Class 2, ví dụ mở khoá khuôn mặt bằng camera) thì không hiện tuỳ chọn.
+- **Kích hoạt:** Cài đặt → Bảo mật → "Mở khoá bằng <tên>" (tên lấy theo loại máy báo: khuôn mặt → "Face ID / khuôn mặt", vân tay → "vân tay", còn lại → "sinh trắc học"; không suy từ hãng máy).
+
+**Luồng chính (bật)**
+1. App đọc khả năng: `isDeviceSupported`, `canCheckBiometrics`, `getAvailableBiometrics`. Không hỗ trợ / chưa đăng ký / chỉ có loại yếu thì công tắc bị khoá kèm lý do (chưa đăng ký thì nhắc vào Cài đặt của máy để thêm). Quay lại app từ Cài đặt thì đọc lại.
+2. Bật công tắc → hiện hộp thoại sinh trắc học của hệ điều hành (`biometricOnly`, không cho dùng mã PIN máy). Phải đạt **một lần** mới bật.
+3. Ghi refresh token hiện tại vào **kho sinh trắc học** (Keystore / Keychain, namespace riêng) và cờ "đã bật" **theo user id**. Bộ nhớ phiên thường chỉ giữ access token kèm dấu `@biometric-vault` thay cho refresh token.
+
+**Luồng chính (mở app)**
+1. Có phiên đã lưu **và** user đó đã bật **và** máy đang dùng được sinh trắc học → màn khoá `/unlock` (nửa trên tối giống màn Đăng nhập), tự hiện hộp thoại một lần. App **không** dùng token đã lưu cho tới khi mở khoá.
+2. Đạt → đọc refresh token trong kho → `POST /auth/refresh` → lưu cặp token mới (kho được cập nhật) → `/home` hoặc onboarding.
+3. Nút "Dùng Email OTP" luôn có; đăng nhập bằng cách khác thì vào phiên mới như thường.
+
+**Luồng thay thế / ngoại lệ**
+- **A1 · Người dùng huỷ hộp thoại:** ở lại màn khoá, không báo lỗi, bấm nút để thử lại.
+- **A2 · Không nhận ra:** báo "Chưa nhận ra", cho thử lại hoặc dùng Email OTP.
+- **A3 · Khoá tạm (thử sai nhiều) / khoá hẳn (phải mở máy bằng mật mã):** ẩn nút sinh trắc học, Email OTP thành nút chính.
+- **A4 · Đã bật nhưng máy không còn sinh trắc học (gỡ hết vân tay, tắt Face ID):** ẩn nút, chỉ còn OTP, **giữ** cờ (bật lại được khi đăng ký lại).
+- **A5 · Mỗi lần xoay vòng refresh token** (interceptor 401 → refresh, đăng nhập lại): SessionManager gọi hook để kho luôn giữ token mới nhất. Ghi kho lỗi thì tắt cờ và giữ token ở bộ nhớ phiên thường (tránh mở khoá bằng token cũ, bị coi là reuse).
+- **E1 · Refresh bị từ chối** (`REFRESH_TOKEN_INVALID`, `REFRESH_TOKEN_REUSED`, `SESSION_REVOKED`, `ACCOUNT_DELETED`, hoặc 401/403): xoá kho, tắt cờ, xoá phiên, báo "Phiên đã hết hạn, đăng nhập lại" → `/login`.
+- **E2 · Lỗi mạng / máy chủ:** báo lỗi, giữ nguyên kho để thử lại.
+- **E3 · Không đọc được kho** (khoá bị vô hiệu do đổi bộ sinh trắc học, Keystore bị reset): coi như phiên hết hạn (như E1).
+- **E4 · Đăng xuất / đăng xuất mọi thiết bị / xoá tài khoản:** thu hồi phía server như hiện nay, xoá kho và tắt cờ của user đó.
+- **E5 · Đổi tài khoản:** cờ theo từng user; user B đăng nhập trên máy của A không bị khoá và không dùng kho của A.
+- **E6 · Cài lại app:** iOS giữ Keychain sau khi gỡ app, nên lần chạy đầu sau khi cài (dấu "đã cài" trong `shared_preferences` chưa có) xoá toàn bộ kho và cờ.
+
+**Mô hình đe doạ**
+- Đây là **cổng ở tầng app** đặt trên refresh token đã được mã hoá bằng Keystore / Keychain (`first_unlock_this_device`, không đồng bộ iCloud, không theo bản sao lưu). Nó chặn người cầm máy đang mở khoá mở SmashClub; nó **không** chống được mã độc có quyền root / jailbreak đọc bộ nhớ app.
+- Tuỳ chọn mạnh hơn trong app (`BIOMETRIC_VAULT_OS_BOUND`): gắn mục Keychain với `biometryCurrentSet` (iOS) và khoá Keystore `setUserAuthenticationRequired` + `setInvalidatedByBiometricEnrollment`, chỉ sinh trắc học mạnh (Android). Khi đó đổi bộ vân tay / khuôn mặt làm khoá vô hiệu (E3). Mặc định tắt vì hệ điều hành tự hiện thêm một hộp thoại khi đọc và lỗi huỷ không phân biệt được với lỗi vô hiệu.
+- Bước sau (backend): ký thử thách bằng khoá thiết bị trong Secure Enclave / StrongBox, máy chủ kiểm bằng `devices.public_key`, để refresh token bị lộ cũng không dùng được ở máy khác.
+
+- **Quy tắc:** BR-01-38 … BR-01-42. **Màn hình:** `/unlock`, `profile/settings` (mục Bảo mật). **API:** không có endpoint mới (`POST /auth/refresh`, `POST /auth/logout`, `POST /auth/logout-all`).
+
 ## 4. Quy tắc nghiệp vụ
 | ID | Quy tắc | Lý do |
 |---|---|---|
@@ -368,6 +405,11 @@ Quyền ở module này là **quyền cấp tài khoản** (chủ thể là chí
 | BR-01-35 | Xác minh OTP email: mã 6 số CSPRNG, HMAC-SHA256 có pepper, hết hạn 5 phút, tối đa 5 lần thử (tăng `attempts` trước khi so), so sánh hằng-thời-gian, dùng 1 lần (UPDATE có điều kiện), mã mới huỷ mã cũ; 3 lần cạn lượt trong 24 giờ thì khoá email 30 phút | 6 số chỉ có 10⁶ khả năng |
 | BR-01-36 | Giám sát: cảnh báo khi dùng ≥ 70% hạn mức ngày, khi tỉ lệ gửi lỗi > 5% trong 15 phút, khi bounce > 2%; log không chứa mã OTP và chỉ có email đã che | Phát hiện tấn công và sự cố nhà cung cấp |
 | BR-01-37 | Phản hồi `otp/request` giống nhau cho email đã / chưa có tài khoản; nội dung email không chứa link đăng nhập; tài khoản demo cho App Review là một email cố định với mã cố định, chỉ chạy khi bật `review_mode` | Chống dò tài khoản, chống phishing, qua được review |
+| BR-01-38 | Chỉ cho bật mở khoá sinh trắc học khi máy báo loại mạnh (iOS Face ID / Touch ID, Android Class 3); máy chỉ có loại yếu thì không hiện. Hộp thoại luôn `biometricOnly`, không dùng mã PIN máy (OTP là dự phòng) | Sinh trắc học yếu dễ bị lừa bằng ảnh |
+| BR-01-39 | Bật cần một lần xác thực đạt. Cờ "đã bật" lưu theo user id; khi bật, refresh token chỉ nằm trong kho sinh trắc học | Không gán nhầm cho tài khoản khác trên cùng máy |
+| BR-01-40 | Có phiên + cờ bật thì app phải qua màn khoá, không tự vào bằng token đã lưu; Email OTP / Google / Facebook luôn dùng được | Sinh trắc học là tiện ích, không được thành điểm kẹt |
+| BR-01-41 | Mọi lần xoay vòng refresh token phải ghi vào kho; refresh bị từ chối hoặc kho không đọc được thì xoá kho, tắt cờ, đăng nhập lại; lỗi mạng thì giữ nguyên | Token cũ trong kho sẽ bị coi là reuse và thu hồi phiên |
+| BR-01-42 | Đăng xuất, đăng xuất mọi thiết bị, xoá tài khoản và lần chạy đầu sau khi cài lại đều xoá kho + cờ | Keychain iOS còn lại sau khi gỡ app |
 
 ## 5. Trạng thái & luồng
 ### 5.1 Đăng nhập bằng OTP
@@ -596,6 +638,14 @@ Chi tiết nội dung, deep link ở [F11 §8](F11-notifications-search.md#8-th�
 - *Given* `k.iet+abc@gmail.com`, *When* đăng nhập, *Then* là tài khoản khác với `kiet@gmail.com` (không gộp alias).
 - *Given* Thủ quỹ không có SĐT, *When* duyệt chi, *Then* step-up gửi mã qua email và duyệt thành công sau khi nhập đúng.
 - *Given* log và hàng đợi sau một lần đăng nhập, *When* tìm chuỗi mã 6 số, *Then* không thấy ở đâu (trừ email đã gửi).
+
+**UC-01-09 (sinh trắc học, app)**
+- *Given* máy chỉ có sinh trắc học loại yếu, *When* mở Cài đặt, *Then* công tắc bị khoá kèm lý do.
+- *Given* đã bật và mở lại app, *When* app khởi động, *Then* hiện màn khoá, không gọi API nào cho tới khi xác thực đạt; đạt thì gọi đúng 1 `POST /auth/refresh` bằng token trong kho.
+- *Given* người dùng huỷ hộp thoại, *Then* vẫn ở màn khoá, không báo lỗi.
+- *Given* refresh trả `REFRESH_TOKEN_REUSED`, *Then* kho bị xoá, cờ tắt, hiện "Phiên đã hết hạn, đăng nhập lại" và về `/login`; *Given* mất mạng, *Then* kho giữ nguyên.
+- *Given* interceptor vừa xoay vòng token, *Then* kho chứa refresh token mới nhất.
+- *Given* đăng xuất, *Then* kho và cờ của user đó bị xoá.
 
 ## 11. Câu hỏi mở
 1. **Họ tên ở bước 2:** prototype `profile-setup` không có trường "Họ và tên", trong khi đăng nhập bằng SĐT không có tên. Đề xuất thêm trường khi thiếu (BR-01-16). PO xác nhận?
