@@ -60,7 +60,7 @@
 - **Hậu điều kiện:** có bản ghi `notifications`; `pushed_at` có giá trị nếu đã push.
 - **Quy tắc:** BR-11-01 … BR-11-16, BR-11-26, BR-11-27.
 - **Màn hình:** khay thông báo hệ điều hành; banner trong app; route đích.
-- **API:** `PUT /api/v1/me/devices/{installation_id}` (F01), `POST /api/v1/me/notifications/{id}:read`; kênh realtime `GET /api/v1/me/stream` (WebSocket/SSE).
+- **API:** `PUT /api/v1/me/devices/{installation_id}` (F01), `POST /api/v1/me/notifications/{id}:read`; kênh realtime: **WebSocket** `wss://…/api/v1/ws`, kênh `user:{id}` (API-CONVENTIONS §6); SSE `GET /api/v1/me/stream` chỉ là fallback.
 
 ### UC-11-02 · Xem trung tâm thông báo, lọc, đánh dấu đã đọc
 - **Mô tả:** Hộp thư thông báo của người dùng, gom theo ngày, lọc theo nhóm, đọc / xoá.
@@ -202,7 +202,7 @@
 | BR-11-12 | Chống trùng theo `(event_id, user_id, type)`; worker xử lý lại event không sinh bản ghi thứ hai | Outbox có thể gửi lặp |
 | BR-11-13 | Payload ≤ 4 KB; không chứa OTP, số tài khoản đầy đủ, SĐT; tiền ghi định dạng vi-VN `120.000 ₫`. iOS dùng `mutable-content` để tải avatar (P1) | Giới hạn FCM/APNs; màn khoá ai cũng thấy |
 | BR-11-14 | FCM trả `UNREGISTERED`/`INVALID_ARGUMENT`/404 → xoá `devices.push_token`; 429/5xx → thử lại 3 lần (1 s, 4 s, 16 s) | Giữ danh sách token sạch |
-| BR-11-15 | App foreground: không hiện push hệ điều hành, hiện banner trong app; số chưa đọc cập nhật qua WebSocket/SSE (≤ 2 s, NFR-04) | Không bị trùng |
+| BR-11-15 | App foreground: không hiện push hệ điều hành, hiện banner trong app; số chưa đọc cập nhật qua **WebSocket** kênh `user:{id}` (≤ 2 s, NFR-04); SSE chỉ là fallback | Không bị trùng |
 | BR-11-16 | Badge icon iOS = số chưa đọc (tối đa "99+"), gửi kèm mỗi push và cập nhật khi đọc (silent push `content-available`, ưu tiên 5) | Đồng bộ với chấm chuông |
 
 ### 4.2 Trung tâm thông báo & hành động
@@ -378,7 +378,8 @@ Payload FCM (rút gọn): `notification {title, body}`, `data {notification_id, 
 | POST | `/me/notifications:read-all` | Người chơi | `{filter, before}` đánh dấu đã đọc hàng loạt | — |
 | DELETE | `/me/notifications/{id}` | Người chơi | Xoá cứng | `NOTIFICATION_NOT_FOUND` |
 | POST | `/me/notifications/{id}/actions/{action}` | Người chơi + quyền nghiệp vụ | Thực hiện hành động | `ACTION_ALREADY_HANDLED`, `ACTION_EXPIRED`, `ACTION_NOT_ALLOWED`, `PERMISSION_DENIED`, lỗi module nguồn |
-| GET | `/me/stream` | Người chơi | WebSocket/SSE: `notification.created`, `notification.updated`, `unread_count` | `UNAUTHORIZED` |
+| WS | `/ws` | Người chơi | WebSocket (kênh chính), kênh `user:{id}`: `notification.created`, `notification.updated`, `unread_count` | `UNAUTHORIZED` |
+| GET | `/me/stream` | Người chơi | SSE fallback, cùng sự kiện với kênh `user:{id}` | `UNAUTHORIZED` |
 | PUT | `/me/devices/{installation_id}` | Người chơi | Đăng ký push token (F01) | `VALIDATION_ERROR` |
 | GET | `/search?q=&type=all\|venue\|session\|player\|club&lat=&lng=&cursor=&limit=` | Người chơi | Tìm kiếm chung | `VALIDATION_ERROR`, `SEARCH_RATE_LIMITED`, `INVITE_LOOKUP_RATE_LIMITED` |
 

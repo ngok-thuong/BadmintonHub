@@ -1,7 +1,7 @@
 # Danh mục API (sinh tự động)
 
 > **Không sửa tay.** File này được sinh từ mục `## 7. API` của `docs/spec/features/F*.md` bằng `python3 docs/backend/tools/gen_api_catalog.py`.
-> Tổng **195 endpoint** (đã bỏ trùng), tất cả nằm dưới tiền tố `/api/v1`. Quy ước chung xem [API-CONVENTIONS.md](API-CONVENTIONS.md).
+> Tổng **196 endpoint** (đã bỏ trùng), tất cả nằm dưới tiền tố `/api/v1`. Quy ước chung xem [API-CONVENTIONS.md](API-CONVENTIONS.md).
 
 | Nhóm | Số endpoint |
 |---|---|
@@ -36,6 +36,7 @@
 | `/grace-periods` | 1 |
 | `/charges` | 1 |
 | `/feed` | 1 |
+| `/ws` | 1 |
 | `/search` | 1 |
 
 ## `/admin`
@@ -272,7 +273,7 @@
 | F02 | `PATCH` | `/me/profile` | Người chơi | Sửa hồ sơ (`If-Match`) | `VALIDATION_ERROR`, `DISPLAY_NAME_NOT_ALLOWED`, `PRECONDITION_FAILED`, `SELF_RATING_LOCKED` |
 | F05 | `GET` | `/me/sessions?from&to&filter` | Đăng nhập | Lịch của tôi, gồm CLB và kèo mở | `RANGE_TOO_LARGE` |
 | F02 | `GET` | `/me/stats?period=month\|season\|year` | Người chơi | Thống kê BR-02-07 | `VALIDATION_ERROR` |
-| F11 | `GET` | `/me/stream` | Người chơi | WebSocket/SSE: `notification.created`, `notification.updated`, `unread_count` | `UNAUTHORIZED` |
+| F11 | `GET` | `/me/stream` | Người chơi | SSE fallback, cùng sự kiện với kênh `user:{id}` | `UNAUTHORIZED` |
 
 ## `/media`
 
@@ -392,3 +393,9 @@
 | F08 | `POST` | `/webhooks/bank/{provider}` | **Chữ ký HMAC** + IP allowlist | Nhận biến động. Luôn trả 200 nếu chữ ký đúng | `WEBHOOK_SIGNATURE_INVALID`, `WEBHOOK_TIMESTAMP_SKEW` |
 | F12 | `POST` | `/webhooks/google-play/rtdn` | **OIDC JWT** của Pub/Sub (`aud`, `email`) | Nhận RTDN | `401 WEBHOOK_SIGNATURE_INVALID` |
 | F09 | `POST` | `/webhooks/media/{provider}` | **Chữ ký HMAC** (nếu dùng dịch vụ transcode hoặc kiểm duyệt managed) | Nhận kết quả transcode và kiểm duyệt | `WEBHOOK_SIGNATURE_INVALID` |
+
+## `/ws`
+
+| Module | Method | Endpoint | Quyền | Mô tả | Lỗi chính |
+|---|---|---|---|---|---|
+| F11 | `WS` | `/ws` | Người chơi | WebSocket (kênh chính), kênh `user:{id}`: `notification.created`, `notification.updated`, `unread_count` | `UNAUTHORIZED` |

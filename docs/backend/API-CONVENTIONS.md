@@ -57,6 +57,8 @@
 `payload_hash = base64(sha256(canonical_json(body)))`, trong đó canonical_json sắp xếp key và không có khoảng trắng.
 
 ## 6. Realtime
+> **Quyết định (23/11/2026):** realtime **dùng WebSocket** (một kết nối duy nhất mỗi app, ghép kênh). Thông báo trong app, số chưa đọc, trạng thái nạp quỹ, tỉ số trận, slot buổi đều đi qua đây. SSE chỉ là fallback khi mạng chặn WebSocket, không làm kênh chính. Push FCM/APNs vẫn dùng khi app ở nền hoặc đã tắt.
+
 - **WebSocket** tại `wss://api.<domain>/api/v1/ws`. Message đầu tiên phải là `{"type":"auth","token":"<access>"}`.
 - Đăng ký kênh: `{"type":"sub","channel":"match:{id}"}`. Server kiểm quyền trên từng kênh.
 
@@ -64,11 +66,12 @@
 |---|---|---|
 | `match:{id}` | `score`, `serve`, `game_end`, `match_end`, `confirmed` | Thành viên CLB của trận |
 | `session:{id}` | `slots` (số slot và hàng chờ), `checkin`, `pairing` | Người xem buổi |
-| `club:{id}:fund` | `topup_received`, `expense_status` | Thủ quỹ, Chủ nhiệm, người tạo phiếu |
-| `user:{id}` | `notification` (badge số chưa đọc) | Chính người đó |
+| `club:{id}:fund` | `balance_changed`, `topup_received`, `expense_status` | Thành viên CLB (số dư); Thủ quỹ, Chủ nhiệm, người tạo phiếu (phiếu chi) |
+| `user:{id}` | `notification.created`, `notification.updated`, `unread_count`, `payment_intent.updated` | Chính người đó (tự đăng ký sau khi auth) |
 
 - Heartbeat: client `ping` mỗi 25 giây; server đóng kết nối nếu quá 60 giây không nhận gì. Khi kết nối lại, client gọi REST để lấy trạng thái đầy đủ.
-- Fallback: `GET /matches/{id}/live` dạng SSE cho môi trường chặn WebSocket.
+- Cài đặt: `app/core/realtime.py` (hub WebSocket) nghe Redis pub/sub; handler của `outbox_relay` publish sự kiện lên Redis nên mọi instance API đều phát được. Không gửi dữ liệu nhạy cảm qua kênh (chỉ id + trạng thái), client gọi REST nếu cần chi tiết.
+- Fallback: SSE `GET /me/stream` và `GET /matches/{id}/live` cho môi trường chặn WebSocket. App đang poll 3 giây ở màn nạp quỹ là tạm thời, bỏ khi có `payment_intent.updated` trên WebSocket.
 
 ## 7. Version và tương thích
 - Mọi endpoint nằm dưới `/api/v1`. Các thay đổi **không phá vỡ** (thêm field, thêm endpoint) được làm trực tiếp. Thay đổi phá vỡ thì tạo `/api/v2` cho endpoint đó, và giữ `v1` tối thiểu 6 tháng.

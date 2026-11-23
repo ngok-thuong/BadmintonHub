@@ -55,7 +55,8 @@
 - [ ] Xác nhận và khiếu nại; tự xác nhận khi quá hạn; tính Elo idempotent; huỷ trận thì đảo Elo; bảng xếp hạng.
 
 ## Sprint 6: Thông báo & hoàn thiện MVP (F11 thông báo)
-- [ ] Migration 0012. Ánh xạ sự kiện sang thông báo (các loại thuộc P0 trong F11); gửi qua FCM; giờ yên lặng; thực hiện hành động trong thông báo.
+- [ ] **Realtime bằng WebSocket** (`/api/v1/ws`, hub + Redis pub/sub, kênh `user:{id}`, `club:{id}:fund`, `session:{id}`, `match:{id}`; API-CONVENTIONS §6). Thông báo trong app và số chưa đọc đẩy qua WebSocket; app bỏ poll 3 giây ở màn nạp quỹ.
+- [ ] Migration bảng thông báo. Ánh xạ sự kiện sang thông báo (các loại thuộc P0 trong F11); gửi qua FCM; giờ yên lặng; thực hiện hành động trong thông báo.
 - [ ] Seed CANON đầy đủ để demo với app Flutter.
 - [ ] Load test bằng k6; review bảo mật (OWASP API Top 10); cảnh báo và dashboard.
 - [ ] **Mốc MVP: chạy xuyên suốt J0 → J1 → J4 → J5 → J10 trên app.**
