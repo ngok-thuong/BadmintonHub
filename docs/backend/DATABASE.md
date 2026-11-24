@@ -123,10 +123,27 @@ Những thứ **không** làm bằng trigger mà để ở service: tính Elo, t
 | Script | Nội dung |
 |---|---|
 | Migration 0004 / 0105 | `tier_definitions` (Đồng → Kim Cương, các bậc III–I theo CANON; `max_rating` của Kim Cương là NULL), `badges` |
-| `app/scripts/seed_canon.py` | Dữ liệu demo đúng theo [CANON.md](../design/CANON.md): mùa 2026; 4 venue và các court; 15 người dùng cùng hồ sơ và Elo; CLB Smashers Q7 (24 thành viên, vai trò, policy, quỹ có bút toán đầu kỳ bằng `equity` để số dư = **3.450.000**, tạm giữ **670.000**, #EXP-1042 và #EXP-1043, Lê Quốc Anh nợ **350.000**); CLB Phú Mỹ Hưng, Hội IT SG; buổi tối nay (7/8 slot, mã `8QXK2M`); trận 18/11 đã tính Elo (+18); thông báo hôm nay |
+| `app/scripts/seed_canon.py` | Dữ liệu demo đúng theo [CANON.md](../design/CANON.md): mùa hiện tại; 4 venue và các court (tạo lại nếu thiếu); 16 người có tên trong CANON + 42 thành viên phụ để CLB đủ số người; CLB Smashers Q7 (24 thành viên, vai trò, hạn mức Thủ quỹ 2.000.000 kèm audit `limit.change` lúc 10:24, lịch T3/T5/T7/CN, mã `Q7SMSH`, Lê Mai Trang chờ duyệt; quỹ VietinBank •••• 8012 có bút toán đầu kỳ bằng `equity` để số dư = **3.450.000**, tạm giữ **670.000**, #EXP-1040/1041 đã chi, #EXP-1042 và #EXP-1043 chờ duyệt, Lê Quốc Anh nợ **350.000** và bị hạn chế); Phú Mỹ Hưng (quỹ 640.000, 3 yêu cầu, `PMH6AM`), Hội IT SG (quỹ 1.200.000), Rạch Miễu Weekend (Tuấn Kiệt chờ duyệt), Smash Đêm Bình Thạnh (lời mời của Khánh Linh), 3 CLB gợi ý; buổi tối nay (7/8 slot, mã `8QXK2M`, Văn Đức slot #7 qua mã), buổi sáng Thứ 7 (`R4TW7N`); trận hôm qua đã tính Elo (+18 / −18); thông báo của Tuấn Kiệt và hộp duyệt chi của Thủ quỹ / Chủ nhiệm |
+| `app/scripts/demo_bank_webhook.py` | Giả lập ngân hàng cho J4: gửi báo Có đã ký HMAC tới `/api/v1/webhooks/bank/demo` |
 | `tests/factories.py` | factory_boy cho test, không dùng chung dữ liệu CANON |
 
-Chạy script seed nhiều lần không bị nhân đôi dữ liệu (upsert theo khoá tự nhiên: SĐT, slug, mã).
+Chạy script seed nhiều lần không bị nhân đôi dữ liệu: người dùng get-or-create theo email, CLB theo slug (CLB đã có thì bỏ qua cả cây con: thành viên, quỹ, buổi, trận), thông báo theo `dedupe_key`. Sổ quỹ chỉ ghi thêm nên muốn đổi ngày mốc thì tạo lại database.
+
+```bash
+cd badmintonhub-be
+uv run alembic upgrade head
+uv run python -m app.scripts.seed_canon                       # "hôm nay" = ngày hiện tại (giờ VN)
+uv run python -m app.scripts.seed_canon --today 2026-11-19     # đúng ngày của CANON
+uv run python -m app.scripts.seed_canon --tonight 21:00 --check-in   # demo J1 ghép cặp ngay
+uv run python -m app.scripts.demo_bank_webhook "SMQ7 ABC234" 150000 --api http://127.0.0.1:8010
+```
+
+- **Ngày mốc.** CANON viết cho Thứ Năm 19/11/2026. Seed giữ mọi khoảng cách tương đối (hôm qua, 17/11, Thứ 7 tới…) so với `--today` để buổi "tối nay" thật sự ở tương lai. Tiêu đề buổi lấy thứ của ngày mốc ("Giao lưu thường kỳ Thứ 5" khi mốc là Thứ Năm).
+- **Đăng nhập.** Mọi người dùng demo có email `<ten.khong.dau>@demo.smashclub.app` (ví dụ `tuan.kiet@…`, `lan.ngoc@…`, `gia.bao@…`) và mật khẩu `SmashClub@2026` (đổi qua biến `SEED_PASSWORD`). Tên miền demo không nhận thư: mã OTP email (đăng nhập bằng mã, step-up khi duyệt chi ở J5) cần `ENVIRONMENT=development` + `OTP_DEBUG_ECHO=true` + `EMAIL_SENDER=console`, khi đó mã nằm trong `debug_code` và log.
+- **J1.** Ghép cặp chỉ dùng người đã check-in, mà check-in mở 60 phút trước giờ bắt đầu. `--check-in` check-in sẵn 7 người; `--tonight HH:MM` dời giờ buổi tối nay.
+- **J4.** Quỹ Smashers Q7 bật webhook nhà cung cấp `demo` với secret `SEED_WEBHOOK_SECRET` (mặc định `smashclub-demo-webhook-secret`). Tạo lệnh nạp trên app rồi chạy `demo_bank_webhook` với nội dung chuyển khoản app hiển thị.
+- **Không sinh sự kiện.** Các outbox event do service phát ra trong lúc seed được đánh dấu đã phát, nên worker không biến dữ liệu mẫu thành loạt thông báo / push. Thông báo CANON được ghi trực tiếp (đã "đẩy", không chờ dispatcher).
+- **Chưa có trong seed.** Bảng tin (bài ghim, video smash, thông báo "Bích Phương nhắc bạn") vì F09 chưa có bảng; thống kê tháng 11 "16 trận, thắng 11" vì chỉ seed trận 18/11 (thống kê tháng tính từ trận thật); mã kiểm toán hiển thị `#AUD-88219` (số `seq` do trigger cấp); "Buổi lặp lại" Thứ 7 là buổi đơn, chưa gắn `session_series`.
 
 ## 7. Index chính
 Danh sách đầy đủ xem ERD §11. Các index bổ sung khi hiện thực:
