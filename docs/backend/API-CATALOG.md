@@ -1,12 +1,12 @@
 # Danh mục API (sinh tự động)
 
 > **Không sửa tay.** File này được sinh từ mục `## 7. API` của `docs/spec/features/F*.md` bằng `python3 docs/backend/tools/gen_api_catalog.py`.
-> Tổng **202 endpoint** (đã bỏ trùng), tất cả nằm dưới tiền tố `/api/v1`. Quy ước chung xem [API-CONVENTIONS.md](API-CONVENTIONS.md).
+> Tổng **204 endpoint** (đã bỏ trùng), tất cả nằm dưới tiền tố `/api/v1`. Quy ước chung xem [API-CONVENTIONS.md](API-CONVENTIONS.md).
 
 | Nhóm | Số endpoint |
 |---|---|
 | `/clubs` | 45 |
-| `/me` | 30 |
+| `/me` | 32 |
 | `/sessions` | 23 |
 | `/auth` | 14 |
 | `/funds` | 14 |
@@ -264,6 +264,8 @@
 | F01 | `GET` | `/me/identities` | Người chơi | Danh sách danh tính | — |
 | F01 | `POST` | `/me/identities` | Người chơi | Liên kết danh tính (P1): `{provider:"google"/"facebook", token, nonce?}` hoặc `{provider:"phone"/"email", challenge_id, code}` (OTP `purpose` `link_phone` / `link_email`) | `IDENTITY_IN_USE`, `SOCIAL_TOKEN_INVALID`, `OTP_INVALID` |
 | F01 | `DELETE` | `/me/identities/{id}` | Người chơi + step-up | Gỡ danh tính (P1) | `LAST_IDENTITY`, `STEP_UP_REQUIRED`, `PHONE_REQUIRED_FOR_ROLE` |
+| F11 | `GET` | `/me/notifications/quiet-hours` | Người chơi | `{enabled, start, end}` (mặc định `true`, `22:00`, `06:00`, theo múi giờ thiết bị) | — |
+| F11 | `PUT` | `/me/notifications/quiet-hours` | Người chơi | Đặt giờ yên lặng (các field gửi lên được trộn vào cài đặt hiện tại); cũng đọc/ghi được qua `PATCH /me/settings` → `notify.quiet_hours` | `VALIDATION_ERROR` |
 | F11 | `GET` | `/me/notifications/unread-count` | Người chơi | `{total, session_match, fund, club}` | — |
 | F11 | `DELETE` | `/me/notifications/{id}` | Người chơi | Xoá cứng | `NOTIFICATION_NOT_FOUND` |
 | F11 | `POST` | `/me/notifications/{id}/actions/{action}` | Người chơi + quyền nghiệp vụ | Thực hiện hành động | `ACTION_ALREADY_HANDLED`, `ACTION_EXPIRED`, `ACTION_NOT_ALLOWED`, `PERMISSION_DENIED`, lỗi module nguồn |

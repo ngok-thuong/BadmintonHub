@@ -55,8 +55,8 @@
 - [x] Xác nhận tap/QR, khiếu nại, BCM xử lý (giữ / sửa điểm / huỷ); job `match_auto_confirm`; tính Elo idempotent (CANON +18/−14); huỷ trận đã xác nhận (step-up, 7 ngày) thì đảo Elo; chỉnh Elo tay (UC-06-07); BXH tháng / mùa / tất cả. *Chưa:* cache 15 phút và mũi tên ▲▼ (cần `leaderboard_snapshots`, P1), thông báo push (Sprint 6).
 
 ## Sprint 6: Thông báo & hoàn thiện MVP (F11 thông báo)
-- [ ] **Realtime bằng WebSocket** (`/api/v1/ws`, hub + Redis pub/sub, kênh `user:{id}`, `club:{id}:fund`, `session:{id}`, `match:{id}`; API-CONVENTIONS §6). Thông báo trong app và số chưa đọc đẩy qua WebSocket; app bỏ poll 3 giây ở màn nạp quỹ.
-- [ ] Migration bảng thông báo. Ánh xạ sự kiện sang thông báo (các loại thuộc P0 trong F11); gửi qua FCM; giờ yên lặng; thực hiện hành động trong thông báo.
+- [x] **Realtime bằng WebSocket** (`/api/v1/ws`, hub + Redis pub/sub, kênh `user:{id}`, `club:{id}:fund`, `session:{id}`, `match:{id}`; API-CONVENTIONS §6). Thông báo trong app và số chưa đọc đẩy qua WebSocket; app bỏ poll 3 giây ở màn nạp quỹ.
+- [x] Migration 0016 (`notifications`, `user_blocks`). Ánh xạ sự kiện sang thông báo (38 loại P0 mà sự kiện hiện có phát được); gửi qua FCM (có giao diện, mặc định no-op khi thiếu khoá); giờ yên lặng. *Chưa:* thực hiện hành động trong thông báo (UC-11-03), nhắc lịch `session_reminder`, collapse-update trong DB, cache Redis số chưa đọc.
 - [ ] Seed CANON đầy đủ để demo với app Flutter.
 - [ ] Load test bằng k6; review bảo mật (OWASP API Top 10); cảnh báo và dashboard.
 - [ ] **Mốc MVP: chạy xuyên suốt J0 → J1 → J4 → J5 → J10 trên app.**
