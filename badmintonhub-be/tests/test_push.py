@@ -16,6 +16,12 @@ from tests.conftest import onboarded
 API = "/api/v1"
 
 
+# Fixed clock: 12:00 Vietnam time, outside the default 22:00-06:00 quiet window. Notes are created
+# relative to it and dispatch_due gets ``now`` relative to it, so nothing depends on the wall clock.
+NOON = datetime(2030, 1, 15, 5, 0, tzinfo=UTC)
+NOW = NOON + timedelta(seconds=1)
+
+
 async def _user_with_device(
     client, sms, phone="+84901111111", token="tok-1", tz="Asia/Ho_Chi_Minh"
 ):
@@ -31,7 +37,7 @@ async def _user_with_device(
 
 
 async def _note(
-    sessionmaker, user_id, *, category="session", priority="normal", key=None, age=0, **kw
+    sessionmaker, user_id, *, category="session", priority="normal", key=None, age=0, at=NOON, **kw
 ):
     async with sessionmaker() as s:
         n = Notification(
@@ -43,8 +49,8 @@ async def _note(
             data={"route": "/sessions/x"},
             priority=priority,
             collapse_key=key,
-            created_at=utcnow() - timedelta(minutes=age),
-            push_due_at=utcnow() - timedelta(minutes=age),
+            created_at=at - timedelta(minutes=age),
+            push_due_at=at - timedelta(minutes=age),
             **kw,
         )
         s.add(n)
@@ -53,9 +59,8 @@ async def _note(
 
 
 def vn(h, m=0):
-    """Today at h:m Vietnam time as an aware UTC instant."""
-    d = datetime.now(UTC).replace(hour=h, minute=m, second=0, microsecond=0)
-    return d - timedelta(hours=7) if h >= 7 else d + timedelta(hours=17)
+    """Same day as NOON at h:m Vietnam time as an aware UTC instant."""
+    return NOON + timedelta(hours=h - 12, minutes=m)
 
 
 async def _row(sessionmaker, nid) -> Notification:
@@ -68,7 +73,7 @@ async def _row(sessionmaker, nid) -> Notification:
 async def test_sends_with_fcm_fields(client, sms, sessionmaker, push, redis):
     j = await _user_with_device(client, sms)
     nid = await _note(sessionmaker, j["user"]["id"], priority="high", key="session:1:remind")
-    out = await dispatch_due(sessionmaker, push, redis, now=utcnow() + timedelta(seconds=1))
+    out = await dispatch_due(sessionmaker, push, redis, now=NOW)
     assert out["sent"] == 1 and len(push.sent) == 1
     m = push.sent[0]
     assert m.token == "tok-1" and m.priority == "high" and m.channel_id == "session"
@@ -101,7 +106,7 @@ async def test_deferred_pile_leaves_as_one_summary(client, sms, sessionmaker, pu
     j = await _user_with_device(client, sms)
     for i in range(3):
         await _note(sessionmaker, j["user"]["id"], key=f"k{i}", age=480)
-    out = await dispatch_due(sessionmaker, push, redis, now=utcnow() + timedelta(seconds=1))
+    out = await dispatch_due(sessionmaker, push, redis, now=NOW)
     assert out["sent"] == 3 and len(push.sent) == 1
     assert (
         push.sent[0].body.startswith("3 thông báo")
@@ -116,13 +121,13 @@ async def test_category_off_read_and_no_token_skip(client, sms, sessionmaker, pu
     sec = await _note(
         sessionmaker, j["user"]["id"], category="fund", type="security_new_login", priority="high"
     )
-    out = await dispatch_due(sessionmaker, push, redis, now=utcnow() + timedelta(seconds=1))
+    out = await dispatch_due(sessionmaker, push, redis, now=NOW)
     assert out["skipped"] == 1 and out["sent"] == 1  # security_* always pushes (BR-11-09)
     assert (await _row(sessionmaker, f)).push_due_at is None  # still in the app, never pushed
     assert (await _row(sessionmaker, sec)).pushed_at is not None
     j2 = await onboarded(client, sms, "+84902222222")  # no device
     await _note(sessionmaker, j2["user"]["id"])
-    out = await dispatch_due(sessionmaker, push, redis, now=utcnow() + timedelta(seconds=1))
+    out = await dispatch_due(sessionmaker, push, redis, now=NOW)
     assert out["skipped"] == 1 and len(push.sent) == 1
 
 
@@ -130,7 +135,7 @@ async def test_dead_token_cleared_and_rate_limits(client, sms, sessionmaker, pus
     j = await _user_with_device(client, sms, token="dead-1")
     push.dead.add("dead-1")
     await _note(sessionmaker, j["user"]["id"])
-    out = await dispatch_due(sessionmaker, push, redis, now=utcnow() + timedelta(seconds=1))
+    out = await dispatch_due(sessionmaker, push, redis, now=NOW)
     assert out["skipped"] == 1
     async with sessionmaker() as s:
         dev = await s.scalar(select(Device).where(Device.user_id == uuid.UUID(j["user"]["id"])))
@@ -139,18 +144,18 @@ async def test_dead_token_cleared_and_rate_limits(client, sms, sessionmaker, pus
     j = await _user_with_device(client, sms, "+84903333333", token="ok-1")
     for _ in range(2):  # BR-11-08: one push per collapse key per 10 minutes
         await _note(sessionmaker, j["user"]["id"], key="same")
-    out = await dispatch_due(sessionmaker, push, redis, now=utcnow() + timedelta(seconds=1))
+    out = await dispatch_due(sessionmaker, push, redis, now=NOW)
     assert out["sent"] == 1 and out["skipped"] == 1
     for i in range(22):  # 20 normal pushes per user per day
         await _note(sessionmaker, j["user"]["id"], key=f"u{i}")
-    out = await dispatch_due(sessionmaker, push, redis, now=utcnow() + timedelta(seconds=1))
+    out = await dispatch_due(sessionmaker, push, redis, now=NOW)
     assert out["sent"] == 19 and out["skipped"] == 3
 
 
 async def test_purge_after_90_days(client, sms, sessionmaker):
     j = await onboarded(client, sms, "+84901111111")
-    await _note(sessionmaker, j["user"]["id"], age=91 * 24 * 60)
-    await _note(sessionmaker, j["user"]["id"])
+    await _note(sessionmaker, j["user"]["id"], age=91 * 24 * 60, at=utcnow())
+    await _note(sessionmaker, j["user"]["id"], at=utcnow())
     assert await purge_old(sessionmaker) == 1
 
 

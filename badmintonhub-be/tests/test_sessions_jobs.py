@@ -110,7 +110,9 @@ async def test_materialize_series_job_is_idempotent(client, sessionmaker):
     assert n0 >= 7  # two days a week, 4 weeks
     assert await materialize_series(sessionmaker) == 0  # nothing new today
     # two weeks later the horizon moves: new occurrences appear once
-    later = today + timedelta(days=14)
+    # (a future-start series is materialized 4 weeks from its first day, so anchor on ``first``;
+    # anchoring on ``today`` made the count depend on the weekday the suite runs on)
+    later = first + timedelta(days=14)
     added = await materialize_series(sessionmaker, today=later)
     assert added == 4
     assert await materialize_series(sessionmaker, today=later) == 0
