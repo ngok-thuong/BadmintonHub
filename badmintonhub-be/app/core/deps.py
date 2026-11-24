@@ -25,15 +25,10 @@ class CurrentAuth:
     session_id: uuid.UUID
 
 
-async def get_current_auth(
-    db: DbSession,
-    redis: RedisDep,
-    creds: Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer)],
-) -> CurrentAuth:
-    if creds is None:
-        raise auth_required()
+async def authenticate_token(db: AsyncSession, redis: Redis, token: str) -> CurrentAuth:
+    """Access token -> user + session (shared by HTTP ``get_current_auth`` and the WebSocket)."""
     try:
-        payload = security.decode_access_token(creds.credentials)
+        payload = security.decode_access_token(token)
         sid = uuid.UUID(payload["sid"])
     except jwt.ExpiredSignatureError:
         raise auth_required("Access token đã hết hạn.", "TOKEN_EXPIRED") from None
@@ -52,6 +47,16 @@ async def get_current_auth(
     if user.status != "active":
         raise AppError(403, "ACCOUNT_SUSPENDED", "Tài khoản đang bị đình chỉ.")
     return CurrentAuth(user=user, session_id=session.id)
+
+
+async def get_current_auth(
+    db: DbSession,
+    redis: RedisDep,
+    creds: Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer)],
+) -> CurrentAuth:
+    if creds is None:
+        raise auth_required()
+    return await authenticate_token(db, redis, creds.credentials)
 
 
 Current = Annotated[CurrentAuth, Depends(get_current_auth)]

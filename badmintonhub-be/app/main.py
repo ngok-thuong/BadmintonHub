@@ -9,14 +9,19 @@ from app.api.v1.router import api_router
 from app.core.config import settings
 from app.core.errors import register_error_handlers
 from app.core.logging import TraceMiddleware, configure_logging
-from app.core.redis import close_redis
+from app.core.realtime import Hub
+from app.core.redis import close_redis, redis_client
 
 configure_logging(json=settings.log_json)
 
 
 @asynccontextmanager
-async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    hub = Hub(redis_client())
+    app.state.hub = hub
+    await hub.start()  # Redis pub/sub listener fanning out to this instance's sockets
     yield
+    await hub.stop()
     await close_redis()
 
 

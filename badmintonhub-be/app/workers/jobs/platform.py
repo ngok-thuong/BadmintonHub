@@ -7,8 +7,9 @@ import structlog
 from sqlalchemy import delete, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+import app.services.notifications.handlers  # noqa: F401 - registers the outbox handlers
 from app.core.db import utcnow
-from app.core.events import handlers_for
+from app.core.events import db_handlers_for, handlers_for, pop_after_commit
 from app.models import AuthSession, EmailSuppression, IdempotencyKey, OtpChallenge, OutboxEvent
 
 log = structlog.get_logger("jobs")
@@ -31,19 +32,30 @@ async def relay_outbox(sm: async_sessionmaker[AsyncSession]) -> int:
                 )
             ).all()
         )
+        db.info["sessionmaker"] = sm
         for ev in rows:
+            hooks_before = list(db.info.get("after_commit", []))
             try:
                 for h in handlers_for(ev.event_type):
                     await h(ev)
+                async with db.begin_nested():  # SAVEPOINT: a failing handler undoes only its rows
+                    for dh in db_handlers_for(ev.event_type):
+                        await dh(ev, db)
                 ev.published_at = utcnow()
                 ev.last_error = None
             except Exception as e:  # noqa: BLE001 - recorded and retried
+                db.info["after_commit"] = hooks_before  # drop side effects of the failed event
                 ev.attempts += 1
                 ev.last_error = f"{type(e).__name__}: {e}"[:500]
                 log.warning(
                     "outbox_handler_failed", event_type=ev.event_type, error=type(e).__name__
                 )
         await db.commit()
+        for hook in pop_after_commit(db):
+            try:
+                await hook()
+            except Exception as e:  # noqa: BLE001 - push / realtime are best effort
+                log.warning("after_commit_failed", error=type(e).__name__)
         return len(rows)
 
 

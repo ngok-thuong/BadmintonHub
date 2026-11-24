@@ -69,6 +69,35 @@
 | `club:{id}:fund` | `balance_changed`, `topup_received`, `expense_status` | Thành viên CLB (số dư); Thủ quỹ, Chủ nhiệm, người tạo phiếu (phiếu chi) |
 | `user:{id}` | `notification.created`, `notification.updated`, `unread_count`, `payment_intent.updated` | Chính người đó (tự đăng ký sau khi auth) |
 
+**Khung tin nhắn (đã hiện thực, Sprint 6)**
+
+| Hướng | Khung | Ghi chú |
+|---|---|---|
+| client → server | `{"type":"auth","token":"<access>"}` | Bắt buộc là khung đầu tiên, trong 10 giây. Sai / thiếu: server gửi `{"type":"error","code":"UNAUTHORIZED"}` rồi đóng với mã **4401** |
+| server → client | `{"type":"auth_ok","user_id":"<id>"}` | Sau đó server tự đăng ký `user:{id}` và gửi ngay một sự kiện `unread_count` |
+| client → server | `{"type":"sub","channel":"..."}` / `{"type":"unsub","channel":"..."}` | Trả `{"type":"subscribed"\|"unsubscribed","channel":"..."}`; không có quyền hoặc kênh lạ: `{"type":"error","code":"FORBIDDEN","channel":"..."}` |
+| client → server | `{"type":"ping"}` | Trả `{"type":"pong"}`. Im lặng quá 60 giây hoặc khung không phải JSON object: đóng với mã **4408** |
+| server → client | `{"type":"event","channel":"...","event":"...","data":{...}}` | Mọi sự kiện nghiệp vụ. Khung lạ: `{"type":"error","code":"BAD_MESSAGE"}` |
+
+Quyền đăng ký: `user:{id}` chỉ chính mình; `club:{id}:fund`, `session:{id}`, `match:{id}` cho thành viên đang hoạt động của CLB sở hữu (buổi và trận còn cho người có đăng ký / tham gia). Payload `data` mỗi sự kiện (chỉ id và trạng thái):
+
+| Kênh | `event` | `data` |
+|---|---|---|
+| `user:{id}` | `notification.created` | một `NotificationOut` (`id, category, type, title, body, data, read_at, created_at, club_id, priority, action_state`) |
+| `user:{id}` | `notification.updated` | `{ids:[...], read:true}` |
+| `user:{id}` | `unread_count` | `{total, session_match, fund, club}` |
+| `user:{id}` | `payment_intent.updated` | `{intent_id, status, fund_id}` |
+| `club:{id}:fund` | `balance_changed` | `{club_id, fund_id}` (gọi REST lấy số dư) |
+| `club:{id}:fund` | `topup_received` | `{club_id, fund_id, intent_id, user_id}` |
+| `club:{id}:fund` | `expense_status` | `{club_id, fund_id, expense_request_id, status}` (`pending/approved/rejected/paid/cancelled`); chỉ gửi cho người tạo, người duyệt, Thủ quỹ và Chủ nhiệm |
+| `session:{id}` | `slots` | `{session_id, status, capacity, registered, waitlisted}` (đăng ký, huỷ, đôn hàng chờ, đổi buổi) |
+| `session:{id}` | `checkin` | `{session_id, user_id}` |
+| `session:{id}` | `pairing` | `{session_id, match_id}` |
+| `match:{id}` | `score` | `{match_id, seq, game_no, score_a, score_b, server_team, server_side, games:[{no,a,b,w}], ...}` |
+| `match:{id}` | `match_end` / `confirmed` | `{match_id, winner_team}` |
+
+Ghi chú hiện thực: các sự kiện đi qua outbox (`outbox_relay` chạy mỗi 2 giây), nên độ trễ tới 2 giây; `serve` và `game_end` chưa tách riêng (đã nằm trong `score`). Khi mất kết nối, client gọi lại REST.
+
 - Heartbeat: client `ping` mỗi 25 giây; server đóng kết nối nếu quá 60 giây không nhận gì. Khi kết nối lại, client gọi REST để lấy trạng thái đầy đủ.
 - Cài đặt: `app/core/realtime.py` (hub WebSocket) nghe Redis pub/sub; handler của `outbox_relay` publish sự kiện lên Redis nên mọi instance API đều phát được. Không gửi dữ liệu nhạy cảm qua kênh (chỉ id + trạng thái), client gọi REST nếu cần chi tiết.
 - Fallback: SSE `GET /me/stream` và `GET /matches/{id}/live` cho môi trường chặn WebSocket. App đang poll 3 giây ở màn nạp quỹ là tạm thời, bỏ khi có `payment_intent.updated` trên WebSocket.

@@ -13,10 +13,12 @@ from app.api.v1.endpoints import (
     matches,
     me,
     members,
+    notifications,
     roles,
     sessions,
     venues,
     webhooks_email,
+    ws,
 )
 
 api_router = APIRouter()
@@ -40,3 +42,6 @@ api_router.include_router(fund_expense.router)
 api_router.include_router(fund_debt.router)
 # Sprint 5: matches, live scoring, Elo, leaderboard (F06)
 api_router.include_router(matches.router)
+# Sprint 6: notification centre (F11)
+api_router.include_router(notifications.router)
+api_router.include_router(ws.router)
