@@ -4,11 +4,11 @@ import uuid
 from datetime import date, datetime
 from typing import Any
 
-from sqlalchemy import CheckConstraint, Date, ForeignKey, Integer, String, Text
+from sqlalchemy import CheckConstraint, Date, ForeignKey, Integer, String, Text, func
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.core.db import Base, Timestamped, UTCDateTime
+from app.core.db import Base, Timestamped, UTCDateTime, utcnow
 from app.models.enums import (
     ELO_VISIBILITIES,
     GENDERS,
@@ -26,6 +26,8 @@ DEFAULT_NOTIFY: dict[str, Any] = {
     "club": True,
     "system": True,
     "remind_before_min": 120,
+    # F11 BR-11-06: default quiet hours 22:00-06:00 (device time zone).
+    "quiet_hours": {"enabled": True, "start": "22:00", "end": "06:00"},
 }
 
 
@@ -82,3 +84,21 @@ class UserSettings(Timestamped, Base):
     language: Mapped[str] = mapped_column(String(8), default="vi")
     theme: Mapped[str] = mapped_column(String(8), default="light")
     phone_visible_to_club: Mapped[bool] = mapped_column(default=False)
+
+
+class UserBlock(Base):
+    """``blocker_id`` blocked ``blocked_id`` (ERD §2, F02 BR-02-20). The block endpoints land
+    with the profile sprint; F11 already reads the table (BR-11-10)."""
+
+    __tablename__ = "user_blocks"
+    __table_args__ = (CheckConstraint("blocker_id <> blocked_id", name="not_self"),)
+
+    blocker_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    blocked_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        UTCDateTime, default=utcnow, server_default=func.now()
+    )
