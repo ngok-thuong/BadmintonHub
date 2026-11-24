@@ -1,6 +1,7 @@
 // Nạp quỹ QR — mirrors prototype/pages/wallet/topup.html (route /clubs/:id/fund/topup).
 // Signed in: GET /funds/{fid}/topup-suggestions → POST /funds/{fid}/payment-intents (Idempotency-Key) → render the
-// VietQR string → poll GET /payment-intents/{id} every 3 s until paid / mismatch (no SSE yet). The code is valid
+// VietQR string → wait for `topup_received` on the `club:{id}:fund` socket channel (one REST read of the intent
+// on the event, on reconnect and at expiry; no timer polling). The code is valid
 // 15 minutes (expires_at); "Tạo mã mới" after that. Signed out: the CANON preview with the simulated bank push.
 import 'dart:async';
 
@@ -11,6 +12,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/mock/canon.dart';
 import '../../../core/mock/providers.dart';
+import '../../../core/realtime/realtime_protocol.dart';
+import '../../../core/realtime/realtime_providers.dart';
 import '../../../core/ui/ui.dart';
 import '../../auth/data/auth_providers.dart' show authControllerProvider;
 import '../../club/data/club_providers.dart' show clubDetailProvider, clubLiveModeProvider;
@@ -25,9 +28,8 @@ import 'widgets/wallet_bits.dart';
 import '../../../l10n/l10n.dart';
 
 class TopupScreen extends ConsumerStatefulWidget {
-  const TopupScreen({super.key, required this.id, this.pollInterval = const Duration(seconds: 3)});
+  const TopupScreen({super.key, required this.id});
   final String id;
-  final Duration pollInterval;
 
   @override
   ConsumerState<TopupScreen> createState() => _TopupScreenState();
@@ -81,14 +83,21 @@ class _TopupScreenState extends ConsumerState<TopupScreen> {
   PaymentIntent? _intent;
   bool _creating = false;
   String _idemKey = newFundKey();
-  late final PaymentIntentPoller _poller;
+  VoidCallback? _unsubFund;
+  StreamSubscription<void>? _reconnectSub;
+  bool _reading = false;
 
   bool get _live => ref.read(clubLiveModeProvider) == true;
 
   @override
   void initState() {
     super.initState();
-    _poller = PaymentIntentPoller(fetch: (id) => ref.read(fundActionsProvider).intent(id), onUpdate: _onIntent, interval: widget.pollInterval);
+    final rt = ref.read(realtimeClientProvider);
+    _unsubFund = rt.subscribe(Rt.clubFund(widget.id), (e) {
+      if (e.event == Rt.evTopupReceived) unawaited(_readIntent());
+    });
+    // The socket never replays: a payment that landed while we were offline shows up in this read.
+    _reconnectSub = rt.reconnected.listen((_) => unawaited(_readIntent()));
     _timer = Timer.periodic(const Duration(seconds: 1), (_) => _tickClock());
   }
 
@@ -102,8 +111,7 @@ class _TopupScreenState extends ConsumerState<TopupScreen> {
       setState(() => _left = left);
       if (left == 0) {
         // The server flips it to `expired` on its own; one last read confirms (a late transfer may still match).
-        _poller.stop();
-        unawaited(ref.read(fundActionsProvider).intent(i.id).then(_onIntent).catchError((_) {}));
+        unawaited(_readIntent()); // last look: a late transfer may still match
       }
       return;
     }
@@ -119,7 +127,8 @@ class _TopupScreenState extends ConsumerState<TopupScreen> {
   @override
   void dispose() {
     _timer?.cancel();
-    _poller.stop();
+    _unsubFund?.call();
+    unawaited(_reconnectSub?.cancel());
     _custom.dispose();
     _customFocus.dispose();
     super.dispose();
@@ -248,7 +257,6 @@ class _TopupScreenState extends ConsumerState<TopupScreen> {
   /// Leaving a pending code behind when the amount changes: cancel it so it cannot match a later transfer.
   void _resetIntent() {
     final i = _intent;
-    _poller.stop();
     if (i != null && i.pending) unawaited(ref.read(fundActionsProvider).cancelIntent(i.id).then<void>((_) {}, onError: (Object _) {}));
     _intent = null;
     _idemKey = newFundKey();
@@ -265,11 +273,24 @@ class _TopupScreenState extends ConsumerState<TopupScreen> {
         _span = pi.expiresAt.difference(pi.createdAt).inSeconds.clamp(1, 86400);
         _left = pi.expiresAt.difference(DateTime.now()).inSeconds.clamp(0, 86400);
       });
-      if (pi.pending) _poller.start(pi.id);
     } catch (e) {
       if (mounted) showFundError(context, e);
     } finally {
       if (mounted) setState(() => _creating = false);
+    }
+  }
+
+  /// One REST read of the pending intent (the authority); the socket event only says "look now".
+  Future<void> _readIntent() async {
+    final i = _intent;
+    if (!mounted || i == null || _reading || i.terminal) return;
+    _reading = true;
+    try {
+      _onIntent(await ref.read(fundActionsProvider).intent(i.id));
+    } catch (_) {
+      // Offline: the next event, reconnect or the expiry read tries again.
+    } finally {
+      _reading = false;
     }
   }
 
@@ -293,7 +314,6 @@ class _TopupScreenState extends ConsumerState<TopupScreen> {
   Future<void> _cancelLive() async {
     final i = _intent;
     if (i == null) return;
-    _poller.stop();
     try {
       final pi = await ref.read(fundActionsProvider).cancelIntent(i.id);
       if (!mounted) return;

@@ -1,5 +1,4 @@
 // Repository, model parsing and provider tests for the club fund (F08) against a scripted Dio adapter.
-import 'dart:async';
 
 import 'package:badminton_hub/core/mock/canon.dart';
 import 'package:badminton_hub/features/auth/data/auth_models.dart';
@@ -286,32 +285,6 @@ void main() {
       final list = await c.read(expenseListProvider((clubId, ExpenseTab.history)).future);
       expect(list!.map((e) => e.status).toSet(), {'paid', 'rejected'});
       expect(a.hits('GET', '/funds/$fundId/expense-requests').map((o) => o.queryParameters['status']).toSet(), {'paid', 'rejected', 'cancelled', 'draft'});
-    });
-  });
-
-  group('PaymentIntentPoller', () {
-    test('polls until a terminal status, then stops', () async {
-      var n = 0;
-      final seen = <String>[];
-      final done = Completer<void>();
-      final p = PaymentIntentPoller(
-        interval: const Duration(milliseconds: 5),
-        fetch: (id) async {
-          n++;
-          if (n == 2) throw const ApiException('NETWORK', 'offline');
-          return PaymentIntent.fromJson(intentJson(status: n >= 3 ? 'paid' : 'pending', paid: n >= 3 ? 150000 : null));
-        },
-        onUpdate: (pi) {
-          seen.add(pi.status);
-          if (pi.terminal && !done.isCompleted) done.complete();
-        },
-      );
-      p.start('pi1');
-      await done.future.timeout(const Duration(seconds: 2));
-      await Future<void>.delayed(const Duration(milliseconds: 30));
-      expect(p.running, isFalse);
-      expect(seen, ['pending', 'paid']);
-      expect(n, 3);
     });
   });
 
