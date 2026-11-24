@@ -12,7 +12,19 @@ abstract final class Rt {
   static const framePing = 'ping';
 
   // control frames from the server (anything else with a `channel` is an event)
-  static const controlTypes = {'auth_ok', 'authenticated', 'ready', 'sub_ok', 'subscribed', 'unsub_ok', 'unsubscribed', 'pong', 'error', 'sub_error', 'sub_denied'};
+  static const controlTypes = {
+    'auth_ok',
+    'authenticated',
+    'ready',
+    'sub_ok',
+    'subscribed',
+    'unsub_ok',
+    'unsubscribed',
+    'pong',
+    'error',
+    'sub_error',
+    'sub_denied',
+  };
 
   // channels
   static String user(String id) => 'user:$id';
@@ -25,7 +37,11 @@ abstract final class Rt {
   static const evNotificationUpdated = {'notification.updated'};
   static const evUnreadCount = {'unread_count'};
 
-  // events on `club:{id}:fund`
+  /// `{intent_id, status, fund_id}`: the user's own payment intent changed (paid, mismatch, expired…).
+  static const evPaymentIntentUpdated = 'payment_intent.updated';
+
+  // events on `club:{id}:fund` — `topup_received` is `{club_id, fund_id, intent_id, user_id}`, sent to every
+  // member of the club (only on a match; mismatch/expiry arrive as `payment_intent.updated` on `user:{id}`)
   static const evTopupReceived = 'topup_received';
   static const evExpenseStatus = 'expense_status';
 

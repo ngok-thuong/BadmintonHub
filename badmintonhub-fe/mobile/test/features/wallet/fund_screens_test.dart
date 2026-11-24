@@ -171,7 +171,12 @@ void main() {
       expect(find.text('Về Quỹ CLB'), findsNothing);
 
       status = 'paid';
-      ws.last.push({'type': 'event', 'channel': 'club:$clubId:fund', 'event': 'topup_received', 'data': {'payment_intent_id': 'pi1'}});
+      ws.last.push({
+        'type': 'event',
+        'channel': 'club:$clubId:fund',
+        'event': 'topup_received',
+        'data': {'club_id': clubId, 'fund_id': fundId, 'intent_id': 'pi1', 'user_id': 'u-me'},
+      });
       await tester.runAsync(() => pause(40));
       await settle(tester, frames: 12);
       expect(reads, 1);
@@ -188,6 +193,40 @@ void main() {
       expect(reads, 0);
       await teardownScreen(tester);
       expect(ws.last.framesOf('unsub').map((f) => f['channel']), contains('club:$clubId:fund'));
+    });
+
+    testWidgets("another member's topup_received (other intent_id) does not trigger a read", (tester) async {
+      var reads = 0;
+      final (_, ws) = await pumpTopup(tester, onRead: () => reads++, status: () => 'pending');
+      ws.last.push({
+        'type': 'event',
+        'channel': 'club:$clubId:fund',
+        'event': 'topup_received',
+        'data': {'club_id': clubId, 'fund_id': fundId, 'intent_id': 'pi-other', 'user_id': 'u-2'},
+      });
+      await tester.runAsync(() => pause(40));
+      await settle(tester);
+      expect(reads, 0);
+      await teardownScreen(tester);
+    });
+
+    testWidgets('payment_intent.updated on user:{id} (e.g. mismatch) → one read', (tester) async {
+      var reads = 0;
+      var status = 'pending';
+      final (_, ws) = await pumpTopup(tester, onRead: () => reads++, status: () => status);
+      expect(ws.last.framesOf('sub').map((f) => f['channel']), contains('user:u-me'));
+      status = 'mismatch';
+      ws.last.push({
+        'type': 'event',
+        'channel': 'user:u-me',
+        'event': 'payment_intent.updated',
+        'data': {'intent_id': 'pi1', 'status': 'mismatch', 'fund_id': fundId},
+      });
+      await tester.runAsync(() => pause(40));
+      await settle(tester, frames: 12);
+      expect(reads, 1);
+      await teardownScreen(tester);
+      expect(ws.last.framesOf('unsub').map((f) => f['channel']), contains('user:u-me'));
     });
 
     testWidgets('reconnect re-reads the intent (a payment that landed while offline)', (tester) async {

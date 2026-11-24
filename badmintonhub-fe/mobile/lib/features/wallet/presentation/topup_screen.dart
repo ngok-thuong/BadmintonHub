@@ -84,6 +84,7 @@ class _TopupScreenState extends ConsumerState<TopupScreen> {
   bool _creating = false;
   String _idemKey = newFundKey();
   VoidCallback? _unsubFund;
+  VoidCallback? _unsubUser;
   StreamSubscription<void>? _reconnectSub;
   bool _reading = false;
 
@@ -94,8 +95,15 @@ class _TopupScreenState extends ConsumerState<TopupScreen> {
     super.initState();
     final rt = ref.read(realtimeClientProvider);
     _unsubFund = rt.subscribe(Rt.clubFund(widget.id), (e) {
-      if (e.event == Rt.evTopupReceived) unawaited(_readIntent());
+      if (e.event == Rt.evTopupReceived && _isMine(e.data)) unawaited(_readIntent());
     });
+    // Mismatch / expiry / late payment never reach the fund channel: the server sends them to the payer.
+    final uid = ref.read(authControllerProvider).user?.id;
+    if (uid != null) {
+      _unsubUser = rt.subscribe(Rt.user(uid), (e) {
+        if (e.event == Rt.evPaymentIntentUpdated && _isMine(e.data)) unawaited(_readIntent());
+      });
+    }
     // The socket never replays: a payment that landed while we were offline shows up in this read.
     _reconnectSub = rt.reconnected.listen((_) => unawaited(_readIntent()));
     _timer = Timer.periodic(const Duration(seconds: 1), (_) => _tickClock());
@@ -128,6 +136,7 @@ class _TopupScreenState extends ConsumerState<TopupScreen> {
   void dispose() {
     _timer?.cancel();
     _unsubFund?.call();
+    _unsubUser?.call();
     unawaited(_reconnectSub?.cancel());
     _custom.dispose();
     _customFocus.dispose();
@@ -278,6 +287,12 @@ class _TopupScreenState extends ConsumerState<TopupScreen> {
     } finally {
       if (mounted) setState(() => _creating = false);
     }
+  }
+
+  /// `topup_received` goes to the whole club: only this screen's intent is worth a read (no id = be safe, read).
+  bool _isMine(Map<String, dynamic> d) {
+    final id = d['intent_id'];
+    return id == null || id == _intent?.id;
   }
 
   /// One REST read of the pending intent (the authority); the socket event only says "look now".
