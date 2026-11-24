@@ -12,7 +12,7 @@ abstract final class Rt {
   static const framePing = 'ping';
 
   // control frames from the server (anything else with a `channel` is an event)
-  static const controlTypes = {'auth_ok', 'authenticated', 'ready', 'sub_ok', 'subscribed', 'unsub_ok', 'pong', 'error', 'sub_error', 'sub_denied'};
+  static const controlTypes = {'auth_ok', 'authenticated', 'ready', 'sub_ok', 'subscribed', 'unsub_ok', 'unsubscribed', 'pong', 'error', 'sub_error', 'sub_denied'};
 
   // channels
   static String user(String id) => 'user:$id';

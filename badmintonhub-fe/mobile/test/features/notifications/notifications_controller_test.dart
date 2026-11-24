@@ -34,7 +34,10 @@ class Rig {
   Future<void> start() async {
     c.listen(notificationsProvider, (_, _) {});
     c.listen(unreadCountsProvider, (_, _) {});
-    await pause();
+    for (var i = 0; i < 100 && !(list.loaded && counts.total > 0 && ws.conns.isNotEmpty); i++) {
+      await pause(10);
+    }
+    await pause(20);
   }
 }
 
@@ -113,6 +116,16 @@ void main() {
     expect(r.counts.total, 7);
     expect(r.counts.fund, 2);
     expect(r.list.items.firstWhere((n) => n.id == 'n1').actionState, 'approved');
+  });
+
+  test('notification.updated {ids, read:true} (another device read them) marks rows read locally, no list refetch', () async {
+    final r = Rig(routes);
+    await r.start();
+    final before = r.adapter.hits('GET', '/me/notifications').length;
+    r.ws.last.push({'type': 'event', 'channel': 'user:u-me', 'event': 'notification.updated', 'data': {'ids': ['n1', 'n2'], 'read': true}});
+    await pause(60);
+    expect(r.list.items.where((n) => n.unread), isEmpty);
+    expect(r.adapter.hits('GET', '/me/notifications').length, before);
   });
 
   test('reconnect re-reads REST (list + counts)', () async {

@@ -47,6 +47,8 @@ import '../../features/sessions/presentation/session_create_screen.dart';
 import '../../features/sessions/presentation/session_detail_screen.dart';
 import '../../features/sessions/presentation/session_invite_screen.dart';
 import '../../features/sessions/presentation/session_join_screen.dart';
+import '../../features/notifications/data/notification_providers.dart' show liveUserIdProvider;
+import '../../features/notifications/presentation/notification_center_screen.dart';
 import '../../features/system/presentation/notifications_screen.dart';
 import '../../features/system/presentation/offline_screen.dart';
 import '../../features/system/presentation/search_screen.dart';
@@ -115,7 +117,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(
             routes: [
               GoRoute(path: '/home', builder: (c, s) => const HomeScreen()),
-              GoRoute(path: '/notifications', builder: (c, s) => const NotificationsScreen()),
+              // Signed in → the API-backed centre; signed out → the CANON preview.
+            GoRoute(
+              path: '/notifications',
+              builder: (c, s) => Consumer(builder: (c, ref, _) => ref.watch(liveUserIdProvider) != null ? const NotificationCenterScreen() : const NotificationsScreen()),
+            ),
             ],
           ),
           StatefulShellBranch(

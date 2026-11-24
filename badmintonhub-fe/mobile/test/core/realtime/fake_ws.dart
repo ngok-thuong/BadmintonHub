@@ -7,7 +7,6 @@ import 'package:badminton_hub/features/auth/data/auth_models.dart';
 import 'package:badminton_hub/features/auth/data/auth_providers.dart';
 import 'package:badminton_hub/features/auth/data/session_manager.dart';
 import 'package:badminton_hub/features/auth/data/token_storage.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 
 import '../../features/sessions/harness.dart' show testUser;

@@ -16572,6 +16572,138 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Thêm email vào tài khoản trước khi đặt mật khẩu: mục \"Thêm cách đăng nhập\" → Email.'**
   String get authErrEmailRequired;
+
+  /// No description provided for @notifLiveGroupOlder.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cũ hơn'**
+  String get notifLiveGroupOlder;
+
+  /// No description provided for @notifStateApproved.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã duyệt'**
+  String get notifStateApproved;
+
+  /// No description provided for @notifStateRejected.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã từ chối'**
+  String get notifStateRejected;
+
+  /// No description provided for @notifStateAccepted.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã chấp nhận'**
+  String get notifStateAccepted;
+
+  /// No description provided for @notifStateDeclined.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã bỏ qua'**
+  String get notifStateDeclined;
+
+  /// No description provided for @notifStateConfirmed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã xác nhận'**
+  String get notifStateConfirmed;
+
+  /// No description provided for @notifStateHandled.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã xử lý'**
+  String get notifStateHandled;
+
+  /// No description provided for @notifHandledBy.
+  ///
+  /// In vi, this message translates to:
+  /// **'bởi {name}'**
+  String notifHandledBy(String name);
+
+  /// No description provided for @notifUndo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoàn tác'**
+  String get notifUndo;
+
+  /// No description provided for @notifOpen.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem'**
+  String get notifOpen;
+
+  /// No description provided for @notifNoPermission.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn không còn quyền xử lý'**
+  String get notifNoPermission;
+
+  /// No description provided for @notifActionExpired.
+  ///
+  /// In vi, this message translates to:
+  /// **'Yêu cầu đã hết hạn'**
+  String get notifActionExpired;
+
+  /// No description provided for @notifLoadMore.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tải thêm'**
+  String get notifLoadMore;
+
+  /// No description provided for @notifLoadErrorTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tải được thông báo'**
+  String get notifLoadErrorTitle;
+
+  /// No description provided for @notifQuietTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giờ yên lặng'**
+  String get notifQuietTitle;
+
+  /// No description provided for @notifQuietSub.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tin thường được hoãn tới hết giờ yên lặng, tin khẩn vẫn đến ngay.'**
+  String get notifQuietSub;
+
+  /// No description provided for @notifQuietEnable.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bật giờ yên lặng'**
+  String get notifQuietEnable;
+
+  /// No description provided for @notifQuietFrom.
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ'**
+  String get notifQuietFrom;
+
+  /// No description provided for @notifQuietTo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đến'**
+  String get notifQuietTo;
+
+  /// No description provided for @notifQuietSaved.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã lưu giờ yên lặng'**
+  String get notifQuietSaved;
+
+  /// No description provided for @notifSettingsTooltip.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cài đặt thông báo'**
+  String get notifSettingsTooltip;
+
+  /// No description provided for @notifUnreadBadge.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} thông báo chưa đọc'**
+  String notifUnreadBadge(int count);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -182,11 +182,17 @@ class NotificationsController extends Notifier<NotifListState> {
           _upsert(n);
         }
       },
-      onUpdated: (n, _) {
-        if (n == null) {
-          unawaited(load());
-        } else {
+      onUpdated: (n, e) {
+        final ids = e.data['ids'];
+        if (n != null) {
           _upsert(n);
+        } else if (ids is List && e.data['read'] == true) {
+          // `{ids:[…], read:true}`: another device read them.
+          final set = {for (final i in ids) '$i'};
+          final now = DateTime.now();
+          state = state.copyWith(items: [for (final x in state.items) set.contains(x.id) ? x.copyWith(readAt: x.readAt ?? now) : x]);
+        } else {
+          unawaited(load());
         }
       },
       onReconnected: () => unawaited(load()),

@@ -48,16 +48,11 @@ class NotificationRepository {
     },
   );
 
-  // ─────────────────────────────────────────────────── settings (F02 UC-02-10)
-  Future<QuietHours> quietHours() => _call(() => _dio.get<dynamic>('/me/settings'), (d) {
-    final n = _map(_map(d)['notify']);
-    return n['quiet_hours'] is Map ? QuietHours.fromJson(_map(n['quiet_hours'])) : const QuietHours();
-  });
+  // ─────────────────────────────────────────────────── quiet hours (BR-11-06)
+  Future<QuietHours> quietHours() => _call(() => _dio.get<dynamic>('/me/notifications/quiet-hours'), (d) => QuietHours.fromJson(_map(d)));
 
-  Future<QuietHours> setQuietHours(QuietHours q) => _call(() => _dio.patch<dynamic>('/me/settings', data: {'notify': {'quiet_hours': q.toJson()}}), (d) {
-    final n = _map(_map(d)['notify']);
-    return n['quiet_hours'] is Map ? QuietHours.fromJson(_map(n['quiet_hours'])) : q;
-  });
+  Future<QuietHours> setQuietHours(QuietHours q) =>
+      _call(() => _dio.put<dynamic>('/me/notifications/quiet-hours', data: q.toJson()), (d) => QuietHours.fromJson(_map(d)));
 }
 
 final notificationRepositoryProvider = Provider<NotificationRepository>((ref) => NotificationRepository(ref.watch(dioProvider)));

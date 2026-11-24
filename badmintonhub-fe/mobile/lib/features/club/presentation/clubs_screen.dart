@@ -1,5 +1,6 @@
 // CLB của tôi (tab CLB) — mirrors prototype/pages/club/clubs.html.
 // Data: GET /me/clubs + /me/club-requests (signed in) or the CANON mock (preview). Long-press → PUT /me/primary-club.
+import '../../notifications/presentation/notification_bell.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -245,12 +246,7 @@ class _ClubsScreenState extends ConsumerState<ClubsScreen> {
           title: context.l10n.clubsTitle,
           actions: [
             RallyIconButton(icon: Symbols.qr_code_scanner_rounded, tooltip: context.l10n.clubsScanQr, onPressed: () => context.push('/scan')),
-            RallyIconButton(
-              icon: Symbols.notifications_rounded,
-              tooltip: context.l10n.commonNotifications,
-              badge: true,
-              onPressed: () => context.go('/notifications'),
-            ),
+            const NotificationBell(),
           ],
         ),
         children: [for (var i = 0; i < sections.length; i++) Reveal(index: i, child: sections[i])],

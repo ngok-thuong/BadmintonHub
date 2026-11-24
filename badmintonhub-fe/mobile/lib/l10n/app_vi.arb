@@ -7063,14 +7063,32 @@
   "registerStepProfile": "Hồ sơ",
   "registerStepPassword": "Mật khẩu",
   "registerStepsSemantics": "Bước {step} trên {total}: {label}",
-  "@registerStepsSemantics": {"placeholders": {"step": {"type": "int"}, "total": {"type": "int"}, "label": {"type": "String"}}},
+  "@registerStepsSemantics": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "label": {
+        "type": "String"
+      }
+    }
+  },
   "registerSubmit": "Tạo tài khoản",
   "registerAgreePrefix": "Tôi đồng ý với ",
   "registerAgreeRequired": "Hãy đồng ý Điều khoản sử dụng và Chính sách quyền riêng tư để tạo tài khoản.",
   "registerHaveAccount": "Đã có tài khoản?",
   "registerGoLogin": "Đăng nhập",
   "registerWith": "Đăng ký với {provider}",
-  "@registerWith": {"placeholders": {"provider": {"type": "String"}}},
+  "@registerWith": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
   "loginNoAccount": "Chưa có tài khoản?",
   "loginGoRegister": "Tạo tài khoản",
   "splashCreateAccount": "Tạo tài khoản",
@@ -7097,9 +7115,21 @@
   "passwordRuleLength": "Ít nhất 8 ký tự",
   "passwordRuleMatch": "Hai lần nhập khớp nhau",
   "passwordRuleMet": "Đạt: {rule}",
-  "@passwordRuleMet": {"placeholders": {"rule": {"type": "String"}}},
+  "@passwordRuleMet": {
+    "placeholders": {
+      "rule": {
+        "type": "String"
+      }
+    }
+  },
   "passwordRuleUnmet": "Chưa đạt: {rule}",
-  "@passwordRuleUnmet": {"placeholders": {"rule": {"type": "String"}}},
+  "@passwordRuleUnmet": {
+    "placeholders": {
+      "rule": {
+        "type": "String"
+      }
+    }
+  },
   "passwordStrengthLabel": "Độ mạnh: ",
   "passwordStrengthWeak": "Yếu",
   "passwordStrengthFair": "Khá",
@@ -7108,7 +7138,13 @@
   "setPasswordTitle": "Đặt mật khẩu",
   "setPasswordHeading": "Tạo mật khẩu",
   "setPasswordBody": "Lần sau bạn đăng nhập bằng {email} và mật khẩu này.",
-  "@setPasswordBody": {"placeholders": {"email": {"type": "String"}}},
+  "@setPasswordBody": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
   "setPasswordBodyNoEmail": "Lần sau bạn đăng nhập bằng email và mật khẩu này.",
   "setPasswordSubmit": "Lưu mật khẩu",
   "setPasswordSaved": "Đã lưu mật khẩu",
@@ -7120,7 +7156,13 @@
   "forgotSendCode": "Gửi mã",
   "forgotCodeLabel": "MÃ 6 SỐ",
   "forgotCodeSentTo": "Nếu {email} có tài khoản, mã 6 số đã được gửi tới đó.",
-  "@forgotCodeSentTo": {"placeholders": {"email": {"type": "String"}}},
+  "@forgotCodeSentTo": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
   "forgotSubmit": "Đặt lại mật khẩu",
   "forgotDone": "Đã đặt lại mật khẩu",
   "forgotSessionsNote": "Đặt lại xong, mọi thiết bị khác đang đăng nhập sẽ bị đăng xuất.",
@@ -7136,10 +7178,22 @@
   "passwordStepUp": "Đổi mật khẩu là thao tác nhạy cảm, nhập mã để xác nhận đúng là bạn.",
   "authErrInvalidCredentials": "Email hoặc mật khẩu không đúng.",
   "authErrPasswordLocked": "Sai mật khẩu quá nhiều lần. Thử lại sau {time} hoặc đăng nhập bằng mã email.",
-  "@authErrPasswordLocked": {"placeholders": {"time": {"type": "String"}}},
+  "@authErrPasswordLocked": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "authErrPasswordLockedNoTime": "Sai mật khẩu quá nhiều lần. Thử lại sau 15 phút hoặc đăng nhập bằng mã email.",
   "authErrTooManyTries": "Bạn thử quá nhiều lần. Thử lại sau {time}.",
-  "@authErrTooManyTries": {"placeholders": {"time": {"type": "String"}}},
+  "@authErrTooManyTries": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "authErrTooManyTriesNoTime": "Bạn thử quá nhiều lần. Thử lại sau ít phút.",
   "authErrInvalidPassword": "Mật khẩu hiện tại không đúng.",
   "authErrPasswordTooShort": "Mật khẩu cần ít nhất 8 ký tự.",
@@ -7148,5 +7202,41 @@
   "authErrPasswordContainsEmail": "Mật khẩu không được chứa phần tên email.",
   "authErrPasswordWeak": "Mật khẩu chưa đủ an toàn, hãy chọn mật khẩu khác.",
   "authErrPasswordMismatch": "Hai lần nhập mật khẩu chưa khớp.",
-  "authErrEmailRequired": "Thêm email vào tài khoản trước khi đặt mật khẩu: mục \"Thêm cách đăng nhập\" → Email."
+  "authErrEmailRequired": "Thêm email vào tài khoản trước khi đặt mật khẩu: mục \"Thêm cách đăng nhập\" → Email.",
+  "notifLiveGroupOlder": "Cũ hơn",
+  "notifStateApproved": "Đã duyệt",
+  "notifStateRejected": "Đã từ chối",
+  "notifStateAccepted": "Đã chấp nhận",
+  "notifStateDeclined": "Đã bỏ qua",
+  "notifStateConfirmed": "Đã xác nhận",
+  "notifStateHandled": "Đã xử lý",
+  "notifHandledBy": "bởi {name}",
+  "@notifHandledBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifUndo": "Hoàn tác",
+  "notifOpen": "Xem",
+  "notifNoPermission": "Bạn không còn quyền xử lý",
+  "notifActionExpired": "Yêu cầu đã hết hạn",
+  "notifLoadMore": "Tải thêm",
+  "notifLoadErrorTitle": "Không tải được thông báo",
+  "notifQuietTitle": "Giờ yên lặng",
+  "notifQuietSub": "Tin thường được hoãn tới hết giờ yên lặng, tin khẩn vẫn đến ngay.",
+  "notifQuietEnable": "Bật giờ yên lặng",
+  "notifQuietFrom": "Từ",
+  "notifQuietTo": "Đến",
+  "notifQuietSaved": "Đã lưu giờ yên lặng",
+  "notifSettingsTooltip": "Cài đặt thông báo",
+  "notifUnreadBadge": "{count} thông báo chưa đọc",
+  "@notifUnreadBadge": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

@@ -42,8 +42,12 @@ class AppNotification {
     this.data = const {},
     this.readAt,
     this.actionState,
+    this.priority = 'normal',
   });
   final String id, category, type, title, body;
+
+  /// `high` | `normal` | `low`.
+  final String priority;
   final DateTime createdAt;
   final DateTime? readAt;
   final Map<String, dynamic> data;
@@ -79,6 +83,7 @@ class AppNotification {
     title: title,
     body: body,
     createdAt: createdAt,
+    priority: priority,
     data: data ?? this.data,
     readAt: clearRead ? null : (readAt ?? this.readAt),
     actionState: actionState ?? this.actionState,
@@ -96,6 +101,7 @@ class AppNotification {
       readAt: DateTime.tryParse('${j['read_at'] ?? ''}'),
       data: data,
       actionState: (j['action_state'] ?? data['action_state']) as String?,
+      priority: '${j['priority'] ?? 'normal'}',
     );
   }
 }

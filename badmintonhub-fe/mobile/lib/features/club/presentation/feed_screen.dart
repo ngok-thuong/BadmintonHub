@@ -1,6 +1,7 @@
 // Bảng tin CLB — mirrors prototype/pages/club/feed.html.
 // Club tabs (scroll with content) · Stories (sắp có) · composer · lọc loại bài · bài ghim · video moment · tìm kèo · hỏi đáp;
 // reaction tap/long-press + emojis bay lên; video có thanh tiến trình; FAB "Viết bài" spring-in.
+import '../../notifications/presentation/notification_bell.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -46,7 +47,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
         onBack: () => context.go('/clubs/${widget.id}'),
         actions: [
           RallyIconButton(icon: Symbols.search_rounded, tooltip: context.l10n.commonSearch, onPressed: () => context.push('/search')),
-          RallyIconButton(icon: Symbols.notifications_rounded, tooltip: context.l10n.commonNotifications, badge: true, onPressed: () => context.go('/notifications')),
+          const NotificationBell(),
         ],
       ),
       padding: EdgeInsets.fromLTRB(0, 8, 0, inShell ? (ios ? 100 : 24) : 24),

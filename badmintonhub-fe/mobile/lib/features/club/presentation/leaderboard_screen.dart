@@ -1,5 +1,6 @@
 // Mirrors prototype/pages/club/leaderboard.html: season hero, period segment, my position, 3D podium,
 // detailed list with a sticky "Bạn #4" row, Elo tier ladder and rules sheet.
+import '../../notifications/presentation/notification_bell.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -95,7 +96,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
             onBack: () => context.canPop() ? context.pop() : context.go('/clubs/${widget.id}'),
             actions: [
               RallyIconButton(icon: Symbols.search_rounded, tooltip: context.l10n.commonSearch, onPressed: () => context.push('/search')),
-              RallyIconButton(icon: Symbols.notifications_rounded, tooltip: context.l10n.commonNotifications, badge: true, onPressed: () => context.push('/notifications')),
+              const NotificationBell(),
             ],
           ),
           // Zero-height anchor under the header: the sticky "me" row pins right below it.
