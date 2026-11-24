@@ -24,7 +24,7 @@ void main() {
     final c = make(s);
     c.subscribe('user:u1', (_) {});
     c.connect();
-    await settle();
+    await pause();
     expect(s.last.sent.first, {'type': 'auth', 'token': 'tok1'});
     expect(s.last.sent[1], {'type': 'sub', 'channel': 'user:u1'});
     expect(s.uris.single.query, isEmpty);
@@ -35,7 +35,7 @@ void main() {
   test('subscribe while open sends sub once per channel; unsub only when the last listener leaves', () async {
     final s = FakeWsServer();
     final c = make(s)..connect();
-    await settle();
+    await pause();
     final a = c.subscribe('club:c1:fund', (_) {});
     final b = c.subscribe('club:c1:fund', (_) {});
     expect(s.last.framesOf('sub'), hasLength(1));
@@ -51,7 +51,7 @@ void main() {
   test('events are routed by channel and normalised (event | type, data | payload); control frames are dropped', () async {
     final s = FakeWsServer();
     final c = make(s)..connect();
-    await settle();
+    await pause();
     final got = <RealtimeEvent>[];
     c.subscribe('user:u1', got.add);
     s.last.push({'channel': 'user:u1', 'event': 'notification.created', 'data': {'id': 'n1'}});
@@ -59,7 +59,7 @@ void main() {
     s.last.push({'channel': 'other', 'event': 'x', 'data': {}});
     s.last.push({'type': 'pong'});
     s.last.push('not json');
-    await settle();
+    await pause();
     expect(got.map((e) => e.event), ['notification.created', 'unread_count']);
     expect(got[1].data['total'], 3);
     await c.dispose();
@@ -70,12 +70,12 @@ void main() {
     var tok = 'old';
     final c = make(s, token: () => tok)..connect();
     c.subscribe('user:u1', (_) {});
-    await settle();
+    await pause();
     var reconnects = 0;
     c.reconnected.listen((_) => reconnects++);
     tok = 'new';
     s.last.drop();
-    await settle(80);
+    await pause(80);
     expect(s.conns, hasLength(2));
     expect(s.conns[1].sent.first, {'type': 'auth', 'token': 'new'});
     expect(s.conns[1].framesOf('sub').single['channel'], 'user:u1');
@@ -95,7 +95,7 @@ void main() {
         return const Duration(milliseconds: 5);
       },
     )..connect();
-    await settle(100);
+    await pause(100);
     expect(s.uris.length, 3);
     expect(attempts, [0, 1]);
     expect(c.isOpen, isTrue);
@@ -115,9 +115,9 @@ void main() {
       refreshed++;
       tok = 'fresh';
     })..connect();
-    await settle();
+    await pause();
     s.last.drop(code: 4401);
-    await settle(80);
+    await pause(80);
     expect(refreshed, 1);
     expect(s.conns[1].sent.first['token'], 'fresh');
     await c.dispose();
@@ -126,11 +126,11 @@ void main() {
   test('ping goes out every interval while open and stops after disconnect', () async {
     final s = FakeWsServer();
     final c = make(s, ping: const Duration(milliseconds: 20))..connect();
-    await settle(110);
+    await pause(110);
     final n = s.last.framesOf('ping').length;
     expect(n, greaterThanOrEqualTo(3));
     await c.disconnect();
-    await settle(60);
+    await pause(60);
     expect(s.last.framesOf('ping').length, n);
     expect(s.last.closed, isTrue);
     expect(c.status.value, RealtimeStatus.idle);
@@ -139,11 +139,11 @@ void main() {
   test('server-denied channel is surfaced on `denied`', () async {
     final s = FakeWsServer();
     final c = make(s)..connect();
-    await settle();
+    await pause();
     final denied = <String>[];
     c.denied.listen(denied.add);
     s.last.push({'type': 'sub_error', 'channel': 'club:c1:fund', 'code': 'PERMISSION_DENIED'});
-    await settle();
+    await pause();
     expect(denied, ['club:c1:fund']);
     await c.dispose();
   });
@@ -151,7 +151,7 @@ void main() {
   test('no token (signed out) → never connects', () async {
     final s = FakeWsServer();
     final c = make(s, token: () => null)..connect();
-    await settle();
+    await pause();
     expect(s.uris, isEmpty);
     expect(c.status.value, RealtimeStatus.idle);
     await c.dispose();

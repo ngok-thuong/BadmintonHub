@@ -2,6 +2,15 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:badminton_hub/core/realtime/realtime_client.dart';
+import 'package:badminton_hub/core/realtime/realtime_providers.dart';
+import 'package:badminton_hub/features/auth/data/auth_models.dart';
+import 'package:badminton_hub/features/auth/data/auth_providers.dart';
+import 'package:badminton_hub/features/auth/data/session_manager.dart';
+import 'package:badminton_hub/features/auth/data/token_storage.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+
+import '../../features/sessions/harness.dart' show testUser;
 
 /// In-memory socket: [sent] are the client frames, [push] plays a server frame, [drop] closes from the server.
 class FakeWsConn implements WsConn {
@@ -56,4 +65,11 @@ class FakeWsServer {
   }
 }
 
-Future<void> settle([int ms = 40]) => Future<void>.delayed(Duration(milliseconds: ms));
+Future<void> pause([int ms = 40]) => Future<void>.delayed(Duration(milliseconds: ms));
+
+/// Provider overrides that put [server] behind the app's socket, with a signed-in session token and fast backoff.
+List<Override> realtimeOverrides(FakeWsServer server) => [
+  realtimeConnectorProvider.overrideWithValue(server.connect),
+  realtimeBackoffProvider.overrideWithValue((_) => const Duration(milliseconds: 10)),
+  sessionManagerProvider.overrideWithValue(SessionManager(MemoryTokenStorage())..set(const AuthTokens(accessToken: 'acc-1', refreshToken: 'ref-1'), testUser)),
+];
