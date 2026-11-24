@@ -374,6 +374,8 @@ Payload FCM (rút gọn): `notification {title, body}`, `data {notification_id, 
 |---|---|---|---|---|
 | GET | `/me/notifications?filter=all\|session_match\|fund\|club&club_id=&cursor=&limit=20` | Người chơi | Danh sách, mới nhất trước, cursor `(created_at, id)` | `VALIDATION_ERROR` |
 | GET | `/me/notifications/unread-count` | Người chơi | `{total, session_match, fund, club}` | — |
+| GET | `/me/notifications/quiet-hours` | Người chơi | `{enabled, start, end}` (mặc định `true`, `22:00`, `06:00`, theo múi giờ thiết bị) | — |
+| PUT | `/me/notifications/quiet-hours` | Người chơi | Đặt giờ yên lặng (các field gửi lên được trộn vào cài đặt hiện tại); cũng đọc/ghi được qua `PATCH /me/settings` → `notify.quiet_hours` | `VALIDATION_ERROR` |
 | POST | `/me/notifications/{id}:read` | Người chơi | Đánh dấu đã đọc (idempotent) | `NOTIFICATION_NOT_FOUND` |
 | POST | `/me/notifications:read-all` | Người chơi | `{filter, before}` đánh dấu đã đọc hàng loạt | — |
 | DELETE | `/me/notifications/{id}` | Người chơi | Xoá cứng | `NOTIFICATION_NOT_FOUND` |

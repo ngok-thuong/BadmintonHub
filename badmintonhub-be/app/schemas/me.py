@@ -1,8 +1,8 @@
 import uuid
 from datetime import date, datetime
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from app.models.enums import (
     ClubChoice,
@@ -73,6 +73,23 @@ class ProfileOut(BaseModel):
     onboarded_at: datetime | None
 
 
+HHMM = Annotated[str, StringConstraints(pattern=r"^([01]\d|2[0-3]):[0-5]\d$")]
+
+
+class QuietHours(BaseModel):
+    """F11 BR-11-06: ``start`` > ``end`` wraps over midnight (22:00 -> 06:00)."""
+
+    enabled: bool = True
+    start: HHMM = "22:00"
+    end: HHMM = "06:00"
+
+
+class QuietHoursPatch(BaseModel):
+    enabled: bool | None = None
+    start: HHMM | None = None
+    end: HHMM | None = None
+
+
 class NotifyPrefs(BaseModel):
     session: bool = True
     match: bool = True
@@ -81,6 +98,7 @@ class NotifyPrefs(BaseModel):
     club: bool = True
     system: bool = True
     remind_before_min: Literal[30, 60, 120, 240] = 120
+    quiet_hours: QuietHours = Field(default_factory=QuietHours)
 
 
 class SettingsOut(BaseModel):
@@ -136,6 +154,7 @@ class NotifyPatch(BaseModel):
     fund: bool | None = None
     social: bool | None = None
     remind_before_min: Literal[30, 60, 120, 240] | None = None
+    quiet_hours: QuietHoursPatch | None = None
 
 
 class SettingsPatch(BaseModel):

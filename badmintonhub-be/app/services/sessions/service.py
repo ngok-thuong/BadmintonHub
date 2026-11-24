@@ -392,7 +392,11 @@ class SessionService:
             "session.created",
             "session",
             s.id,
-            {"club_id": str(club_id), "start_at": start.isoformat(), "series_id": str(series_id)},
+            {
+                "club_id": str(club_id),
+                "start_at": start.isoformat(),
+                "series_id": str(series_id) if series_id else None,
+            },
         )
         return s
 

@@ -183,7 +183,11 @@ class ProfileService:
     async def update_settings(self, user_id: uuid.UUID, changes: dict[str, Any]) -> UserSettings:
         s = await self.settings(user_id)
         if "notify" in changes and changes["notify"] is not None:
-            merged = {**DEFAULT_NOTIFY, **(s.notify or {}), **changes.pop("notify")}
+            patch = changes.pop("notify")
+            current = {**DEFAULT_NOTIFY, **(s.notify or {})}
+            quiet = {**DEFAULT_NOTIFY["quiet_hours"], **(current.get("quiet_hours") or {})}
+            quiet.update(patch.pop("quiet_hours", None) or {})
+            merged = {**current, **patch, "quiet_hours": quiet}
             # BR-02-17: club & system cannot be turned off in MVP.
             merged["club"] = merged["system"] = True
             s.notify = merged

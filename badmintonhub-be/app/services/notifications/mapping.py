@@ -1,0 +1,670 @@
+"""Outbox event -> notification drafts (F11 §8.1, MODULES M12 ``NotificationService.on_event``).
+
+Recipients are resolved from the database, not from the event payload, so the publishers stay
+untouched. Sprint 6 covers the P0 types that existing events can drive (see ``MAPPERS``); F07
+(courts), F09 (feed) and F12 (Pro plans) types come with their modules. ``user_blocks`` does not
+exist yet, so BR-11-10 is not applied.
+"""
+
+import uuid
+from collections.abc import Awaitable, Callable
+from datetime import datetime
+from typing import Any
+from zoneinfo import ZoneInfo
+
+from sqlalchemy import func, select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.core.db import utcnow
+from app.core.permissions import PERMISSIONS, ROLE_LABELS
+from app.models import (
+    Club,
+    ClubInvitation,
+    ClubMember,
+    ClubMemberRole,
+    Device,
+    Fund,
+    Invite,
+    Match,
+    MatchGame,
+    MatchParticipant,
+    OutboxEvent,
+    PlayerProfile,
+    Session,
+    SessionRegistration,
+    TierDefinition,
+    User,
+)
+from app.services.notifications.service import Draft
+from app.services.notifications.templates import vnd
+
+VN = ZoneInfo("Asia/Ho_Chi_Minh")
+OCCUPYING = ("registered", "checked_in")
+Mapper = Callable[["Ctx", OutboxEvent], Awaitable[list[Draft]]]
+MAPPERS: dict[str, Mapper] = {}
+
+
+def maps(*event_types: str) -> Callable[[Mapper], Mapper]:
+    def deco(fn: Mapper) -> Mapper:
+        for t in event_types:
+            MAPPERS[t] = fn
+        return fn
+
+    return deco
+
+
+def uid(v: Any) -> uuid.UUID | None:
+    return uuid.UUID(str(v)) if v else None
+
+
+def when(dt: datetime) -> str:
+    return dt.astimezone(VN).strftime("%H:%M %d/%m")
+
+
+def day(iso: str) -> str:
+    return datetime.fromisoformat(iso).strftime("%d/%m")
+
+
+class Ctx:
+    """Cached lookups for one event."""
+
+    def __init__(self, db: AsyncSession) -> None:
+        self.db = db
+        self._names: dict[uuid.UUID, str] = {}
+
+    async def user_name(self, user_id: uuid.UUID | None) -> str:
+        if user_id is None:
+            return "Một thành viên"
+        if user_id not in self._names:
+            p = await self.db.get(PlayerProfile, user_id)
+            u = await self.db.get(User, user_id)
+            self._names[user_id] = (
+                (p.display_name or p.full_name if p else None)
+                or (u.full_name if u else None)
+                or "Một thành viên"
+            )
+        return self._names[user_id]
+
+    async def club(self, club_id: uuid.UUID) -> Club | None:
+        return await self.db.get(Club, club_id)
+
+    async def club_name(self, club_id: uuid.UUID) -> str:
+        c = await self.club(club_id)
+        return c.name if c else "CLB"
+
+    async def session(self, session_id: uuid.UUID) -> Session | None:
+        return await self.db.get(Session, session_id)
+
+    async def fund_club(self, fund_id: uuid.UUID) -> uuid.UUID | None:
+        return await self.db.scalar(select(Fund.club_id).where(Fund.id == fund_id))
+
+    async def users_with(self, club_id: uuid.UUID, permission: str) -> list[uuid.UUID]:
+        """Active members whose role grants ``permission`` (F04 §2.2)."""
+        roles = sorted(PERMISSIONS[permission].roles)
+        rows = await self.db.scalars(
+            select(ClubMember.user_id)
+            .join(ClubMemberRole, ClubMemberRole.club_member_id == ClubMember.id)
+            .where(
+                ClubMember.club_id == club_id,
+                ClubMember.status == "active",
+                ClubMemberRole.revoked_at.is_(None),
+                ClubMemberRole.role.in_(roles),
+            )
+        )
+        return list(dict.fromkeys(rows.all()))
+
+    async def with_roles(self, club_id: uuid.UUID, roles: tuple[str, ...]) -> list[uuid.UUID]:
+        rows = await self.db.scalars(
+            select(ClubMember.user_id)
+            .join(ClubMemberRole, ClubMemberRole.club_member_id == ClubMember.id)
+            .where(
+                ClubMember.club_id == club_id,
+                ClubMember.status == "active",
+                ClubMemberRole.revoked_at.is_(None),
+                ClubMemberRole.role.in_(roles),
+            )
+        )
+        return list(dict.fromkeys(rows.all()))
+
+    async def members(self, club_id: uuid.UUID) -> list[uuid.UUID]:
+        rows = await self.db.scalars(
+            select(ClubMember.user_id).where(
+                ClubMember.club_id == club_id, ClubMember.status == "active"
+            )
+        )
+        return list(rows.all())
+
+    async def participants(self, match_id: uuid.UUID) -> list[MatchParticipant]:
+        rows = await self.db.scalars(
+            select(MatchParticipant).where(MatchParticipant.match_id == match_id)
+        )
+        return list(rows.all())
+
+    async def session_title_of_match(self, m: Match) -> tuple[uuid.UUID | None, str]:
+        s = await self.session(m.session_id) if m.session_id else None
+        return (s.id if s else None), (s.title if s else "buổi giao lưu")
+
+
+def _p(**kw: Any) -> dict[str, Any]:
+    return kw
+
+
+# ================================================================= F01 security
+@maps("device.registered")
+async def device_registered(c: Ctx, ev: OutboxEvent) -> list[Draft]:
+    # Only when the account already has another device: the first install is the user themself.
+    n = await c.db.scalar(
+        select(func.count())
+        .select_from(Device)
+        .where(Device.user_id == ev.aggregate_id, Device.id != uid(ev.payload["device_id"]))
+    )
+    return [Draft(ev.aggregate_id, "security_new_login")] if n else []
+
+
+@maps("auth.logout_all")
+async def logout_all(c: Ctx, ev: OutboxEvent) -> list[Draft]:
+    return [Draft(ev.aggregate_id, "security_logout_all")]
+
+
+# ================================================================= F03 clubs
+@maps("club.join_requested")
+async def join_requested(c: Ctx, ev: OutboxEvent) -> list[Draft]:
+    club_id, who, rid = ev.aggregate_id, uid(ev.payload["user_id"]), ev.payload["request_id"]
+    params = _p(
+        actor=await c.user_name(who),
+        club=await c.club_name(club_id),
+        club_id=club_id,
+        request_id=rid,
+    )
+    entity = {"type": "club_join_request", "id": rid}
+    return [
+        Draft(u, "join_request", params, club_id, who, entity)
+        for u in await c.users_with(club_id, "members.approve")
+    ]
+
+
+@maps("club.join_request_decided")
+async def join_decided(c: Ctx, ev: OutboxEvent) -> list[Draft]:
+    kind = (
+        "join_request_approved" if ev.payload["status"] == "approved" else "join_request_rejected"
+    )
+    params = _p(club=await c.club_name(ev.aggregate_id), club_id=ev.aggregate_id)
+    return [Draft(uid(ev.payload["user_id"]), kind, params, ev.aggregate_id)]
+
+
+@maps("club.invitation_sent")
+async def invitation_sent(c: Ctx, ev: OutboxEvent) -> list[Draft]:
+    inv = await c.db.get(ClubInvitation, uid(ev.payload["invitation_id"]))
+    by = inv.invited_by if inv else None
+    params = _p(
+        actor=await c.user_name(by),
+        club=await c.club_name(ev.aggregate_id),
+        invitation_id=ev.payload["invitation_id"],
+    )
+    entity = {"type": "club_invitation", "id": ev.payload["invitation_id"]}
+    return [
+        Draft(uid(ev.payload["invitee_id"]), "club_invitation", params, ev.aggregate_id, by, entity)
+    ]
+
+
+@maps("club.invitation_accepted")
+async def invitation_accepted(c: Ctx, ev: OutboxEvent) -> list[Draft]:
+    inv = await c.db.get(ClubInvitation, uid(ev.payload["invitation_id"]))
+    invitee = inv.invitee_id if inv else None
+    params = _p(
+        actor=await c.user_name(invitee),
+        club=await c.club_name(ev.aggregate_id),
+        club_id=ev.aggregate_id,
+    )
+    return [
+        Draft(
+            uid(ev.payload["invited_by"]),
+            "club_invitation_accepted",
+            params,
+            ev.aggregate_id,
+            invitee,
+        )
+    ]
+
+
+@maps("club.member_left")
+async def member_left(c: Ctx, ev: OutboxEvent) -> list[Draft]:
+    who = uid(ev.payload["user_id"])
+    params = _p(
+        actor=await c.user_name(who),
+        club=await c.club_name(ev.aggregate_id),
+        club_id=ev.aggregate_id,
+    )
+    return [
+        Draft(u, "member_left", params, ev.aggregate_id, who)
+        for u in await c.with_roles(ev.aggregate_id, ("chairman", "treasurer"))
+    ]
+
+
+@maps("club.member_removed")
+async def member_removed(c: Ctx, ev: OutboxEvent) -> list[Draft]:
+    params = _p(club=await c.club_name(ev.aggregate_id))
+    return [Draft(uid(ev.payload["user_id"]), "member_removed", params, ev.aggregate_id)]
+
+
+@maps("permissions.changed")
+async def role_changed(c: Ctx, ev: OutboxEvent) -> list[Draft]:
+    role = ev.payload.get("role")
+    if role not in ROLE_LABELS or role == "member":  # a revoke falls back to plain member
+        return []
+    params = _p(
+        role=ROLE_LABELS[role], club=await c.club_name(ev.aggregate_id), club_id=ev.aggregate_id
+    )
+    return [Draft(uid(ev.payload["user_id"]), "role_granted", params, ev.aggregate_id)]
+
+
+# ================================================================= F05 sessions
+@maps("session.created")
+async def session_created(c: Ctx, ev: OutboxEvent) -> list[Draft]:
+    s = await c.session(ev.aggregate_id)
+    if s is None or s.club_id is None or ev.payload.get("series_id"):
+        return []  # a weekly series materialises weeks ahead: do not spam the members
+    params = _p(
+        club=await c.club_name(s.club_id), title=s.title, when=when(s.start_at), session_id=s.id
+    )
+    return [
+        Draft(u, "session_created", params, s.club_id, s.created_by)
+        for u in await c.members(s.club_id)
+    ]
+
+
+@maps("session.registration.changed")
+async def registration_changed(c: Ctx, ev: OutboxEvent) -> list[Draft]:
+    """BR: one ``session_last_slot`` per session, to members who are not registered yet."""
+    s = await c.session(ev.aggregate_id)
+    if s is None or s.club_id is None or ev.payload.get("status") != "registered":
+        return []
+    if s.status in ("cancelled", "finished", "settled", "ongoing"):
+        return []
+    taken = await c.db.scalar(
+        select(func.count())
+        .select_from(SessionRegistration)
+        .where(SessionRegistration.session_id == s.id, SessionRegistration.status.in_(OCCUPYING))
+    )
+    if int(taken or 0) != s.capacity - 1:
+        return []
+    registered = set(
+        (
+            await c.db.scalars(
+                select(SessionRegistration.user_id).where(
+                    SessionRegistration.session_id == s.id,
+                    SessionRegistration.status.in_((*OCCUPYING, "waitlisted", "pending_approval")),
+                    SessionRegistration.user_id.is_not(None),
+                )
+            )
+        ).all()
+    )
+    params = _p(title=s.title, when=when(s.start_at), session_id=s.id)
+    return [
+        Draft(u, "session_last_slot", params, s.club_id, dedupe_key=f"session_last_slot:{s.id}:{u}")
+        for u in await c.members(s.club_id)
+        if u not in registered
+    ]
+
+
+@maps("session.waitlist_promoted")
+async def waitlist_promoted(c: Ctx, ev: OutboxEvent) -> list[Draft]:
+    s = await c.session(ev.aggregate_id)
+    if s is None:
+        return []
+    params = _p(
+        title=s.title, when=when(s.start_at), slot_no=ev.payload.get("slot_no"), session_id=s.id
+    )
+    return [Draft(uid(ev.payload["user_id"]), "waitlist_promoted", params, s.club_id)]
+
+
+@maps("session.cancelled")
+async def session_cancelled(c: Ctx, ev: OutboxEvent) -> list[Draft]:
+    s = await c.session(ev.aggregate_id)
+    if s is None:
+        return []
+    reason = ev.payload.get("reason")
+    params = _p(
+        title=s.title,
+        when=when(s.start_at),
+        reason=f" Lý do: {reason}." if reason else "",
+        session_id=s.id,
+    )
+    return [
+        Draft(u, "session_cancelled", params, s.club_id)
+        for u in map(uid, ev.payload["user_ids"])
+        if u
+    ]
+
+
+@maps("session.changed")
+async def session_changed(c: Ctx, ev: OutboxEvent) -> list[Draft]:
+    s = await c.session(ev.aggregate_id)
+    if s is None:
+        return []
+    users = await c.db.scalars(
+        select(SessionRegistration.user_id).where(
+            SessionRegistration.session_id == s.id,
+            SessionRegistration.status.in_((*OCCUPYING, "waitlisted")),
+            SessionRegistration.user_id.is_not(None),
+        )
+    )
+    soon = (s.start_at - utcnow()).total_seconds() < 6 * 3600  # F11 §8.1: H when < 6 h away
+    params = _p(title=s.title, when=when(s.start_at), session_id=s.id)
+    return [
+        Draft(u, "session_updated", params, s.club_id, priority="high" if soon else "normal")
+        for u in dict.fromkeys(users.all())
+        if u
+    ]
+
+
+@maps("invite.redeemed")
+async def invite_redeemed(c: Ctx, ev: OutboxEvent) -> list[Draft]:
+    inv = await c.db.get(Invite, ev.aggregate_id)
+    if inv is None or inv.target_type != "session" or inv.created_by is None:
+        return []
+    if ev.payload.get("result") != "registered":
+        return []
+    s = await c.session(inv.target_id)
+    who = uid(ev.payload.get("user_id"))
+    if s is None:
+        return []
+    params = _p(
+        actor=await c.user_name(who),
+        slot_no=ev.payload.get("slot_no"),
+        title=s.title,
+        session_id=s.id,
+        invite_id=inv.id,
+    )
+    return [Draft(inv.created_by, "registration_via_invite", params, s.club_id, who)]
+
+
+# ================================================================= F06 matches
+@maps("match.created")
+async def match_created(c: Ctx, ev: OutboxEvent) -> list[Draft]:
+    m = await c.db.get(Match, ev.aggregate_id)
+    if m is None or ev.payload.get("status") not in ("scheduled", "live"):
+        return []
+    sid, title = await c.session_title_of_match(m)
+    if sid is None:
+        return []
+    params = _p(title=title, session_id=sid)
+    return [
+        Draft(u, "match_scheduled", params, m.club_id)
+        for u in map(uid, ev.payload["user_ids"])
+        if u
+    ]
+
+
+@maps("match.finished")
+async def match_finished(c: Ctx, ev: OutboxEvent) -> list[Draft]:
+    m = await c.db.get(Match, ev.aggregate_id)
+    if m is None:
+        return []
+    score = ", ".join(f"{g['a']}-{g['b']}" for g in ev.payload.get("games", []))
+    params = _p(match_id=m.id, score=f"({score})" if score else "")
+    return [
+        Draft(
+            p.user_id,
+            "match_confirm_request",
+            params,
+            m.club_id,
+            entity={"type": "match", "id": str(m.id)},
+        )
+        for p in await c.participants(m.id)
+    ]
+
+
+@maps("match.disputed")
+async def match_disputed(c: Ctx, ev: OutboxEvent) -> list[Draft]:
+    m = await c.db.get(Match, ev.aggregate_id)
+    if m is None:
+        return []
+    by = uid(ev.payload.get("by"))
+    return [
+        Draft(p.user_id, "match_disputed", _p(match_id=m.id), m.club_id, by)
+        for p in await c.participants(m.id)
+    ]
+
+
+@maps("match.voided")
+async def match_voided(c: Ctx, ev: OutboxEvent) -> list[Draft]:
+    m = await c.db.get(Match, ev.aggregate_id)
+    if m is None:
+        return []
+    elo = ", Elo đã được đảo lại" if ev.payload.get("elo_reversed") else ""
+    return [
+        Draft(p.user_id, "match_voided", _p(match_id=m.id, elo=elo), m.club_id)
+        for p in await c.participants(m.id)
+    ]
+
+
+async def _tier(c: Ctx, code: str | None) -> TierDefinition | None:
+    return await c.db.get(TierDefinition, code) if code else None
+
+
+def signed(n: int) -> str:
+    return f"+{n}" if n > 0 else str(n)
+
+
+@maps("rating.updated")
+async def rating_updated(c: Ctx, ev: OutboxEvent) -> list[Draft]:
+    p, user = ev.payload, ev.aggregate_id
+    club_id = uid(p.get("club_id"))
+    tier = await _tier(c, p.get("tier_after"))
+    if p.get("reason") == "manual_adjust":
+        params = _p(delta=signed(p["delta"]), after=f"{p['after']:,}".replace(",", "."))
+        return [Draft(user, "elo_adjusted", params, club_id)]
+    if p.get("reason") != "match":
+        return []
+    match_id = uid(p["match_id"])
+    result = ""
+    mine = await c.db.scalar(
+        select(MatchParticipant.team).where(
+            MatchParticipant.match_id == match_id, MatchParticipant.user_id == user
+        )
+    )
+    m = await c.db.get(Match, match_id)
+    if m is not None and mine is not None and m.winner_team:
+        wins = (
+            await c.db.execute(
+                select(MatchGame.winner_team, func.count())
+                .where(MatchGame.match_id == match_id)
+                .group_by(MatchGame.winner_team)
+            )
+        ).all()
+        won = {t: int(n) for t, n in wins}
+        mine_n, other_n = won.get(mine, 0), won.get("B" if mine == "A" else "A", 0)
+        result = f"{'Thắng' if m.winner_team == mine else 'Thua'} {mine_n}–{other_n} · "
+    params = _p(
+        match_id=match_id,
+        delta=signed(p["delta"]),
+        after=f"{p['after']:,}".replace(",", "."),
+        tier=tier.name if tier else "",
+        result=result,
+    )
+    return [
+        Draft(
+            user,
+            "match_rating_updated",
+            params,
+            club_id,
+            entity={"type": "match", "id": str(match_id)},
+        )
+    ]
+
+
+@maps("rating.tier_changed")
+async def tier_changed(c: Ctx, ev: OutboxEvent) -> list[Draft]:
+    old, new = await _tier(c, ev.payload.get("from")), await _tier(c, ev.payload.get("to"))
+    if new is None:
+        return []
+    up = old is None or new.min_rating > old.min_rating
+    return [Draft(ev.aggregate_id, "tier_promoted" if up else "tier_demoted", _p(tier_to=new.name))]
+
+
+# ================================================================= F08 fund
+@maps("fund.dues_issued")
+async def dues_issued(c: Ctx, ev: OutboxEvent) -> list[Draft]:
+    club_id = await c.fund_club(ev.aggregate_id)
+    if club_id is None:
+        return []
+    p = ev.payload
+    params = _p(
+        period=p["period"], amount=vnd(p["amount"]), due=day(p["due_date"]), club_id=club_id
+    )
+    return [Draft(uid(p["user_id"]), "dues_charged", params, club_id)]
+
+
+@maps("fund.debt_reminder")
+async def debt_reminder(c: Ctx, ev: OutboxEvent) -> list[Draft]:
+    club_id = uid(ev.payload["club_id"])
+    if club_id is None:
+        return []
+    params = _p(debt=vnd(ev.payload["debt"]), club=await c.club_name(club_id), club_id=club_id)
+    return [Draft(uid(ev.payload["user_id"]), "dues_reminder", params, club_id)]
+
+
+@maps("session.settled")
+async def session_settled(c: Ctx, ev: OutboxEvent) -> list[Draft]:
+    s = await c.session(ev.aggregate_id)
+    club_id = uid(ev.payload.get("club_id"))
+    if s is None or club_id is None:
+        return []
+    out: list[Draft] = []
+    for ch in ev.payload.get("charges", []):
+        if ch.get("amount", 0) > 0 and ch.get("user_id"):
+            params = _p(amount=vnd(ch["amount"]), title=s.title, club_id=club_id, session_id=s.id)
+            out.append(Draft(uid(ch["user_id"]), "session_fee_charged", params, club_id))
+    return out
+
+
+@maps("fund.topup_matched")
+async def topup_matched(c: Ctx, ev: OutboxEvent) -> list[Draft]:
+    club_id = await c.fund_club(ev.aggregate_id)
+    if club_id is None:
+        return []
+    p = ev.payload
+    params = _p(
+        amount=vnd(p["amount"]),
+        club=await c.club_name(club_id),
+        club_id=club_id,
+        intent_id=p["intent_id"],
+    )
+    return [Draft(uid(p["user_id"]), "topup_received", params, club_id)]
+
+
+@maps("fund.topup_mismatch")
+async def topup_mismatch(c: Ctx, ev: OutboxEvent) -> list[Draft]:
+    club_id = await c.fund_club(ev.aggregate_id)
+    if club_id is None:
+        return []
+    p = ev.payload
+    params = _p(amount=vnd(p["amount"]), club=await c.club_name(club_id), club_id=club_id)
+    users = [uid(p["user_id"]), *await c.users_with(club_id, "fund.payment.confirm")]
+    return [Draft(u, "topup_mismatch", params, club_id) for u in dict.fromkeys(users) if u]
+
+
+@maps("fund.txn_unmatched")
+async def txn_unmatched(c: Ctx, ev: OutboxEvent) -> list[Draft]:
+    club_id = await c.fund_club(ev.aggregate_id)
+    if club_id is None or ev.payload.get("direction") != "in":
+        return []
+    params = _p(
+        amount=vnd(ev.payload["amount"]),
+        club=await c.club_name(club_id),
+        club_id=club_id,
+        fund_id=ev.aggregate_id,
+    )
+    return [
+        Draft(u, "bank_txn_unmatched", params, club_id)
+        for u in await c.users_with(club_id, "fund.payment.confirm")
+    ]
+
+
+async def _expense(c: Ctx, ev: OutboxEvent) -> tuple[uuid.UUID, dict[str, Any]] | None:
+    club_id = await c.fund_club(ev.aggregate_id)
+    if club_id is None:
+        return None
+    p = ev.payload
+    return club_id, _p(
+        code=p.get("code", ""),
+        amount=vnd(p.get("amount", 0)),
+        club_id=club_id,
+        expense_id=p["expense_request_id"],
+    )
+
+
+@maps("expense.submitted")
+async def expense_submitted(c: Ctx, ev: OutboxEvent) -> list[Draft]:
+    got = await _expense(c, ev)
+    if got is None:
+        return []
+    club_id, params = got
+    by = uid(ev.payload["requested_by"])
+    params["actor"] = await c.user_name(by)
+    entity = {"type": "expense_request", "id": ev.payload["expense_request_id"]}
+    return [
+        Draft(u, "expense_approval_request", params, club_id, by, entity)
+        for u in map(uid, ev.payload.get("approver_ids", []))
+        if u
+    ]
+
+
+@maps("expense.approved", "expense.rejected", "expense.paid")
+async def expense_decided(c: Ctx, ev: OutboxEvent) -> list[Draft]:
+    got = await _expense(c, ev)
+    if got is None:
+        return []
+    club_id, params = got
+    kind = ev.event_type.split(".")[1]
+    actor = uid(ev.payload.get("approver_id") or ev.payload.get("rejected_by"))
+    entity = {"type": "expense_request", "id": ev.payload["expense_request_id"]}
+    return [
+        Draft(uid(ev.payload["requested_by"]), f"expense_{kind}", params, club_id, actor, entity)
+    ]
+
+
+@maps("fund.standing_changed")
+async def standing_changed(c: Ctx, ev: OutboxEvent) -> list[Draft]:
+    if ev.payload.get("standing") != "restricted":
+        return []
+    club_id = ev.aggregate_id
+    who = uid(ev.payload["user_id"])
+    base = _p(debt=vnd(ev.payload.get("debt", 0)), club=await c.club_name(club_id), club_id=club_id)
+    out = [Draft(who, "member_restricted", {**base, "subject": "Bạn"}, club_id)]
+    name = await c.user_name(who)
+    for u in await c.users_with(club_id, "fund.payment.confirm"):
+        if u != who:
+            out.append(Draft(u, "member_restricted", {**base, "subject": name}, club_id))
+    return out
+
+
+@maps("fund.grace_granted")
+async def grace_granted(c: Ctx, ev: OutboxEvent) -> list[Draft]:
+    club_id = await c.fund_club(ev.aggregate_id)
+    if club_id is None:
+        return []
+    p = ev.payload
+    params = _p(
+        debt=vnd(p["covered_amount"]),
+        club=await c.club_name(club_id),
+        due=day(p["ends_at"]),
+        club_id=club_id,
+    )
+    return [Draft(uid(p["user_id"]), "grace_granted", params, club_id, uid(p.get("guarantor_id")))]
+
+
+@maps("fund.charge_waived", "fund.refund_recorded")
+async def waived_or_refund(c: Ctx, ev: OutboxEvent) -> list[Draft]:
+    club_id = await c.fund_club(ev.aggregate_id)
+    if club_id is None or not ev.payload.get("amount"):
+        return []
+    params = _p(amount=vnd(ev.payload["amount"]), club=await c.club_name(club_id), club_id=club_id)
+    kind = "charge_waived" if ev.event_type == "fund.charge_waived" else "refund_issued"
+    return [Draft(uid(ev.payload["user_id"]), kind, params, club_id)]
+
+
+async def drafts_for(db: AsyncSession, ev: OutboxEvent) -> list[Draft]:
+    fn = MAPPERS.get(ev.event_type)
+    return await fn(Ctx(db), ev) if fn else []
