@@ -2,10 +2,13 @@
 // counts from the `user:{id}` socket, tap → read + open `data.route` (allow-listed), mark all read for the open
 // tab, swipe to delete, inline actions from `data.actions` (reject waits 5 s, undoable), quiet-hours sheet.
 // Signed out, `/notifications` keeps showing the CANON preview (system/notifications_screen.dart).
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/push/push_providers.dart';
 import '../../../core/ui/ui.dart';
 import '../../../l10n/l10n.dart';
 import '../../auth/data/auth_models.dart' show ApiException;
@@ -91,6 +94,15 @@ class NotificationCenterScreen extends ConsumerStatefulWidget {
 }
 
 class _State extends ConsumerState<NotificationCenterScreen> {
+  @override
+  void initState() {
+    super.initState();
+    // UC-11-01 A4: the OS permission prompt belongs to a screen the user opened on purpose, not to launch.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && ref.read(pushServiceProvider).available) unawaited(ref.read(pushControllerProvider).enable());
+    });
+  }
+
   void _toast(String m, IconData i) => showRallyToast(context, m, icon: i);
 
   Future<void> _readAll() async {

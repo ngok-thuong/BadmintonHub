@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import 'core/push/push_providers.dart';
 import 'core/router/app_router.dart';
 import 'core/ui/platform.dart';
 import 'core/ui/theme.dart';
@@ -22,6 +23,7 @@ class SmashClubApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(appRouterProvider);
+    ref.watch(pushControllerProvider); // device token registration + push taps (no-op without FCM)
     final platform = platformOverrideFromUrl() ?? Theme.of(context).platform;
     return MaterialApp.router(
       title: 'SmashClub',
