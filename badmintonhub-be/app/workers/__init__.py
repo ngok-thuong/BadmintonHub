@@ -14,6 +14,8 @@ from app.workers.jobs import matches as match_jobs
 from app.workers.jobs.accounts import purge_deleted_accounts
 from app.workers.jobs.email import send_email_otp
 from app.workers.jobs.fund_payments import expire_payment_intents, retry_bank_reconcile
+from app.workers.jobs.notifications import notification_dispatch as _dispatch
+from app.workers.jobs.notifications import notification_purge as _purge
 from app.workers.jobs.platform import purge, relay_outbox
 from app.workers.jobs.sessions import (
     advance_sessions,
@@ -91,6 +93,14 @@ async def match_auto_confirm(ctx: dict[str, Any]) -> dict[str, int]:
     return await match_jobs.match_auto_confirm(SessionLocal)
 
 
+async def notification_dispatch(ctx: dict[str, Any]) -> dict[str, int]:
+    return await _dispatch()
+
+
+async def notification_purge(ctx: dict[str, Any]) -> int:
+    return await _purge()
+
+
 async def startup(ctx: dict[str, Any]) -> None:
     configure_logging(json=settings.log_json)
 
@@ -113,6 +123,8 @@ class WorkerSettings:
         grace_expire,
         expense_ttl,
         match_auto_confirm,
+        notification_dispatch,
+        notification_purge,
         # F01 UC-01-08: never keep the (encrypted) code in Redis after the job ran.
         func(send_email_otp, keep_result=0, max_tries=1, timeout=90),
     ]
@@ -137,6 +149,9 @@ class WorkerSettings:
         cron(expense_ttl, hour={18}, minute={0}, unique=True),  # 01:00 VN
         # F06 BR-06-19: every 10 minutes.
         cron(match_auto_confirm, minute=set(range(3, 60, 10)), second={40}, unique=True),
+        # F11: deferred / retried pushes every minute; purge 04:00 VN = 21:00 UTC (BR-11-17).
+        cron(notification_dispatch, second={50}, unique=True),
+        cron(notification_purge, hour={21}, minute={0}, unique=True),
     ]
     on_startup = startup
     redis_settings = RedisSettings.from_dsn(settings.redis_url)

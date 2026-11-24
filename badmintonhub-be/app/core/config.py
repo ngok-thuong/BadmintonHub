@@ -138,6 +138,13 @@ class Settings(BaseSettings):
     # Source IPs of the reconciliation provider; empty = allow any (signature still required).
     bank_webhook_ip_allowlist: list[str] = []
 
+    # --- Push (F11 BR-11-01 … BR-11-16) --------------------------------------
+    # Path of the Firebase service-account JSON (never committed). Empty = no-op sender that
+    # only logs, so dev and tests never reach FCM.
+    fcm_credentials_file: str = ""
+    fcm_timeout_seconds: float = 10.0
+    fcm_retry_delays: str = "1,4,16"  # BR-11-14: 429 / 5xx
+
     # --- Account deletion (F02 BR-02-26) -------------------------------------
     account_purge_after_hours: int = 72
 
@@ -163,6 +170,10 @@ class Settings(BaseSettings):
     @property
     def email_retry_delay_list(self) -> list[float]:
         return [float(d) for d in self.email_retry_delays.split(",") if d.strip()]
+
+    @property
+    def fcm_retry_delay_list(self) -> list[float]:
+        return [float(d) for d in self.fcm_retry_delays.split(",") if d.strip()]
 
     @property
     def email_daily_cap(self) -> int:

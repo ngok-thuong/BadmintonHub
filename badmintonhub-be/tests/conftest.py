@@ -26,6 +26,7 @@ os.environ["ENVIRONMENT"] = "test"
 os.environ["DATABASE_URL"] = TEST_DB
 # Phone OTP is off by default (F01 UC-01-08); the phone suites keep running with it on.
 os.environ["LOGIN_METHODS"] = "email,password,google,facebook,phone"
+os.environ["FCM_CREDENTIALS_FILE"] = ""  # push never leaves the process in tests
 os.environ["EMAIL_MX_CHECK"] = "false"
 os.environ["EMAIL_SENDER"] = "console"
 # The developer's .env may hold real email settings (Gmail SMTP): pin the defaults.
@@ -378,3 +379,37 @@ async def add_to_club(sessionmaker, club_id, user_id, role="member"):
         m = await MembershipService(s).add_member(club, _uuid.UUID(str(user_id)), SYSTEM, role=role)
         await s.commit()
         return m.id
+
+
+# ------------------------------------------------------------- Sprint 6 (push, realtime)
+class FakePush:
+    """Captures pushes; ``dead`` tokens answer UNREGISTERED."""
+
+    def __init__(self) -> None:
+        self.sent: list = []  # PushMessage
+        self.dead: set[str] = set()
+
+    async def send(self, msg):
+        from app.integrations.fcm import PushResult
+
+        if msg.token in self.dead:
+            return PushResult(False, "UNREGISTERED")
+        self.sent.append(msg)
+        return PushResult(True)
+
+
+@pytest.fixture(autouse=True)
+def push():
+    from app.integrations.fcm import set_push_sender
+
+    fake = FakePush()
+    set_push_sender(fake)
+    yield fake
+    set_push_sender(None)
+
+
+@pytest.fixture(autouse=True)
+def _shared_redis(redis, monkeypatch):
+    """Realtime publish / push rate limits use ``redis_client()``: point it at fakeredis."""
+    monkeypatch.setattr("app.core.redis._client", redis)
+    return redis
