@@ -186,3 +186,12 @@ DERIVED_EVENT_KINDS = ("switch_ends", "game_end", "match_end")
 MATCH_END_REASONS = get_args(MatchEndReason)
 CONFIRM_METHODS = get_args(ConfirmMethod)
 CONFIRM_DECISIONS = get_args(ConfirmDecision)
+
+# --- notifications (ERD §9, F11) ------------------------------------------------------------
+NotificationCategory = Literal["session", "match", "fund", "club", "social", "system"]
+NotificationPriority = Literal["high", "normal", "low"]
+NotificationActionState = Literal["pending", "done", "expired"]
+
+NOTIFICATION_CATEGORIES = get_args(NotificationCategory)
+NOTIFICATION_PRIORITIES = get_args(NotificationPriority)
+NOTIFICATION_ACTION_STATES = get_args(NotificationActionState)
