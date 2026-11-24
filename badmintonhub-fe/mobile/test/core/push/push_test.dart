@@ -72,13 +72,22 @@ GoRouter testRouter() => GoRouter(
 }
 
 /// Top of the stack: `currentConfiguration.uri` only reports the base location, not routes pushed on top.
+/// Waits (real time) until [cond] holds or [max] passes; fixed sleeps are flaky on a cold, loaded isolate.
+Future<void> until(bool Function() cond, {Duration max = const Duration(seconds: 3)}) async {
+  final end = DateTime.now().add(max);
+  while (!cond() && DateTime.now().isBefore(end)) {
+    await pause(10);
+  }
+}
+
 String loc(GoRouter r) => r.routerDelegate.currentConfiguration.last.matchedLocation;
 
 void main() {
   test('signed in: the push token is registered once via PUT /me/devices/{installation_id}', () async {
     final push = FakePush();
     final r = rig(push);
-    await pause(60);
+    await until(() => r.a.hits('PUT', '/me/devices/inst-1').isNotEmpty);
+    await pause(60); // a second (duplicate) registration would land here
     final puts = r.a.hits('PUT', '/me/devices/inst-1');
     expect(puts, hasLength(1));
     expect((puts.single.data as Map)['push_token'], 'fcm-1');
@@ -89,10 +98,10 @@ void main() {
   test('token rotation re-registers the new token', () async {
     final push = FakePush();
     final r = rig(push);
-    await pause(60);
+    await until(() => r.a.hits('PUT', '/me/devices/inst-1').isNotEmpty);
     push.tokenValue = 'fcm-2';
     push.refresh.add('fcm-2');
-    await pause(60);
+    await until(() => r.a.hits('PUT', '/me/devices/inst-1').length >= 2);
     final tokens = r.a.hits('PUT', '/me/devices/inst-1').map((o) => (o.data as Map)['push_token']).toList();
     expect(tokens, ['fcm-1', 'fcm-2']);
   });
@@ -120,6 +129,7 @@ void main() {
   test('enable() asks permission, then registers', () async {
     final push = FakePush(tokenValue: null);
     final r = rig(push);
+    await until(() => push.inited);
     await pause(40);
     expect(r.a.hits('PUT', '/me/devices/inst-1'), isEmpty);
     push.tokenValue = 'fcm-9';

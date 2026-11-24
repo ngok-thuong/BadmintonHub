@@ -24,7 +24,7 @@ class PushController {
       if (_disposed) return;
       await _register();
       final first = await push.initialMessage();
-      if (first != null) _opened(first);
+      if (first != null) _opened(first); // no-op once disposed
     }));
     _ref.onDispose(() {
       _disposed = true;
@@ -66,8 +66,9 @@ class PushController {
     if (_disposed || !push.available || !_signedIn) return;
     try {
       final token = await push.token();
-      if (token == null || (!force && token == _registered)) return;
+      if (_disposed || token == null || (!force && token == _registered)) return;
       final id = await _ref.read(deviceIdentityProvider.future);
+      if (_disposed) return;
       id.pushToken = token;
       await _ref.read(authApiProvider).putDevice(id);
       _registered = token;
@@ -79,11 +80,12 @@ class PushController {
   /// UC-11-01 A4: call from a user-facing moment after onboarding (never at launch).
   Future<bool> enable() async {
     final granted = await _ref.read(pushServiceProvider).requestPermission();
-    if (granted) await _register(force: true);
+    if (granted && !_disposed) await _register(force: true);
     return granted;
   }
 
   void _opened(PushMessage m) {
+    if (_disposed) return;
     if (!_signedIn) {
       _pending = m; // BR-11-27: go after the session is restored / the user signs in
       return;
