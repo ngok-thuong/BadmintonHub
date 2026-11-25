@@ -8189,6 +8189,30 @@
         "title": "MyPermissionsOut",
         "type": "object"
       },
+      "NotificationActionOut": {
+        "description": "UC-11-03: the updated notification plus the source module's own response (e.g. the\nmember count after an approval) so the card can show \"Đã duyệt · CLB có 25 thành viên\".",
+        "properties": {
+          "action_state": {
+            "title": "Action State",
+            "type": "string"
+          },
+          "notification": {
+            "$ref": "#/components/schemas/NotificationOut"
+          },
+          "result": {
+            "additionalProperties": true,
+            "title": "Result",
+            "type": "object"
+          }
+        },
+        "required": [
+          "notification",
+          "action_state",
+          "result"
+        ],
+        "title": "NotificationActionOut",
+        "type": "object"
+      },
       "NotificationOut": {
         "properties": {
           "action_state": {
@@ -21326,6 +21350,64 @@
           }
         ],
         "summary": "Delete Notification",
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
+    "/api/v1/me/notifications/{notification_id}/actions/{action}": {
+      "post": {
+        "description": "UC-11-03: runs the source module's service in this request, then stamps every\nsame-entity notification (BR-11-28) and pushes the change over ``user:{id}``.",
+        "operationId": "notification_action_api_v1_me_notifications__notification_id__actions__action__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "notification_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Notification Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "action",
+            "required": true,
+            "schema": {
+              "title": "Action",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationActionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Notification Action",
         "tags": [
           "notifications"
         ]

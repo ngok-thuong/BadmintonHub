@@ -40,3 +40,12 @@ class ReadAllIn(BaseModel):
 class ReadAllOut(BaseModel):
     updated: int
     unread: UnreadCountOut
+
+
+class NotificationActionOut(BaseModel):
+    """UC-11-03: the updated notification plus the source module's own response (e.g. the
+    member count after an approval) so the card can show "Đã duyệt · CLB có 25 thành viên"."""
+
+    notification: NotificationOut
+    action_state: str
+    result: dict[str, Any]

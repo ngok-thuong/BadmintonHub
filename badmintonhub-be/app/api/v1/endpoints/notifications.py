@@ -4,21 +4,24 @@ Realtime (WebSocket ``user:{id}``) is pushed after each change so other devices 
 import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query, Response, status
+from fastapi import APIRouter, Depends, Query, Request, Response, status
 
 from app.core import realtime
-from app.core.deps import DbSession, Onboarded, RedisDep
+from app.core.deps import DbSession, Onboarded, RedisDep, client_meta
 from app.core.pagination import Page, PageParams, page_params
 from app.schemas.me import QuietHours, QuietHoursPatch
 from app.schemas.notification import (
+    NotificationActionOut,
     NotificationFilter,
     NotificationOut,
     ReadAllIn,
     ReadAllOut,
     UnreadCountOut,
 )
+from app.services.notifications.actions import NotificationActionService
 from app.services.notifications.service import NotificationService
 from app.services.notifications.settings import QuietHoursService
+from app.services.rbac.audit import AuditActor
 
 router = APIRouter(tags=["notifications"])
 Paging = Annotated[PageParams, Depends(page_params)]
@@ -97,6 +100,50 @@ async def mark_read(
             redis=redis,
         )
         await _push_unread(redis, svc, auth.user.id)
+    return out
+
+
+@router.post(
+    "/me/notifications/{notification_id}/actions/{action}", response_model=NotificationActionOut
+)
+async def notification_action(
+    notification_id: uuid.UUID,
+    action: str,
+    auth: Onboarded,
+    db: DbSession,
+    redis: RedisDep,
+    request: Request,
+) -> NotificationActionOut:
+    """UC-11-03: runs the source module's service in this request, then stamps every
+    same-entity notification (BR-11-28) and pushes the change over ``user:{id}``."""
+    ip, ua = client_meta(request)
+    res = await NotificationActionService(db).execute(
+        auth.user, notification_id, action, AuditActor(auth.user.id, ip=ip, device=ua)
+    )
+    out = NotificationActionOut(
+        notification=NotificationOut.model_validate(res.notification),
+        action_state=res.state,
+        result=res.result,
+    )
+    svc = NotificationService(db)
+    unread = await svc.unread_count(auth.user.id)
+    await db.commit()
+    for uid, ids in res.touched.items():
+        await realtime.publish(
+            realtime.user_channel(uid),
+            "notification.updated",
+            {
+                "ids": [str(i) for i in ids],
+                **({"read": True} if uid == auth.user.id else {}),
+                "action_state": res.state,
+                "handled_by_name": res.handled_by_name,
+                "handled_at": res.handled_at,
+            },
+            redis=redis,
+        )
+    await realtime.publish(
+        realtime.user_channel(auth.user.id), "unread_count", unread.model_dump(), redis=redis
+    )
     return out
 
 
