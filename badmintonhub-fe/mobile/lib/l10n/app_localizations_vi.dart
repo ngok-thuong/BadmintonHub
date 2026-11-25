@@ -3380,7 +3380,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get sessionJoinTitle => 'Đăng ký buổi giao lưu';
 
   @override
-  String get sessionJoinInvitedBy => ' · Chủ nhiệm mời bạn đăng ký';
+  String sessionJoinInvitedBy(String role) {
+    return ' · $role mời bạn đăng ký';
+  }
 
   @override
   String get sessionJoinExpiredCodePrefix => 'Mã ';

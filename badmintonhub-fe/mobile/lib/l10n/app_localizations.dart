@@ -6076,8 +6076,8 @@ abstract class AppLocalizations {
   /// No description provided for @sessionJoinInvitedBy.
   ///
   /// In vi, this message translates to:
-  /// **' · Chủ nhiệm mời bạn đăng ký'**
-  String get sessionJoinInvitedBy;
+  /// **' · {role} mời bạn đăng ký'**
+  String sessionJoinInvitedBy(String role);
 
   /// No description provided for @sessionJoinExpiredCodePrefix.
   ///

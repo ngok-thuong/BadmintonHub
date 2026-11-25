@@ -184,6 +184,20 @@ void main() {
       await teardownScreen(tester);
     });
 
+    // J10: the inviter line used to say "Chủ nhiệm" for everyone; it shows the inviter's real role.
+    testWidgets('invite preview shows the inviter\'s real club role', (tester) async {
+      final a = ScriptedAdapter((o) {
+        if (o.path == '/invites/ABCDEF') return (200, {...invitePreviewJson(), 'inviter': {'name': 'Bích Phương', 'role': 'pro_committee'}});
+        if (o.path == '/sessions/s1/registrations') return (200, [regJson(id: 'r1', userId: 'u1', name: 'Minh Hoàng', slot: 1)]);
+        return (404, null);
+      });
+      await pumpHost(tester, hostScreen(const SessionJoinScreen(code: 'ABCDEF'), apiOverrides(a), initial: '/s/ABCDEF'));
+      await settle(tester);
+      expect(find.textContaining('Bích Phương · Ban chuyên môn mời bạn đăng ký', findRichText: true), findsOneWidget);
+      expect(find.textContaining('Chủ nhiệm mời bạn', findRichText: true), findsNothing);
+      await teardownScreen(tester);
+    });
+
     testWidgets('expired code shows the server message', (tester) async {
       final a = ScriptedAdapter((o) => err(410, 'INVITE_EXPIRED', 'Mã đã bị huỷ hoặc đã được thay bằng mã mới.', {'reason': 'revoked'}));
       await pumpHost(tester, hostScreen(const SessionJoinScreen(code: 'ZZZZZZ'), apiOverrides(a), initial: '/s/ZZZZZZ'));

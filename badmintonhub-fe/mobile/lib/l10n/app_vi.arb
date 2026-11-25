@@ -2515,7 +2515,14 @@
   "sessionJoinKicker": "Lời mời qua QR",
   "sessionJoinTitleExpired": "Mã mời không còn hiệu lực",
   "sessionJoinTitle": "Đăng ký buổi giao lưu",
-  "sessionJoinInvitedBy": " · Chủ nhiệm mời bạn đăng ký",
+  "sessionJoinInvitedBy": " · {role} mời bạn đăng ký",
+  "@sessionJoinInvitedBy": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
+  },
   "sessionJoinExpiredCodePrefix": "Mã ",
   "sessionJoinExpiredCodeSuffix": " đã hết hạn",
   "sessionJoinExpiredBodyPrefix": "Buổi ",
