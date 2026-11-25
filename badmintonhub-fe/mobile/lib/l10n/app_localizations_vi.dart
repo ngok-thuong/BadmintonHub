@@ -3380,7 +3380,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get sessionJoinTitle => 'Đăng ký buổi giao lưu';
 
   @override
-  String get sessionJoinInvitedBy => ' · Chủ nhiệm mời bạn đăng ký';
+  String sessionJoinInvitedBy(String role) {
+    return ' · $role mời bạn đăng ký';
+  }
 
   @override
   String get sessionJoinExpiredCodePrefix => 'Mã ';
@@ -7873,7 +7875,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get auditNoDiff => 'Không có trường nào thay đổi';
 
   @override
-  String get auditAuthOtp => 'Mã OTP qua SMS';
+  String get auditAuthOtp => 'Mã OTP xác thực lại';
 
   @override
   String get auditAuthSession => 'Phiên đăng nhập';

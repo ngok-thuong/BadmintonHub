@@ -6076,8 +6076,8 @@ abstract class AppLocalizations {
   /// No description provided for @sessionJoinInvitedBy.
   ///
   /// In vi, this message translates to:
-  /// **' · Chủ nhiệm mời bạn đăng ký'**
-  String get sessionJoinInvitedBy;
+  /// **' · {role} mời bạn đăng ký'**
+  String sessionJoinInvitedBy(String role);
 
   /// No description provided for @sessionJoinExpiredCodePrefix.
   ///
@@ -13870,7 +13870,7 @@ abstract class AppLocalizations {
   /// No description provided for @auditAuthOtp.
   ///
   /// In vi, this message translates to:
-  /// **'Mã OTP qua SMS'**
+  /// **'Mã OTP xác thực lại'**
   String get auditAuthOtp;
 
   /// No description provided for @auditAuthSession.

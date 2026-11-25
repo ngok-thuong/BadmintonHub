@@ -62,10 +62,15 @@ void main() {
       expect(find.text('Nhập mã 6 số đã gửi tới +84 •••• 678'), findsOneWidget);
       expect((a.to('POST', '/me/step-up').single.data as Map)['purpose'], 'roles.assign');
 
+      // The code field takes focus by itself once the challenge is sent (keyboard opens without a tap).
+      bool otpFocused() => t.widget<TextField>(find.byKey(const ValueKey('step-up-otp'))).focusNode!.hasFocus;
+      expect(otpFocused(), isTrue);
+
       // Wrong code first, then the demo code chip.
       await t.enterText(find.byKey(const ValueKey('step-up-otp')), '111111');
       await settle(t, 600);
       expect(find.text('Mã OTP không đúng.'), findsOneWidget);
+      expect(otpFocused(), isTrue);
       await t.tap(find.text('Mã demo: 246810'));
       await settle(t, 1500);
 
@@ -231,7 +236,7 @@ void main() {
       expect(find.text('Bản ghi #AUD-12'), findsOneWidget);
       expect(find.text('1.000.000 ₫'), findsWidgets);
       expect(find.text('2.000.000 ₫'), findsWidgets);
-      expect(find.text('Mã OTP qua SMS'), findsOneWidget);
+      expect(find.text('Mã OTP xác thực lại'), findsOneWidget);
       expect(find.text('9f2c…a71e'), findsWidgets);
       await t.tap(find.text('Xác minh toàn vẹn'));
       await settle(t, 3500);

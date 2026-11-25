@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../core/mock/canon.dart';
+import '../../club/data/club_models.dart' show clubRoleOf;
 import '../../../core/mock/providers.dart';
 import '../../../core/ui/ui.dart';
 import '../../../l10n/l10n.dart';
@@ -474,6 +475,9 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
 
   String get _inviterName => _isLive ? (_live!.inviterName ?? _ls.club ?? '—') : 'Minh Hoàng';
 
+  /// The inviter's real club role (`inviter.role` of GET /invites/{code}); the preview inviter is the chairman.
+  String get _inviterRole => (_isLive ? clubRoleOf(_live!.inviterRole) : ClubRole.chairman).label;
+
   Widget _inviter() => Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.line)),
@@ -483,7 +487,7 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
           Expanded(
             child: Text.rich(TextSpan(style: AppText.small.copyWith(fontSize: 12.5, height: 1.5), children: [
               TextSpan(text: _inviterName, style: AppText.smallStrong.copyWith(fontSize: 12.5)),
-              TextSpan(text: context.l10n.sessionJoinInvitedBy),
+              TextSpan(text: context.l10n.sessionJoinInvitedBy(_inviterRole)),
             ])),
           ),
           RallyChip(label: _code, icon: Symbols.qr_code_2_rounded, tone: ChipTone.court),

@@ -10,6 +10,7 @@ import '../../../core/mock/canon.dart';
 import '../../../core/mock/providers.dart';
 import '../../../core/ui/ui.dart';
 import '../../auth/data/auth_providers.dart' show authControllerProvider;
+import '../data/home_providers.dart';
 import '../../sessions/data/session_models.dart';
 import '../../sessions/data/sessions_providers.dart';
 import '../../sessions/presentation/widgets/async_states.dart';
@@ -26,6 +27,9 @@ class HomeScreen extends ConsumerWidget {
     final clubs = ref.watch(myClubsProvider);
     final today = ref.watch(sessionsTodayProvider);
     final userName = ref.watch(authControllerProvider.select((s) => s.user?.displayName));
+    // Null while loading, on error, or when the user has no club / no visible fund: the pill is left out.
+    final fund = ref.watch(homeFundProvider).value;
+    final homeClubId = ref.watch(homeClubProvider).value?.id;
     final Widget hero = switch (next) {
       AsyncValue(value: final n?) => _TonightHero(session: n.session, roster: n.roster),
       AsyncValue(hasValue: true) => const _NoSession(),
@@ -35,8 +39,9 @@ class HomeScreen extends ConsumerWidget {
     final sections = <Widget>[
       _EloCard(me: me),
       hero,
-      _FundPill(onTopup: () => context.push('/clubs/smashers-q7/fund/topup'), onOpen: () => context.go('/clubs/smashers-q7/fund')),
-      const _QuickActions(),
+      if (fund != null)
+        _FundPill(fund: fund, onTopup: () => context.push('/clubs/${fund.clubId}/fund/topup'), onOpen: () => context.go('/clubs/${fund.clubId}/fund')),
+      _QuickActions(topupRoute: homeClubId == null ? '/clubs' : '/clubs/$homeClubId/fund/topup'),
       const _FormCard(),
       _MyClubs(clubs: clubs),
       const _LastMatch(),
@@ -278,11 +283,13 @@ class _TonightHero extends StatelessWidget {
 }
 
 class _FundPill extends StatelessWidget {
-  const _FundPill({required this.onTopup, required this.onOpen});
+  const _FundPill({required this.fund, required this.onTopup, required this.onOpen});
+  final HomeFund fund;
   final VoidCallback onTopup;
   final VoidCallback onOpen;
   @override
   Widget build(BuildContext context) => RallyCard(
+        key: const Key('home_fund_pill'),
         onTap: onOpen,
         child: Row(
           children: [
@@ -292,9 +299,9 @@ class _FundPill extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(context.l10n.homeClubFund('Smashers Q7'), style: AppText.small),
-                  CountWhenVisible(value: Canon.fundTotal, format: fmtMoney, style: _money(19)),
-                  Text(context.l10n.homeFundAvailableHeld(fmtInt(Canon.fundAvailable), fmtInt(Canon.fundHeld)), style: AppText.small.copyWith(fontSize: 11, height: 1.5)),
+                  Text(context.l10n.homeClubFund(fund.clubName), style: AppText.small, maxLines: 1, overflow: TextOverflow.ellipsis),
+                  CountWhenVisible(value: fund.balance, format: fmtMoney, style: _money(19)),
+                  Text(context.l10n.homeFundAvailableHeld(fmtInt(fund.available), fmtInt(fund.held)), style: AppText.small.copyWith(fontSize: 11, height: 1.5)),
                 ],
               ),
             ),
@@ -309,14 +316,15 @@ TextStyle _money(double size, {Color color = AppColors.text, double? height}) =>
     AppText.num(size, color: color, height: height ?? 24 / size).copyWith(letterSpacing: -.03 * size);
 
 class _QuickActions extends StatelessWidget {
-  const _QuickActions();
+  const _QuickActions({required this.topupRoute});
+  final String topupRoute;
   @override
   Widget build(BuildContext context) {
     final items = <(IconData, String, Color, Color, String)>[
       (Symbols.add_circle_rounded, context.l10n.homeQuickCreateSession, AppColors.ink900, AppColors.lime400, '/new/session'),
       (Symbols.scoreboard_rounded, context.l10n.homeQuickScore, AppColors.lime100, AppColors.limeText, '/matches/tonight-1/live'),
       (Symbols.map_rounded, context.l10n.homeQuickFindCourt, AppColors.court100, AppColors.court600, '/explore'),
-      (Symbols.payments_rounded, context.l10n.homeQuickTopUpFund, AppColors.gold100, AppColors.goldText, '/clubs/smashers-q7/fund/topup'),
+      (Symbols.payments_rounded, context.l10n.homeQuickTopUpFund, AppColors.gold100, AppColors.goldText, topupRoute),
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -332,7 +340,7 @@ class _QuickActions extends StatelessWidget {
                   delay: AppMotion.stagger * i,
                   child: PressScale(
                     scale: .95,
-                    onTap: () => items[i].$5 == '/explore' ? context.go(items[i].$5) : context.push(items[i].$5),
+                    onTap: () => items[i].$5 == '/explore' || items[i].$5 == '/clubs' ? context.go(items[i].$5) : context.push(items[i].$5),
                     child: RallyCard(
                       padding: const EdgeInsets.all(12),
                       child: Column(

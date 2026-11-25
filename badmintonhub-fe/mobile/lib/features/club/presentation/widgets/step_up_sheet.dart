@@ -110,7 +110,6 @@ class _StepUpOtpPanelState extends ConsumerState<StepUpOtpPanel> {
         if (!mounted || _left <= 0) return t.cancel();
         setState(() => _left--);
       });
-      _focus.requestFocus();
     } on ApiException catch (e) {
       if (mounted) {
         setState(() {
@@ -121,6 +120,15 @@ class _StepUpOtpPanelState extends ConsumerState<StepUpOtpPanel> {
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+    _focusField();
+  }
+
+  /// The field is disabled while `_busy`, and a disabled field cannot take focus: ask only after the frame that
+  /// re-enables it, otherwise the keyboard never opens by itself.
+  void _focusField() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _ch != null && !_busy) _focus.requestFocus();
+    });
   }
 
   /// Leaves the sheet for settings → "Phương thức đăng nhập" (unless that is where we already are).
@@ -149,7 +157,7 @@ class _StepUpOtpPanelState extends ConsumerState<StepUpOtpPanel> {
         _otp.clear();
         _busy = false;
       });
-      _focus.requestFocus();
+      _focusField();
     }
   }
 
