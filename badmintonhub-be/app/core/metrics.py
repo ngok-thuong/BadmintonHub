@@ -1,4 +1,4 @@
-"""Prometheus metrics (docs/backend/OPS.md). Pure ASGI middleware + ``GET /metrics``.
+"""Prometheus metrics (badmintonhub-be/ops/README.md). Pure ASGI middleware + ``GET /metrics``.
 
 Labels use the *route template* (``/clubs/{club_id}``), never the raw path, so the
 cardinality is bounded by the number of routes. Unmatched paths collapse into ``unmatched``.
@@ -16,6 +16,7 @@ from prometheus_client import (
     Counter,
     Gauge,
     Histogram,
+    ProcessCollector,
     generate_latest,
 )
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
@@ -23,6 +24,8 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 from app.core.config import settings
 
 REGISTRY = CollectorRegistry(auto_describe=True)
+# process_start_time_seconds, process_resident_memory_bytes, process_cpu_seconds_total, open fds
+ProcessCollector(registry=REGISTRY)
 
 HTTP_REQUESTS = Counter(
     "bh_http_requests_total",

@@ -10,6 +10,7 @@ async def test_metrics_exposes_route_template_not_raw_path(client):
     assert 'route="/clubs/{club_id}"' in r.text
     assert "00000000-0000-0000-0000-000000000001" not in r.text
     assert "bh_ws_connections" in r.text
+    assert "process_start_time_seconds" in r.text  # restart alert + memory panel
 
 
 async def test_metrics_requires_token_when_configured(client, monkeypatch):

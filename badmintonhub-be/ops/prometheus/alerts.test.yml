@@ -1,0 +1,143 @@
+# promtool test rules alerts.test.yml
+rule_files:
+  - alerts.yml
+evaluation_interval: 30s
+tests:
+  - name: healthy API fires nothing
+    interval: 30s
+    input_series:
+      - series: 'up{job="badmintonhub-api",instance="api-1"}'
+        values: '1x60'
+      - series: 'bh_http_requests_total{method="GET",route="/me/notifications",status="200"}'
+        values: '0+300x60'
+      - series: 'bh_http_request_duration_seconds_bucket{method="GET",route="/me/notifications",le="0.1"}'
+        values: '0+300x60'
+      - series: 'bh_http_request_duration_seconds_bucket{method="GET",route="/me/notifications",le="+Inf"}'
+        values: '0+300x60'
+      - series: 'bh_http_request_duration_seconds_count{method="GET",route="/me/notifications"}'
+        values: '0+300x60'
+      - series: 'bh_ws_connections{instance="api-1"}'
+        values: '40x60'
+      - series: 'bh_http_requests_in_flight{instance="api-1"}'
+        values: '3x60'
+    alert_rule_test:
+      - eval_time: 25m
+        alertname: BhHighErrorRate
+        exp_alerts: []
+      - eval_time: 25m
+        alertname: BhReadLatencyP95High
+        exp_alerts: []
+      - eval_time: 25m
+        alertname: BhApiInstanceDown
+        exp_alerts: []
+      - eval_time: 25m
+        alertname: BhWsConnectionsDropped
+        exp_alerts: []
+      - eval_time: 25m
+        alertname: BhWsNoConnections
+        exp_alerts: []
+    promql_expr_test:
+      - expr: bh:http_requests:rate5m
+        eval_time: 25m
+        exp_samples:
+          - labels: 'bh:http_requests:rate5m'
+            value: 10
+
+  - name: instance down
+    interval: 30s
+    input_series:
+      - series: 'up{job="badmintonhub-api",instance="api-1"}'
+        values: '1x4 0x20'
+    alert_rule_test:
+      - eval_time: 6m
+        alertname: BhApiInstanceDown
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              job: badmintonhub-api
+              instance: api-1
+            exp_annotations:
+              summary: "API instance api-1 is not scrapeable"
+              description: "GET /metrics on api-1 has failed for 2 minutes (process down, wrong METRICS_TOKEN or network)."
+
+  - name: 20 % of requests fail with 500
+    interval: 30s
+    input_series:
+      - series: 'bh_http_requests_total{method="GET",route="/clubs/{club_id}",status="200"}'
+        values: '0+240x40'
+      - series: 'bh_http_requests_total{method="GET",route="/clubs/{club_id}",status="500"}'
+        values: '0+60x40'
+    alert_rule_test:
+      - eval_time: 12m
+        alertname: BhHighErrorRate
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+            exp_annotations:
+              summary: "5xx ratio is 20% (> 2 %)"
+              description: "Share of 5xx answers over 5 minutes. Look up the SC-500-<trace> ids in the logs."
+      - eval_time: 12m
+        alertname: BhVeryHighErrorRate
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+            exp_annotations:
+              summary: "5xx ratio is 20% (> 10 %)"
+              description: "The API is failing for a large share of requests (database or Redis down?)."
+
+  - name: slow reads (every GET lands in the 0.5-1 s bucket)
+    interval: 30s
+    input_series:
+      - series: 'bh_http_requests_total{method="GET",route="/me/notifications",status="200"}'
+        values: '0+300x60'
+      - series: 'bh_http_request_duration_seconds_bucket{method="GET",route="/me/notifications",le="0.25"}'
+        values: '0x60'
+      - series: 'bh_http_request_duration_seconds_bucket{method="GET",route="/me/notifications",le="0.5"}'
+        values: '0x60'
+      - series: 'bh_http_request_duration_seconds_bucket{method="GET",route="/me/notifications",le="1"}'
+        values: '0+300x60'
+      - series: 'bh_http_request_duration_seconds_bucket{method="GET",route="/me/notifications",le="+Inf"}'
+        values: '0+300x60'
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: BhReadLatencyP95High
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+            exp_annotations:
+              summary: "p95 of GET requests is 975ms (NFR-02: 300 ms)"
+              description: "Read latency above the NFR for 10 minutes. See the per-route p95 panel of the dashboard."
+      - eval_time: 20m
+        alertname: BhLatencyP95High
+        exp_alerts: []
+
+  - name: websocket connections collapse
+    interval: 30s
+    input_series:
+      - series: 'bh_ws_connections{instance="api-1"}'
+        values: '200x20 10x20'
+    alert_rule_test:
+      - eval_time: 13m
+        alertname: BhWsConnectionsDropped
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+            exp_annotations:
+              summary: "WebSocket connections halved in 5 minutes (now 10)"
+              description: "Mass disconnect: instance restart, proxy idle timeout below the 25 s ping, or Redis pub/sub down."
+
+  - name: too many websocket connections on one instance
+    interval: 30s
+    input_series:
+      - series: 'bh_ws_connections{instance="api-1"}'
+        values: '2500x40'
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: BhWsConnectionsHigh
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              instance: api-1
+            exp_annotations:
+              summary: "2500 WebSocket connections on api-1"
+              description: "Close to the tested capacity of one process: add an API replica."

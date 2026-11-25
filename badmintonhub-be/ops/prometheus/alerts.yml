@@ -1,0 +1,189 @@
+# Alert rules for the BadmintonHub API. Metric names are the ones app/core/metrics.py exposes
+# on GET /metrics:
+#   bh_http_requests_total{method,route,status}          counter
+#   bh_http_request_duration_seconds_bucket{method,route,le}  histogram (+ _sum, _count)
+#   bh_http_requests_in_flight                           gauge
+#   bh_ws_connections                                    gauge (per process)
+#   process_start_time_seconds, process_resident_memory_bytes, process_cpu_seconds_total
+# `route` is the route template without the /api/v1 prefix ("/clubs/{club_id}", "unmatched").
+# The scrape job must be called "badmintonhub-api" (see scrape.example.yml).
+# Check: promtool check rules alerts.yml && promtool test rules alerts.test.yml
+groups:
+  - name: badmintonhub-api.recording
+    interval: 30s
+    rules:
+      - record: bh:http_requests:rate5m
+        expr: sum(rate(bh_http_requests_total[5m]))
+      - record: bh:http_errors:ratio5m
+        expr: |
+          sum(rate(bh_http_requests_total{status=~"5.."}[5m]))
+            /
+          sum(rate(bh_http_requests_total[5m]))
+      - record: bh:http_request_duration_seconds:p95_5m
+        expr: histogram_quantile(0.95, sum by (le) (rate(bh_http_request_duration_seconds_bucket[5m])))
+      - record: bh:http_read_duration_seconds:p95_5m
+        expr: histogram_quantile(0.95, sum by (le) (rate(bh_http_request_duration_seconds_bucket{method="GET"}[5m])))
+      - record: bh:http_route_duration_seconds:p95_5m
+        expr: histogram_quantile(0.95, sum by (le, method, route) (rate(bh_http_request_duration_seconds_bucket[5m])))
+      - record: bh:ws_connections:sum
+        expr: sum(bh_ws_connections)
+
+  - name: badmintonhub-api.health
+    rules:
+      - alert: BhApiInstanceDown
+        expr: up{job="badmintonhub-api"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "API instance {{ $labels.instance }} is not scrapeable"
+          description: "GET /metrics on {{ $labels.instance }} has failed for 2 minutes (process down, wrong METRICS_TOKEN or network)."
+      - alert: BhApiNoInstances
+        expr: absent(up{job="badmintonhub-api"})
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "No badmintonhub-api target is known to Prometheus"
+          description: "The scrape job has no targets: service discovery or the scrape config is broken."
+      - alert: BhApiRestarted
+        expr: changes(process_start_time_seconds{job="badmintonhub-api"}[15m]) > 2
+        labels:
+          severity: warning
+        annotations:
+          summary: "API instance {{ $labels.instance }} restarted more than twice in 15 minutes"
+          description: "Crash loop or OOM kill: check the container exit code and process_resident_memory_bytes."
+      - alert: BhApiNoTraffic
+        expr: bh:http_requests:rate5m == 0
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "API serves no requests for 15 minutes"
+          description: "Instances are up but nothing reaches them (proxy / DNS / TLS in front of the API)."
+
+  - name: badmintonhub-api.errors
+    rules:
+      - alert: BhHighErrorRate
+        # at least 0.2 rps so a single failed request at night does not page
+        expr: bh:http_errors:ratio5m > 0.02 and bh:http_requests:rate5m > 0.2
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "5xx ratio is {{ $value | humanizePercentage }} (> 2 %)"
+          description: "Share of 5xx answers over 5 minutes. Look up the SC-500-<trace> ids in the logs."
+      - alert: BhVeryHighErrorRate
+        expr: bh:http_errors:ratio5m > 0.10 and bh:http_requests:rate5m > 0.2
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "5xx ratio is {{ $value | humanizePercentage }} (> 10 %)"
+          description: "The API is failing for a large share of requests (database or Redis down?)."
+      - alert: BhRouteErrors
+        expr: |
+          sum by (method, route) (rate(bh_http_requests_total{status=~"5.."}[5m]))
+            /
+          sum by (method, route) (rate(bh_http_requests_total[5m])) > 0.05
+          and
+          sum by (method, route) (rate(bh_http_requests_total[5m])) > 0.05
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.method }} {{ $labels.route }} answers 5xx for {{ $value | humanizePercentage }} of calls"
+          description: "One route fails while the global ratio may still look healthy."
+      - alert: BhBankWebhookRejected
+        expr: sum(increase(bh_http_requests_total{route="/webhooks/bank/{provider}",status=~"4..|5.."}[15m])) > 5
+        labels:
+          severity: warning
+        annotations:
+          summary: "Bank webhook rejected {{ $value | humanize }} times in 15 minutes"
+          description: "Bad signature / timestamp skew / unknown fund: top-ups are not being reconciled automatically (F08 BR-08-14)."
+      - alert: BhLoginThrottling
+        expr: sum(rate(bh_http_requests_total{route=~"/auth/(password/login|otp/request|otp/verify)",status="429"}[5m])) > 1
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "More than 1 rate-limited auth request per second for 10 minutes"
+          description: "Credential stuffing / OTP abuse, or a proxy that hides client IPs (every user shares one IP bucket)."
+
+  - name: badmintonhub-api.latency
+    rules:
+      - alert: BhReadLatencyP95High
+        # NFR-02: p95 < 300 ms for the read APIs
+        expr: bh:http_read_duration_seconds:p95_5m > 0.3 and bh:http_requests:rate5m > 0.2
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "p95 of GET requests is {{ $value | humanizeDuration }} (NFR-02: 300 ms)"
+          description: "Read latency above the NFR for 10 minutes. See the per-route p95 panel of the dashboard."
+      - alert: BhLatencyP95High
+        expr: bh:http_request_duration_seconds:p95_5m > 1 and bh:http_requests:rate5m > 0.2
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "p95 of all requests is {{ $value | humanizeDuration }} (> 1 s)"
+          description: "The API is saturated (one event loop per process: add replicas) or the database is slow."
+      - alert: BhRouteLatencyP95High
+        # password login runs Argon2id on purpose: it has its own, higher budget
+        expr: |
+          bh:http_route_duration_seconds:p95_5m{route!="/auth/password/login"} > 1
+          and on (method, route)
+          sum by (method, route) (rate(bh_http_request_duration_seconds_count[5m])) > 0.05
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "p95 of {{ $labels.method }} {{ $labels.route }} is {{ $value | humanizeDuration }}"
+          description: "One route is slow for 10 minutes (missing index, N+1, lock contention)."
+      - alert: BhLoginLatencyP95High
+        expr: bh:http_route_duration_seconds:p95_5m{route="/auth/password/login"} > 2.5
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "p95 of password login is {{ $value | humanizeDuration }}"
+          description: "Argon2id verification is queueing: CPU starved or a login flood."
+      - alert: BhRequestsPilingUp
+        expr: max by (instance) (bh_http_requests_in_flight) > 100
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $value }} requests in flight on {{ $labels.instance }}"
+          description: "Requests arrive faster than the instance answers them."
+
+  - name: badmintonhub-api.websocket
+    rules:
+      - alert: BhWsConnectionsHigh
+        # capacity guess for one uvicorn process; revisit after a WebSocket soak test
+        expr: max by (instance) (bh_ws_connections) > 2000
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $value }} WebSocket connections on {{ $labels.instance }}"
+          description: "Close to the tested capacity of one process: add an API replica."
+      - alert: BhWsConnectionsDropped
+        expr: |
+          bh:ws_connections:sum < 0.5 * (bh:ws_connections:sum offset 5m)
+          and (bh:ws_connections:sum offset 5m) > 20
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "WebSocket connections halved in 5 minutes (now {{ $value }})"
+          description: "Mass disconnect: instance restart, proxy idle timeout below the 25 s ping, or Redis pub/sub down."
+      - alert: BhWsNoConnections
+        expr: bh:ws_connections:sum == 0 and bh:http_requests:rate5m > 1
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "HTTP traffic but not a single WebSocket connection for 15 minutes"
+          description: "Clients cannot open /api/v1/ws (proxy does not forward Upgrade?); the app falls back to stale data."
