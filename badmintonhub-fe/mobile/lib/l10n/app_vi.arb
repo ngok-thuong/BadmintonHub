@@ -6154,7 +6154,7 @@
     }
   },
   "auditNoDiff": "Không có trường nào thay đổi",
-  "auditAuthOtp": "Mã OTP qua SMS",
+  "auditAuthOtp": "Mã OTP xác thực lại",
   "auditAuthSession": "Phiên đăng nhập",
   "fundLoading": "Đang tải quỹ…",
   "fundLoadErrorTitle": "Chưa tải được quỹ",

@@ -13870,7 +13870,7 @@ abstract class AppLocalizations {
   /// No description provided for @auditAuthOtp.
   ///
   /// In vi, this message translates to:
-  /// **'Mã OTP qua SMS'**
+  /// **'Mã OTP xác thực lại'**
   String get auditAuthOtp;
 
   /// No description provided for @auditAuthSession.
