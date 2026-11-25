@@ -51,6 +51,11 @@ try {
 try {
   const kiet = await apiLogin(demo('tuan.kiet'));
   let bench, match;
+  if (!sessionId) { // UI part failed before reaching the session: find tonight's session through the API
+    const d = new Date().toISOString().slice(0, 10);
+    const l = (await api('GET', `/me/sessions?from=${d}&to=${new Date(Date.now() + 2 * 864e5).toISOString().slice(0, 10)}&filter=registered`, null, kiet.token)).json;
+    sessionId = (Array.isArray(l) ? l : l.items)[0]?.id;
+  }
   await step('BE: bench = 7 checked-in players', async () => {
     const r = await api('GET', `/sessions/${sessionId}/bench`, null, kiet.token);
     expect(r.status === 200 && r.json.length === 7, 'bench ' + r.status + ' ' + JSON.stringify(r.json).slice(0, 200));

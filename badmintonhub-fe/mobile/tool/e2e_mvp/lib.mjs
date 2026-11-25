@@ -84,12 +84,18 @@ export async function launch(journey, startN = 0) {
     async fillAt(x, y, text) { await h.tap(x, y, 700); await h.type(text); },
     // Sign in through the real login screen (email + password).
     async login(email, password = PASSWORD) {
-      await h.open('/'); await page.waitForTimeout(2000);
-      await h.click(/^Tôi đã có tài khoản$/, { settle: 1500 });
-      await h.waitText(/^EMAIL$/); await page.waitForTimeout(1800); await h.fillAt(200, 498, email); await h.fillAt(190, 588, password);
-      await h.click(/^Đăng nhập$/, { pick: 'last', settle: 3500 });
-      const t0 = Date.now();
-      while (!/\/home$/.test(page.url())) { if (Date.now() - t0 > 15000) throw new Error('login did not reach /home: ' + page.url()); await page.waitForTimeout(300); }
+      // Headless typing occasionally drops a character while the screen is still animating: one retry on a fresh page.
+      for (let attempt = 1; ; attempt++) {
+        await h.open('/'); await page.waitForTimeout(2000);
+        await h.click(/^Tôi đã có tài khoản$/, { settle: 1500 });
+        await h.waitText(/^EMAIL$/); await page.waitForTimeout(1800);
+        await h.fillAt(200, 498, email); await h.fillAt(190, 588, password);
+        await h.click(/^Đăng nhập$/, { pick: 'last', settle: 3500 });
+        const t0 = Date.now();
+        while (!/\/home$/.test(page.url()) && Date.now() - t0 < 15000) await page.waitForTimeout(300);
+        if (/\/home$/.test(page.url())) return;
+        if (attempt === 2) throw new Error('login did not reach /home: ' + page.url());
+      }
     },
     // In-app navigation (hash routing) without a full reload (keeps the signed-in session + provider state).
     async go(path) { await page.evaluate((p) => { location.hash = p; }, path); await page.waitForTimeout(2500); },

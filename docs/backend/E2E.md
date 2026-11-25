@@ -44,3 +44,6 @@ Bộ backend mất khoảng 2 phút (có 1 test chờ 31 giây cho cửa sổ re
 - Gửi email thật qua Resend / Brevo, SPF/DKIM/DMARC: xem `docs/backend/EMAIL-SETUP.md`.
 - Cảm biến sinh trắc học thật trên Android / iOS: xem `badmintonhub-fe/mobile/docs/BIOMETRIC-TEST-CHECKLIST.md`.
 - App Check, Turnstile thật.
+
+## Walk-through MVP trên app (J0 → J1 → J4 → J5 → J10)
+Ngoài hai bộ test auth ở trên còn bộ script Playwright điều khiển bản web của app trên stack thật (DB `bh_mvp`, Redis db 3, API :8110, web :8192): `badmintonhub-fe/mobile/tool/e2e_mvp/`. Cách chạy, kết quả từng luồng, ảnh chụp và danh sách lỗi: [MVP_WALKTHROUGH.md](MVP_WALKTHROUGH.md).
