@@ -1,0 +1,102 @@
+# Rà soát bảo mật theo OWASP API Security Top 10 (2023)
+
+Ngày rà soát: 25/11/2026, nhánh `sprint6-ops-security`. Phạm vi: backend `badmintonhub-be/` (157 operation REST dưới `/api/v1`, WebSocket `/api/v1/ws`, `/metrics`, `/health`).
+
+**Cách làm và giới hạn.** Đọc tầng lõi (`app/core/*`), toàn bộ luồng xác thực, hai webhook, WebSocket, cấu hình triển khai, liệt kê các operation không cần đăng nhập từ OpenAPI, và soát theo từng mục của Top 10. Phân quyền theo đối tượng dựa vào ma trận test `tests/test_security_bola.py` chứ **không** đọc từng dòng của cả 157 operation. Chưa làm: pentest động, quét phụ thuộc (SCA), soát app Flutter, soát hạ tầng thật (chưa có staging). Đường dẫn dưới đây tính từ `badmintonhub-be/`.
+
+Trạng thái: **Đạt** (không thấy vấn đề), **Đã sửa** (sửa trong đợt này, có test), **Còn mở** (xem §3).
+
+## 1. Tóm tắt
+
+| # | Hạng mục | Trạng thái | Rủi ro còn lại |
+|---|---|---|---|
+| API1 | Broken Object Level Authorization | Đạt, có ma trận test | Thấp |
+| API2 | Broken Authentication | Đã sửa 1 điểm | Thấp |
+| API3 | Broken Object Property Level Authorization | Đạt (soát mẫu) | Thấp |
+| API4 | Unrestricted Resource Consumption | Đã sửa 2 điểm, còn mở 4 | **Trung bình** |
+| API5 | Broken Function Level Authorization | Đạt, có ma trận test | Thấp |
+| API6 | Unrestricted Access to Sensitive Business Flows | Đạt một phần, còn mở 1 | Thấp đến trung bình |
+| API7 | Server Side Request Forgery | Đạt | Thấp |
+| API8 | Security Misconfiguration | Đã sửa 2 điểm, còn mở 3 | Trung bình |
+| API9 | Improper Inventory Management | Đã sửa 1 điểm | Thấp |
+| API10 | Unsafe Consumption of APIs | Đạt | Thấp |
+
+## 2. Chi tiết từng hạng mục
+
+### API1: Broken Object Level Authorization. Đạt
+- **Bằng chứng.** Mọi service lấy ngữ cảnh thành viên rồi mới đọc/ghi: `app/services/rbac/permissions.py:53` (`MemberContext.require`), `:110` (`PermissionService.require`); ví dụ quỹ `app/services/fund/funds.py:147`, đối soát `app/services/fund/reconciliation.py:359`, buổi chơi `app/services/sessions/service.py:629`. Kênh realtime kiểm tra tư cách thành viên trước khi cho đăng ký: `app/services/realtime_access.py:28`. Thông báo và phiên đăng nhập lọc theo `user_id` của token.
+- **Test.** `tests/test_security_bola.py:25` (người ngoài đọc 31 đường dẫn của CLB khác, phải nhận 403/404), `:112` (ghi), `:70` (buổi chỉ dành cho thành viên bị ẩn), `:132` (thông báo và phiên chỉ của chủ sở hữu).
+- **Rủi ro còn lại: thấp.** Ma trận mới phủ vai "người ngoài, không thuộc CLB nào". Chưa có ma trận "thành viên CLB A gọi đối tượng CLB B" và "thành viên thường gọi chức năng của ban chủ nhiệm" ở dạng bảng (các test theo từng tính năng có phủ rải rác). Xem O-7.
+
+### API2: Broken Authentication. Đã sửa 1 điểm
+- **Bằng chứng tốt.** Access token HS256 15 phút, bắt buộc `exp`, `sub`, `sid`, `typ=access`, cố định thuật toán: `app/core/security.py:55-64`. Mỗi request kiểm tra phiên còn hiệu lực và tài khoản còn hoạt động; đăng xuất tất cả có hiệu lực ngay qua Redis: `app/core/deps.py:28-49`. Refresh token ngẫu nhiên 48 byte, chỉ lưu SHA-256: `app/core/security.py:67-72`. Mật khẩu Argon2id: `app/services/identity/password.py:18`. Khoá theo email (5 lần sai) và theo IP (30 lần sai) trong 15 phút: `app/services/identity/password.py:160`, `:165`. OTP giới hạn theo số điện thoại/email, IP, thiết bị: `app/services/identity/otp.py:185-205`. Mã OTP chỉ được trả về trong response khi `OTP_DEBUG_ECHO` **và** môi trường dev/test: `app/services/identity/otp.py:274`. Tài khoản demo cho App Review cần bật cả `REVIEW_MODE`, địa chỉ và mã: `app/services/identity/otp.py:157`. Log che `token`, `password`, `otp`…: `app/core/logging.py:20`.
+- **Đã sửa (F-1).** Trước đây staging/production chấp nhận mọi `JWT_SECRET` khác chuỗi mẫu, kể cả chuỗi vài ký tự: khoá HS256 đoán được nghĩa là ai cũng tự ký được access token. Nay ngoài dev/test, khoá ngắn hơn 32 ký tự bị từ chối (`SERVER_MISCONFIGURED`): `app/core/security.py:29`. Test: `tests/test_security_hardening.py:72`.
+- **Rủi ro còn lại: thấp.** Chưa có xoay khoá ký (một khoá duy nhất, không có `kid`). Xem O-8.
+
+### API3: Broken Object Property Level Authorization. Đạt (soát mẫu)
+- **Bằng chứng.** Đầu vào là schema Pydantic khai báo tường minh; các chỗ gán hàng loạt đều lặp trên trường đã qua schema: `app/services/clubs/service.py:316-322`, `app/services/sessions/service.py:769-771`, `app/services/fund/funds.py:405-409`, `app/services/identity/devices.py:61-64` (danh sách trường cố định). Đầu ra dùng `response_model` riêng: trang công khai của CLB không có danh sách thành viên, số điện thoại hay sổ quỹ (`app/schemas/club.py:188`); số điện thoại thành viên chỉ trả khi người đó bật hiển thị (`app/schemas/club.py:369`); số tài khoản ngân hàng lưu mã hoá và chỉ trả dạng che.
+- **Rủi ro còn lại: thấp.** Chỉ soát mẫu các schema chính (CLB, thành viên, quỹ), chưa soát hết mọi schema đầu ra.
+
+### API4: Unrestricted Resource Consumption. Đã sửa 2 điểm, còn mở 4
+- **Bằng chứng tốt.** Phân trang con trỏ có trần 100: `app/core/pagination.py:24`. Lô sự kiện chấm điểm tối đa 200: `app/schemas/match.py:215`; đọc sự kiện tối đa 1 000: `app/api/v1/endpoints/matches.py:163`. Danh sách buổi chơi bị chặn theo khoảng ngày (`date_window`): `app/services/sessions/service.py:631`. Tra mã mời giới hạn theo IP và người dùng: `app/services/invites/service.py:64-65`. Hạn mức email OTP theo giờ/ngày và trần 80 % quota nhà cung cấp: `app/core/config.py` (nhóm `email_*`). WebSocket đóng nếu không xác thực trong 10 giây hoặc im lặng 60 giây: `app/api/v1/endpoints/ws.py:23-24`.
+- **Đã sửa (F-2): không có giới hạn kích thước body.** Hai webhook không cần đăng nhập đọc toàn bộ body vào bộ nhớ (`app/api/v1/endpoints/webhooks_email.py:27`, `app/api/v1/endpoints/fund_payments.py:112`), nên ai cũng gửi được body hàng trăm MB. Nay mọi body lớn hơn `MAX_BODY_BYTES` (mặc định 1 MiB; không endpoint nào nhận upload) bị trả 413 `PAYLOAD_TOO_LARGE` trước khi đệm, kể cả body gửi kiểu chunked: `app/core/hardening.py:23`, gắn ở `app/main.py:54`. Test: `tests/test_security_hardening.py:21`, `:33`.
+- **Đã sửa (F-3): một socket đăng ký được vô hạn kênh.** Mỗi lệnh `sub` tốn 1 đến 3 truy vấn và giữ một mục trong hub. Nay mỗi kết nối tối đa `WS_MAX_CHANNELS` kênh (mặc định 50), vượt thì nhận `TOO_MANY_CHANNELS`: `app/api/v1/endpoints/ws.py:89`. Test: `tests/test_security_hardening.py:83`.
+- **Còn mở:** O-1 (IP thật sau proxy), O-2 (không có rate limit chung theo người dùng/IP), O-3 (số kết nối WebSocket mỗi người dùng và tần suất khung), O-4 (một số danh sách chưa phân trang).
+- **Rủi ro còn lại: trung bình**, chủ yếu do O-1 và O-2.
+
+### API5: Broken Function Level Authorization. Đạt
+- **Bằng chứng.** Ma trận quyền theo vai (F04 §2.2) nằm một chỗ: `app/core/permissions.py:124` (`role_permissions`); service gọi `require("<quyền>")`, ví dụ `fund.topup` (`app/services/fund/topup.py:137`), `fund.payment.confirm` (`app/services/fund/reconciliation.py:359`), `fund.charge.remind` (`app/services/fund/debts.py:191`). Thao tác tiền nhạy cảm cần step-up OTP: `app/services/rbac/step_up.py:65`, dùng ở `app/services/fund/corrections.py:81`. Không có route quản trị riêng. `/metrics` cần Bearer token, và trả 404 ở staging/production nếu chưa cấu hình token: `app/core/metrics.py:89-95`.
+- **Test.** `tests/test_security_bola.py:112` (người ngoài gọi các thao tác ghi), `tests/test_roles_access.py`, `tests/test_metrics.py`.
+- **Rủi ro còn lại: thấp** (cùng giới hạn như API1, O-7).
+
+### API6: Unrestricted Access to Sensitive Business Flows. Đạt một phần
+- **Bằng chứng.** Gửi OTP có hạn mức, CAPTCHA (Turnstile) khi nghi ngờ và App Check tuỳ chọn: `app/services/identity/otp.py:185-205`, `app/core/config.py` (`email_captcha_*`, `app_check_required`). Nhắc nợ có giới hạn tần suất: `app/services/fund/debts.py:201`. Tạo payment intent có giới hạn (429): `app/services/fund/topup.py:203`. Các thao tác ghi tiền dùng `Idempotency-Key`: `app/core/idempotency.py:36`. Webhook ngân hàng cần chữ ký HMAC theo từng quỹ, lệch thời gian tối đa 300 giây, danh sách IP tuỳ chọn: `app/services/fund/reconciliation.py:150-184`.
+- **Còn mở:** O-5 (chưa có giới hạn cho tạo CLB, xin gia nhập, đăng ký buổi chơi hàng loạt từ một tài khoản).
+- **Rủi ro còn lại: thấp đến trung bình.**
+
+### API7: Server Side Request Forgery. Đạt
+- **Bằng chứng.** Mọi lời gọi ra ngoài đi tới host cố định, người dùng không điều khiển được URL: Facebook Graph (`app/services/identity/social.py:145`), JWKS của Facebook (`:98`), Google (`:67`), Turnstile (`app/integrations/attestation.py:81`), nhà cung cấp email/SMS/FCM (`app/integrations/email.py:123`, `app/integrations/sms.py:65`, `app/integrations/fcm.py:122`). Ảnh đại diện từ mạng xã hội chỉ lưu URL, server không tải về. Chưa có tính năng nhận URL từ người dùng (webhook do người dùng cấu hình, xem trước liên kết…).
+- **Rủi ro còn lại: thấp.** Cần soát lại khi làm media (Sprint 8).
+
+### API8: Security Misconfiguration. Đã sửa 2 điểm, còn mở 3
+- **Bằng chứng tốt.** CORS chỉ cho origin trong `CORS_ORIGINS`; regex localhost chỉ bật ở dev/test: `app/main.py:48`. Lỗi không lường trước trả thông báo chung kèm mã truy vết, không lộ stack trace: `app/core/errors.py:69-75`. Khoá mã hoá trường bắt buộc ngoài dev: `app/core/security.py:76-84`. Webhook email từ chối khi chưa cấu hình secret (fail closed): `app/services/identity/email_webhooks.py:47`, `:69`. SQL đi qua SQLAlchemy có tham số, không thấy ghép chuỗi SQL.
+- **Đã sửa (F-4): thiếu header bảo mật.** Nay mọi response có `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, và `Strict-Transport-Security` ngoài dev/test: `app/core/hardening.py:89-105`, gắn ở `app/main.py:55`. Test: `tests/test_security_hardening.py:46`.
+- **Đã sửa (F-5), xem API9:** tài liệu tương tác bị tắt ở production.
+- **Còn mở:** O-6 (container chạy bằng root, image `uv:latest` không ghim phiên bản: `Dockerfile:7`, `:16`), O-1 (cấu hình proxy), O-9 (`/health` trả tên môi trường và không kiểm tra DB/Redis: `app/main.py:62`).
+- **Rủi ro còn lại: trung bình** cho tới khi có cấu hình triển khai thật.
+
+### API9: Improper Inventory Management. Đã sửa 1 điểm
+- **Bằng chứng.** Một phiên bản duy nhất `/api/v1` (`app/core/config.py:10`); hợp đồng API được commit (`openapi.json`) và danh mục sinh tự động (`docs/backend/API-CATALOG.md`). Operation công khai (không cần token) chỉ gồm: `/health`, `/api/v1/ping`, nhóm `/auth/*` trước đăng nhập, xem trước mã mời, hai webhook có chữ ký.
+- **Đã sửa (F-5).** `/docs`, `/redoc`, `/openapi.json` trước đây mở ở mọi môi trường. Nay tắt khi `ENVIRONMENT=production` (vẫn bật ở dev, test, staging): `app/core/config.py:162`, `app/main.py:38-40`. Test: `tests/test_security_hardening.py:58`.
+- **Rủi ro còn lại: thấp.** Script demo (`app/scripts/demo_bank_webhook.py`, `seed_canon.py`) không được nối vào API; cần bảo đảm không chạy trên production.
+
+### API10: Unsafe Consumption of APIs. Đạt
+- **Bằng chứng.** Google `id_token` kiểm tra chữ ký, `aud` thuộc danh sách client id, `iss`, nonce: `app/services/identity/social.py:66-77`. Facebook: token phải hợp lệ **và** cấp cho đúng app (`debug_token`), gọi `/me` kèm `appsecret_proof`, đối chiếu `user_id`; Limited Login kiểm tra JWKS, `aud`, `iss`, nonce bắt buộc: `app/services/identity/social.py:114-128`, `:146-167`. Email Facebook không bao giờ dùng để ghép tài khoản. Mọi lời gọi ra ngoài có timeout (5 đến 10 giây): `app/integrations/email.py:120`, `app/integrations/sms.py:57`, `app/integrations/attestation.py:81`, `app/core/config.py` (`fcm_timeout_seconds`). Payload webhook được xác minh chữ ký trước rồi mới validate bằng schema.
+- **Rủi ro còn lại: thấp.**
+
+## 3. Việc còn mở
+
+| Mã | Hạng mục | Vấn đề | Rủi ro | Đề xuất |
+|---|---|---|---|---|
+| O-1 | API4, API8 | Giới hạn theo IP và danh sách IP của webhook ngân hàng dùng `request.client.host` (`app/core/deps.py:78`, `app/api/v1/endpoints/fund_payments.py:115`). Sau reverse proxy, nếu không cấu hình `FORWARDED_ALLOW_IPS` cho uvicorn thì mọi người dùng chung một IP (IP của proxy): 30 lần đăng nhập sai sẽ khoá đăng nhập của **tất cả**, và danh sách IP webhook vô tác dụng. Nếu đặt `*` thì kẻ tấn công giả được IP bằng `X-Forwarded-For`. | **Cao khi triển khai sau proxy** | Đặt `FORWARDED_ALLOW_IPS` đúng bằng địa chỉ proxy trong cấu hình triển khai; thêm test tích hợp ở staging. Chưa sửa vì phụ thuộc hạ tầng chưa có. |
+| O-2 | API4 | Không có rate limit chung theo người dùng/IP cho các route đã đăng nhập (chỉ có giới hạn riêng cho đăng nhập, OTP, mã mời, nhắc nợ, nạp quỹ). Load test cho thấy một tiến trình bão hoà ở khoảng 45 RPS (`docs/backend/LOADTEST.md`), nên một client cũng đủ làm chậm cả hệ thống. | Trung bình | Giới hạn ở proxy/API gateway, hoặc middleware dùng `RateLimiter` sẵn có (`app/core/redis.py:47`) theo `user_id`. Cần chốt ngưỡng nên chưa làm. |
+| O-3 | API4 | WebSocket: chưa giới hạn số kết nối mỗi người dùng, tần suất khung và kích thước khung (mặc định của uvicorn là 16 MiB mỗi khung). | Trung bình | Trần kết nối mỗi người dùng (ví dụ 10), `--ws-max-size 65536`, đếm khung mỗi phút. |
+| O-4 | API4 | Danh sách trả mảng không phân trang: yêu cầu gia nhập (`app/api/v1/endpoints/clubs.py:175`), công nợ (`app/api/v1/endpoints/fund_debt.py:62`, `:34`), đăng ký buổi chơi (`app/api/v1/endpoints/sessions.py:150`), khoản giữ (`app/api/v1/endpoints/fund.py:125`). Kích thước bị chặn bởi số thành viên CLB/sức chứa buổi chơi nên chưa nguy hiểm ở MVP. | Thấp | Chuyển sang `Page[...]` khi CLB lớn (đổi hợp đồng FE ↔ BE). |
+| O-5 | API6 | Chưa có giới hạn tần suất cho tạo CLB, xin gia nhập, đăng ký/huỷ đăng ký buổi chơi lặp lại. | Thấp đến trung bình | Giới hạn theo người dùng cho từng luồng; phụ thuộc quyết định sản phẩm (gói Miễn phí/Pro, D-01). |
+| O-6 | API8 | Image chạy bằng root, `COPY --from=ghcr.io/astral-sh/uv:latest` không ghim phiên bản (`Dockerfile:7`). Mật khẩu Postgres mẫu trong `docker-compose.yml:8` chỉ dành cho dev. | Trung bình | Thêm `USER` không đặc quyền, ghim digest; chưa sửa vì cần build và chạy thử image. |
+| O-7 | API1, API5 | Ma trận test mới phủ "người ngoài". | Thấp | Thêm ma trận thành viên CLB khác và thành viên thường gọi chức năng ban chủ nhiệm, sinh từ F04 §2.2. |
+| O-8 | API2 | Một khoá ký JWT, chưa có quy trình xoay khoá (`kid`). | Thấp | Hỗ trợ danh sách khoá kiểm tra trong lúc xoay. |
+| O-9 | API8 | `/health` chỉ là liveness và trả tên môi trường (`app/main.py:62`); chưa có readiness kiểm tra DB/Redis nên cảnh báo "sức khoẻ" hiện dựa vào `up` và tỉ lệ 5xx. | Thấp | Thêm `/health/ready`. |
+| O-10 | — | Chưa quét phụ thuộc (pip-audit / Dependabot) và chưa quét secret trong CI. `loadtest/fixtures.json` (access token dev sống 15 phút) từng bị commit ở `67f8182` trên nhánh này; đã gỡ khỏi index. | Thấp | Thêm `pip-audit` và gitleaks vào CI. |
+
+## 4. Thay đổi trong đợt này
+
+| Mã | Sửa | Mã nguồn | Test |
+|---|---|---|---|
+| F-1 | Từ chối `JWT_SECRET` ngắn hơn 32 ký tự ngoài dev/test | `app/core/security.py:29` | `tests/test_security_hardening.py:72` |
+| F-2 | Giới hạn kích thước body (413), biến `MAX_BODY_BYTES` | `app/core/hardening.py:23` | `tests/test_security_hardening.py:21`, `:33` |
+| F-3 | Trần số kênh mỗi WebSocket, biến `WS_MAX_CHANNELS` | `app/api/v1/endpoints/ws.py:89` | `tests/test_security_hardening.py:83` |
+| F-4 | Header bảo mật trên mọi response | `app/core/hardening.py:89` | `tests/test_security_hardening.py:46` |
+| F-5 | Tắt `/docs`, `/redoc`, `/openapi.json` ở production | `app/main.py:38` | `tests/test_security_hardening.py:58` |
+
+Lưu ý khi triển khai: F-1 làm API **không khởi tạo được token** nếu staging/production đang dùng `JWT_SECRET` ngắn hơn 32 ký tự; kiểm tra biến môi trường trước khi phát hành.

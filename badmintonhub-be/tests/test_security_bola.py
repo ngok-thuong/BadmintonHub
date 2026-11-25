@@ -1,6 +1,6 @@
 """OWASP API1 (BOLA) / API5 (function-level authz) regression matrix: a signed-in, onboarded user
 who belongs to NO club must never read or change another club's objects (docs/backend/
-SECURITY-REVIEW.md). Every request below targets a real object and must answer 403/404."""
+SECURITY_REVIEW.md). Every request below targets a real object and must answer 403/404."""
 
 import uuid
 
