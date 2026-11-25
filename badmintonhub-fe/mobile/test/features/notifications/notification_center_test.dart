@@ -101,7 +101,24 @@ void main() {
     await tester.tap(find.byKey(const Key('notif_act_n1_approve')));
     await settle(tester);
     expect(a.hits('POST', '/me/notifications/n1/actions/approve'), hasLength(1));
-    expect(find.text('Đã duyệt'), findsOneWidget);
+    expect(find.text('Đã duyệt'), findsWidgets);
+    expect(find.byKey(const Key('notif_act_n1_approve')), findsNothing);
+    await teardownScreen(tester);
+  });
+
+  testWidgets('approve success toasts the outcome and the card keeps only the chip', (tester) async {
+    final (_, _) = await pumpCenter(tester);
+    await tester.tap(find.byKey(const Key('notif_act_n1_approve')));
+    await settle(tester);
+    expect(find.text('Đã duyệt'), findsAtLeastNWidgets(2)); // chip + toast
+    await teardownScreen(tester);
+  });
+
+  testWidgets('ACTION_EXPIRED shows "Yêu cầu đã hết hạn" and removes the buttons', (tester) async {
+    await pumpCenter(tester, script: (o) => o.path.contains('/actions/approve') ? err(410, 'ACTION_EXPIRED', 'x') : routes(o));
+    await tester.tap(find.byKey(const Key('notif_act_n1_approve')));
+    await settle(tester);
+    expect(find.text('Yêu cầu đã hết hạn'), findsOneWidget);
     expect(find.byKey(const Key('notif_act_n1_approve')), findsNothing);
     await teardownScreen(tester);
   });

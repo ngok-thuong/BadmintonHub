@@ -74,7 +74,13 @@ class AppNotification {
   ];
 
   String? get clubId => (data['club_id'] ?? data['club']?['id']) as String?;
-  String? get handledByName => (data['handled_by'] is Map ? (data['handled_by'] as Map)['name'] : null) as String?;
+  /// Who handled it: `data.handled_by_name` (server), or the older `data.handled_by.name`.
+  String? get handledByName {
+    final n = data['handled_by_name'];
+    if (n is String) return n;
+    final h = data['handled_by'];
+    return h is Map && h['name'] is String ? h['name'] as String : null;
+  }
 
   AppNotification copyWith({DateTime? readAt, bool clearRead = false, String? actionState, Map<String, dynamic>? data}) => AppNotification(
     id: id,

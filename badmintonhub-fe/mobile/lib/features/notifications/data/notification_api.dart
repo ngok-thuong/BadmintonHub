@@ -39,11 +39,14 @@ class NotificationRepository {
   Future<void> delete(String id) => _call(() => _dio.delete<dynamic>('/me/notifications/$id'), (_) {});
 
   /// Runs `data.actions[].id` on the server (permission and entity state are re-checked there, BR-11-22).
-  /// Returns the updated notification when the server sends it, otherwise null.
+  /// Answer: `{notification, action_state, result}`; the updated notification is returned (a flat notification
+  /// body is accepted too), null when the server sends none.
   Future<AppNotification?> runAction(String id, String action) => _call(
     () => _dio.post<dynamic>('/me/notifications/$id/actions/$action'),
     (d) {
       final m = _map(d);
+      final n = m['notification'];
+      if (n is Map) return AppNotification.fromJson(Map<String, dynamic>.from(n));
       return m['id'] != null ? AppNotification.fromJson(m) : null;
     },
   );

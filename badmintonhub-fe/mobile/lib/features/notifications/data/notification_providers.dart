@@ -186,11 +186,26 @@ class NotificationsController extends Notifier<NotifListState> {
         final ids = e.data['ids'];
         if (n != null) {
           _upsert(n);
-        } else if (ids is List && e.data['read'] == true) {
-          // `{ids:[…], read:true}`: another device read them.
+        } else if (ids is List && (e.data['read'] == true || e.data['action_state'] is String)) {
+          // `{ids:[…], read:true}`: another device read them. `{ids, action_state, handled_by_name}`: somebody
+          // acted on them (this user on another device, or another approver, BR-11-28).
           final set = {for (final i in ids) '$i'};
           final now = DateTime.now();
-          state = state.copyWith(items: [for (final x in state.items) set.contains(x.id) ? x.copyWith(readAt: x.readAt ?? now) : x]);
+          final st = e.data['action_state'];
+          final by = e.data['handled_by_name'];
+          state = state.copyWith(
+            items: [
+              for (final x in state.items)
+                if (!set.contains(x.id))
+                  x
+                else
+                  x.copyWith(
+                    readAt: e.data['read'] == true ? (x.readAt ?? now) : null,
+                    actionState: st is String ? st : null,
+                    data: st is String ? {...x.data, if (by is String) 'handled_by_name': by} : null,
+                  ),
+            ],
+          );
         } else {
           unawaited(load());
         }
@@ -366,7 +381,7 @@ class NotificationsController extends Notifier<NotifListState> {
             id,
             (n) => n.copyWith(
               actionState: st is String ? st : 'handled',
-              data: {...n.data, if (by is String) 'handled_by': {'name': by}},
+              data: {...n.data, if (by is String) 'handled_by_name': by},
             ),
           );
         case 'PERMISSION_DENIED' || 'ACTION_EXPIRED' || 'ACTION_NOT_ALLOWED':

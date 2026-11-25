@@ -214,6 +214,44 @@ void main() {
       expect(r.list.items.firstWhere((x) => x.id == 'n1').handledByName, 'Lan Ngọc');
     });
 
+    test('BE envelope {notification, action_state, result}: updated card + handled_by_name are used', () async {
+      final r = Rig((o) => o.path == '/me/notifications/n1/actions/approve'
+          ? (200, {
+              'notification': notifJson(id: 'n1', actions: joinActions(), actionState: 'approved', read: true, extra: {'handled_by': 'u-me', 'handled_by_name': 'Hoàng'}),
+              'action_state': 'approved',
+              'result': {'member_count': 25},
+            })
+          : routes(o));
+      await r.start();
+      expect(await r.ctl.act('n1', 'approve'), isNull);
+      final n = r.list.items.firstWhere((x) => x.id == 'n1');
+      expect((n.actionState, n.handledByName, n.unread), ('approved', 'Hoàng', false));
+    });
+
+    test('ACTION_EXPIRED (410) keeps the card open for the inline "hết hạn" message', () async {
+      final r = Rig((o) => o.path.contains('/actions/') ? err(410, 'ACTION_EXPIRED', 'x') : routes(o));
+      await r.start();
+      final e = await r.ctl.act('n1', 'approve');
+      expect(e?.code, 'ACTION_EXPIRED');
+      expect(r.list.actionErrors['n1']?.code, 'ACTION_EXPIRED');
+      expect(r.list.items.firstWhere((x) => x.id == 'n1').actionState, isNull);
+    });
+
+    test('notification.updated {ids, action_state, handled_by_name}: another approver settled the card (BR-11-28)', () async {
+      final r = Rig(routes);
+      await r.start();
+      r.ws.last.push({
+        'type': 'event',
+        'channel': 'user:u-me',
+        'event': 'notification.updated',
+        'data': {'ids': ['n1'], 'action_state': 'approved', 'handled_by_name': 'Lan Ngọc', 'handled_at': '2026-11-25T08:00:00Z'},
+      });
+      await pause(30);
+      final n = r.list.items.firstWhere((x) => x.id == 'n1');
+      expect((n.actionState, n.handledByName), ('approved', 'Lan Ngọc'));
+      expect(n.unread, isTrue); // not read: the frame has no `read`
+    });
+
     test('reject waits out the undo window, then fires once; undo cancels it', () async {
       final r = Rig((o) => o.path.contains('/actions/') ? (200, <String, dynamic>{}) : routes(o));
       await r.start();

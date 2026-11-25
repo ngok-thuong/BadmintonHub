@@ -124,7 +124,14 @@ class _State extends ConsumerState<NotificationCenterScreen> {
 
   Future<void> _act(AppNotification n, String action) async {
     final e = await ref.read(notificationsProvider.notifier).act(n.id, action);
-    if (e == null || !mounted) return;
+    if (!mounted) return;
+    if (e == null) {
+      // Sent now (approve / accept / confirm): toast the outcome. A deferred "Từ chối" has no state yet.
+      for (final x in ref.read(notificationsProvider).items) {
+        if (x.id == n.id && x.actionState != null) _toast(_stateLabel(x.actionState!, null), Symbols.check_circle_rounded);
+      }
+      return;
+    }
     const inline = {'ACTION_ALREADY_HANDLED', 'PERMISSION_DENIED', 'ACTION_EXPIRED', 'NOTIFICATION_NOT_FOUND'};
     if (!inline.contains(e.code)) _toast(e.message, Symbols.error_rounded); // module error, e.g. PLAN_MEMBER_LIMIT
   }
