@@ -1,4 +1,4 @@
-// Shared helpers for the BadmintonHub k6 scripts. See ../README.md.
+// Shared helpers for the BadmintonHub k6 scripts. See docs/backend/LOADTEST.md.
 import http from 'k6/http';
 import { check, fail } from 'k6';
 
