@@ -59,7 +59,7 @@
 - [x] Migration 0016 (`notifications`, `user_blocks`). Ánh xạ sự kiện sang thông báo (38 loại P0 mà sự kiện hiện có phát được); gửi qua FCM (có giao diện, mặc định no-op khi thiếu khoá); giờ yên lặng. Hành động trong thông báo (UC-11-03): `POST /me/notifications/{id}/actions/{action}` gọi thẳng service F03 (duyệt/từ chối yêu cầu, chấp nhận/bỏ qua lời mời) và F06 (xác nhận trận), ghi `action_state` cho mọi thông báo cùng thực thể (BR-11-28), đẩy realtime `notification.updated`. *Chưa:* hành động `guest_registration_pending` (F05, chưa có loại thông báo), nhắc lịch `session_reminder`, collapse-update trong DB, cache Redis số chưa đọc.
 - [x] Seed CANON đầy đủ để demo với app Flutter (`app/scripts/seed_canon.py`, DATABASE §6; giả lập ngân hàng cho J4: `app/scripts/demo_bank_webhook.py`). *Chưa:* bảng tin (F09), thống kê tháng ngoài trận 18/11.
 - [ ] Load test bằng k6; review bảo mật (OWASP API Top 10); cảnh báo và dashboard.
-- [ ] **Mốc MVP: chạy xuyên suốt J0 → J1 → J4 → J5 → J10 trên app.**
+- [x] **Mốc MVP: chạy xuyên suốt J0 → J1 → J4 → J5 → J10 trên app.** *Đạt 25/11/2026 ([MVP_WALKTHROUGH.md](MVP_WALKTHROUGH.md)): J0, J4, J5, J10 đạt; J1 đạt sau khi nối app với API F06 (T-1). Còn lại ngoài mốc: khối mẫu ở Trang chủ / Cá nhân (T-2), phần F06 ngoài J1 (T-8).*
 
 ## P1 (sau MVP)
 | Sprint | Nội dung |
