@@ -12,6 +12,7 @@ from typing import Any
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 
 from app.core import realtime
+from app.core.config import settings
 from app.core.deps import DbSession, RedisDep, authenticate_token
 from app.core.errors import AppError
 from app.core.realtime import Hub
@@ -27,6 +28,7 @@ class WsConn:
     def __init__(self, ws: WebSocket) -> None:
         self.ws = ws
         self.user_id: uuid.UUID = uuid.UUID(int=0)
+        self.channels: set[str] = set()
 
     async def send_json(self, data: dict[str, Any]) -> None:
         await self.ws.send_json(data)
@@ -58,6 +60,7 @@ async def ws_endpoint(ws: WebSocket, db: DbSession, redis: RedisDep) -> None:
         await ws.close(code=4401)
         return
     hub.subscribe(conn, realtime.user_channel(conn.user_id))
+    conn.channels.add(realtime.user_channel(conn.user_id))
     await ws.send_json({"type": "auth_ok", "user_id": str(conn.user_id)})
     await ws.send_json(
         {
@@ -80,9 +83,18 @@ async def ws_endpoint(ws: WebSocket, db: DbSession, redis: RedisDep) -> None:
             elif kind in ("sub", "unsub") and isinstance(channel, str):
                 if kind == "unsub":
                     hub.unsubscribe(conn, channel)
+                    conn.channels.discard(channel)
                     await ws.send_json({"type": "unsubscribed", "channel": channel})
+                elif (
+                    channel not in conn.channels and len(conn.channels) >= settings.ws_max_channels
+                ):
+                    # API4: one socket cannot pin an unbounded number of channels
+                    await ws.send_json(
+                        {"type": "error", "code": "TOO_MANY_CHANNELS", "channel": channel}
+                    )
                 elif await can_subscribe(db, conn.user_id, channel):
                     hub.subscribe(conn, channel)
+                    conn.channels.add(channel)
                     await ws.send_json({"type": "subscribed", "channel": channel})
                 else:
                     await ws.send_json({"type": "error", "code": "FORBIDDEN", "channel": channel})

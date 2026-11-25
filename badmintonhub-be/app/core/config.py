@@ -12,6 +12,10 @@ class Settings(BaseSettings):
     log_json: bool = False  # true in staging/prod (structlog JSON renderer)
     # Bearer token for GET /metrics (Prometheus). Empty = open in development/test only.
     metrics_token: str = ""
+    # Largest accepted request body (413 above it). No endpoint takes uploads.
+    max_body_bytes: int = 1_048_576
+    # Channels one WebSocket may hold (its own user:{id} channel included).
+    ws_max_channels: int = 50
 
     # Dev ports: docs/backend/README.md (5432/6379/8080 are taken on the dev machine).
     database_url: str = "postgresql+asyncpg://badminton:badminton@localhost:5435/badmintonhub"
@@ -153,6 +157,12 @@ class Settings(BaseSettings):
     @property
     def is_dev(self) -> bool:
         return self.environment in {"development", "test"}
+
+    @property
+    def docs_enabled(self) -> bool:
+        """Swagger UI / ReDoc / openapi.json: everywhere except production (the contract ships
+        as the committed ``openapi.json``)."""
+        return self.environment != "production"
 
     @property
     def cors_origin_list(self) -> list[str]:

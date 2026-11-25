@@ -75,7 +75,7 @@
 |---|---|---|
 | client → server | `{"type":"auth","token":"<access>"}` | Bắt buộc là khung đầu tiên, trong 10 giây. Sai / thiếu: server gửi `{"type":"error","code":"UNAUTHORIZED"}` rồi đóng với mã **4401** |
 | server → client | `{"type":"auth_ok","user_id":"<id>"}` | Sau đó server tự đăng ký `user:{id}` và gửi ngay một sự kiện `unread_count` |
-| client → server | `{"type":"sub","channel":"..."}` / `{"type":"unsub","channel":"..."}` | Trả `{"type":"subscribed"\|"unsubscribed","channel":"..."}`; không có quyền hoặc kênh lạ: `{"type":"error","code":"FORBIDDEN","channel":"..."}` |
+| client → server | `{"type":"sub","channel":"..."}` / `{"type":"unsub","channel":"..."}` | Trả `{"type":"subscribed"\|"unsubscribed","channel":"..."}`; không có quyền hoặc kênh lạ: `{"type":"error","code":"FORBIDDEN","channel":"..."}`; vượt `WS_MAX_CHANNELS` (mặc định 50 kênh mỗi socket): `{"type":"error","code":"TOO_MANY_CHANNELS","channel":"..."}` |
 | client → server | `{"type":"ping"}` | Trả `{"type":"pong"}`. Im lặng quá 60 giây hoặc khung không phải JSON object: đóng với mã **4408** |
 | server → client | `{"type":"event","channel":"...","event":"...","data":{...}}` | Mọi sự kiện nghiệp vụ. Khung lạ: `{"type":"error","code":"BAD_MESSAGE"}` |
 

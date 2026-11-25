@@ -14,6 +14,8 @@ if TYPE_CHECKING:
 from app.core.config import JWT_SECRET_PLACEHOLDERS, settings
 from app.core.errors import AppError
 
+JWT_SECRET_MIN_LENGTH = 32
+
 
 def _secret() -> str:
     s = settings.jwt_secret
@@ -22,6 +24,13 @@ def _secret() -> str:
             500,
             "SERVER_MISCONFIGURED",
             "JWT_SECRET chưa được cấu hình (đặt giá trị ngẫu nhiên dài trong .env).",
+        )
+    # API2: a guessable HS256 key lets anyone mint access tokens (RFC 7518 §3.2: >= 256 bits).
+    if not settings.is_dev and len(s) < JWT_SECRET_MIN_LENGTH:
+        raise AppError(
+            500,
+            "SERVER_MISCONFIGURED",
+            f"JWT_SECRET quá ngắn (cần ít nhất {JWT_SECRET_MIN_LENGTH} ký tự ngẫu nhiên).",
         )
     return s
 
