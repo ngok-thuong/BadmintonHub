@@ -9940,8 +9940,8 @@ abstract class AppLocalizations {
   /// No description provided for @matchSetupCourtFree.
   ///
   /// In vi, this message translates to:
-  /// **'Sân 3 trống'**
-  String get matchSetupCourtFree;
+  /// **'{court} trống'**
+  String matchSetupCourtFree(String court);
 
   /// No description provided for @matchSetupCheckedInSuffix.
   ///
@@ -9994,8 +9994,8 @@ abstract class AppLocalizations {
   /// No description provided for @matchSetupLineup.
   ///
   /// In vi, this message translates to:
-  /// **'SÂN 3 · ĐỘI HÌNH'**
-  String get matchSetupLineup;
+  /// **'{court} · ĐỘI HÌNH'**
+  String matchSetupLineup(String court);
 
   /// No description provided for @matchSetupTapToSwap.
   ///
@@ -10144,8 +10144,8 @@ abstract class AppLocalizations {
   /// No description provided for @matchSetupKicker.
   ///
   /// In vi, this message translates to:
-  /// **'Buổi T5 · {date} · Sân 3'**
-  String matchSetupKicker(String date);
+  /// **'Buổi {day} · {date} · {court}'**
+  String matchSetupKicker(String day, String date, String court);
 
   /// No description provided for @auditChainHint.
   ///
@@ -16704,6 +16704,144 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'{count} thông báo chưa đọc'**
   String notifUnreadBadge(int count);
+
+  /// No description provided for @matchLiveOffline.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang offline · {count} điểm chờ đồng bộ'**
+  String matchLiveOffline(int count);
+
+  /// No description provided for @matchLiveSyncing.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang đồng bộ {count} sự kiện…'**
+  String matchLiveSyncing(int count);
+
+  /// No description provided for @matchLiveReadOnly.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chế độ xem · người khác đang giữ quyền ghi điểm'**
+  String get matchLiveReadOnly;
+
+  /// No description provided for @matchLiveResynced.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã lấy lại tỉ số từ máy chủ: {message}'**
+  String matchLiveResynced(String message);
+
+  /// No description provided for @matchLiveVoided.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã hủy trận · không tính Elo'**
+  String get matchLiveVoided;
+
+  /// No description provided for @matchLiveDefaultCourt.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sân'**
+  String get matchLiveDefaultCourt;
+
+  /// No description provided for @matchLiveVoidReason.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hủy khi đang ghi điểm'**
+  String get matchLiveVoidReason;
+
+  /// No description provided for @matchResultConfirm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xác nhận kết quả'**
+  String get matchResultConfirm;
+
+  /// No description provided for @matchResultConfirmedToast.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã xác nhận kết quả cho đội {team}'**
+  String matchResultConfirmedToast(String team);
+
+  /// No description provided for @matchResultTeamConfirmed.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} đã xác nhận (đội {team})'**
+  String matchResultTeamConfirmed(String name, String team);
+
+  /// No description provided for @matchResultTeamWaiting.
+  ///
+  /// In vi, this message translates to:
+  /// **'đang chờ đội {team}'**
+  String matchResultTeamWaiting(String team);
+
+  /// No description provided for @matchResultBothConfirmed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hai đội đã xác nhận · kết quả được ghi nhận'**
+  String get matchResultBothConfirmed;
+
+  /// No description provided for @matchResultEloExpected.
+  ///
+  /// In vi, this message translates to:
+  /// **'Elo dự kiến · tính khi hai đội xác nhận'**
+  String get matchResultEloExpected;
+
+  /// No description provided for @matchResultEloApplied.
+  ///
+  /// In vi, this message translates to:
+  /// **'Elo đã cập nhật'**
+  String get matchResultEloApplied;
+
+  /// No description provided for @matchResultFriendly.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trận giao hữu · không tính Elo'**
+  String get matchResultFriendly;
+
+  /// No description provided for @matchResultQrTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã xác nhận kết quả'**
+  String get matchResultQrTitle;
+
+  /// No description provided for @matchResultQrHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đại diện đội kia quét mã bằng app của mình · hết hạn sau 5 phút'**
+  String get matchResultQrHint;
+
+  /// No description provided for @leaderboardEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có thành viên nào đủ 5 trận xếp hạng để lên bảng.'**
+  String get leaderboardEmpty;
+
+  /// No description provided for @leaderboardProvisional.
+  ///
+  /// In vi, this message translates to:
+  /// **'Elo tạm · còn {count} trận xếp hạng để lên BXH'**
+  String leaderboardProvisional(int count);
+
+  /// No description provided for @leaderboardMonthLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tháng {month}'**
+  String leaderboardMonthLabel(String month);
+
+  /// No description provided for @leaderboardSeasonLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mùa {name}'**
+  String leaderboardSeasonLabel(String name);
+
+  /// No description provided for @leaderboardHeroMetaLive.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} người trên bảng · cập nhật {time}'**
+  String leaderboardHeroMetaLive(int count, String time);
+
+  /// No description provided for @leaderboardTopTier.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã ở hạng cao nhất'**
+  String get leaderboardTopTier;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

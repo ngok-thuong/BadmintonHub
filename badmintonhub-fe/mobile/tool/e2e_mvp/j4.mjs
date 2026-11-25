@@ -1,7 +1,7 @@
 // J4 Nạp quỹ: home(pill)/wallet ─Nạp─▶ topup ─đã nhận tiền─▶ (confetti) ─▶ wallet
 // The bank is played by app/scripts/demo_bank_webhook.py (signed "tiền về" notice for the seeded Smashers Q7 fund).
 import { execFileSync } from 'node:child_process';
-import { launch, runner, api, apiLogin, demo, expect } from './lib.mjs';
+import { launch, runner, api, apiLogin, demo, expect, API } from './lib.mjs';
 const h = await launch('J4');
 const { step, note, finish } = runner(h, 'J4');
 const AMOUNT = 150000;
@@ -35,7 +35,7 @@ try {
     if (!all.includes(content)) { console.log('  all labels:', all.slice(0, 1200)); throw new Error('transfer content ' + content + ' not shown on screen'); }
   });
   await step('bank reports the transfer (signed webhook) → app shows "đã nhận tiền" in realtime', async () => {
-    const out = execFileSync('./be.sh', ['uv', 'run', 'python', '-m', 'app.scripts.demo_bank_webhook', intent._content, String(AMOUNT), '--api', 'http://127.0.0.1:8110'], { encoding: 'utf8' });
+    const out = execFileSync('./be.sh', ['uv', 'run', 'python', '-m', 'app.scripts.demo_bank_webhook', intent._content, String(AMOUNT), '--api', API.replace(/\/api\/v1$/, '')], { encoding: 'utf8' });
     console.log('  webhook:', out.trim().slice(0, 300));
     expect(/^20\d/.test(out.trim()), 'webhook rejected: ' + out);
     await h.page.waitForTimeout(1200); await h.shot('topup-received-confetti');

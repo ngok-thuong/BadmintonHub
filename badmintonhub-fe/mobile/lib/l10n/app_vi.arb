@@ -4401,7 +4401,7 @@
   "matchSetupTitle": "Ghép cặp & tạo trận",
   "matchSetupDraftSaved": "Đã lưu nháp · trận xếp hàng chờ sân 3",
   "matchSetupStart": "Bắt đầu trận & ghi điểm",
-  "matchSetupCourtFree": "Sân 3 trống",
+  "matchSetupCourtFree": "{court} trống",
   "matchSetupCheckedInSuffix": " đã check-in",
   "matchSetupNature": "TÍNH CHẤT",
   "matchSetupRated": "Xếp hạng",
@@ -4410,7 +4410,7 @@
   "matchSetupFormat": "THỂ THỨC",
   "matchSetupChange": "Đổi",
   "matchSetupDeuceNote": "Deuce +2 · tối đa 30",
-  "matchSetupLineup": "SÂN 3 · ĐỘI HÌNH",
+  "matchSetupLineup": "{court} · ĐỘI HÌNH",
   "matchSetupTapToSwap": "Chạm người bên dưới để đổi",
   "matchSetupNeedMore": "Cần thêm {count} người",
   "@matchSetupNeedMore": {
@@ -4486,10 +4486,16 @@
       }
     }
   },
-  "matchSetupKicker": "Buổi T5 · {date} · Sân 3",
+  "matchSetupKicker": "Buổi {day} · {date} · {court}",
   "@matchSetupKicker": {
     "placeholders": {
+      "day": {
+        "type": "String"
+      },
       "date": {
+        "type": "String"
+      },
+      "court": {
         "type": "String"
       }
     }
@@ -7243,6 +7249,119 @@
     "placeholders": {
       "count": {
         "type": "int"
+      }
+    }
+  },
+  "matchLiveOffline": "Đang offline · {count} điểm chờ đồng bộ",
+  "@matchLiveOffline": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "matchLiveSyncing": "Đang đồng bộ {count} sự kiện…",
+  "@matchLiveSyncing": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "matchLiveReadOnly": "Chế độ xem · người khác đang giữ quyền ghi điểm",
+  "matchLiveResynced": "Đã lấy lại tỉ số từ máy chủ: {message}",
+  "@matchLiveResynced": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "matchLiveVoided": "Đã hủy trận · không tính Elo",
+  "matchLiveDefaultCourt": "Sân",
+  "matchLiveVoidReason": "Hủy khi đang ghi điểm",
+  "matchResultConfirm": "Xác nhận kết quả",
+  "matchResultConfirmedToast": "Đã xác nhận kết quả cho đội {team}",
+  "@matchResultConfirmedToast": {
+    "placeholders": {
+      "team": {
+        "type": "String"
+      }
+    }
+  },
+  "matchResultTeamConfirmed": "{name} đã xác nhận (đội {team})",
+  "@matchResultTeamConfirmed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "team": {
+        "type": "String"
+      }
+    }
+  },
+  "matchResultTeamWaiting": "đang chờ đội {team}",
+  "@matchResultTeamWaiting": {
+    "placeholders": {
+      "team": {
+        "type": "String"
+      }
+    }
+  },
+  "matchResultBothConfirmed": "Hai đội đã xác nhận · kết quả được ghi nhận",
+  "matchResultEloExpected": "Elo dự kiến · tính khi hai đội xác nhận",
+  "matchResultEloApplied": "Elo đã cập nhật",
+  "matchResultFriendly": "Trận giao hữu · không tính Elo",
+  "matchResultQrTitle": "Mã xác nhận kết quả",
+  "matchResultQrHint": "Đại diện đội kia quét mã bằng app của mình · hết hạn sau 5 phút",
+  "leaderboardEmpty": "Chưa có thành viên nào đủ 5 trận xếp hạng để lên bảng.",
+  "leaderboardProvisional": "Elo tạm · còn {count} trận xếp hạng để lên BXH",
+  "@leaderboardProvisional": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "leaderboardMonthLabel": "Tháng {month}",
+  "@leaderboardMonthLabel": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "leaderboardSeasonLabel": "Mùa {name}",
+  "@leaderboardSeasonLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "leaderboardHeroMetaLive": "{count} người trên bảng · cập nhật {time}",
+  "@leaderboardHeroMetaLive": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "leaderboardTopTier": "Đã ở hạng cao nhất",
+  "@matchSetupCourtFree": {
+    "placeholders": {
+      "court": {
+        "type": "String"
+      }
+    }
+  },
+  "@matchSetupLineup": {
+    "placeholders": {
+      "court": {
+        "type": "String"
       }
     }
   }

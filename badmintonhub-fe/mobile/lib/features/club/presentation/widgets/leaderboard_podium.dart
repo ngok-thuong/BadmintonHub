@@ -61,16 +61,19 @@ class _LeaderboardPodiumState extends State<LeaderboardPodium> with SingleTicker
             transform: Matrix4.identity()
               ..setEntry(3, 2, 0.0013)
               ..rotateX(-0.14),
-            child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-              for (var i = 0; i < cols.length; i++) ...[
-                if (i > 0) const SizedBox(width: 8),
-                Expanded(flex: cols[i].$2 == 1 ? 115 : 100, child: _column(cols[i])),
-              ],
-            ]),
+            // The base below is 6 px wider on each side (was a negative margin, which asserts in debug builds).
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6),
+              child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                for (var i = 0; i < cols.length; i++) ...[
+                  if (i > 0) const SizedBox(width: 8),
+                  Expanded(flex: cols[i].$2 == 1 ? 115 : 100, child: _column(cols[i])),
+                ],
+              ]),
+            ),
           ),
           Container(
             height: 14,
-            margin: const EdgeInsets.symmetric(horizontal: -6),
             decoration: const BoxDecoration(
               borderRadius: BorderRadius.vertical(bottom: Radius.circular(14)),
               gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFDDE1EC), AppColors.ink100]),

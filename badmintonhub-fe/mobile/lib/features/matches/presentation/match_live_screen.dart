@@ -1,6 +1,8 @@
 // Port of prototype/pages/matches/match-live.html (light version, route /matches/:id/live).
 // BWF engine (domain/scoring_engine.dart), flip scoreboard, CustomPainter court with parabolic shuttle,
 // 72px +1 buttons, undo / serve change / break, keep-screen-on toggle (toast only), result sheet with Elo ±.
+// Signed in: GET /matches/{id} (+ `start` when still scheduled), the engine is rebuilt from GET …/events and every
+// tap goes through [LiveScorer] (optimistic, offline outbox → POST …/events). Viewers follow `match:{id}` (WebSocket).
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -9,8 +11,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/mock/canon.dart';
+import '../../../core/realtime/realtime_protocol.dart';
+import '../../../core/realtime/realtime_providers.dart';
 import '../../../core/ui/ui.dart';
+import '../../sessions/data/api_error.dart';
+import '../../sessions/data/session_api.dart' show signedInProvider;
+import '../../sessions/presentation/widgets/async_states.dart';
+import '../data/live_scorer.dart';
+import '../data/match_api.dart';
 import '../data/match_mock.dart';
+import '../data/match_models.dart';
 import '../domain/elo.dart';
 import '../domain/scoring_engine.dart';
 import 'widgets/flip_score.dart';
@@ -27,13 +37,26 @@ class MatchLiveScreen extends ConsumerStatefulWidget {
   ConsumerState<MatchLiveScreen> createState() => _MatchLiveScreenState();
 }
 
+/// Overridden in tests (in-memory outbox).
+final outboxStoreProvider = Provider<OutboxStore>((_) => PrefsOutboxStore());
+
 class _MatchLiveScreenState extends ConsumerState<MatchLiveScreen> {
-  final _engine = ScoringEngine.canonTonight();
+  late final bool _live = ref.read(signedInProvider);
+  ScoringEngine? _mockEngine;
+  LiveScorer? _scorer;
+  MatchDto? _match;
+  Object? _loadError;
+  VoidCallback? _unsub;
+  StreamSubscription<SyncNotice>? _noticeSub;
+  bool _resultOpen = false;
+  ScoringEngine? _seenEngine;
+
+  ScoringEngine get _engine => _scorer?.engine ?? (_mockEngine ??= ScoringEngine.canonTonight());
   final _courtKey = GlobalKey<LiveCourtState>();
   final _tl = ScrollController();
   final _rnd = math.Random();
   late MatchState _shown = _engine.state; // what the UI displays (updates when the shuttle lands)
-  late int _secs;
+  int _secs = 0;
   Timer? _clock, _break, _sim;
   int _breakLeft = 0;
   bool _wake = false;
@@ -41,16 +64,113 @@ class _MatchLiveScreenState extends ConsumerState<MatchLiveScreen> {
   int _shakeA = 0, _shakeB = 0;
   int _flightToken = 0;
 
-  LiveMatchInfo get _info => ref.read(liveMatchProvider);
+  LiveMatchInfo? _liveInfo;
+  LiveMatchInfo get _info => _liveInfo ?? ref.read(liveMatchProvider);
 
   @override
   void initState() {
     super.initState();
-    _secs = ref.read(liveMatchProvider).elapsedSeconds;
+    if (_live) {
+      _load();
+    } else {
+      _secs = ref.read(liveMatchProvider).elapsedSeconds;
+    }
     _clock = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (!_engine.isFinished && mounted) setState(() => _secs++);
+      if (!mounted || _engine.isFinished) return;
+      final started = _match?.startedAt;
+      setState(() => _secs = started != null ? DateTime.now().difference(started).inSeconds.clamp(0, 359999) : _secs + 1);
     });
     WidgetsBinding.instance.addPostFrameCallback((_) => _scrollTimeline());
+  }
+
+  LiveMatchInfo _infoOf(MatchDto m) {
+    final l = context.l10n;
+    final kind = switch (m.eventType) { EventType.md => l.matchKindMd, EventType.xd => l.matchKindXd, EventType.wd => l.matchKindWd, _ => m.eventType.code };
+    return LiveMatchInfo(
+      teamA: [for (final p in m.team(Team.a)) p.toPlayer()],
+      teamB: [for (final p in m.team(Team.b)) p.toPlayer()],
+      court: m.courtLabel ?? l.matchLiveDefaultCourt,
+      kind: m.kindLine(kind, l.matchSetupRated, l.matchSetupFriendly),
+      elapsedSeconds: m.startedAt == null ? 0 : DateTime.now().difference(m.startedAt!).inSeconds,
+    );
+  }
+
+  /// Snapshot → (start if scheduled) → event log → local engine; then follow `match:{id}`.
+  Future<void> _load() async {
+    final repo = ref.read(matchRepositoryProvider);
+    try {
+      var m = await repo.get(widget.id);
+      if (m.status == MatchStatus.scheduled && m.iAmScorer) m = await repo.start(widget.id);
+      final log = await repo.events(widget.id);
+      final scorer = LiveScorer(matchId: m.id, repo: repo, store: ref.read(outboxStoreProvider), rules: m.rules);
+      await scorer.hydrate(log, serverLastSeq: m.lastSeq);
+      if (!m.iAmScorer || m.isOver || m.status == MatchStatus.voided) scorer.markReadOnly();
+      if (!mounted) return scorer.dispose();
+      _scorer?.dispose();
+      _scorer = scorer..addListener(_onScorer);
+      _seenEngine = scorer.engine;
+      _noticeSub = scorer.notices.listen(_onNotice);
+      setState(() {
+        _match = m;
+        _liveInfo = _infoOf(m);
+        _secs = _liveInfo!.elapsedSeconds;
+        _shown = scorer.engine.state;
+        _loadError = null;
+      });
+      _subscribe();
+      if (m.isOver) WidgetsBinding.instance.addPostFrameCallback((_) => _openResult());
+    } on ApiError catch (e) {
+      if (mounted) setState(() => _loadError = e);
+    }
+  }
+
+  void _subscribe() {
+    if (_unsub != null) return;
+    final rt = ref.read(realtimeClientProvider);
+    _unsub = rt.subscribe(Rt.match(widget.id), (e) {
+      if (!mounted) return;
+      // The scorer's own taps echo back as `score`: only viewers follow them.
+      if (e.event == 'score' && _scorer?.readOnly == true) _refreshFromServer();
+      if (e.event == 'match_end' && _scorer?.readOnly == true) _refreshFromServer(openResult: true);
+    });
+  }
+
+  Future<void> _refreshFromServer({bool openResult = false}) async {
+    final s = _scorer;
+    if (s == null) return;
+    final repo = ref.read(matchRepositoryProvider);
+    try {
+      final m = await repo.get(widget.id);
+      await s.hydrate(await repo.events(widget.id), serverLastSeq: m.lastSeq);
+      if (!mounted) return;
+      _match = m;
+      _sync();
+      if (openResult && m.isOver) _openResult();
+    } on ApiError {
+      // keep the last state; the next event retries
+    }
+  }
+
+  void _onScorer() {
+    if (!mounted) return;
+    // A resync / refresh replaced the engine: show its state right away (taps update [_shown] when the shuttle lands).
+    if (!identical(_seenEngine, _engine)) {
+      _seenEngine = _engine;
+      _flightToken++;
+      _shown = _engine.state;
+    }
+    setState(() {});
+  }
+
+  void _onNotice(SyncNotice n) {
+    if (!mounted) return;
+    final l = context.l10n;
+    if (n.code == 'NOT_SCORER' || n.code == 'SCORER_CONFLICT' || n.code == 'MATCH_FINISHED' || n.code == 'MATCH_NOT_STARTED') {
+      showRallyToast(context, n.message, icon: Symbols.lock_rounded);
+    } else {
+      showRallyToast(context, l.matchLiveResynced(n.message), icon: Symbols.sync_problem_rounded);
+    }
+    _sync();
   }
 
   @override
@@ -59,6 +179,10 @@ class _MatchLiveScreenState extends ConsumerState<MatchLiveScreen> {
     _break?.cancel();
     _sim?.cancel();
     _tl.dispose();
+    _unsub?.call();
+    _noticeSub?.cancel();
+    _scorer?.removeListener(_onScorer);
+    _scorer?.dispose();
     super.dispose();
   }
 
@@ -103,7 +227,7 @@ class _MatchLiveScreenState extends ConsumerState<MatchLiveScreen> {
     if (_engine.isFinished) return;
     _courtKey.currentState?.finishFlight();
     final before = _viewOf(_engine.state, done: false);
-    final ev = _engine.point(w);
+    final ev = _scorer != null ? _scorer!.point(w) : _engine.point(w);
     if (ev == null) return;
     if (isIOS(context)) {
       HapticFeedback.lightImpact();
@@ -134,18 +258,25 @@ class _MatchLiveScreenState extends ConsumerState<MatchLiveScreen> {
     }
   }
 
+  bool get _canUndo => _scorer != null ? _scorer!.canUndo : _engine.canUndo;
+  bool get _canScore => !_engine.isFinished && _scorer?.readOnly != true;
+
   void _undo() {
-    if (!_engine.canUndo) return;
+    if (!_canUndo) return;
     _flightToken++;
     _courtKey.currentState?.finishFlight();
-    _engine.undo();
+    if (_scorer != null) {
+      _scorer!.undo();
+    } else {
+      _engine.undo();
+    }
     _sync();
     showRallyToast(context, context.l10n.matchLiveUndone(_engine.state.scoreA, _engine.state.scoreB), icon: Symbols.undo_rounded);
   }
 
   void _swap() {
     _courtKey.currentState?.finishFlight();
-    if (!_engine.switchServer()) return;
+    if (!(_scorer != null ? _scorer!.serveChange() : _engine.switchServer())) return;
     _flightToken++;
     _sync();
     final e = _engine;
@@ -154,6 +285,13 @@ class _MatchLiveScreenState extends ConsumerState<MatchLiveScreen> {
   }
 
   String? _breakLabel; // null → matchLiveBreakInGame (resolved in build)
+
+  /// "Nghỉ 60s": a `pause` event (the server refuses points while paused); the end of the break sends `resume`.
+  void _manualBreak() {
+    _scorer?.pause();
+    _startBreak(60);
+  }
+
   void _startBreak(int secs, {String? label}) {
     _break?.cancel();
     setState(() {
@@ -163,12 +301,16 @@ class _MatchLiveScreenState extends ConsumerState<MatchLiveScreen> {
     _break = Timer.periodic(const Duration(seconds: 1), (t) {
       if (!mounted) return t.cancel();
       setState(() => _breakLeft--);
-      if (_breakLeft <= 0) t.cancel();
+      if (_breakLeft <= 0) {
+        t.cancel();
+        _scorer?.resume();
+      }
     });
   }
 
   void _skipBreak() {
     _break?.cancel();
+    _scorer?.resume();
     setState(() => _breakLeft = 0);
   }
 
@@ -177,8 +319,18 @@ class _MatchLiveScreenState extends ConsumerState<MatchLiveScreen> {
     showRallyToast(context, v ? context.l10n.matchLiveWakeOn : context.l10n.matchLiveWakeOff, icon: Symbols.light_mode_rounded);
   }
 
-  void _openResult() {
+  Future<void> _openResult() async {
     if (!mounted) return;
+    if (_scorer != null) {
+      if (_resultOpen) return;
+      _skipBreak();
+      await _scorer!.drained();
+      if (!mounted) return;
+      _resultOpen = true;
+      await showLiveMatchResultSheet(context, matchId: widget.id);
+      _resultOpen = false;
+      return;
+    }
     if (!_engine.isFinished) {
       var guard = 0;
       while (!_engine.isFinished && guard++ < 200) {
@@ -200,8 +352,21 @@ class _MatchLiveScreenState extends ConsumerState<MatchLiveScreen> {
     });
   }
 
+  Future<void> _voidMatch() async {
+    try {
+      await ref.read(matchRepositoryProvider).voidMatch(widget.id, context.l10n.matchLiveVoidReason);
+      _scorer?.markReadOnly();
+      if (mounted) showRallyToast(context, context.l10n.matchLiveVoided, icon: Symbols.cancel_rounded);
+    } on ApiError catch (e) {
+      if (mounted) showRallyToast(context, e.message, icon: Symbols.error_rounded);
+    }
+  }
+
   void _finish() {
-    if (_engine.isFinished) return _openResult();
+    if (_engine.isFinished) {
+      _openResult();
+      return;
+    }
     final s = _engine.state;
     // `#end-confirm`: centred icon tile, title and message (not the left-aligned sheet title).
     showModalBottomSheet<void>(
@@ -232,6 +397,7 @@ class _MatchLiveScreenState extends ConsumerState<MatchLiveScreen> {
           const SizedBox(height: 20),
           RallyButton(label: context.l10n.matchLiveKeepScoring, expand: true, onPressed: () => Navigator.of(ctx).pop()),
           const SizedBox(height: 8),
+          if (_scorer == null) ...[
           RallyButton(
             label: context.l10n.matchLiveSimulate,
             icon: Symbols.fast_forward_rounded,
@@ -243,13 +409,18 @@ class _MatchLiveScreenState extends ConsumerState<MatchLiveScreen> {
             },
           ),
           const SizedBox(height: 8),
+          ],
           RallyButton(
             label: context.l10n.matchLiveCancelMatch,
             variant: ButtonVariant.dangerSoft,
             expand: true,
             onPressed: () {
               Navigator.of(ctx).pop();
-              showRallyToast(context, context.l10n.matchLiveCancelled, icon: Symbols.cancel_rounded);
+              if (_scorer != null) {
+                _voidMatch();
+              } else {
+                showRallyToast(context, context.l10n.matchLiveCancelled, icon: Symbols.cancel_rounded);
+              }
             },
           ),
         ]),
@@ -257,9 +428,39 @@ class _MatchLiveScreenState extends ConsumerState<MatchLiveScreen> {
     );
   }
 
+  Widget? _syncBanner(BuildContext context) {
+    final s = _scorer;
+    if (s == null) return null;
+    final l = context.l10n;
+    final (String label, ChipTone tone, IconData icon) = switch (s.sync) {
+      SyncState.offline => (l.matchLiveOffline(s.pendingCount), ChipTone.coral, Symbols.cloud_off_rounded),
+      SyncState.readOnly when !_engine.isFinished => (l.matchLiveReadOnly, ChipTone.ink, Symbols.visibility_rounded),
+      _ => ('', ChipTone.ink, Symbols.cloud_done_rounded),
+    };
+    if (label.isEmpty) return null;
+    return Center(child: RallyChip(label: label, tone: tone, icon: icon));
+  }
+
   @override
   Widget build(BuildContext context) {
-    final info = ref.watch(liveMatchProvider);
+    if (_live && _liveInfo == null) {
+      return RallyPage(
+        appBar: RallyAppBar(kicker: context.l10n.matchLiveBadge, title: context.l10n.matchLiveTitle(context.l10n.matchLiveDefaultCourt), showBack: true),
+        children: [
+          _loadError != null
+              ? SessionsError(
+                  error: _loadError!,
+                  onRetry: () {
+                    setState(() => _loadError = null);
+                    _load();
+                  },
+                )
+              : const SessionsLoading(cards: 3),
+        ],
+      );
+    }
+    final LiveMatchInfo info = _liveInfo ?? ref.watch(liveMatchProvider);
+    final banner = _syncBanner(context);
     final s = _shown;
     final view = ScoringEngine(initial: s);
     final done = _shownDone;
@@ -274,6 +475,7 @@ class _MatchLiveScreenState extends ConsumerState<MatchLiveScreen> {
       _MetaRow(clock: '${_secs ~/ 60}:${(_secs % 60).toString().padLeft(2, '0')}', game: done ? context.l10n.matchLiveMatchOver(s.gamesWon(Team.a), s.gamesWon(Team.b)) : context.l10n.matchLiveGameTo21(gameNo), games: s.games),
       _Scoreboard(info: info, scoreA: scoreA, scoreB: scoreB, server: done ? null : s.server, games: s.games, shakeA: _shakeA, shakeB: _shakeB),
       SizedBox(height: 26, child: Center(child: _Status(engine: view, done: done, info: info))),
+      ?banner,
       RallyCard(
         padding: const EdgeInsets.all(10),
         child: Column(children: [
@@ -316,24 +518,24 @@ class _MatchLiveScreenState extends ConsumerState<MatchLiveScreen> {
         ]),
       ),
       Row(children: [
-        Expanded(child: _PlusButton(label: context.l10n.matchTeamName(Team.a.label), color: AppColors.court600, shadow: AppShadows.court, enabled: !_engine.isFinished, onTap: () => _point(Team.a))),
+        Expanded(child: _PlusButton(label: context.l10n.matchTeamName(Team.a.label), color: AppColors.court600, shadow: AppShadows.court, enabled: _canScore, onTap: () => _point(Team.a))),
         const SizedBox(width: 10),
         Expanded(
           child: _PlusButton(
             label: context.l10n.matchTeamName(Team.b.label),
             color: AppColors.ink900,
             shadow: const [BoxShadow(color: Color(0x990B1026), blurRadius: 24, spreadRadius: -10, offset: Offset(0, 10))],
-            enabled: !_engine.isFinished,
+            enabled: _canScore,
             onTap: () => _point(Team.b),
           ),
         ),
       ]),
       Row(children: [
-        Expanded(child: _Tool(icon: Symbols.undo_rounded, label: context.l10n.matchLiveUndo, onTap: _engine.canUndo ? _undo : null)),
+        Expanded(child: _Tool(icon: Symbols.undo_rounded, label: context.l10n.matchLiveUndo, onTap: _canUndo ? _undo : null)),
         const SizedBox(width: 8),
-        Expanded(child: _Tool(icon: Symbols.swap_horiz_rounded, label: context.l10n.matchLiveSwitchServe, onTap: _engine.isFinished ? null : _swap)),
+        Expanded(child: _Tool(icon: Symbols.swap_horiz_rounded, label: context.l10n.matchLiveSwitchServe, onTap: _canScore ? _swap : null)),
         const SizedBox(width: 8),
-        Expanded(child: _Tool(icon: Symbols.hourglass_top_rounded, iconColor: AppColors.gold600, label: context.l10n.matchLiveBreak60, onTap: () => _startBreak(60))),
+        Expanded(child: _Tool(icon: Symbols.hourglass_top_rounded, iconColor: AppColors.gold600, label: context.l10n.matchLiveBreak60, onTap: _canScore ? _manualBreak : null)),
       ]),
       RallyCard(
         tone: CardTone.flat,

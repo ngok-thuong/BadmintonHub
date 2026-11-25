@@ -4,8 +4,9 @@ import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
 const require = createRequire('/tmp/bh-pw/');
 const { chromium } = require('playwright-core');
-export const WEB = 'http://127.0.0.1:8192';
-export const API = 'http://127.0.0.1:8110/api/v1';
+// Ports follow env.sh (E2E_WEB_PORT / E2E_API_PORT) so a second stack can run beside the walk-through's.
+export const WEB = `http://127.0.0.1:${process.env.E2E_WEB_PORT || 8192}`;
+export const API = `http://127.0.0.1:${process.env.E2E_API_PORT || 8110}/api/v1`;
 export const PASSWORD = 'SmashClub@2026';
 
 // `startN` continues the screenshot numbering when a journey needs a second person (a second browser).
@@ -30,6 +31,8 @@ export async function launch(journey, startN = 0) {
   const h = {
     browser, ctx, page, log, out,
     get shots() { return n; },
+    // Continue numbering after a second browser took some shots (`launch(journey, h.shots)` … `h.renumber(d.shots)`).
+    renumber(v) { n = v; },
     async open(path = '/') {
       await page.goto(WEB + path, { waitUntil: 'load' });
       await page.waitForSelector('flt-semantics-placeholder', { state: 'attached', timeout: 60000 });

@@ -1,6 +1,6 @@
 # Mốc MVP Sprint 6: chạy xuyên suốt J0 → J1 → J4 → J5 → J10
 
-Ngày chạy: **25/11/2026** (giờ VN), nhánh `e2e/sprint6-mvp-journeys`.
+Ngày chạy: **25/11/2026** (giờ VN), nhánh `e2e/sprint6-mvp-journeys`; J1 chạy lại sau khi đóng T-1 trên nhánh `feat/j1-match-scoring-api` (§2 J1).
 Chạy trên **stack thật**: API FastAPI + worker ARQ + Postgres (`bh_mvp`) + Redis (db 3), dữ liệu seed CANON, app Flutter build web và được điều khiển bằng Playwright (Chrome headless, khổ 393×852). Định nghĩa luồng lấy từ `docs/design/IA.md` §4.
 
 ## 0. Kết quả
@@ -8,12 +8,12 @@ Chạy trên **stack thật**: API FastAPI + worker ARQ + Postgres (`bh_mvp`) + 
 | Luồng | Kết quả | Tóm tắt |
 |---|---|---|
 | **J0** Khởi động | **PASS** | 10/10 bước, mọi lệnh gọi API 2xx. Màn Trang chủ sau khi vào vẫn còn các khối dữ liệu mẫu (xem §3, tồn đọng T-2) |
-| **J1** Đi giao lưu | **PARTIAL** | Phần buổi chơi (hero → chi tiết buổi → điểm danh → chi phí) chạy thật. Phần **ghép cặp → ghi điểm → Elo → BXH trên app vẫn là dữ liệu prototype, không gọi API** (tồn đọng T-1, lớn). Backend F06 cho đúng luồng này đã kiểm qua HTTP: xem §2 J1 |
+| **J1** Đi giao lưu | **PASS** | 13/13 bước trên app sau khi đóng T-1 (nhánh `feat/j1-match-scoring-api`): băng ghế + ghép cặp từ API, tạo / bắt đầu trận, ghi điểm qua hàng đợi offline (có đoạn mất mạng), hai đội xác nhận, Elo +18 cập nhật qua WebSocket, BXH thật. Xem §2 J1 |
 | **J4** Nạp quỹ | **PASS** | 5/5 bước sau khi sửa lỗi B-1. Báo Có giả lập bằng webhook đã ký, app nhận realtime qua WebSocket |
 | **J5** Chi quỹ | **PASS** | 8/8 bước sau khi sửa B-2. Step-up bằng mã email, bản ghi kiểm toán nối chuỗi hash |
 | **J10** Mời vào buổi | **PASS** | 5/5 bước sau khi sửa B-3. Bước "quét QR bằng camera" là NOT VERIFIABLE, thay bằng mở link mà QR mã hoá |
 
-**Mốc MVP chưa được tick trong ROADMAP** vì J1 chưa đạt trên app.
+**Mốc MVP đã tick trong ROADMAP (25/11/2026).** Sau khi đóng T-1, cả năm luồng được chạy lại trên một stack riêng với mã của nhánh `feat/j1-match-scoring-api` (DB `bh_j1`, Redis db 7, API :8120, web :8193): J1 13/13, J0 10/10, J4 5/5, J5 8/8, J10 5/5. J0 lần đầu FAIL ở bước nhập mật khẩu (harness gõ theo toạ độ, chạy lại thì đạt; màn này không đổi). J4 cần sửa script để gửi webhook giả lập tới đúng cổng API (`201957d`). Ảnh của J0 / J4 / J5 / J10 giữ nguyên bộ đã commit.
 
 Ảnh chụp từng bước: `badmintonhub-fe/mobile/e2e-artifacts/<J>/NN-<bước>.png` (đã commit). Script: `badmintonhub-fe/mobile/tool/e2e_mvp/`.
 
@@ -39,6 +39,8 @@ cd $E && ./run_all.sh          # hoặc từng luồng: node j0.mjs | j1.mjs | j
 
 - `env.sh`: biến môi trường của stack (OTP trả về trong `debug_code`, email console, CORS cho :8192).
 - `lib.mjs`: harness. Flutter vẽ lên canvas nên script bật chế độ accessibility để đọc / bấm theo nhãn semantics; ô nhập liệu được focus theo toạ độ. `x.mjs` là công cụ dò màn hình (`node x.mjs tuan.kiet go:/clubs click:^Nạp$ texts shot:ten`).
+- Chạy một stack thứ hai cạnh stack này (máy dùng chung): đặt `E2E_DB`, `E2E_REDIS_DB`, `E2E_API_PORT`, `E2E_WEB_PORT` (mặc định `bh_mvp` / 3 / 8110 / 8192) trước mọi lệnh ở trên, kể cả `build.sh` và `node jN.mjs`. `reset_db.sh HH:MM` tạo lại DB `$E2E_DB` và seed (dừng API / worker của stack đó trước). J1 lần cuối chạy với `bh_j1` / 7 / 8120 / 8193.
+- J1 tạo trận trên Sân 3 và đổi Elo: muốn chạy lại thì `reset_db.sh` trước (trận cũ không chặn sân, nhưng Elo và BXH sẽ khác số trong bảng).
 - `reset_otp_limits.sh`: chạy lại nhiều lần sẽ chạm hạn mức 5 mã/giờ theo email; script chỉ xoá bộ đếm này trong Redis db 3 của walk-through.
 - Chạy lại J4 / J5 / J10 làm thay đổi dữ liệu (thêm lệnh nạp, phiếu chi, đăng ký). Muốn về đúng số CANON thì tạo lại DB `bh_mvp` rồi seed.
 - Tài khoản demo: `<ten.khong.dau>@demo.smashclub.app` / `SmashClub@2026`.
@@ -64,32 +66,31 @@ cd $E && ./run_all.sh          # hoặc từng luồng: node j0.mjs | j1.mjs | j
 Ghi chú: thẻ quỹ ở Trang chủ đã hiện đúng CLB vừa tham gia (sau B-1). Thẻ Elo đầu trang vẫn hiện "TK · Vàng II · 1.420" của Tuấn Kiệt cho tài khoản mới (T-2).
 NOT VERIFIABLE: đăng ký bằng Google / Facebook (cần client ID + thiết bị thật), thư OTP thật (dùng console sender + `debug_code`), sinh trắc học.
 
-### J1 Đi giao lưu: PARTIAL
-`home ─hero─▶ session-detail ─Ghép cặp─▶ match-setup ─Bắt đầu─▶ match-live ─Kết thúc─▶ (sheet Elo) ─▶ leaderboard` · script `j1.mjs` · ảnh `e2e-artifacts/J1/` · đăng nhập Tuấn Kiệt (Ban chuyên môn)
+### J1 Đi giao lưu: PASS
+`home ─hero─▶ session-detail ─Ghép cặp─▶ match-setup ─Bắt đầu─▶ match-live ─Kết thúc─▶ (sheet Elo) ─▶ leaderboard` · script `j1.mjs` · ảnh `e2e-artifacts/J1/` · Tuấn Kiệt (Ban chuyên môn, tên hiển thị "Kiệt Smash") ghi điểm; Văn Đức (đội B) xác nhận ở trình duyệt thứ hai
 
-| # | Bước | Trên app | API | Ảnh |
-|---|---|---|---|---|
-| 1 | Trang chủ: hero "buổi tối nay" | PASS, dữ liệu thật | `GET /me/sessions?filter=registered`, `GET /sessions/{id}/registrations` | `01-home-hero` |
-| 2 | Chi tiết & điểm danh → chi tiết buổi: 7/8 slot, 7 người đã check-in, chi phí 75.000 ₫/người | PASS, dữ liệu thật | `GET /sessions/{id}`, `…/registrations`, `…/settlement/preview` | `02`–`04` |
-| 3 | Ghép cặp & tạo trận → match-setup | Màn mở được nhưng là **dữ liệu prototype** (tiêu đề "BUỔI T5 · 19/11", đội hình CANON) | **không gọi API** | `05`, `06` |
-| 4 | Bắt đầu trận & ghi điểm → match-live, +1 Đội A ×7 | Chạy bằng `ScoringEngine` trong app, **không lưu lên server** | **không gọi API** | `07-match-live` |
-| 5 | Hết trận → sheet Elo (+18 / −18) | Số tính trong app từ dữ liệu mẫu | **không gọi API** | `08-result-elo-sheet` |
-| 6 | Xem BXH → leaderboard | Bảng xếp hạng mẫu (`/clubs/smashers-q7/leaderboard`) | **không gọi API** | `09-leaderboard` |
+Chạy lại 25/11/2026 trên nhánh `feat/j1-match-scoring-api` sau khi đóng **T-1** (stack riêng: DB `bh_j1`, Redis db 7, API :8120, web :8193; seed `--tonight 23:45 --check-in`). **13/13 bước PASS, không có lệnh gọi API nào lỗi.**
 
-Bước kiểm "app có gọi API trận đấu không" FAIL (`10-FAIL-APP_API_wiring…`): từ bước 3 trở đi không có lệnh gọi `/bench`, `/pairing`, `/matches`, `/leaderboard` nào. Đây là tồn đọng **T-1**.
+| # | Bước | API (app gọi) | Ảnh |
+|---|---|---|---|
+| 1 | Trang chủ: hero "buổi tối nay" | `GET /me/sessions`, `GET /sessions/{id}/registrations` | `01-home-hero` |
+| 2 | Chi tiết & điểm danh: 7/8 slot, 7 người đã check-in, chi phí | `GET /sessions/{id}`, `…/registrations`, `…/settlement/preview` | `02`–`04` |
+| 3 | Ghép cặp & tạo trận → match-setup với băng ghế thật: 5 nam phù hợp đôi nam, Bích Phương / Lan Ngọc "không phù hợp", "7/8 đã check-in", "Sân 3 trống" | `GET /sessions/{id}`, `GET /sessions/{id}/bench` | `05`, `06` |
+| 4 | Chạm TK, MQ, VĐ, HN rồi "Ghép cặp tự động" → server giữ 4 người đã chọn và chia **TK + MQ vs VĐ + HN**, TB 1.396 / 1.443, **43% / 57%**, "Chênh 47 Elo TB · khá cân, B nhỉnh hơn", dự báo +18 / −14 | `POST /sessions/{id}/pairing/suggest` (`locked` = 4 người) | `07`–`09` |
+| 5 | Bắt đầu trận & ghi điểm → trận được tạo (xếp hạng, Sân 3) và bắt đầu, màn trực tiếp | `POST /sessions/{id}/matches` 201 (Idempotency-Key), `GET /matches/{id}`, `POST /matches/{id}/start`, `GET /matches/{id}/events` | `10-match-live` |
+| 6 | +1 Đội B, Hoàn tác, rồi 21 × +1 Đội A: nghỉ 60 s ở 11, "Đội A thắng game 1 · 21–0", nghỉ 120 s. Server dựng lại đúng game 1 21–0, `last_seq` 23 | `POST /matches/{id}/events` (theo lô, `client_event_id` + `seq`) | `11`, `12` |
+| 7 | **Mất mạng giữa trận** (Playwright `setOffline`): 3 điểm vẫn lên bảng ngay, nhãn "Đang offline · 3 điểm chờ đồng bộ"; có mạng lại, điểm kế tiếp đẩy cả hàng đợi, server lên `last_seq` 27 (4–0), không trùng | như trên | `13-match-live-offline` |
+| 8 | Game 2 → 21–0 → sheet **Kết quả "Đội A thắng 2–0"**, "Elo dự kiến · tính khi hai đội xác nhận", +18 / −18 | `GET /matches/{id}` | `14-result-elo-sheet` |
+| 9 | Tuấn Kiệt "Xác nhận kết quả" cho đội A → "Kiệt Smash đã xác nhận (đội A) · đang chờ đội B" | `POST /matches/{id}/confirmations` | `15-result-confirmed-A` |
+| 10 | Văn Đức (trình duyệt 2): Thông báo → "Xác nhận kết quả trận" → **Xác nhận** → Xem → sheet "Elo đã cập nhật", −18 | `POST /me/notifications/{id}/actions/confirm`, `GET /matches/{id}` | `16`–`18` |
+| 11 | Sheet của Tuấn Kiệt **tự cập nhật qua WebSocket `match:{id}`** (sự kiện `confirmed`): "Hai đội đã xác nhận", 1.420 → **1.438 (+18)**, "Bạn lên hạng Vàng I!" | WS `match:{id}` → `GET /matches/{id}` | `19-result-elo-applied` |
+| 12 | Xem BXH → `/clubs/{id}/leaderboard` thật: Kiệt Smash 1.438 · Vàng I · "+36 · Tháng" (2 trận trong tháng), thang hạng "Vàng I → Bạch Kim III còn 62 Elo" | `GET /clubs/{id}/leaderboard?period=month`, `GET /clubs/{id}` | `20`–`22` |
+| 13 | Kiểm phía server: trận `confirmed`; TK 1.420 → 1.438, MQ 1.372 → 1.390, VĐ 1.338 → 1.320, HN 1.548 → 1.530 (±18, K = 32, khớp F06 UC-06-06); nhật ký 43 `point`, 1 `undo`, 2 `game_end`, 1 `switch_ends`, 1 `match_end` | `GET /matches/{id}`, `GET /matches/{id}/events` | — |
 
-**Kiểm chéo backend (cùng luồng, qua HTTP trên stack thật, trong `j1.mjs`):**
-
-| # | Bước | Kết quả |
-|---|---|---|
-| 1 | `GET /sessions/{id}/bench` | PASS: 7 người đã check-in (1612, 1548, 1486, 1420, 1395, 1372, 1338) |
-| 2 | `POST /sessions/{id}/pairing/suggest` (MD, balanced) | PASS: Kiệt + Hải Nam vs Minh Quân + Minh Hoàng, chênh 8 Elo TB, 49% / 51% |
-| 3 | `POST /sessions/{id}/matches` (TK + MQ vs VĐ + HN, xếp hạng) → `POST /matches/{id}/start` | PASS. Lưu ý: chỉ tạo được trận từ 30 phút trước giờ bắt đầu buổi (trước đó trả 409 `SESSION_NOT_ONGOING`, đúng nghiệp vụ) |
-| 4 | `POST /matches/{id}/events` 42 sự kiện điểm | PASS: server tự dựng lại tỉ số 21–0, 21–0, trận `finished` |
-| 5 | `POST /matches/{id}/confirmations` đội A (Tuấn Kiệt) + đội B (Văn Đức) | PASS: trận `confirmed`, K = 32, Tuấn Kiệt 1.420 → 1.438 (**+18**), Minh Quân 1.372 → 1.390 (+18), đội B −18, khớp CANON |
-| 6 | `GET /clubs/{id}/leaderboard` | PASS: BXH tháng cập nhật (Hải Nam 1.548 → 1.530) |
-
-Kết luận J1: backend đủ cho cả luồng; phần thiếu nằm ở app (T-1).
+Ghi chú:
+- Ghép tự động khi **không** khoá ai thì §3.1 chọn 4 người tốt nhất trong cả 5 nam (Minh Hoàng vào, chênh 8 Elo), đúng thuật toán. Bộ CANON (chênh 47) là kết quả khi khoá 4 người tối nay, nên script chạm chọn 4 người trước.
+- Hạng của Tuấn Kiệt trên BXH là **#7**, không phải #4 như bảng mẫu 14 người của prototype: seed có 24 thành viên, Nhật Minh 1.527, Ngọc Hân 1.490, Minh Trí 1.453 đứng trên. Số do server tính, không phải lỗi app.
+- Nút "Mã xác nhận" (QR cho đội kia quét) có trên sheet nhưng không kiểm: cần camera (NOT VERIFIABLE). Đội B xác nhận bằng hành động trong thông báo.
 
 ### J4 Nạp quỹ: PASS
 `home(pill)/wallet ─Nạp─▶ topup ─đã nhận tiền─▶ (confetti) ─▶ wallet` · script `j4.mjs` · ảnh `e2e-artifacts/J4/` · đăng nhập Tuấn Kiệt
@@ -145,17 +146,20 @@ Mỗi lần chạy lại script chọn người kế tiếp chưa đăng ký (H�
 | B-1 | J4 | Thẻ quỹ và ô "Nạp quỹ" ở Trang chủ trỏ cứng tới slug prototype `/clubs/smashers-q7` và hiện số CANON. Người đã đăng nhập bấm "Nạp" nhận 422 "Chưa tải được quỹ" | `home_providers.dart`: lấy CLB chính (`GET /me/clubs`) và quỹ thật (`GET /clubs/{id}/fund`); ẩn thẻ khi không có CLB / quỹ. 3 widget test mới | `473ee64` |
 | B-2 | J5 | Sheet step-up gọi `requestFocus()` khi ô mã còn bị khoá (`_busy`) nên bàn phím không tự mở sau khi gửi mã và sau khi nhập sai. Màn chi tiết kiểm toán ghi "Mã OTP qua SMS" dù mã gửi qua email | Xin focus sau frame mở khoá ô; nhãn trung tính "Mã OTP xác thực lại". Test bổ sung trong `admin_screens_test.dart` (fail khi chưa sửa) | `ae3f9d1` |
 | B-3 | J10 | Màn nhận lời mời ghi cứng "Chủ nhiệm mời bạn đăng ký" dù API trả `inviter.role = pro_committee` | Hiện đúng vai trò người mời. 1 widget test mới | `5cef4ed` |
+| T-1 | J1 | App chưa có client F06: match-setup, match-live, sheet kết quả, BXH chạy dữ liệu prototype | `matches/data/`: `match_api.dart` (bench, pairing/suggest, ratings/preview, tạo / start / void trận, gửi lô sự kiện, lấy nhật ký, xác nhận, confirm-QR, BXH), `match_models.dart`, `live_scorer.dart` (engine cục bộ + hàng đợi bền `client_event_id`/`seq`, gửi theo lô, backoff khi mất mạng, lệch thì lấy lại nhật ký server, mất khoá thì chỉ xem). Nối 4 màn + kênh WS `match:{id}`. Sửa kèm: podium BXH dùng margin âm (assert ở debug), đo hàng "Bạn" dính khi đang layout, nhãn "Sân 3" cứng ở match-setup. 16 test mới (data layer + màn hình) | `7000356`, `9c75cc4`, `0c2431a`, `45d2645` |
 
-Không có thay đổi nào ở backend.
+Không có thay đổi nào ở backend (mọi endpoint F06 cần cho J1 đã có).
 
 ### Tồn đọng (chưa sửa)
 | Mã | Mức | Nội dung |
 |---|---|---|
-| **T-1** | **Lớn, chặn mốc MVP** | App chưa có client F06. `match_setup_screen`, `match_live_screen`, `match_result_sheet`, `leaderboard_screen` dùng `match_mock.dart` / `leaderboardMock`; route cứng `/matches/tonight-1/live` và `/clubs/smashers-q7/leaderboard`; `session_detail_screen.dart` còn `TODO(api)`. Cần: `match_api.dart` (bench, pairing/suggest, tạo trận, start, gửi lô sự kiện điểm theo `client_event_id`/`seq`, xác nhận, BXH) + nối 4 màn + realtime kênh `match:{id}`. Backend đã sẵn sàng (xem kiểm chéo J1) |
+| ~~T-1~~ | ~~Lớn~~ | **Đã đóng** (xem bảng "Đã sửa"). |
 | T-2 | Vừa | Trang chủ của người đã đăng nhập còn khối mẫu: thẻ Elo (TK · 1.420 · Ban chuyên môn), avatar "TK", "Phong độ tháng", "CLB của tôi" (thẻ trỏ tới slug mẫu → 422 khi bấm), "Trận gần nhất", ô nhanh "Ghi điểm". Màn Cá nhân / hồ sơ người chơi cũng còn mock. Cần API hồ sơ + thống kê người chơi ở app |
 | T-3 | Nhỏ | Màn nhận lời mời hiện mã khu vực thô `hcm_q7` thay vì "Quận 7" (app chưa có bảng tên khu vực dùng chung) |
 | T-4 | Nhỏ | Chi tiết kiểm toán của duyệt chi hiện nhãn chung "Lan Ngọc: thay đổi", đối tượng `expense_request`, trạng thái `pending/approved` dạng thô (thiếu nhãn tiếng Việt cho nhóm hành động quỹ) |
 | T-5 | Nhỏ | Sổ quỹ: dòng nạp qua webhook chỉ có tiêu đề là nội dung chuyển khoản (`SMQ7 XXXXXX`), không có "Nạp quỹ · …" như dòng seed |
+| T-7 | Nhỏ | Trung tâm thông báo hiện kicker thô theo `type` (`MATCH SCHEDULED`, `MATCH CONFIRM REQUEST`…) thay cho nhãn tiếng Việt (thấy ở J1 bước 10) |
+| T-8 | Vừa | Phần F06 ngoài J1 chưa có trên app: nhập kết quả đã đấu (UC-06-09), khiếu nại / xử lý (UC-06-05), chuyển khoá ghi điểm (`POST /matches/{id}/scorer`), link livescore, danh sách trận "Đang đấu · Sân 3" ở chi tiết buổi, nút "Lưu đội hình chờ". "Hủy trận" gọi `POST /matches/{id}/void` nhưng chưa có luồng step-up nên chưa kiểm. Hàng đợi offline lưu bằng `shared_preferences` (spec ghi SQLite); wakelock vẫn chỉ là toast. Ô nhanh "Ghi điểm" ở Trang chủ vẫn trỏ route mẫu (thuộc T-2) |
 | T-6 | Nhỏ (a11y) | Ô mã step-up không có trong cây semantics (`Opacity 0`), trình đọc màn hình không thấy ô nhập. Số dư ở thẻ hero Quỹ CLB cũng không có nhãn semantics |
 
 ## 4. Không kiểm được ở môi trường này (NOT VERIFIABLE, không tính là lỗi)
@@ -168,4 +172,5 @@ Không có thay đổi nào ở backend.
 ## 5. Kết quả test sau khi sửa
 - `flutter analyze`: No issues found.
 - `flutter test`: 289 test, tất cả pass.
+- Sau T-1 (nhánh `feat/j1-match-scoring-api`): `flutter analyze` No issues found; `flutter test` **305 test, tất cả pass** (thêm 9 test `live_scorer_test.dart`, 7 test `match_screens_test.dart`).
 - Backend: không đổi mã nên không chạy lại `pytest` (bộ test dùng DB khác, ngoài phạm vi được phép của lần chạy này).

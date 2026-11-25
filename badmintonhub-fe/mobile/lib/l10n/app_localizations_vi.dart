@@ -5619,7 +5619,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get matchSetupStart => 'Bắt đầu trận & ghi điểm';
 
   @override
-  String get matchSetupCourtFree => 'Sân 3 trống';
+  String matchSetupCourtFree(String court) {
+    return '$court trống';
+  }
 
   @override
   String get matchSetupCheckedInSuffix => ' đã check-in';
@@ -5646,7 +5648,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get matchSetupDeuceNote => 'Deuce +2 · tối đa 30';
 
   @override
-  String get matchSetupLineup => 'SÂN 3 · ĐỘI HÌNH';
+  String matchSetupLineup(String court) {
+    return '$court · ĐỘI HÌNH';
+  }
 
   @override
   String get matchSetupTapToSwap => 'Chạm người bên dưới để đổi';
@@ -5733,8 +5737,8 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String matchSetupKicker(String date) {
-    return 'Buổi T5 · $date · Sân 3';
+  String matchSetupKicker(String day, String date, String court) {
+    return 'Buổi $day · $date · $court';
   }
 
   @override
@@ -9449,4 +9453,93 @@ class AppLocalizationsVi extends AppLocalizations {
   String notifUnreadBadge(int count) {
     return '$count thông báo chưa đọc';
   }
+
+  @override
+  String matchLiveOffline(int count) {
+    return 'Đang offline · $count điểm chờ đồng bộ';
+  }
+
+  @override
+  String matchLiveSyncing(int count) {
+    return 'Đang đồng bộ $count sự kiện…';
+  }
+
+  @override
+  String get matchLiveReadOnly => 'Chế độ xem · người khác đang giữ quyền ghi điểm';
+
+  @override
+  String matchLiveResynced(String message) {
+    return 'Đã lấy lại tỉ số từ máy chủ: $message';
+  }
+
+  @override
+  String get matchLiveVoided => 'Đã hủy trận · không tính Elo';
+
+  @override
+  String get matchLiveDefaultCourt => 'Sân';
+
+  @override
+  String get matchLiveVoidReason => 'Hủy khi đang ghi điểm';
+
+  @override
+  String get matchResultConfirm => 'Xác nhận kết quả';
+
+  @override
+  String matchResultConfirmedToast(String team) {
+    return 'Đã xác nhận kết quả cho đội $team';
+  }
+
+  @override
+  String matchResultTeamConfirmed(String name, String team) {
+    return '$name đã xác nhận (đội $team)';
+  }
+
+  @override
+  String matchResultTeamWaiting(String team) {
+    return 'đang chờ đội $team';
+  }
+
+  @override
+  String get matchResultBothConfirmed => 'Hai đội đã xác nhận · kết quả được ghi nhận';
+
+  @override
+  String get matchResultEloExpected => 'Elo dự kiến · tính khi hai đội xác nhận';
+
+  @override
+  String get matchResultEloApplied => 'Elo đã cập nhật';
+
+  @override
+  String get matchResultFriendly => 'Trận giao hữu · không tính Elo';
+
+  @override
+  String get matchResultQrTitle => 'Mã xác nhận kết quả';
+
+  @override
+  String get matchResultQrHint => 'Đại diện đội kia quét mã bằng app của mình · hết hạn sau 5 phút';
+
+  @override
+  String get leaderboardEmpty => 'Chưa có thành viên nào đủ 5 trận xếp hạng để lên bảng.';
+
+  @override
+  String leaderboardProvisional(int count) {
+    return 'Elo tạm · còn $count trận xếp hạng để lên BXH';
+  }
+
+  @override
+  String leaderboardMonthLabel(String month) {
+    return 'Tháng $month';
+  }
+
+  @override
+  String leaderboardSeasonLabel(String name) {
+    return 'Mùa $name';
+  }
+
+  @override
+  String leaderboardHeroMetaLive(int count, String time) {
+    return '$count người trên bảng · cập nhật $time';
+  }
+
+  @override
+  String get leaderboardTopTier => 'Đã ở hạng cao nhất';
 }

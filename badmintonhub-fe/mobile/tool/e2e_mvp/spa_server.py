@@ -1,6 +1,8 @@
 import http.server
 import os
 
+PORT = int(os.environ.get("E2E_WEB_PORT", "8192"))
+
 
 class Handler(http.server.SimpleHTTPRequestHandler):
     def do_GET(self):
@@ -10,4 +12,4 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         return super().do_GET()
 
 
-http.server.ThreadingHTTPServer(("127.0.0.1", 8192), Handler).serve_forever()
+http.server.ThreadingHTTPServer(("127.0.0.1", PORT), Handler).serve_forever()

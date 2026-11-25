@@ -295,7 +295,7 @@ class _SessionDetailScreenState extends ConsumerState<SessionDetailScreen> {
           },
         ),
       RallyCard(
-        // TODO(api): pairing & matches land in Sprint 5 — match setup is still mock-backed.
+        // F06: match setup loads the bench / pairing from the API when signed in (match_setup_screen.dart).
         onTap: () => context.push('/sessions/${widget.id}/matches/new'),
         child: Row(
           children: [
