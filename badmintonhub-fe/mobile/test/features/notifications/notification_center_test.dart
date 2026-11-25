@@ -42,8 +42,8 @@ void main() {
   setUp(() {
     quiet = {'enabled': true, 'start': '22:00', 'end': '06:00'};
     server = [
-      notifJson(id: 'n1', title: 'Lê Mai Trang xin vào CLB', actions: joinActions(), at: DateTime.now().subtract(const Duration(minutes: 5))),
-      notifJson(id: 'n2', category: 'fund', type: 'dues_reminder', title: 'Nhắc đóng quỹ tháng 11', route: '/clubs/c1/fund/topup', at: DateTime.now().subtract(const Duration(minutes: 30))),
+      notifJson(id: 'n1', title: 'Lê Mai Trang xin vào CLB', actions: joinActions(), at: DateTime.now()),
+      notifJson(id: 'n2', category: 'fund', type: 'dues_reminder', title: 'Nhắc đóng quỹ tháng 11', route: '/clubs/c1/fund/topup', at: DateTime.now().subtract(const Duration(milliseconds: 1))),
     ];
   });
 
