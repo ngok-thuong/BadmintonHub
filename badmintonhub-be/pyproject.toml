@@ -24,6 +24,7 @@ dependencies = [
     "cryptography>=50.0.2",
     "dnspython>=2.7",
     "argon2-cffi>=25.1.0",
+    "prometheus-client>=0.26.0",
 ]
 
 [dependency-groups]
