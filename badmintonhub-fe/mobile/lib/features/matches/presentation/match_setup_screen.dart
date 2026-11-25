@@ -1,15 +1,24 @@
 // Port of prototype/pages/matches/match-setup.html (route /sessions/:id/matches/new).
 // Lineup arena (one hero), Elo win probability (F06 §3.1), auto pairing with shuffle animation, random draw, format sheet.
+// Signed in: bench = GET /sessions/{id}/bench, auto pairing / draw = POST …/pairing/suggest, "Bắt đầu" =
+// POST /sessions/{id}/matches then /matches/{id}/live (which sends `start`). Signed out: CANON preview.
 import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../../core/mock/providers.dart';
 import '../../../core/ui/ui.dart';
+import '../../sessions/data/api_error.dart';
+import '../../sessions/data/session_api.dart' show signedInProvider;
+import '../../sessions/data/session_models.dart' show SessionDto;
+import '../../sessions/presentation/widgets/async_states.dart';
+import '../data/match_api.dart';
 import '../data/match_mock.dart';
+import '../data/match_models.dart';
 import '../domain/elo.dart';
 import 'widgets/match_toggle.dart';
 import 'widgets/shuffle_slot.dart';
@@ -27,7 +36,10 @@ class MatchSetupScreen extends ConsumerStatefulWidget {
 
 class _MatchSetupScreenState extends ConsumerState<MatchSetupScreen> {
   final _rnd = math.Random();
-  List<String?> _team = [...defaultLineup];
+  late final bool _live = ref.read(signedInProvider);
+  late List<String?> _team = _live ? List<String?>.filled(4, null) : [...defaultLineup];
+  bool _busy = false;
+  String? _startKey; // one Idempotency-Key per line-up (a retry after a timeout replays the same match)
   _Kind _kind = _Kind.md;
   bool _rated = true;
   int _games = 3, _points = 21;
@@ -38,7 +50,13 @@ class _MatchSetupScreenState extends ConsumerState<MatchSetupScreen> {
 
   Map<_Kind, String> _kindLabel(AppLocalizations l) => {_Kind.md: l.matchKindMd, _Kind.xd: l.matchKindXd, _Kind.wd: l.matchKindWd};
 
-  List<MatchPlayer> get _players => ref.read(checkedInPlayersProvider);
+  EventType get _type => switch (_kind) { _Kind.md => EventType.md, _Kind.xd => EventType.xd, _Kind.wd => EventType.wd };
+
+  static MatchPlayer _fromBench(BenchPlayer b) => MatchPlayer(player: b.toPlayer(), male: b.male, waited: b.waitedTurns);
+
+  List<MatchPlayer> get _players => _live
+      ? [for (final b in ref.read(benchProvider(widget.id)).value ?? const <BenchPlayer>[]) _fromBench(b)]
+      : ref.read(checkedInPlayersProvider);
   MatchPlayer _p(String id) => _players.firstWhere((p) => p.id == id);
   bool _eligible(MatchPlayer p) => switch (_kind) { _Kind.md => p.male, _Kind.wd => !p.male, _Kind.xd => true };
   bool get _full => _team.every((x) => x != null);
@@ -91,7 +109,36 @@ class _MatchSetupScreenState extends ConsumerState<MatchSetupScreen> {
     });
   }
 
+  /// Server-side pairing (§3.1 balanced, or the random draw); the shuffle animation lands on its answer.
+  Future<void> _suggest({required bool random}) async {
+    if (_flicker != null || _busy) return;
+    final l = context.l10n;
+    final locked = random ? const <String>[] : _team.whereType<String>().where((id) => _eligible(_p(id))).toList();
+    setState(() {
+      _busy = true;
+      if (random) {
+        _diceTurns++;
+      } else {
+        _autoTurns++;
+      }
+    });
+    try {
+      final s = await ref.read(matchRepositoryProvider).suggest(widget.id, _type, locked: locked, random: random);
+      if (!mounted) return;
+      _startKey = null;
+      _shuffleTo(s.lineup, random ? l.matchSetupDrawDone : l.matchSetupBalanced(s.preview.diff));
+    } on ApiError catch (e) {
+      if (mounted) showRallyToast(context, e.message, icon: Symbols.group_off_rounded);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   void _auto() {
+    if (_live) {
+      _suggest(random: false);
+      return;
+    }
     if (_flicker != null) return;
     final pool = [for (final p in _players.where(_eligible)) PairCandidate(id: p.id, elo: p.elo, waited: p.waited)];
     final locked = _team.whereType<String>().where((id) => _eligible(_p(id))).toList();
@@ -104,6 +151,10 @@ class _MatchSetupScreenState extends ConsumerState<MatchSetupScreen> {
   }
 
   void _random() {
+    if (_live) {
+      _suggest(random: true);
+      return;
+    }
     if (_flicker != null) return;
     final pool = _players.where(_eligible).map((p) => p.id).toList()..shuffle(_rnd);
     if (pool.length < 4) return showRallyToast(context, context.l10n.matchSetupNotEnough, icon: Symbols.group_off_rounded);
@@ -116,7 +167,9 @@ class _MatchSetupScreenState extends ConsumerState<MatchSetupScreen> {
       _kind = k;
       _team = [for (final id in _team) id != null && _eligible(_p(id)) ? id : null];
     });
-    if (k == _Kind.wd) showRallyToast(context, context.l10n.matchSetupFewWomen, icon: Symbols.info_rounded);
+    if (k == _Kind.wd && (!_live || _players.where((p) => !p.male).length < 4)) {
+      showRallyToast(context, _live ? context.l10n.matchSetupNotEnough : context.l10n.matchSetupFewWomen, icon: Symbols.info_rounded);
+    }
   }
 
   void _openFormat() {
@@ -166,17 +219,92 @@ class _MatchSetupScreenState extends ConsumerState<MatchSetupScreen> {
     );
   }
 
-  void _start() {
+  Future<void> _start() async {
     if (!_full) return showRallyToast(context, context.l10n.matchSetupPickFour, icon: Symbols.info_rounded);
-    context.push('/matches/tonight-1/live');
+    if (!_live) {
+      context.push('/matches/tonight-1/live');
+      return;
+    }
+    if (_busy) return;
+    final session = ref.read(setupSessionProvider(widget.id)).value;
+    final ids = _team.whereType<String>().toList();
+    setState(() => _busy = true);
+    try {
+      _startKey ??= const Uuid().v4();
+      final m = await ref.read(matchRepositoryProvider).create(
+        widget.id,
+        MatchCreateInput(
+          eventType: _type,
+          teamA: ids.sublist(0, 2),
+          teamB: ids.sublist(2),
+          courtLabel: session?.courts.firstOrNull?.name,
+          isRanked: _rated,
+          bestOf: _games,
+          pointsToWin: _points,
+        ),
+        idempotencyKey: _startKey,
+      );
+      if (!mounted) return;
+      _startKey = null;
+      ref.invalidate(benchProvider(widget.id));
+      context.push('/matches/${m.id}/live');
+    } on ApiError catch (e) {
+      if (mounted) showRallyToast(context, e.message, icon: Symbols.error_rounded);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Widget _liveBody(BuildContext context) {
+    final sessionAsync = ref.watch(setupSessionProvider(widget.id));
+    final benchAsync = ref.watch(benchProvider(widget.id));
+    final error = sessionAsync.error ?? benchAsync.error;
+    final body = error != null
+        ? SessionsError(
+            error: error,
+            onRetry: () {
+              ref.invalidate(setupSessionProvider(widget.id));
+              ref.invalidate(benchProvider(widget.id));
+            },
+          )
+        : const SessionsLoading(cards: 3);
+    return RallyPage(
+      appBar: RallyAppBar(kicker: '', title: context.l10n.matchSetupTitle, showBack: true),
+      children: [body],
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final session = ref.watch(tonightSessionProvider);
-    final players = ref.watch(checkedInPlayersProvider);
+    final _ContextCard context0;
+    final DateTime start;
+    final String court;
+    final List<MatchPlayer> players;
+    if (_live) {
+      final SessionDto? s = ref.watch(setupSessionProvider(widget.id)).value;
+      final bench = ref.watch(benchProvider(widget.id)).value;
+      if (s == null || bench == null) return _liveBody(context);
+      players = [for (final b in bench) _fromBench(b)];
+      start = s.start;
+      court = s.courts.firstOrNull?.name ?? context.l10n.matchLiveDefaultCourt;
+      final courts = s.courts.map((c) => c.name).join(', ');
+      context0 = _ContextCard(
+        club: s.clubName ?? '',
+        title: s.title,
+        line: [fmtTimeRange(s.start, s.end), ?s.venue?.shortName, if (courts.isNotEmpty) courts].join(' · '),
+        checkedIn: '${s.checkedInCount}/${s.capacity}',
+        sessionId: widget.id,
+        court: court,
+      );
+    } else {
+      final session = ref.watch(tonightSessionProvider);
+      players = ref.watch(checkedInPlayersProvider);
+      start = session.start;
+      court = 'Sân 3';
+      context0 = _ContextCard(court: court, club: 'CLB Smashers Q7', title: session.title, line: '${fmtTimeRange(session.start, session.end)} · Tân Phong · ${session.courts}', checkedIn: '${session.registered.length}/${session.capacity}');
+    }
     final sections = <Widget>[
-      _ContextCard(title: session.title, line: '${fmtTimeRange(session.start, session.end)} · Tân Phong · ${session.courts}', checkedIn: '${session.registered.length}/${session.capacity}'),
+      context0,
       Column(children: [
         RallySegmented<_Kind>(segments: _kindLabel(context.l10n), value: _kind, onChanged: _setKind),
         const SizedBox(height: 10),
@@ -188,7 +316,7 @@ class _MatchSetupScreenState extends ConsumerState<MatchSetupScreen> {
           ]),
         ),
       ]),
-      _Arena(team: _team, lookup: _p, shuffleTick: _shuffleTick, landTick: _landTick, landed: _landed),
+      _Arena(court: court, team: _team, lookup: _p, shuffleTick: _shuffleTick, landTick: _landTick, landed: _landed),
       _Forecast(team: _team, lookup: _p, rated: _rated),
       Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         _BenchHeader(
@@ -225,7 +353,7 @@ class _MatchSetupScreenState extends ConsumerState<MatchSetupScreen> {
     ];
     return RallyPage(
       appBar: RallyAppBar(
-        kicker: context.l10n.matchSetupKicker(fmtDate(session.start)),
+        kicker: context.l10n.matchSetupKicker(fmtWeekdayShort(start), fmtDate(start), court),
         title: context.l10n.matchSetupTitle,
         showBack: true,
         actions: [RallyIconButton(icon: Symbols.more_horiz_rounded, tooltip: context.l10n.commonOptions, onPressed: () => comingSoon(context, context.l10n.matchOptions))],
@@ -239,7 +367,7 @@ class _MatchSetupScreenState extends ConsumerState<MatchSetupScreen> {
           child: AnimatedOpacity(
             duration: AppMotion.fast,
             opacity: _full ? 1 : .5,
-            child: RallyButton(label: context.l10n.matchSetupStart, icon: Symbols.play_circle_rounded, size: ButtonSize.lg, expand: true, onPressed: _start),
+            child: RallyButton(label: context.l10n.matchSetupStart, icon: Symbols.play_circle_rounded, size: ButtonSize.lg, expand: true, loading: _busy, onPressed: _start),
           ),
         ),
       ]),
@@ -252,23 +380,23 @@ class _MatchSetupScreenState extends ConsumerState<MatchSetupScreen> {
 }
 
 class _ContextCard extends StatelessWidget {
-  const _ContextCard({required this.title, required this.line, required this.checkedIn});
-  final String title, line, checkedIn;
+  const _ContextCard({required this.club, required this.title, required this.line, required this.checkedIn, required this.court, this.sessionId = 'tonight'});
+  final String club, title, line, checkedIn, sessionId, court;
   @override
   Widget build(BuildContext context) => RallyCard(
-        onTap: () => context.canPop() ? context.pop() : context.go('/sessions/tonight'),
+        onTap: () => context.canPop() ? context.pop() : context.go('/sessions/$sessionId'),
         child: Row(children: [
           const IconTile(icon: Symbols.sports_tennis_rounded, bg: AppColors.court100, fg: AppColors.court600, filled: true),
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('CLB SMASHERS Q7', style: AppText.micro.copyWith(color: AppColors.court600, letterSpacing: .8)),
+              Text(club.toUpperCase(), style: AppText.micro.copyWith(color: AppColors.court600, letterSpacing: .8)),
               Text(title, style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w800), maxLines: 1, overflow: TextOverflow.ellipsis),
               Text(line, style: AppText.num(12, weight: FontWeight.w500, color: AppColors.muted, height: 16 / 12)),
             ]),
           ),
           Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-            RallyChip(label: context.l10n.matchSetupCourtFree, tone: ChipTone.limeSoft, leading: LiveDot(color: AppColors.lime600, size: 6)),
+            RallyChip(label: context.l10n.matchSetupCourtFree(court), tone: ChipTone.limeSoft, leading: LiveDot(color: AppColors.lime600, size: 6)),
             const SizedBox(height: 4),
             Text.rich(TextSpan(style: AppText.small.copyWith(fontSize: 11.5, fontWeight: FontWeight.w600), children: [
               TextSpan(text: checkedIn, style: AppText.num(11.5, color: AppColors.ink900)),
@@ -339,7 +467,8 @@ class _FormatCard extends StatelessWidget {
 }
 
 class _Arena extends StatelessWidget {
-  const _Arena({required this.team, required this.lookup, required this.shuffleTick, required this.landTick, required this.landed});
+  final String court;
+  const _Arena({required this.court, required this.team, required this.lookup, required this.shuffleTick, required this.landTick, required this.landed});
   final List<String?> team;
   final MatchPlayer Function(String) lookup;
   final int shuffleTick, landTick;
@@ -359,7 +488,7 @@ class _Arena extends StatelessWidget {
         Row(children: [
           const Icon(Symbols.stadium_rounded, size: 18, color: AppColors.lime400),
           const SizedBox(width: 6),
-          Expanded(child: Text(context.l10n.matchSetupLineup, style: AppText.micro.copyWith(color: AppColors.lime400, letterSpacing: .8))),
+          Expanded(child: Text(context.l10n.matchSetupLineup(court.toUpperCase()), style: AppText.micro.copyWith(color: AppColors.lime400, letterSpacing: .8))),
           Text(context.l10n.matchSetupTapToSwap, style: AppText.small.copyWith(color: Colors.white54, fontSize: 11)),
         ]),
         const SizedBox(height: 10),
