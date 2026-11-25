@@ -58,7 +58,7 @@
 - [x] **Realtime bằng WebSocket** (`/api/v1/ws`, hub + Redis pub/sub, kênh `user:{id}`, `club:{id}:fund`, `session:{id}`, `match:{id}`; API-CONVENTIONS §6). Thông báo trong app và số chưa đọc đẩy qua WebSocket; app bỏ poll 3 giây ở màn nạp quỹ.
 - [x] Migration 0016 (`notifications`, `user_blocks`). Ánh xạ sự kiện sang thông báo (38 loại P0 mà sự kiện hiện có phát được); gửi qua FCM (có giao diện, mặc định no-op khi thiếu khoá); giờ yên lặng. Hành động trong thông báo (UC-11-03): `POST /me/notifications/{id}/actions/{action}` gọi thẳng service F03 (duyệt/từ chối yêu cầu, chấp nhận/bỏ qua lời mời) và F06 (xác nhận trận), ghi `action_state` cho mọi thông báo cùng thực thể (BR-11-28), đẩy realtime `notification.updated`. *Chưa:* hành động `guest_registration_pending` (F05, chưa có loại thông báo), nhắc lịch `session_reminder`, collapse-update trong DB, cache Redis số chưa đọc.
 - [x] Seed CANON đầy đủ để demo với app Flutter (`app/scripts/seed_canon.py`, DATABASE §6; giả lập ngân hàng cho J4: `app/scripts/demo_bank_webhook.py`). *Chưa:* bảng tin (F09), thống kê tháng ngoài trận 18/11.
-- [ ] Load test bằng k6; review bảo mật (OWASP API Top 10); cảnh báo và dashboard.
+- [x] Load test bằng k6 (5 kịch bản, kết quả ở `LOADTEST.md`); review bảo mật OWASP API Top 10 2023 (`SECURITY_REVIEW.md`, 5 điểm đã sửa kèm test, ma trận BOLA `tests/test_security_bola.py`); Prometheus `/metrics`, alert rule và dashboard Grafana (`badmintonhub-be/ops/`). *Chưa:* NFR-02 (p95 < 300 ms ở 200 RPS) chưa đạt trên một tiến trình ở máy dev, cần đo lại trên staging; 10 việc bảo mật còn mở (SECURITY_REVIEW §3, đáng chú ý nhất là IP thật sau proxy và rate limit chung); chưa có Alertmanager.
 - [ ] **Mốc MVP: chạy xuyên suốt J0 → J1 → J4 → J5 → J10 trên app.**
 
 ## P1 (sau MVP)
