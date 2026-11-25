@@ -111,11 +111,11 @@ async def test_club_session_list_hides_members_only_sessions(client, sessionmake
 )
 async def test_outsider_cannot_write_club_objects(client, sessionmaker, method, tpl, body):
     w, mid, fid, h = await _setup(client, sessionmaker)
-    path = tpl.format(
-        cid=w["club_id"], fid=fid, sid=w["session"]["id"], mid=mid, uid=w["cn"]["id"]
-    )
+    path = tpl.format(cid=w["club_id"], fid=fid, sid=w["session"]["id"], mid=mid, uid=w["cn"]["id"])
     if isinstance(body, dict):
-        body = {k: (v.format(uid=w["cn"]["id"]) if isinstance(v, str) else v) for k, v in body.items()}
+        body = {
+            k: (v.format(uid=w["cn"]["id"]) if isinstance(v, str) else v) for k, v in body.items()
+        }
     kw: dict = {"json": body} if body is not None else {}
     kw["headers"] = {**h, "Idempotency-Key": str(uuid.uuid4())}
     r = await client.request(method, API + path, **kw)

@@ -10,6 +10,8 @@ class Settings(BaseSettings):
     api_v1_prefix: str = "/api/v1"
     environment: str = "development"  # development | test | staging | production
     log_json: bool = False  # true in staging/prod (structlog JSON renderer)
+    # Bearer token for GET /metrics (Prometheus). Empty = open in development/test only.
+    metrics_token: str = ""
 
     # Dev ports: docs/backend/README.md (5432/6379/8080 are taken on the dev machine).
     database_url: str = "postgresql+asyncpg://badminton:badminton@localhost:5435/badmintonhub"

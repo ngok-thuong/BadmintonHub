@@ -91,6 +91,9 @@ class Hub:
         for ch in [c for c, s in self._subs.items() if conn in s]:
             self.unsubscribe(conn, ch)
 
+    def connection_count(self) -> float:
+        return float(len({c for subs in self._subs.values() for c in subs}))
+
     def channels_of(self, conn: Connection) -> set[str]:
         return {c for c, s in self._subs.items() if conn in s}
 
