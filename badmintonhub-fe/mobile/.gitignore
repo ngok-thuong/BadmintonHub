@@ -46,3 +46,7 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# E2E walk-through scratch output (journey screenshots under e2e-artifacts/J*/ are committed)
+/e2e-artifacts/explore/
+/e2e-artifacts/00-smoke/

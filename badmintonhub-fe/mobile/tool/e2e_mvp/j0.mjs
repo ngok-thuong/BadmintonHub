@@ -1,12 +1,8 @@
 // J0 Khởi động: splash → register → otp → register/password → onboarding-profile → onboarding-club → home
-import { launch } from './lib.mjs';
+import { launch, runner } from './lib.mjs';
 const h = await launch('J0');
 const email = `e2e.j0.${Date.now()}@example.com`;
-const steps = [];
-const step = async (name, fn) => {
-  try { await fn(); steps.push(['PASS', name]); console.log('PASS', name); }
-  catch (e) { steps.push(['FAIL', name, e.message]); console.log('FAIL', name, e.message); await h.shot('FAIL-' + name.replace(/\W+/g, '_')); throw e; }
-};
+const { step, finish } = runner(h, 'J0');
 try {
   await h.open('/');
   await h.page.waitForTimeout(2500);
@@ -16,7 +12,6 @@ try {
     await h.page.waitForTimeout(1500); await h.tap(200, 535, 1000); await h.type(email); await h.page.waitForTimeout(600);
     await h.tap(36, 616);
     await h.shot('register-filled');
-    const btns = await h.texts(); console.log(btns.join(' | '));
     await h.click(/^Tạo tài khoản$/, { settle: 2500, pick: 'last' });
     await h.waitText(/Xác nhận email|Nhập mã/);
     await h.shot('otp');
@@ -33,8 +28,25 @@ try {
     await h.click(/^Lưu mật khẩu$/, { settle: 3000 });
     await h.shot('after-password');
   });
-  console.log((await h.texts()).join(' | '));
-} catch (e) { /* reported above */ }
-console.log((await h.texts()).join(' | '));
-console.log(JSON.stringify(h.log, null, 1));
-await h.browser.close();
+  await step('onboarding profile', async () => {
+    await h.tap(190, 247, 800); await h.type('Tester J0');
+    await h.page.keyboard.press('Enter'); await h.page.waitForTimeout(500);
+    await h.click(/^1\.200 Phong trào/); await h.shot('profile-filled');
+    await h.click(/^Tiếp tục$/, { settle: 2500 }); await h.shot('after-profile');
+  });
+  await step('onboarding club: open suggested club', async () => {
+    await h.tap(325, 571, 2500); await h.shot('club-from-onboarding');
+  });
+  await step('join club', async () => {
+    await h.click(/Tham gia ngay/, { settle: 3000 }); await h.shot('after-join');
+  });
+  await step('enter club', async () => {
+    await h.click(/^Vào CLB$/, { settle: 3000 }); await h.waitText(/Badminton Thủ Đức Club/); await h.shot('club-detail');
+  });
+  await step('home', async () => {
+    await h.click(/^Trang chủ/, { settle: 3000 }); await h.shot('home');
+    if (!/\/home$/.test(h.page.url())) throw new Error('not on /home: ' + h.page.url());
+  });
+} catch (e) { /* recorded */ }
+console.log('  account:', email);
+await finish();
