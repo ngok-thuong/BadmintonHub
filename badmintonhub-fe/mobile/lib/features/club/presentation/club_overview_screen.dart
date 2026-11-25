@@ -1,5 +1,6 @@
 // Tổng quan CLB — mirrors prototype/pages/club/club.html (ClubTabBar `overview`).
 // Club card: GET /clubs/{id}. Tonight's session, pinned post, top Elo and fund stay preview data (see TODO(api)).
+import '../../notifications/presentation/notification_bell.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' show DateFormat;
@@ -54,7 +55,7 @@ class ClubOverviewScreen extends ConsumerWidget {
         onBack: () => context.canPop() ? context.pop() : context.go('/clubs'),
         actions: [
           RallyIconButton(icon: Symbols.ios_share_rounded, tooltip: context.l10n.commonShare, onPressed: () => context.push('/clubs/$id/invite')),
-          RallyIconButton(icon: Symbols.notifications_rounded, tooltip: context.l10n.commonNotifications, badge: true, onPressed: () => context.go('/notifications')),
+          const NotificationBell(),
         ],
       ),
       children: [for (var i = 0; i < sections.length; i++) Reveal(index: i, child: sections[i])],

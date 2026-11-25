@@ -1,6 +1,7 @@
 // Reference screen for the Flutter port — mirrors prototype/pages/home/home.html.
 // Pattern to copy: ConsumerWidget + providers (no direct API/mock imports in widgets), RallyPage, shared Rally widgets,
 // staggered entrance via flutter_animate, Vietnamese copy, numbers via AppText.num / fmt*.
+import '../../notifications/presentation/notification_bell.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -46,7 +47,7 @@ class HomeScreen extends ConsumerWidget {
         title: context.l10n.homeGreetingEvening(userName?.split(' ').last ?? 'Kiệt'),
         actions: [
           RallyIconButton(icon: Symbols.qr_code_scanner_rounded, tooltip: context.l10n.homeScanQr, onPressed: () => context.push('/scan')),
-          RallyIconButton(icon: Symbols.notifications_rounded, tooltip: context.l10n.commonNotifications, badge: true, onPressed: () => context.go('/notifications')),
+          const NotificationBell(),
           GestureDetector(
             onTap: () => context.go('/me'),
             child: const Padding(

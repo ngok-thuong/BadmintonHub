@@ -1,5 +1,6 @@
 // Tab Khám phá — mirrors prototype/pages/explore/explore.html.
 // Segment Sân (stylised map + pin-synced carousel) / Kèo mở (open sessions matching my Elo).
+import '../../notifications/presentation/notification_bell.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -197,7 +198,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
         kicker: context.l10n.exploreKicker,
         title: context.l10n.exploreTitle,
         actions: [
-          RallyIconButton(icon: Symbols.notifications_rounded, tooltip: context.l10n.commonNotifications, badge: true, onPressed: () => context.go('/notifications')),
+          const NotificationBell(),
           GestureDetector(onTap: () => context.go('/me'), child: const Padding(padding: EdgeInsets.all(5), child: RallyAvatar(initials: 'TK', me: true, size: AvatarSize.sm))),
         ],
       ),

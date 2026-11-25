@@ -1,5 +1,6 @@
 // Port of prototype/pages/sessions/calendar.html (tab "Lịch đấu", route /sessions).
 // Week strip with a sliding selection pill, month grid, 7-day list, filters with live counts, session cards, options sheet.
+import '../../notifications/presentation/notification_bell.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -173,7 +174,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
         title: l.calendarTitle,
         actions: [
           RallyIconButton(icon: Symbols.search_rounded, tooltip: l.commonSearch, onPressed: () => context.push('/search')),
-          RallyIconButton(icon: Symbols.notifications_rounded, tooltip: l.commonNotifications, badge: true, onPressed: () => context.go('/notifications')),
+          const NotificationBell(),
           GestureDetector(onTap: () => context.go('/me'), child: const Padding(padding: EdgeInsets.all(5), child: RallyAvatar(initials: 'TK', me: true, size: AvatarSize.sm))),
         ],
       ),

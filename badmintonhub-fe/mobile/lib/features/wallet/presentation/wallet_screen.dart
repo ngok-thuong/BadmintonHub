@@ -1,6 +1,7 @@
 // Quỹ CLB — mirrors prototype/pages/wallet/wallet.html (route /clubs/:id/fund).
 // Data: GET /clubs/{id}/fund (+ /funds/{fid}/summary, /ledger, /debts) via fund_providers.dart; signed out →
 // the CANON preview. Buttons follow FundOverview.caps (F04 §2.2 permission matrix).
+import '../../notifications/presentation/notification_bell.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -57,12 +58,7 @@ class WalletScreen extends ConsumerWidget {
         showBack: true,
         onBack: () => context.go('/clubs/$id'),
         actions: [
-          RallyIconButton(
-            icon: Symbols.notifications_rounded,
-            tooltip: context.l10n.commonNotifications,
-            badge: true,
-            onPressed: () => context.go('/notifications'),
-          ),
+          const NotificationBell(),
           RallyIconButton(icon: Symbols.more_vert_rounded, tooltip: context.l10n.commonMore, onPressed: () => _moreSheet(context, f, live)),
         ],
       ),

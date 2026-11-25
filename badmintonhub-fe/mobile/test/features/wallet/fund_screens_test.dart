@@ -9,6 +9,7 @@ import 'package:badminton_hub/features/wallet/presentation/widgets/topup_widgets
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../core/realtime/fake_ws.dart';
 import '../club/club_test_utils.dart' as cu;
 import '../sessions/harness.dart';
 import 'fund_fixtures.dart';
@@ -111,9 +112,8 @@ void main() {
     await teardownScreen(tester);
   });
 
-  testWidgets('Nạp quỹ: create intent (Idempotency-Key) → VietQR → poll until paid → success', (tester) async {
-    var polls = 0;
-    final a = ScriptedAdapter((o) {
+  group('Nạp quỹ (no timer polling, club:{id}:fund socket)', () {
+    Reply topupRoutes(dynamic o, {required void Function() onIntentRead, required String Function() intentStatus}) {
       if (o.path == '/clubs/$clubId/fund') return (200, overviewJson());
       if (o.path == '/funds/$fundId/topup-suggestions') {
         return (
@@ -131,35 +131,117 @@ void main() {
       }
       if (o.method == 'POST' && o.path == '/funds/$fundId/payment-intents') return (201, intentJson());
       if (o.path == '/payment-intents/pi1') {
-        polls++;
-        return (200, intentJson(status: polls >= 2 ? 'paid' : 'pending', paid: polls >= 2 ? 150000 : null));
+        onIntentRead();
+        final st = intentStatus();
+        return (200, intentJson(status: st, paid: st == 'paid' ? 150000 : null));
       }
       return (404, null);
+    }
+
+    Future<(ScriptedAdapter, FakeWsServer)> pumpTopup(WidgetTester tester, {required void Function() onRead, required String Function() status}) async {
+      final a = ScriptedAdapter((o) => topupRoutes(o, onIntentRead: onRead, intentStatus: status));
+      final ws = FakeWsServer();
+      await pumpHost(tester, hostScreen(const TopupScreen(id: clubId), [...apiOverrides(a), ...realtimeOverrides(ws)]));
+      await tester.runAsync(() => pause(30));
+      await settle(tester, frames: 12);
+      expect(find.text('Chọn khoản rồi tạo mã QR'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('topup_create')));
+      await settle(tester);
+      return (a, ws);
+    }
+
+    testWidgets('create intent (Idempotency-Key) → VietQR → no GETs on a timer → topup_received → one read → success', (tester) async {
+      var reads = 0;
+      var status = 'pending';
+      final (a, ws) = await pumpTopup(tester, onRead: () => reads++, status: () => status);
+      final post = a.hits('POST', '/funds/$fundId/payment-intents').single;
+      expect(post.headers['Idempotency-Key'], isNotEmpty);
+      expect(post.data, {
+        'amount': 150000,
+        'allocations': {'ch1': 150000},
+      });
+      expect(find.byType(VietQrBox), findsOneWidget);
+      expect(find.text('SMQ7 K7P2QX'), findsOneWidget);
+      expect(find.byKey(const Key('topup_countdown')), findsOneWidget);
+      expect(ws.last.framesOf('sub').map((f) => f['channel']), contains('club:$clubId:fund'));
+
+      await tester.pump(const Duration(seconds: 9)); // three old polling periods
+      await settle(tester);
+      expect(reads, 0, reason: 'the screen must not poll');
+      expect(find.text('Về Quỹ CLB'), findsNothing);
+
+      status = 'paid';
+      ws.last.push({
+        'type': 'event',
+        'channel': 'club:$clubId:fund',
+        'event': 'topup_received',
+        'data': {'club_id': clubId, 'fund_id': fundId, 'intent_id': 'pi1', 'user_id': 'u-me'},
+      });
+      await tester.runAsync(() => pause(40));
+      await settle(tester, frames: 12);
+      expect(reads, 1);
+      expect(find.text('Về Quỹ CLB'), findsOneWidget);
+      await teardownScreen(tester);
     });
-    await pumpHost(tester, hostScreen(const TopupScreen(id: clubId), apiOverrides(a)));
-    await settle(tester, frames: 12);
-    expect(find.text('Chọn khoản rồi tạo mã QR'), findsOneWidget);
-    await tester.tap(find.byKey(const Key('topup_create')));
-    await settle(tester);
-    final post = a.hits('POST', '/funds/$fundId/payment-intents').single;
-    expect(post.headers['Idempotency-Key'], isNotEmpty);
-    expect(post.data, {
-      'amount': 150000,
-      'allocations': {'ch1': 150000},
+
+    testWidgets('other fund events do not trigger a read; leaving the screen unsubscribes', (tester) async {
+      var reads = 0;
+      final (_, ws) = await pumpTopup(tester, onRead: () => reads++, status: () => 'pending');
+      ws.last.push({'type': 'event', 'channel': 'club:$clubId:fund', 'event': 'expense_status', 'data': {}});
+      await tester.runAsync(() => pause(40));
+      await settle(tester);
+      expect(reads, 0);
+      await teardownScreen(tester);
+      expect(ws.last.framesOf('unsub').map((f) => f['channel']), contains('club:$clubId:fund'));
     });
-    expect(find.byType(VietQrBox), findsOneWidget);
-    expect(find.text('SMQ7 K7P2QX'), findsOneWidget); // transfer content from the intent
-    expect(find.byKey(const Key('topup_countdown')), findsOneWidget);
-    await tester.pump(const Duration(seconds: 3));
-    await settle(tester);
-    expect(polls, 1);
-    await tester.pump(const Duration(seconds: 3));
-    await settle(tester, frames: 12);
-    expect(polls, 2);
-    expect(find.text('Về Quỹ CLB'), findsOneWidget);
-    await tester.pump(const Duration(seconds: 6));
-    expect(polls, 2, reason: 'polling stops once paid');
-    await teardownScreen(tester);
+
+    testWidgets("another member's topup_received (other intent_id) does not trigger a read", (tester) async {
+      var reads = 0;
+      final (_, ws) = await pumpTopup(tester, onRead: () => reads++, status: () => 'pending');
+      ws.last.push({
+        'type': 'event',
+        'channel': 'club:$clubId:fund',
+        'event': 'topup_received',
+        'data': {'club_id': clubId, 'fund_id': fundId, 'intent_id': 'pi-other', 'user_id': 'u-2'},
+      });
+      await tester.runAsync(() => pause(40));
+      await settle(tester);
+      expect(reads, 0);
+      await teardownScreen(tester);
+    });
+
+    testWidgets('payment_intent.updated on user:{id} (e.g. mismatch) → one read', (tester) async {
+      var reads = 0;
+      var status = 'pending';
+      final (_, ws) = await pumpTopup(tester, onRead: () => reads++, status: () => status);
+      expect(ws.last.framesOf('sub').map((f) => f['channel']), contains('user:u-me'));
+      status = 'mismatch';
+      ws.last.push({
+        'type': 'event',
+        'channel': 'user:u-me',
+        'event': 'payment_intent.updated',
+        'data': {'intent_id': 'pi1', 'status': 'mismatch', 'fund_id': fundId},
+      });
+      await tester.runAsync(() => pause(40));
+      await settle(tester, frames: 12);
+      expect(reads, 1);
+      await teardownScreen(tester);
+      expect(ws.last.framesOf('unsub').map((f) => f['channel']), contains('user:u-me'));
+    });
+
+    testWidgets('reconnect re-reads the intent (a payment that landed while offline)', (tester) async {
+      var reads = 0;
+      var status = 'pending';
+      final (_, ws) = await pumpTopup(tester, onRead: () => reads++, status: () => status);
+      status = 'paid';
+      ws.last.drop();
+      await tester.runAsync(() => pause(120));
+      await settle(tester, frames: 12);
+      expect(ws.conns.length, 2);
+      expect(reads, 1);
+      expect(find.text('Về Quỹ CLB'), findsOneWidget);
+      await teardownScreen(tester);
+    });
   });
 
   testWidgets('Trung tâm phê duyệt: approve → POST approve with Idempotency-Key → result card', (tester) async {

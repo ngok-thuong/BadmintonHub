@@ -77,7 +77,7 @@ class FundRepository {
     (d) => PaymentIntent.fromJson(_map(d)),
   );
 
-  /// Polled every 3 s while the top-up screen is open (no SSE yet).
+  /// Read on a `topup_received` event / reconnect / expiry (the top-up screen no longer polls).
   Future<PaymentIntent> intent(String intentId) => _call(() => _dio.get<dynamic>('/payment-intents/$intentId'), (d) => PaymentIntent.fromJson(_map(d)));
 
   Future<PaymentIntent> cancelIntent(String intentId) =>

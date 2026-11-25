@@ -242,50 +242,6 @@ final expenseListProvider = FutureProvider.family<List<Expense>?, (String clubId
   return all;
 }, retry: noRetry);
 
-// ───────────────────────────────────────────────────────────── top-up polling
-
-/// Polls GET /payment-intents/{id} every [interval] until the intent is paid / mismatch / expired / cancelled
-/// (there is no SSE endpoint yet). Survives transient errors; [stop] when the screen closes.
-class PaymentIntentPoller {
-  PaymentIntentPoller({required this.fetch, required this.onUpdate, this.interval = const Duration(seconds: 3)});
-  final Future<PaymentIntent> Function(String id) fetch;
-  final void Function(PaymentIntent intent) onUpdate;
-  final Duration interval;
-  Timer? _timer;
-  bool _inFlight = false;
-  String? _id;
-
-  bool get running => _timer != null;
-
-  void start(String intentId) {
-    stop();
-    _id = intentId;
-    _timer = Timer.periodic(interval, (_) => _tick());
-  }
-
-  Future<void> _tick() async {
-    final id = _id;
-    if (id == null || _inFlight) return;
-    _inFlight = true;
-    try {
-      final pi = await fetch(id);
-      if (_id != id) return;
-      onUpdate(pi);
-      if (pi.terminal) stop();
-    } catch (_) {
-      // Network blips: keep polling; the countdown still tells the user how long the code is valid.
-    } finally {
-      _inFlight = false;
-    }
-  }
-
-  void stop() {
-    _timer?.cancel();
-    _timer = null;
-    _id = null;
-  }
-}
-
 // ───────────────────────────────────────────────────────────── commands
 
 /// Mutations used by the fund screens (API mode only); each refreshes the queries it affects.

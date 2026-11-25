@@ -9377,4 +9377,74 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get authErrEmailRequired => 'Thêm email vào tài khoản trước khi đặt mật khẩu: mục \"Thêm cách đăng nhập\" → Email.';
+
+  @override
+  String get notifLiveGroupOlder => 'Cũ hơn';
+
+  @override
+  String get notifStateApproved => 'Đã duyệt';
+
+  @override
+  String get notifStateRejected => 'Đã từ chối';
+
+  @override
+  String get notifStateAccepted => 'Đã chấp nhận';
+
+  @override
+  String get notifStateDeclined => 'Đã bỏ qua';
+
+  @override
+  String get notifStateConfirmed => 'Đã xác nhận';
+
+  @override
+  String get notifStateHandled => 'Đã xử lý';
+
+  @override
+  String notifHandledBy(String name) {
+    return 'bởi $name';
+  }
+
+  @override
+  String get notifUndo => 'Hoàn tác';
+
+  @override
+  String get notifOpen => 'Xem';
+
+  @override
+  String get notifNoPermission => 'Bạn không còn quyền xử lý';
+
+  @override
+  String get notifActionExpired => 'Yêu cầu đã hết hạn';
+
+  @override
+  String get notifLoadMore => 'Tải thêm';
+
+  @override
+  String get notifLoadErrorTitle => 'Không tải được thông báo';
+
+  @override
+  String get notifQuietTitle => 'Giờ yên lặng';
+
+  @override
+  String get notifQuietSub => 'Tin thường được hoãn tới hết giờ yên lặng, tin khẩn vẫn đến ngay.';
+
+  @override
+  String get notifQuietEnable => 'Bật giờ yên lặng';
+
+  @override
+  String get notifQuietFrom => 'Từ';
+
+  @override
+  String get notifQuietTo => 'Đến';
+
+  @override
+  String get notifQuietSaved => 'Đã lưu giờ yên lặng';
+
+  @override
+  String get notifSettingsTooltip => 'Cài đặt thông báo';
+
+  @override
+  String notifUnreadBadge(int count) {
+    return '$count thông báo chưa đọc';
+  }
 }
