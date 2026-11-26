@@ -11,13 +11,13 @@ Trạng thái: **Đạt** (không thấy vấn đề), **Đã sửa** (sửa tro
 | # | Hạng mục | Trạng thái | Rủi ro còn lại |
 |---|---|---|---|
 | API1 | Broken Object Level Authorization | Đạt, có ma trận test | Thấp |
-| API2 | Broken Authentication | Đã sửa 1 điểm | Thấp |
+| API2 | Broken Authentication | Đã sửa 2 điểm (thêm O-8) | Thấp |
 | API3 | Broken Object Property Level Authorization | Đạt (soát mẫu) | Thấp |
 | API4 | Unrestricted Resource Consumption | Đã sửa 2 điểm, còn mở 4 | **Trung bình** |
 | API5 | Broken Function Level Authorization | Đạt, có ma trận test | Thấp |
 | API6 | Unrestricted Access to Sensitive Business Flows | Đạt một phần, còn mở 1 | Thấp đến trung bình |
 | API7 | Server Side Request Forgery | Đạt | Thấp |
-| API8 | Security Misconfiguration | Đã sửa 2 điểm, còn mở 3 | Trung bình |
+| API8 | Security Misconfiguration | Đã sửa 4 điểm (thêm O-6, O-9), còn mở O-1 | Trung bình |
 | API9 | Improper Inventory Management | Đã sửa 1 điểm | Thấp |
 | API10 | Unsafe Consumption of APIs | Đạt | Thấp |
 
@@ -31,7 +31,7 @@ Trạng thái: **Đạt** (không thấy vấn đề), **Đã sửa** (sửa tro
 ### API2: Broken Authentication. Đã sửa 1 điểm
 - **Bằng chứng tốt.** Access token HS256 15 phút, bắt buộc `exp`, `sub`, `sid`, `typ=access`, cố định thuật toán: `app/core/security.py:55-64`. Mỗi request kiểm tra phiên còn hiệu lực và tài khoản còn hoạt động; đăng xuất tất cả có hiệu lực ngay qua Redis: `app/core/deps.py:28-49`. Refresh token ngẫu nhiên 48 byte, chỉ lưu SHA-256: `app/core/security.py:67-72`. Mật khẩu Argon2id: `app/services/identity/password.py:18`. Khoá theo email (5 lần sai) và theo IP (30 lần sai) trong 15 phút: `app/services/identity/password.py:160`, `:165`. OTP giới hạn theo số điện thoại/email, IP, thiết bị: `app/services/identity/otp.py:185-205`. Mã OTP chỉ được trả về trong response khi `OTP_DEBUG_ECHO` **và** môi trường dev/test: `app/services/identity/otp.py:274`. Tài khoản demo cho App Review cần bật cả `REVIEW_MODE`, địa chỉ và mã: `app/services/identity/otp.py:157`. Log che `token`, `password`, `otp`…: `app/core/logging.py:20`.
 - **Đã sửa (F-1).** Trước đây staging/production chấp nhận mọi `JWT_SECRET` khác chuỗi mẫu, kể cả chuỗi vài ký tự: khoá HS256 đoán được nghĩa là ai cũng tự ký được access token. Nay ngoài dev/test, khoá ngắn hơn 32 ký tự bị từ chối (`SERVER_MISCONFIGURED`): `app/core/security.py:29`. Test: `tests/test_security_hardening.py:72`.
-- **Rủi ro còn lại: thấp.** Chưa có xoay khoá ký (một khoá duy nhất, không có `kid`). Xem O-8.
+- **Rủi ro còn lại: thấp.** Xoay khoá ký đã có (`kid` + danh sách khoá cũ, O-8 đã đóng ở §5).
 
 ### API3: Broken Object Property Level Authorization. Đạt (soát mẫu)
 - **Bằng chứng.** Đầu vào là schema Pydantic khai báo tường minh; các chỗ gán hàng loạt đều lặp trên trường đã qua schema: `app/services/clubs/service.py:316-322`, `app/services/sessions/service.py:769-771`, `app/services/fund/funds.py:405-409`, `app/services/identity/devices.py:61-64` (danh sách trường cố định). Đầu ra dùng `response_model` riêng: trang công khai của CLB không có danh sách thành viên, số điện thoại hay sổ quỹ (`app/schemas/club.py:188`); số điện thoại thành viên chỉ trả khi người đó bật hiển thị (`app/schemas/club.py:369`); số tài khoản ngân hàng lưu mã hoá và chỉ trả dạng che.
@@ -62,7 +62,7 @@ Trạng thái: **Đạt** (không thấy vấn đề), **Đã sửa** (sửa tro
 - **Bằng chứng tốt.** CORS chỉ cho origin trong `CORS_ORIGINS`; regex localhost chỉ bật ở dev/test: `app/main.py:48`. Lỗi không lường trước trả thông báo chung kèm mã truy vết, không lộ stack trace: `app/core/errors.py:69-75`. Khoá mã hoá trường bắt buộc ngoài dev: `app/core/security.py:76-84`. Webhook email từ chối khi chưa cấu hình secret (fail closed): `app/services/identity/email_webhooks.py:47`, `:69`. SQL đi qua SQLAlchemy có tham số, không thấy ghép chuỗi SQL.
 - **Đã sửa (F-4): thiếu header bảo mật.** Nay mọi response có `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, và `Strict-Transport-Security` ngoài dev/test: `app/core/hardening.py:89-105`, gắn ở `app/main.py:55`. Test: `tests/test_security_hardening.py:46`.
 - **Đã sửa (F-5), xem API9:** tài liệu tương tác bị tắt ở production.
-- **Còn mở:** O-6 (container chạy bằng root, image `uv:latest` không ghim phiên bản: `Dockerfile:7`, `:16`), O-1 (cấu hình proxy), O-9 (`/health` trả tên môi trường và không kiểm tra DB/Redis: `app/main.py:62`).
+- **Còn mở:** O-1 (cấu hình proxy). O-6 (image chạy bằng root, `uv:latest`) và O-9 (`/health` trả tên môi trường, chưa có readiness) đã đóng ở §5.
 - **Rủi ro còn lại: trung bình** cho tới khi có cấu hình triển khai thật.
 
 ### API9: Improper Inventory Management. Đã sửa 1 điểm
@@ -83,11 +83,11 @@ Trạng thái: **Đạt** (không thấy vấn đề), **Đã sửa** (sửa tro
 | O-3 | API4 | WebSocket: chưa giới hạn số kết nối mỗi người dùng, tần suất khung và kích thước khung (mặc định của uvicorn là 16 MiB mỗi khung). | Trung bình | Trần kết nối mỗi người dùng (ví dụ 10), `--ws-max-size 65536`, đếm khung mỗi phút. |
 | O-4 | API4 | Danh sách trả mảng không phân trang: yêu cầu gia nhập (`app/api/v1/endpoints/clubs.py:175`), công nợ (`app/api/v1/endpoints/fund_debt.py:62`, `:34`), đăng ký buổi chơi (`app/api/v1/endpoints/sessions.py:150`), khoản giữ (`app/api/v1/endpoints/fund.py:125`). Kích thước bị chặn bởi số thành viên CLB/sức chứa buổi chơi nên chưa nguy hiểm ở MVP. | Thấp | Chuyển sang `Page[...]` khi CLB lớn (đổi hợp đồng FE ↔ BE). |
 | O-5 | API6 | Chưa có giới hạn tần suất cho tạo CLB, xin gia nhập, đăng ký/huỷ đăng ký buổi chơi lặp lại. | Thấp đến trung bình | Giới hạn theo người dùng cho từng luồng; phụ thuộc quyết định sản phẩm (gói Miễn phí/Pro, D-01). |
-| O-6 | API8 | Image chạy bằng root, `COPY --from=ghcr.io/astral-sh/uv:latest` không ghim phiên bản (`Dockerfile:7`). Mật khẩu Postgres mẫu trong `docker-compose.yml:8` chỉ dành cho dev. | Trung bình | Thêm `USER` không đặc quyền, ghim digest; chưa sửa vì cần build và chạy thử image. |
+| O-6 | API8 | Image chạy bằng root, `COPY --from=ghcr.io/astral-sh/uv:latest` không ghim phiên bản (`Dockerfile:7`). Mật khẩu Postgres mẫu trong `docker-compose.yml:8` chỉ dành cho dev. | Trung bình | **Đã đóng** (§5). |
 | O-7 | API1, API5 | Ma trận test mới phủ "người ngoài". | Thấp | Thêm ma trận thành viên CLB khác và thành viên thường gọi chức năng ban chủ nhiệm, sinh từ F04 §2.2. |
-| O-8 | API2 | Một khoá ký JWT, chưa có quy trình xoay khoá (`kid`). | Thấp | Hỗ trợ danh sách khoá kiểm tra trong lúc xoay. |
-| O-9 | API8 | `/health` chỉ là liveness và trả tên môi trường (`app/main.py:62`); chưa có readiness kiểm tra DB/Redis nên cảnh báo "sức khoẻ" hiện dựa vào `up` và tỉ lệ 5xx. | Thấp | Thêm `/health/ready`. |
-| O-10 | — | Chưa quét phụ thuộc (pip-audit / Dependabot) và chưa quét secret trong CI. `loadtest/fixtures.json` (access token dev sống 15 phút) từng bị commit ở `67f8182` trên nhánh này; đã gỡ khỏi index. | Thấp | Thêm `pip-audit` và gitleaks vào CI. |
+| O-8 | API2 | Một khoá ký JWT, chưa có quy trình xoay khoá (`kid`). | Thấp | **Đã đóng** (§5). |
+| O-9 | API8 | `/health` chỉ là liveness và trả tên môi trường (`app/main.py:62`); chưa có readiness kiểm tra DB/Redis nên cảnh báo "sức khoẻ" hiện dựa vào `up` và tỉ lệ 5xx. | Thấp | **Đã đóng** (§5). |
+| O-10 | — | Chưa quét phụ thuộc (pip-audit / Dependabot) và chưa quét secret trong CI. `loadtest/fixtures.json` (access token dev sống 15 phút) từng bị commit ở `67f8182` trên nhánh này; đã gỡ khỏi index. | Thấp | **Đã đóng** (§5). |
 
 ## 4. Thay đổi trong đợt này
 
@@ -100,3 +100,21 @@ Trạng thái: **Đạt** (không thấy vấn đề), **Đã sửa** (sửa tro
 | F-5 | Tắt `/docs`, `/redoc`, `/openapi.json` ở production | `app/main.py:38` | `tests/test_security_hardening.py:58` |
 
 Lưu ý khi triển khai: F-1 làm API **không khởi tạo được token** nếu staging/production đang dùng `JWT_SECRET` ngắn hơn 32 ký tự; kiểm tra biến môi trường trước khi phát hành.
+
+## 5. Đóng việc vận hành (O-6, O-8, O-9, O-10) và xoay secret webhook ngân hàng
+
+Ngày 26/11/2026. Đường dẫn tính từ `badmintonhub-be/` (trừ CI và `.gitleaks.toml` ở gốc repo).
+
+| Mã | Đã làm | Mã nguồn | Kiểm chứng |
+|---|---|---|---|
+| O-6 | Image chạy bằng user `app` (uid/gid 10001), mã nguồn và `.venv` thuộc root (chỉ đọc với `app`). `uv` ghim **`0.9.5` kèm digest** `sha256:f459f6f7…e289b7` (kiểm bằng `docker pull`, image tạo ngày 21/10/2025). `UV_NO_SYNC=1` để `uv run` không ghi vào venv lúc chạy. Thêm `.dockerignore`: `.env`, `.venv`, `tests/`, `e2e/`, `loadtest/`, `ops/` không còn bị `COPY . .` đưa vào image (trước đây `.env` ở máy build lọt vào image). | `Dockerfile:10`, `:29`; `.dockerignore` | `docker build` thành công; trong container `id` → `uid=10001(app)`, `import app.main` và `alembic --help` chạy được, không có `/app/.env`. Image `python:3.12-slim` chưa ghim digest (cập nhật bản vá hệ điều hành theo tag). |
+| O-8 | Header `kid` (biến `JWT_KID`, rỗng = không gắn) và danh sách khoá kiểm tra `JWT_PREVIOUS_SECRETS` dạng `kid:secret,…`. Token có `kid` chỉ được thử đúng khoá đó, `kid` lạ bị từ chối. Token **không có `kid`** (phát trước lần xoay đầu) thử khoá hiện tại trước, rồi đến các khoá cũ. Khoá cũ cũng phải dài ≥ 32 ký tự ngoài dev/test; sai định dạng → `SERVER_MISCONFIGURED`. Quy trình xoay ghi ở `.env.example`. | `app/core/security.py:42`, `:64`, `:95`; `app/core/config.py` (`jwt_kid`, `jwt_previous_secrets`) | `tests/test_ops_security.py:35` (xoay rồi kiểm tra, bỏ khoá cũ thì token cũ hết hiệu lực), `:79` (token không `kid` vẫn hợp lệ với khoá hiện tại), `:92` (cấu hình sai), `:103` (phiên đăng nhập thật qua `/auth/me` sống qua lần xoay) |
+| O-9 | `GET /health` vẫn là liveness, chỉ trả `env` ở development/test. Thêm `GET /health/ready`: `SELECT 1` tới Postgres và `PING` tới Redis, mỗi phép tối đa 2 giây; lỗi → 503 `{"status":"fail","checks":{…}}`, lý do chỉ ghi log `readiness_check_failed`. Alert mới `BhApiNotReady` (blackbox exporter, job `badmintonhub-api-ready`). | `app/core/health.py`; `ops/prometheus/alerts.yml`, `scrape.example.yml`, `ops/README.md` | `tests/test_ops_security.py:117`, `:124`, `:140`; `promtool check rules` (24 rule), `promtool test rules alerts.test.yml` và `promtool check config` đều SUCCESS (chạy bằng image `prom/prometheus:v2.53.0`) |
+| O-10 | CI thêm job `dependency-audit`: `uv export --frozen` (có hash) rồi `uvx pip-audit@2.9.0 --strict --disable-pip`; job `secret-scan`: `gitleaks/gitleaks-action` v2.3.9 ghim theo commit `ff98106e…`, gitleaks `8.18.4`, cấu hình `.gitleaks.toml` (luật mặc định + allowlist cho test, lock file, secret e2e cục bộ và placeholder toàn số 0). | `.github/workflows/backend.yml`, `.gitleaks.toml` | Chạy cục bộ 26/11/2026: pip-audit trên 201 gói đã khoá → *No known vulnerabilities found* (không cần ignore). gitleaks `--no-git` trên các tệp được theo dõi với `.gitleaks.toml` → 0 phát hiện (các phát hiện còn lại nằm trong `.venv`/`build` không commit). |
+| F08 | Xoay secret webhook ngân hàng (BR-08-14, ROADMAP Sprint 4 "*Chưa:* xoay vòng 2 secret"): `PUT /clubs/{club_id}/fund/bank-account` nhận `rotate_webhook_secret: true` (cùng nhà cung cấp) → trả secret mới một lần, secret cũ vẫn được chấp nhận **24 giờ**. Xoay lần nữa trong 24 giờ thì bỏ secret cũ nhất (tối đa 2). Đổi nhà cung cấp hoặc tắt webhook thì xoá secret cũ. Webhook so chữ ký với mọi secret còn hiệu lực bằng `hmac.compare_digest`. Migration **0017**: `funds.webhook_secret_prev_enc`, `funds.webhook_secret_prev_expires_at`. | `app/services/fund/funds.py:72`, `:314`; `app/services/fund/reconciliation.py:177`; `alembic/versions/0017_fund_webhook_secret_rotation.py` | `tests/test_ops_security.py:179`, `:234` |
+
+**Còn lưu ý.**
+- `secret-scan` nằm trong workflow `backend`, nên chỉ chạy khi commit đụng `badmintonhub-be/**`, `docs/backend/**`, workflow hoặc `.gitleaks.toml`; commit chỉ sửa app Flutter không được quét. Action chỉ quét các commit của lần push/PR, không quét lại lịch sử cũ (token dev ở `67f8182` đã hết hạn).
+- `JWT_SECRET` còn là khoá dẫn xuất cho mã QR check-in (`app/services/sessions/registrations.py:72`), QR xác nhận trận (`app/services/matches/confirm_qr.py:13`), và chỉ khi thiếu `FIELD_ENCRYPTION_KEY` thì cho `account_no_hash` / khoá Fernet dev. Xoay `JWT_SECRET` làm mất hiệu lực QR đang hiển thị; staging/production **phải** đặt `FIELD_ENCRYPTION_KEY` riêng trước khi xoay, nếu không webhook ngân hàng không tìm ra quỹ.
+- Hai migration song song có thể cùng lấy số `0017`; khi gộp nhánh cần đổi `down_revision` cho nối tiếp.
+
