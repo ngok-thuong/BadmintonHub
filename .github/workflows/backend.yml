@@ -3,9 +3,9 @@ name: backend
 on:
   push:
     branches: [main]
-    paths: ["badmintonhub-be/**", "docs/backend/**", ".github/workflows/backend.yml"]
+    paths: ["badmintonhub-be/**", "docs/backend/**", ".github/workflows/backend.yml", ".gitleaks.toml"]
   pull_request:
-    paths: ["badmintonhub-be/**", "docs/backend/**", ".github/workflows/backend.yml"]
+    paths: ["badmintonhub-be/**", "docs/backend/**", ".github/workflows/backend.yml", ".gitleaks.toml"]
 
 defaults:
   run:
@@ -51,3 +51,32 @@ jobs:
         run: |
           uv run python -m app.scripts.export_openapi openapi.json
           git diff --exit-code -- openapi.json || (echo "openapi.json is stale: run 'uv run python -m app.scripts.export_openapi openapi.json'" && exit 1)
+
+  # SECURITY_REVIEW O-10: known vulnerabilities in the locked dependencies (dev included).
+  # A finding that cannot be fixed by an upgrade gets `--ignore-vuln <ID>` here with a reason.
+  dependency-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: pip-audit (uv.lock)
+        run: |
+          uv export --frozen --no-emit-project --quiet -o "$RUNNER_TEMP/requirements.txt"
+          uvx pip-audit@2.9.0 --strict --disable-pip -r "$RUNNER_TEMP/requirements.txt"
+
+  # SECURITY_REVIEW O-10: secrets in the pushed / PR commits (config: /.gitleaks.toml).
+  secret-scan:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      # v2.3.9, pinned by commit. Personal-account repo: no GITLEAKS_LICENSE needed.
+      - uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_VERSION: 8.18.4
+          GITLEAKS_CONFIG: .gitleaks.toml

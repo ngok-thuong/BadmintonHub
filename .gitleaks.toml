@@ -1,0 +1,26 @@
+# Secret scan (gitleaks, CI job "secret-scan" in .github/workflows/backend.yml).
+# Default rules + allowlist for known test fixtures / placeholders. Never allowlist a real
+# secret: rotate it and remove it from history instead (docs/backend/SECURITY_REVIEW.md O-10).
+title = "BadmintonHub gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Test fixtures and placeholders"
+paths = [
+  # Backend / Flutter tests: fake tokens and keys built in the test itself.
+  '''(^|/)badmintonhub-be/tests/''',
+  '''(^|/)badmintonhub-fe/mobile/test/''',
+  # Lock files: package sha256 hashes trip the token rules.
+  '''(^|/)pubspec\.lock$''',
+  '''(^|/)uv\.lock$''',
+]
+regexes = [
+  # Local e2e stack secrets (tool/e2e_mvp/env.sh, docs/backend/E2E.md), dev only.
+  '''e2e-jwt-secret-[0-9a-f]+''',
+  # All-zero placeholders (ios/Flutter/Auth.xcconfig, .env.example).
+  '''^0+$''',
+  # Values in .env.example are empty or obvious placeholders.
+  '''change-me(-in-prod)?''',
+]
