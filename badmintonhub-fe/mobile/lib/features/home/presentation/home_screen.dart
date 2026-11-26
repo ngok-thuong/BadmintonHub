@@ -7,9 +7,12 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/mock/canon.dart';
-import '../../../core/mock/providers.dart';
 import '../../../core/ui/ui.dart';
 import '../../auth/data/auth_providers.dart' show authControllerProvider;
+import '../../club/data/club_models.dart' show MyClub, scheduleText;
+import '../../club/data/club_providers.dart' show clubLiveModeProvider, myClubListProvider;
+import '../../profile/data/player_models.dart';
+import '../../profile/data/profile_providers.dart';
 import '../data/home_providers.dart';
 import '../../sessions/data/session_models.dart';
 import '../../sessions/data/sessions_providers.dart';
@@ -22,29 +25,41 @@ class HomeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final me = ref.watch(meProvider);
+    final profile = ref.watch(myProfileProvider);
+    final me = profile.value;
     final next = ref.watch(nextSessionProvider);
-    final clubs = ref.watch(myClubsProvider);
+    final clubs = ref.watch(myClubListProvider).value?.clubs;
+    final homeClub = clubs?.where((c) => c.isPrimary).firstOrNull ?? clubs?.firstOrNull;
+    final stats = ref.watch(myMonthStatsProvider).value;
+    final trend = ref.watch(myEloTrendProvider).value;
+    final lastMatch = ref.watch(myLastMatchProvider).value;
     final today = ref.watch(sessionsTodayProvider);
+    final now = ref.watch(profileTodayProvider).value ?? today;
+    final preview = ref.watch(clubLiveModeProvider) == false;
     final userName = ref.watch(authControllerProvider.select((s) => s.user?.displayName));
     // Null while loading, on error, or when the user has no club / no visible fund: the pill is left out.
     final fund = ref.watch(homeFundProvider).value;
-    final homeClubId = ref.watch(homeClubProvider).value?.id;
     final Widget hero = switch (next) {
       AsyncValue(value: final n?) => _TonightHero(session: n.session, roster: n.roster),
       AsyncValue(hasValue: true) => const _NoSession(),
       AsyncValue(:final error?) => SessionsError(error: error, onRetry: () => ref.invalidate(nextSessionProvider)),
       _ => const Skeleton(key: Key('home_next_loading'), height: 260, radius: AppRadius.card),
     };
+    // "Ghi điểm": the session I am playing next (its detail lists and starts the matches); the preview keeps the sample match.
+    final nextId = next.value?.session.id;
+    final scoreRoute = preview ? '/matches/tonight-1/live' : (nextId == null ? null : '/sessions/$nextId');
     final sections = <Widget>[
-      _EloCard(me: me),
+      if (me != null)
+        _EloCard(me: me, club: homeClub, trend: trend, today: now)
+      else if (profile.isLoading)
+        const Skeleton(key: Key('home_elo_loading'), height: 112, radius: AppRadius.card),
       hero,
       if (fund != null)
         _FundPill(fund: fund, onTopup: () => context.push('/clubs/${fund.clubId}/fund/topup'), onOpen: () => context.go('/clubs/${fund.clubId}/fund')),
-      _QuickActions(topupRoute: homeClubId == null ? '/clubs' : '/clubs/$homeClubId/fund/topup'),
-      const _FormCard(),
-      _MyClubs(clubs: clubs),
-      const _LastMatch(),
+      _QuickActions(topupRoute: homeClub == null ? '/clubs' : '/clubs/${homeClub.id}/fund/topup', scoreRoute: scoreRoute),
+      if (stats != null) _FormCard(stats: stats, trend: trend, month: now.month, leaderboardRoute: homeClub == null ? null : '/clubs/${homeClub.id}/leaderboard'),
+      if (clubs != null) _MyClubs(clubs: clubs),
+      if (lastMatch != null) _LastMatch(match: lastMatch, meId: me?.id, today: now),
     ];
     return RallyPage(
       appBar: RallyAppBar(
@@ -55,9 +70,9 @@ class HomeScreen extends ConsumerWidget {
           const NotificationBell(),
           GestureDetector(
             onTap: () => context.go('/me'),
-            child: const Padding(
-              padding: EdgeInsets.all(5),
-              child: RallyAvatar(initials: 'TK', me: true, size: AvatarSize.sm),
+            child: Padding(
+              padding: const EdgeInsets.all(5),
+              child: RallyAvatar(initials: me?.initials ?? '', me: true, size: AvatarSize.sm),
             ),
           ),
         ],
@@ -70,58 +85,109 @@ class HomeScreen extends ConsumerWidget {
   }
 }
 
+/// "+18 hôm qua" for a day-precise date relative to [today].
+String _relativeDay(BuildContext context, DateTime at, DateTime today, {required String Function(String) onToday, required String Function(String) onYesterday, required String Function(String) other}) {
+  final days = DateTime(today.year, today.month, today.day).difference(DateTime(at.year, at.month, at.day)).inDays;
+  return days <= 0 ? onToday(fmtTime(at)) : (days == 1 ? onYesterday(fmtTime(at)) : other(fmtDate(at)));
+}
+
+/// Elo, tier and progress from GET /me; the role line is my role in the primary club.
 class _EloCard extends StatelessWidget {
-  const _EloCard({required this.me});
-  final Player me;
+  const _EloCard({required this.me, required this.club, required this.trend, required this.today});
+  final MyProfile me;
+  final MyClub? club;
+  final EloTrend? trend;
+  final DateTime today;
   @override
-  Widget build(BuildContext context) => RallyCard(
-        child: Row(
-          children: [
-            const RallyAvatar(initials: 'TK', me: true, size: AvatarSize.lg, online: true),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      // chip-gold with a filled (ms-fill) badge icon
-                      _Chip(label: me.tier, icon: Symbols.workspace_premium_rounded, bg: AppColors.gold100, fg: AppColors.goldText, fill: true),
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final r = me.rating;
+    final club = this.club;
+    final d = trend?.lastDelta, at = trend?.lastDeltaAt;
+    final signed = d == null ? '' : fmtSigned(d);
+    return RallyCard(
+      key: const Key('home_elo_card'),
+      child: Row(
+        children: [
+          RallyAvatar(initials: me.initials, me: true, size: AvatarSize.lg, online: true),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    // chip-gold with a filled (ms-fill) badge icon
+                    if (r != null) ...[
+                      _Chip(
+                        label: r.provisional ? l.homeProvisional(r.provisionalLeft) : r.tierName,
+                        icon: Symbols.workspace_premium_rounded,
+                        bg: AppColors.gold100,
+                        fg: AppColors.goldText,
+                        fill: true,
+                      ),
                       const SizedBox(width: 8),
-                      Flexible(child: Text('Ban chuyên môn · Smashers Q7', style: AppText.small)),
                     ],
-                  ),
+                    Flexible(
+                      child: Text(
+                        club == null ? me.name : '${club.roleLabel} · ${club.name.replaceFirst(RegExp(r'^CLB\s+', caseSensitive: false), '')}',
+                        style: AppText.small,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
+                if (r != null) ...[
                   const SizedBox(height: 4),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.baseline,
                     textBaseline: TextBaseline.alphabetic,
                     children: [
-                      CountUpText(value: me.elo!, style: AppText.num(26, height: 32 / 26)),
+                      CountUpText(value: r.elo, style: AppText.num(26, height: 32 / 26)),
                       const SizedBox(width: 4),
                       Text('Elo', style: AppText.smallStrong.copyWith(color: AppColors.muted)),
                       const Spacer(),
-                      RallyChip(label: context.l10n.homeEloDeltaYesterday('+18'), icon: Symbols.trending_up_rounded, tone: ChipTone.limeSoft),
+                      if (d != null && d != 0 && at != null)
+                        RallyChip(
+                          label: _relativeDay(
+                            context,
+                            at,
+                            today,
+                            onToday: (_) => l.homeEloDeltaToday(signed),
+                            onYesterday: (_) => l.homeEloDeltaYesterday(signed),
+                            other: (date) => l.homeEloDeltaOn(signed, date),
+                          ),
+                          icon: d > 0 ? Symbols.trending_up_rounded : Symbols.trending_down_rounded,
+                          tone: d > 0 ? ChipTone.limeSoft : ChipTone.neutral,
+                        ),
                     ],
                   ),
-                  const SizedBox(height: 8),
-                  const SizedBox(width: double.infinity, child: RallyProgressBar(value: .79)),
-                  const SizedBox(height: 4),
-                  Text.rich(
-                    TextSpan(
-                      style: AppText.small,
-                      children: [
-                        TextSpan(text: context.l10n.homeEloToNextPrefix),
-                        TextSpan(text: '14 Elo', style: AppText.smallStrong),
-                        TextSpan(text: context.l10n.homeEloToNextSuffix('Vàng I')),
-                      ],
+                  if (r.tierProgress != null) ...[
+                    const SizedBox(height: 8),
+                    SizedBox(width: double.infinity, child: RallyProgressBar(value: r.tierProgress!)),
+                  ],
+                  if (r.toNextTier != null && r.nextTierName != null) ...[
+                    const SizedBox(height: 4),
+                    Text.rich(
+                      TextSpan(
+                        style: AppText.small,
+                        children: [
+                          TextSpan(text: l.homeEloToNextPrefix),
+                          TextSpan(text: '${r.toNextTier} Elo', style: AppText.smallStrong),
+                          TextSpan(text: l.homeEloToNextSuffix(r.nextTierName!)),
+                        ],
+                      ),
                     ),
-                  ),
+                  ],
                 ],
-              ),
+              ],
             ),
-          ],
-        ),
-      );
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 /// No upcoming registered session → "Tìm kèo" / "Tạo buổi".
@@ -316,13 +382,16 @@ TextStyle _money(double size, {Color color = AppColors.text, double? height}) =>
     AppText.num(size, color: color, height: height ?? 24 / size).copyWith(letterSpacing: -.03 * size);
 
 class _QuickActions extends StatelessWidget {
-  const _QuickActions({required this.topupRoute});
+  const _QuickActions({required this.topupRoute, required this.scoreRoute});
   final String topupRoute;
+
+  /// Null = nothing to score yet (no upcoming session).
+  final String? scoreRoute;
   @override
   Widget build(BuildContext context) {
-    final items = <(IconData, String, Color, Color, String)>[
+    final items = <(IconData, String, Color, Color, String?)>[
       (Symbols.add_circle_rounded, context.l10n.homeQuickCreateSession, AppColors.ink900, AppColors.lime400, '/new/session'),
-      (Symbols.scoreboard_rounded, context.l10n.homeQuickScore, AppColors.lime100, AppColors.limeText, '/matches/tonight-1/live'),
+      (Symbols.scoreboard_rounded, context.l10n.homeQuickScore, AppColors.lime100, AppColors.limeText, scoreRoute),
       (Symbols.map_rounded, context.l10n.homeQuickFindCourt, AppColors.court100, AppColors.court600, '/explore'),
       (Symbols.payments_rounded, context.l10n.homeQuickTopUpFund, AppColors.gold100, AppColors.goldText, topupRoute),
     ];
@@ -340,7 +409,16 @@ class _QuickActions extends StatelessWidget {
                   delay: AppMotion.stagger * i,
                   child: PressScale(
                     scale: .95,
-                    onTap: () => items[i].$5 == '/explore' || items[i].$5 == '/clubs' ? context.go(items[i].$5) : context.push(items[i].$5),
+                    onTap: () {
+                      final route = items[i].$5;
+                      if (route == null) {
+                        showRallyToast(context, context.l10n.homeScoreNoSession, icon: Symbols.scoreboard_rounded);
+                      } else if (route == '/explore' || route == '/clubs') {
+                        context.go(route);
+                      } else {
+                        context.push(route);
+                      }
+                    },
                     child: RallyCard(
                       padding: const EdgeInsets.all(12),
                       child: Column(
@@ -404,56 +482,80 @@ class _FormStat extends StatelessWidget {
       );
 }
 
+/// "Phong độ tháng": GET /me/stats?period=month and the 30-day Elo line (GET /me/rating-events).
 class _FormCard extends StatelessWidget {
-  const _FormCard();
+  const _FormCard({required this.stats, required this.trend, required this.month, required this.leaderboardRoute});
+  final PlayerStats stats;
+  final EloTrend? trend;
+  final int month;
+  final String? leaderboardRoute;
   @override
-  Widget build(BuildContext context) => RallyCard(
-        child: Column(
-          children: [
-            SectionHeader(
-                title: context.l10n.homeFormMonth(11), icon: Symbols.insights_rounded, linkLabel: context.l10n.homeLeaderboardShort, onLink: () => context.go('/clubs/smashers-q7/leaderboard')),
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final trend = this.trend;
+    final route = leaderboardRoute;
+    return RallyCard(
+      key: const Key('home_form_card'),
+      child: Column(
+        children: [
+          SectionHeader(
+            title: l.homeFormMonth(month),
+            icon: Symbols.insights_rounded,
+            linkLabel: route == null ? null : l.homeLeaderboardShort,
+            onLink: route == null ? null : () => context.go(route),
+          ),
+          if (stats.isEmpty)
+            // UC-02-01 A2
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Text(l.homeFormEmpty, key: const Key('home_form_empty'), style: AppText.small, textAlign: TextAlign.center),
+            )
+          else
             Row(
               children: [
                 Expanded(
-                  child: _FormStat(value: 69, label: context.l10n.homeWinRate, color: AppColors.court600, format: (v) => '${v.round()}%'),
+                  child: _FormStat(value: stats.winPct, label: l.homeWinRate, color: AppColors.court600, format: (v) => '${v.round()}%'),
                 ),
                 const SizedBox(width: 8),
-                Expanded(child: _FormStat(value: 4, label: context.l10n.homeWinStreak, fire: true)),
+                Expanded(child: _FormStat(value: stats.winStreak, label: l.homeWinStreak, fire: stats.winStreak > 0)),
                 const SizedBox(width: 8),
-                Expanded(child: _FormStat(value: 16, label: context.l10n.homeMatches)),
+                Expanded(child: _FormStat(value: stats.matches, label: l.homeMatches)),
               ],
             ),
+          if (trend != null && trend.series.length > 1) ...[
             const SizedBox(height: 12),
-            const EloSparkline(),
+            EloSparkline(series: trend.series),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  '20/10 · 1.338',
+                  '${fmtDate(trend.start)} · ${fmtElo(trend.from)}',
                   style: AppText.small.copyWith(fontSize: 10.5, fontWeight: FontWeight.w600, height: 1.5),
                 ),
                 Text(
-                  context.l10n.homeTodayElo('1.420'),
+                  l.homeTodayElo(fmtElo(trend.to)),
                   style: AppText.small.copyWith(fontSize: 10.5, fontWeight: FontWeight.w600, height: 1.5),
                 ),
               ],
             ),
           ],
-        ),
-      );
+        ],
+      ),
+    );
+  }
 }
 
 class _MyClubs extends StatelessWidget {
   const _MyClubs({required this.clubs});
-  final List<ClubSummary> clubs;
+  final List<MyClub> clubs;
 
-  Widget _clubCard(BuildContext context, ClubSummary c) => SizedBox(
+  Widget _clubCard(BuildContext context, MyClub c) => SizedBox(
         width: 264,
         child: RallyTilt(
           maxDeg: 6,
           borderRadius: AppRadius.card,
           child: RallyCard(
-            onTap: () => c.primary ? context.go('/clubs/${c.id}') : showRallyToast(context, context.l10n.homeSwitchClubSoon(c.name)),
+            onTap: () => context.go('/clubs/${c.id}'),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -465,11 +567,12 @@ class _MyClubs extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(c.name, style: AppText.h3, maxLines: 1, overflow: TextOverflow.ellipsis),
-                          Text(context.l10n.homeChairman(c.chairman), style: AppText.small),
+                          // The chairman's name only comes with the preview data; the API gives my own role.
+                          Text(c.chairman == null ? c.roleLabel : context.l10n.homeChairman(c.chairman!), style: AppText.small, maxLines: 1, overflow: TextOverflow.ellipsis),
                         ],
                       ),
                     ),
-                    c.primary ? RallyChip(label: context.l10n.homePrimaryClub, tone: ChipTone.court) : RallyChip(label: context.l10n.homeWeekend),
+                    if (c.isPrimary) RallyChip(label: context.l10n.homePrimaryClub, tone: ChipTone.court),
                   ],
                 ),
                 const SizedBox(height: 12),
@@ -483,11 +586,15 @@ class _MyClubs extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(context.l10n.homeFund, style: AppText.small.copyWith(fontSize: 11, fontWeight: FontWeight.w600, height: 1.5)),
-                            Text(
-                              fmtMoney(c.fund),
-                              style: _money(15, color: c.primary ? AppColors.court600 : AppColors.text, height: 1.5),
-                            ),
+                            // GET /me/clubs carries no fund balance: show the home venue instead.
+                            Text(c.fund == null ? context.l10n.homeVenue : context.l10n.homeFund, style: AppText.small.copyWith(fontSize: 11, fontWeight: FontWeight.w600, height: 1.5)),
+                            if (c.fund != null)
+                              Text(
+                                fmtMoney(c.fund!),
+                                style: _money(15, color: c.isPrimary ? AppColors.court600 : AppColors.text, height: 1.5),
+                              )
+                            else
+                              Text(c.venue.isEmpty ? '—' : c.venue, style: AppText.label.copyWith(height: 1.5), maxLines: 1, overflow: TextOverflow.ellipsis),
                           ],
                         ),
                       ),
@@ -495,7 +602,7 @@ class _MyClubs extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
                           Text(context.l10n.homeSchedule, style: AppText.small.copyWith(fontSize: 11, fontWeight: FontWeight.w600, height: 1.5)),
-                          Text(c.schedule, style: AppText.label.copyWith(height: 1.5)),
+                          Text(scheduleText(c.days).$1, style: AppText.label.copyWith(height: 1.5)),
                         ],
                       ),
                     ],
@@ -506,7 +613,7 @@ class _MyClubs extends StatelessWidget {
                   children: [
                     const Icon(Symbols.person_rounded, size: 18, color: AppColors.muted),
                     const SizedBox(width: 4),
-                    Text(context.l10n.homeMemberCount(c.members), style: AppText.small),
+                    Text(context.l10n.homeMemberCount(c.memberCount), style: AppText.small),
                     const Spacer(),
                     Text(context.l10n.homeEnterClub, style: AppText.smallStrong.copyWith(color: AppColors.court600)),
                   ],
@@ -519,8 +626,8 @@ class _MyClubs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Prototype shows the primary club + Hội Cầu Lông IT SG (CANON), then the "join" tile.
-    final shown = [clubs.firstWhere((c) => c.primary, orElse: () => clubs.first), clubs.firstWhere((c) => c.id == 'it-sg', orElse: () => clubs.last)];
+    // The primary club first, then one more, then the "join" tile (UC-02-01 A3: only the tile without a club).
+    final shown = [...clubs.where((c) => c.isPrimary), ...clubs.where((c) => !c.isPrimary)].take(2).toList();
     final bleed = MediaQuery.sizeOf(context).width.clamp(0, AppSpace.maxAppWidth).toDouble();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -599,32 +706,93 @@ class _DashedRRectPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
+String _eventLabel(BuildContext context, String code) {
+  final l = context.l10n;
+  return switch (code) { 'MS' => l.matchKindMs, 'WS' => l.matchKindWs, 'WD' => l.matchKindWd, 'XD' => l.matchKindXd, _ => l.matchKindMd };
+}
+
+/// My latest confirmed match (GET /me/matches?limit=1), from my side of the net.
 class _LastMatch extends StatelessWidget {
-  const _LastMatch();
+  const _LastMatch({required this.match, required this.meId, required this.today});
+  final MatchHistory match;
+  final String? meId;
+  final DateTime today;
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
+    final m = match;
     final games = AppText.small;
     final b = AppText.smallStrong.copyWith(fontFamily: AppText.num(12).fontFamily);
+    // Me first on my side.
+    final mine = [...m.mine.where((p) => p.id == meId), ...m.mine.where((p) => p.id != meId)];
+    final delta = m.delta;
+    final scores = m.myGames;
+    Widget side(List<Person> team, {required bool won, required bool left}) => Column(
+      crossAxisAlignment: left ? CrossAxisAlignment.start : CrossAxisAlignment.end,
+      children: [
+        for (final (i, p) in team.indexed)
+          if (i == 0)
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (left) ...[
+                  Container(
+                    width: 8,
+                    height: 8,
+                    decoration: const BoxDecoration(color: AppColors.court600, shape: BoxShape.circle),
+                  ),
+                  const SizedBox(width: 4),
+                ],
+                Flexible(
+                  child: Text(
+                    p.name,
+                    style: left ? AppText.label.copyWith(fontWeight: FontWeight.w800) : AppText.label.copyWith(color: AppColors.muted),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            )
+          else
+            Padding(
+              padding: EdgeInsets.only(left: left ? 12 : 0),
+              child: Text(p.name, style: AppText.small, maxLines: 1, overflow: TextOverflow.ellipsis),
+            ),
+        Padding(
+          padding: EdgeInsets.only(left: left ? 12 : 0, top: 2),
+          child: Text(won ? l.homeWin : l.homeLoss, style: AppText.micro.copyWith(color: won ? AppColors.court600 : AppColors.ink400)),
+        ),
+      ],
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SectionHeader(
-          title: context.l10n.homeLastMatch,
+          title: l.homeLastMatch,
           icon: Symbols.history_rounded,
-          trailing: Text(context.l10n.homeYesterdayAt('20:45'), style: AppText.small),
+          trailing: Text(
+            _relativeDay(context, m.playedAt, today, onToday: l.homeTodayAt, onYesterday: l.homeYesterdayAt, other: (date) => '$date · ${fmtTime(m.playedAt)}'),
+            style: AppText.small,
+          ),
         ),
         RallyCard(
-          onTap: () => context.go('/clubs/smashers-q7/leaderboard'),
+          key: const Key('home_last_match'),
+          onTap: () => context.go('/clubs/${m.clubId}/leaderboard'),
           child: Column(
             children: [
               Row(
                 children: [
-                  RallyChip(label: context.l10n.homeMensDoublesRanked, tone: ChipTone.court),
+                  RallyChip(label: l.homeMatchKind(_eventLabel(context, m.eventType), m.ranked ? l.matchSetupRated : l.matchSetupFriendly), tone: ChipTone.court),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: Text('Sân Thần Sơn', style: AppText.small, overflow: TextOverflow.ellipsis),
+                    child: Text(m.venueName ?? '', style: AppText.small, overflow: TextOverflow.ellipsis),
                   ),
-                  const RallyChip(label: '+18 Elo', icon: Symbols.arrow_upward_rounded, tone: ChipTone.lime),
+                  if (delta != null)
+                    RallyChip(
+                      label: '${fmtSigned(delta)} Elo',
+                      icon: delta >= 0 ? Symbols.arrow_upward_rounded : Symbols.arrow_downward_rounded,
+                      tone: delta >= 0 ? ChipTone.lime : ChipTone.neutral,
+                    ),
                 ],
               ),
               const SizedBox(height: 12),
@@ -633,85 +801,50 @@ class _LastMatch extends StatelessWidget {
                 decoration: BoxDecoration(color: AppColors.surfaceSoft, borderRadius: BorderRadius.circular(AppRadius.soft)),
                 child: Row(
                   children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Container(
-                                width: 8,
-                                height: 8,
-                                decoration: const BoxDecoration(color: AppColors.court600, shape: BoxShape.circle),
-                              ),
-                              const SizedBox(width: 4),
-                              Text('Tuấn Kiệt', style: AppText.label.copyWith(fontWeight: FontWeight.w800)),
-                            ],
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.only(left: 12),
-                            child: Text('Minh Quân', style: AppText.small),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.only(left: 12, top: 2),
-                            child: Text(context.l10n.homeWin, style: AppText.micro.copyWith(color: AppColors.court600)),
-                          ),
-                        ],
-                      ),
-                    ),
+                    Expanded(child: side(mine, won: m.won, left: true)),
                     const SizedBox(width: 8),
                     Text.rich(
                       TextSpan(
                         style: AppText.num(30, height: 32 / 30),
                         children: [
-                          const TextSpan(text: '2'),
+                          TextSpan(text: '${m.gamesWon}'),
                           TextSpan(
                             text: ' – ',
                             style: AppText.num(30, height: 32 / 30, color: AppColors.muted),
                           ),
-                          const TextSpan(text: '1'),
+                          TextSpan(text: '${m.gamesLost}'),
                         ],
                       ),
                     ),
                     const SizedBox(width: 8),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          Text('Văn Đức', style: AppText.label.copyWith(color: AppColors.muted)),
-                          Text('Hải Nam', style: AppText.small),
-                          Padding(
-                            padding: const EdgeInsets.only(top: 2),
-                            child: Text('THUA', style: AppText.micro.copyWith(color: AppColors.ink400)),
+                    Expanded(child: side(m.theirs, won: !m.won, left: false)),
+                  ],
+                ),
+              ),
+              if (scores.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: Row(
+                    mainAxisAlignment: scores.length == 1 ? MainAxisAlignment.center : MainAxisAlignment.spaceBetween,
+                    children: [
+                      for (final (i, g) in scores.indexed)
+                        Text.rich(
+                          TextSpan(
+                            style: games.copyWith(fontFamily: b.fontFamily),
+                            children: [
+                              TextSpan(text: 'G${i + 1} '),
+                              TextSpan(
+                                text: '${g.$1}–${g.$2}',
+                                style: b.copyWith(color: i == scores.length - 1 && m.won ? AppColors.court600 : AppColors.ink900),
+                              ),
+                            ],
                           ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 8),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    for (final (g, s, c) in const [('G1', '21–18', AppColors.ink900), ('G2', '19–21', AppColors.ink900), ('G3', '21–15', AppColors.court600)])
-                      Text.rich(
-                        TextSpan(
-                          style: games.copyWith(fontFamily: b.fontFamily),
-                          children: [
-                            TextSpan(text: '$g '),
-                            TextSpan(
-                              text: s,
-                              style: b.copyWith(color: c),
-                            ),
-                          ],
                         ),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
+              ],
             ],
           ),
         ),

@@ -16842,6 +16842,258 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Đã ở hạng cao nhất'**
   String get leaderboardTopTier;
+
+  /// No description provided for @homeEloDeltaToday.
+  ///
+  /// In vi, this message translates to:
+  /// **'{delta} hôm nay'**
+  String homeEloDeltaToday(String delta);
+
+  /// No description provided for @homeEloDeltaOn.
+  ///
+  /// In vi, this message translates to:
+  /// **'{delta} · {date}'**
+  String homeEloDeltaOn(String delta, String date);
+
+  /// No description provided for @homeProvisional.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạm · còn {count} trận'**
+  String homeProvisional(int count);
+
+  /// No description provided for @homeFormEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chơi trận xếp hạng đầu tiên để có thống kê.'**
+  String get homeFormEmpty;
+
+  /// No description provided for @homeScoreNoSession.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có buổi nào để ghi điểm'**
+  String get homeScoreNoSession;
+
+  /// No description provided for @homeVenue.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sân'**
+  String get homeVenue;
+
+  /// No description provided for @homeLoss.
+  ///
+  /// In vi, this message translates to:
+  /// **'THUA'**
+  String get homeLoss;
+
+  /// No description provided for @homeTodayAt.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hôm nay · {time}'**
+  String homeTodayAt(String time);
+
+  /// No description provided for @homeMatchKind.
+  ///
+  /// In vi, this message translates to:
+  /// **'{event} · {kind}'**
+  String homeMatchKind(String event, String kind);
+
+  /// No description provided for @matchKindMs.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đơn nam'**
+  String get matchKindMs;
+
+  /// No description provided for @matchKindWs.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đơn nữ'**
+  String get matchKindWs;
+
+  /// No description provided for @profileStatMatchesMonth.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trận T{month}'**
+  String profileStatMatchesMonth(int month);
+
+  /// No description provided for @profileMonthStatsOf.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thống kê tháng {month}'**
+  String profileMonthStatsOf(int month);
+
+  /// No description provided for @profileBestDelta.
+  ///
+  /// In vi, this message translates to:
+  /// **'cao nhất {delta} ({date})'**
+  String profileBestDelta(String delta, String date);
+
+  /// No description provided for @profilePartnerRecord.
+  ///
+  /// In vi, this message translates to:
+  /// **'thắng {wins}/{matches} trận'**
+  String profilePartnerRecord(int wins, int matches);
+
+  /// No description provided for @profileVenueSessions.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} buổi'**
+  String profileVenueSessions(int count);
+
+  /// No description provided for @profileStatsEmptyTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có thống kê'**
+  String get profileStatsEmptyTitle;
+
+  /// No description provided for @profileStatsEmptyBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chơi trận xếp hạng đầu tiên để có thống kê.'**
+  String get profileStatsEmptyBody;
+
+  /// No description provided for @profileNoClubTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn chưa vào CLB nào'**
+  String get profileNoClubTitle;
+
+  /// No description provided for @profileNoClubBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tìm CLB gần bạn hoặc quét mã QR mời.'**
+  String get profileNoClubBody;
+
+  /// No description provided for @profileFindClub.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tìm CLB'**
+  String get profileFindClub;
+
+  /// No description provided for @profileScanQr.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quét QR'**
+  String get profileScanQr;
+
+  /// No description provided for @profileProvisional.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạm · còn {count} trận'**
+  String profileProvisional(int count);
+
+  /// No description provided for @profileJoinRequestsCount.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} yêu cầu tham gia đang chờ'**
+  String profileJoinRequestsCount(int count);
+
+  /// No description provided for @profileNoJoinRequests.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có yêu cầu đang chờ'**
+  String get profileNoJoinRequests;
+
+  /// No description provided for @profilePeakElo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Elo cao nhất mùa: {elo}'**
+  String profilePeakElo(String elo);
+
+  /// No description provided for @profileEloNoChange.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa đổi'**
+  String get profileEloNoChange;
+
+  /// No description provided for @profileEloChartSemanticsFlat.
+  ///
+  /// In vi, this message translates to:
+  /// **'Biểu đồ Elo 30 ngày: {elo}'**
+  String profileEloChartSemanticsFlat(String elo);
+
+  /// No description provided for @profileNoPartner.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cần 3 trận chung'**
+  String get profileNoPartner;
+
+  /// No description provided for @profileNoVenue.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa điểm danh buổi nào'**
+  String get profileNoVenue;
+
+  /// No description provided for @playerEloHidden.
+  ///
+  /// In vi, this message translates to:
+  /// **'Elo được ẩn'**
+  String get playerEloHidden;
+
+  /// No description provided for @playerStatMatchesYear.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trận {year}'**
+  String playerStatMatchesYear(int year);
+
+  /// No description provided for @playerMatchWinOf.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thắng {score} · {event}'**
+  String playerMatchWinOf(String score, String event);
+
+  /// No description provided for @playerMatchLossOf.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thua {score} · {event}'**
+  String playerMatchLossOf(String score, String event);
+
+  /// No description provided for @playerMatchWith.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cùng {partner} vs {opponents}'**
+  String playerMatchWith(String partner, String opponents);
+
+  /// No description provided for @playerMatchVs.
+  ///
+  /// In vi, this message translates to:
+  /// **'vs {opponents}'**
+  String playerMatchVs(String opponents);
+
+  /// No description provided for @playerH2hNever.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa chạm trán'**
+  String get playerH2hNever;
+
+  /// No description provided for @playerH2hLastWon.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gần nhất {date}: bạn thắng {score}'**
+  String playerH2hLastWon(String date, String score);
+
+  /// No description provided for @playerH2hLastLost.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gần nhất {date}: bạn thua {score}'**
+  String playerH2hLastLost(String date, String score);
+
+  /// No description provided for @playerInviteNoSession.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn chưa có buổi sắp tới để mời'**
+  String get playerInviteNoSession;
+
+  /// No description provided for @playerNoMatches.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có trận nào được xác nhận'**
+  String get playerNoMatches;
+
+  /// No description provided for @playerNotFoundTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tìm thấy người chơi'**
+  String get playerNotFoundTitle;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

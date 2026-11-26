@@ -147,6 +147,7 @@ Mỗi lần chạy lại script chọn người kế tiếp chưa đăng ký (H�
 | B-2 | J5 | Sheet step-up gọi `requestFocus()` khi ô mã còn bị khoá (`_busy`) nên bàn phím không tự mở sau khi gửi mã và sau khi nhập sai. Màn chi tiết kiểm toán ghi "Mã OTP qua SMS" dù mã gửi qua email | Xin focus sau frame mở khoá ô; nhãn trung tính "Mã OTP xác thực lại". Test bổ sung trong `admin_screens_test.dart` (fail khi chưa sửa) | `ae3f9d1` |
 | B-3 | J10 | Màn nhận lời mời ghi cứng "Chủ nhiệm mời bạn đăng ký" dù API trả `inviter.role = pro_committee` | Hiện đúng vai trò người mời. 1 widget test mới | `5cef4ed` |
 | T-1 | J1 | App chưa có client F06: match-setup, match-live, sheet kết quả, BXH chạy dữ liệu prototype | `matches/data/`: `match_api.dart` (bench, pairing/suggest, ratings/preview, tạo / start / void trận, gửi lô sự kiện, lấy nhật ký, xác nhận, confirm-QR, BXH), `match_models.dart`, `live_scorer.dart` (engine cục bộ + hàng đợi bền `client_event_id`/`seq`, gửi theo lô, backoff khi mất mạng, lệch thì lấy lại nhật ký server, mất khoá thì chỉ xem). Nối 4 màn + kênh WS `match:{id}`. Sửa kèm: podium BXH dùng margin âm (assert ở debug), đo hàng "Bạn" dính khi đang layout, nhãn "Sân 3" cứng ở match-setup. 16 test mới (data layer + màn hình) | `7000356`, `9c75cc4`, `0c2431a`, `45d2645` |
+| T-2 | J0 | Trang chủ và màn Cá nhân / hồ sơ người chơi của người đã đăng nhập hiện số liệu mẫu của Tuấn Kiệt (thẻ Elo, avatar, phong độ tháng, CLB của tôi trỏ slug mẫu, trận gần nhất, ô "Ghi điểm") | **BE:** 7 endpoint F02 mới `GET /me/stats`, `/me/rating-events`, `/me/matches`, `/players/{id}`, `/players/{id}/head-to-head`, `/players/{id}/rating-events`, `/players/{id}/matches` (`services/profile/players.py`: thống kê BR-02-07, ẩn Elo BR-02-15, chặn hai chiều → 404, phân trang cursor), 8 test `tests/test_players.py`. **App:** `profile/data/player_api.dart`, `player_models.dart`, `profile_providers.dart`; Trang chủ, Cá nhân, hồ sơ người chơi đọc API (chế độ xem trước khi chưa đăng nhập vẫn là CANON). Huy hiệu mẫu ẩn khi đã đăng nhập (chưa có API huy hiệu). "Ghi điểm" mở buổi sắp tới, không có buổi thì báo. 16 widget test mới | nhánh `feat/t2-home-profile-live-data` |
 
 Không có thay đổi nào ở backend (mọi endpoint F06 cần cho J1 đã có).
 
@@ -154,12 +155,12 @@ Không có thay đổi nào ở backend (mọi endpoint F06 cần cho J1 đã c�
 | Mã | Mức | Nội dung |
 |---|---|---|
 | ~~T-1~~ | ~~Lớn~~ | **Đã đóng** (xem bảng "Đã sửa"). |
-| T-2 | Vừa | Trang chủ của người đã đăng nhập còn khối mẫu: thẻ Elo (TK · 1.420 · Ban chuyên môn), avatar "TK", "Phong độ tháng", "CLB của tôi" (thẻ trỏ tới slug mẫu → 422 khi bấm), "Trận gần nhất", ô nhanh "Ghi điểm". Màn Cá nhân / hồ sơ người chơi cũng còn mock. Cần API hồ sơ + thống kê người chơi ở app |
+| ~~T-2~~ | ~~Vừa~~ | **Đã đóng** (xem bảng "Đã sửa"). Còn lại ngoài T-2: màn Sửa hồ sơ, Cài đặt và một số màn khác vẫn đọc `meProvider` mẫu; huy hiệu (UC-02-09) và chặn / báo cáo (UC-02-07) chờ API ở P1. |
 | T-3 | Nhỏ | Màn nhận lời mời hiện mã khu vực thô `hcm_q7` thay vì "Quận 7" (app chưa có bảng tên khu vực dùng chung) |
 | T-4 | Nhỏ | Chi tiết kiểm toán của duyệt chi hiện nhãn chung "Lan Ngọc: thay đổi", đối tượng `expense_request`, trạng thái `pending/approved` dạng thô (thiếu nhãn tiếng Việt cho nhóm hành động quỹ) |
 | T-5 | Nhỏ | Sổ quỹ: dòng nạp qua webhook chỉ có tiêu đề là nội dung chuyển khoản (`SMQ7 XXXXXX`), không có "Nạp quỹ · …" như dòng seed |
 | T-7 | Nhỏ | Trung tâm thông báo hiện kicker thô theo `type` (`MATCH SCHEDULED`, `MATCH CONFIRM REQUEST`…) thay cho nhãn tiếng Việt (thấy ở J1 bước 10) |
-| T-8 | Vừa | Phần F06 ngoài J1 chưa có trên app: nhập kết quả đã đấu (UC-06-09), khiếu nại / xử lý (UC-06-05), chuyển khoá ghi điểm (`POST /matches/{id}/scorer`), link livescore, danh sách trận "Đang đấu · Sân 3" ở chi tiết buổi, nút "Lưu đội hình chờ". "Hủy trận" gọi `POST /matches/{id}/void` nhưng chưa có luồng step-up nên chưa kiểm. Hàng đợi offline lưu bằng `shared_preferences` (spec ghi SQLite); wakelock vẫn chỉ là toast. Ô nhanh "Ghi điểm" ở Trang chủ vẫn trỏ route mẫu (thuộc T-2) |
+| T-8 | Vừa | Phần F06 ngoài J1 chưa có trên app: nhập kết quả đã đấu (UC-06-09), khiếu nại / xử lý (UC-06-05), chuyển khoá ghi điểm (`POST /matches/{id}/scorer`), link livescore, danh sách trận "Đang đấu · Sân 3" ở chi tiết buổi, nút "Lưu đội hình chờ". "Hủy trận" gọi `POST /matches/{id}/void` nhưng chưa có luồng step-up nên chưa kiểm. Hàng đợi offline lưu bằng `shared_preferences` (spec ghi SQLite); wakelock vẫn chỉ là toast. Ô nhanh "Ghi điểm" ở Trang chủ giờ mở chi tiết buổi sắp tới (T-2), chưa mở thẳng màn ghi điểm |
 | T-6 | Nhỏ (a11y) | Ô mã step-up không có trong cây semantics (`Opacity 0`), trình đọc màn hình không thấy ô nhập. Số dư ở thẻ hero Quỹ CLB cũng không có nhãn semantics |
 
 ## 4. Không kiểm được ở môi trường này (NOT VERIFIABLE, không tính là lỗi)
@@ -174,3 +175,4 @@ Không có thay đổi nào ở backend (mọi endpoint F06 cần cho J1 đã c�
 - `flutter test`: 289 test, tất cả pass.
 - Sau T-1 (nhánh `feat/j1-match-scoring-api`): `flutter analyze` No issues found; `flutter test` **305 test, tất cả pass** (thêm 9 test `live_scorer_test.dart`, 7 test `match_screens_test.dart`).
 - Backend: không đổi mã nên không chạy lại `pytest` (bộ test dùng DB khác, ngoài phạm vi được phép của lần chạy này).
+- Sau T-2 (nhánh `feat/t2-home-profile-live-data`, 26/11/2026): `flutter analyze` No issues found; `flutter test` **321 test, tất cả pass**. Backend: ruff, mypy sạch; `openapi.json` chỉ thêm 7 path và 14 schema. **Chưa chạy lại walk-through J0 trên app** sau T-2.

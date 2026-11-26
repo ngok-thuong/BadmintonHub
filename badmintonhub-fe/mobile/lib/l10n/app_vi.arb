@@ -7364,5 +7364,221 @@
         "type": "String"
       }
     }
-  }
+  },
+  "homeEloDeltaToday": "{delta} hôm nay",
+  "@homeEloDeltaToday": {
+    "placeholders": {
+      "delta": {
+        "type": "String"
+      }
+    }
+  },
+  "homeEloDeltaOn": "{delta} · {date}",
+  "@homeEloDeltaOn": {
+    "placeholders": {
+      "delta": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "homeProvisional": "Tạm · còn {count} trận",
+  "@homeProvisional": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeFormEmpty": "Chơi trận xếp hạng đầu tiên để có thống kê.",
+  "homeScoreNoSession": "Chưa có buổi nào để ghi điểm",
+  "homeVenue": "Sân",
+  "homeLoss": "THUA",
+  "homeTodayAt": "Hôm nay · {time}",
+  "@homeTodayAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "homeMatchKind": "{event} · {kind}",
+  "@homeMatchKind": {
+    "placeholders": {
+      "event": {
+        "type": "String"
+      },
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "matchKindMs": "Đơn nam",
+  "matchKindWs": "Đơn nữ",
+  "profileStatMatchesMonth": "Trận T{month}",
+  "@profileStatMatchesMonth": {
+    "placeholders": {
+      "month": {
+        "type": "int"
+      }
+    }
+  },
+  "profileMonthStatsOf": "Thống kê tháng {month}",
+  "@profileMonthStatsOf": {
+    "placeholders": {
+      "month": {
+        "type": "int"
+      }
+    }
+  },
+  "profileBestDelta": "cao nhất {delta} ({date})",
+  "@profileBestDelta": {
+    "placeholders": {
+      "delta": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "profilePartnerRecord": "thắng {wins}/{matches} trận",
+  "@profilePartnerRecord": {
+    "placeholders": {
+      "wins": {
+        "type": "int"
+      },
+      "matches": {
+        "type": "int"
+      }
+    }
+  },
+  "profileVenueSessions": "{count} buổi",
+  "@profileVenueSessions": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profileStatsEmptyTitle": "Chưa có thống kê",
+  "profileStatsEmptyBody": "Chơi trận xếp hạng đầu tiên để có thống kê.",
+  "profileNoClubTitle": "Bạn chưa vào CLB nào",
+  "profileNoClubBody": "Tìm CLB gần bạn hoặc quét mã QR mời.",
+  "profileFindClub": "Tìm CLB",
+  "profileScanQr": "Quét QR",
+  "profileProvisional": "Tạm · còn {count} trận",
+  "@profileProvisional": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profileJoinRequestsCount": "{count} yêu cầu tham gia đang chờ",
+  "@profileJoinRequestsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profileNoJoinRequests": "Không có yêu cầu đang chờ",
+  "profilePeakElo": "Elo cao nhất mùa: {elo}",
+  "@profilePeakElo": {
+    "placeholders": {
+      "elo": {
+        "type": "String"
+      }
+    }
+  },
+  "profileEloNoChange": "Chưa đổi",
+  "profileEloChartSemanticsFlat": "Biểu đồ Elo 30 ngày: {elo}",
+  "@profileEloChartSemanticsFlat": {
+    "placeholders": {
+      "elo": {
+        "type": "String"
+      }
+    }
+  },
+  "profileNoPartner": "Cần 3 trận chung",
+  "profileNoVenue": "Chưa điểm danh buổi nào",
+  "playerEloHidden": "Elo được ẩn",
+  "playerStatMatchesYear": "Trận {year}",
+  "@playerStatMatchesYear": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "playerMatchWinOf": "Thắng {score} · {event}",
+  "@playerMatchWinOf": {
+    "placeholders": {
+      "score": {
+        "type": "String"
+      },
+      "event": {
+        "type": "String"
+      }
+    }
+  },
+  "playerMatchLossOf": "Thua {score} · {event}",
+  "@playerMatchLossOf": {
+    "placeholders": {
+      "score": {
+        "type": "String"
+      },
+      "event": {
+        "type": "String"
+      }
+    }
+  },
+  "playerMatchWith": "Cùng {partner} vs {opponents}",
+  "@playerMatchWith": {
+    "placeholders": {
+      "partner": {
+        "type": "String"
+      },
+      "opponents": {
+        "type": "String"
+      }
+    }
+  },
+  "playerMatchVs": "vs {opponents}",
+  "@playerMatchVs": {
+    "placeholders": {
+      "opponents": {
+        "type": "String"
+      }
+    }
+  },
+  "playerH2hNever": "Chưa chạm trán",
+  "playerH2hLastWon": "Gần nhất {date}: bạn thắng {score}",
+  "@playerH2hLastWon": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "score": {
+        "type": "String"
+      }
+    }
+  },
+  "playerH2hLastLost": "Gần nhất {date}: bạn thua {score}",
+  "@playerH2hLastLost": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "score": {
+        "type": "String"
+      }
+    }
+  },
+  "playerInviteNoSession": "Bạn chưa có buổi sắp tới để mời",
+  "playerNoMatches": "Chưa có trận nào được xác nhận",
+  "playerNotFoundTitle": "Không tìm thấy người chơi"
 }

@@ -14,6 +14,7 @@ from app.api.v1.endpoints import (
     me,
     members,
     notifications,
+    players,
     roles,
     sessions,
     venues,
@@ -42,6 +43,8 @@ api_router.include_router(fund_expense.router)
 api_router.include_router(fund_debt.router)
 # Sprint 5: matches, live scoring, Elo, leaderboard (F06)
 api_router.include_router(matches.router)
+# T-2: player stats, Elo / match history, public profiles (F02 UC-02-01/03/04)
+api_router.include_router(players.router)
 # Sprint 6: notification centre (F11)
 api_router.include_router(notifications.router)
 api_router.include_router(ws.router)

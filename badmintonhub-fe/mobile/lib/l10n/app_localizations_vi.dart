@@ -9542,4 +9542,172 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get leaderboardTopTier => 'Đã ở hạng cao nhất';
+
+  @override
+  String homeEloDeltaToday(String delta) {
+    return '$delta hôm nay';
+  }
+
+  @override
+  String homeEloDeltaOn(String delta, String date) {
+    return '$delta · $date';
+  }
+
+  @override
+  String homeProvisional(int count) {
+    return 'Tạm · còn $count trận';
+  }
+
+  @override
+  String get homeFormEmpty => 'Chơi trận xếp hạng đầu tiên để có thống kê.';
+
+  @override
+  String get homeScoreNoSession => 'Chưa có buổi nào để ghi điểm';
+
+  @override
+  String get homeVenue => 'Sân';
+
+  @override
+  String get homeLoss => 'THUA';
+
+  @override
+  String homeTodayAt(String time) {
+    return 'Hôm nay · $time';
+  }
+
+  @override
+  String homeMatchKind(String event, String kind) {
+    return '$event · $kind';
+  }
+
+  @override
+  String get matchKindMs => 'Đơn nam';
+
+  @override
+  String get matchKindWs => 'Đơn nữ';
+
+  @override
+  String profileStatMatchesMonth(int month) {
+    return 'Trận T$month';
+  }
+
+  @override
+  String profileMonthStatsOf(int month) {
+    return 'Thống kê tháng $month';
+  }
+
+  @override
+  String profileBestDelta(String delta, String date) {
+    return 'cao nhất $delta ($date)';
+  }
+
+  @override
+  String profilePartnerRecord(int wins, int matches) {
+    return 'thắng $wins/$matches trận';
+  }
+
+  @override
+  String profileVenueSessions(int count) {
+    return '$count buổi';
+  }
+
+  @override
+  String get profileStatsEmptyTitle => 'Chưa có thống kê';
+
+  @override
+  String get profileStatsEmptyBody => 'Chơi trận xếp hạng đầu tiên để có thống kê.';
+
+  @override
+  String get profileNoClubTitle => 'Bạn chưa vào CLB nào';
+
+  @override
+  String get profileNoClubBody => 'Tìm CLB gần bạn hoặc quét mã QR mời.';
+
+  @override
+  String get profileFindClub => 'Tìm CLB';
+
+  @override
+  String get profileScanQr => 'Quét QR';
+
+  @override
+  String profileProvisional(int count) {
+    return 'Tạm · còn $count trận';
+  }
+
+  @override
+  String profileJoinRequestsCount(int count) {
+    return '$count yêu cầu tham gia đang chờ';
+  }
+
+  @override
+  String get profileNoJoinRequests => 'Không có yêu cầu đang chờ';
+
+  @override
+  String profilePeakElo(String elo) {
+    return 'Elo cao nhất mùa: $elo';
+  }
+
+  @override
+  String get profileEloNoChange => 'Chưa đổi';
+
+  @override
+  String profileEloChartSemanticsFlat(String elo) {
+    return 'Biểu đồ Elo 30 ngày: $elo';
+  }
+
+  @override
+  String get profileNoPartner => 'Cần 3 trận chung';
+
+  @override
+  String get profileNoVenue => 'Chưa điểm danh buổi nào';
+
+  @override
+  String get playerEloHidden => 'Elo được ẩn';
+
+  @override
+  String playerStatMatchesYear(int year) {
+    return 'Trận $year';
+  }
+
+  @override
+  String playerMatchWinOf(String score, String event) {
+    return 'Thắng $score · $event';
+  }
+
+  @override
+  String playerMatchLossOf(String score, String event) {
+    return 'Thua $score · $event';
+  }
+
+  @override
+  String playerMatchWith(String partner, String opponents) {
+    return 'Cùng $partner vs $opponents';
+  }
+
+  @override
+  String playerMatchVs(String opponents) {
+    return 'vs $opponents';
+  }
+
+  @override
+  String get playerH2hNever => 'Chưa chạm trán';
+
+  @override
+  String playerH2hLastWon(String date, String score) {
+    return 'Gần nhất $date: bạn thắng $score';
+  }
+
+  @override
+  String playerH2hLastLost(String date, String score) {
+    return 'Gần nhất $date: bạn thua $score';
+  }
+
+  @override
+  String get playerInviteNoSession => 'Bạn chưa có buổi sắp tới để mời';
+
+  @override
+  String get playerNoMatches => 'Chưa có trận nào được xác nhận';
+
+  @override
+  String get playerNotFoundTitle => 'Không tìm thấy người chơi';
 }
