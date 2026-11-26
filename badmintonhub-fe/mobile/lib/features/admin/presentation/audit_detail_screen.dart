@@ -587,14 +587,6 @@ class _AuditDetailScreenState extends ConsumerState<AuditDetailScreen> {
 
   static String _short(String? h) => h == null || h.length < 10 ? (h ?? '—') : '${h.substring(0, 4)}…${h.substring(h.length - 4)}';
 
-  String _targetLabel(String? type) => switch (type) {
-    'club_member' => context.l10n.commonMembers,
-    'club' => context.l10n.auditTargetClub,
-    'invite' => context.l10n.auditActionInvite,
-    'join_request' => context.l10n.auditActionRequestApprove,
-    _ => type ?? '—',
-  };
-
   Widget _summaryLive(AuditDetail d) {
     final e = d.entry;
     final l = context.l10n;
@@ -634,7 +626,7 @@ class _AuditDetailScreenState extends ConsumerState<AuditDetailScreen> {
                 decoration: const BoxDecoration(color: AppColors.court100, shape: BoxShape.circle),
                 child: const Icon(Symbols.arrow_forward_rounded, size: 18, color: AppColors.court600),
               ),
-              Expanded(child: _person('#', 3, _targetLabel(e.targetType), l.auditTarget)),
+              Expanded(child: _person('#', 3, auditTargetLabel(l, e.targetType), l.auditTarget)),
             ],
           ),
         ],
@@ -706,10 +698,10 @@ class _AuditDetailScreenState extends ConsumerState<AuditDetailScreen> {
                   children: [
                     for (final k in keys)
                       if ('${before[k]}' == '${after[k]}')
-                        code('', '$k: ${auditValue(l, k, after[k])}', AppColors.ink50, AppColors.muted)
+                        code('', '${auditFieldLabel(l, k)}: ${auditValue(l, k, after[k])}', AppColors.ink50, AppColors.muted)
                       else ...[
-                        if (before.containsKey(k)) code('−', '$k: ${auditValue(l, k, before[k])}', AppColors.coral100, const Color(0xFFB42318)),
-                        if (after.containsKey(k)) code('+', '$k: ${auditValue(l, k, after[k])}', AppColors.lime100, const Color(0xFF3F5600)),
+                        if (before.containsKey(k)) code('−', '${auditFieldLabel(l, k)}: ${auditValue(l, k, before[k])}', AppColors.coral100, const Color(0xFFB42318)),
+                        if (after.containsKey(k)) code('+', '${auditFieldLabel(l, k)}: ${auditValue(l, k, after[k])}', AppColors.lime100, const Color(0xFF3F5600)),
                       ],
                   ],
                 ),

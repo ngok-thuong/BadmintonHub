@@ -17094,6 +17094,618 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Không tìm thấy người chơi'**
   String get playerNotFoundTitle;
+
+  /// No description provided for @clubComingSoonChip.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sắp ra mắt'**
+  String get clubComingSoonChip;
+
+  /// No description provided for @feedComingSoonTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bảng tin CLB sắp ra mắt'**
+  String get feedComingSoonTitle;
+
+  /// No description provided for @feedComingSoonBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng bài, bình luận và thả cảm xúc trong CLB sẽ có ở bản cập nhật tới. Lịch chơi, quỹ, xếp hạng và thành viên đã dùng được ngay.'**
+  String get feedComingSoonBody;
+
+  /// No description provided for @feedComingSoonCta.
+  ///
+  /// In vi, this message translates to:
+  /// **'Về tổng quan CLB'**
+  String get feedComingSoonCta;
+
+  /// No description provided for @postComingSoonTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bài viết chưa mở'**
+  String get postComingSoonTitle;
+
+  /// No description provided for @postComingSoonBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bài viết và bình luận sẽ có khi Bảng tin CLB ra mắt ở bản cập nhật tới.'**
+  String get postComingSoonBody;
+
+  /// No description provided for @clubOverviewPinnedComingSoon.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thông báo ghim của CLB sẽ hiện ở đây khi Bảng tin ra mắt.'**
+  String get clubOverviewPinnedComingSoon;
+
+  /// No description provided for @clubDiscoverComingSoonTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tìm CLB quanh bạn sắp ra mắt'**
+  String get clubDiscoverComingSoonTitle;
+
+  /// No description provided for @clubDiscoverComingSoonBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Danh sách CLB theo khu vực và trình độ đang được hoàn thiện. Bạn vẫn vào được CLB bằng mã mời 6 ký tự ở trên, hoặc tự lập CLB mới.'**
+  String get clubDiscoverComingSoonBody;
+
+  /// No description provided for @paywallComingSoonTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'CLB Pro sắp ra mắt'**
+  String get paywallComingSoonTitle;
+
+  /// No description provided for @paywallComingSoonBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thanh toán gói Pro chưa mở trong bản này. CLB vẫn dùng gói Miễn phí và bạn không bị trừ tiền.'**
+  String get paywallComingSoonBody;
+
+  /// No description provided for @paywallComingSoonLimit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gói Miễn phí: {count}/{limit} thành viên'**
+  String paywallComingSoonLimit(int count, int limit);
+
+  /// No description provided for @paywallComingSoonCta.
+  ///
+  /// In vi, this message translates to:
+  /// **'Về CLB'**
+  String get paywallComingSoonCta;
+
+  /// No description provided for @clubOverviewNextSession.
+  ///
+  /// In vi, this message translates to:
+  /// **'Buổi sắp tới'**
+  String get clubOverviewNextSession;
+
+  /// No description provided for @clubOverviewNoUpcoming.
+  ///
+  /// In vi, this message translates to:
+  /// **'CLB chưa có buổi nào trong 2 tuần tới'**
+  String get clubOverviewNoUpcoming;
+
+  /// No description provided for @clubOverviewTopElo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Top Elo CLB'**
+  String get clubOverviewTopElo;
+
+  /// No description provided for @clubOverviewTopEloLink.
+  ///
+  /// In vi, this message translates to:
+  /// **'BXH'**
+  String get clubOverviewTopEloLink;
+
+  /// No description provided for @clubOverviewTopEloEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có trận xếp hạng nào trong tháng này'**
+  String get clubOverviewTopEloEmpty;
+
+  /// No description provided for @clubOverviewYourRankName.
+  ///
+  /// In vi, this message translates to:
+  /// **' · {name} '**
+  String clubOverviewYourRankName(String name);
+
+  /// No description provided for @auditActionExpenseApprove.
+  ///
+  /// In vi, this message translates to:
+  /// **'Duyệt chi'**
+  String get auditActionExpenseApprove;
+
+  /// No description provided for @auditActionExpenseReject.
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ chối khoản chi'**
+  String get auditActionExpenseReject;
+
+  /// No description provided for @auditActionExpensePay.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chi quỹ'**
+  String get auditActionExpensePay;
+
+  /// No description provided for @auditActionExpenseCancel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hủy khoản chi'**
+  String get auditActionExpenseCancel;
+
+  /// No description provided for @auditActionChargeCreate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo khoản thu'**
+  String get auditActionChargeCreate;
+
+  /// No description provided for @auditActionChargeWaive.
+  ///
+  /// In vi, this message translates to:
+  /// **'Miễn khoản thu'**
+  String get auditActionChargeWaive;
+
+  /// No description provided for @auditActionGraceGrant.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gia hạn nợ'**
+  String get auditActionGraceGrant;
+
+  /// No description provided for @auditActionGraceCancel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hủy gia hạn nợ'**
+  String get auditActionGraceCancel;
+
+  /// No description provided for @auditActionGraceExpire.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hết hạn gia hạn nợ'**
+  String get auditActionGraceExpire;
+
+  /// No description provided for @auditActionRefund.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoàn tiền'**
+  String get auditActionRefund;
+
+  /// No description provided for @auditActionEntryReverse.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đảo bút toán'**
+  String get auditActionEntryReverse;
+
+  /// No description provided for @auditActionOpeningBalance.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số dư đầu kỳ'**
+  String get auditActionOpeningBalance;
+
+  /// No description provided for @auditActionFundAccount.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đổi tài khoản quỹ'**
+  String get auditActionFundAccount;
+
+  /// No description provided for @auditActionFundPolicy.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đổi quy định quỹ'**
+  String get auditActionFundPolicy;
+
+  /// No description provided for @auditActionPaymentConfirm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xác nhận khoản nạp'**
+  String get auditActionPaymentConfirm;
+
+  /// No description provided for @auditActionPaymentReceipt.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi nhận khoản nạp'**
+  String get auditActionPaymentReceipt;
+
+  /// No description provided for @auditActionPaymentIgnore.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ qua giao dịch'**
+  String get auditActionPaymentIgnore;
+
+  /// No description provided for @auditActionSessionCreate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo buổi chơi'**
+  String get auditActionSessionCreate;
+
+  /// No description provided for @auditActionSessionUpdate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa buổi chơi'**
+  String get auditActionSessionUpdate;
+
+  /// No description provided for @auditActionSessionCancel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hủy buổi chơi'**
+  String get auditActionSessionCancel;
+
+  /// No description provided for @auditActionSessionExpenses.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cập nhật chi phí buổi'**
+  String get auditActionSessionExpenses;
+
+  /// No description provided for @auditActionSessionSettle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chốt chi phí buổi'**
+  String get auditActionSessionSettle;
+
+  /// No description provided for @auditActionRosterAdd.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm vào buổi'**
+  String get auditActionRosterAdd;
+
+  /// No description provided for @auditActionRosterRemove.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gỡ khỏi buổi'**
+  String get auditActionRosterRemove;
+
+  /// No description provided for @auditActionRosterMark.
+  ///
+  /// In vi, this message translates to:
+  /// **'Điểm danh'**
+  String get auditActionRosterMark;
+
+  /// No description provided for @auditActionGuestApprove.
+  ///
+  /// In vi, this message translates to:
+  /// **'Duyệt khách'**
+  String get auditActionGuestApprove;
+
+  /// No description provided for @auditActionGuestReject.
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ chối khách'**
+  String get auditActionGuestReject;
+
+  /// No description provided for @auditActionMatchVoid.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hủy trận'**
+  String get auditActionMatchVoid;
+
+  /// No description provided for @auditActionMatchResolve.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xử lý khiếu nại trận'**
+  String get auditActionMatchResolve;
+
+  /// No description provided for @auditActionMatchAutoConfirm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tự xác nhận trận'**
+  String get auditActionMatchAutoConfirm;
+
+  /// No description provided for @auditActionRatingAdjust.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉnh Elo'**
+  String get auditActionRatingAdjust;
+
+  /// No description provided for @auditActionInviteCreate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo mã mời'**
+  String get auditActionInviteCreate;
+
+  /// No description provided for @auditActionInviteRegenerate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đổi mã mời'**
+  String get auditActionInviteRegenerate;
+
+  /// No description provided for @auditActionInviteSettings.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đổi cài đặt mã mời'**
+  String get auditActionInviteSettings;
+
+  /// No description provided for @auditActionInviteRevoke.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thu hồi mã mời'**
+  String get auditActionInviteRevoke;
+
+  /// No description provided for @auditTargetExpense.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khoản chi'**
+  String get auditTargetExpense;
+
+  /// No description provided for @auditTargetFund.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quỹ CLB'**
+  String get auditTargetFund;
+
+  /// No description provided for @auditTargetCharge.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khoản thu'**
+  String get auditTargetCharge;
+
+  /// No description provided for @auditTargetGrace.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kỳ gia hạn nợ'**
+  String get auditTargetGrace;
+
+  /// No description provided for @auditTargetEntry.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bút toán'**
+  String get auditTargetEntry;
+
+  /// No description provided for @auditTargetBankTxn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giao dịch ngân hàng'**
+  String get auditTargetBankTxn;
+
+  /// No description provided for @auditTargetSession.
+  ///
+  /// In vi, this message translates to:
+  /// **'Buổi chơi'**
+  String get auditTargetSession;
+
+  /// No description provided for @auditTargetRegistration.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng ký buổi'**
+  String get auditTargetRegistration;
+
+  /// No description provided for @auditTargetMatch.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trận đấu'**
+  String get auditTargetMatch;
+
+  /// No description provided for @auditTargetPlayer.
+  ///
+  /// In vi, this message translates to:
+  /// **'Người chơi'**
+  String get auditTargetPlayer;
+
+  /// No description provided for @auditTargetJoinRequest.
+  ///
+  /// In vi, this message translates to:
+  /// **'Yêu cầu vào CLB'**
+  String get auditTargetJoinRequest;
+
+  /// No description provided for @auditTargetInvitation.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lời mời vào CLB'**
+  String get auditTargetInvitation;
+
+  /// No description provided for @auditStatusDraft.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nháp'**
+  String get auditStatusDraft;
+
+  /// No description provided for @auditStatusPending.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chờ duyệt'**
+  String get auditStatusPending;
+
+  /// No description provided for @auditStatusApproved.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã duyệt'**
+  String get auditStatusApproved;
+
+  /// No description provided for @auditStatusRejected.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã từ chối'**
+  String get auditStatusRejected;
+
+  /// No description provided for @auditStatusPaid.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã chi'**
+  String get auditStatusPaid;
+
+  /// No description provided for @auditStatusCancelled.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã hủy'**
+  String get auditStatusCancelled;
+
+  /// No description provided for @auditStatusActive.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang hoạt động'**
+  String get auditStatusActive;
+
+  /// No description provided for @auditStatusLeft.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã rời CLB'**
+  String get auditStatusLeft;
+
+  /// No description provided for @auditStatusRemoved.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã mời khỏi CLB'**
+  String get auditStatusRemoved;
+
+  /// No description provided for @auditStatusBanned.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bị chặn'**
+  String get auditStatusBanned;
+
+  /// No description provided for @auditStatusOpen.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang mở'**
+  String get auditStatusOpen;
+
+  /// No description provided for @auditStatusFinished.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã kết thúc'**
+  String get auditStatusFinished;
+
+  /// No description provided for @auditStatusSettled.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã tất toán'**
+  String get auditStatusSettled;
+
+  /// No description provided for @auditStatusConfirmed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã xác nhận'**
+  String get auditStatusConfirmed;
+
+  /// No description provided for @auditStatusVoid.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã hủy trận'**
+  String get auditStatusVoid;
+
+  /// No description provided for @auditStatusUnmatched.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa khớp'**
+  String get auditStatusUnmatched;
+
+  /// No description provided for @auditStatusIgnored.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã bỏ qua'**
+  String get auditStatusIgnored;
+
+  /// No description provided for @auditStatusManual.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khớp thủ công'**
+  String get auditStatusManual;
+
+  /// No description provided for @auditStatusExpired.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hết hạn'**
+  String get auditStatusExpired;
+
+  /// No description provided for @auditStatusWaived.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã miễn'**
+  String get auditStatusWaived;
+
+  /// No description provided for @auditFieldStatus.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trạng thái'**
+  String get auditFieldStatus;
+
+  /// No description provided for @auditFieldAmount.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số tiền'**
+  String get auditFieldAmount;
+
+  /// No description provided for @auditFieldApprovals.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lượt đã duyệt'**
+  String get auditFieldApprovals;
+
+  /// No description provided for @auditFieldStep.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bước duyệt'**
+  String get auditFieldStep;
+
+  /// No description provided for @auditFieldRole.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vai trò'**
+  String get auditFieldRole;
+
+  /// No description provided for @auditFieldApprovalLimit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hạn mức duyệt'**
+  String get auditFieldApprovalLimit;
+
+  /// No description provided for @auditFieldNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi chú'**
+  String get auditFieldNote;
+
+  /// No description provided for @auditFieldTotal.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tổng chi phí'**
+  String get auditFieldTotal;
+
+  /// No description provided for @auditFieldPerHead.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mỗi người'**
+  String get auditFieldPerHead;
+
+  /// No description provided for @auditFieldRejectReason.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lý do từ chối'**
+  String get auditFieldRejectReason;
+
+  /// No description provided for @auditFieldCode.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã'**
+  String get auditFieldCode;
+
+  /// No description provided for @auditFieldTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiêu đề'**
+  String get auditFieldTitle;
+
+  /// No description provided for @auditFieldRating.
+  ///
+  /// In vi, this message translates to:
+  /// **'Elo'**
+  String get auditFieldRating;
+
+  /// No description provided for @auditFieldDelta.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thay đổi Elo'**
+  String get auditFieldDelta;
+
+  /// No description provided for @auditFieldStanding.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tình trạng'**
+  String get auditFieldStanding;
+
+  /// No description provided for @memberAccessNoDebtLive.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có khoản nợ quỹ quá hạn'**
+  String get memberAccessNoDebtLive;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
