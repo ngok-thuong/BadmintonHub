@@ -8,6 +8,8 @@ tests:
     input_series:
       - series: 'up{job="badmintonhub-api",instance="api-1"}'
         values: '1x60'
+      - series: 'probe_success{job="badmintonhub-api-ready",instance="http://api:8000/health/ready"}'
+        values: '1x60'
       - series: 'bh_http_requests_total{method="GET",route="/me/notifications",status="200"}'
         values: '0+300x60'
       - series: 'bh_http_request_duration_seconds_bucket{method="GET",route="/me/notifications",le="0.1"}'
@@ -29,6 +31,9 @@ tests:
         exp_alerts: []
       - eval_time: 25m
         alertname: BhApiInstanceDown
+        exp_alerts: []
+      - eval_time: 25m
+        alertname: BhApiNotReady
         exp_alerts: []
       - eval_time: 25m
         alertname: BhWsConnectionsDropped
@@ -59,6 +64,26 @@ tests:
             exp_annotations:
               summary: "API instance api-1 is not scrapeable"
               description: "GET /metrics on api-1 has failed for 2 minutes (process down, wrong METRICS_TOKEN or network)."
+
+  - name: database down, readiness fails
+    interval: 30s
+    input_series:
+      - series: 'probe_success{job="badmintonhub-api-ready",instance="http://api:8000/health/ready"}'
+        values: '1x4 0x20'
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: BhApiNotReady
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: BhApiNotReady
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              job: badmintonhub-api-ready
+              instance: http://api:8000/health/ready
+            exp_annotations:
+              summary: "API instance http://api:8000/health/ready is not ready"
+              description: "GET /health/ready has failed for 2 minutes: Postgres or Redis is unreachable from the API (see the readiness_check_failed log lines)."
 
   - name: 20 % of requests fail with 500
     interval: 30s

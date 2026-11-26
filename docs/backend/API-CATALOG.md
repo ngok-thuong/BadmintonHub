@@ -119,7 +119,7 @@
 | F08 | `GET` | `/clubs/{club_id}/finance-policy` | `fund.view` | Xem quy chế quỹ |  |
 | F08 | `PUT` | `/clubs/{club_id}/finance-policy` | `fund.policy.update` + step-up | Sửa quy chế quỹ | `VALIDATION_ERROR` |
 | F08 | `GET` | `/clubs/{club_id}/fund` | `fund.view` | Số dư, khả dụng, tạm giữ, thời điểm đối soát | `FUND_BANK_NOT_LINKED`, `PERMISSION_DENIED` |
-| F08 | `PUT` | `/clubs/{club_id}/fund/bank-account` | `fund.account.update` + step-up | Liên kết TK ngân hàng của CLB, bật webhook (trả secret 1 lần) | `BANK_NOT_SUPPORTED`, `BANK_ACCOUNT_IN_USE` |
+| F08 | `PUT` | `/clubs/{club_id}/fund/bank-account` | `fund.account.update` + step-up | Liên kết TK ngân hàng của CLB, bật webhook (trả secret 1 lần). `rotate_webhook_secret: true` cấp secret mới cho cùng nhà cung cấp, secret cũ còn nhận 24 giờ (BR-08-14) | `BANK_NOT_SUPPORTED`, `BANK_ACCOUNT_IN_USE` |
 | F04 | `GET` | `/clubs/{club_id}/members/{member_id}/access` | `roles.assign` | Vai trò, scope, ghi đè, `lock_reason`, `version`, phần nợ | `PERMISSION_DENIED` |
 | F04 | `PUT` | `/clubs/{club_id}/members/{member_id}/access` | `roles.assign` / `roles.scope.update` / `roles.override` | Body `{role, scope, overrides[], reason}`. Header `If-Match`, `X-Step-Up-Token` | `MEMBER_HAS_DEBT`, `ROLE_REQUIRES_TRANSFER`, `SELF_PRIVILEGE_CHANGE`, `LIMIT_ABOVE_THRESHOLD`, `OVERRIDE_NOT_ALLOWED`, `VERSION_CONFLICT`, `STEP_UP_REQUIRED` |
 | F08 | `POST` | `/clubs/{club_id}/members/{member_id}/grace-periods` | `fund.grace.grant` + step-up | Cấp ân hạn | `GRACE_ALREADY_ACTIVE`, `GRACE_NOT_ELIGIBLE`, `GRACE_COMMIT_REQUIRED`, `GUARANTOR_MUST_BE_CHAIRMAN` |

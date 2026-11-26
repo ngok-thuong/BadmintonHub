@@ -4,7 +4,7 @@
 |---|---|
 | `prometheus/alerts.yml` | Recording rule và alert rule (sức khoẻ, tỉ lệ lỗi, độ trễ p95, WebSocket) |
 | `prometheus/alerts.test.yml` | Unit test của rule (`promtool test rules`) |
-| `prometheus/scrape.example.yml` | Cấu hình scrape mẫu (job phải tên `badmintonhub-api`) |
+| `prometheus/scrape.example.yml` | Cấu hình scrape mẫu (job phải tên `badmintonhub-api`; job `badmintonhub-api-ready` probe `/health/ready` qua blackbox exporter) |
 | `grafana/badmintonhub-api.json` | Dashboard Grafana "BadmintonHub API" (import, chọn datasource Prometheus) |
 
 ## Metrics API xuất ra (`GET /metrics`, `app/core/metrics.py`)
@@ -29,6 +29,7 @@
 | | `BhApiNoInstances` | job không còn target trong 5 phút | critical |
 | | `BhApiRestarted` | khởi động lại hơn 2 lần trong 15 phút | warning |
 | | `BhApiNoTraffic` | không có request nào trong 15 phút | warning |
+| | `BhApiNotReady` | `GET /health/ready` thất bại (Postgres hoặc Redis không trả lời trong 2 giây) suốt 2 phút | critical |
 | Lỗi | `BhHighErrorRate` | 5xx trên 2 % trong 5 phút (có ít nhất 0,2 RPS) | warning |
 | | `BhVeryHighErrorRate` | 5xx trên 10 % trong 2 phút | critical |
 | | `BhRouteErrors` | một route có 5xx trên 5 % trong 10 phút | warning |
@@ -43,7 +44,7 @@
 | | `BhWsConnectionsDropped` | tổng kết nối giảm quá nửa trong 5 phút (khi trước đó trên 20) | warning |
 | | `BhWsNoConnections` | có lưu lượng HTTP nhưng 0 kết nối WebSocket trong 15 phút | warning |
 
-Ngưỡng là điểm khởi đầu. Ngưỡng 2 000 kết nối WebSocket là ước lượng, chưa có soak test (xem `docs/backend/LOADTEST.md`). `/health` chỉ là liveness (không kiểm tra DB/Redis) nên sức khoẻ được suy ra từ `up`, tỉ lệ 5xx và độ trễ. Chưa cấu hình Alertmanager (nơi nhận cảnh báo) vì chưa có môi trường staging.
+Ngưỡng là điểm khởi đầu. Ngưỡng 2 000 kết nối WebSocket là ước lượng, chưa có soak test (xem `docs/backend/LOADTEST.md`). `/health` chỉ là liveness (không kiểm tra DB/Redis, dùng cho liveness probe: khởi động lại không chữa được DB sập). `/health/ready` là readiness: `SELECT 1` tới Postgres và `PING` tới Redis, trả 503 khi một trong hai lỗi; dùng cho readiness probe của load balancer/orchestrator và cho `BhApiNotReady` qua blackbox exporter (module `http_2xx`, job `badmintonhub-api-ready` trong `scrape.example.yml`). Cả hai không trả tên môi trường ở staging/production. Chưa cấu hình Alertmanager (nơi nhận cảnh báo) vì chưa có môi trường staging.
 
 ## Kiểm tra
 

@@ -86,6 +86,9 @@ class BankAccountIn(BaseModel):
     transfer_prefix: str | None = Field(default=None, pattern=r"^[A-Z0-9]{2,6}$")
     # Reconciliation service (Casso, SePay, …). None = manual confirmation only (F08 Q-02).
     webhook_provider: str | None = Field(default=None, pattern=r"^[a-z0-9_]{2,24}$")
+    # BR-08-14: issue a new webhook secret for the same provider; the old one keeps
+    # working for 24 hours so the provider can be reconfigured without lost transfers.
+    rotate_webhook_secret: bool = False
 
 
 class BankAccountOut(BaseModel):

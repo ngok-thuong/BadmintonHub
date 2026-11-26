@@ -49,6 +49,12 @@ class Settings(BaseSettings):
     # --- JWT -------------------------------------------------------------
     jwt_secret: str = ""
     jwt_algorithm: str = "HS256"
+    # Key rotation (SECURITY_REVIEW O-8): `kid` header of tokens signed with jwt_secret
+    # (empty = no header), and the keys still accepted while old tokens expire, as
+    # comma-separated "kid:secret" pairs. A token without `kid` is checked against
+    # jwt_secret first, then the previous keys.
+    jwt_kid: str = ""
+    jwt_previous_secrets: str = ""
     access_token_expire_minutes: int = 15
     refresh_token_expire_days: int = 30  # idle lifetime (BR-01-22)
     refresh_token_max_age_days: int = 180  # absolute lifetime from auth_sessions.created_at

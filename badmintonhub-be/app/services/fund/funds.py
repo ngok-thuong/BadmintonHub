@@ -66,6 +66,17 @@ from app.services.rbac.step_up import StepUpService
 from app.services.sessions.rules import VN_TZ
 
 RECONCILE_DELAY = timedelta(hours=6)  # UC-08-01 A2
+WEBHOOK_SECRET_OVERLAP = timedelta(hours=24)  # BR-08-14: old + new secret both accepted
+
+
+def webhook_secrets(fund: Fund) -> list[str]:
+    """Secrets a bank webhook may be signed with: the current one, plus the replaced one
+    until its overlap window ends (BR-08-14)."""
+    out = [decrypt_field(fund.webhook_secret_enc)] if fund.webhook_secret_enc else []
+    exp = fund.webhook_secret_prev_expires_at
+    if fund.webhook_secret_prev_enc and exp is not None and exp > utcnow():
+        out.append(decrypt_field(fund.webhook_secret_prev_enc))
+    return out
 
 
 def account_hash(account_no: str) -> str:
@@ -266,7 +277,11 @@ class FundService:
                 "Ngân hàng chưa được hỗ trợ.",
                 {"supported": sorted(BANKS)},
             )
-        ch = await step_up.consume(user, "fund.account.update", step_up_token, data.model_dump())
+        # The rotate flag joins the step-up payload only when set: bodies bound before it
+        # existed keep their hash.
+        keep_flag = data.rotate_webhook_secret
+        body = data.model_dump(exclude=None if keep_flag else {"rotate_webhook_secret"})
+        ch = await step_up.consume(user, "fund.account.update", step_up_token, body)
         actor.auth_method, actor.step_up_id = "otp", ch.id
         fund = await self.ledger.fund_of_club(club_id, lock=True)
         h = account_hash(data.account_no)
@@ -290,11 +305,25 @@ class FundService:
         if data.transfer_prefix:
             fund.transfer_prefix = data.transfer_prefix
         secret = None
+        rotated = False
         if data.webhook_provider and data.webhook_provider != fund.webhook_provider:
+            # New provider: the old secret belongs to another service, nothing to overlap.
             secret = secrets.token_urlsafe(32)
+            fund.webhook_secret_enc = encrypt_field(secret)
+            fund.webhook_secret_prev_enc = fund.webhook_secret_prev_expires_at = None
+        elif data.webhook_provider and data.rotate_webhook_secret:
+            # BR-08-14: same provider, new secret; the replaced one is accepted for 24 h.
+            # Rotating again inside the window drops the oldest secret (at most two).
+            secret = secrets.token_urlsafe(32)
+            rotated = fund.webhook_secret_enc is not None
+            fund.webhook_secret_prev_enc = fund.webhook_secret_enc
+            fund.webhook_secret_prev_expires_at = (
+                utcnow() + WEBHOOK_SECRET_OVERLAP if rotated else None
+            )
             fund.webhook_secret_enc = encrypt_field(secret)
         if not data.webhook_provider:
             fund.webhook_secret_enc = None
+            fund.webhook_secret_prev_enc = fund.webhook_secret_prev_expires_at = None
         fund.webhook_provider = data.webhook_provider
         fund.bank_linked_at = fund.bank_linked_at or utcnow()
         await self.db.flush()
@@ -309,6 +338,7 @@ class FundService:
                 "bank_code": fund.bank_code,
                 "account_masked": fund.account_masked,
                 "webhook_provider": fund.webhook_provider,
+                **({"webhook_secret_rotated": True} if rotated else {}),
             },
         )
         return BankAccountOut(

@@ -40,7 +40,6 @@ from app.core.db import new_id, utcnow
 from app.core.errors import AppError
 from app.core.events import publish
 from app.core.pagination import Page, PageParams, decode_cursor, encode_cursor
-from app.core.security import decrypt_field
 from app.models import BankTransaction, Charge, ClubMember, Fund, PaymentIntent, User
 from app.models.enums import OPEN_CHARGE_STATUSES
 from app.schemas.fund_payments import (
@@ -53,7 +52,7 @@ from app.schemas.fund_payments import (
     ReceiptOut,
 )
 from app.services.fund.charges import ChargeService, Receipt, StandingService
-from app.services.fund.funds import account_hash, names_of, not_linked
+from app.services.fund.funds import account_hash, names_of, not_linked, webhook_secrets
 from app.services.fund.ledger import LedgerService
 from app.services.fund.topup import publish_intent
 from app.services.rbac.audit import AuditActor, AuditService
@@ -171,8 +170,13 @@ class ReconciliationService:
         ):
             log.warning("bank_webhook_rejected", provider=provider, reason="fund", ip=client_ip)
             raise _signature_invalid()
-        expected = signature_of(decrypt_field(fund.webhook_secret_enc), raw)
-        if not hmac.compare_digest(expected.encode(), signature.strip().encode()):
+        got = signature.strip().encode()
+        # BR-08-14: during a rotation either secret signs; compare against all (no early exit).
+        matches = [
+            hmac.compare_digest(signature_of(secret, raw).encode(), got)
+            for secret in webhook_secrets(fund)
+        ]
+        if not any(matches):
             log.warning(
                 "bank_webhook_rejected", provider=provider, reason="signature", ip=client_ip
             )
