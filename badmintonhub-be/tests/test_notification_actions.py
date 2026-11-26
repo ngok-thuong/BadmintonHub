@@ -282,3 +282,124 @@ async def test_match_confirm_settles_own_team_only(client, sessionmaker):
     # team B confirms through its own card; the source rules still apply (match confirmed)
     r = await client.post(f"{N}/{vd.id}/actions/confirm", headers=p["VD"]["h"])
     assert r.status_code == 200 and r.json()["result"]["status"] == "confirmed", (m, r.text)
+
+
+# ------------------------------------------- guest_registration_pending (F05 UC-05-05 A2)
+async def _guest_world(client, sessionmaker):
+    from tests.conftest import make_club
+    from tests.test_sessions_helpers import fast_user, new_session, register, seed_venues
+
+    await seed_venues(sessionmaker)
+    cn = await fast_user(sessionmaker, "Minh Hoàng", 1500)
+    club_id = await make_club(sessionmaker, cn["id"])
+    bcm = await fast_user(sessionmaker, "Tuấn Kiệt")
+    await add_to_club(sessionmaker, club_id, bcm["id"], role="pro_committee")
+    member = await fast_user(sessionmaker, "Văn Đức")
+    await add_to_club(sessionmaker, club_id, member["id"])
+    j = await new_session(
+        client,
+        sessionmaker,
+        bcm["h"],
+        club_id,
+        audience="members_and_guests",
+        guests_need_approval=True,
+    )
+    guest = await fast_user(sessionmaker, "Phúc An")
+    r = await register(client, guest["h"], j["id"])
+    assert r.json()["status"] == "pending_approval", r.text
+    await relay_outbox(sessionmaker)
+    return cn, bcm, member, guest, j, r.json()["id"]
+
+
+async def test_guest_pending_notifies_managers_with_actions(client, sessionmaker):
+    cn, bcm, member, guest, j, rid = await _guest_world(client, sessionmaker)
+    for u in (cn, bcm):  # the creator (BCM) and the chairman, once each
+        n = await _find(sessionmaker, u["id"], "guest_registration_pending")
+        assert n.category == "session" and n.collapse_key == f"guest:{rid}"
+        assert n.data["entity"] == {"type": "session_registration", "id": rid}
+        assert n.data["route"] == f"/sessions/{j['id']}"
+        assert [a["id"] for a in n.data["actions"]] == ["reject", "approve"]
+        assert n.actor_id == uuid.UUID(guest["id"]) and "xin đánh vãng lai" in n.body
+    async with sessionmaker() as s:
+        for u in (member, guest):
+            got = await s.scalars(
+                select(Notification).where(
+                    Notification.user_id == uuid.UUID(u["id"]),
+                    Notification.type == "guest_registration_pending",
+                )
+            )
+            assert got.all() == []
+
+
+async def test_guest_approve_from_notification(client, sessionmaker, rt):
+    from app.models import SessionRegistration
+
+    cn, bcm, member, guest, j, rid = await _guest_world(client, sessionmaker)
+    mine = await _find(sessionmaker, bcm["id"], "guest_registration_pending")
+    r = await client.post(f"{N}/{mine.id}/actions/approve", headers=bcm["h"])
+    assert r.status_code == 200, r.text
+    assert r.json()["action_state"] == "approved"
+    assert r.json()["result"]["status"] == "registered" and r.json()["result"]["slot_no"] == 1
+    async with sessionmaker() as s:
+        reg = await s.get(SessionRegistration, uuid.UUID(rid))
+        assert reg.status == "registered" and str(reg.decided_by) == bcm["id"]
+    # BR-11-28: the chairman's card is settled too; both channels get notification.updated
+    other = await _find(sessionmaker, cn["id"], "guest_registration_pending")
+    assert other.action_state == "approved" and other.read_at is None
+    chans = {c for c, e, _ in rt if e == "notification.updated"}
+    assert chans == {realtime.user_channel(cn["id"]), realtime.user_channel(bcm["id"])}
+    r = await client.post(f"{N}/{other.id}/actions/reject", headers=cn["h"])
+    assert r.status_code == 409 and r.json()["code"] == "ACTION_ALREADY_HANDLED"
+    # the guest hears about it through the F05 event
+    await relay_outbox(sessionmaker)
+    g = await _find(sessionmaker, guest["id"], "guest_registration_approved")
+    assert g.data["route"] == f"/sessions/{j['id']}"
+
+
+async def test_guest_reject_from_notification(client, sessionmaker):
+    from app.models import SessionRegistration
+
+    cn, bcm, member, guest, j, rid = await _guest_world(client, sessionmaker)
+    n = await _find(sessionmaker, cn["id"], "guest_registration_pending")
+    r = await client.post(f"{N}/{n.id}/actions/reject", headers=cn["h"])
+    assert r.status_code == 200 and r.json()["action_state"] == "rejected"
+    async with sessionmaker() as s:
+        assert (await s.get(SessionRegistration, uuid.UUID(rid))).status == "cancelled"
+    await relay_outbox(sessionmaker)
+    assert (await _find(sessionmaker, guest["id"], "guest_registration_rejected")).id
+
+
+async def test_guest_decided_on_session_screen_then_card(client, sessionmaker):
+    cn, bcm, member, guest, j, rid = await _guest_world(client, sessionmaker)
+    r = await client.post(f"{API}/sessions/{j['id']}/registrations/{rid}/approve", headers=cn["h"])
+    assert r.status_code == 200
+    n = await _find(sessionmaker, bcm["id"], "guest_registration_pending")
+    r = await client.post(f"{N}/{n.id}/actions/approve", headers=bcm["h"])
+    assert r.status_code == 409 and r.json()["code"] == "ACTION_ALREADY_HANDLED"
+    assert r.json()["details"]["action_state"] == "approved"
+    assert r.json()["details"]["handled_by_name"]
+
+
+async def test_guest_action_after_losing_the_role_is_403(client, sessionmaker):
+    from app.models import SessionRegistration
+
+    cn, bcm, member, guest, j, rid = await _guest_world(client, sessionmaker)
+    n = await _find(sessionmaker, bcm["id"], "guest_registration_pending")
+    async with sessionmaker() as s:
+        await s.execute(
+            update(ClubMemberRole)
+            .where(
+                ClubMemberRole.club_member_id
+                == select(ClubMember.id)
+                .where(ClubMember.user_id == uuid.UUID(bcm["id"]))
+                .scalar_subquery(),
+                ClubMemberRole.role == "pro_committee",
+            )
+            .values(revoked_at=utcnow())
+        )
+        await s.commit()
+    r = await client.post(f"{N}/{n.id}/actions/approve", headers=bcm["h"])
+    assert r.status_code == 403 and r.json()["code"] == "PERMISSION_DENIED"
+    async with sessionmaker() as s:
+        assert (await s.get(SessionRegistration, uuid.UUID(rid))).status == "pending_approval"
+        assert (await s.get(Notification, n.id)).action_state is None

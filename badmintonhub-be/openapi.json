@@ -22253,6 +22253,7 @@
     },
     "/api/v1/me/notifications/unread-count": {
       "get": {
+        "description": "Served from the Redis cache (F11 §6.1), the database on a miss or a Redis error.",
         "operationId": "unread_count_api_v1_me_notifications_unread_count_get",
         "responses": {
           "200": {

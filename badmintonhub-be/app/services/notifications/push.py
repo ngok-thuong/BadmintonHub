@@ -213,10 +213,17 @@ async def purge_old(sm: async_sessionmaker[AsyncSession], now: datetime | None =
     """notification_purge (BR-11-17): hard delete after 90 days."""
     from sqlalchemy import delete
 
+    from app.services.notifications.unread import invalidate_unread
+
     now = now or utcnow()
     async with sm() as db:
         res = await db.execute(
-            delete(Notification).where(Notification.created_at < now - PURGE_AFTER)
+            delete(Notification)
+            .where(Notification.created_at < now - PURGE_AFTER)
+            .returning(Notification.user_id, Notification.read_at)
         )
+        rows = res.all()
         await db.commit()
-        return int(res.rowcount or 0)  # type: ignore[attr-defined]
+    # purged unread rows change the cached counts (F11 §6.1)
+    await invalidate_unread({u for u, read_at in rows if read_at is None})
+    return len(rows)

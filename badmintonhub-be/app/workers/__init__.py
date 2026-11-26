@@ -23,6 +23,7 @@ from app.workers.jobs.sessions import (
     expire_invites,
     mark_no_show,
     materialize_series,
+    send_reminders,
 )
 
 
@@ -55,6 +56,10 @@ async def session_mark_no_show(ctx: dict[str, Any]) -> int:
 
 async def session_materialize_series(ctx: dict[str, Any]) -> int:
     return await materialize_series(SessionLocal)
+
+
+async def session_reminders(ctx: dict[str, Any]) -> int:
+    return await send_reminders(SessionLocal)
 
 
 async def invite_expire(ctx: dict[str, Any]) -> int:
@@ -114,6 +119,7 @@ class WorkerSettings:
         session_advance,
         session_mark_no_show,
         session_materialize_series,
+        session_reminders,
         invite_expire,
         payment_intent_expire,
         bank_reconcile_retry,
@@ -137,6 +143,8 @@ class WorkerSettings:
         cron(session_mark_no_show, minute=set(range(0, 60, 10)), second={30}, unique=True),
         # 00:05 Asia/Ho_Chi_Minh = 17:05 UTC (the worker clock runs in UTC).
         cron(session_materialize_series, hour={17}, minute={5}, unique=True),
+        # F05 UC-05-11 / F11 §9: every minute, at most 1 minute late.
+        cron(session_reminders, second={25}, unique=True),
         cron(invite_expire, minute=set(range(0, 60, 5)), second={45}, unique=True),
         # F08 BR-08-09 / UC-08-03 E2: every minute.
         cron(payment_intent_expire, second={5}, unique=True),

@@ -34,6 +34,7 @@ from app.models import (
     SessionRegistration,
     TierDefinition,
     User,
+    Venue,
 )
 from app.services.notifications.service import Draft
 from app.services.notifications.templates import vnd
@@ -275,6 +276,68 @@ async def session_created(c: Ctx, ev: OutboxEvent) -> list[Draft]:
 
 @maps("session.registration.changed")
 async def registration_changed(c: Ctx, ev: OutboxEvent) -> list[Draft]:
+    return [*await _guest_registration(c, ev), *await _last_slot(c, ev)]
+
+
+GUEST_DECISIONS = {
+    "session.guest.approve": "guest_registration_approved",
+    "session.guest.reject": "guest_registration_rejected",
+}
+
+
+async def _guest_registration(c: Ctx, ev: OutboxEvent) -> list[Draft]:
+    """UC-05-05 A2: a guest waiting for approval -> the creator and everyone who may manage the
+    roster (with Approve / Reject, F11 UC-11-03); the decision -> the guest."""
+    p = ev.payload
+    decision = GUEST_DECISIONS.get(str(p.get("action")))
+    if p.get("status") != "pending_approval" and decision is None:
+        return []
+    s = await c.session(ev.aggregate_id)
+    reg = await c.db.get(SessionRegistration, uid(p.get("registration_id")))
+    if s is None or reg is None or reg.user_id is None:
+        return []
+    base = _p(title=s.title, when=when(s.start_at), session_id=s.id, registration_id=reg.id)
+    if decision is not None:
+        outcome = " · đang ở hàng chờ" if reg.status == "waitlisted" else ""
+        return [
+            Draft(reg.user_id, decision, {**base, "outcome": outcome}, s.club_id, reg.decided_by)
+        ]
+    if reg.status != "pending_approval":
+        return []  # already decided by the time the relay ran
+    managers = await c.users_with(s.club_id, "session.roster.manage") if s.club_id else []
+    params = {**base, "actor": await c.user_name(reg.user_id)}
+    entity = {"type": "session_registration", "id": str(reg.id)}
+    return [
+        Draft(u, "guest_registration_pending", params, s.club_id, reg.user_id, entity)
+        for u in dict.fromkeys([s.created_by, *managers])
+    ]
+
+
+@maps("session.reminder_due")
+async def session_reminder(c: Ctx, ev: OutboxEvent) -> list[Draft]:
+    """UC-05-11: the job decided it is time; re-check the session at delivery (F11 §9: a
+    cancelled or moved session is not reminded for the old time)."""
+    s = await c.session(ev.aggregate_id)
+    reg = await c.db.get(SessionRegistration, uid(ev.payload.get("registration_id")))
+    if s is None or reg is None or reg.user_id is None:
+        return []
+    if s.status not in ("open", "full", "closed") or reg.status not in OCCUPYING:
+        return []
+    if s.start_at.isoformat() != ev.payload.get("start_at") or s.start_at <= utcnow():
+        return []
+    venue = await c.db.get(Venue, s.venue_id) if s.venue_id else None
+    params = _p(
+        title=s.title,
+        when=when(s.start_at),
+        venue=f" tại {venue.name}" if venue else "",
+        session_id=s.id,
+    )
+    # BR-05-28: once per (user, session, start time); a moved session is reminded again.
+    key = f"session_reminder:{s.id}:{reg.user_id}:{int(s.start_at.timestamp())}"
+    return [Draft(reg.user_id, "session_reminder", params, s.club_id, dedupe_key=key)]
+
+
+async def _last_slot(c: Ctx, ev: OutboxEvent) -> list[Draft]:
     """BR: one ``session_last_slot`` per session, to members who are not registered yet."""
     s = await c.session(ev.aggregate_id)
     if s is None or s.club_id is None or ev.payload.get("status") != "registered":
