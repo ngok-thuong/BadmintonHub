@@ -1,7 +1,7 @@
 // Chi tiết sân — mirrors prototype/pages/explore/venue-detail.html.
 // 3D court hero, venue info + prices, amenities, booking timeline (courts × 30-min slots) with an animated total,
 // open session at the venue, reviews. Sticky CTA → /new/session.
-// Signed in: venue facts from GET /venues/{id}; slot timeline (booking, P1) and reviews stay mock.
+// Signed in: venue facts from GET /venues/{id}; booking timeline (F07 P1), reviews and saving say "sắp ra mắt".
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -47,7 +47,7 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
     _slots = SlotGrid.forVenue(_venue.peak, _venue.pricePeak, _venue.priceNormal);
     _grid = _slots.buildDay(_day, clubHolds: _isHome);
     _free = [for (var k = 0; k < SlotGrid.days.length; k++) _slots.freeCount(k, clubHolds: _isHome)];
-    if (first) {
+    if (first && d.mock) {
       // Pre-select Sân 2 · 20:00–21:00 to show the state.
       Future.delayed(700.ms, () {
         if (mounted && _sel == null && _day == 0) setState(() => _sel = (c: 1, a: 8, b: 9));
@@ -214,6 +214,13 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
         ]),
       ),
       _Amenities(items: dto == null ? _Amenities.mockItems : [for (final a in dto.amenities) (_Amenities.iconFor(a), a)]),
+      // Signed in: court availability / holds (F07 booking) have no API yet — say so instead of a sample grid.
+      if (!_mock)
+        RallyCard(
+          key: const Key('venue_booking_soon'),
+          child: RallyStateView(icon: Symbols.calendar_month_rounded, title: l.venueBookingSoonTitle, message: l.venueBookingSoonBody),
+        )
+      else
       Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         SectionHeader(title: l.venuePickSlot, icon: Symbols.calendar_month_rounded, trailing: Text(l.venueCellIs30Min, style: AppText.small)),
         ExploreDateStrip(days: SlotGrid.days, freeCounts: _free, selected: _day, onSelect: _pickDay),
@@ -233,8 +240,23 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
           SectionHeader(title: l.venueSessionsHere, icon: Symbols.bolt_rounded, linkLabel: l.commonAll, onLink: () => context.canPop() ? context.pop() : context.go('/explore')),
           _VenueSessionCard(session: session),
         ]),
-      // TODO(api): reviews (F07 UC-07-06) have no endpoint yet — CANON sample reviews.
-      _Reviews(venue: v, reviews: reviews),
+      // TODO(api): reviews (F07 UC-07-06) have no endpoint yet — CANON sample reviews in the preview only.
+      if (_mock)
+        _Reviews(venue: v, reviews: reviews)
+      else
+        RallyCard(
+          key: const Key('venue_reviews_soon'),
+          child: Row(children: [
+            const IconTile(icon: Symbols.reviews_rounded, bg: AppColors.gold100, fg: AppColors.goldText),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(l.venueReviews, style: AppText.h3),
+                Text(l.venueReviewsSoon, style: AppText.small),
+              ]),
+            ),
+          ]),
+        ),
     ];
 
     return RallyPage(
@@ -247,6 +269,8 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
           IconButton(
             tooltip: _saved ? l.venueUnsave : l.venueSave,
             onPressed: () {
+              // Saved venues have no API yet (F07): only the preview toggles.
+              if (!_mock) return comingSoon(context, l.venueSave);
               setState(() => _saved = !_saved);
               showRallyToast(context, _saved ? l.venueSavedToast(v.name.replaceFirst('Sân Cầu Lông ', 'Sân ')) : l.venueUnsavedToast, icon: Symbols.bookmark_rounded);
             },
@@ -263,7 +287,22 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
           ),
         ],
       ),
-      bottomBar: _BookingBar(label: label, sub: sub, total: total, enabled: s != null, onCreate: () => context.push('/new/session')),
+      bottomBar: _mock
+          ? _BookingBar(label: label, sub: sub, total: total, enabled: s != null, onCreate: () => context.push('/new/session'))
+          : ActionBar(
+              children: [
+                Expanded(
+                  child: RallyButton(
+                    key: const Key('venue_create_session'),
+                    label: l.venueCreateSessionHere,
+                    icon: Symbols.add_circle_rounded,
+                    size: ButtonSize.lg,
+                    expand: true,
+                    onPressed: () => context.push('/new/session'),
+                  ),
+                ),
+              ],
+            ),
       children: [
         for (var i = 0; i < sections.length; i++)
           sections[i].animate(delay: AppMotion.stagger * i).fadeIn(duration: 500.ms, curve: AppMotion.easeOut).slideY(begin: .06, end: 0, duration: 600.ms, curve: AppMotion.easeOut),

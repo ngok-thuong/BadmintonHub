@@ -75,6 +75,12 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
   InvitePreview? _live;
   String? _liveSig;
   String? _expiredMsg;
+
+  /// MEMBER_HAS_DEBT on accept (signed in): the club whose fund I owe, and the server's message.
+  String? _debtClubId, _debtMsg;
+
+  /// Signed in, or showing a real invite: never fall back to the sample inviter / session.
+  bool get _real => _isLive || ref.read(signedInProvider);
   String? _acceptKey;
   bool _redirecting = false;
   bool get _isLive => _live != null;
@@ -160,6 +166,11 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
         if (e.code == 'SESSION_FULL') _state = JoinState.full;
         if (e.code == 'SESSION_MEMBERS_ONLY') _state = JoinState.nonmember;
         if (e.code == 'INVITE_EXPIRED') _state = JoinState.expired;
+        if (e.code == 'MEMBER_HAS_DEBT') {
+          _state = JoinState.debt;
+          _debtClubId = e.details['club_id'] as String?;
+          _debtMsg = e.message;
+        }
       });
       showRallyToast(context, e.message, icon: Symbols.error_rounded);
     }
@@ -417,7 +428,7 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
     final liveExpired = err != null;
     final expired = _state == JoinState.expired;
     final sections = <Widget>[
-      _inviter(),
+      if (!_real || _isLive) _inviter(),
       if (expired) _expired() else ...[
         _hero(),
         if (!_isLive) _dates(),
@@ -473,7 +484,7 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
     );
   }
 
-  String get _inviterName => _isLive ? (_live!.inviterName ?? _ls.club ?? '—') : 'Minh Hoàng';
+  String get _inviterName => _isLive ? (_live!.inviterName ?? _ls.club ?? '—') : (_real ? context.l10n.sessionJoinOrganiser : 'Minh Hoàng');
 
   /// The inviter's real club role (`inviter.role` of GET /invites/{code}); the preview inviter is the chairman.
   String get _inviterRole => (_isLive ? clubRoleOf(_live!.inviterRole) : ClubRole.chairman).label;
@@ -685,6 +696,20 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
             const SizedBox(height: 12),
             InfoLine(icon: Symbols.info_rounded, child: Text(context.l10n.sessionJoinEloHint, style: AppText.small)),
           ]),
+        ),
+      // Live: the preview does not expose my debt — only the server's MEMBER_HAS_DEBT answer, without the lines.
+      JoinState.debt when _real => Container(
+          key: const Key('join_debt_live'),
+          decoration: BoxDecoration(borderRadius: BorderRadius.circular(AppRadius.card), border: Border.all(color: AppColors.coral200, width: 1.5)),
+          child: RallyCard(
+            child: _noticeHead(
+              Symbols.account_balance_wallet_rounded,
+              AppColors.coral100,
+              AppColors.coral600,
+              context.l10n.sessionJoinDebtTitle,
+              Text(_debtMsg ?? context.l10n.sessionJoinDebtBody, style: AppText.small.copyWith(fontSize: 12.5, height: 1.5)),
+            ),
+          ),
         ),
       JoinState.debt => Container(
           decoration: BoxDecoration(borderRadius: BorderRadius.circular(AppRadius.card), border: Border.all(color: AppColors.coral200, width: 1.5)),
@@ -992,7 +1017,7 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
 
   Widget _actionBar() {
     final n = _people().length;
-    final detail = _isLive ? '/sessions/${_ls.id}' : '/sessions/tonight';
+    final detail = _isLive ? '/sessions/${_ls.id}' : (_real ? '/sessions' : '/sessions/tonight');
     List<Widget> row;
     bool col = false;
     if (_isLive && _live!.me == null && _state != JoinState.expired) {
@@ -1042,6 +1067,20 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
             size: ButtonSize.lg,
             expand: true,
             onPressed: () => showRallyToast(context, context.l10n.sessionJoinChatNewCodeToast(_inviterName), icon: Symbols.chat_rounded),
+          ),
+        ),
+      ];
+    } else if (_state == JoinState.debt && _real) {
+      row = [
+        Expanded(
+          child: RallyButton(
+            key: const Key('join_debt_pay'),
+            label: context.l10n.sessionDetailTopUp,
+            icon: Symbols.qr_code_2_rounded,
+            variant: ButtonVariant.danger,
+            size: ButtonSize.lg,
+            expand: true,
+            onPressed: _debtClubId == null ? null : () => context.push('/clubs/$_debtClubId/fund/topup'),
           ),
         ),
       ];

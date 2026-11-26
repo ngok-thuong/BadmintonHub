@@ -5,6 +5,7 @@ import 'package:uuid/uuid.dart';
 
 import '../../../core/format.dart';
 import '../../../core/mock/canon.dart';
+import '../../auth/data/auth_providers.dart' show authControllerProvider;
 import 'api_error.dart';
 import 'session_api.dart';
 import 'session_models.dart';
@@ -269,6 +270,15 @@ class SessionDetailController extends AsyncNotifier<SessionDetailData> {
     return r.cancelFeeWaived;
   }
 
+  /// Organiser cancels the whole session (UC-05-04, `session.cancel`). Throws [ApiError] (SESSION_LOCKED…).
+  Future<void> cancelSession(String reason) async {
+    final cur = state.requireValue;
+    if (cur.mock) return;
+    final s = await _repo.cancel(id, reason);
+    state = AsyncData(cur.copyWith(session: s));
+    _refreshQuietly();
+  }
+
   /// Self check-in (`manual` until device QR/geo lands). Returns true if I was already checked in.
   Future<bool> checkIn({String method = 'manual', String? token}) async {
     final cur = state.requireValue;
@@ -309,6 +319,9 @@ class SessionDetailController extends AsyncNotifier<SessionDetailData> {
     });
   }
 }
+
+/// The signed-in user's id (null signed out): "is this my session" checks on the detail screen.
+final sessionMeIdProvider = Provider<String?>((ref) => ref.watch(signedInProvider) ? ref.watch(authControllerProvider.select((s) => s.user?.id)) : null);
 
 final sessionDetailProvider = AsyncNotifierProvider.family<SessionDetailController, SessionDetailData, String>(SessionDetailController.new, retry: noRetry);
 

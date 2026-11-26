@@ -1,22 +1,34 @@
 // Mirrors prototype/pages/system/search.html: pill search box (clear · QR) + Huỷ, live filtering with
 // diacritic-insensitive matching and highlighted matches, result-type chips with counts, grouped results,
 // recent searches (tap to re-run, × to remove, Xoá all) and an empty state.
+// Signed in: live_search.dart (venues from the API; the other result types say "sắp ra mắt").
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/ui/ui.dart';
+import '../../sessions/data/session_api.dart' show signedInProvider;
+import 'live_search.dart';
 import 'widgets/search_data.dart';
 import 'widgets/search_widgets.dart';
 import 'package:badminton_hub/l10n/l10n.dart';
 
-class SearchScreen extends StatefulWidget {
+class SearchScreen extends ConsumerWidget {
   const SearchScreen({super.key});
 
   @override
-  State<SearchScreen> createState() => _SearchScreenState();
+  Widget build(BuildContext context, WidgetRef ref) => ref.watch(signedInProvider) ? const LiveSearchScreen() : const _PreviewSearch();
 }
 
-class _SearchScreenState extends State<SearchScreen> {
+/// The CANON preview (signed out).
+class _PreviewSearch extends StatefulWidget {
+  const _PreviewSearch();
+
+  @override
+  State<_PreviewSearch> createState() => _SearchScreenState();
+}
+
+class _SearchScreenState extends State<_PreviewSearch> {
   final _ctrl = TextEditingController(text: 'tân');
   final _focus = FocusNode();
   SearchType _type = SearchType.all;

@@ -380,7 +380,7 @@ class _SessionInviteScreenState extends ConsumerState<SessionInviteScreen> {
       barrierLabel: context.l10n.commonClose,
       barrierColor: Colors.transparent,
       transitionDuration: 420.ms,
-      pageBuilder: (ctx, _, _) => _Presenter(s: s, slotText: _slotText, countdown: () => _countdown, club: (_live?.session.clubName ?? 'CLB Smashers Q7').toUpperCase()),
+      pageBuilder: (ctx, _, _) => _Presenter(s: s, slotText: _slotText, countdown: () => _countdown, club: (_live != null ? _live!.session.clubName ?? '' : 'CLB Smashers Q7').toUpperCase()),
       transitionBuilder: (ctx, a, _, child) => FadeTransition(opacity: CurvedAnimation(parent: a, curve: AppMotion.easeOut), child: child),
     );
   }
@@ -399,7 +399,7 @@ class _SessionInviteScreenState extends ConsumerState<SessionInviteScreen> {
     _sync(async.value);
     final live = _live;
     final s = _s;
-    final clubName = live?.session.clubName ?? 'CLB Smashers Q7';
+    final clubName = live != null ? live.session.clubName ?? '' : 'CLB Smashers Q7';
     final sections = <Widget>[
       if (_showBanner) _Banner(onClose: () => setState(() => _showBanner = false)),
       Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -693,7 +693,8 @@ class _SessionInviteScreenState extends ConsumerState<SessionInviteScreen> {
                 Text('${fmtElo(_elo.start)} – ${fmtElo(_elo.end)}', style: AppText.num(13, color: AppColors.court600)),
               ]),
               const SizedBox(height: 4),
-              _EloBand(range: _elo, me: (_live?.session.myRegistration?.rating ?? _live?.roster.where((r) => r.me).firstOrNull?.rating ?? Canon.me.elo!).toDouble().clamp(900, 2000)),
+              // Signed in: my rating from the roster, no marker when I have none (never the sample player's Elo).
+              _EloBand(range: _elo, me: (_live != null ? _live!.session.myRegistration?.rating ?? _live!.roster.where((r) => r.me).firstOrNull?.rating : Canon.me.elo)?.toDouble().clamp(900, 2000)),
               const SizedBox(height: 4),
               Row(children: [
                 for (final isMin in const [true, false]) ...[
@@ -799,7 +800,7 @@ class _Banner extends StatelessWidget {
 class _EloBand extends StatelessWidget {
   const _EloBand({required this.range, required this.me});
   final RangeValues range;
-  final double me;
+  final double? me;
   @override
   Widget build(BuildContext context) => LayoutBuilder(builder: (_, c) {
         double x(double v) => (v - 900) / 1100 * c.maxWidth;
@@ -814,8 +815,10 @@ class _EloBand extends StatelessWidget {
               top: 14,
               child: Container(height: 6, decoration: BoxDecoration(color: AppColors.court600, borderRadius: BorderRadius.circular(9))),
             ),
-            Positioned(left: x(me), top: 4, child: Container(width: 2, height: 26, decoration: BoxDecoration(color: AppColors.ink900, borderRadius: BorderRadius.circular(2)))),
-            Positioned(left: x(me) + 5, top: 0, child: Text(context.l10n.sessionInviteYou, style: AppText.smallStrong.copyWith(fontSize: 9.5))),
+            if (me != null) ...[
+              Positioned(left: x(me!), top: 4, child: Container(width: 2, height: 26, decoration: BoxDecoration(color: AppColors.ink900, borderRadius: BorderRadius.circular(2)))),
+              Positioned(left: x(me!) + 5, top: 0, child: Text(context.l10n.sessionInviteYou, style: AppText.smallStrong.copyWith(fontSize: 9.5))),
+            ],
           ]),
         );
       });
