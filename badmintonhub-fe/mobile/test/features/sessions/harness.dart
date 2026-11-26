@@ -128,7 +128,7 @@ Map<String, dynamic> sessionJson({
     'occurrence_date': '${s.year}-${s.month.toString().padLeft(2, '0')}-${s.day.toString().padLeft(2, '0')}',
     'created_by': 'u-chair',
     'title': title,
-    'venue': {'id': 'v1', 'name': 'Sân Cầu Lông Hoà Bình', 'address': '1 Lê Lợi, Q1', 'district_code': 'Q1'},
+    'venue': {'id': 'v1', 'name': 'Sân Cầu Lông Hoà Bình', 'address': '1 Lê Lợi, Q1', 'district_code': 'hcm_q1'},
     'courts': [
       {'id': 'ct1', 'name': 'Sân 1'},
       {'id': 'ct2', 'name': 'Sân 2'},
@@ -193,7 +193,7 @@ Map<String, dynamic> venueJson({String id = 'v1', String name = 'Sân Cầu Lôn
   'id': id,
   'name': name,
   'address': '1 Lê Lợi, Q1',
-  'district_code': 'Q1',
+  'district_code': 'hcm_q1',
   'lat': 10.776,
   'lng': 106.70,
   'open_hours': {
@@ -259,7 +259,7 @@ Map<String, dynamic> invitePreviewJson({
       'end_at': iso(s.add(const Duration(hours: 2))),
       'occurrence_date': null,
       'venue': 'Sân Hoà Bình · sân 1 & 2',
-      'district_code': 'Q1',
+      'district_code': 'hcm_q1',
       'audience': 'club_members',
       'status': 'open',
       'slots_left': slotsLeft,

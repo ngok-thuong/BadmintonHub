@@ -184,6 +184,20 @@ void main() {
       await teardownScreen(tester);
     });
 
+    // T-3: the venue's district used to show as the raw code `hcm_q1`.
+    testWidgets('invite preview shows the district name, never the raw area code', (tester) async {
+      final a = ScriptedAdapter((o) {
+        if (o.path == '/invites/ABCDEF') return (200, invitePreviewJson());
+        if (o.path == '/sessions/s1/registrations') return (200, [regJson(id: 'r1', userId: 'u1', name: 'Minh Hoàng', slot: 1)]);
+        return (404, null);
+      });
+      await pumpHost(tester, hostScreen(const SessionJoinScreen(code: 'ABCDEF'), apiOverrides(a), initial: '/s/ABCDEF'));
+      await settle(tester);
+      expect(find.textContaining('Quận 1', findRichText: true), findsWidgets);
+      expect(find.textContaining('hcm_q1', findRichText: true), findsNothing);
+      await teardownScreen(tester);
+    });
+
     // J10: the inviter line used to say "Chủ nhiệm" for everyone; it shows the inviter's real role.
     testWidgets('invite preview shows the inviter\'s real club role', (tester) async {
       final a = ScriptedAdapter((o) {

@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:uuid/uuid.dart';
 
+import '../../../core/areas.dart';
 import '../../../core/mock/canon.dart';
 import '../../club/data/club_models.dart' show clubRoleOf;
 import '../../../core/mock/providers.dart';
@@ -445,7 +446,7 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(_isLive ? (_ls.venue ?? '—').split(' · ').first : 'Sân Cầu Lông Tân Phong', style: AppText.h3),
-                  Text(_isLive ? (_ls.districtCode ?? '') : ref.read(tonightSessionProvider).address, style: AppText.small),
+                  Text(_isLive ? (areaName(_ls.districtCode) ?? '') : ref.read(tonightSessionProvider).address, style: AppText.small),
                 ]),
               ),
               if (!_isLive) const FlatChip(label: '1,2 km', num: true, bg: AppColors.court100, fg: AppColors.court700),
@@ -596,7 +597,7 @@ class _SessionJoinScreenState extends ConsumerState<SessionJoinScreen> {
         Row(children: [
           Expanded(child: GlassInfo(label: context.l10n.sessionJoinTime, value: d.dayLong, sub: d.time.split(' · ').last, subLime: true)),
           const SizedBox(width: 8),
-          Expanded(child: GlassInfo(label: context.l10n.sessionJoinCourt, value: d.courtShort, sub: _isLive ? [d.court.split(' · ').first, _ls.districtCode].whereType<String>().join(' · ') : 'Tân Phong · Q7')),
+          Expanded(child: GlassInfo(label: context.l10n.sessionJoinCourt, value: d.courtShort, sub: _isLive ? [d.court.split(' · ').first, areaName(_ls.districtCode)].whereType<String>().join(' · ') : 'Tân Phong · Q7')),
         ]),
       ]),
     );

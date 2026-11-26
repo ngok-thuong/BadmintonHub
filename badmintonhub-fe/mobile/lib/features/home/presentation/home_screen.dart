@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/areas.dart';
 import '../../../core/mock/canon.dart';
 import '../../../core/ui/ui.dart';
 import '../../auth/data/auth_providers.dart' show authControllerProvider;
@@ -221,7 +222,7 @@ class _TonightHero extends StatelessWidget {
     final venueLine = [
       session.venue?.shortName ?? '',
       if (session.courtNumbers.isNotEmpty) l.homeCourtsLower(session.courtNumbers),
-      ?session.venue?.districtCode,
+      ?areaName(session.venue?.districtCode),
     ].where((x) => x.isNotEmpty).join(' · ');
     final timeLine = [fmtTimeRange(session.start, session.end), if (!today) '${fmtWeekdayShort(session.start)} ${fmtDate(session.start)}', ?session.shuttleType].join(' · ');
     final mine = session.myRegistration;
