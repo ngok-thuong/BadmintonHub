@@ -225,7 +225,14 @@ class _BalanceHeroState extends State<_BalanceHero> {
           ],
         ),
         const SizedBox(height: 8),
-        _money(f.balance, AppText.num(38, color: Colors.white, height: 42 / 38)),
+        // One readable value for screen readers instead of the count-up's moving digits (T-6).
+        Semantics(
+          key: const Key('wallet_balance'),
+          container: true,
+          label: _hidden ? l.walletBalanceHiddenSemantics : l.walletBalanceSemantics(fmtMoney(f.balance)),
+          excludeSemantics: true,
+          child: _money(f.balance, AppText.num(38, color: Colors.white, height: 42 / 38)),
+        ),
         const SizedBox(height: 4),
         Row(
           children: [
