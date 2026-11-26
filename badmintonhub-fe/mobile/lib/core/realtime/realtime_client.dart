@@ -61,6 +61,7 @@ class RealtimeClient {
     WsConnector? connector,
     this.backoff = defaultBackoff,
     this.pingEvery = const Duration(seconds: 25),
+    this.throttledDelay = const Duration(seconds: 60),
   }) : _connector = connector ?? connectWebSocket;
 
   final Uri uri;
@@ -73,6 +74,9 @@ class RealtimeClient {
   final WsConnector _connector;
   final Duration Function(int attempt) backoff;
   final Duration pingEvery;
+
+  /// Wait after a 4429 close (rate limited / too many sockets) instead of the normal backoff.
+  final Duration throttledDelay;
 
   final _events = StreamController<RealtimeEvent>.broadcast();
   final _reconnected = StreamController<void>.broadcast();
@@ -211,16 +215,20 @@ class RealtimeClient {
     final refresh = refreshToken;
     if (unauthorized && refresh != null) {
       unawaited(refresh().catchError((_) {}).whenComplete(_scheduleRetry));
+    } else if (conn.closeCode == Rt.closeThrottled) {
+      // Reconnecting at once would be refused again: back off for a minute.
+      _scheduleRetry(after: throttledDelay);
     } else {
       _scheduleRetry();
     }
   }
 
-  void _scheduleRetry() {
+  void _scheduleRetry({Duration? after}) {
     if (!_wanted) return;
     status.value = RealtimeStatus.backoff;
     _retry?.cancel();
-    _retry = Timer(backoff(_attempt++), () => unawaited(_open()));
+    final wait = backoff(_attempt++);
+    _retry = Timer(after != null && after > wait ? after : wait, () => unawaited(_open()));
   }
 
   void _stopPing() {
