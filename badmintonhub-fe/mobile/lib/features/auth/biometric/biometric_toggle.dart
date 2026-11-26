@@ -41,8 +41,10 @@ class _BiometricToggleRowState extends ConsumerState<BiometricToggleRow> with Wi
   }
 
   Future<void> _load() async {
+    final ctrl = ref.read(authControllerProvider.notifier);
     final st = await ref.read(biometricServiceProvider).status().catchError((_) => BiometricStatus.unsupported);
-    final on = await ref.read(authControllerProvider.notifier).biometricEnabled();
+    if (!mounted) return; // left the screen while the platform answered
+    final on = await ctrl.biometricEnabled();
     if (mounted) {
       setState(() {
         _status = st;

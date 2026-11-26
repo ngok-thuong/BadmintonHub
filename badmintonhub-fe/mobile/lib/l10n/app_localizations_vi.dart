@@ -9710,4 +9710,118 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get playerNotFoundTitle => 'Không tìm thấy người chơi';
+
+  @override
+  String get profileEditAvatarSoon => 'Đổi ảnh đại diện sắp có ở bản cập nhật tới';
+
+  @override
+  String get profileEditAvatarSoonSemantics => 'Đổi ảnh đại diện, sắp có';
+
+  @override
+  String get profileEditBirthdayHint => 'dd/mm/yyyy';
+
+  @override
+  String get profileEditBirthdayInvalid => 'Nhập ngày theo dạng dd/mm/yyyy';
+
+  @override
+  String get profileEditSelfRating => 'Trình độ tự đánh giá';
+
+  @override
+  String get profileEditSelfRatingNote => 'Đổi được tới trận xếp hạng đầu tiên của mùa';
+
+  @override
+  String get profileEditNoChanges => 'Chưa có thay đổi nào';
+
+  @override
+  String get profileEditFixErrors => 'Kiểm tra lại các ô báo đỏ';
+
+  @override
+  String get profileEditFieldInvalid => 'Giá trị không hợp lệ';
+
+  @override
+  String get profileEditPhoneMissing => 'Chưa thêm số điện thoại';
+
+  @override
+  String get profileEditEmailMissing => 'Chưa thêm email';
+
+  @override
+  String get profileEditAddContact => 'Thêm';
+
+  @override
+  String get profileEditUnverified => 'Chưa xác thực';
+
+  @override
+  String get profileEditShowPhoneOnLive => 'Đang bật: thành viên các CLB của bạn thấy số của bạn.';
+
+  @override
+  String get profileEditShowPhoneOffLive => 'Đang tắt: chỉ ban quản trị CLB thấy số của bạn.';
+
+  @override
+  String get profileEditNoElo => 'Chưa có Elo';
+
+  @override
+  String get settingsInviteMembers => 'Thành viên CLB chung';
+
+  @override
+  String get settingsInviteNobody => 'Không ai';
+
+  @override
+  String get settingsInviteSub => 'Mã QR và mã mời công khai vẫn dùng được';
+
+  @override
+  String get settingsQuietHours => 'Giờ yên lặng';
+
+  @override
+  String settingsQuietHoursRange(String start, String end) {
+    return '$start – $end · không gửi thông báo đẩy';
+  }
+
+  @override
+  String get settingsQuietHoursOff => 'Đang tắt';
+
+  @override
+  String get settingsQuietStart => 'Bắt đầu giờ yên lặng';
+
+  @override
+  String get settingsQuietEnd => 'Kết thúc giờ yên lặng';
+
+  @override
+  String get settingsQuietOnToast => 'Đã bật giờ yên lặng';
+
+  @override
+  String get settingsQuietOffToast => 'Đã tắt giờ yên lặng';
+
+  @override
+  String settingsSaveFailed(String message) {
+    return 'Chưa lưu được: $message';
+  }
+
+  @override
+  String get settingsBlockListSoonToast => 'Danh sách chặn sắp có ở bản cập nhật tới';
+
+  @override
+  String get settingsLogoutSubtitleLive => 'Bạn sẽ cần đăng nhập lại trên máy này.';
+
+  @override
+  String get settingsNoContact => 'Chưa thêm SĐT hoặc email';
+
+  @override
+  String get playerSafetySoonToast => 'Chặn và báo cáo sắp có ở bản cập nhật tới. Cần gấp, hãy báo ban quản trị CLB.';
+
+  @override
+  String get stepUpCodeFieldLabel => 'Mã xác thực 6 số';
+
+  @override
+  String walletBalanceSemantics(String amount) {
+    return 'Tổng quỹ đã ghi sổ: $amount';
+  }
+
+  @override
+  String get walletBalanceHiddenSemantics => 'Tổng quỹ đã ghi sổ: đang ẩn';
+
+  @override
+  String get joinClubOnboardingDiscover => 'Tìm CLB gần bạn';
+
+  @override
+  String get joinClubOnboardingDiscoverSub => 'Xem các CLB đang nhận thành viên';
 }

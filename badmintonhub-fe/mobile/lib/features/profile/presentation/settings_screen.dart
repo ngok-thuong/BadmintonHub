@@ -1,12 +1,19 @@
-// Cài đặt — mirrors prototype/pages/profile/settings.html (route /me/settings).
+// Cài đặt — mirrors prototype/pages/profile/settings.html (route /me/settings). F02 UC-02-05 / UC-02-06.
+// Data: GET /me (account card) and GET /me/settings; every switch / choice is an optimistic PATCH /me/settings that
+// rolls back (with a toast) when the server refuses. Signed out → the CANON preview, nothing is sent.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/mock/canon.dart';
-import '../../../core/mock/providers.dart';
 import '../../../core/ui/ui.dart';
+import '../../club/data/club_providers.dart' show clubLiveModeProvider;
+import '../../club/presentation/widgets/club_async.dart';
+import '../data/player_models.dart';
 import '../data/profile_mock.dart';
+import '../data/profile_providers.dart';
+import '../data/settings_models.dart';
+import '../data/settings_providers.dart';
 import '../../auth/data/auth_api.dart' show toApiException;
 import '../../auth/data/auth_models.dart';
 import '../../auth/biometric/biometric_toggle.dart';
@@ -23,14 +30,24 @@ class SettingsScreen extends ConsumerStatefulWidget {
   ConsumerState<SettingsScreen> createState() => _SettingsScreenState();
 }
 
-class _SettingsScreenState extends ConsumerState<SettingsScreen> {
-  final _noti = [true, true, false];
-  bool _discover = true;
-  String? _remind; // null → default (2 giờ)
-  String? _eloVis; // null → default (Thành viên CLB)
-  String _theme = 'light';
+/// One choice of an options sheet: API value, label, optional icon tile and note.
+typedef _Opt = (String value, String label, IconData? icon, Color? bg, Color? fg, String? note);
 
+class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   void _toast(String m, IconData i) => showRallyToast(context, m, icon: i);
+
+  bool get _live => ref.read(clubLiveModeProvider) == true;
+
+  /// Optimistic PATCH /me/settings; [ok] toasts at once, a refusal rolls back and says why.
+  Future<void> _patch(Map<String, dynamic> body, {String? ok, IconData icon = Symbols.check_circle_rounded}) async {
+    final l = context.l10n;
+    if (ok != null) _toast(ok, icon);
+    try {
+      await ref.read(mySettingsProvider.notifier).patch(body);
+    } catch (e) {
+      if (mounted) _toast(l.settingsSaveFailed(toApiException(e).message), Symbols.error_rounded);
+    }
+  }
 
   Widget _group(String title, List<Widget> rows, {Widget? trailing, Color? color}) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
@@ -89,223 +106,136 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     ],
   );
 
-  Future<void> _options(String title, String subtitle, List<(String, IconData?, Color?, Color?, String?)> opts, String current, ValueChanged<String> onPick) =>
-      showRallySheet<void>(
-        context,
-        title: title,
-        subtitle: subtitle,
-        child: Builder(
-          builder: (ctx) => Column(
-            children: [
-              for (final o in opts) ...[
-                RallyCard(
-                  tone: CardTone.flat,
-                  color: o.$1 == current ? AppColors.court50 : null,
-                  padding: const EdgeInsets.all(14),
-                  onTap: () {
-                    onPick(o.$1);
-                    _toast(context.l10n.settingsSaved(o.$1), Symbols.check_circle_rounded);
-                    Future.delayed(const Duration(milliseconds: 220), () {
-                      if (ctx.mounted) Navigator.pop(ctx);
-                    });
-                  },
-                  child: Row(
-                    children: [
-                      if (o.$2 != null) ...[IconTile(icon: o.$2!, bg: o.$3!, fg: o.$4!, size: 36), const SizedBox(width: 12)],
-                      Expanded(
-                        child: Text.rich(
-                          TextSpan(
-                            style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w700),
-                            children: [
-                              TextSpan(text: o.$1),
-                              if (o.$5 != null)
-                                TextSpan(
-                                  text: ' · ${o.$5}',
-                                  style: AppText.small.copyWith(fontWeight: FontWeight.w500),
-                                ),
-                            ],
-                          ),
-                        ),
+  /// Radio sheet; [onPick] gets the chosen API value (not called when it is already the current one).
+  Future<void> _options(String title, String subtitle, List<_Opt> opts, String current, ValueChanged<_Opt> onPick) => showRallySheet<void>(
+    context,
+    title: title,
+    subtitle: subtitle,
+    child: Builder(
+      builder: (ctx) => Column(
+        children: [
+          for (final o in opts) ...[
+            RallyCard(
+              key: Key('settings_opt_${o.$1}'),
+              tone: CardTone.flat,
+              color: o.$1 == current ? AppColors.court50 : null,
+              padding: const EdgeInsets.all(14),
+              onTap: () {
+                if (o.$1 != current) onPick(o);
+                Future.delayed(const Duration(milliseconds: 220), () {
+                  if (ctx.mounted) Navigator.pop(ctx);
+                });
+              },
+              child: Row(
+                children: [
+                  if (o.$3 != null) ...[IconTile(icon: o.$3!, bg: o.$4!, fg: o.$5!, size: 36), const SizedBox(width: 12)],
+                  Expanded(
+                    child: Text.rich(
+                      TextSpan(
+                        style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w700),
+                        children: [
+                          TextSpan(text: o.$2),
+                          if (o.$6 != null)
+                            TextSpan(
+                              text: ' · ${o.$6}',
+                              style: AppText.small.copyWith(fontWeight: FontWeight.w500),
+                            ),
+                        ],
                       ),
-                      Icon(
-                        o.$1 == current ? Symbols.radio_button_checked_rounded : Symbols.radio_button_unchecked_rounded,
-                        color: o.$1 == current ? AppColors.court600 : AppColors.ink300,
-                      ),
-                    ],
+                    ),
                   ),
-                ),
-                const SizedBox(height: 8),
-              ],
-            ],
-          ),
-        ),
-      );
+                  Icon(
+                    o.$1 == current ? Symbols.radio_button_checked_rounded : Symbols.radio_button_unchecked_rounded,
+                    color: o.$1 == current ? AppColors.court600 : AppColors.ink300,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 8),
+          ],
+        ],
+      ),
+    ),
+  );
+
+  String _remindLabel(int m) {
+    final l = context.l10n;
+    return switch (m) {
+      30 => l.settingsRemind30m,
+      60 => l.settingsRemind1h,
+      240 => l.settingsRemind4h,
+      _ => l.settingsRemind2h,
+    };
+  }
+
+  List<_Opt> _eloOpts() {
+    final l = context.l10n;
+    return [
+      ('public', l.settingsEloVisEveryone, Symbols.public_rounded, AppColors.court100, AppColors.court600, null),
+      ('club_members', l.settingsEloVisMembers, Symbols.groups_rounded, AppColors.lime100, AppColors.limeText, null),
+      ('private', l.settingsEloVisOnlyMe, Symbols.lock_rounded, AppColors.ink100, AppColors.ink700, null),
+    ];
+  }
+
+  List<_Opt> _inviteOpts() {
+    final l = context.l10n;
+    return [
+      ('anyone', l.settingsEloVisEveryone, Symbols.public_rounded, AppColors.court100, AppColors.court600, null),
+      ('club_members', l.settingsInviteMembers, Symbols.groups_rounded, AppColors.lime100, AppColors.limeText, null),
+      ('nobody', l.settingsInviteNobody, Symbols.block_rounded, AppColors.ink100, AppColors.ink700, null),
+    ];
+  }
+
+  static String _label(List<_Opt> opts, String v) => (opts.where((o) => o.$1 == v).firstOrNull ?? opts.first).$2;
+
+  /// "Giờ yên lặng": start, then end (24h); one PATCH with both.
+  Future<void> _pickQuiet(QuietHours q) async {
+    final l = context.l10n;
+    TimeOfDay parse(String s) {
+      final p = s.split(':');
+      return TimeOfDay(hour: int.tryParse(p.first) ?? 22, minute: p.length > 1 ? int.tryParse(p[1]) ?? 0 : 0);
+    }
+
+    String hhmm(TimeOfDay t) => '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
+    Widget h24(BuildContext c, Widget? child) => MediaQuery(data: MediaQuery.of(c).copyWith(alwaysUse24HourFormat: true), child: child!);
+    final start = await showTimePicker(context: context, initialTime: parse(q.start), helpText: l.settingsQuietStart, builder: h24);
+    if (start == null || !mounted) return;
+    final end = await showTimePicker(context: context, initialTime: parse(q.end), helpText: l.settingsQuietEnd, builder: h24);
+    if (end == null || !mounted) return;
+    await _patch(
+      {
+        'notify': {
+          'quiet_hours': {'enabled': true, 'start': hhmm(start), 'end': hhmm(end)},
+        },
+      },
+      ok: l.settingsQuietHoursRange(hhmm(start), hhmm(end)),
+      icon: Symbols.bedtime_rounded,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    final me = ref.watch(meProvider);
     final l = context.l10n;
-    final remind = _remind ?? l.settingsRemind2h;
-    final eloVis = _eloVis ?? l.settingsEloVisMembers;
-    final notiMeta = [
-      (Symbols.sports_tennis_rounded, AppColors.court100, AppColors.court600, l.settingsNotiSessions, l.settingsNotiSessionsSub),
-      (Symbols.account_balance_wallet_rounded, AppColors.gold100, AppColors.goldText, l.settingsNotiFund, l.settingsNotiFundSub),
-      (Symbols.forum_rounded, AppColors.court100, AppColors.court600, l.settingsNotiFeed, l.settingsNotiFeedSub),
-    ];
+    final live = ref.watch(clubLiveModeProvider) == true;
+    final profile = ref.watch(myProfileProvider);
+    final me = profile.value;
+    final settingsAsync = ref.watch(mySettingsProvider);
+    final s = settingsAsync.value;
     final sections = <Widget>[
-      _accountCard(me),
-      _group(
-        l.commonNotifications,
-        trailing: Text(l.settingsNotiEnabledCount(_noti.where((e) => e).length), style: AppText.num(11, color: AppColors.court600)),
-        [
-          for (var i = 0; i < 3; i++)
-            SettingRow(
-              tileSize: 36,
-              icon: notiMeta[i].$1,
-              bg: notiMeta[i].$2,
-              fg: notiMeta[i].$3,
-              title: notiMeta[i].$4,
-              subtitle: notiMeta[i].$5,
-              onTap: () => _setNoti(i, !_noti[i]),
-              trailing: RallyToggle(value: _noti[i], onChanged: (v) => _setNoti(i, v)),
-            ),
-          SettingRow(
-            tileSize: 36,
-            icon: Symbols.alarm_rounded,
-            bg: AppColors.court100,
-            fg: AppColors.court600,
-            title: l.settingsRemindTitle,
-            trailing: _val(remind, chip: true),
-            onTap: () => _options(
-              l.settingsRemindTitle,
-              l.settingsRemindSub,
-              [
-                (l.settingsRemind30m, null, null, null, null),
-                (l.settingsRemind1h, null, null, null, null),
-                (l.settingsRemind2h, null, null, null, null),
-                (l.settingsRemind4h, null, null, null, l.settingsRemind4hNote),
-              ],
-              remind,
-              (v) => setState(() => _remind = v),
-            ),
-          ),
-        ],
-      ),
-      _group(l.settingsPrivacy, [
-        SettingRow(
-          tileSize: 36,
-          icon: Symbols.workspace_premium_rounded,
-          bg: AppColors.ink100,
-          fg: AppColors.ink700,
-          title: l.settingsEloVisTitle,
-          trailing: _val(eloVis),
-          onTap: () => _options(
-            l.settingsEloVisTitle,
-            l.settingsEloVisSub,
-            [
-              (l.settingsEloVisEveryone, Symbols.public_rounded, AppColors.court100, AppColors.court600, null),
-              (l.settingsEloVisMembers, Symbols.groups_rounded, AppColors.lime100, AppColors.limeText, null),
-              (l.settingsEloVisOnlyMe, Symbols.lock_rounded, AppColors.ink100, AppColors.ink700, null),
-            ],
-            eloVis,
-            (v) => setState(() => _eloVis = v),
-          ),
-        ),
-        SettingRow(
-          tileSize: 36,
-          icon: Symbols.person_search_rounded,
-          bg: AppColors.ink100,
-          fg: AppColors.ink700,
-          title: l.settingsDiscoverTitle,
-          subtitle: l.settingsDiscoverSub,
-          onTap: () => _setDiscover(!_discover),
-          trailing: RallyToggle(value: _discover, onChanged: _setDiscover),
-        ),
-        SettingRow(
-          tileSize: 36,
-          icon: Symbols.group_add_rounded,
-          bg: AppColors.ink100,
-          fg: AppColors.ink700,
-          title: l.settingsAllowInvite,
-          trailing: _val(l.settingsEloVisEveryone),
-          onTap: () => _toast(l.settingsAllowInviteToast, Symbols.group_add_rounded),
-        ),
-        SettingRow(
-          tileSize: 36,
-          icon: Symbols.block_rounded,
-          bg: AppColors.ink100,
-          fg: AppColors.ink700,
-          title: l.settingsBlockList,
-          trailing: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              RallyChip(label: l.settingsBlockedCount),
-              const SizedBox(width: 2),
-              const Icon(Symbols.chevron_right_rounded, size: 18, color: AppColors.ink300),
-            ],
-          ),
-          onTap: () => _toast(l.settingsNoBlocked, Symbols.block_rounded),
-        ),
-      ]),
-      _group(l.settingsApp, [
-        SettingRow(
-          tileSize: 36,
-          icon: Symbols.language_rounded,
-          bg: AppColors.lime100,
-          fg: AppColors.limeText,
-          title: l.profileLanguage,
-          trailing: _val(l.settingsLanguageValue, color: AppColors.ink900),
-          onTap: () => _toast(l.accountEnglishLater, Symbols.translate_rounded),
-        ),
-        Container(
-          padding: const EdgeInsets.symmetric(vertical: 12),
-          decoration: const BoxDecoration(
-            border: Border(top: BorderSide(color: AppColors.ink100)),
-          ),
-          child: Column(
-            children: [
-              Row(
-                children: [
-                  const IconTile(icon: Symbols.contrast_rounded, bg: AppColors.court100, fg: AppColors.court600, size: 36),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(l.settingsTheme, style: AppText.bodyStrong.copyWith(fontSize: 14, fontWeight: FontWeight.w700)),
-                        Text(l.settingsThemeSub, style: AppText.small),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              RichSegmented<String>(
-                items: [
-                  SegItem('light', l.settingsThemeLight, icon: Symbols.light_mode_rounded),
-                  SegItem('system', l.settingsThemeSystem, icon: Symbols.brightness_auto_rounded),
-                  SegItem('dark', l.settingsThemeDark, icon: Symbols.dark_mode_rounded, disabled: true, trailing: _soonChip()),
-                ],
-                value: _theme,
-                onChanged: (v) {
-                  if (v == _theme) return;
-                  setState(() => _theme = v);
-                  _toast(v == 'system' ? l.settingsThemeSystemToast : l.settingsThemeLightToast, Symbols.contrast_rounded);
-                },
-              ),
-            ],
-          ),
-        ),
-        SettingRow(
-          tileSize: 36,
-          icon: Symbols.payments_rounded,
-          bg: AppColors.court100,
-          fg: AppColors.court600,
-          title: l.settingsCurrency,
-          trailing: _val('VND (₫)', color: AppColors.ink900, num: true),
-          onTap: () => _toast(l.settingsCurrencyToast, Symbols.payments_rounded),
-        ),
-      ]),
+      if (me != null)
+        _accountCard(me, live)
+      else if (profile.hasError)
+        ClubErrorView(key: const Key('settings_profile_error'), error: profile.error!, onRetry: () => ref.invalidate(myProfileProvider))
+      else
+        const ClubSkeleton(key: Key('settings_profile_loading'), hero: false, cards: 1),
+      if (s != null) ...[
+        _notifications(s),
+        _privacy(s, live),
+        _app(s),
+      ] else if (settingsAsync.hasError)
+        ClubErrorView(key: const Key('settings_error'), error: settingsAsync.error!, onRetry: () => ref.invalidate(mySettingsProvider))
+      else
+        const ClubSkeleton(key: Key('settings_loading'), hero: false, cards: 3),
       _group(l.settingsSupport, [
         for (final s in [
           (Symbols.help_center_rounded, l.settingsHelpCenter, l.settingsHelpCenterToast),
@@ -348,7 +278,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           bg: AppColors.ink100,
           fg: AppColors.ink700,
           title: l.profileLogout,
-          onTap: () => showLogoutSheet(context, subtitle: l.settingsLogoutSubtitle, ink: true),
+          onTap: () => showLogoutSheet(context, subtitle: live ? l.settingsLogoutSubtitleLive : l.settingsLogoutSubtitle, ink: true),
         ),
         SettingRow(
           tileSize: 36,
@@ -368,7 +298,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           titleColor: AppColors.coral600,
           subtitle: l.settingsDeleteAccountSub,
           trailing: const Icon(Symbols.chevron_right_rounded, size: 18, color: AppColors.coral200),
-          onTap: () => _deleteSheet(me),
+          onTap: () => _deleteSheet(me?.name ?? ''),
         ),
       ]),
     ];
@@ -396,6 +326,223 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
   }
 
+  /// Push groups (BR-02-17), reminder lead time (BR-02-19) and quiet hours (F11 BR-11-06).
+  Widget _notifications(UserSettings s) {
+    final l = context.l10n;
+    final n = s.notify;
+    final q = n.quietHours;
+    final groups = [
+      (Symbols.sports_tennis_rounded, AppColors.court100, AppColors.court600, l.settingsNotiSessions, l.settingsNotiSessionsSub, n.sessionsGroup, const ['session', 'match']),
+      (Symbols.account_balance_wallet_rounded, AppColors.gold100, AppColors.goldText, l.settingsNotiFund, l.settingsNotiFundSub, n.fund, const ['fund']),
+      (Symbols.forum_rounded, AppColors.court100, AppColors.court600, l.settingsNotiFeed, l.settingsNotiFeedSub, n.social, const ['social']),
+    ];
+    void setGroup(List<String> keys, bool v) => _patch(
+      {
+        'notify': {for (final k in keys) k: v},
+      },
+      ok: v ? l.profileNotiOn : l.profileNotiOff,
+      icon: v ? Symbols.notifications_active_rounded : Symbols.notifications_off_rounded,
+    );
+    void setQuiet(bool v) => _patch(
+      {
+        'notify': {
+          'quiet_hours': {'enabled': v},
+        },
+      },
+      ok: v ? l.settingsQuietOnToast : l.settingsQuietOffToast,
+      icon: Symbols.bedtime_rounded,
+    );
+    return _group(
+      l.commonNotifications,
+      trailing: Text(l.settingsNotiEnabledCount(n.enabledGroups), key: const Key('settings_noti_count'), style: AppText.num(11, color: AppColors.court600)),
+      [
+        for (final g in groups)
+          SettingRow(
+            key: Key('settings_noti_${g.$7.first}'),
+            tileSize: 36,
+            icon: g.$1,
+            bg: g.$2,
+            fg: g.$3,
+            title: g.$4,
+            subtitle: g.$5,
+            onTap: () => setGroup(g.$7, !g.$6),
+            trailing: RallyToggle(value: g.$6, onChanged: (v) => setGroup(g.$7, v)),
+          ),
+        SettingRow(
+          key: const Key('settings_remind'),
+          tileSize: 36,
+          icon: Symbols.alarm_rounded,
+          bg: AppColors.court100,
+          fg: AppColors.court600,
+          title: l.settingsRemindTitle,
+          trailing: _val(_remindLabel(n.remindBeforeMin), chip: true),
+          onTap: () => _options(
+            l.settingsRemindTitle,
+            l.settingsRemindSub,
+            [for (final m in remindChoices) ('$m', _remindLabel(m), null, null, null, m == 240 ? l.settingsRemind4hNote : null)],
+            '${n.remindBeforeMin}',
+            (o) => _patch(
+              {
+                'notify': {'remind_before_min': int.parse(o.$1)},
+              },
+              ok: l.settingsSaved(o.$2),
+            ),
+          ),
+        ),
+        SettingRow(
+          key: const Key('settings_quiet'),
+          tileSize: 36,
+          icon: Symbols.bedtime_rounded,
+          bg: AppColors.ink100,
+          fg: AppColors.ink700,
+          title: l.settingsQuietHours,
+          subtitle: q.enabled ? l.settingsQuietHoursRange(q.start, q.end) : l.settingsQuietHoursOff,
+          onTap: () => _pickQuiet(q),
+          trailing: RallyToggle(value: q.enabled, onChanged: setQuiet),
+        ),
+      ],
+    );
+  }
+
+  /// UC-02-06: Elo visibility (BR-02-15), search (BR-02-13), invitations (BR-02-14), phone (BR-02-16).
+  Widget _privacy(UserSettings s, bool live) {
+    final l = context.l10n;
+    final elo = _eloOpts(), invite = _inviteOpts();
+    void setSearchable(bool v) => _patch(
+      {'searchable': v},
+      ok: v ? l.settingsDiscoverOn : l.settingsDiscoverOff,
+      icon: v ? Symbols.visibility_rounded : Symbols.visibility_off_rounded,
+    );
+    void setPhone(bool v) => _patch({'phone_visible_to_club': v}, ok: l.settingsSaved(v ? l.profileEditShowPhoneOnLive : l.profileEditShowPhoneOffLive), icon: Symbols.call_rounded);
+    return _group(l.settingsPrivacy, [
+      SettingRow(
+        key: const Key('settings_elo_visibility'),
+        tileSize: 36,
+        icon: Symbols.workspace_premium_rounded,
+        bg: AppColors.ink100,
+        fg: AppColors.ink700,
+        title: l.settingsEloVisTitle,
+        trailing: _val(_label(elo, s.eloVisibility)),
+        onTap: () => _options(l.settingsEloVisTitle, l.settingsEloVisSub, elo, s.eloVisibility, (o) => _patch({'elo_visibility': o.$1}, ok: l.settingsSaved(o.$2))),
+      ),
+      SettingRow(
+        key: const Key('settings_searchable'),
+        tileSize: 36,
+        icon: Symbols.person_search_rounded,
+        bg: AppColors.ink100,
+        fg: AppColors.ink700,
+        title: l.settingsDiscoverTitle,
+        subtitle: l.settingsDiscoverSub,
+        onTap: () => setSearchable(!s.searchable),
+        trailing: RallyToggle(value: s.searchable, onChanged: setSearchable),
+      ),
+      SettingRow(
+        key: const Key('settings_invite_policy'),
+        tileSize: 36,
+        icon: Symbols.group_add_rounded,
+        bg: AppColors.ink100,
+        fg: AppColors.ink700,
+        title: l.settingsAllowInvite,
+        trailing: _val(_label(invite, s.invitePolicy)),
+        onTap: () => _options(l.settingsAllowInvite, l.settingsInviteSub, invite, s.invitePolicy, (o) => _patch({'invite_policy': o.$1}, ok: l.settingsSaved(o.$2))),
+      ),
+      SettingRow(
+        key: const Key('settings_phone_visible'),
+        tileSize: 36,
+        icon: Symbols.call_rounded,
+        bg: AppColors.ink100,
+        fg: AppColors.ink700,
+        title: l.profileEditShowPhone,
+        subtitle: s.phoneVisibleToClub ? l.profileEditShowPhoneOnLive : l.profileEditShowPhoneOffLive,
+        onTap: () => setPhone(!s.phoneVisibleToClub),
+        trailing: RallyToggle(value: s.phoneVisibleToClub, onChanged: setPhone),
+      ),
+      // No block API yet (UC-02-07, P1): signed in, the row says "Sắp có" instead of a made-up "0 người".
+      SettingRow(
+        key: const Key('settings_block_list'),
+        tileSize: 36,
+        icon: Symbols.block_rounded,
+        bg: AppColors.ink100,
+        fg: AppColors.ink700,
+        title: l.settingsBlockList,
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            live ? _soonChip() : RallyChip(label: l.settingsBlockedCount),
+            const SizedBox(width: 2),
+            const Icon(Symbols.chevron_right_rounded, size: 18, color: AppColors.ink300),
+          ],
+        ),
+        onTap: () => _toast(live ? l.settingsBlockListSoonToast : l.settingsNoBlocked, Symbols.block_rounded),
+      ),
+    ]);
+  }
+
+  Widget _app(UserSettings s) {
+    final l = context.l10n;
+    return _group(l.settingsApp, [
+      SettingRow(
+        key: const Key('settings_language'),
+        tileSize: 36,
+        icon: Symbols.language_rounded,
+        bg: AppColors.lime100,
+        fg: AppColors.limeText,
+        title: l.profileLanguage,
+        // Only `vi` exists in the MVP; English answers "sắp có" from the sheet.
+        trailing: _val(l.settingsLanguageValue, color: AppColors.ink900),
+        onTap: () => showLanguageSheet(context, l.settingsLanguageValue),
+      ),
+      Container(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        decoration: const BoxDecoration(
+          border: Border(top: BorderSide(color: AppColors.ink100)),
+        ),
+        child: Column(
+          children: [
+            Row(
+              children: [
+                const IconTile(icon: Symbols.contrast_rounded, bg: AppColors.court100, fg: AppColors.court600, size: 36),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(l.settingsTheme, style: AppText.bodyStrong.copyWith(fontSize: 14, fontWeight: FontWeight.w700)),
+                      Text(l.settingsThemeSub, style: AppText.small),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            RichSegmented<String>(
+              key: const Key('settings_theme'),
+              items: [
+                SegItem('light', l.settingsThemeLight, icon: Symbols.light_mode_rounded),
+                SegItem('system', l.settingsThemeSystem, icon: Symbols.brightness_auto_rounded),
+                SegItem('dark', l.settingsThemeDark, icon: Symbols.dark_mode_rounded, disabled: true, trailing: _soonChip()),
+              ],
+              value: s.theme,
+              onChanged: (v) {
+                if (v == s.theme) return;
+                _patch({'theme': v}, ok: v == 'system' ? l.settingsThemeSystemToast : l.settingsThemeLightToast, icon: Symbols.contrast_rounded);
+              },
+            ),
+          ],
+        ),
+      ),
+      SettingRow(
+        tileSize: 36,
+        icon: Symbols.payments_rounded,
+        bg: AppColors.court100,
+        fg: AppColors.court600,
+        title: l.settingsCurrency,
+        trailing: _val('VND (₫)', color: AppColors.ink900, num: true),
+        onTap: () => _toast(l.settingsCurrencyToast, Symbols.payments_rounded),
+      ),
+    ]);
+  }
+
   Widget _soonChip() => Container(
     height: 18,
     padding: const EdgeInsets.symmetric(horizontal: 6),
@@ -404,21 +551,25 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     child: Text(context.l10n.settingsSoon, style: AppText.smallStrong.copyWith(fontSize: 9.5, height: 1, color: AppColors.goldText)),
   );
 
-  void _setNoti(int i, bool v) {
-    setState(() => _noti[i] = v);
-    _toast(v ? context.l10n.profileNotiOn : context.l10n.profileNotiOff, v ? Symbols.notifications_active_rounded : Symbols.notifications_off_rounded);
+  /// Account line: masked phone (or my email) and the linked social providers. Preview: the CANON sample.
+  String _contactLine(MyProfile me, bool live) {
+    if (!live) return ProfileMock.phoneMasked;
+    final d = me.details;
+    return d.phoneMasked ?? d.email ?? context.l10n.settingsNoContact;
   }
 
-  void _setDiscover(bool v) {
-    setState(() => _discover = v);
-    _toast(v ? context.l10n.settingsDiscoverOn : context.l10n.settingsDiscoverOff, v ? Symbols.visibility_rounded : Symbols.visibility_off_rounded);
+  String _providersLine(bool live) {
+    if (!live) return ' · Google';
+    final p = ref.watch(authControllerProvider.select((s) => s.user?.providers)) ?? const [];
+    return [if (p.contains('google')) 'Google', if (p.contains('facebook')) 'Facebook'].map((e) => ' · $e').join();
   }
 
   // `.card.court-lines` + `active:scale-[.99]`
-  Widget _accountCard(Player me) => PressScale(
+  Widget _accountCard(MyProfile me, bool live) => PressScale(
     scale: .99,
     onTap: () => context.push('/me/edit'),
     child: Container(
+      key: const Key('settings_account'),
       decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(AppRadius.card), boxShadow: AppShadows.card),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(AppRadius.card),
@@ -472,12 +623,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                               style: AppText.h3.copyWith(fontWeight: FontWeight.w800),
                             ),
                           ),
-                          const SizedBox(width: 6),
-                          RallyChip(
-                            label: me.tier,
-                            tone: ChipTone.gold,
-                            leading: const Icon(Symbols.military_tech_rounded, fill: 1, size: 14, color: AppColors.goldText),
-                          ),
+                          if (me.rating != null && me.rating!.tierName.isNotEmpty) ...[
+                            const SizedBox(width: 6),
+                            RallyChip(
+                              label: me.rating!.tierName,
+                              tone: ChipTone.gold,
+                              leading: const Icon(Symbols.military_tech_rounded, fill: 1, size: 14, color: AppColors.goldText),
+                            ),
+                          ],
                         ],
                       ),
                       const SizedBox(height: 2),
@@ -486,12 +639,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           style: AppText.small,
                           children: [
                             TextSpan(
-                              text: ProfileMock.phoneMasked,
+                              text: _contactLine(me, live),
                               style: AppText.num(12, color: AppColors.ink700, weight: FontWeight.w600),
                             ),
-                            const TextSpan(text: ' · Google'),
+                            TextSpan(text: _providersLine(live)),
                           ],
                         ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ],
                   ),
@@ -517,11 +672,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     ),
   );
 
-  void _deleteSheet(Player me) => showRallySheet<void>(
+  void _deleteSheet(String name) => showRallySheet<void>(
     context,
-    title: context.l10n.settingsDeleteTitle(me.name),
+    title: context.l10n.settingsDeleteTitle(name),
     subtitle: context.l10n.settingsDeleteIrreversible,
-    child: _DeleteAccount(clubs: [Canon.smashers, Canon.phuMyHung]),
+    // The admin-role warning is preview only: signed in, DELETE /me answers ROLE_TRANSFER_REQUIRED itself.
+    child: _DeleteAccount(clubs: _live ? const [] : const [Canon.smashers, Canon.phuMyHung]),
   );
 }
 

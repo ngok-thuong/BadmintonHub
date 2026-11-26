@@ -18,6 +18,8 @@ import '../../auth/data/login_methods.dart';
 import '../../auth/data/social_sign_in.dart' show googleConfigured;
 import '../../auth/presentation/widgets/google_web_button.dart';
 import '../../auth/presentation/widgets/social_buttons.dart';
+import '../../club/data/club_providers.dart' show clubLiveModeProvider;
+import '../../profile/data/profile_providers.dart' show myProfileProvider;
 import '../../../l10n/l10n.dart';
 import 'widgets/onboarding_widgets.dart';
 import 'widgets/splash_backdrop.dart';
@@ -61,9 +63,11 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final me = ref.watch(meProvider);
+    // Signed in (the splash stays reachable): my own Elo, no sample "tonight" session. Signed out: the CANON pills.
+    final live = ref.watch(clubLiveModeProvider) == true;
+    final elo = live ? ref.watch(myProfileProvider).value?.rating?.elo : ref.watch(meProvider).elo;
     final methods = ref.watch(loginMethodsProvider);
-    final session = ref.watch(tonightSessionProvider);
+    final session = live ? null : ref.watch(tonightSessionProvider);
     final pad = MediaQuery.paddingOf(context);
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
@@ -105,27 +109,31 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                       Positioned.fill(
                         child: Shuttle3D(variant: ShuttleVariant.hero, interactive: true, controller: _shuttle),
                       ),
-                      Positioned(
-                        left: 16,
-                        top: 0,
-                        bottom: 0,
-                        child: Align(
-                          alignment: const Alignment(0, -.64),
-                          child: _StatPill(
-                            delayMs: 1200,
-                            icon: const Icon(Symbols.bolt_rounded, fill: 1, color: AppColors.lime400, size: 22),
-                            title: Text(fmtElo(me.elo ?? 0), style: AppText.num(15, color: Colors.white, height: 1.1)),
-                            subtitle: context.l10n.splashYourElo,
+                      if (elo != null)
+                        Positioned(
+                          left: 16,
+                          top: 0,
+                          bottom: 0,
+                          child: Align(
+                            alignment: const Alignment(0, -.64),
+                            child: _StatPill(
+                              key: const Key('splash_elo'),
+                              delayMs: 1200,
+                              icon: const Icon(Symbols.bolt_rounded, fill: 1, color: AppColors.lime400, size: 22),
+                              title: Text(fmtElo(elo), style: AppText.num(15, color: Colors.white, height: 1.1)),
+                              subtitle: context.l10n.splashYourElo,
+                            ),
                           ),
                         ),
-                      ),
-                      Positioned(
+                      if (session != null)
+                        Positioned(
                         right: 16,
                         top: 0,
                         bottom: 0,
                         child: Align(
                           alignment: const Alignment(0, -.08),
                           child: _StatPill(
+                            key: const Key('splash_tonight'),
                             delayMs: 1450,
                             icon: const LiveDot(size: 7),
                             title: Text(
@@ -259,7 +267,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
 }
 
 class _StatPill extends StatelessWidget {
-  const _StatPill({required this.icon, required this.title, required this.subtitle, required this.delayMs});
+  const _StatPill({super.key, required this.icon, required this.title, required this.subtitle, required this.delayMs});
   final Widget icon;
   final Widget title;
   final String subtitle;

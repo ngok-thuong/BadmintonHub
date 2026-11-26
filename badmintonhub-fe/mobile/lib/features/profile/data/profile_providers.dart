@@ -3,10 +3,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/mock/canon.dart';
-import '../../club/data/club_providers.dart' show clubLive, noRetry;
+import '../../club/data/club_providers.dart' show clubLive, clubLiveModeProvider, noRetry;
 import 'player_api.dart';
 import 'player_models.dart';
 import 'players_mock.dart';
+import 'profile_mock.dart';
 
 const eloTrendDays = 30;
 
@@ -16,7 +17,22 @@ abstract final class ProfilePreview {
     name: Canon.me.name,
     initials: Canon.me.initials,
     joinedAt: DateTime(2024, 3),
-    rating: const RatingInfo(elo: 1420, tierName: 'Vàng II', tierProgress: .79, nextTierName: 'Vàng I', toNextTier: 14, peakElo: 1420),
+    rating: const RatingInfo(elo: 1420, tierName: 'Vàng II', tierProgress: .79, nextTierName: 'Vàng I', toNextTier: 14, peakElo: 1420, gamesPlayed: 16),
+    details: ProfileDetails(
+      fullName: Canon.me.name,
+      displayName: ProfileMock.displayName,
+      bio: 'Đánh đôi nam, thích lên lưới. Tối T3 và T5 ở Sân Tân Phong, Q7.',
+      birthDate: DateTime(1996, 4, 12),
+      gender: 'male',
+      handedness: 'right',
+      racket: ProfileMock.racket,
+      events: const ['MD', 'XD'],
+      areas: const ['hcm_q7'],
+      selfAssessedRating: 1350,
+      email: ProfileMock.emailMasked,
+      emailVerified: false,
+      phoneMasked: ProfileMock.phoneMasked,
+    ),
   );
 
   static final stats = PlayerStats(
@@ -95,6 +111,21 @@ final myEloTrendProvider = FutureProvider<EloTrend?>((ref) async {
   final events = await ref.watch(playerRepositoryProvider).ratingEvents(since: start);
   return EloTrend.of(events, current: rating.elo, start: start);
 }, retry: noRetry);
+
+/// Saves Sửa hồ sơ (PATCH /me/profile, UC-02-02) and refreshes everything that reads GET /me.
+class ProfileEditController {
+  ProfileEditController(this._ref);
+  final Ref _ref;
+
+  /// [changes]: only the fields that differ from GET /me. Preview (signed out): nothing is sent.
+  Future<void> save(Map<String, dynamic> changes) async {
+    if (changes.isEmpty || _ref.read(clubLiveModeProvider) != true) return;
+    await _ref.read(playerRepositoryProvider).patchProfile(changes);
+    _ref.invalidate(myProfileProvider);
+  }
+}
+
+final profileEditControllerProvider = Provider<ProfileEditController>(ProfileEditController.new);
 
 /// My latest confirmed match; null when I have not played one.
 final myLastMatchProvider = FutureProvider<MatchHistory?>((ref) async {

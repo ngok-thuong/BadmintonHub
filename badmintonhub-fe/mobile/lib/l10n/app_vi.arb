@@ -7580,5 +7580,65 @@
   },
   "playerInviteNoSession": "Bạn chưa có buổi sắp tới để mời",
   "playerNoMatches": "Chưa có trận nào được xác nhận",
-  "playerNotFoundTitle": "Không tìm thấy người chơi"
+  "playerNotFoundTitle": "Không tìm thấy người chơi",
+  "profileEditAvatarSoon": "Đổi ảnh đại diện sắp có ở bản cập nhật tới",
+  "profileEditAvatarSoonSemantics": "Đổi ảnh đại diện, sắp có",
+  "profileEditBirthdayHint": "dd/mm/yyyy",
+  "profileEditBirthdayInvalid": "Nhập ngày theo dạng dd/mm/yyyy",
+  "profileEditSelfRating": "Trình độ tự đánh giá",
+  "profileEditSelfRatingNote": "Đổi được tới trận xếp hạng đầu tiên của mùa",
+  "profileEditNoChanges": "Chưa có thay đổi nào",
+  "profileEditFixErrors": "Kiểm tra lại các ô báo đỏ",
+  "profileEditFieldInvalid": "Giá trị không hợp lệ",
+  "profileEditPhoneMissing": "Chưa thêm số điện thoại",
+  "profileEditEmailMissing": "Chưa thêm email",
+  "profileEditAddContact": "Thêm",
+  "profileEditUnverified": "Chưa xác thực",
+  "profileEditShowPhoneOnLive": "Đang bật: thành viên các CLB của bạn thấy số của bạn.",
+  "profileEditShowPhoneOffLive": "Đang tắt: chỉ ban quản trị CLB thấy số của bạn.",
+  "profileEditNoElo": "Chưa có Elo",
+  "settingsInviteMembers": "Thành viên CLB chung",
+  "settingsInviteNobody": "Không ai",
+  "settingsInviteSub": "Mã QR và mã mời công khai vẫn dùng được",
+  "settingsQuietHours": "Giờ yên lặng",
+  "settingsQuietHoursRange": "{start} – {end} · không gửi thông báo đẩy",
+  "@settingsQuietHoursRange": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsQuietHoursOff": "Đang tắt",
+  "settingsQuietStart": "Bắt đầu giờ yên lặng",
+  "settingsQuietEnd": "Kết thúc giờ yên lặng",
+  "settingsQuietOnToast": "Đã bật giờ yên lặng",
+  "settingsQuietOffToast": "Đã tắt giờ yên lặng",
+  "settingsSaveFailed": "Chưa lưu được: {message}",
+  "@settingsSaveFailed": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsBlockListSoonToast": "Danh sách chặn sắp có ở bản cập nhật tới",
+  "settingsLogoutSubtitleLive": "Bạn sẽ cần đăng nhập lại trên máy này.",
+  "settingsNoContact": "Chưa thêm SĐT hoặc email",
+  "playerSafetySoonToast": "Chặn và báo cáo sắp có ở bản cập nhật tới. Cần gấp, hãy báo ban quản trị CLB.",
+  "stepUpCodeFieldLabel": "Mã xác thực 6 số",
+  "walletBalanceSemantics": "Tổng quỹ đã ghi sổ: {amount}",
+  "@walletBalanceSemantics": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "walletBalanceHiddenSemantics": "Tổng quỹ đã ghi sổ: đang ẩn",
+  "joinClubOnboardingDiscover": "Tìm CLB gần bạn",
+  "joinClubOnboardingDiscoverSub": "Xem các CLB đang nhận thành viên"
 }

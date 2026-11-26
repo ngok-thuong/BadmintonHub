@@ -11,6 +11,7 @@ import '../../../core/mock/canon.dart' show tierOf;
 import '../../../core/ui/ui.dart';
 import '../../auth/data/auth_api.dart' show toApiException;
 import '../../auth/data/auth_providers.dart';
+import '../../club/data/club_providers.dart' show clubLiveModeProvider;
 import '../data/onboarding_api.dart';
 import '../data/onboarding_mock.dart';
 import '../../../l10n/l10n.dart';
@@ -38,6 +39,17 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
   _Hand _hand = _Hand.right;
 
   void _toggle(Set<String> set, String v) => setState(() => set.contains(v) ? set.remove(v) : set.add(v));
+
+  @override
+  void initState() {
+    super.initState();
+    // The prototype's picks (Đôi nam, Quận 7, Buổi tối …) are the sample player's; a real account starts empty.
+    if (ref.read(clubLiveModeProvider) == true) {
+      _formats.clear();
+      _areas.clear();
+      _slots.clear();
+    }
+  }
 
   @override
   void dispose() {
