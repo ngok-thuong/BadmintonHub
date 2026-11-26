@@ -9,8 +9,20 @@ int _i(Object? v) => (v as num?)?.toInt() ?? 0;
 
 /// Rating block shared by GET /me and GET /players/{id}; every field is null while the Elo is hidden.
 class RatingInfo {
-  const RatingInfo({required this.elo, required this.tierName, this.tierProgress, this.nextTierName, this.toNextTier, this.peakElo, this.provisionalLeft = 0});
+  const RatingInfo({
+    required this.elo,
+    required this.tierName,
+    this.tierProgress,
+    this.nextTierName,
+    this.toNextTier,
+    this.peakElo,
+    this.provisionalLeft = 0,
+    this.gamesPlayed = 0,
+  });
   final int elo;
+
+  /// Ranked games this season (GET /me only): the self-assessed level can change while it is 0 (BR-02-05).
+  final int gamesPlayed;
   final String tierName;
 
   /// 0..1 towards the next tier; null for Đồng / Kim Cương (BR-02-08).
@@ -21,11 +33,63 @@ class RatingInfo {
   bool get provisional => provisionalLeft > 0;
 }
 
+/// The editable part of GET /me (`profile` + account contact), for Sửa hồ sơ (UC-02-02).
+class ProfileDetails {
+  const ProfileDetails({
+    this.fullName,
+    this.displayName,
+    this.bio,
+    this.birthDate,
+    this.gender,
+    this.handedness,
+    this.racket,
+    this.events = const [],
+    this.areas = const [],
+    this.selfAssessedRating,
+    this.email,
+    this.emailVerified = false,
+    this.phoneMasked,
+    this.onboarded = true,
+  });
+  final String? fullName, displayName, bio, racket;
+  final DateTime? birthDate;
+
+  /// `male` | `female` | `other`; `right` | `left`.
+  final String? gender, handedness;
+
+  /// `event_type` codes (MS, MD …) and district codes (hcm_q7 …).
+  final List<String> events, areas;
+  final int? selfAssessedRating;
+  final String? email, phoneMasked;
+  final bool emailVerified;
+
+  /// `onboarded_at` is set: PATCH /me/profile answers 403 ONBOARDING_REQUIRED before that.
+  final bool onboarded;
+
+  factory ProfileDetails.fromJson(Map<String, dynamic> u, Map<String, dynamic> p) => ProfileDetails(
+    fullName: p['full_name'] as String?,
+    displayName: p['display_name'] as String?,
+    bio: p['bio'] as String?,
+    birthDate: p['birth_date'] is String ? DateTime.tryParse(p['birth_date'] as String) : null,
+    gender: p['gender'] as String?,
+    handedness: p['handedness'] as String?,
+    racket: p['racket'] as String?,
+    events: [for (final e in p['events'] as List? ?? const []) '$e'],
+    areas: [for (final e in p['areas'] as List? ?? const []) '$e'],
+    selfAssessedRating: (p['self_assessed_rating'] as num?)?.toInt(),
+    email: u['email'] as String?,
+    emailVerified: u['email_verified'] as bool? ?? false,
+    phoneMasked: u['phone_masked'] as String?,
+    onboarded: p.containsKey('onboarded_at') ? p['onboarded_at'] != null : true,
+  );
+}
+
 class MyProfile {
-  const MyProfile({required this.id, required this.name, required this.initials, this.rating, this.joinedAt});
+  const MyProfile({required this.id, required this.name, required this.initials, this.rating, this.joinedAt, this.details = const ProfileDetails()});
   final String id, name, initials;
   final RatingInfo? rating;
   final DateTime? joinedAt;
+  final ProfileDetails details;
 
   factory MyProfile.fromJson(Map<String, dynamic> j) {
     final u = _m(j['user']), p = _m(j['profile']), r = j['rating'] == null ? null : _m(j['rating']);
@@ -40,6 +104,7 @@ class MyProfile {
       name: name,
       initials: initialsOf(name),
       joinedAt: _dt(u['created_at']),
+      details: ProfileDetails.fromJson(u, p),
       rating: r == null
           ? null
           : RatingInfo(
@@ -50,6 +115,7 @@ class MyProfile {
               toNextTier: (r['to_next_tier'] as num?)?.toInt(),
               peakElo: (r['peak_rating'] as num?)?.toInt(),
               provisionalLeft: _i(r['provisional_left']),
+              gamesPlayed: _i(r['games_played']),
             ),
     );
   }

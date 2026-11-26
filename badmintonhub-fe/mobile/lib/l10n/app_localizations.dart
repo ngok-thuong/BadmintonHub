@@ -18408,6 +18408,222 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Không có khoản nợ quỹ quá hạn'**
   String get memberAccessNoDebtLive;
+
+  /// No description provided for @profileEditAvatarSoon.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đổi ảnh đại diện sắp có ở bản cập nhật tới'**
+  String get profileEditAvatarSoon;
+
+  /// No description provided for @profileEditAvatarSoonSemantics.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đổi ảnh đại diện, sắp có'**
+  String get profileEditAvatarSoonSemantics;
+
+  /// No description provided for @profileEditBirthdayHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'dd/mm/yyyy'**
+  String get profileEditBirthdayHint;
+
+  /// No description provided for @profileEditBirthdayInvalid.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập ngày theo dạng dd/mm/yyyy'**
+  String get profileEditBirthdayInvalid;
+
+  /// No description provided for @profileEditSelfRating.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trình độ tự đánh giá'**
+  String get profileEditSelfRating;
+
+  /// No description provided for @profileEditSelfRatingNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đổi được tới trận xếp hạng đầu tiên của mùa'**
+  String get profileEditSelfRatingNote;
+
+  /// No description provided for @profileEditNoChanges.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có thay đổi nào'**
+  String get profileEditNoChanges;
+
+  /// No description provided for @profileEditFixErrors.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kiểm tra lại các ô báo đỏ'**
+  String get profileEditFixErrors;
+
+  /// No description provided for @profileEditFieldInvalid.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giá trị không hợp lệ'**
+  String get profileEditFieldInvalid;
+
+  /// No description provided for @profileEditPhoneMissing.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa thêm số điện thoại'**
+  String get profileEditPhoneMissing;
+
+  /// No description provided for @profileEditEmailMissing.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa thêm email'**
+  String get profileEditEmailMissing;
+
+  /// No description provided for @profileEditAddContact.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm'**
+  String get profileEditAddContact;
+
+  /// No description provided for @profileEditUnverified.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa xác thực'**
+  String get profileEditUnverified;
+
+  /// No description provided for @profileEditShowPhoneOnLive.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang bật: thành viên các CLB của bạn thấy số của bạn.'**
+  String get profileEditShowPhoneOnLive;
+
+  /// No description provided for @profileEditShowPhoneOffLive.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang tắt: chỉ ban quản trị CLB thấy số của bạn.'**
+  String get profileEditShowPhoneOffLive;
+
+  /// No description provided for @profileEditNoElo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có Elo'**
+  String get profileEditNoElo;
+
+  /// No description provided for @settingsInviteMembers.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thành viên CLB chung'**
+  String get settingsInviteMembers;
+
+  /// No description provided for @settingsInviteNobody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không ai'**
+  String get settingsInviteNobody;
+
+  /// No description provided for @settingsInviteSub.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã QR và mã mời công khai vẫn dùng được'**
+  String get settingsInviteSub;
+
+  /// No description provided for @settingsQuietHours.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giờ yên lặng'**
+  String get settingsQuietHours;
+
+  /// No description provided for @settingsQuietHoursRange.
+  ///
+  /// In vi, this message translates to:
+  /// **'{start} – {end} · không gửi thông báo đẩy'**
+  String settingsQuietHoursRange(String start, String end);
+
+  /// No description provided for @settingsQuietHoursOff.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang tắt'**
+  String get settingsQuietHoursOff;
+
+  /// No description provided for @settingsQuietStart.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bắt đầu giờ yên lặng'**
+  String get settingsQuietStart;
+
+  /// No description provided for @settingsQuietEnd.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kết thúc giờ yên lặng'**
+  String get settingsQuietEnd;
+
+  /// No description provided for @settingsQuietOnToast.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã bật giờ yên lặng'**
+  String get settingsQuietOnToast;
+
+  /// No description provided for @settingsQuietOffToast.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã tắt giờ yên lặng'**
+  String get settingsQuietOffToast;
+
+  /// No description provided for @settingsSaveFailed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa lưu được: {message}'**
+  String settingsSaveFailed(String message);
+
+  /// No description provided for @settingsBlockListSoonToast.
+  ///
+  /// In vi, this message translates to:
+  /// **'Danh sách chặn sắp có ở bản cập nhật tới'**
+  String get settingsBlockListSoonToast;
+
+  /// No description provided for @settingsLogoutSubtitleLive.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn sẽ cần đăng nhập lại trên máy này.'**
+  String get settingsLogoutSubtitleLive;
+
+  /// No description provided for @settingsNoContact.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa thêm SĐT hoặc email'**
+  String get settingsNoContact;
+
+  /// No description provided for @playerSafetySoonToast.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chặn và báo cáo sắp có ở bản cập nhật tới. Cần gấp, hãy báo ban quản trị CLB.'**
+  String get playerSafetySoonToast;
+
+  /// No description provided for @stepUpCodeFieldLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã xác thực 6 số'**
+  String get stepUpCodeFieldLabel;
+
+  /// No description provided for @walletBalanceSemantics.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tổng quỹ đã ghi sổ: {amount}'**
+  String walletBalanceSemantics(String amount);
+
+  /// No description provided for @walletBalanceHiddenSemantics.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tổng quỹ đã ghi sổ: đang ẩn'**
+  String get walletBalanceHiddenSemantics;
+
+  /// No description provided for @joinClubOnboardingDiscover.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tìm CLB gần bạn'**
+  String get joinClubOnboardingDiscover;
+
+  /// No description provided for @joinClubOnboardingDiscoverSub.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem các CLB đang nhận thành viên'**
+  String get joinClubOnboardingDiscoverSub;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

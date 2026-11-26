@@ -195,10 +195,13 @@ class _StepUpOtpPanelState extends ConsumerState<StepUpOtpPanel> {
           trigger: _shake,
           child: Stack(
             children: [
-              CodeBoxes(value: _otp.text, error: _error != null && ch != null),
+              // The boxes only draw the digits; screen readers use the text field below.
+              ExcludeSemantics(child: CodeBoxes(value: _otp.text, error: _error != null && ch != null)),
               Positioned.fill(
+                // Invisible but still in the semantics tree (T-6): TalkBack / VoiceOver find, focus and type into it.
                 child: Opacity(
                   opacity: 0,
+                  alwaysIncludeSemantics: true,
                   child: TextField(
                     key: const ValueKey('step-up-otp'),
                     controller: _otp,
@@ -210,7 +213,7 @@ class _StepUpOtpPanelState extends ConsumerState<StepUpOtpPanel> {
                     inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                     showCursor: false,
                     enabled: ch != null && !_busy,
-                    decoration: const InputDecoration(counterText: '', border: InputBorder.none, filled: false),
+                    decoration: InputDecoration(counterText: '', border: InputBorder.none, filled: false, labelText: l.stepUpCodeFieldLabel),
                     onChanged: _onChanged,
                   ),
                 ),

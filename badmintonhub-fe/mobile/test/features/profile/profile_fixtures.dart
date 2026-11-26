@@ -10,25 +10,31 @@ Map<String, dynamic> meJson({
   String? nextTier = 'Vàng III',
   int? toNext = 50,
   int provisionalLeft = 0,
+  int gamesPlayed = 9,
+  Map<String, dynamic> profile = const {},
+  String? email = 'ha@smash.club',
+  bool emailVerified = true,
+  String? phone,
 }) => {
   'user': {
     'id': 'u-me',
     'full_name': name,
-    'email': 'ha@smash.club',
-    'email_verified': true,
+    'email': email,
+    'email_verified': emailVerified,
+    'phone_masked': phone,
     'avatar_url': null,
     'providers': <String>[],
     'has_password': true,
     'created_at': '2025-06-02T03:00:00Z',
   },
-  'profile': {'full_name': name, 'display_name': name.split(' ').last},
+  'profile': {'full_name': name, 'display_name': name.split(' ').last, 'onboarded_at': '2025-06-02T03:10:00Z', ...profile},
   'rating': rating == null
       ? null
       : {
           'season_id': 'season-1',
           'rating': rating,
           'peak_rating': rating + 12,
-          'games_played': 9,
+          'games_played': gamesPlayed,
           'wins': 6,
           'provisional': provisionalLeft > 0,
           'provisional_left': provisionalLeft,
@@ -38,8 +44,40 @@ Map<String, dynamic> meJson({
           'next_tier_name': nextTier,
           'to_next_tier': toNext,
         },
-  'settings': <String, dynamic>{},
+  'settings': settingsJson(),
   'onboarding_step': 'done',
+};
+
+/// GET /me/settings (`SettingsOut`).
+Map<String, dynamic> settingsJson({
+  bool session = true,
+  bool match = true,
+  bool fund = true,
+  bool social = false,
+  int remind = 120,
+  bool quiet = true,
+  String eloVisibility = 'club_members',
+  bool searchable = true,
+  String invitePolicy = 'anyone',
+  String theme = 'light',
+  bool phoneVisible = false,
+}) => {
+  'notify': {
+    'session': session,
+    'match': match,
+    'fund': fund,
+    'social': social,
+    'club': true,
+    'system': true,
+    'remind_before_min': remind,
+    'quiet_hours': {'enabled': quiet, 'start': '22:00', 'end': '06:00'},
+  },
+  'elo_visibility': eloVisibility,
+  'searchable': searchable,
+  'invite_policy': invitePolicy,
+  'language': 'vi',
+  'theme': theme,
+  'phone_visible_to_club': phoneVisible,
 };
 
 Map<String, dynamic> statsJson({int matches = 9, int wins = 6, int delta = 27, int streak = 2, bool partner = true, bool venue = true}) => {

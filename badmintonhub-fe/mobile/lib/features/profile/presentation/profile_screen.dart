@@ -13,6 +13,8 @@ import '../../club/presentation/widgets/club_async.dart';
 import '../data/player_models.dart';
 import '../data/profile_mock.dart';
 import '../data/profile_providers.dart';
+import '../data/settings_providers.dart';
+import '../../auth/data/auth_api.dart' show toApiException;
 import 'widgets/account_sheets.dart';
 import 'widgets/profile_widgets.dart';
 
@@ -24,8 +26,6 @@ class ProfileScreen extends ConsumerStatefulWidget {
 }
 
 class _ProfileScreenState extends ConsumerState<ProfileScreen> {
-  bool _noti = true;
-  String _lang = 'Tiếng Việt';
   final _shuttle = Shuttle3DController();
   Offset? _shuttleDown;
 
@@ -74,7 +74,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         title: me.name,
         actions: [
           RallyIconButton(icon: Symbols.settings_rounded, tooltip: l.profileSettingsTooltip, onPressed: () => context.push('/me/settings')),
-          RallyIconButton(icon: Symbols.ios_share_rounded, tooltip: l.profileShareTooltip, onPressed: () => showRallyToast(context, l.profileLinkCopied, icon: Symbols.link_rounded)),
+          // No public profile link exists yet: only the preview pretends to copy one.
+          if (preview) RallyIconButton(icon: Symbols.ios_share_rounded, tooltip: l.profileShareTooltip, onPressed: () => showRallyToast(context, l.profileLinkCopied, icon: Symbols.link_rounded)),
         ],
       ),
       children: [
@@ -443,42 +444,52 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       ]);
   }
 
-  Widget _settings() => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+  Widget _settings() {
+    final settings = ref.watch(mySettingsProvider).value;
+    final noti = settings?.notify.anyOn ?? false;
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         SectionHeader(title: context.l10n.profileSettings, icon: Symbols.settings_rounded, linkLabel: context.l10n.profileAllSettings, onLink: () => context.push('/me/settings')),
         RallyCard(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
           child: Column(children: [
+            // UC-02-05 A1: one switch for the three push groups (GET / PATCH /me/settings, optimistic).
             SettingRow(
+              key: const Key('profile_noti'),
               divider: false,
               icon: Symbols.notifications_rounded,
               bg: AppColors.court100,
               fg: AppColors.court600,
               title: context.l10n.commonNotifications,
-              subtitle: _noti ? context.l10n.profileNotiOnSubtitle : context.l10n.profileNotiOffSubtitle,
-              onTap: () => _toggleNoti(!_noti),
-              trailing: RallyToggle(value: _noti, onChanged: _toggleNoti),
+              subtitle: noti ? context.l10n.profileNotiOnSubtitle : context.l10n.profileNotiOffSubtitle,
+              onTap: settings == null ? null : () => _toggleNoti(!noti),
+              trailing: RallyToggle(value: noti, onChanged: settings == null ? null : _toggleNoti),
             ),
             SettingRow(
+              key: const Key('profile_language'),
               icon: Symbols.translate_rounded,
               bg: AppColors.lime100,
               fg: AppColors.limeText,
               title: context.l10n.profileLanguage,
-              subtitle: _lang,
-              onTap: () async {
-                final v = await showLanguageSheet(context, _lang);
-                if (v != null && mounted) setState(() => _lang = v);
-              },
+              // Stored `language` is only `vi` in the MVP; English answers "sắp có" from the sheet.
+              subtitle: context.l10n.settingsLanguageValue,
+              onTap: () => showLanguageSheet(context, context.l10n.settingsLanguageValue),
             ),
             SettingRow(icon: Symbols.lock_rounded, bg: AppColors.ink100, fg: AppColors.ink700, title: context.l10n.profilePrivacy, subtitle: context.l10n.profilePrivacySubtitle, onTap: () => context.push('/me/settings')),
-            SettingRow(icon: Symbols.logout_rounded, bg: AppColors.coral100, fg: AppColors.coral600, title: context.l10n.profileLogout, titleColor: AppColors.coral600, trailing: const SizedBox.shrink(), onTap: () => showLogoutSheet(context)),
+            SettingRow(icon: Symbols.logout_rounded, bg: AppColors.coral100, fg: AppColors.coral600, title: context.l10n.profileLogout, titleColor: AppColors.coral600, trailing: const SizedBox.shrink(), onTap: () => showLogoutSheet(context, subtitle: ref.read(clubLiveModeProvider) == true ? context.l10n.settingsLogoutSubtitleLive : null)),
           ]),
         ),
         const SizedBox(height: 12),
         Center(child: Text(context.l10n.profileVersion, style: AppText.small.copyWith(fontSize: 11))),
       ]);
+  }
 
-  void _toggleNoti(bool v) {
-    setState(() => _noti = v);
-    showRallyToast(context, v ? context.l10n.profileNotiOn : context.l10n.profileNotiOff, icon: v ? Symbols.notifications_active_rounded : Symbols.notifications_off_rounded);
+  Future<void> _toggleNoti(bool v) async {
+    final l = context.l10n;
+    showRallyToast(context, v ? l.profileNotiOn : l.profileNotiOff, icon: v ? Symbols.notifications_active_rounded : Symbols.notifications_off_rounded);
+    try {
+      await ref.read(mySettingsProvider.notifier).setAllPush(v);
+    } catch (e) {
+      if (mounted) showRallyToast(context, l.settingsSaveFailed(toApiException(e).message), icon: Symbols.error_rounded);
+    }
   }
 }

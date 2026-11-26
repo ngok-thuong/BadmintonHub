@@ -84,7 +84,7 @@ class PlayerScreen extends ConsumerWidget {
       if (v.mock != null) _badges(context, v.mock!),
       Center(
         child: PressScale(
-          onTap: () => _more(context, p.name),
+          onTap: () => _more(context, p.name, preview: preview),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             const Icon(Symbols.flag_rounded, size: 18, color: AppColors.muted),
             const SizedBox(width: 4),
@@ -99,7 +99,7 @@ class PlayerScreen extends ConsumerWidget {
         title: l.playerTitle,
         showBack: true,
         actions: [
-          RallyIconButton(icon: Symbols.more_horiz_rounded, tooltip: l.playerMoreOptions, onPressed: () => _more(context, p.name)),
+          RallyIconButton(icon: Symbols.more_horiz_rounded, tooltip: l.playerMoreOptions, onPressed: () => _more(context, p.name, preview: preview)),
           RallyIconButton(icon: Symbols.ios_share_rounded, tooltip: l.commonShare, onPressed: () => showRallyToast(context, l.playerLinkCopied, icon: Symbols.link_rounded)),
         ],
       ),
@@ -470,13 +470,15 @@ class PlayerScreen extends ConsumerWidget {
         ]),
       );
 
-  void _more(BuildContext context, String name) => showRallySheet<void>(
+  /// Block / report have no API yet (UC-02-07, P1). Signed in, both rows say "Sắp có" and the tap only explains
+  /// that, instead of a confirmation that pretends to have blocked or reported someone. Preview keeps the mock flow.
+  void _more(BuildContext context, String name, {required bool preview}) => showRallySheet<void>(
         context,
         title: name,
         subtitle: context.l10n.playerOptionsSubtitle,
         child: Builder(
           builder: (ctx) {
-            Widget opt(IconData ic, Color c, String t, String? s, VoidCallback onTap, {Color? tc}) => Padding(
+            Widget opt(IconData ic, Color c, String t, String? s, VoidCallback onTap, {Color? tc, bool soon = false}) => Padding(
                   padding: const EdgeInsets.only(bottom: 8),
                   child: RallyCard(
                     tone: CardTone.soft,
@@ -488,26 +490,31 @@ class PlayerScreen extends ConsumerWidget {
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text(t, style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w700, color: tc)),
+                          Text(t, style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w700, color: soon ? AppColors.muted : tc)),
                           if (s != null) Text(s, style: AppText.small),
                         ]),
                       ),
+                      if (soon) RallyChip(label: context.l10n.settingsSoon, tone: ChipTone.gold),
                     ]),
                   ),
                 );
             return Column(children: [
-              opt(Symbols.link_rounded, AppColors.court600, context.l10n.playerCopyLink, null, () {
+              // No public profile link exists yet: only the preview pretends to copy one.
+              if (preview)
+                opt(Symbols.link_rounded, AppColors.court600, context.l10n.playerCopyLink, null, () {
                 Navigator.pop(ctx);
                 showRallyToast(context, context.l10n.playerLinkCopied, icon: Symbols.link_rounded);
               }),
-              opt(Symbols.block_rounded, AppColors.ink700, context.l10n.playerBlock, context.l10n.playerBlockSub, () {
+              opt(Symbols.block_rounded, preview ? AppColors.ink700 : AppColors.ink300, context.l10n.playerBlock, context.l10n.playerBlockSub, soon: !preview, () {
                 Navigator.pop(ctx);
+                if (!preview) return showRallyToast(context, context.l10n.playerSafetySoonToast, icon: Symbols.info_rounded);
                 Future.delayed(const Duration(milliseconds: 250), () {
                   if (context.mounted) _block(context, name);
                 });
               }),
-              opt(Symbols.flag_rounded, AppColors.coral500, context.l10n.playerReport, context.l10n.playerReportSub, () {
+              opt(Symbols.flag_rounded, preview ? AppColors.coral500 : AppColors.ink300, context.l10n.playerReport, context.l10n.playerReportSub, soon: !preview, () {
                 Navigator.pop(ctx);
+                if (!preview) return showRallyToast(context, context.l10n.playerSafetySoonToast, icon: Symbols.info_rounded);
                 Future.delayed(const Duration(milliseconds: 250), () {
                   if (context.mounted) _report(context, name);
                 });

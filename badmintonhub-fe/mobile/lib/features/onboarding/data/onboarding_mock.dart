@@ -1,8 +1,10 @@
 // Static choices for the J0 onboarding screens + the codes the API expects (F01 UC-01-04, BR-01-19).
-// Suggested clubs are still mock until F03 `/clubs/suggestions` exists.
+// Suggested clubs are a signed-out preview only until F03 `/clubs/suggestions` exists.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:material_symbols_icons/symbols.dart';
+
+import '../../club/data/club_providers.dart' show clubLiveModeProvider;
 
 class SkillLevel {
   const SkillLevel({required this.title, required this.desc, required this.elo, required this.icon});
@@ -80,4 +82,6 @@ abstract final class OnboardingMock {
 
 final skillLevelsProvider = Provider<List<SkillLevel>>((_) => OnboardingMock.levels);
 final timeSlotsProvider = Provider<List<TimeSlot>>((_) => OnboardingMock.slots);
-final suggestedClubsProvider = Provider<List<SuggestedClub>>((_) => OnboardingMock.suggestedClubs);
+/// Signed out → the prototype's two sample clubs. Signed in → none: there is no `/clubs/suggestions` yet and the
+/// sample codes would open "mã không tồn tại"; the screen points to Khám phá CLB instead.
+final suggestedClubsProvider = Provider<List<SuggestedClub>>((ref) => ref.watch(clubLiveModeProvider) == true ? const [] : OnboardingMock.suggestedClubs);

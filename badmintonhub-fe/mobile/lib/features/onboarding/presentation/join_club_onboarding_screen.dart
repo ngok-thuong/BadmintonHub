@@ -225,6 +225,33 @@ class _JoinClubOnboardingScreenState extends ConsumerState<JoinClubOnboardingScr
                 ],
               ),
             ),
+            if (clubs.isEmpty)
+              RallyCard(
+                key: const Key('join_club_discover'),
+                tone: CardTone.flat,
+                color: AppColors.paper,
+                padding: const EdgeInsets.all(10),
+                onTap: () {
+                  _choice = 'suggestion';
+                  context.push('/discover/clubs');
+                },
+                child: Row(
+                  children: [
+                    const IconTile(icon: Symbols.travel_explore_rounded, bg: AppColors.court100, fg: AppColors.court600, size: 44),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(context.l10n.joinClubOnboardingDiscover, style: AppText.bodyStrong.copyWith(fontSize: 14.5, fontWeight: FontWeight.w700)),
+                          Text(context.l10n.joinClubOnboardingDiscoverSub, style: AppText.small),
+                        ],
+                      ),
+                    ),
+                    const Icon(Symbols.chevron_right_rounded, size: 20, color: AppColors.muted),
+                  ],
+                ),
+              ),
             for (var i = 0; i < clubs.length; i++) ...[
               if (i > 0) const SizedBox(height: 8),
               _ClubRow(

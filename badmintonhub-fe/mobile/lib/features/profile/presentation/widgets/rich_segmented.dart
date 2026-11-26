@@ -23,7 +23,9 @@ class RichSegmented<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final idx = items.indexWhere((i) => i.value == value).clamp(0, items.length - 1);
+    // No match (e.g. gender not set yet) → no thumb.
+    final found = items.indexWhere((i) => i.value == value);
+    final idx = found.clamp(0, items.length - 1);
     return LayoutBuilder(builder: (context, c) {
       final w = (c.maxWidth - 8) / items.length;
       return Container(
@@ -31,7 +33,7 @@ class RichSegmented<T> extends StatelessWidget {
         padding: const EdgeInsets.all(4),
         decoration: BoxDecoration(color: const Color(0xFFE9ECF3), borderRadius: BorderRadius.circular(14)),
         child: Stack(children: [
-          AnimatedPositioned(
+          if (found >= 0) AnimatedPositioned(
             duration: const Duration(milliseconds: 450),
             curve: AppMotion.spring,
             left: idx * w,
