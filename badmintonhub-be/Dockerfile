@@ -29,4 +29,5 @@ ENV PATH="/app/.venv/bin:$PATH" \
 USER app:app
 
 EXPOSE 8000
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+# --ws-max-size: 64 KiB WebSocket frames (SECURITY_REVIEW O-3, ARCHITECTURE §12).
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--ws-max-size", "65536"]
