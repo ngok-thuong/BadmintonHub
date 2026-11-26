@@ -3,9 +3,11 @@
 Client -> server: ``{"type":"auth","token":"<access>"}`` first (within 10 s), then
 ``{"type":"sub"|"unsub","channel":"..."}`` and ``{"type":"ping"}`` (every 25 s; the server drops
 a socket that was silent for 60 s). ``user:{id}`` is subscribed automatically after auth.
+Caps (``app.core.ws_guard``, O-3): sockets per user, frame size, frames per minute.
 """
 
 import asyncio
+import json
 import uuid
 from typing import Any
 
@@ -16,6 +18,13 @@ from app.core.config import settings
 from app.core.deps import DbSession, RedisDep, authenticate_token
 from app.core.errors import AppError
 from app.core.realtime import Hub
+from app.core.ws_guard import (
+    CLOSE_RATE_LIMITED,
+    CLOSE_TOO_BIG,
+    ConnectionSlot,
+    FrameBudget,
+    frame_too_large,
+)
 from app.services.notifications.service import NotificationService
 from app.services.realtime_access import can_subscribe
 
@@ -34,12 +43,31 @@ class WsConn:
         await self.ws.send_json(data)
 
 
+class _FrameTooLarge(Exception):
+    pass
+
+
 async def _recv(ws: WebSocket, wait_s: float) -> dict[str, Any] | None:
+    """Next client frame as a JSON object; None on silence or an unparseable frame."""
     try:
-        msg = await asyncio.wait_for(ws.receive_json(), wait_s)
-    except (TimeoutError, ValueError):
+        message = await asyncio.wait_for(ws.receive(), wait_s)
+    except TimeoutError:
+        return None
+    if message["type"] == "websocket.disconnect":
+        raise WebSocketDisconnect(message.get("code", 1000))
+    raw: str | bytes = message.get("text") or message.get("bytes") or b""
+    if frame_too_large(len(raw.encode()) if isinstance(raw, str) else len(raw)):
+        raise _FrameTooLarge
+    try:
+        msg = json.loads(raw)
+    except ValueError:
         return None
     return msg if isinstance(msg, dict) else None
+
+
+async def _refuse(ws: WebSocket, code: str, close_code: int) -> None:
+    await ws.send_json({"type": "error", "code": code})
+    await ws.close(code=close_code)
 
 
 @router.websocket("/ws")
@@ -47,7 +75,13 @@ async def ws_endpoint(ws: WebSocket, db: DbSession, redis: RedisDep) -> None:
     hub: Hub = ws.app.state.hub
     await ws.accept()
     conn = WsConn(ws)
-    first = await _recv(ws, AUTH_TIMEOUT_S)
+    try:
+        first = await _recv(ws, AUTH_TIMEOUT_S)
+    except _FrameTooLarge:
+        await _refuse(ws, "FRAME_TOO_LARGE", CLOSE_TOO_BIG)
+        return
+    except WebSocketDisconnect:
+        return
     try:
         if not first or first.get("type") != "auth" or not isinstance(first.get("token"), str):
             raise AppError(401, "UNAUTHORIZED", "auth required")
@@ -59,24 +93,38 @@ async def ws_endpoint(ws: WebSocket, db: DbSession, redis: RedisDep) -> None:
         await ws.send_json({"type": "error", "code": "UNAUTHORIZED", "detail": e.code})
         await ws.close(code=4401)
         return
-    hub.subscribe(conn, realtime.user_channel(conn.user_id))
-    conn.channels.add(realtime.user_channel(conn.user_id))
-    await ws.send_json({"type": "auth_ok", "user_id": str(conn.user_id)})
-    await ws.send_json(
-        {
-            "type": "event",
-            "channel": realtime.user_channel(conn.user_id),
-            "event": "unread_count",
-            "data": unread,
-        }
-    )
+    slot = ConnectionSlot(redis, conn.user_id)
+    if not await slot.acquire():
+        # O-3: WS_MAX_CONNECTIONS_PER_USER sockets per user across every instance
+        await _refuse(ws, "TOO_MANY_CONNECTIONS", CLOSE_RATE_LIMITED)
+        return
     try:
+        budget = FrameBudget()
+        hub.subscribe(conn, realtime.user_channel(conn.user_id))
+        conn.channels.add(realtime.user_channel(conn.user_id))
+        await ws.send_json({"type": "auth_ok", "user_id": str(conn.user_id)})
+        await ws.send_json(
+            {
+                "type": "event",
+                "channel": realtime.user_channel(conn.user_id),
+                "event": "unread_count",
+                "data": unread,
+            }
+        )
         while True:
-            msg = await _recv(ws, IDLE_TIMEOUT_S)
+            try:
+                msg = await _recv(ws, IDLE_TIMEOUT_S)
+            except _FrameTooLarge:
+                await _refuse(ws, "FRAME_TOO_LARGE", CLOSE_TOO_BIG)
+                return
             if msg is None:
                 # silence for 60 s or unparseable frame
                 await ws.close(code=4408)
                 return
+            if not budget.allow():
+                await _refuse(ws, "RATE_LIMITED", CLOSE_RATE_LIMITED)
+                return
+            await slot.touch()
             kind, channel = msg.get("type"), msg.get("channel")
             if kind == "ping":
                 await ws.send_json({"type": "pong"})
@@ -105,3 +153,4 @@ async def ws_endpoint(ws: WebSocket, db: DbSession, redis: RedisDep) -> None:
         pass
     finally:
         hub.drop(conn)
+        await slot.release()

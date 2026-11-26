@@ -17,6 +17,22 @@ class Settings(BaseSettings):
     # Channels one WebSocket may hold (its own user:{id} channel included).
     ws_max_channels: int = 50
 
+    # --- Request-layer limits (SECURITY_REVIEW O-1 … O-3) -------------------
+    # Comma-separated IPs / CIDRs of the reverse proxies in front of the API. Only when the
+    # direct peer is one of them is X-Forwarded-For read (rightmost untrusted hop). Empty =
+    # trust nobody: the peer address is the client.
+    trusted_proxies: str = ""
+    # Global sliding limits per minute on /api/v1 (0 = off): per user for a valid access
+    # token, otherwise per client IP. Generous on purpose: specific limits (OTP, login…)
+    # stay the real defence; this one stops a single client flooding the API.
+    rate_limit_user_per_minute: int = 600
+    rate_limit_ip_per_minute: int = 3000
+    # WebSocket: concurrent sockets per user (all instances), largest client frame, client
+    # frames per minute per socket. Also run uvicorn with --ws-max-size 65536.
+    ws_max_connections_per_user: int = 10
+    ws_max_frame_bytes: int = 65536
+    ws_max_frames_per_minute: int = 120
+
     # Dev ports: docs/backend/README.md (5432/6379/8080 are taken on the dev machine).
     database_url: str = "postgresql+asyncpg://badminton:badminton@localhost:5435/badmintonhub"
     redis_url: str = "redis://localhost:6380/0"

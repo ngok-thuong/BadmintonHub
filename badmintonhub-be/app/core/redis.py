@@ -76,6 +76,21 @@ class RateLimiter:
             await self.r.zadd(k, {f"{now_ms}-{secrets.token_hex(4)}": now_ms})
             await self.r.expire(k, lim.window_s)
 
+    async def fixed_window(self, limit: Limit) -> LimitResult:
+        """Counts one hit in the current window (one round trip: INCR + EXPIRE pipelined).
+        Cheaper than the sliding window, for limits checked on every request (O-2); a client
+        can burst up to twice ``max`` across a window boundary."""
+        now = int(time.time())
+        window = now // limit.window_s
+        k = f"rl:{limit.key}:{window}"
+        async with self.r.pipeline(transaction=False) as p:
+            p.incr(k)
+            p.expire(k, limit.window_s + 1)
+            n, _ = await p.execute()
+        if int(n) > limit.max:
+            return LimitResult(False, max(1, (window + 1) * limit.window_s - now), limit.key)
+        return LimitResult(True)
+
     async def consume(self, *limits: Limit) -> LimitResult:
         res = await self.check(*limits)
         if res.allowed:

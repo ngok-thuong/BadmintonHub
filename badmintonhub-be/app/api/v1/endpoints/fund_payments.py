@@ -10,6 +10,7 @@ from fastapi import APIRouter, Depends, Header, Query, Request, Response
 
 from app.api.v1.endpoints.auth import Otp
 from app.api.v1.endpoints.clubs import actor_of
+from app.core.client_ip import client_ip
 from app.core.deps import DbSession, Onboarded, StepUpToken
 from app.core.idempotency import Idempotency
 from app.core.pagination import Page, PageParams, page_params
@@ -112,7 +113,7 @@ async def bank_webhook(
         await request.body(),
         x_signature,
         x_timestamp,
-        request.client.host if request.client else None,
+        client_ip(request),
     )
     if res.duplicate or res.txn_id is None:
         return WebhookAckOut(duplicate=True)
