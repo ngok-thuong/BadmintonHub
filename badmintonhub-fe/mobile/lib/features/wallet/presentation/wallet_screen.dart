@@ -76,7 +76,7 @@ class WalletScreen extends ConsumerWidget {
 
   void _moreSheet(BuildContext context, FundOverview? f, bool live) {
     final l = context.l10n;
-    final bank = f?.bank?.masked ?? Canon.bankMasked;
+    final bank = live ? f?.bank?.masked ?? '—' : Canon.bankMasked;
     final month = live ? DateTime.now().month : 11;
     showRallySheet<void>(
       context,

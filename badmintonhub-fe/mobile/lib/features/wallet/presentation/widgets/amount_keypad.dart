@@ -1,15 +1,28 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/mock/canon.dart';
 import '../../../../core/ui/ui.dart';
 import '../../../../l10n/l10n.dart';
 
 /// Numeric keypad sheet body (`#keypad`). Calls [onChanged] on every key.
+/// The expense hints (available balance, who approves) only show when the caller passes them: they are the
+/// club's real figures when signed in, the CANON ones in the preview.
 class AmountKeypad extends StatefulWidget {
-  const AmountKeypad({super.key, required this.initial, required this.onChanged});
+  const AmountKeypad({super.key, required this.initial, required this.onChanged, this.available, this.dualThreshold, this.approverName, this.showDone = true});
   final int initial;
   final ValueChanged<int> onChanged;
+
+  /// "Khả dụng …" above the amount (expense sheets only).
+  final int? available;
+
+  /// From this amount on two approvers are needed (BR-08 finance policy).
+  final int? dualThreshold;
+
+  /// The single approver named under the amount below [dualThreshold].
+  final String? approverName;
+
+  /// The sheet's own "Xong" button; off when the caller has its own confirm button.
+  final bool showDone;
   @override
   State<AmountKeypad> createState() => _AmountKeypadState();
 }
@@ -32,15 +45,18 @@ class _AmountKeypadState extends State<AmountKeypad> {
 
   @override
   Widget build(BuildContext context) {
-    final dual = _v >= Canon.dualApprovalThreshold;
-    final hint = dual ? context.l10n.expenseCreateNeedsTwo : (_v > 0 ? context.l10n.expenseCreateOneApprover('Lan Ngọc') : '');
+    final t = widget.dualThreshold;
+    final dual = t != null && _v >= t;
+    final who = widget.approverName;
+    final hint = dual ? context.l10n.expenseCreateNeedsTwo : (_v > 0 && t != null && who != null ? context.l10n.expenseCreateOneApprover(who) : '');
     const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '000', '0', 'del'];
     return Column(
       children: [
-        Align(
-          alignment: Alignment.centerRight,
-          child: Text(context.l10n.expenseCreateAvailable(fmtMoney(Canon.fundAvailable)), style: AppText.small),
-        ),
+        if (widget.available != null)
+          Align(
+            alignment: Alignment.centerRight,
+            child: Text(context.l10n.expenseCreateAvailable(fmtMoney(widget.available!)), style: AppText.small),
+          ),
         const SizedBox(height: 4),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -81,8 +97,10 @@ class _AmountKeypadState extends State<AmountKeypad> {
             ],
           ),
         ],
-        const SizedBox(height: 12),
-        RallyButton(label: 'Xong', variant: ButtonVariant.ink, size: ButtonSize.lg, expand: true, onPressed: () => Navigator.pop(context)),
+        if (widget.showDone) ...[
+          const SizedBox(height: 12),
+          RallyButton(label: context.l10n.commonDone, variant: ButtonVariant.ink, size: ButtonSize.lg, expand: true, onPressed: () => Navigator.pop(context)),
+        ],
       ],
     );
   }

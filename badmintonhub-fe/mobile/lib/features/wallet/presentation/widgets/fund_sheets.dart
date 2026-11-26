@@ -405,7 +405,7 @@ class _OpeningPanelState extends ConsumerState<_OpeningPanel> {
     children: [
       Center(child: Text(fmtMoney(_amount), style: AppText.num(32))),
       const SizedBox(height: 8),
-      AmountKeypad(initial: 0, onChanged: (v) => setState(() => _amount = v)),
+      AmountKeypad(initial: 0, showDone: false, onChanged: (v) => setState(() => _amount = v)),
       const SizedBox(height: 12),
       RallyButton(label: context.l10n.fundOpeningSave, expand: true, loading: _busy, onPressed: _busy ? null : _save),
     ],
@@ -457,7 +457,7 @@ class _PolicyPanelState extends ConsumerState<_PolicyPanel> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Center(child: Text(money ? fmtMoney(v) : fmtInt(v), style: AppText.num(32))),
-            AmountKeypad(initial: cur, onChanged: (n) => set(() => v = n)),
+            AmountKeypad(initial: cur, showDone: false, onChanged: (n) => set(() => v = n)),
             const SizedBox(height: 12),
             RallyButton(label: ctx.l10n.commonSave, expand: true, onPressed: () => Navigator.pop(ctx, true)),
           ],
