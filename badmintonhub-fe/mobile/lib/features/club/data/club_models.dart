@@ -2,6 +2,7 @@
 // Screens only see these types; `club_providers.dart` fills them from the API (signed in) or from the mock (preview).
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/areas.dart';
 import '../../../core/format.dart';
 import '../../../core/mock/canon.dart';
 import '../../../core/ui/tokens.dart';
@@ -232,8 +233,12 @@ class ClubDetail {
     this.monthlyDues = 0,
     this.joinQuestions = const [],
     this.fund,
+    this.areaCode,
   });
   final String id, name, monogram, plan;
+
+  /// `area_code` (show with `areaName` from core/areas.dart).
+  final String? areaCode;
   final MonoPalette palette;
   final int memberCount, sessionsPerWeek, pendingJoinRequests, version, monthlyDues;
   final int? avgElo, memberLimit;
@@ -278,6 +283,7 @@ class ClubDetail {
     monthlyDues: monthlyDues,
     joinQuestions: joinQuestions,
     fund: fund,
+    areaCode: areaCode,
   );
 
   factory ClubDetail.fromJson(Map<String, dynamic> j) {
@@ -307,6 +313,7 @@ class ClubDetail {
       createdAt: _dt(j['created_at']),
       monthlyDues: _i(j['monthly_dues']) ?? 0,
       joinQuestions: [for (final q in (j['join_questions'] as List? ?? const [])) '$q'],
+      areaCode: _s(j['area_code']),
     );
   }
 }
@@ -488,7 +495,8 @@ JoinClubInfo joinInfoFromJson(Map<String, dynamic> preview, Map<String, dynamic>
     fee: _i(pub['monthly_dues']) ?? 0,
     days: days,
     venue: _s(venue['name']) ?? '',
-    address: _s(venue['address']) ?? '',
+    // No home venue address → the club's district (`hcm_q7` → "Quận 7"), never the raw code.
+    address: _s(venue['address']) ?? areaName(_s(c['area_code'])) ?? '',
     ownerInitials: initialsOf(owner),
     ownerName: owner,
     ownerElo: '',
