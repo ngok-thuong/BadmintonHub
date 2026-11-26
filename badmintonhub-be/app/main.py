@@ -9,6 +9,7 @@ from app.api.v1.router import api_router
 from app.core.config import settings
 from app.core.errors import register_error_handlers
 from app.core.hardening import BodyLimitMiddleware, SecurityHeadersMiddleware
+from app.core.health import router as health_router
 from app.core.logging import TraceMiddleware, configure_logging
 from app.core.metrics import WS_CONNECTIONS, MetricsMiddleware
 from app.core.metrics import router as metrics_router
@@ -57,10 +58,7 @@ def create_app() -> FastAPI:
     app.add_middleware(MetricsMiddleware)
     app.include_router(metrics_router)
     app.include_router(api_router, prefix=settings.api_v1_prefix)
-
-    @app.get("/health", tags=["health"])
-    async def health() -> dict[str, str]:
-        return {"status": "ok", "env": settings.environment}
+    app.include_router(health_router)  # /health (liveness), /health/ready (O-9)
 
     return app
 

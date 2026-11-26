@@ -16,3 +16,19 @@ scrape_configs:
       credentials_file: /etc/prometheus/secrets/bh_metrics_token   # = METRICS_TOKEN of the API
     static_configs:
       - targets: ["api:8000"]
+
+  # Readiness (GET /health/ready: Postgres + Redis) through the blackbox exporter, module
+  # http_2xx. The alert BhApiNotReady selects on this job name. One target per replica.
+  - job_name: badmintonhub-api-ready
+    metrics_path: /probe
+    params:
+      module: [http_2xx]
+    static_configs:
+      - targets: ["http://api:8000/health/ready"]
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox-exporter:9115

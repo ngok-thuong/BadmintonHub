@@ -5,6 +5,7 @@
 #   bh_http_requests_in_flight                           gauge
 #   bh_ws_connections                                    gauge (per process)
 #   process_start_time_seconds, process_resident_memory_bytes, process_cpu_seconds_total
+# plus probe_success of the blackbox exporter probing GET /health/ready.
 # `route` is the route template without the /api/v1 prefix ("/clubs/{club_id}", "unmatched").
 # The scrape job must be called "badmintonhub-api" (see scrape.example.yml).
 # Check: promtool check rules alerts.yml && promtool test rules alerts.test.yml
@@ -61,6 +62,16 @@ groups:
         annotations:
           summary: "API serves no requests for 15 minutes"
           description: "Instances are up but nothing reaches them (proxy / DNS / TLS in front of the API)."
+      # GET /health/ready through the blackbox exporter (job "badmintonhub-api-ready",
+      # scrape.example.yml): 503 when Postgres or Redis does not answer within 2 s.
+      - alert: BhApiNotReady
+        expr: probe_success{job="badmintonhub-api-ready"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "API instance {{ $labels.instance }} is not ready"
+          description: "GET /health/ready has failed for 2 minutes: Postgres or Redis is unreachable from the API (see the readiness_check_failed log lines)."
 
   - name: badmintonhub-api.errors
     rules:
