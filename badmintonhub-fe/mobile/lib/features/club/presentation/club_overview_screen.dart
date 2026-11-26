@@ -1,15 +1,20 @@
 // Tổng quan CLB — mirrors prototype/pages/club/club.html (ClubTabBar `overview`).
-// Club card: GET /clubs/{id}. Tonight's session, pinned post, top Elo and fund stay preview data (see TODO(api)).
+// Signed in: club card GET /clubs/{id}, next session GET /clubs/{id}/sessions, top Elo GET /clubs/{id}/leaderboard,
+// admin rows from permissions; the pinned post waits for F09 ("sắp ra mắt"). Signed out: CANON preview.
 import '../../notifications/presentation/notification_bell.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/areas.dart';
 import '../../../core/mock/canon.dart';
 import '../../../core/mock/providers.dart';
 import '../../../core/ui/ui.dart';
 import '../../../l10n/l10n.dart';
+import '../../matches/data/match_api.dart' show leaderboardProvider;
+import '../../matches/data/match_models.dart' show LeaderboardPeriodCode;
+import '../../sessions/data/session_models.dart' show SessionDto;
 import '../data/club_models.dart';
 import '../data/club_providers.dart';
 import 'widgets/club_async.dart';
@@ -24,7 +29,7 @@ class ClubOverviewScreen extends ConsumerWidget {
     final async = ref.watch(clubDetailProvider(id));
     final club = async.value;
     final live = ref.watch(clubLiveModeProvider) == true;
-    // TODO(api): tonight's session (sessions feature), top Elo (per-club leaderboard) and expenses (F08) are preview data.
+    // Preview data (signed out only).
     final session = ref.watch(tonightSessionProvider);
     final members = ref.watch(membersProvider);
     final expenses = ref.watch(pendingExpensesProvider);
@@ -37,10 +42,10 @@ class ClubOverviewScreen extends ConsumerWidget {
       else ...[
         RallyTilt(maxDeg: 5, child: _Hero(club: club, today: fmtWeekdayShort(live ? DateTime.now() : Canon.today))),
         if (club.plan == 'free' && club.memberLimit != null) _ProCard(onTap: () => context.push('/clubs/${club.id}/upgrade'), members: club.memberCount, max: club.memberLimit!),
-        _Tonight(session: session),
-        _Shortcuts(clubId: club.id),
-        _PinnedPost(clubId: club.id),
-        _TopElo(members: members, clubId: club.id),
+        if (live) _NextSession(clubId: club.id) else _Tonight(session: session),
+        _Shortcuts(clubId: club.id, feedBadge: live ? 0 : 3),
+        if (live) _PinnedComingSoon(clubId: club.id) else _PinnedPost(clubId: club.id),
+        if (live) _LiveTopElo(clubId: club.id) else _TopElo(entries: _previewElo(members), clubId: club.id, me: _previewMe(members)),
         if (club.isAdmin) _Admin(club: club, expenses: live ? const [] : expenses, live: live),
       ],
     ];
@@ -70,7 +75,7 @@ class _Hero extends StatelessWidget {
   final String today;
   @override
   Widget build(BuildContext context) {
-    final place = [?club.venueName, ?club.venueAddress].join(' · ');
+    final place = [?club.venueName, club.venueAddress ?? areaName(club.areaCode)].whereType<String>().join(' · ');
     return RallyHeroCard(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
@@ -315,12 +320,13 @@ class _Tonight extends StatelessWidget {
 }
 
 class _Shortcuts extends StatelessWidget {
-  const _Shortcuts({required this.clubId});
+  const _Shortcuts({required this.clubId, required this.feedBadge});
   final String clubId;
+  final int feedBadge;
   @override
   Widget build(BuildContext context) {
     final items = <(IconData, String, Color, Color, String, int)>[
-      (Symbols.forum_rounded, context.l10n.clubTabFeed, AppColors.court100, AppColors.court600, '/clubs/$clubId/feed', 3),
+      (Symbols.forum_rounded, context.l10n.clubTabFeed, AppColors.court100, AppColors.court600, '/clubs/$clubId/feed', feedBadge),
       (Symbols.account_balance_wallet_rounded, context.l10n.clubTabFund, AppColors.gold100, AppColors.goldText, '/clubs/$clubId/fund', 0),
       (Symbols.leaderboard_rounded, context.l10n.clubTabRanking, AppColors.lime100, AppColors.limeText, '/clubs/$clubId/leaderboard', 0),
       (Symbols.group_rounded, context.l10n.clubTabMembers, AppColors.ink900, AppColors.lime400, '/clubs/$clubId/members', 0),
@@ -428,56 +434,205 @@ class _PinnedPost extends StatelessWidget {
       ]);
 }
 
-/// TODO(api): per-club leaderboard (Elo) is not served yet; preview members.
+/// One podium step of "Top Elo CLB".
+typedef _EloEntry = ({String initials, int tint, String name, int elo});
+
+/// "Bạn đang hạng N · name elo" line under the podium.
+typedef _EloMe = ({int rank, String name, int elo});
+
+List<_EloEntry> _previewElo(List<Player> members) => [
+  for (final p in [...members]..sort((a, b) => (b.elo ?? 0).compareTo(a.elo ?? 0))) (initials: p.initials, tint: p.tint, name: p.name, elo: p.elo ?? 0),
+];
+
+_EloMe? _previewMe(List<Player> members) {
+  final sorted = [...members]..sort((a, b) => (b.elo ?? 0).compareTo(a.elo ?? 0));
+  final i = sorted.indexWhere((p) => p.isMe);
+  return i < 0 ? null : (rank: i + 1, name: sorted[i].name, elo: sorted[i].elo ?? 0);
+}
+
+/// Signed in: month leaderboard GET /clubs/{id}/leaderboard?period=month (hidden while loading or on error; the
+/// "Xếp hạng" tab shows the full board with retry).
+class _LiveTopElo extends ConsumerWidget {
+  const _LiveTopElo({required this.clubId});
+  final String clubId;
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final data = ref.watch(leaderboardProvider((clubId: clubId, period: LeaderboardPeriodCode.month))).value;
+    if (data == null) return const SizedBox.shrink();
+    final rows = data.items.where((r) => !r.ratingHidden && r.rating != null).toList();
+    final meRow = data.me?.row;
+    final rank = data.me?.rank;
+    return _TopElo(
+      clubId: clubId,
+      entries: [for (final r in rows) (initials: initialsOf(r.name), tint: tintOf(r.userId), name: r.name, elo: r.rating!)],
+      me: meRow == null || rank == null || meRow.rating == null ? null : (rank: rank, name: meRow.name, elo: meRow.rating!),
+    );
+  }
+}
+
 class _TopElo extends StatelessWidget {
-  const _TopElo({required this.members, required this.clubId});
-  final List<Player> members;
+  const _TopElo({required this.entries, required this.clubId, this.me});
+
+  /// Highest Elo first.
+  final List<_EloEntry> entries;
+  final String clubId;
+  final _EloMe? me;
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    Widget step(_EloEntry? p, int place, double h, Color c, {bool first = false}) => p == null
+        ? const SizedBox.shrink()
+        : Column(mainAxisAlignment: MainAxisAlignment.end, children: [
+            if (first) const Icon(Symbols.workspace_premium_rounded, fill: 1, color: AppColors.gold500, size: 24),
+            RallyAvatar(initials: p.initials, tint: p.tint, size: first ? AvatarSize.lg : AvatarSize.md),
+            const SizedBox(height: 4),
+            Text(p.name, style: AppText.smallStrong.copyWith(fontSize: first ? 12.5 : 12, fontWeight: first ? FontWeight.w800 : FontWeight.w700), maxLines: 1, overflow: TextOverflow.ellipsis),
+            Text(first ? '${fmtElo(p.elo)} · ${tierOf(p.elo)}' : fmtElo(p.elo), style: AppText.num(12, weight: FontWeight.w500, color: AppColors.muted), maxLines: 1, overflow: TextOverflow.ellipsis),
+            const SizedBox(height: 6),
+            TweenAnimationBuilder<double>(
+              tween: Tween(begin: 0, end: h),
+              duration: Duration(milliseconds: 700 + place * 120),
+              curve: AppMotion.spring,
+              builder: (_, v, _) => Container(
+                height: v,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(color: c, borderRadius: const BorderRadius.vertical(top: Radius.circular(14), bottom: Radius.circular(6))),
+                child: v > 20 ? Text('$place', style: AppText.num(16)) : null,
+              ),
+            ),
+          ]);
+    _EloEntry? at(int i) => i < entries.length ? entries[i] : null;
+    final m = me;
+    return RallyCard(
+      child: Column(children: [
+        SectionHeader(title: l.clubOverviewTopElo, icon: Symbols.military_tech_rounded, linkLabel: l.clubOverviewTopEloLink, onLink: () => context.go('/clubs/$clubId/leaderboard')),
+        if (entries.isEmpty)
+          Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Text(l.clubOverviewTopEloEmpty, style: AppText.small, textAlign: TextAlign.center))
+        else
+          Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+            Expanded(flex: 20, child: step(at(1), 2, 48, AppColors.ink200)),
+            const SizedBox(width: 8),
+            Expanded(flex: 23, child: step(at(0), 1, 64, AppColors.lime400, first: true)),
+            const SizedBox(width: 8),
+            Expanded(flex: 20, child: step(at(2), 3, 36, AppColors.gold100)),
+          ]),
+        if (m != null) ...[
+          const SizedBox(height: 12),
+          Text.rich(
+            TextSpan(style: AppText.small, children: [
+              TextSpan(text: l.clubOverviewYourRankPrefix),
+              TextSpan(text: '${m.rank}', style: AppText.smallStrong),
+              TextSpan(text: l.clubOverviewYourRankName(m.name)),
+              TextSpan(text: fmtElo(m.elo), style: AppText.num(12)),
+            ]),
+            textAlign: TextAlign.center,
+          ),
+        ],
+      ]),
+    );
+  }
+}
+
+/// Signed in: the club's next session from GET /clubs/{id}/sessions (empty card when there is none).
+class _NextSession extends ConsumerWidget {
+  const _NextSession({required this.clubId});
+  final String clubId;
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final async = ref.watch(clubNextSessionProvider(clubId));
+    if (async.hasError && !async.hasValue) return const SizedBox.shrink();
+    if (!async.hasValue) return const Skeleton(height: 120, radius: AppRadius.card);
+    final s = async.value;
+    final today = s != null && DateUtils.isSameDay(s.start, DateTime.now());
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      SectionHeader(
+        title: today && s.start.hour >= 17 ? l.clubOverviewTonightSession : l.clubOverviewNextSession,
+        icon: Symbols.sports_tennis_rounded,
+        linkLabel: l.clubDiscoverSchedule,
+        onLink: () => context.go('/sessions'),
+      ),
+      if (s == null)
+        RallyCard(
+          tone: CardTone.flat,
+          onTap: () => context.go('/sessions'),
+          child: Row(children: [
+            const Icon(Symbols.event_busy_rounded, size: 22, color: AppColors.muted),
+            const SizedBox(width: 10),
+            Expanded(child: Text(l.clubOverviewNoUpcoming, style: AppText.small)),
+          ]),
+        )
+      else
+        _SessionCard(session: s, today: today),
+    ]);
+  }
+}
+
+class _SessionCard extends StatelessWidget {
+  const _SessionCard({required this.session, required this.today});
+  final SessionDto session;
+  final bool today;
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final s = session;
+    final taken = (s.capacity - s.slotsLeft).clamp(0, s.capacity);
+    final venue = [?s.venue?.name, areaName(s.venue?.districtCode)].whereType<String>().join(' · ');
+    final fee = s.feeEstimate;
+    return RallyCard(
+      onTap: () => context.go('/sessions/${s.id}'),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Wrap(spacing: 8, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
+          if (today)
+            ClubChip(label: l.clubOverviewTonightChip, tone: ChipTone.stripe, leading: const LiveDot(color: AppColors.ink900, size: 6))
+          else
+            ClubChip(label: '${fmtWeekdayShort(s.start)} ${fmtDate(s.start)}', icon: Symbols.calendar_month_rounded, tone: ChipTone.court),
+          ClubChip(label: fmtTimeRange(s.start, s.end), icon: Symbols.alarm_rounded, tone: ChipTone.court),
+          if (venue.isNotEmpty) Text(venue, style: AppText.small),
+        ]),
+        const SizedBox(height: 10),
+        Text(s.title, style: AppText.h3),
+        if (fee > 0) ...[
+          const SizedBox(height: 8),
+          Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
+            Text(fmtMoney(fee), style: AppText.num(18, color: AppColors.court600)),
+            const SizedBox(width: 6),
+            Flexible(child: Text(l.clubOverviewPerPersonSettle, style: AppText.small.copyWith(fontSize: 11))),
+          ]),
+        ],
+        const SizedBox(height: 12),
+        Row(children: [
+          Expanded(child: RallyProgressBar(value: s.capacity == 0 ? 0 : taken / s.capacity)),
+          const SizedBox(width: 8),
+          Text('$taken/${s.capacity}', style: AppText.num(12)),
+          const SizedBox(width: 8),
+          Flexible(child: ClubChip(label: l.clubOverviewSlotsLeft(s.slotsLeft), tone: ChipTone.limeSoft)),
+        ]),
+      ]),
+    );
+  }
+}
+
+/// Signed in: pinned announcements arrive with the feed (F09) → a quiet "sắp ra mắt" card, no sample post.
+class _PinnedComingSoon extends StatelessWidget {
+  const _PinnedComingSoon({required this.clubId});
   final String clubId;
   @override
   Widget build(BuildContext context) {
-    final sorted = [...members]..sort((a, b) => (b.elo ?? 0).compareTo(a.elo ?? 0));
-    final myRank = sorted.indexWhere((p) => p.isMe) + 1;
-    Widget step(Player p, int place, double h, Color c, {bool first = false}) => Column(mainAxisAlignment: MainAxisAlignment.end, children: [
-          if (first) const Icon(Symbols.workspace_premium_rounded, fill: 1, color: AppColors.gold500, size: 24),
-          RallyAvatar(initials: p.initials, tint: p.tint, size: first ? AvatarSize.lg : AvatarSize.md),
-          const SizedBox(height: 4),
-          Text(p.name, style: AppText.smallStrong.copyWith(fontSize: first ? 12.5 : 12, fontWeight: first ? FontWeight.w800 : FontWeight.w700), maxLines: 1, overflow: TextOverflow.ellipsis),
-          Text(first ? '${fmtElo(p.elo!)} · ${p.tier}' : fmtElo(p.elo!), style: AppText.num(12, weight: FontWeight.w500, color: AppColors.muted), maxLines: 1, overflow: TextOverflow.ellipsis),
-          const SizedBox(height: 6),
-          TweenAnimationBuilder<double>(
-            tween: Tween(begin: 0, end: h),
-            duration: Duration(milliseconds: 700 + place * 120),
-            curve: AppMotion.spring,
-            builder: (_, v, _) => Container(
-              height: v,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(color: c, borderRadius: const BorderRadius.vertical(top: Radius.circular(14), bottom: Radius.circular(6))),
-              child: v > 20 ? Text('$place', style: AppText.num(16)) : null,
-            ),
-          ),
-        ]);
-    return RallyCard(
-      child: Column(children: [
-        SectionHeader(title: 'Top Elo CLB', icon: Symbols.military_tech_rounded, linkLabel: 'BXH', onLink: () => context.go('/clubs/$clubId/leaderboard')),
-        Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-          Expanded(flex: 20, child: step(sorted[1], 2, 48, AppColors.ink200)),
+    final l = context.l10n;
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      SectionHeader(title: l.clubOverviewPinnedPost, icon: Symbols.push_pin_rounded, iconColor: AppColors.coral500, filled: true, linkLabel: l.clubTabFeed, onLink: () => context.go('/clubs/$clubId/feed')),
+      RallyCard(
+        tone: CardTone.flat,
+        child: Row(children: [
+          const IconTile(icon: Symbols.campaign_rounded, bg: AppColors.court100, fg: AppColors.court600),
+          const SizedBox(width: 12),
+          Expanded(child: Text(l.clubOverviewPinnedComingSoon, style: AppText.small)),
           const SizedBox(width: 8),
-          Expanded(flex: 23, child: step(sorted[0], 1, 64, AppColors.lime400, first: true)),
-          const SizedBox(width: 8),
-          Expanded(flex: 20, child: step(sorted[2], 3, 36, AppColors.gold100)),
+          ClubChip(label: l.clubComingSoonChip, tone: ChipTone.gold),
         ]),
-        const SizedBox(height: 12),
-        Text.rich(
-          TextSpan(style: AppText.small, children: [
-            TextSpan(text: context.l10n.clubOverviewYourRankPrefix),
-            TextSpan(text: '$myRank', style: AppText.smallStrong),
-            const TextSpan(text: ' · Tuấn Kiệt '),
-            TextSpan(text: fmtElo(Canon.me.elo!), style: AppText.num(12)),
-          ]),
-          textAlign: TextAlign.center,
-        ),
-      ]),
-    );
+      ),
+    ]);
   }
 }
 

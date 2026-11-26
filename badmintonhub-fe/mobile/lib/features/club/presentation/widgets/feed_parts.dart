@@ -275,8 +275,9 @@ class FeedSelectChip extends StatelessWidget {
 
 /// Attached ranked match (soft card) → club leaderboard.
 class FeedMatchCard extends StatelessWidget {
-  const FeedMatchCard({super.key, required this.match, this.detailed = false});
+  const FeedMatchCard({super.key, required this.match, required this.clubId, this.detailed = false});
   final FeedMatch match;
+  final String clubId;
   final bool detailed;
   @override
   Widget build(BuildContext context) {
@@ -284,7 +285,7 @@ class FeedMatchCard extends StatelessWidget {
     final names = AppText.label.copyWith(fontSize: 13, fontWeight: FontWeight.w800);
     return RallyCard(
       tone: CardTone.soft,
-      onTap: () => context.go('/clubs/smashers-q7/leaderboard'),
+      onTap: () => context.go('/clubs/$clubId/leaderboard'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -428,8 +429,9 @@ class FeedBleedRow extends StatelessWidget {
 
 /// Attached ranked match on the post detail — `.card-dark` with glass games row (G3 lime) and win/loss labels.
 class FeedMatchHero extends StatelessWidget {
-  const FeedMatchHero({super.key, required this.match});
+  const FeedMatchHero({super.key, required this.match, required this.clubId});
   final FeedMatch match;
+  final String clubId;
   @override
   Widget build(BuildContext context) {
     String name(String id) => id == Canon.me.id ? Canon.me.name : Canon.byId(id).name;
@@ -439,7 +441,7 @@ class FeedMatchHero extends StatelessWidget {
       maxDeg: 4,
       child: RallyHeroCard(
         padding: const EdgeInsets.all(16),
-        onTap: () => context.go('/clubs/smashers-q7/leaderboard'),
+        onTap: () => context.go('/clubs/$clubId/leaderboard'),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

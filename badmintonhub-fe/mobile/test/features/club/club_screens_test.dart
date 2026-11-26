@@ -348,6 +348,28 @@ void main() {
             },
           );
         }
+        if (o.path == '/venues') {
+          return (
+            200,
+            {
+              'items': [
+                {
+                  'id': '33333333-3333-3333-3333-333333333333',
+                  'name': 'Sân Hà Đông',
+                  'address': '1 Quang Trung',
+                  'district_code': 'hn_ha_dong',
+                  'lat': 10.74,
+                  'lng': 106.72,
+                  'price_regular': 80000,
+                  'price_peak': 120000,
+                  'court_count': 4,
+                  'distance_m': 900,
+                },
+              ],
+              'next_cursor': null,
+            },
+          );
+        }
         return err(404, 'NOT_FOUND', 'x');
       });
       await t.pumpWidget(host(const ClubCreateScreen(), signedIn(a)));
@@ -356,6 +378,12 @@ void main() {
       await t.pump();
       await t.tap(find.text('Tiếp tục'));
       await settle(t);
+      // Step 2: district chips read names (codes are sent), venues come from GET /venues, not the CANON list.
+      expect(find.text('Quận 7'), findsOneWidget);
+      expect(find.text('Sân Hà Đông'), findsOneWidget);
+      expect(find.text('Sân Cầu Lông Tân Phong'), findsNothing);
+      await t.tap(find.text('Bình Thạnh'));
+      await settle(t, 400);
       await t.tap(find.text('Tiếp tục'));
       await settle(t);
       await t.tap(find.text('Tạo CLB'));
@@ -365,9 +393,11 @@ void main() {
       final body = call.data as Map;
       expect(body['name'], 'CLB Cầu Lông Hà Đông');
       expect(body['join_mode'], 'approval');
+      expect(body['area_code'], 'hcm_binh_thanh');
+      expect(body['home_venue_id'], '33333333-3333-3333-3333-333333333333');
       expect(body['schedules'], [
-        {'weekday': 2, 'start_time': '19:30'},
-        {'weekday': 4, 'start_time': '19:30'},
+        {'weekday': 2, 'start_time': '19:30', 'venue_id': '33333333-3333-3333-3333-333333333333'},
+        {'weekday': 4, 'start_time': '19:30', 'venue_id': '33333333-3333-3333-3333-333333333333'},
       ]);
       expect(find.text('ROUTE /clubs/$clubId/invite'), findsOneWidget);
       await unmount(t);

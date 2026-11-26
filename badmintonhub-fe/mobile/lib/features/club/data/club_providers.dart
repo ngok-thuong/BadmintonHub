@@ -7,6 +7,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/mock/canon.dart';
 import '../../auth/data/auth_models.dart' show ApiException;
 import '../../auth/data/auth_providers.dart' show AuthStatus, authControllerProvider;
+import '../../sessions/data/session_api.dart' show sessionRepositoryProvider;
+import '../../sessions/data/session_models.dart' show SessionDto;
 import 'club_api.dart';
 import 'club_mock.dart';
 import 'club_models.dart';
@@ -216,6 +218,16 @@ final invitePreviewProvider = FutureProvider.family<InvitePreviewResult, String>
     if (e.code == 'INVITE_NOT_FOUND' || e.status == 404) return const InvitePreviewResult();
     rethrow;
   }
+}, retry: noRetry);
+
+/// Club overview "Buổi sắp tới" (API mode only): GET /clubs/{id}/sessions for the next 14 days → the first one that
+/// has not ended and is not cancelled; null when there is none.
+final clubNextSessionProvider = FutureProvider.family<SessionDto?, String>((ref, clubId) async {
+  final now = DateTime.now();
+  final from = DateTime(now.year, now.month, now.day);
+  final list = await ref.watch(sessionRepositoryProvider).clubSessions(clubId, from: from, to: from.add(const Duration(days: 14)));
+  final upcoming = list.where((s) => s.end.isAfter(now) && !s.isCancelled).toList()..sort((a, b) => a.start.compareTo(b.start));
+  return upcoming.firstOrNull;
 }, retry: noRetry);
 
 /// "Mời vào CLB": GET /clubs/{id} + GET /clubs/{id}/invite.

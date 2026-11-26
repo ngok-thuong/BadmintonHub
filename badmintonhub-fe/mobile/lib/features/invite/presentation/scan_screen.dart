@@ -14,6 +14,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../../core/ui/ui.dart';
 import '../../sessions/data/api_error.dart';
+import '../../sessions/data/session_api.dart' show signedInProvider;
 import '../data/invite_api.dart';
 import '../data/invite_mock.dart';
 import 'widgets/invite_code_field.dart';
@@ -66,12 +67,16 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
 
   void _close() => context.canPop() ? context.pop() : context.go('/home');
 
+  /// Signed in: never resolve a scan to the CANON demo targets, and hide the demo scan buttons (their codes only
+  /// exist in the prototype). The manual code field and real scans keep working.
+  bool get _signedIn => ref.read(signedInProvider);
+
   // ── Scan results ──
   void _handle(String text) {
     final link = parseInviteLink(text);
     final InviteTarget? target = link == null
         ? null
-        : (InviteMock.targets[link.code] ??
+        : ((_signedIn ? null : InviteMock.targets[link.code]) ??
             InviteTarget(
               code: link.code,
               kind: link.kind,
@@ -283,6 +288,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
           border: Border.all(color: Colors.white.withValues(alpha: .1)),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+          if (!ref.watch(signedInProvider)) ...[
           Text(context.l10n.scanSimHeader, style: AppText.micro.copyWith(color: Colors.white.withValues(alpha: .5), letterSpacing: .84)),
           const SizedBox(height: 8),
           Row(children: [
@@ -309,6 +315,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
             ),
           ]),
           const SizedBox(height: 12),
+          ],
           Row(children: [
             Text(context.l10n.scanOrEnterCode, style: AppText.label.copyWith(fontSize: 12.5, color: Colors.white)),
             const SizedBox(width: 8),
