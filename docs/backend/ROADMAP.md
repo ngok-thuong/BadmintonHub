@@ -20,7 +20,7 @@
 ## Sprint 1: Danh tính & hồ sơ (F01, F02 lõi)
 - [x] Migration 0003–0004. Seed `tier_definitions` và mùa 2026.
 - [x] Đăng nhập OTP (SMS console / eSMS / SpeedSMS, Zalo console), Google, Facebook (Android access token + iOS Limited Login). *23/11/2026: bỏ Apple và email + mật khẩu (migration 0012).* hợp nhất danh tính `ACCOUNT_LINK_REQUIRED` → `/auth/link/confirm`; refresh token xoay vòng + cửa sổ 30 giây; tối đa 10 phiên; thiết bị và push token.
-- [x] Onboarding gán Elo khởi điểm; `GET /me`, `PATCH /me/profile`, `/me/settings`, `/tiers`, `/seasons`; gate `ONBOARDING_REQUIRED`. *Chưa có:* xem hồ sơ người khác (`/players/{id}`) — làm cùng CLB vì cần lọc quyền riêng tư theo CLB chung.
+- [x] Onboarding gán Elo khởi điểm; `GET /me`, `PATCH /me/profile`, `/me/settings`, `/tiers`, `/seasons`; gate `ONBOARDING_REQUIRED`. Thống kê, lịch sử Elo / trận và hồ sơ người khác (`/me/stats`, `/me/rating-events`, `/me/matches`, `/players/{id}` + head-to-head) làm ở T-2 (26/11/2026). *Chưa có:* huy hiệu (`/me/badges`), chặn / báo cáo.
 - [x] Rate-limit OTP (SĐT 5/giờ + 10/ngày, IP 20/giờ, thiết bị 10/giờ), khoá SĐT sau 3 challenge sai. *Chưa có:* App Check / CAPTCHA (BR-01-09), rate-limit đăng nhập email.
 - [x] Step-up bằng OTP (`/me/step-up`), liên kết / gỡ danh tính (`/me/identities`), danh sách phiên.
 - [x] Xoá tài khoản: `GET /me/deletion-check`, `DELETE /me` (step-up) và job `account_purge`. *Chặn theo vai trò CLB* bổ sung ở Sprint 2.
@@ -59,7 +59,7 @@
 - [x] Migration 0016 (`notifications`, `user_blocks`). Ánh xạ sự kiện sang thông báo (38 loại P0 mà sự kiện hiện có phát được); gửi qua FCM (có giao diện, mặc định no-op khi thiếu khoá); giờ yên lặng. Hành động trong thông báo (UC-11-03): `POST /me/notifications/{id}/actions/{action}` gọi thẳng service F03 (duyệt/từ chối yêu cầu, chấp nhận/bỏ qua lời mời) và F06 (xác nhận trận), ghi `action_state` cho mọi thông báo cùng thực thể (BR-11-28), đẩy realtime `notification.updated`. *Chưa:* hành động `guest_registration_pending` (F05, chưa có loại thông báo), nhắc lịch `session_reminder`, collapse-update trong DB, cache Redis số chưa đọc.
 - [x] Seed CANON đầy đủ để demo với app Flutter (`app/scripts/seed_canon.py`, DATABASE §6; giả lập ngân hàng cho J4: `app/scripts/demo_bank_webhook.py`). *Chưa:* bảng tin (F09), thống kê tháng ngoài trận 18/11.
 - [x] Load test bằng k6 (5 kịch bản, kết quả ở `LOADTEST.md`); review bảo mật OWASP API Top 10 2023 (`SECURITY_REVIEW.md`, 5 điểm đã sửa kèm test, ma trận BOLA `tests/test_security_bola.py`); Prometheus `/metrics`, alert rule và dashboard Grafana (`badmintonhub-be/ops/`). *Chưa:* NFR-02 (p95 < 300 ms ở 200 RPS) chưa đạt trên một tiến trình ở máy dev, cần đo lại trên staging; 10 việc bảo mật còn mở (SECURITY_REVIEW §3, đáng chú ý nhất là IP thật sau proxy và rate limit chung); chưa có Alertmanager.
-- [x] **Mốc MVP: chạy xuyên suốt J0 → J1 → J4 → J5 → J10 trên app.** *Đạt 25/11/2026 ([MVP_WALKTHROUGH.md](MVP_WALKTHROUGH.md)): J0, J4, J5, J10 đạt; J1 đạt sau khi nối app với API F06 (T-1). Còn lại ngoài mốc: khối mẫu ở Trang chủ / Cá nhân (T-2), phần F06 ngoài J1 (T-8).*
+- [x] **Mốc MVP: chạy xuyên suốt J0 → J1 → J4 → J5 → J10 trên app.** *Đạt 25/11/2026 ([MVP_WALKTHROUGH.md](MVP_WALKTHROUGH.md)): J0, J4, J5, J10 đạt; J1 đạt sau khi nối app với API F06 (T-1). Còn lại ngoài mốc: phần F06 ngoài J1 (T-8). Khối mẫu ở Trang chủ / Cá nhân (T-2) đã đóng 26/11/2026.*
 
 ## P1 (sau MVP)
 | Sprint | Nội dung |

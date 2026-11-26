@@ -3,6 +3,7 @@
 //   LiveCountdown   ← home.html inline script: "Còn HH:MM:SS" to 19:30, ticking every second
 //   DashedAddAvatar ← dashed lime "+" slot at the end of the tonight avatar stack
 //   EloSparkline    ← SVG path with stroke-dashoffset draw (1.6s, ease-out, .2s delay) once visible
+import 'package:flutter/foundation.dart' show listEquals;
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -193,7 +194,9 @@ class _DashedRingPainter extends CustomPainter {
 
 /// Elo 30-day sparkline: gradient fill + court line drawn on first view + lime end dot with ink stroke.
 class EloSparkline extends StatelessWidget {
-  const EloSparkline({super.key});
+  /// [series]: Elo after each change, oldest first (at least one value).
+  const EloSparkline({super.key, required this.series});
+  final List<int> series;
   @override
   Widget build(BuildContext context) => SizedBox(
         height: 64,
@@ -203,20 +206,30 @@ class EloSparkline extends StatelessWidget {
             tween: Tween(begin: 0, end: v ? 1 : 0),
             duration: v ? 1800.ms : Duration.zero,
             curve: const Interval(.2 / 1.8, 1, curve: AppMotion.easeOut),
-            builder: (_, t, _) => CustomPaint(painter: _SparklinePainter(t)),
+            builder: (_, t, _) => CustomPaint(painter: _SparklinePainter(t, series)),
           ),
         ),
       );
 }
 
 class _SparklinePainter extends CustomPainter {
-  _SparklinePainter(this.t);
+  _SparklinePainter(this.t, List<int> series) : pts = _scale(series);
   final double t;
-  static const pts = [50.0, 46, 52, 40, 42, 34, 38, 26, 30, 18, 12];
+
+  /// y in the 300×64 viewBox: highest Elo at 12, lowest at 52 (a flat series sits in the middle).
+  final List<double> pts;
+
+  static List<double> _scale(List<int> series) {
+    final v = series.length < 2 ? [series.firstOrNull ?? 0, series.firstOrNull ?? 0] : series;
+    final lo = v.reduce((a, b) => a < b ? a : b), hi = v.reduce((a, b) => a > b ? a : b);
+    return [for (final e in v) hi == lo ? 32.0 : 52 - (e - lo) * 40 / (hi - lo)];
+  }
+
   @override
   void paint(Canvas canvas, Size size) {
     final sx = size.width / 300, sy = size.height / 64;
-    Offset p(int i) => Offset(i * 30 * sx, pts[i] * sy);
+    final step = 300 / (pts.length - 1);
+    Offset p(int i) => Offset(i * step * sx, pts[i] * sy);
     final line = Path()..moveTo(p(0).dx, p(0).dy);
     for (var i = 1; i < pts.length; i++) {
       line.lineTo(p(i).dx, p(i).dy);
@@ -264,7 +277,7 @@ class _SparklinePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_SparklinePainter old) => old.t != t;
+  bool shouldRepaint(_SparklinePainter old) => old.t != t || !listEquals(old.pts, pts);
 }
 
 /// `.live-dot` — 8px dot whose ping ring (scale 2.6, fade, 1.6s) does not take layout space

@@ -68,12 +68,39 @@ class _RingPainter extends CustomPainter {
   bool shouldRepaint(_RingPainter old) => old.v != v;
 }
 
+/// Maps an Elo series to [EloLineChart] coordinates: lowest value at y=118, highest at y=30 (a flat series
+/// sits at 70), plus the y of a tier threshold when it is close enough to fit above the line.
+class EloChartScale {
+  EloChartScale(List<int> series)
+    : _lo = series.reduce(math.min),
+      _hi = series.reduce(math.max),
+      points = [] {
+    final v = series.length < 2 ? [series.first, series.first] : series;
+    points.addAll([for (final e in v) y(e)]);
+  }
+  final int _lo, _hi;
+  final List<double> points;
+
+  double y(int elo) => _hi == _lo ? 70 : 118 - (elo - _lo) * 88 / (_hi - _lo);
+
+  /// Null when [elo] would fall off the top of the chart (or the series is flat).
+  double? tierY(int? elo) {
+    if (elo == null || _hi == _lo) return null;
+    final v = y(elo);
+    return v >= 12 && v <= 118 ? v : null;
+  }
+}
+
 /// Elo line chart (viewBox 320×140): gold tier line, gradient fill, line draws in over 1.6s.
 class EloLineChart extends StatelessWidget {
-  const EloLineChart({super.key, required this.points, this.tierLabel = 'Vàng I · 1.434', this.tierY = 14, this.height = 144});
+  const EloLineChart({super.key, required this.points, this.tierLabel, this.tierY, this.height = 144});
+
+  /// y of each point in the 320×140 viewBox (at least two); see [EloChartScale].
   final List<double> points;
-  final String tierLabel;
-  final double tierY;
+
+  /// Dashed gold line of the next tier; left out when either is null (out of the chart's range).
+  final String? tierLabel;
+  final double? tierY;
   final double height;
   @override
   Widget build(BuildContext context) => SizedBox(
@@ -93,8 +120,8 @@ class _EloPainter extends CustomPainter {
   _EloPainter(this.pts, this.t, this.tierLabel, this.tierY);
   final List<double> pts;
   final double t;
-  final String tierLabel;
-  final double tierY;
+  final String? tierLabel;
+  final double? tierY;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -103,15 +130,18 @@ class _EloPainter extends CustomPainter {
     for (final y in [35.0, 70, 105]) {
       canvas.drawLine(Offset(0, y * sy), Offset(size.width, y * sy), grid);
     }
-    final gold = Paint()
-      ..color = AppColors.gold400
-      ..strokeWidth = 1.5;
-    for (double x = 0; x < size.width; x += 8) {
-      canvas.drawLine(Offset(x, tierY * sy), Offset(x + 4, tierY * sy), gold);
+    final tierY = this.tierY, tierLabel = this.tierLabel;
+    if (tierY != null && tierLabel != null) {
+      final gold = Paint()
+        ..color = AppColors.gold400
+        ..strokeWidth = 1.5;
+      for (double x = 0; x < size.width; x += 8) {
+        canvas.drawLine(Offset(x, tierY * sy), Offset(x + 4, tierY * sy), gold);
+      }
+      final tp = TextPainter(text: TextSpan(text: tierLabel, style: AppText.smallStrong.copyWith(fontSize: 9, height: 1, fontWeight: FontWeight.w700, color: AppColors.goldText)), textDirection: TextDirection.ltr)..layout();
+      // SVG <text y=10> is the baseline; the label sits just above the line.
+      tp.paint(canvas, Offset(4 * sx, (tierY - 4) * sy - tp.computeDistanceToActualBaseline(TextBaseline.alphabetic)));
     }
-    final tp = TextPainter(text: TextSpan(text: tierLabel, style: AppText.smallStrong.copyWith(fontSize: 9, height: 1, fontWeight: FontWeight.w700, color: AppColors.goldText)), textDirection: TextDirection.ltr)..layout();
-    // SVG <text y=10> is the baseline
-    tp.paint(canvas, Offset(4 * sx, 10 * sy - tp.computeDistanceToActualBaseline(TextBaseline.alphabetic)));
     final dx = 320 / (pts.length - 1);
     Offset p(int i) => Offset(i * dx * sx, pts[i] * sy);
     final line = Path()..moveTo(p(0).dx, p(0).dy);
@@ -143,7 +173,7 @@ class _EloPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_EloPainter old) => old.t != t;
+  bool shouldRepaint(_EloPainter old) => old.t != t || old.pts != pts || old.tierY != tierY || old.tierLabel != tierLabel;
 }
 
 /// `.section-head` with custom title size (`h2.!text-[15px]`) and icon colour/fill (e.g. gold filled

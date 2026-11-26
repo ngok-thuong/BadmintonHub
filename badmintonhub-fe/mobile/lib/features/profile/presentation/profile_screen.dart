@@ -1,14 +1,18 @@
-// Cá nhân (tab) — mirrors prototype/pages/profile/profile.html (route /me).
+// Cá nhân (tab) — mirrors prototype/pages/profile/profile.html (route /me). F02 UC-02-01.
+// Data: GET /me, /me/stats?period=month, /me/rating-events, /me/clubs (signed in) or the CANON preview.
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/mock/canon.dart';
-import '../../../core/mock/providers.dart';
 import '../../../core/ui/ui.dart';
 import '../../../l10n/l10n.dart';
+import '../../club/data/club_models.dart' show MyClub, scheduleText;
+import '../../club/data/club_providers.dart' show clubLiveModeProvider, myClubListProvider;
+import '../../club/presentation/widgets/club_async.dart';
+import '../data/player_models.dart';
 import '../data/profile_mock.dart';
+import '../data/profile_providers.dart';
 import 'widgets/account_sheets.dart';
 import 'widgets/profile_widgets.dart';
 
@@ -33,25 +37,44 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final me = ref.watch(meProvider);
-    final stats = ref.watch(myStatsProvider);
-    final clubs = ref.watch(myClubsProvider);
+    final l = context.l10n;
+    final profile = ref.watch(myProfileProvider);
+    final me = profile.value;
+    final preview = ref.watch(clubLiveModeProvider) == false;
+    if (me == null) {
+      return RallyPage(
+        appBar: RallyAppBar(kicker: l.profileKicker, title: l.profileKicker),
+        children: [
+          if (profile.hasError)
+            ClubErrorView(key: const Key('profile_error'), error: profile.error!, onRetry: () => ref.invalidate(myProfileProvider))
+          else
+            const ClubSkeleton(key: Key('profile_loading')),
+        ],
+      );
+    }
+    final stats = ref.watch(myMonthStatsProvider).value;
+    final trend = ref.watch(myEloTrendProvider).value;
+    final clubs = ref.watch(myClubListProvider).value?.clubs;
+    final today = ref.watch(profileTodayProvider).value ?? DateTime.now();
+    final primary = clubs?.where((c) => c.isPrimary).firstOrNull ?? clubs?.firstOrNull;
+    final managed = clubs?.where((c) => c.manages && c.isPrimary).firstOrNull ?? clubs?.where((c) => c.manages).firstOrNull;
     final sections = <Widget>[
-      _hero(me, stats),
-      _eloCard(stats),
-      _statsGrid(stats),
-      _badges(ref.watch(myBadgesProvider)),
-      _clubs(clubs),
-      _admin(),
+      _hero(me, stats, primary, today),
+      if (trend != null) _eloCard(me, trend, primary, today),
+      if (stats != null) _statsGrid(stats, today),
+      // Badges are not served by the API yet (F02 UC-02-09, P1): preview only, never someone else's badges.
+      if (preview) _badges(ref.watch(myBadgesProvider)),
+      if (clubs != null) _clubs(clubs),
+      if (managed != null) _admin(managed),
       _settings(),
     ];
     return RallyPage(
       appBar: RallyAppBar(
-        kicker: context.l10n.profileKicker,
+        kicker: l.profileKicker,
         title: me.name,
         actions: [
-          RallyIconButton(icon: Symbols.settings_rounded, tooltip: context.l10n.profileSettingsTooltip, onPressed: () => context.push('/me/settings')),
-          RallyIconButton(icon: Symbols.ios_share_rounded, tooltip: context.l10n.profileShareTooltip, onPressed: () => showRallyToast(context, context.l10n.profileLinkCopied, icon: Symbols.link_rounded)),
+          RallyIconButton(icon: Symbols.settings_rounded, tooltip: l.profileSettingsTooltip, onPressed: () => context.push('/me/settings')),
+          RallyIconButton(icon: Symbols.ios_share_rounded, tooltip: l.profileShareTooltip, onPressed: () => showRallyToast(context, l.profileLinkCopied, icon: Symbols.link_rounded)),
         ],
       ),
       children: [
@@ -61,7 +84,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     );
   }
 
-  Widget _hero(Player me, MyStats s) {
+  static String _short(String club) => club.replaceFirst(RegExp(r'^CLB\s+', caseSensitive: false), '');
+
+  Widget _hero(MyProfile me, PlayerStats? s, MyClub? club, DateTime today) {
+    final l = context.l10n;
+    final r = me.rating;
+    final joined = me.joinedAt;
     final white60 = Colors.white.withValues(alpha: .6);
     Widget glassStat(Widget value, String label) => Expanded(
           child: GlassPanel(
@@ -72,6 +100,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     return RallyTilt(
       maxDeg: 4,
       child: RallyHeroCard(
+      key: const Key('profile_hero'),
       padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
       child: Stack(clipBehavior: Clip.none, children: [
         // `data-shuttle3d data-variant="mini" data-interactive` at -right-4 -top-6 (w/h 128); tap = smash.
@@ -82,7 +111,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           height: 128,
           child: Semantics(
             button: true,
-            label: context.l10n.profileShuttleSemantics,
+            label: l.profileShuttleSemantics,
             child: Listener(
               onPointerDown: (e) => _shuttleDown = e.position,
               onPointerUp: (e) {
@@ -100,93 +129,143 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
             EloRing(
-              value: s.tierProgress,
+              // Đồng / Kim Cương have no progress ring (BR-02-08): the ring stays empty / full.
+              value: r?.tierProgress ?? (r?.nextTierName == null && r != null ? 1 : 0),
               child: Container(
                 foregroundDecoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: AppColors.lime400.withValues(alpha: .25), width: 2)),
                 child: RallyAvatar(initials: me.initials, me: true, size: AvatarSize.xl),
               ),
             ),
             const SizedBox(width: 16),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.only(right: 56),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  RallyChip(label: me.tier, icon: Symbols.workspace_premium_rounded, tone: ChipTone.gold),
-                  const SizedBox(height: 6),
-                  Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
-                    CountUpText(value: s.elo, style: AppText.num(34, color: Colors.white, height: 36 / 34)),
-                    const SizedBox(width: 4),
-                    Text('Elo', style: AppText.smallStrong.copyWith(color: white60)),
+            if (r != null)
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.only(right: 56),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    // UC-02-01 A1: provisional Elo
+                    RallyChip(label: r.provisional ? l.profileProvisional(r.provisionalLeft) : r.tierName, icon: Symbols.workspace_premium_rounded, tone: ChipTone.gold),
+                    const SizedBox(height: 6),
+                    Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
+                      CountUpText(value: r.elo, style: AppText.num(34, color: Colors.white, height: 36 / 34)),
+                      const SizedBox(width: 4),
+                      Text('Elo', style: AppText.smallStrong.copyWith(color: white60)),
+                    ]),
+                    if (r.toNextTier != null && r.nextTierName != null)
+                      Text.rich(TextSpan(style: AppText.small.copyWith(fontSize: 12.5, color: Colors.white70), children: [
+                        TextSpan(text: l.profileToNextTierPrefix),
+                        TextSpan(text: '${r.toNextTier} Elo', style: const TextStyle(color: AppColors.lime400, fontWeight: FontWeight.w700)),
+                        TextSpan(text: l.profileToNextTierSuffix(r.nextTierName!)),
+                      ]))
+                    else if (r.peakElo != null)
+                      // A4: top tier
+                      Text(l.profilePeakElo(fmtElo(r.peakElo!)), style: AppText.small.copyWith(fontSize: 12.5, color: Colors.white70)),
                   ]),
-                  Text.rich(TextSpan(style: AppText.small.copyWith(fontSize: 12.5, color: Colors.white70), children: [
-                    TextSpan(text: context.l10n.profileToNextTierPrefix),
-                    TextSpan(text: '${s.toNextTier} Elo', style: const TextStyle(color: AppColors.lime400, fontWeight: FontWeight.w700)),
-                    TextSpan(text: context.l10n.profileToNextTierSuffix(s.nextTier)),
-                  ])),
-                ]),
+                ),
               ),
-            ),
           ]),
           const SizedBox(height: 12),
           // flex-wrap gap-1.5; "Sửa hồ sơ" is ml-auto (pushed to the right end of the last line)
-          Align(alignment: Alignment.centerLeft, child: RallyChip(label: '${me.role.label} · Smashers Q7', icon: Symbols.sports_rounded, tone: ChipTone.glass)),
-          const SizedBox(height: 6),
+          if (club != null) ...[
+            Align(alignment: Alignment.centerLeft, child: RallyChip(label: '${club.roleLabel} · ${_short(club.name)}', icon: Symbols.sports_rounded, tone: ChipTone.glass)),
+            const SizedBox(height: 6),
+          ],
           Row(children: [
-            RallyChip(label: context.l10n.profileJoined(s.joined), icon: Symbols.calendar_today_rounded, tone: ChipTone.glass),
+            if (joined != null) RallyChip(label: l.profileJoined('${joined.month.toString().padLeft(2, '0')}/${joined.year}'), icon: Symbols.calendar_today_rounded, tone: ChipTone.glass),
             const Spacer(),
-            PressScale(onTap: () => context.push('/me/edit'), child: RallyChip(label: context.l10n.profileEdit, icon: Symbols.edit_rounded, tone: ChipTone.glass, large: true)),
+            PressScale(onTap: () => context.push('/me/edit'), child: RallyChip(label: l.profileEdit, icon: Symbols.edit_rounded, tone: ChipTone.glass, large: true)),
           ]),
-          const SizedBox(height: 16),
-          Row(children: [
-            glassStat(CountUpText(value: s.matches, style: AppText.num(22, color: Colors.white, height: 28 / 22)), context.l10n.profileStatMatches),
-            const SizedBox(width: 8),
-            glassStat(CountUpText(value: (s.winRate * 100).round(), suffix: '%', style: AppText.num(22, color: AppColors.lime400, height: 28 / 22)), context.l10n.profileStatWinRate),
-            const SizedBox(width: 8),
-            glassStat(
-              Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                const Icon(Symbols.local_fire_department_rounded, fill: 1, size: 18, color: AppColors.coral500),
-                CountUpText(value: s.streak, style: AppText.num(22, color: Colors.white, height: 28 / 22)),
-              ]),
-              context.l10n.profileStatStreak,
-            ),
-          ]),
+          if (s != null) ...[
+            const SizedBox(height: 16),
+            Row(children: [
+              glassStat(CountUpText(value: s.matches, style: AppText.num(22, color: Colors.white, height: 28 / 22)), l.profileStatMatchesMonth(today.month)),
+              const SizedBox(width: 8),
+              glassStat(CountUpText(value: s.winPct, suffix: '%', style: AppText.num(22, color: AppColors.lime400, height: 28 / 22)), l.profileStatWinRate),
+              const SizedBox(width: 8),
+              glassStat(
+                Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  const Icon(Symbols.local_fire_department_rounded, fill: 1, size: 18, color: AppColors.coral500),
+                  CountUpText(value: s.winStreak, style: AppText.num(22, color: Colors.white, height: 28 / 22)),
+                ]),
+                l.profileStatStreak,
+              ),
+            ]),
+          ],
         ]),
       ]),
       ),
     );
   }
 
-  Widget _eloCard(MyStats s) => RallyCard(
-        child: Column(children: [
-          SectionHeader(title: context.l10n.profileElo30d, icon: Symbols.show_chart_rounded, linkLabel: context.l10n.profileClubLeaderboard, onLink: () => context.go('/clubs/smashers-q7/leaderboard')),
-          Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-            Text(fmtElo(s.elo), style: AppText.num(26)),
-            const SizedBox(width: 8),
-            RallyChip(label: '${fmtSigned(s.elo - s.eloFrom)} Elo', icon: Symbols.trending_up_rounded, tone: ChipTone.limeSoft),
-            const Spacer(),
-            Text(context.l10n.profileEloFrom(fmtElo(s.eloFrom)), style: AppText.small),
-          ]),
-          const SizedBox(height: 12),
-          Semantics(label: context.l10n.profileEloChartSemantics(fmtElo(s.eloFrom), fmtElo(s.elo)), child: const EloLineChart(points: ProfileMock.eloPath)),
-          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-            for (final l in ['20/10', '03/11', context.l10n.commonToday]) Text(l, style: AppText.small.copyWith(fontSize: 10.5, fontWeight: FontWeight.w600)),
-          ]),
+  /// "Elo 30 ngày" from GET /me/rating-events; the gold line is the next tier when it fits the chart.
+  Widget _eloCard(MyProfile me, EloTrend t, MyClub? club, DateTime today) {
+    final l = context.l10n;
+    final r = me.rating;
+    final scale = EloChartScale(t.series);
+    final nextAt = r?.toNextTier == null ? null : r!.elo + r.toNextTier!;
+    final tierY = scale.tierY(nextAt);
+    final mid = t.start.add(today.difference(t.start) ~/ 2);
+    final axis = AppText.small.copyWith(fontSize: 10.5, fontWeight: FontWeight.w600);
+    return RallyCard(
+      key: const Key('profile_elo_card'),
+      child: Column(children: [
+        SectionHeader(
+          title: l.profileElo30d,
+          icon: Symbols.show_chart_rounded,
+          linkLabel: club == null ? null : l.profileClubLeaderboard,
+          onLink: club == null ? null : () => context.go('/clubs/${club.id}/leaderboard'),
+        ),
+        Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+          Text(fmtElo(t.to), style: AppText.num(26)),
+          const SizedBox(width: 8),
+          RallyChip(
+            label: t.delta == 0 ? l.profileEloNoChange : '${fmtSigned(t.delta)} Elo',
+            icon: t.delta > 0 ? Symbols.trending_up_rounded : (t.delta < 0 ? Symbols.trending_down_rounded : Symbols.trending_flat_rounded),
+            tone: t.delta > 0 ? ChipTone.limeSoft : ChipTone.neutral,
+          ),
+          const Spacer(),
+          if (t.delta != 0) Text(l.profileEloFrom(fmtElo(t.from)), style: AppText.small),
         ]),
-      );
+        const SizedBox(height: 12),
+        Semantics(
+          label: t.delta == 0 ? l.profileEloChartSemanticsFlat(fmtElo(t.to)) : l.profileEloChartSemantics(fmtElo(t.from), fmtElo(t.to)),
+          child: EloLineChart(points: scale.points, tierY: tierY, tierLabel: tierY == null ? null : '${r!.nextTierName} · ${fmtElo(nextAt!)}'),
+        ),
+        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+          for (final x in [fmtDate(t.start), fmtDate(mid), l.commonToday]) Text(x, style: axis),
+        ]),
+      ]),
+    );
+  }
 
-  Widget _statsGrid(MyStats s) {
+  /// "Thống kê tháng" from GET /me/stats?period=month (BR-02-07).
+  Widget _statsGrid(PlayerStats s, DateTime today) {
+    final l = context.l10n;
+    final header = SectionHeader(title: l.profileMonthStatsOf(today.month), icon: Symbols.insights_rounded);
+    if (s.isEmpty) {
+      // UC-02-01 A2
+      return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        header,
+        RallyCard(
+          key: const Key('profile_stats_empty'),
+          child: RallyStateView(icon: Symbols.sports_tennis_rounded, title: l.profileStatsEmptyTitle, message: l.profileStatsEmptyBody),
+        ),
+      ]);
+    }
     Widget tile(String label, Widget body) => Expanded(
           child: RallyCard(
             padding: const EdgeInsets.all(14),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(label, style: AppText.small.copyWith(fontWeight: FontWeight.w600)), const SizedBox(height: 4), body]),
           ),
         );
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      SectionHeader(title: context.l10n.profileMonthStats, icon: Symbols.insights_rounded),
+    final avg = s.eloDeltaAvg;
+    final sub = AppText.small.copyWith(fontSize: 11);
+    final partner = s.partner;
+    return Column(key: const Key('profile_stats'), crossAxisAlignment: CrossAxisAlignment.start, children: [
+      header,
       IntrinsicHeight(
         child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           tile(
-            context.l10n.profileWinLoss,
+            l.profileWinLoss,
             Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
                 CountUpText(value: s.wins, style: AppText.num(22, color: AppColors.court600)),
@@ -199,10 +278,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           ),
           const SizedBox(width: 10),
           tile(
-            context.l10n.profileEloPerMatch,
+            l.profileEloPerMatch,
             Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('+5,1', style: AppText.num(22, color: AppColors.limeText)),
-              Text('cao nhất +18 (18/11)', style: AppText.small.copyWith(fontSize: 11)),
+              // "+5,1": Vietnamese decimal comma, one digit.
+              Text(
+                avg == null ? '—' : '${avg > 0 ? '+' : (avg < 0 ? '−' : '')}${avg.abs().toStringAsFixed(1).replaceFirst('.', ',')}',
+                style: AppText.num(22, color: (avg ?? 0) >= 0 ? AppColors.limeText : AppColors.coral600),
+              ),
+              if (s.bestDelta != null && s.bestDeltaAt != null) Text(l.profileBestDelta(fmtSigned(s.bestDelta!), fmtDate(s.bestDeltaAt!)), style: sub),
             ]),
           ),
         ]),
@@ -211,21 +294,35 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       IntrinsicHeight(
         child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           tile(
-            context.l10n.profileBestPartner,
-            Row(children: [
-              const RallyAvatar(initials: 'MQ', tint: 4, size: AvatarSize.sm),
-              const SizedBox(width: 8),
-              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('Minh Quân', style: AppText.label), Text('thắng 5/6 trận', style: AppText.small.copyWith(fontSize: 11))])),
-            ]),
+            l.profileBestPartner,
+            partner == null
+                ? Text(l.profileNoPartner, style: sub)
+                : Row(children: [
+                    RallyAvatar(initials: partner.initials, tint: partner.tint, size: AvatarSize.sm),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text(partner.name, style: AppText.label, maxLines: 1, overflow: TextOverflow.ellipsis),
+                        Text(l.profilePartnerRecord(s.partnerWins, s.partnerMatches), style: sub),
+                      ]),
+                    ),
+                  ]),
           ),
           const SizedBox(width: 10),
           tile(
-            context.l10n.profileFavCourt,
-            Row(children: [
-              const IconTile(icon: Symbols.location_on_rounded, bg: AppColors.court100, fg: AppColors.court600, size: 32),
-              const SizedBox(width: 8),
-              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('Tân Phong', style: AppText.label), Text('12 buổi · Q7', style: AppText.small.copyWith(fontSize: 11))])),
-            ]),
+            l.profileFavCourt,
+            s.venueName == null
+                ? Text(l.profileNoVenue, style: sub)
+                : Row(children: [
+                    const IconTile(icon: Symbols.location_on_rounded, bg: AppColors.court100, fg: AppColors.court600, size: 32),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text(s.venueName!, style: AppText.label, maxLines: 1, overflow: TextOverflow.ellipsis),
+                        Text(l.profileVenueSessions(s.venueSessions), style: sub),
+                      ]),
+                    ),
+                  ]),
           ),
         ]),
       ),
@@ -255,45 +352,66 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         ),
       ]);
 
-  Widget _clubs(List<ClubSummary> clubs) {
-    Widget mono(ClubSummary c) => Container(
+  /// Up to three of my clubs, the primary one first (GET /me/clubs).
+  Widget _clubs(List<MyClub> clubs) {
+    final l = context.l10n;
+    Widget mono(MyClub c) => Container(
           width: 44,
           height: 44,
           alignment: Alignment.center,
-          decoration: BoxDecoration(color: c.primary ? AppColors.lime400 : AppColors.ink900, borderRadius: BorderRadius.circular(16)),
-          child: Text(c.monogram, style: AppText.num(13, color: c.primary ? AppColors.ink900 : Colors.white)),
+          decoration: BoxDecoration(color: c.isPrimary ? AppColors.lime400 : AppColors.ink900, borderRadius: BorderRadius.circular(16)),
+          child: Text(c.monogram, style: AppText.num(13, color: c.isPrimary ? AppColors.ink900 : Colors.white)),
         );
-    final list = [Canon.smashers, Canon.itSaigon];
+    final list = [...clubs.where((c) => c.isPrimary), ...clubs.where((c) => !c.isPrimary)].take(3).toList();
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      SectionHeader(title: context.l10n.profileMyClubs, icon: Symbols.groups_3_rounded, linkLabel: context.l10n.commonAll, onLink: () => context.go('/clubs')),
-      RallyCard(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-        child: Column(children: [
-          for (final (i, c) in list.indexed)
-            RallyListRow(
-              divider: i > 0,
-              leading: mono(c),
-              title: c.name,
-              subtitle: context.l10n.profileClubSubtitle(c.members, c.schedule),
-              trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-                if (c.primary) RallyChip(label: context.l10n.profileMainClub, tone: ChipTone.court),
-                const Icon(Symbols.chevron_right_rounded, size: 18, color: AppColors.ink300),
-              ]),
-              onTap: () => c.primary ? context.go('/clubs/${c.id}') : showRallyToast(context, context.l10n.profileSwitchClubLater(c.name), icon: Symbols.swap_horiz_rounded),
-            ),
-        ]),
-      ),
+      SectionHeader(title: l.profileMyClubs, icon: Symbols.groups_3_rounded, linkLabel: l.commonAll, onLink: () => context.go('/clubs')),
+      if (list.isEmpty)
+        // UC-02-01 A3
+        RallyCard(
+          key: const Key('profile_no_club'),
+          child: RallyStateView(
+            icon: Symbols.groups_3_rounded,
+            title: l.profileNoClubTitle,
+            message: l.profileNoClubBody,
+            primaryLabel: l.profileFindClub,
+            onPrimary: () => context.push('/discover/clubs'),
+            secondaryLabel: l.profileScanQr,
+            onSecondary: () => context.push('/scan'),
+          ),
+        )
+      else
+        RallyCard(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+          child: Column(children: [
+            for (final (i, c) in list.indexed)
+              RallyListRow(
+                divider: i > 0,
+                leading: mono(c),
+                title: c.name,
+                subtitle: l.profileClubSubtitle(c.memberCount, scheduleText(c.days).$1),
+                trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                  if (c.isPrimary) RallyChip(label: l.profileMainClub, tone: ChipTone.court),
+                  const Icon(Symbols.chevron_right_rounded, size: 18, color: AppColors.ink300),
+                ]),
+                onTap: () => context.go('/clubs/${c.id}'),
+              ),
+          ]),
+        ),
     ]);
   }
 
-  Widget _admin() => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+  /// Shown only when I hold a role other than member somewhere (UC-02-01 step 7).
+  Widget _admin(MyClub club) {
+    final l = context.l10n;
+    final pending = club.pendingJoinRequests;
+    return Column(key: const Key('profile_admin'), crossAxisAlignment: CrossAxisAlignment.start, children: [
         Padding(
           padding: const EdgeInsets.only(bottom: 10),
           child: Row(children: [
             const Icon(Symbols.shield_person_rounded, size: 20, color: AppColors.gold600),
             const SizedBox(width: 6),
-            Expanded(child: Text(context.l10n.profileClubAdmin, style: AppText.section)),
-            const RallyChip(label: 'Ban chuyên môn', icon: Symbols.workspace_premium_rounded, tone: ChipTone.gold),
+            Expanded(child: Text(l.profileClubAdmin, style: AppText.section)),
+            RallyChip(label: club.roleLabel, icon: Symbols.workspace_premium_rounded, tone: ChipTone.gold),
           ]),
         ),
         RallyCard(
@@ -304,22 +422,26 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               icon: Symbols.manage_accounts_rounded,
               bg: AppColors.ink900,
               fg: AppColors.lime400,
-              title: context.l10n.profileMembersRoles,
-              subtitle: context.l10n.profileJoinRequestsPending,
-              trailing: const Row(mainAxisSize: MainAxisSize.min, children: [RallyChip(label: '1', tone: ChipTone.court), Icon(Symbols.chevron_right_rounded, size: 18, color: AppColors.ink300)]),
-              onTap: () => context.go('/clubs/smashers-q7/members'),
+              title: l.profileMembersRoles,
+              subtitle: pending > 0 ? l.profileJoinRequestsCount(pending) : l.profileNoJoinRequests,
+              trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                if (pending > 0) RallyChip(label: '$pending', tone: ChipTone.court),
+                const Icon(Symbols.chevron_right_rounded, size: 18, color: AppColors.ink300),
+              ]),
+              onTap: () => context.go('/clubs/${club.id}/members'),
             ),
             SettingRow(
               icon: Symbols.shield_lock_rounded,
               bg: AppColors.ink100,
               fg: AppColors.ink700,
-              title: context.l10n.profileSecurityLog,
-              subtitle: context.l10n.profileSecurityLogSubtitle,
-              onTap: () => context.push('/clubs/smashers-q7/audit'),
+              title: l.profileSecurityLog,
+              subtitle: l.profileSecurityLogSubtitle,
+              onTap: () => context.push('/clubs/${club.id}/audit'),
             ),
           ]),
         ),
       ]);
+  }
 
   Widget _settings() => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         SectionHeader(title: context.l10n.profileSettings, icon: Symbols.settings_rounded, linkLabel: context.l10n.profileAllSettings, onLink: () => context.push('/me/settings')),

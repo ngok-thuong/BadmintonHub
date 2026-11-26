@@ -1289,6 +1289,31 @@
         "title": "BeneficiaryOut",
         "type": "object"
       },
+      "BestDeltaOut": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "delta": {
+            "title": "Delta",
+            "type": "integer"
+          },
+          "match_id": {
+            "format": "uuid",
+            "title": "Match Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "delta",
+          "match_id",
+          "at"
+        ],
+        "title": "BestDeltaOut",
+        "type": "object"
+      },
       "CategoryOut": {
         "properties": {
           "amount": {
@@ -2603,6 +2628,30 @@
         "title": "ClubPublicOut",
         "type": "object"
       },
+      "ClubRankOut": {
+        "properties": {
+          "club_id": {
+            "format": "uuid",
+            "title": "Club Id",
+            "type": "string"
+          },
+          "club_name": {
+            "title": "Club Name",
+            "type": "string"
+          },
+          "rank": {
+            "title": "Rank",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "club_id",
+          "club_name",
+          "rank"
+        ],
+        "title": "ClubRankOut",
+        "type": "object"
+      },
       "ConfirmIn": {
         "properties": {
           "decision": {
@@ -3894,6 +3943,42 @@
         "title": "ExpensesPut",
         "type": "object"
       },
+      "FavouriteVenueOut": {
+        "properties": {
+          "district_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "District Code"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "sessions": {
+            "title": "Sessions",
+            "type": "integer"
+          },
+          "venue_id": {
+            "format": "uuid",
+            "title": "Venue Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "venue_id",
+          "name",
+          "district_code",
+          "sessions"
+        ],
+        "title": "FavouriteVenueOut",
+        "type": "object"
+      },
       "FinancePolicyIn": {
         "properties": {
           "cancel_free_hours": {
@@ -4612,6 +4697,71 @@
           }
         },
         "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "HeadToHeadOut": {
+        "description": "Matches where the viewer and the player were on opposite sides.",
+        "properties": {
+          "last_match": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MatchHistoryOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "meetings": {
+            "title": "Meetings",
+            "type": "integer"
+          },
+          "my_win_pct": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "My Win Pct"
+          },
+          "my_wins": {
+            "title": "My Wins",
+            "type": "integer"
+          },
+          "player_id": {
+            "format": "uuid",
+            "title": "Player Id",
+            "type": "string"
+          },
+          "their_win_pct": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Their Win Pct"
+          },
+          "their_wins": {
+            "title": "Their Wins",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "player_id",
+          "meetings",
+          "my_wins",
+          "their_wins",
+          "my_win_pct",
+          "their_win_pct",
+          "last_match"
+        ],
+        "title": "HeadToHeadOut",
         "type": "object"
       },
       "HoldOut": {
@@ -6964,6 +7114,147 @@
         "title": "MatchCreate",
         "type": "object"
       },
+      "MatchHistoryOut": {
+        "description": "One confirmed match seen from ``user_id``'s side (UC-02-04 \"Trận\").",
+        "properties": {
+          "club_id": {
+            "format": "uuid",
+            "title": "Club Id",
+            "type": "string"
+          },
+          "court_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Court Label"
+          },
+          "delta": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delta"
+          },
+          "event_type": {
+            "enum": [
+              "MS",
+              "WS",
+              "MD",
+              "WD",
+              "XD"
+            ],
+            "title": "Event Type",
+            "type": "string"
+          },
+          "games": {
+            "items": {
+              "$ref": "#/components/schemas/GameOut"
+            },
+            "title": "Games",
+            "type": "array"
+          },
+          "games_lost": {
+            "title": "Games Lost",
+            "type": "integer"
+          },
+          "games_won": {
+            "title": "Games Won",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_ranked": {
+            "title": "Is Ranked",
+            "type": "boolean"
+          },
+          "played_at": {
+            "format": "date-time",
+            "title": "Played At",
+            "type": "string"
+          },
+          "session_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Session Id"
+          },
+          "team": {
+            "enum": [
+              "A",
+              "B"
+            ],
+            "title": "Team",
+            "type": "string"
+          },
+          "team_a": {
+            "items": {
+              "$ref": "#/components/schemas/PlayerRefOut"
+            },
+            "title": "Team A",
+            "type": "array"
+          },
+          "team_b": {
+            "items": {
+              "$ref": "#/components/schemas/PlayerRefOut"
+            },
+            "title": "Team B",
+            "type": "array"
+          },
+          "venue_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Venue Name"
+          },
+          "won": {
+            "title": "Won",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "club_id",
+          "session_id",
+          "event_type",
+          "is_ranked",
+          "played_at",
+          "venue_name",
+          "court_label",
+          "team",
+          "won",
+          "games_won",
+          "games_lost",
+          "games",
+          "team_a",
+          "team_b",
+          "delta"
+        ],
+        "title": "MatchHistoryOut",
+        "type": "object"
+      },
       "MatchOut": {
         "properties": {
           "best_of": {
@@ -8926,6 +9217,33 @@
         "title": "Page[LedgerRowOut]",
         "type": "object"
       },
+      "Page_MatchHistoryOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/MatchHistoryOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "Page[MatchHistoryOut]",
+        "type": "object"
+      },
       "Page_MemberOut_": {
         "properties": {
           "items": {
@@ -8978,6 +9296,33 @@
           "items"
         ],
         "title": "Page[NotificationOut]",
+        "type": "object"
+      },
+      "Page_RatingEventOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RatingEventOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "Page[RatingEventOut]",
         "type": "object"
       },
       "Page_VenueOut_": {
@@ -9109,6 +9454,52 @@
           "rating_before"
         ],
         "title": "ParticipantOut",
+        "type": "object"
+      },
+      "PartnerOut": {
+        "properties": {
+          "avatar_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avatar Key"
+          },
+          "display_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name"
+          },
+          "matches": {
+            "title": "Matches",
+            "type": "integer"
+          },
+          "user_id": {
+            "format": "uuid",
+            "title": "User Id",
+            "type": "string"
+          },
+          "wins": {
+            "title": "Wins",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "user_id",
+          "matches",
+          "wins"
+        ],
+        "title": "PartnerOut",
         "type": "object"
       },
       "PasswordLoginIn": {
@@ -9528,6 +9919,283 @@
           "name"
         ],
         "title": "PersonOut",
+        "type": "object"
+      },
+      "PlayerClubOut": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          },
+          "role_label": {
+            "title": "Role Label",
+            "type": "string"
+          },
+          "shared": {
+            "title": "Shared",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "role",
+          "role_label",
+          "shared"
+        ],
+        "title": "PlayerClubOut",
+        "type": "object"
+      },
+      "PlayerOut": {
+        "description": "UC-02-03: public profile after the privacy filter (BR-02-15).",
+        "properties": {
+          "areas": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Areas",
+            "type": "array"
+          },
+          "avatar_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avatar Key"
+          },
+          "bio": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bio"
+          },
+          "club_rank": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ClubRankOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "clubs": {
+            "items": {
+              "$ref": "#/components/schemas/PlayerClubOut"
+            },
+            "title": "Clubs",
+            "type": "array"
+          },
+          "display_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name"
+          },
+          "elo": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Elo"
+          },
+          "elo_hidden": {
+            "title": "Elo Hidden",
+            "type": "boolean"
+          },
+          "events": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Events",
+            "type": "array"
+          },
+          "handedness": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Handedness"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_me": {
+            "title": "Is Me",
+            "type": "boolean"
+          },
+          "joined_at": {
+            "format": "date-time",
+            "title": "Joined At",
+            "type": "string"
+          },
+          "next_tier_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Tier Name"
+          },
+          "peak_elo": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Peak Elo"
+          },
+          "provisional": {
+            "title": "Provisional",
+            "type": "boolean"
+          },
+          "stats_year": {
+            "$ref": "#/components/schemas/YearStatsOut"
+          },
+          "tier_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tier Code"
+          },
+          "tier_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tier Name"
+          },
+          "tier_progress_pct": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tier Progress Pct"
+          },
+          "to_next_tier": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "To Next Tier"
+          }
+        },
+        "required": [
+          "id",
+          "is_me",
+          "display_name",
+          "avatar_key",
+          "bio",
+          "handedness",
+          "events",
+          "areas",
+          "joined_at",
+          "elo_hidden",
+          "elo",
+          "peak_elo",
+          "provisional",
+          "tier_code",
+          "tier_name",
+          "tier_progress_pct",
+          "next_tier_name",
+          "to_next_tier",
+          "clubs",
+          "club_rank",
+          "stats_year"
+        ],
+        "title": "PlayerOut",
+        "type": "object"
+      },
+      "PlayerRefOut": {
+        "properties": {
+          "avatar_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avatar Key"
+          },
+          "display_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name"
+          },
+          "user_id": {
+            "format": "uuid",
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id"
+        ],
+        "title": "PlayerRefOut",
         "type": "object"
       },
       "PostingOut": {
@@ -10072,6 +10740,82 @@
           "created_at"
         ],
         "title": "RatingAdjustOut",
+        "type": "object"
+      },
+      "RatingEventOut": {
+        "properties": {
+          "adjusted_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Adjusted By Name"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "delta": {
+            "title": "Delta",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "match_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Match Id"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "rating_after": {
+            "title": "Rating After",
+            "type": "integer"
+          },
+          "rating_before": {
+            "title": "Rating Before",
+            "type": "integer"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "created_at",
+          "reason",
+          "delta",
+          "rating_before",
+          "rating_after",
+          "match_id",
+          "note"
+        ],
+        "title": "RatingEventOut",
         "type": "object"
       },
       "RatingOut": {
@@ -13221,6 +13965,118 @@
         "title": "SocialLoginRequest",
         "type": "object"
       },
+      "StatsOut": {
+        "description": "BR-02-07. ``matches`` / ``wins`` count every confirmed match of the period; the Elo\ncolumns only the ranked ones.",
+        "properties": {
+          "best_delta": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BestDeltaOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "best_partner": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PartnerOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "elo_delta": {
+            "title": "Elo Delta",
+            "type": "integer"
+          },
+          "elo_delta_avg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Elo Delta Avg"
+          },
+          "favourite_venue": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FavouriteVenueOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "losses": {
+            "title": "Losses",
+            "type": "integer"
+          },
+          "matches": {
+            "title": "Matches",
+            "type": "integer"
+          },
+          "period": {
+            "enum": [
+              "month",
+              "season",
+              "year"
+            ],
+            "title": "Period",
+            "type": "string"
+          },
+          "period_start": {
+            "format": "date",
+            "title": "Period Start",
+            "type": "string"
+          },
+          "ranked_matches": {
+            "title": "Ranked Matches",
+            "type": "integer"
+          },
+          "win_pct": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Win Pct"
+          },
+          "win_streak": {
+            "title": "Win Streak",
+            "type": "integer"
+          },
+          "wins": {
+            "title": "Wins",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "period",
+          "period_start",
+          "matches",
+          "wins",
+          "losses",
+          "win_pct",
+          "ranked_matches",
+          "elo_delta",
+          "elo_delta_avg",
+          "best_delta",
+          "win_streak",
+          "best_partner",
+          "favourite_venue"
+        ],
+        "title": "StatsOut",
+        "type": "object"
+      },
       "StepUpCompleteIn": {
         "properties": {
           "otp": {
@@ -14109,6 +14965,46 @@
           }
         },
         "title": "WebhookAckOut",
+        "type": "object"
+      },
+      "YearStatsOut": {
+        "properties": {
+          "losses": {
+            "title": "Losses",
+            "type": "integer"
+          },
+          "matches": {
+            "title": "Matches",
+            "type": "integer"
+          },
+          "win_pct": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Win Pct"
+          },
+          "wins": {
+            "title": "Wins",
+            "type": "integer"
+          },
+          "year": {
+            "title": "Year",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "year",
+          "matches",
+          "wins",
+          "losses",
+          "win_pct"
+        ],
+        "title": "YearStatsOut",
         "type": "object"
       },
       "app__schemas__club__RejectIn": {
@@ -21118,6 +22014,73 @@
         ]
       }
     },
+    "/api/v1/me/matches": {
+      "get": {
+        "operationId": "my_matches_api_v1_me_matches_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 512,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_MatchHistoryOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "My Matches",
+        "tags": [
+          "players"
+        ]
+      }
+    },
     "/api/v1/me/notifications": {
       "get": {
         "operationId": "list_notifications_api_v1_me_notifications_get",
@@ -21743,6 +22706,107 @@
         ]
       }
     },
+    "/api/v1/me/rating-events": {
+      "get": {
+        "operationId": "my_rating_events_api_v1_me_rating_events_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "season_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Season Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "since",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Since"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 512,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_RatingEventOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "My Rating Events",
+        "tags": [
+          "players"
+        ]
+      }
+    },
     "/api/v1/me/sessions": {
       "get": {
         "operationId": "my_sessions_api_v1_me_sessions_get",
@@ -21918,6 +22982,59 @@
         "summary": "Patch Settings",
         "tags": [
           "me"
+        ]
+      }
+    },
+    "/api/v1/me/stats": {
+      "get": {
+        "operationId": "my_stats_api_v1_me_stats_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "period",
+            "required": false,
+            "schema": {
+              "default": "month",
+              "enum": [
+                "month",
+                "season",
+                "year"
+              ],
+              "title": "Period",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "My Stats",
+        "tags": [
+          "players"
         ]
       }
     },
@@ -22268,6 +23385,290 @@
         "summary": "Ping",
         "tags": [
           "health"
+        ]
+      }
+    },
+    "/api/v1/players/{user_id}": {
+      "get": {
+        "operationId": "get_player_api_v1_players__user_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "User Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlayerOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Player",
+        "tags": [
+          "players"
+        ]
+      }
+    },
+    "/api/v1/players/{user_id}/head-to-head": {
+      "get": {
+        "operationId": "head_to_head_api_v1_players__user_id__head_to_head_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "User Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadToHeadOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Head To Head",
+        "tags": [
+          "players"
+        ]
+      }
+    },
+    "/api/v1/players/{user_id}/matches": {
+      "get": {
+        "operationId": "player_matches_api_v1_players__user_id__matches_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "User Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 512,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_MatchHistoryOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Player Matches",
+        "tags": [
+          "players"
+        ]
+      }
+    },
+    "/api/v1/players/{user_id}/rating-events": {
+      "get": {
+        "operationId": "player_rating_events_api_v1_players__user_id__rating_events_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "User Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "season_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Season Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "since",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Since"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 512,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_RatingEventOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Player Rating Events",
+        "tags": [
+          "players"
         ]
       }
     },
