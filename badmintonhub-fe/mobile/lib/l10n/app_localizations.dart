@@ -17400,6 +17400,84 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Đã huỷ'**
   String get matchStatusVoided;
+
+  /// No description provided for @matchLockTake.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chuyển khoá ghi điểm về máy này'**
+  String get matchLockTake;
+
+  /// No description provided for @matchLockTakeSub.
+  ///
+  /// In vi, this message translates to:
+  /// **'Máy đang giữ khoá sẽ chuyển sang chế độ xem'**
+  String get matchLockTakeSub;
+
+  /// No description provided for @matchLockConfirmTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chuyển khoá ghi điểm về máy này?'**
+  String get matchLockConfirmTitle;
+
+  /// No description provided for @matchLockConfirmBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mỗi lúc chỉ một máy được ghi điểm. Máy đang ghi sẽ chuyển sang chế độ xem; tỉ số trên máy chủ được giữ nguyên, điểm chưa gửi từ máy này sẽ bị bỏ.'**
+  String get matchLockConfirmBody;
+
+  /// No description provided for @matchLockConfirm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chuyển về máy này'**
+  String get matchLockConfirm;
+
+  /// No description provided for @matchLockTaken.
+  ///
+  /// In vi, this message translates to:
+  /// **'Máy này đang giữ khoá ghi điểm'**
+  String get matchLockTaken;
+
+  /// No description provided for @matchLockShort.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chuyển khoá về máy này'**
+  String get matchLockShort;
+
+  /// No description provided for @matchOptionsVoidSub.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dừng trận ở tỉ số hiện tại, không tính Elo'**
+  String get matchOptionsVoidSub;
+
+  /// No description provided for @matchVoidLiveTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Huỷ trận này?'**
+  String get matchVoidLiveTitle;
+
+  /// No description provided for @matchVoidLiveBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trận dừng ở tỉ số hiện tại và không tính Elo. Không thể hoàn tác.'**
+  String get matchVoidLiveBody;
+
+  /// No description provided for @matchOptionsNone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn đang xem trận này · không có thao tác nào'**
+  String get matchOptionsNone;
+
+  /// No description provided for @matchSetupQueue.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu đội hình chờ'**
+  String get matchSetupQueue;
+
+  /// No description provided for @matchSetupQueued.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã lưu đội hình chờ · trận nằm trong \"Trận trong buổi\"'**
+  String get matchSetupQueued;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

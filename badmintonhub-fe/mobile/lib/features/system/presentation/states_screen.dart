@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/mock/canon.dart';
 import '../../../core/mock/providers.dart';
 import '../../../core/ui/ui.dart';
+import '../../matches/presentation/widgets/score_shortcut_action.dart' show openScoreShortcut;
 import '../data/offline_mock.dart';
 import 'widgets/offline_widgets.dart';
 import 'package:badminton_hub/l10n/l10n.dart';
@@ -45,7 +46,7 @@ class StatesScreen extends ConsumerWidget {
         ),
         actions: [
           RallyButton(label: context.l10n.commonRetry, icon: Symbols.refresh_rounded, size: ButtonSize.sm, expand: true, onPressed: () => context.push('/offline')),
-          RallyButton(label: context.l10n.statesScoreOffline, icon: Symbols.scoreboard_rounded, size: ButtonSize.sm, variant: ButtonVariant.ghost, expand: true, onPressed: () => context.push('/matches/tonight-1/live')),
+          RallyButton(label: context.l10n.statesScoreOffline, icon: Symbols.scoreboard_rounded, size: ButtonSize.sm, variant: ButtonVariant.ghost, expand: true, onPressed: () => openScoreShortcut(context, ref)),
         ],
       ),
       // 404

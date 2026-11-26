@@ -27,19 +27,23 @@ Future<void> showMatchResultSheet(
   required Team winner,
   required List<Player> teamA,
   required List<Player> teamB,
+  String? clubId,
 }) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     useRootNavigator: true,
     useSafeArea: true,
-    builder: (ctx) => _ResultSheet(games: games, winner: winner, teamA: teamA, teamB: teamB, hostContext: context),
+    builder: (ctx) => _ResultSheet(games: games, winner: winner, teamA: teamA, teamB: teamB, hostContext: context, clubId: clubId),
   );
 }
 
 class _ResultSheet extends StatefulWidget {
-  const _ResultSheet({required this.games, required this.winner, required this.teamA, required this.teamB, required this.hostContext});
+  const _ResultSheet({required this.games, required this.winner, required this.teamA, required this.teamB, required this.hostContext, this.clubId});
   final List<GameResult> games;
+
+  /// The match's club; null = the CANON preview club.
+  final String? clubId;
   final Team winner;
   final List<Player> teamA, teamB;
   final BuildContext hostContext;
@@ -154,7 +158,7 @@ class _ResultSheetState extends State<_ResultSheet> {
                     icon: Symbols.leaderboard_rounded,
                     onPressed: () {
                       Navigator.of(context).pop();
-                      hostContext.go('/clubs/smashers-q7/leaderboard');
+                      hostContext.go('/clubs/${widget.clubId ?? Canon.smashers.id}/leaderboard');
                     },
                   ),
                 ),

@@ -9873,4 +9873,44 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get matchStatusVoided => 'Đã huỷ';
+
+  @override
+  String get matchLockTake => 'Chuyển khoá ghi điểm về máy này';
+
+  @override
+  String get matchLockTakeSub => 'Máy đang giữ khoá sẽ chuyển sang chế độ xem';
+
+  @override
+  String get matchLockConfirmTitle => 'Chuyển khoá ghi điểm về máy này?';
+
+  @override
+  String get matchLockConfirmBody =>
+      'Mỗi lúc chỉ một máy được ghi điểm. Máy đang ghi sẽ chuyển sang chế độ xem; tỉ số trên máy chủ được giữ nguyên, điểm chưa gửi từ máy này sẽ bị bỏ.';
+
+  @override
+  String get matchLockConfirm => 'Chuyển về máy này';
+
+  @override
+  String get matchLockTaken => 'Máy này đang giữ khoá ghi điểm';
+
+  @override
+  String get matchLockShort => 'Chuyển khoá về máy này';
+
+  @override
+  String get matchOptionsVoidSub => 'Dừng trận ở tỉ số hiện tại, không tính Elo';
+
+  @override
+  String get matchVoidLiveTitle => 'Huỷ trận này?';
+
+  @override
+  String get matchVoidLiveBody => 'Trận dừng ở tỉ số hiện tại và không tính Elo. Không thể hoàn tác.';
+
+  @override
+  String get matchOptionsNone => 'Bạn đang xem trận này · không có thao tác nào';
+
+  @override
+  String get matchSetupQueue => 'Lưu đội hình chờ';
+
+  @override
+  String get matchSetupQueued => 'Đã lưu đội hình chờ · trận nằm trong \"Trận trong buổi\"';
 }

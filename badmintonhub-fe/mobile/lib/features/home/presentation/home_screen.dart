@@ -10,7 +10,8 @@ import '../../../core/mock/canon.dart';
 import '../../../core/ui/ui.dart';
 import '../../auth/data/auth_providers.dart' show authControllerProvider;
 import '../../club/data/club_models.dart' show MyClub, scheduleText;
-import '../../club/data/club_providers.dart' show clubLiveModeProvider, myClubListProvider;
+import '../../club/data/club_providers.dart' show myClubListProvider;
+import '../../matches/presentation/widgets/score_shortcut_action.dart' show openScoreShortcut;
 import '../../profile/data/player_models.dart';
 import '../../profile/data/profile_providers.dart';
 import '../data/home_providers.dart';
@@ -35,7 +36,6 @@ class HomeScreen extends ConsumerWidget {
     final lastMatch = ref.watch(myLastMatchProvider).value;
     final today = ref.watch(sessionsTodayProvider);
     final now = ref.watch(profileTodayProvider).value ?? today;
-    final preview = ref.watch(clubLiveModeProvider) == false;
     final userName = ref.watch(authControllerProvider.select((s) => s.user?.displayName));
     // Null while loading, on error, or when the user has no club / no visible fund: the pill is left out.
     final fund = ref.watch(homeFundProvider).value;
@@ -45,9 +45,6 @@ class HomeScreen extends ConsumerWidget {
       AsyncValue(:final error?) => SessionsError(error: error, onRetry: () => ref.invalidate(nextSessionProvider)),
       _ => const Skeleton(key: Key('home_next_loading'), height: 260, radius: AppRadius.card),
     };
-    // "Ghi điểm": the session I am playing next (its detail lists and starts the matches); the preview keeps the sample match.
-    final nextId = next.value?.session.id;
-    final scoreRoute = preview ? '/matches/tonight-1/live' : (nextId == null ? null : '/sessions/$nextId');
     final sections = <Widget>[
       if (me != null)
         _EloCard(me: me, club: homeClub, trend: trend, today: now)
@@ -56,7 +53,7 @@ class HomeScreen extends ConsumerWidget {
       hero,
       if (fund != null)
         _FundPill(fund: fund, onTopup: () => context.push('/clubs/${fund.clubId}/fund/topup'), onOpen: () => context.go('/clubs/${fund.clubId}/fund')),
-      _QuickActions(topupRoute: homeClub == null ? '/clubs' : '/clubs/${homeClub.id}/fund/topup', scoreRoute: scoreRoute),
+      _QuickActions(topupRoute: homeClub == null ? '/clubs' : '/clubs/${homeClub.id}/fund/topup'),
       if (stats != null) _FormCard(stats: stats, trend: trend, month: now.month, leaderboardRoute: homeClub == null ? null : '/clubs/${homeClub.id}/leaderboard'),
       if (clubs != null) _MyClubs(clubs: clubs),
       if (lastMatch != null) _LastMatch(match: lastMatch, meId: me?.id, today: now),
@@ -381,17 +378,34 @@ class _FundPill extends StatelessWidget {
 TextStyle _money(double size, {Color color = AppColors.text, double? height}) =>
     AppText.num(size, color: color, height: height ?? 24 / size).copyWith(letterSpacing: -.03 * size);
 
-class _QuickActions extends StatelessWidget {
-  const _QuickActions({required this.topupRoute, required this.scoreRoute});
+class _QuickActions extends ConsumerStatefulWidget {
+  const _QuickActions({required this.topupRoute});
   final String topupRoute;
+  @override
+  ConsumerState<_QuickActions> createState() => _QuickActionsState();
+}
 
-  /// Null = nothing to score yet (no upcoming session).
-  final String? scoreRoute;
+class _QuickActionsState extends ConsumerState<_QuickActions> {
+  bool _resolving = false;
+
+  /// "Ghi điểm": the live / scheduled match I score or play in my next session, else that session, else a toast
+  /// (signed out: the CANON sample match).
+  Future<void> _score() async {
+    if (_resolving) return;
+    _resolving = true;
+    try {
+      await openScoreShortcut(context, ref);
+    } finally {
+      _resolving = false;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final topupRoute = widget.topupRoute;
     final items = <(IconData, String, Color, Color, String?)>[
       (Symbols.add_circle_rounded, context.l10n.homeQuickCreateSession, AppColors.ink900, AppColors.lime400, '/new/session'),
-      (Symbols.scoreboard_rounded, context.l10n.homeQuickScore, AppColors.lime100, AppColors.limeText, scoreRoute),
+      (Symbols.scoreboard_rounded, context.l10n.homeQuickScore, AppColors.lime100, AppColors.limeText, null),
       (Symbols.map_rounded, context.l10n.homeQuickFindCourt, AppColors.court100, AppColors.court600, '/explore'),
       (Symbols.payments_rounded, context.l10n.homeQuickTopUpFund, AppColors.gold100, AppColors.goldText, topupRoute),
     ];
@@ -412,7 +426,7 @@ class _QuickActions extends StatelessWidget {
                     onTap: () {
                       final route = items[i].$5;
                       if (route == null) {
-                        showRallyToast(context, context.l10n.homeScoreNoSession, icon: Symbols.scoreboard_rounded);
+                        _score();
                       } else if (route == '/explore' || route == '/clubs') {
                         context.go(route);
                       } else {

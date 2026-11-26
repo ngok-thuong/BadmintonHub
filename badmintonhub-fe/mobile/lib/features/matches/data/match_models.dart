@@ -384,12 +384,17 @@ class MatchCreateInput {
     required this.isRanked,
     this.bestOf = 3,
     this.pointsToWin = 21,
+    this.queue = false,
   });
   final EventType eventType;
   final List<String> teamA, teamB;
   final String? courtLabel;
   final bool isRanked;
   final int bestOf, pointsToWin;
+
+  /// UC-06-01 A3 "Lưu đội hình chờ": a scheduled line-up for the next turn of a busy court (COURT_BUSY is checked
+  /// when it starts, not now).
+  final bool queue;
   Map<String, dynamic> toJson() => {
     'event_type': eventType.code,
     'team_a': teamA,
@@ -398,7 +403,36 @@ class MatchCreateInput {
     'is_ranked': isRanked,
     'best_of': bestOf,
     'points_to_win': pointsToWin,
+    if (queue) 'queue': true,
   };
+}
+
+/// Home "Ghi điểm" (T-8): the match of [matches] I should open now — live / paused before scheduled, the ones I
+/// score before the ones I only play. Null when none of them is open for me.
+MatchDto? pickMyScoringMatch(List<MatchDto> matches) {
+  int? rank(MatchDto m) {
+    final playing = m.status == MatchStatus.live || m.status == MatchStatus.paused;
+    if (!playing && m.status != MatchStatus.scheduled) return null;
+    final mine = m.iAmScorer ? 0 : (m.mine != null ? 1 : null);
+    if (mine == null) return null;
+    return (playing ? 0 : 2) + mine;
+  }
+
+  MatchDto? best;
+  int? bestRank;
+  for (final m in matches) {
+    final r = rank(m);
+    if (r != null && (bestRank == null || r < bestRank)) {
+      best = m;
+      bestRank = r;
+    }
+  }
+  return best;
+}
+
+/// Open for scoring (`OPEN_FOR_SCORING` on the server): the lock can be moved and the match voided by its scorer.
+extension MatchOpenX on MatchDto {
+  bool get openForScoring => status == MatchStatus.scheduled || status == MatchStatus.live || status == MatchStatus.paused;
 }
 
 // ───────────────────────── leaderboard ─────────────────────────
