@@ -84,7 +84,7 @@ Quyền đăng ký: `user:{id}` chỉ chính mình; `club:{id}:fund`, `session:{
 | Kênh | `event` | `data` |
 |---|---|---|
 | `user:{id}` | `notification.created` | một `NotificationOut` (`id, category, type, title, body, data, read_at, created_at, club_id, priority, action_state`) |
-| `user:{id}` | `notification.updated` | `{ids:[...], read:true}` |
+| `user:{id}` | `notification.updated` | `{ids:[...], read:true}` (đã đọc); `{ids, action_state, handled_by_name, handled_at}` (đã xử lý hành động, BR-11-28); `{ids:[id], notification: NotificationOut, collapsed:true}` (thông báo mới cùng `collapse_key` ghi đè thẻ chưa đọc, BR-11-04) |
 | `user:{id}` | `unread_count` | `{total, session_match, fund, club}` |
 | `user:{id}` | `payment_intent.updated` | `{intent_id, status, fund_id}` |
 | `club:{id}:fund` | `balance_changed` | `{club_id, fund_id}` (gọi REST lấy số dư) |

@@ -1,9 +1,8 @@
 """In-notification actions (F11 UC-11-03, BR-11-22..25, BR-11-28).
 
 The service validates the notification, then calls the *existing* source-module service in the
-same transaction (F03 join / invitation, F06 confirmation); no business rule is repeated here.
-Source error codes pass through unchanged (E4). ``guest_registration_pending`` (F05) has no
-notification type yet, so it is not wired.
+same transaction (F03 join / invitation, F05 guest approval, F06 confirmation); no business rule
+is repeated here. Source error codes pass through unchanged (E4).
 """
 
 import uuid
@@ -16,7 +15,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.db import utcnow
 from app.core.errors import AppError
-from app.models import ClubInvitation, ClubJoinRequest, MatchParticipant, Notification, User
+from app.models import (
+    ClubInvitation,
+    ClubJoinRequest,
+    MatchParticipant,
+    Notification,
+    SessionRegistration,
+    User,
+)
 from app.models.enums import Team
 from app.schemas.club import RejectIn
 from app.schemas.match import ConfirmIn
@@ -25,6 +31,8 @@ from app.services.matches.confirmations import ConfirmationService
 from app.services.notifications.mapping import Ctx
 from app.services.rbac.audit import AuditActor
 from app.services.rbac.permissions import PermissionService
+from app.services.sessions.registrations import RegistrationService
+from app.services.sessions.service import SessionService
 
 
 @dataclass
@@ -112,7 +120,49 @@ async def _match_confirm(c: Call) -> dict[str, Any]:
     return {"match_id": str(m.id), "status": m.status, "team": p.team}
 
 
+# ------------------------------------------- guest_registration_pending (F05 UC-05-05 A2)
+async def _guest_session(c: Call) -> uuid.UUID:
+    reg = await c.db.get(SessionRegistration, c.entity_id)
+    if reg is None:
+        raise _stale()
+    return reg.session_id
+
+
+async def _guest_pre(c: Call) -> None:
+    """E2 first (no longer allowed to manage the roster), then E1 when the guest was already
+    decided on the session screen (those decisions do not stamp the notifications)."""
+    svc = SessionService(c.db)
+    s = await svc.get(await _guest_session(c))
+    (await svc.context(s, c.user.id)).require("session.roster.manage")
+    reg = await c.db.get(SessionRegistration, c.entity_id)
+    assert reg is not None
+    if reg.status != "pending_approval" and reg.decided_by is not None:
+        raise AppError(
+            409,
+            "ACTION_ALREADY_HANDLED",
+            "Thông báo này đã được xử lý.",
+            {
+                "action_state": "rejected" if reg.status == "cancelled" else "approved",
+                "handled_by_name": await Ctx(c.db).user_name(reg.decided_by),
+            },
+        )
+
+
+async def _guest_approve(c: Call) -> dict[str, Any]:
+    svc = RegistrationService(c.db)
+    r = await svc.approve(await _guest_session(c), c.entity_id, c.user.id, c.actor)
+    return (await svc.outs([r]))[0].model_dump(mode="json")
+
+
+async def _guest_reject(c: Call) -> dict[str, Any]:
+    svc = RegistrationService(c.db)
+    r = await svc.reject(await _guest_session(c), c.entity_id, c.user.id, c.actor)
+    return (await svc.outs([r]))[0].model_dump(mode="json")
+
+
 ACTIONS: dict[tuple[str, str], ActionSpec] = {
+    ("guest_registration_pending", "approve"): ActionSpec("approved", _guest_approve, _guest_pre),
+    ("guest_registration_pending", "reject"): ActionSpec("rejected", _guest_reject, _guest_pre),
     ("join_request", "approve"): ActionSpec("approved", _join_approve, _join_pre),
     ("join_request", "reject"): ActionSpec("rejected", _join_reject, _join_pre),
     ("club_invitation", "accept"): ActionSpec("accepted", _invite_accept, _invite_pre),

@@ -8,7 +8,7 @@ Tiến trình `worker` chạy các job từ hàng đợi. Tiến trình `schedul
 | `outbox_relay` | liên tục (1 giây) | Đọc `outbox_events` chưa publish → đẩy sang handler (thông báo, Elo, realtime) → đánh dấu `published_at`. Thử lại có backoff, tối đa 10 lần | platform |
 | `session_materialize_series` | 00:05 hằng ngày | Sinh `sessions` cho 14 ngày tới từ `session_series` (bỏ `exdates`) | M6 |
 | `session_close_registration` | mỗi phút | `registration_closes_at` đã qua thì `status='closed'` | M6 |
-| `session_reminders` | mỗi 5 phút | Gửi nhắc trước giờ đấu theo `remind_before_min` của từng người (mặc định 2 giờ) | M6/M12 |
+| `session_reminders` | mỗi phút (giây 25) | Gửi nhắc trước giờ đấu theo `remind_before_min` của từng người (mặc định 2 giờ; rơi vào giờ yên lặng thì 21:00 tối hôm trước, F11 BR-11-07). Đánh dấu `session_registrations.reminded_start_at` rồi phát `session.reminder_due`; relay kiểm tra lại buổi (huỷ, đổi giờ) trước khi tạo `session_reminder` | M6/M12 |
 | `waitlist_promote` | sự kiện `RegistrationCancelled` | Đôn người đầu hàng chờ, cho 30 phút để xác nhận | M6 |
 | `session_mark_no_show` | `end_at` + 30 phút | Người đã đăng ký mà chưa check-in thì `no_show` | M6 |
 | `session_auto_settle` | `end_at` + 2 giờ | Nếu `expenses_confirmed_at` đã có thì tất toán; nếu chưa thì nhắc Thủ quỹ | M6/M9 |

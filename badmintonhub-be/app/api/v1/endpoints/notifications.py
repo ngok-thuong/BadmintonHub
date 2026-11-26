@@ -21,6 +21,7 @@ from app.schemas.notification import (
 from app.services.notifications.actions import NotificationActionService
 from app.services.notifications.service import NotificationService
 from app.services.notifications.settings import QuietHoursService
+from app.services.notifications.unread import cached_unread_count, invalidate_unread
 from app.services.rbac.audit import AuditActor
 
 router = APIRouter(tags=["notifications"])
@@ -46,8 +47,9 @@ async def list_notifications(
 
 
 @router.get("/me/notifications/unread-count", response_model=UnreadCountOut)
-async def unread_count(auth: Onboarded, db: DbSession) -> UnreadCountOut:
-    return await NotificationService(db).unread_count(auth.user.id)
+async def unread_count(auth: Onboarded, db: DbSession, redis: RedisDep) -> UnreadCountOut:
+    """Served from the Redis cache (F11 §6.1), the database on a miss or a Redis error."""
+    return await cached_unread_count(db, auth.user.id, redis)
 
 
 @router.get("/me/notifications/quiet-hours", response_model=QuietHours)
@@ -71,6 +73,7 @@ async def read_all(body: ReadAllIn, auth: Onboarded, db: DbSession, redis: Redis
     unread = await svc.unread_count(auth.user.id)
     await db.commit()
     if ids:
+        await invalidate_unread([auth.user.id], redis)
         await realtime.publish(
             realtime.user_channel(auth.user.id),
             "notification.updated",
@@ -93,6 +96,7 @@ async def mark_read(
     out = NotificationOut.model_validate(n)
     await db.commit()
     if was_unread:
+        await invalidate_unread([auth.user.id], redis)
         await realtime.publish(
             realtime.user_channel(auth.user.id),
             "notification.updated",
@@ -128,6 +132,7 @@ async def notification_action(
     svc = NotificationService(db)
     unread = await svc.unread_count(auth.user.id)
     await db.commit()
+    await invalidate_unread([auth.user.id, *res.touched], redis)
     for uid, ids in res.touched.items():
         await realtime.publish(
             realtime.user_channel(uid),
@@ -154,5 +159,6 @@ async def delete_notification(
     svc = NotificationService(db)
     await svc.delete(auth.user.id, notification_id)
     await db.commit()
+    await invalidate_unread([auth.user.id], redis)
     await _push_unread(redis, svc, auth.user.id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

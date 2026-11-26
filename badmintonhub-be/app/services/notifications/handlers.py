@@ -19,6 +19,7 @@ from app.schemas.notification import NotificationOut
 from app.services.notifications.mapping import Ctx, drafts_for
 from app.services.notifications.push import dispatch_due
 from app.services.notifications.service import NotificationService
+from app.services.notifications.unread import invalidate_unread
 
 Frame = tuple[str, str, dict[str, Any], list[uuid.UUID] | None]
 
@@ -33,16 +34,23 @@ async def on_event_notify(ev: OutboxEvent, db: AsyncSession) -> None:
     if not created:
         return
     frames: list[Frame] = []
-    for user_id in {n.user_id for n in created}:
+    users = {n.user_id for n in created}
+    for user_id in users:
         counts = await svc.unread_count(user_id)
         for n in (x for x in created if x.user_id == user_id):
             body = NotificationOut.model_validate(n).model_dump(mode="json")
-            frames.append((realtime.user_channel(user_id), "notification.created", body, None))
+            ch = realtime.user_channel(user_id)
+            if n.id in svc.collapsed:  # BR-11-04: the card is replaced, not added
+                data = {"ids": [str(n.id)], "notification": body, "collapsed": True}
+                frames.append((ch, "notification.updated", data, None))
+            else:
+                frames.append((ch, "notification.created", body, None))
         frames.append((realtime.user_channel(user_id), "unread_count", counts.model_dump(), None))
     ids = [n.id for n in created]
     sm = db.info.get("sessionmaker")
 
     async def _after() -> None:
+        await invalidate_unread(users)
         for ch, event, data, only in frames:
             await realtime.publish(ch, event, data, only=only)
         if sm is not None:

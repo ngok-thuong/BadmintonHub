@@ -1,7 +1,8 @@
-"""Quiet hours (F11 BR-11-06) live in ``user_settings.notify.quiet_hours``."""
+"""Quiet hours (F11 BR-11-06) live in ``user_settings.notify.quiet_hours``; the reminder lead
+time (F02 BR-02-19) in ``user_settings.notify.remind_before_min``."""
 
 import uuid
-from datetime import UTC, datetime, time
+from datetime import UTC, datetime, time, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
@@ -37,6 +38,40 @@ def in_quiet_hours(q: QuietHours, tz_name: str | None, now: datetime | None = No
     if start == end:
         return False
     return start <= t < end if start < end else t >= start or t < end
+
+
+REMIND_EVENING = time(21, 0)  # BR-11-07
+
+
+def _tz(tz_name: str | None) -> ZoneInfo:
+    try:
+        return ZoneInfo(tz_name or DEFAULT_TZ)
+    except (ZoneInfoNotFoundError, ValueError):
+        return ZoneInfo(DEFAULT_TZ)
+
+
+def remind_before_min(notify: dict[str, Any] | None) -> int:
+    """F02 BR-02-19: 30 / 60 / 120 / 240, default 120 (anything else falls back to 120)."""
+    v = (notify or {}).get("remind_before_min", DEFAULT_NOTIFY["remind_before_min"])
+    return v if v in (30, 60, 120, 240) else int(DEFAULT_NOTIFY["remind_before_min"])
+
+
+def reminder_due_at(
+    start_at: datetime, notify: dict[str, Any] | None, tz_name: str | None
+) -> datetime:
+    """When ``session_reminder`` is due: ``start_at - remind_before_min`` (F02 BR-02-19), or
+    21:00 the evening before when that instant falls in the user's quiet hours (BR-11-07,
+    e.g. 06:00 with 2 h = 04:00 -> 21:00 the day before). If 21:00 is itself quiet (a custom
+    window), the plain instant is kept: a reminder is high priority and goes out anyway."""
+    due = start_at - timedelta(minutes=remind_before_min(notify))
+    q = quiet_from(notify)
+    if not in_quiet_hours(q, tz_name, due):
+        return due
+    local = due.astimezone(_tz(tz_name))
+    eve = datetime.combine(local.date(), REMIND_EVENING, tzinfo=local.tzinfo)
+    if eve > local:
+        eve -= timedelta(days=1)
+    return due if in_quiet_hours(q, tz_name, eve) else eve.astimezone(UTC)
 
 
 class QuietHoursService:

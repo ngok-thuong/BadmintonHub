@@ -166,6 +166,9 @@ class SessionRegistration(Timestamped, Base):
     cancel_reason: Mapped[str | None] = mapped_column(String(300))
     decided_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
     promoted_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    # F05 UC-05-11: the start_at the last session_reminder was sent for (NULL = never). A moved
+    # session (start_at differs) is reminded again; a deleted notification is not (migration 0017).
+    reminded_start_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
 
 
 class SessionExpense(Timestamped, Base):
