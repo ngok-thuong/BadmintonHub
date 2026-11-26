@@ -93,8 +93,36 @@ class MatchRepository {
     return _map(r.data)['token'] as String;
   });
 
-  Future<MatchDto> voidMatch(String matchId, String reason) => guardApi(() async {
-    final r = await _dio.post<Object>('/matches/$matchId/void', data: {'reason': reason});
+  /// UC-06-05 step 1: my team disputes the result (24 h after `finished`) → `disputed`.
+  Future<MatchDto> dispute(String matchId, String team, String note) => confirm(matchId, team, decision: 'dispute', note: note);
+
+  /// UC-06-05 step 3 (BCM): keep the result, re-enter the game scores, or void the match.
+  Future<MatchDto> resolve(String matchId, ResolveAction action, {required String note, List<GameScoreInput>? games}) => guardApi(() async {
+    final r = await _dio.post<Object>(
+      '/matches/$matchId/resolve',
+      data: {'action': action.name, 'note': note, if (games != null) 'games': [for (final g in games) g.toJson()]},
+    );
+    return MatchDto.fromJson(_map(r.data), meId: meId);
+  });
+
+  /// POST /matches/{id}/void. A confirmed match (Elo already applied, ≤ 7 days) needs `X-Step-Up-Token`
+  /// (403 STEP_UP_REQUIRED without one, purpose `match.void`).
+  Future<MatchDto> voidMatch(String matchId, String reason, {String? stepUpToken}) => guardApi(() async {
+    final r = await _dio.post<Object>(
+      '/matches/$matchId/void',
+      data: {'reason': reason},
+      options: Options(headers: {'X-Step-Up-Token': ?stepUpToken}),
+    );
+    return MatchDto.fromJson(_map(r.data), meId: meId);
+  });
+
+  /// UC-06-09: a match already played, entered game by game (status `finished`, no score events).
+  Future<MatchDto> enterResult(String sessionId, MatchCreateInput input, List<GameScoreInput> games, {String? idempotencyKey}) => guardApi(() async {
+    final r = await _dio.post<Object>(
+      '/sessions/$sessionId/matches/results',
+      data: {...input.toJson(), 'games': [for (final g in games) g.toJson()]},
+      options: Options(headers: {'Idempotency-Key': idempotencyKey ?? _newKey()}),
+    );
     return MatchDto.fromJson(_map(r.data), meId: meId);
   });
 
@@ -120,6 +148,12 @@ final setupSessionProvider = FutureProvider.autoDispose.family<SessionDto, Strin
 
 /// GET /matches/{id}.
 final matchProvider = FutureProvider.autoDispose.family<MatchDto, String>((ref, id) => ref.watch(matchRepositoryProvider).get(id), retry: noRetry);
+
+/// GET /sessions/{id}/matches — every match of a session (setup order).
+final sessionMatchesProvider = FutureProvider.autoDispose.family<List<MatchDto>, String>(
+  (ref, sessionId) => ref.watch(matchRepositoryProvider).sessionMatches(sessionId),
+  retry: noRetry,
+);
 
 /// Club leaderboard for a period.
 final leaderboardProvider = FutureProvider.autoDispose.family<LeaderboardDto, ({String clubId, LeaderboardPeriodCode period})>(

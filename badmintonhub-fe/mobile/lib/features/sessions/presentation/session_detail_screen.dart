@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/ui/ui.dart';
 import '../../../l10n/l10n.dart';
+import '../../matches/presentation/widgets/session_matches.dart';
 import '../../wallet/presentation/widgets/session_settle.dart';
 import '../data/api_error.dart';
 import '../data/session_models.dart';
@@ -314,6 +315,8 @@ class _SessionDetailScreenState extends ConsumerState<SessionDetailScreen> {
           ],
         ),
       ),
+      // T-8: the session's matches (live / waiting for confirmation / disputed …), signed in only.
+      if (!d.mock) SessionMatchesCard(sessionId: widget.id),
       RallyCard(
         tone: CardTone.flat,
         child: Column(

@@ -9710,4 +9710,167 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get playerNotFoundTitle => 'Không tìm thấy người chơi';
+
+  @override
+  String get matchEntryTitle => 'Nhập kết quả đã đấu';
+
+  @override
+  String get matchEntrySubtitle => 'Nhập điểm từng game. Hai đội vẫn phải xác nhận kết quả.';
+
+  @override
+  String matchEntryGame(int no) {
+    return 'Game $no';
+  }
+
+  @override
+  String get matchEntryAddGame => 'Thêm game';
+
+  @override
+  String get matchEntryRemoveGame => 'Bỏ game cuối';
+
+  @override
+  String get matchEntrySave => 'Lưu kết quả';
+
+  @override
+  String matchEntryBadScore(int no) {
+    return 'Game $no: tỉ số không hợp lệ (ví dụ đúng: 21–18, 22–20, 30–29)';
+  }
+
+  @override
+  String matchEntryExtraGame(int no) {
+    return 'Game $no thừa: trận đã có đội thắng';
+  }
+
+  @override
+  String get matchEntryUnfinished => 'Chưa đội nào thắng đủ số game';
+
+  @override
+  String get matchEntryOption => 'Nhập kết quả đã đấu';
+
+  @override
+  String get matchEntryOptionSub => 'Trận đã đánh xong, không ghi điểm trực tiếp';
+
+  @override
+  String get matchEntryPickFour => 'Chọn đủ người chơi cho hai đội trước khi nhập kết quả';
+
+  @override
+  String get matchEntrySaved => 'Đã lưu kết quả, chờ hai đội xác nhận';
+
+  @override
+  String get matchEntryScoreA => 'Đội A';
+
+  @override
+  String get matchEntryScoreB => 'Đội B';
+
+  @override
+  String get matchDispute => 'Khiếu nại';
+
+  @override
+  String get matchDisputeTitle => 'Khiếu nại kết quả';
+
+  @override
+  String get matchDisputeSubtitle => 'Ban chuyên môn sẽ xem lại toàn bộ nhật ký ghi điểm và xử lý.';
+
+  @override
+  String get matchDisputeHint => 'Ví dụ: game 2 thực tế 19–21';
+
+  @override
+  String get matchDisputeSend => 'Gửi khiếu nại';
+
+  @override
+  String get matchDisputeSent => 'Đã gửi khiếu nại, chờ Ban chuyên môn xử lý';
+
+  @override
+  String matchDisputedBanner(String team, String note) {
+    return 'Đội $team khiếu nại: $note';
+  }
+
+  @override
+  String get matchDisputedWaiting => 'Đang chờ Ban chuyên môn xử lý khiếu nại';
+
+  @override
+  String get matchResolveKeep => 'Giữ kết quả';
+
+  @override
+  String get matchResolveEdit => 'Sửa điểm';
+
+  @override
+  String get matchResolveVoid => 'Huỷ trận';
+
+  @override
+  String get matchResolveNoteTitle => 'Biên bản xử lý';
+
+  @override
+  String get matchResolveNoteHint => 'Ghi lý do quyết định (bắt buộc)';
+
+  @override
+  String get matchResolveKeepConfirm => 'Giữ nguyên kết quả';
+
+  @override
+  String get matchResolveVoidConfirm => 'Huỷ trận, không tính Elo';
+
+  @override
+  String get matchResolvedKeep => 'Đã giữ kết quả, Elo đã được tính';
+
+  @override
+  String get matchResolvedEdit => 'Đã sửa điểm, Elo đã được tính';
+
+  @override
+  String get matchResolvedVoid => 'Đã huỷ trận, không tính Elo';
+
+  @override
+  String get matchVoidConfirmed => 'Huỷ kết quả';
+
+  @override
+  String get matchVoidTitle => 'Huỷ kết quả trận đã xác nhận';
+
+  @override
+  String get matchVoidSubtitle => 'Elo của cả bốn người được đảo lại. Cần xác thực lại bằng mã.';
+
+  @override
+  String get matchVoidHint => 'Lý do huỷ (bắt buộc)';
+
+  @override
+  String get matchVoidDone => 'Đã huỷ kết quả và đảo Elo';
+
+  @override
+  String matchVoidedBanner(String reason) {
+    return 'Trận đã huỷ: $reason';
+  }
+
+  @override
+  String get matchVoidedNoReason => 'Trận đã huỷ, không tính Elo';
+
+  @override
+  String get matchNoteTooShort => 'Cần ít nhất 3 ký tự';
+
+  @override
+  String get sessionMatchesTitle => 'Trận trong buổi';
+
+  @override
+  String get sessionMatchesEmpty => 'Chưa có trận nào';
+
+  @override
+  String get sessionMatchesLoadError => 'Chưa tải được danh sách trận';
+
+  @override
+  String get matchStatusScheduled => 'Chờ bắt đầu';
+
+  @override
+  String get matchStatusLive => 'Đang đấu';
+
+  @override
+  String get matchStatusPaused => 'Tạm nghỉ';
+
+  @override
+  String get matchStatusFinished => 'Chờ xác nhận';
+
+  @override
+  String get matchStatusConfirmed => 'Đã xác nhận';
+
+  @override
+  String get matchStatusDisputed => 'Khiếu nại';
+
+  @override
+  String get matchStatusVoided => 'Đã huỷ';
 }
