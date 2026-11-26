@@ -12,6 +12,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/ui/ui.dart';
 import '../../../l10n/l10n.dart';
 import '../../matches/presentation/widgets/session_matches.dart';
+import '../../wallet/presentation/widgets/fund_sheets.dart' show showReasonSheet;
 import '../../wallet/presentation/widgets/session_settle.dart';
 import '../data/api_error.dart';
 import '../data/session_models.dart';
@@ -229,6 +230,74 @@ class _SessionDetailScreenState extends ConsumerState<SessionDetailScreen> {
     );
   }
 
+  /// "⋯" when signed in: the invite page, and for the organiser "Huỷ buổi" (POST /sessions/{id}/cancel, UC-05-04).
+  /// Editing a session (PATCH) has no screen yet, so it says "sắp ra mắt".
+  void _options(SessionDetailData d) {
+    final l = context.l10n;
+    final s = d.session;
+    final mine = s.createdBy != null && s.createdBy == ref.read(sessionMeIdProvider);
+    final cancellable = mine && const {'draft', 'open', 'full', 'closed'}.contains(s.status);
+    showRallySheet<void>(
+      context,
+      title: l.sessionDetailTitle,
+      child: Builder(
+        builder: (ctx) => Column(
+          children: [
+            RallyListRow(
+              divider: false,
+              leading: const IconTile(icon: Symbols.qr_code_2_rounded, bg: AppColors.court100, fg: AppColors.court600),
+              title: l.sessionOptionsInvite,
+              onTap: () {
+                Navigator.of(ctx).pop();
+                context.push('/sessions/${widget.id}/invite');
+              },
+            ),
+            if (mine)
+              RallyListRow(
+                key: const Key('session_option_edit'),
+                leading: const IconTile(icon: Symbols.edit_rounded, bg: AppColors.ink100, fg: AppColors.ink900),
+                title: l.sessionDetailEditSession,
+                subtitle: l.sessionOptionsEditSoon,
+                onTap: () {
+                  Navigator.of(ctx).pop();
+                  comingSoon(context, l.sessionDetailEditSession);
+                },
+              ),
+            if (cancellable)
+              RallyListRow(
+                key: const Key('session_option_cancel'),
+                leading: const IconTile(icon: Symbols.event_busy_rounded, bg: AppColors.coral100, fg: AppColors.coral600),
+                title: l.sessionOptionsCancelSession,
+                subtitle: l.sessionOptionsCancelSessionSub,
+                onTap: () {
+                  Navigator.of(ctx).pop();
+                  _cancelSession();
+                },
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _cancelSession() async {
+    final l = context.l10n;
+    final reason = await showReasonSheet(
+      context,
+      title: l.sessionOptionsCancelSession,
+      subtitle: l.sessionOptionsCancelSessionBody,
+      hint: l.sessionOptionsCancelReasonHint,
+      confirm: l.sessionOptionsCancelSession,
+    );
+    if (reason == null || !mounted) return;
+    try {
+      await _ctl.cancelSession(reason);
+      if (mounted) showRallyToast(context, l.sessionOptionsCancelledToast, icon: Symbols.event_busy_rounded);
+    } on ApiException catch (e) {
+      if (mounted) showRallyToast(context, e.message, icon: Symbols.error_rounded);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -241,7 +310,12 @@ class _SessionDetailScreenState extends ConsumerState<SessionDetailScreen> {
       onBack: () => context.canPop() ? context.pop() : context.go('/sessions'),
       actions: [
         RallyIconButton(icon: Symbols.ios_share_rounded, tooltip: l.commonShare, onPressed: () => context.push('/sessions/${widget.id}/invite')),
-        RallyIconButton(icon: Symbols.more_vert_rounded, tooltip: l.commonOptions, onPressed: () => comingSoon(context, l.sessionDetailEditSession)),
+        RallyIconButton(
+          key: const Key('session_options'),
+          icon: Symbols.more_vert_rounded,
+          tooltip: l.commonOptions,
+          onPressed: () => d == null || d.mock ? comingSoon(context, l.sessionDetailEditSession) : _options(d),
+        ),
       ],
     );
     if (d == null) {
@@ -1067,14 +1141,16 @@ class _Cost extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          // TODO(api): fund balance / VietQR top-up is Sprint 4 (wallet) — the button opens the mock top-up screen.
-          RallyButton(
-            label: l.sessionDetailTopUp,
-            icon: Symbols.qr_code_2_rounded,
-            variant: ButtonVariant.outline,
-            expand: true,
-            onPressed: () => context.push('/clubs/${s.clubId ?? 'smashers-q7'}/fund/topup'),
-          ),
+          // The club's VietQR top-up (F08). A session without a club (signed in) has no fund to top up.
+          if (data.mock || s.clubId != null)
+            RallyButton(
+              key: const Key('session_topup'),
+              label: l.sessionDetailTopUp,
+              icon: Symbols.qr_code_2_rounded,
+              variant: ButtonVariant.outline,
+              expand: true,
+              onPressed: () => context.push('/clubs/${s.clubId ?? 'smashers-q7'}/fund/topup'),
+            ),
         ],
       ),
     );

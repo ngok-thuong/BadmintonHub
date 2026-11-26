@@ -9913,4 +9913,167 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get matchSetupQueued => 'Đã lưu đội hình chờ · trận nằm trong \"Trận trong buổi\"';
+
+  @override
+  String get notifKindSecurity => 'Bảo mật tài khoản';
+
+  @override
+  String get notifKindJoinRequest => 'Yêu cầu gia nhập';
+
+  @override
+  String get notifKindJoinResult => 'Kết quả gia nhập';
+
+  @override
+  String get notifKindClubInvite => 'Lời mời vào CLB';
+
+  @override
+  String get notifKindMembers => 'Thành viên CLB';
+
+  @override
+  String get notifKindRole => 'Vai trò mới';
+
+  @override
+  String get notifKindSessionNew => 'Buổi giao lưu mới';
+
+  @override
+  String get notifKindLastSlot => 'Sắp hết slot';
+
+  @override
+  String get notifKindSessionChanged => 'Buổi đổi lịch';
+
+  @override
+  String get notifKindSessionCancelled => 'Buổi bị huỷ';
+
+  @override
+  String get notifKindReminder => 'Nhắc lịch chơi';
+
+  @override
+  String get notifKindGuestPending => 'Khách chờ duyệt';
+
+  @override
+  String get notifKindGuestApproved => 'Đã được duyệt';
+
+  @override
+  String get notifKindGuestRejected => 'Không được duyệt';
+
+  @override
+  String get notifKindWaitlist => 'Lên slot từ hàng chờ';
+
+  @override
+  String get notifKindInviteCode => 'Mã mời buổi';
+
+  @override
+  String get notifKindPairing => 'Ghép cặp';
+
+  @override
+  String get notifKindConfirmScore => 'Xác nhận tỉ số';
+
+  @override
+  String get notifKindDispute => 'Khiếu nại kết quả';
+
+  @override
+  String get notifKindVoided => 'Huỷ kết quả trận';
+
+  @override
+  String get notifKindElo => 'Elo';
+
+  @override
+  String get notifKindTier => 'Hạng';
+
+  @override
+  String get notifKindDues => 'Quỹ tháng';
+
+  @override
+  String get notifKindDebt => 'Nhắc đóng quỹ';
+
+  @override
+  String get notifKindSessionFee => 'Phí buổi';
+
+  @override
+  String get notifKindTopup => 'Nạp quỹ';
+
+  @override
+  String get notifKindUnmatched => 'Tiền về chưa khớp';
+
+  @override
+  String get notifKindExpense => 'Phiếu chi';
+
+  @override
+  String get notifKindRestricted => 'Hạn chế do nợ quỹ';
+
+  @override
+  String get notifKindGrace => 'Gia hạn nợ';
+
+  @override
+  String get notifKindWaiver => 'Miễn / giảm';
+
+  @override
+  String get notifKindRefund => 'Hoàn tiền';
+
+  @override
+  String get notifCatSession => 'Buổi chơi';
+
+  @override
+  String get notifCatMatch => 'Trận đấu';
+
+  @override
+  String get notifCatFund => 'Quỹ CLB';
+
+  @override
+  String get notifCatClub => 'CLB';
+
+  @override
+  String get notifCatSocial => 'Cộng đồng';
+
+  @override
+  String get notifCatSystem => 'Hệ thống';
+
+  @override
+  String fundLedgerTopupTitle(String kind, String memo) {
+    return '$kind · $memo';
+  }
+
+  @override
+  String get sessionOptionsInvite => 'Mã mời & chia sẻ';
+
+  @override
+  String get sessionOptionsEditSoon => 'Sửa giờ, sân, số slot · sắp ra mắt';
+
+  @override
+  String get sessionOptionsCancelSession => 'Huỷ buổi';
+
+  @override
+  String get sessionOptionsCancelSessionSub => 'Báo cho mọi người đã đăng ký';
+
+  @override
+  String get sessionOptionsCancelSessionBody => 'Mọi người đã đăng ký và hàng chờ sẽ nhận thông báo kèm lý do. Không hoàn tác được.';
+
+  @override
+  String get sessionOptionsCancelReasonHint => 'Lý do huỷ (vd: sân báo bảo trì)';
+
+  @override
+  String get sessionOptionsCancelledToast => 'Đã huỷ buổi và báo cho người đã đăng ký';
+
+  @override
+  String exploreYourEloLive(String tier) {
+    return ' · $tier.';
+  }
+
+  @override
+  String get venueBookingSoonTitle => 'Đặt sân sắp ra mắt';
+
+  @override
+  String get venueBookingSoonBody => 'Lịch trống từng sân và giữ chỗ trong app đang được hoàn thiện. Hiện bạn vẫn tạo buổi ở sân này và tự đặt với chủ sân.';
+
+  @override
+  String get venueReviewsSoon => 'Đánh giá sân sắp ra mắt';
+
+  @override
+  String get searchLiveNoVenue => 'Không có sân nào khớp tên hoặc địa chỉ này.';
+
+  @override
+  String get searchLiveSoonTitle => 'Tìm người chơi, CLB, buổi chơi';
+
+  @override
+  String get searchLiveSoonBody => 'Sắp ra mắt. Hiện bạn tìm được sân theo tên hoặc địa chỉ; CLB thì xem danh bạ CLB hoặc quét mã QR mời.';
 }

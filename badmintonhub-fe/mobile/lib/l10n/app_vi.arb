@@ -7682,5 +7682,75 @@
   "matchVoidLiveBody": "Trận dừng ở tỉ số hiện tại và không tính Elo. Không thể hoàn tác.",
   "matchOptionsNone": "Bạn đang xem trận này · không có thao tác nào",
   "matchSetupQueue": "Lưu đội hình chờ",
-  "matchSetupQueued": "Đã lưu đội hình chờ · trận nằm trong \"Trận trong buổi\""
+  "matchSetupQueued": "Đã lưu đội hình chờ · trận nằm trong \"Trận trong buổi\"",
+  "notifKindSecurity": "Bảo mật tài khoản",
+  "notifKindJoinRequest": "Yêu cầu gia nhập",
+  "notifKindJoinResult": "Kết quả gia nhập",
+  "notifKindClubInvite": "Lời mời vào CLB",
+  "notifKindMembers": "Thành viên CLB",
+  "notifKindRole": "Vai trò mới",
+  "notifKindSessionNew": "Buổi giao lưu mới",
+  "notifKindLastSlot": "Sắp hết slot",
+  "notifKindSessionChanged": "Buổi đổi lịch",
+  "notifKindSessionCancelled": "Buổi bị huỷ",
+  "notifKindReminder": "Nhắc lịch chơi",
+  "notifKindGuestPending": "Khách chờ duyệt",
+  "notifKindGuestApproved": "Đã được duyệt",
+  "notifKindGuestRejected": "Không được duyệt",
+  "notifKindWaitlist": "Lên slot từ hàng chờ",
+  "notifKindInviteCode": "Mã mời buổi",
+  "notifKindPairing": "Ghép cặp",
+  "notifKindConfirmScore": "Xác nhận tỉ số",
+  "notifKindDispute": "Khiếu nại kết quả",
+  "notifKindVoided": "Huỷ kết quả trận",
+  "notifKindElo": "Elo",
+  "notifKindTier": "Hạng",
+  "notifKindDues": "Quỹ tháng",
+  "notifKindDebt": "Nhắc đóng quỹ",
+  "notifKindSessionFee": "Phí buổi",
+  "notifKindTopup": "Nạp quỹ",
+  "notifKindUnmatched": "Tiền về chưa khớp",
+  "notifKindExpense": "Phiếu chi",
+  "notifKindRestricted": "Hạn chế do nợ quỹ",
+  "notifKindGrace": "Gia hạn nợ",
+  "notifKindWaiver": "Miễn / giảm",
+  "notifKindRefund": "Hoàn tiền",
+  "notifCatSession": "Buổi chơi",
+  "notifCatMatch": "Trận đấu",
+  "notifCatFund": "Quỹ CLB",
+  "notifCatClub": "CLB",
+  "notifCatSocial": "Cộng đồng",
+  "notifCatSystem": "Hệ thống",
+  "fundLedgerTopupTitle": "{kind} · {memo}",
+  "@fundLedgerTopupTitle": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "memo": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionOptionsInvite": "Mã mời & chia sẻ",
+  "sessionOptionsEditSoon": "Sửa giờ, sân, số slot · sắp ra mắt",
+  "sessionOptionsCancelSession": "Huỷ buổi",
+  "sessionOptionsCancelSessionSub": "Báo cho mọi người đã đăng ký",
+  "sessionOptionsCancelSessionBody": "Mọi người đã đăng ký và hàng chờ sẽ nhận thông báo kèm lý do. Không hoàn tác được.",
+  "sessionOptionsCancelReasonHint": "Lý do huỷ (vd: sân báo bảo trì)",
+  "sessionOptionsCancelledToast": "Đã huỷ buổi và báo cho người đã đăng ký",
+  "exploreYourEloLive": " · {tier}.",
+  "@exploreYourEloLive": {
+    "placeholders": {
+      "tier": {
+        "type": "String"
+      }
+    }
+  },
+  "venueBookingSoonTitle": "Đặt sân sắp ra mắt",
+  "venueBookingSoonBody": "Lịch trống từng sân và giữ chỗ trong app đang được hoàn thiện. Hiện bạn vẫn tạo buổi ở sân này và tự đặt với chủ sân.",
+  "venueReviewsSoon": "Đánh giá sân sắp ra mắt",
+  "searchLiveNoVenue": "Không có sân nào khớp tên hoặc địa chỉ này.",
+  "searchLiveSoonTitle": "Tìm người chơi, CLB, buổi chơi",
+  "searchLiveSoonBody": "Sắp ra mắt. Hiện bạn tìm được sân theo tên hoặc địa chỉ; CLB thì xem danh bạ CLB hoặc quét mã QR mời."
 }

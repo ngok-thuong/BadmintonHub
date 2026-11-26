@@ -246,7 +246,7 @@ class _TopupScreenState extends ConsumerState<TopupScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Center(child: Text(fmtMoney(v), style: AppText.num(32))),
-              AmountKeypad(initial: v, onChanged: (n) => set(() => v = n)),
+              AmountKeypad(initial: v, showDone: false, onChanged: (n) => set(() => v = n)),
               const SizedBox(height: 12),
               RallyButton(label: ctx.l10n.commonDone, expand: true, onPressed: v >= s.minAmount && v <= s.maxAmount ? () => Navigator.pop(ctx, true) : null),
             ],

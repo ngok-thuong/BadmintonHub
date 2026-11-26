@@ -184,7 +184,9 @@ class NotificationsController extends Notifier<NotifListState> {
       },
       onUpdated: (n, e) {
         final ids = e.data['ids'];
-        if (n != null) {
+        if (n != null && e.data['collapsed'] == true) {
+          _collapse(n, ids is List ? {for (final i in ids) '$i'} : const {});
+        } else if (n != null) {
           _upsert(n);
         } else if (ids is List && (e.data['read'] == true || e.data['action_state'] is String)) {
           // `{ids:[…], read:true}`: another device read them. `{ids, action_state, handled_by_name}`: somebody
@@ -262,6 +264,19 @@ class NotificationsController extends Notifier<NotifListState> {
       items.add(n);
     }
     state = state.copyWith(items: _sorted(items));
+  }
+
+  /// BR-11-04 collapse (`notification.updated` with `collapsed: true`): the server rewrote an unread row in
+  /// place (new text, type, `created_at`). The old card goes away and the new one sits on top, unread — never a
+  /// second card for the same thing.
+  void _collapse(AppNotification n, Set<String> ids) {
+    final gone = {...ids, n.id};
+    final rest = [for (final x in state.items) if (!gone.contains(x.id)) x];
+    final fresh = n.unread ? n : n.copyWith(clearRead: true);
+    state = state.copyWith(
+      items: state.filter.accepts(fresh) ? [fresh, ...rest] : rest,
+      actionErrors: {...state.actionErrors}..removeWhere((k, _) => gone.contains(k)),
+    );
   }
 
   void _replace(String id, AppNotification Function(AppNotification) f) {

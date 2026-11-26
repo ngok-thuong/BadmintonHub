@@ -209,3 +209,13 @@ final venueDetailProvider = FutureProvider.family<VenueDetailData, String>((ref,
     dto: dto,
   );
 }, retry: noRetry);
+
+/// Venue search by name / address (`GET /venues?q=`, nearest first) for the signed-in search screen.
+/// The only searchable catalogue with an API today; players, clubs and sessions have no search endpoint (F11).
+final venueSearchProvider = FutureProvider.family<List<VenueSummary>, String>((ref, q) async {
+  final query = q.trim();
+  if (query.isEmpty) return const [];
+  final origin = ref.watch(venueOriginProvider);
+  final page = await ref.watch(venueRepositoryProvider).search(near: origin, q: query);
+  return [for (final v in page.items) v.toSummary(from: origin)];
+}, retry: noRetry);

@@ -17478,6 +17478,324 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Đã lưu đội hình chờ · trận nằm trong \"Trận trong buổi\"'**
   String get matchSetupQueued;
+
+  /// No description provided for @notifKindSecurity.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bảo mật tài khoản'**
+  String get notifKindSecurity;
+
+  /// No description provided for @notifKindJoinRequest.
+  ///
+  /// In vi, this message translates to:
+  /// **'Yêu cầu gia nhập'**
+  String get notifKindJoinRequest;
+
+  /// No description provided for @notifKindJoinResult.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kết quả gia nhập'**
+  String get notifKindJoinResult;
+
+  /// No description provided for @notifKindClubInvite.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lời mời vào CLB'**
+  String get notifKindClubInvite;
+
+  /// No description provided for @notifKindMembers.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thành viên CLB'**
+  String get notifKindMembers;
+
+  /// No description provided for @notifKindRole.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vai trò mới'**
+  String get notifKindRole;
+
+  /// No description provided for @notifKindSessionNew.
+  ///
+  /// In vi, this message translates to:
+  /// **'Buổi giao lưu mới'**
+  String get notifKindSessionNew;
+
+  /// No description provided for @notifKindLastSlot.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sắp hết slot'**
+  String get notifKindLastSlot;
+
+  /// No description provided for @notifKindSessionChanged.
+  ///
+  /// In vi, this message translates to:
+  /// **'Buổi đổi lịch'**
+  String get notifKindSessionChanged;
+
+  /// No description provided for @notifKindSessionCancelled.
+  ///
+  /// In vi, this message translates to:
+  /// **'Buổi bị huỷ'**
+  String get notifKindSessionCancelled;
+
+  /// No description provided for @notifKindReminder.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhắc lịch chơi'**
+  String get notifKindReminder;
+
+  /// No description provided for @notifKindGuestPending.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khách chờ duyệt'**
+  String get notifKindGuestPending;
+
+  /// No description provided for @notifKindGuestApproved.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã được duyệt'**
+  String get notifKindGuestApproved;
+
+  /// No description provided for @notifKindGuestRejected.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không được duyệt'**
+  String get notifKindGuestRejected;
+
+  /// No description provided for @notifKindWaitlist.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lên slot từ hàng chờ'**
+  String get notifKindWaitlist;
+
+  /// No description provided for @notifKindInviteCode.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã mời buổi'**
+  String get notifKindInviteCode;
+
+  /// No description provided for @notifKindPairing.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghép cặp'**
+  String get notifKindPairing;
+
+  /// No description provided for @notifKindConfirmScore.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xác nhận tỉ số'**
+  String get notifKindConfirmScore;
+
+  /// No description provided for @notifKindDispute.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khiếu nại kết quả'**
+  String get notifKindDispute;
+
+  /// No description provided for @notifKindVoided.
+  ///
+  /// In vi, this message translates to:
+  /// **'Huỷ kết quả trận'**
+  String get notifKindVoided;
+
+  /// No description provided for @notifKindElo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Elo'**
+  String get notifKindElo;
+
+  /// No description provided for @notifKindTier.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hạng'**
+  String get notifKindTier;
+
+  /// No description provided for @notifKindDues.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quỹ tháng'**
+  String get notifKindDues;
+
+  /// No description provided for @notifKindDebt.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhắc đóng quỹ'**
+  String get notifKindDebt;
+
+  /// No description provided for @notifKindSessionFee.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phí buổi'**
+  String get notifKindSessionFee;
+
+  /// No description provided for @notifKindTopup.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nạp quỹ'**
+  String get notifKindTopup;
+
+  /// No description provided for @notifKindUnmatched.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiền về chưa khớp'**
+  String get notifKindUnmatched;
+
+  /// No description provided for @notifKindExpense.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phiếu chi'**
+  String get notifKindExpense;
+
+  /// No description provided for @notifKindRestricted.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hạn chế do nợ quỹ'**
+  String get notifKindRestricted;
+
+  /// No description provided for @notifKindGrace.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gia hạn nợ'**
+  String get notifKindGrace;
+
+  /// No description provided for @notifKindWaiver.
+  ///
+  /// In vi, this message translates to:
+  /// **'Miễn / giảm'**
+  String get notifKindWaiver;
+
+  /// No description provided for @notifKindRefund.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoàn tiền'**
+  String get notifKindRefund;
+
+  /// No description provided for @notifCatSession.
+  ///
+  /// In vi, this message translates to:
+  /// **'Buổi chơi'**
+  String get notifCatSession;
+
+  /// No description provided for @notifCatMatch.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trận đấu'**
+  String get notifCatMatch;
+
+  /// No description provided for @notifCatFund.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quỹ CLB'**
+  String get notifCatFund;
+
+  /// No description provided for @notifCatClub.
+  ///
+  /// In vi, this message translates to:
+  /// **'CLB'**
+  String get notifCatClub;
+
+  /// No description provided for @notifCatSocial.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cộng đồng'**
+  String get notifCatSocial;
+
+  /// No description provided for @notifCatSystem.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hệ thống'**
+  String get notifCatSystem;
+
+  /// No description provided for @fundLedgerTopupTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'{kind} · {memo}'**
+  String fundLedgerTopupTitle(String kind, String memo);
+
+  /// No description provided for @sessionOptionsInvite.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã mời & chia sẻ'**
+  String get sessionOptionsInvite;
+
+  /// No description provided for @sessionOptionsEditSoon.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa giờ, sân, số slot · sắp ra mắt'**
+  String get sessionOptionsEditSoon;
+
+  /// No description provided for @sessionOptionsCancelSession.
+  ///
+  /// In vi, this message translates to:
+  /// **'Huỷ buổi'**
+  String get sessionOptionsCancelSession;
+
+  /// No description provided for @sessionOptionsCancelSessionSub.
+  ///
+  /// In vi, this message translates to:
+  /// **'Báo cho mọi người đã đăng ký'**
+  String get sessionOptionsCancelSessionSub;
+
+  /// No description provided for @sessionOptionsCancelSessionBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mọi người đã đăng ký và hàng chờ sẽ nhận thông báo kèm lý do. Không hoàn tác được.'**
+  String get sessionOptionsCancelSessionBody;
+
+  /// No description provided for @sessionOptionsCancelReasonHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lý do huỷ (vd: sân báo bảo trì)'**
+  String get sessionOptionsCancelReasonHint;
+
+  /// No description provided for @sessionOptionsCancelledToast.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã huỷ buổi và báo cho người đã đăng ký'**
+  String get sessionOptionsCancelledToast;
+
+  /// No description provided for @exploreYourEloLive.
+  ///
+  /// In vi, this message translates to:
+  /// **' · {tier}.'**
+  String exploreYourEloLive(String tier);
+
+  /// No description provided for @venueBookingSoonTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đặt sân sắp ra mắt'**
+  String get venueBookingSoonTitle;
+
+  /// No description provided for @venueBookingSoonBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lịch trống từng sân và giữ chỗ trong app đang được hoàn thiện. Hiện bạn vẫn tạo buổi ở sân này và tự đặt với chủ sân.'**
+  String get venueBookingSoonBody;
+
+  /// No description provided for @venueReviewsSoon.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đánh giá sân sắp ra mắt'**
+  String get venueReviewsSoon;
+
+  /// No description provided for @searchLiveNoVenue.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có sân nào khớp tên hoặc địa chỉ này.'**
+  String get searchLiveNoVenue;
+
+  /// No description provided for @searchLiveSoonTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tìm người chơi, CLB, buổi chơi'**
+  String get searchLiveSoonTitle;
+
+  /// No description provided for @searchLiveSoonBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sắp ra mắt. Hiện bạn tìm được sân theo tên hoặc địa chỉ; CLB thì xem danh bạ CLB hoặc quét mã QR mời.'**
+  String get searchLiveSoonBody;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

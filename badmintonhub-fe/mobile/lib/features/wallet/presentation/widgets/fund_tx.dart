@@ -11,6 +11,16 @@ import 'fund_sheets.dart';
 import 'wallet_bits.dart';
 import '../../../../l10n/l10n.dart';
 
+/// Title of a ledger row. The server sends `memo or kind`: a bank-webhook top-up carries only the transfer memo
+/// (`SMQ7 8QXK2M`), a row without memo the raw kind. Top-ups always read "Nạp quỹ · memo" like the seeded lines.
+String ledgerRowTitle(AppLocalizations l, LedgerRow r) {
+  final kind = fundEntryKindLabel(l, r.kind);
+  final t = r.title.trim();
+  if (t.isEmpty || t == r.kind) return kind;
+  if (r.kind == 'topup' && !t.toLowerCase().contains(kind.toLowerCase())) return l.fundLedgerTopupTitle(kind, t);
+  return t;
+}
+
 /// LedgerRowOut → the row view the ledger already draws (sign from the server: + into the club account).
 FundTx txFromRow(AppLocalizations l, LedgerRow r) {
   final type = r.amount >= 0 ? TxType.income : TxType.expense;
@@ -19,9 +29,9 @@ FundTx txFromRow(AppLocalizations l, LedgerRow r) {
   final sub = [fmtTime(r.occurredAt), ?(r.refLabel ?? (r.kind == 'topup' ? null : who))].join(' · ');
   return FundTx(
     type: type,
-    title: r.title.isEmpty ? kind : r.title,
+    title: ledgerRowTitle(l, r),
     subtitle: sub,
-    sheetTitle: r.title.isEmpty ? kind : r.title,
+    sheetTitle: ledgerRowTitle(l, r),
     amount: r.amount,
     kind: kind,
     detail: '${fmtDate(r.occurredAt)} · ${fmtTime(r.occurredAt)}',

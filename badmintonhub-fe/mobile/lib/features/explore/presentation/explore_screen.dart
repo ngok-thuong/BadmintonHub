@@ -17,6 +17,8 @@ import 'widgets/explore_map.dart';
 import 'widgets/explore_segmented.dart';
 import 'widgets/explore_venue_card.dart';
 import '../../../l10n/l10n.dart';
+import '../../profile/data/profile_providers.dart' show myProfileProvider;
+import '../../sessions/presentation/widgets/me_avatar.dart';
 
 enum _ExSeg { venues, open }
 
@@ -199,7 +201,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
         title: context.l10n.exploreTitle,
         actions: [
           const NotificationBell(),
-          GestureDetector(onTap: () => context.go('/me'), child: const Padding(padding: EdgeInsets.all(5), child: RallyAvatar(initials: 'TK', me: true, size: AvatarSize.sm))),
+          const MeAvatarButton(),
         ],
       ),
       gap: 20,
@@ -370,6 +372,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
     final live = liveOpen != null;
     final chips = [l.exploreChipMatchMyElo, l.exploreSlotTonight, l.exploreSlotWeekend, l.exploreChipMensDoubles, l.exploreChipMixedDoubles];
     final n = s.registered.length;
+    final myRating = live ? ref.watch(myProfileProvider).value?.rating : null;
     return _stagger([
       SizedBox(
         height: 34,
@@ -381,21 +384,24 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
           itemBuilder: (_, i) => RallyChoiceChip(label: chips[i], icon: i == 0 ? Symbols.verified_rounded : null, selected: _openChip == i, onTap: () => setState(() => _openChip = i)),
         ),
       ),
-      RallyCard(
-        tone: CardTone.soft,
-        color: AppColors.court50,
-        child: Row(children: [
-          const RallyAvatar(initials: 'TK', me: true, size: AvatarSize.sm),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text.rich(TextSpan(style: AppText.small.copyWith(color: AppColors.ink700), children: [
-              TextSpan(text: l.exploreYourElo),
-              TextSpan(text: fmtElo(me.elo!), style: AppText.num(12, color: AppColors.ink900)),
-              TextSpan(text: l.exploreYourEloNote(me.tier)),
-            ])),
-          ),
-        ]),
-      ),
+      // Signed in: my real Elo (GET /me); no card until I have a rating. Preview: CANON Tuấn Kiệt.
+      if (!live || myRating != null)
+        RallyCard(
+          key: const Key('explore_my_elo'),
+          tone: CardTone.soft,
+          color: AppColors.court50,
+          child: Row(children: [
+            RallyAvatar(initials: live ? ref.watch(meInitialsProvider) : 'TK', me: true, size: AvatarSize.sm),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text.rich(TextSpan(style: AppText.small.copyWith(color: AppColors.ink700), children: [
+                TextSpan(text: l.exploreYourElo),
+                TextSpan(text: fmtElo(live ? myRating!.elo : me.elo!), style: AppText.num(12, color: AppColors.ink900)),
+                TextSpan(text: live ? l.exploreYourEloLive(myRating!.tierName) : l.exploreYourEloNote(me.tier)),
+              ])),
+            ),
+          ]),
+        ),
       if (!live) RallyHeroCard(
         onTap: () => context.go('/sessions/${s.id}'),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

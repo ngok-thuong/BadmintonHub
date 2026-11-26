@@ -16,6 +16,7 @@ import '../../system/presentation/widgets/notifications_data.dart' show NotifAcc
 import '../../system/presentation/widgets/notifications_widgets.dart';
 import '../data/notification_models.dart';
 import '../data/notification_providers.dart';
+import '../domain/notification_kinds.dart';
 import '../domain/notification_routes.dart';
 import 'quiet_hours_sheet.dart';
 
@@ -33,26 +34,8 @@ NotifCat _catOf(NotifFilter f) => switch (f) {
   NotifFilter.club => NotifCat.club,
 };
 
-/// (icon, background, foreground) per category / type.
-(IconData, Color, Color) notifVisual(AppNotification n) {
-  switch (n.type) {
-    case 'join_request' || 'club_invitation' || 'join_request_approved':
-      return (Symbols.person_add_rounded, AppColors.gold100, AppColors.goldText);
-    case 'match_rating_updated':
-      return (Symbols.trending_up_rounded, AppColors.ink900, AppColors.lime400);
-  }
-  return switch (n.category) {
-    'session' => (Symbols.sports_rounded, AppColors.lime100, AppColors.limeText),
-    'match' => (Symbols.emoji_events_rounded, AppColors.lime100, AppColors.limeText),
-    'fund' => (Symbols.payments_rounded, AppColors.court100, AppColors.court600),
-    'club' => (Symbols.groups_2_rounded, AppColors.ink100, AppColors.court600),
-    'social' => (Symbols.alternate_email_rounded, AppColors.court100, AppColors.court600),
-    _ => (Symbols.shield_rounded, AppColors.ink100, AppColors.ink700),
-  };
-}
-
-NotifItem _toItem(AppNotification n, DateTime now) {
-  final (icon, bg, fg) = notifVisual(n);
+NotifItem _toItem(AppLocalizations l, AppNotification n, DateTime now) {
+  final look = notifLook(l, type: n.type, category: n.category);
   final local = n.createdAt.toLocal();
   final today = DateTime(now.year, now.month, now.day);
   final day = DateTime(local.year, local.month, local.day);
@@ -61,13 +44,13 @@ NotifItem _toItem(AppNotification n, DateTime now) {
     id: n.id,
     cat: _catOf(NotifFilter.tabOf(n.category) ?? NotifFilter.all),
     group: const NotifGroup(''),
-    kicker: n.type.replaceAll('_', ' ').toUpperCase(),
+    kicker: look.kicker,
     time: diff <= 1 ? fmtTime(local) : (diff < 7 ? fmtWeekday(local) : fmtDate(local)),
     title: n.title,
     body: n.body.isEmpty ? null : n.body,
-    icon: icon,
-    iconBg: bg,
-    iconFg: fg,
+    icon: look.icon,
+    iconBg: look.bg,
+    iconFg: look.fg,
     unread: n.unread,
     accent: n.priority == 'high' ? NotifAccent.urgent : NotifAccent.normal,
     route: n.route,
@@ -247,7 +230,7 @@ class _State extends ConsumerState<NotificationCenterScreen> {
             ref.read(notificationsProvider.notifier).delete(n.id);
             _toast(l.notificationsDeleted, Symbols.delete_rounded);
           },
-          child: NotificationCard(key: Key('notif_${n.id}'), item: _toItem(n, now), unread: n.unread, onTap: () => _open(n), footer: _footer(n, st)),
+          child: NotificationCard(key: Key('notif_${n.id}'), item: _toItem(l, n, now), unread: n.unread, onTap: () => _open(n), footer: _footer(n, st)),
         ),
       ],
     ]);

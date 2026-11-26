@@ -203,7 +203,14 @@ class _ExpenseCreateScreenState extends ConsumerState<ExpenseCreateScreen> {
   void _openKeypad() => showRallySheet<void>(
     context,
     title: context.l10n.expenseCreateEnterAmount,
-    child: AmountKeypad(initial: _amount, onChanged: (v) => setState(() => _amount = v)),
+    child: AmountKeypad(
+      initial: _amount,
+      onChanged: (v) => setState(() => _amount = v),
+      available: _live ? ref.read(fundOverviewProvider(widget.id)).value?.available : Canon.fundAvailable,
+      dualThreshold: _threshold,
+      // Signed in the approver is whoever holds `fund.expense.approve` (resolved server side) — not named here.
+      approverName: _live ? null : 'Lan Ngọc',
+    ),
   );
 
   @override

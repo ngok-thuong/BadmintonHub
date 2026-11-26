@@ -365,6 +365,9 @@ class _SessionCreateScreenState extends ConsumerState<SessionCreateScreen> {
       if (hosts.isEmpty) return showRallyToast(context, _l.sessionCreateNoManagedClubs, icon: Symbols.groups_rounded);
       return _createLive(hosts[_host.clamp(0, hosts.length - 1)]);
     }
+    // Signed in, the managed clubs are still loading or failed: never fall into the prototype flow below
+    // (it lands on the sample session's invite page).
+    if (ref.read(signedInProvider)) return showRallyToast(context, _l.sessionCreateNoManagedClubs, icon: Symbols.groups_rounded);
     setState(() => _creating = true);
     await Future<void>.delayed(1300.ms);
     if (!mounted) return;

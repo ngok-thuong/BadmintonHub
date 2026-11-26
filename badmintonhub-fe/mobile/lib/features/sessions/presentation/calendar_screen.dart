@@ -13,6 +13,7 @@ import '../data/sessions_mock.dart';
 import '../data/sessions_providers.dart';
 import 'widgets/async_states.dart';
 import 'widgets/session_widgets.dart';
+import 'widgets/me_avatar.dart';
 
 enum _View { week, month, list }
 
@@ -175,7 +176,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
         actions: [
           RallyIconButton(icon: Symbols.search_rounded, tooltip: l.commonSearch, onPressed: () => context.push('/search')),
           const NotificationBell(),
-          GestureDetector(onTap: () => context.go('/me'), child: const Padding(padding: EdgeInsets.all(5), child: RallyAvatar(initials: 'TK', me: true, size: AvatarSize.sm))),
+          const MeAvatarButton(),
         ],
       ),
       // .fab: bottom = nav + 16 (Scaffold already adds 16), fab-in .6s .25s spring.
@@ -715,7 +716,7 @@ class _PastCard extends StatelessWidget {
           Text(s.title, style: AppText.h3),
           Text(l.calendarPastMeta(s.club, s.venue, s.filled, s.cap), style: AppText.small),
           const SizedBox(height: 12),
-          RallyButton(label: l.calendarResultsElo, icon: Symbols.leaderboard_rounded, variant: ButtonVariant.ghost, size: ButtonSize.sm, expand: true, onPressed: () => context.go('/clubs/${s.clubId ?? 'smashers-q7'}/leaderboard')),
+          RallyButton(label: l.calendarResultsElo, icon: Symbols.leaderboard_rounded, variant: ButtonVariant.ghost, size: ButtonSize.sm, expand: true, onPressed: () => context.go(s.clubId != null ? '/clubs/${s.clubId}/leaderboard' : s.live ? '/sessions/${s.id}' : '/clubs/smashers-q7/leaderboard')),
         ]),
       );
   }
@@ -728,7 +729,8 @@ class _OtherCard extends StatelessWidget {
   final VoidCallback onRegister;
   final bool busy;
 
-  String get _venueId => s.venueId ?? (s.venue.contains('Thần Sơn') ? 'than-son' : s.venue.contains('Kỳ Hòa') ? 'ky-hoa' : 'tan-phong');
+  /// Live cards open their own venue (none → no button); the prototype guesses the CANON venue from its name.
+  String? get _venueId => s.live ? s.venueId : s.venueId ?? (s.venue.contains('Thần Sơn') ? 'than-son' : s.venue.contains('Kỳ Hòa') ? 'ky-hoa' : 'tan-phong');
 
   @override
   Widget build(BuildContext context) {
@@ -798,8 +800,10 @@ class _OtherCard extends StatelessWidget {
           const SizedBox(width: 8),
           if (s.isClub && s.kind != CalKind.open)
             RallyButton(label: l.calendarDetail, variant: ButtonVariant.ghost, size: ButtonSize.sm, onPressed: () => context.push('/sessions/${s.id}'))
+          else if (_venueId != null)
+            RallyButton(label: l.calendarViewVenue, icon: Symbols.stadium_rounded, variant: ButtonVariant.ghost, size: ButtonSize.sm, onPressed: () => context.push('/venues/$_venueId'))
           else
-            RallyButton(label: l.calendarViewVenue, icon: Symbols.stadium_rounded, variant: ButtonVariant.ghost, size: ButtonSize.sm, onPressed: () => context.push('/venues/$_venueId')),
+            RallyButton(label: l.calendarDetail, variant: ButtonVariant.ghost, size: ButtonSize.sm, onPressed: () => context.push('/sessions/${s.id}')),
         ]),
       ]),
     );
