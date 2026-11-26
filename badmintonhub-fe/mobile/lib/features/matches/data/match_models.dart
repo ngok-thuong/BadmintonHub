@@ -129,13 +129,50 @@ class Participant {
 }
 
 class Confirmation {
-  const Confirmation({required this.team, required this.userId, this.name, required this.decision});
+  const Confirmation({required this.team, required this.userId, this.name, required this.decision, this.note});
   final Team team;
   final String userId;
-  final String? name;
+  final String? name, note;
   final String decision; // confirm | dispute
-  factory Confirmation.fromJson(Map<String, dynamic> j) =>
-      Confirmation(team: teamOf(_str(j['team'])), userId: j['user_id'] as String, name: _str(j['display_name']), decision: _str(j['decision']) ?? 'confirm');
+  factory Confirmation.fromJson(Map<String, dynamic> j) => Confirmation(
+    team: teamOf(_str(j['team'])),
+    userId: j['user_id'] as String,
+    name: _str(j['display_name']),
+    decision: _str(j['decision']) ?? 'confirm',
+    note: _str(j['note']),
+  );
+}
+
+/// One game typed in by hand (UC-06-09 entered result, UC-06-05 corrected score).
+class GameScoreInput {
+  const GameScoreInput(this.a, this.b);
+  final int a, b;
+  Map<String, dynamic> toJson() => {'a': a, 'b': b};
+}
+
+/// `POST /matches/{id}/resolve` actions (UC-06-05).
+enum ResolveAction { keep, edit, void_ }
+
+extension ResolveActionName on ResolveAction {
+  String get name => this == ResolveAction.void_ ? 'void' : (this == ResolveAction.keep ? 'keep' : 'edit');
+}
+
+/// Client check of hand-typed games against §3.2 (the server checks again): each game must end at a legal score
+/// and the match must stop as soon as a team has won `⌈best_of/2⌉` games. Returns null when valid, else
+/// (1-based game number or 0 for the whole match, reason code).
+(int, String)? checkGames(List<GameScoreInput> games, {required int bestOf, required int pointsToWin, required int pointCap}) {
+  if (games.isEmpty) return (0, 'empty');
+  final need = (bestOf + 1) ~/ 2;
+  var wa = 0, wb = 0;
+  for (final (i, g) in games.indexed) {
+    if (wa == need || wb == need || i >= bestOf) return (i + 1, 'extra');
+    // Same rule as the server (`valid_game_score`): the game is over at this score and not one rally earlier.
+    bool over(int w, int l) => (w >= pointsToWin && w - l >= 2) || w >= pointCap;
+    final w = g.a > g.b ? g.a : g.b, lo = g.a > g.b ? g.b : g.a;
+    if (g.a < 0 || g.b < 0 || g.a == g.b || !over(w, lo) || over(w - 1, lo)) return (i + 1, 'score');
+    g.a > g.b ? wa++ : wb++;
+  }
+  return wa == need || wb == need ? null : (0, 'unfinished');
 }
 
 /// `LiveStateOut`: the server engine's snapshot.
@@ -193,6 +230,9 @@ class MatchDto {
     this.confirmations = const [],
     this.preview,
     this.meId,
+    this.confirmDeadlineAt,
+    this.confirmedAt,
+    this.voidReason,
   });
 
   final String id, clubId, scorerId;
@@ -208,6 +248,13 @@ class MatchDto {
   final LiveStateDto? state;
   final List<Confirmation> confirmations;
   final EloPreview? preview;
+
+  /// End of the 24 h confirm / dispute window (BR-06-19).
+  final DateTime? confirmDeadlineAt;
+
+  /// Start of the 7-day window for voiding a confirmed match (UC-06-05 A1).
+  final DateTime? confirmedAt;
+  final String? voidReason;
 
   factory MatchDto.fromJson(Map<String, dynamic> j, {String? meId}) {
     final parts = [for (final p in _list(j['participants'])) Participant.fromJson(p, meId: meId)]
@@ -235,6 +282,9 @@ class MatchDto {
       confirmations: [for (final c in _list(j['confirmations'])) Confirmation.fromJson(c)],
       preview: j['preview'] is Map ? EloPreview.fromJson(Map<String, dynamic>.from(j['preview'] as Map)) : null,
       meId: meId,
+      confirmDeadlineAt: _dt(j['confirm_deadline_at']),
+      confirmedAt: _dt(j['confirmed_at']),
+      voidReason: _str(j['void_reason']),
     );
   }
 
@@ -247,6 +297,23 @@ class MatchDto {
   bool get iAmScorer => meId != null && scorerId == meId;
   bool get isOver => status == MatchStatus.finished || status == MatchStatus.confirmed || status == MatchStatus.disputed;
   bool get rated => participants.isNotEmpty && participants.every((p) => p.ratingAfter != null);
+  /// The open dispute (UC-06-05), if any.
+  Confirmation? get dispute => confirmations.where((c) => c.decision == 'dispute').firstOrNull;
+
+  /// I played and my team has not answered yet, inside the 24 h window.
+  bool canDispute(DateTime now) {
+    final t = mine?.team;
+    if (t == null || status != MatchStatus.finished || confirmations.any((c) => c.team == t)) return false;
+    final end = confirmDeadlineAt;
+    return end == null || now.isBefore(end);
+  }
+
+  /// A confirmed match can be voided for 7 days (UC-06-05 A1); the role check is the caller's.
+  bool voidableAfterConfirm(DateTime now) {
+    final at = confirmedAt;
+    return status == MatchStatus.confirmed && (at == null || now.isBefore(at.add(const Duration(days: 7))));
+  }
+
   Confirmation? confirmationOf(Team t) => confirmations.where((c) => c.team == t && c.decision == 'confirm').firstOrNull;
 
   /// "Đôi nam · Xếp hạng · K = 32".

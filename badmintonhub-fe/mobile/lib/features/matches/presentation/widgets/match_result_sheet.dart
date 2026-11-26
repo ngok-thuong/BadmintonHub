@@ -14,6 +14,7 @@ import '../../../../core/ui/ui.dart';
 import '../../../../core/realtime/realtime_protocol.dart';
 import '../../../../core/realtime/realtime_providers.dart';
 import '../../../sessions/data/api_error.dart';
+import 'match_actions.dart';
 import '../../data/match_api.dart';
 import '../../data/match_models.dart';
 import '../../domain/elo.dart';
@@ -372,7 +373,8 @@ class _LiveResultSheetState extends ConsumerState<_LiveResultSheet> {
     });
     // The other team's confirmation (and the Elo it triggers) arrives as `confirmed` on match:{id}.
     _unsub = ref.read(realtimeClientProvider).subscribe(Rt.match(widget.matchId), (e) {
-      if (mounted && (e.event == 'confirmed' || e.event == 'match_end' || e.event == 'score')) ref.invalidate(matchProvider(widget.matchId));
+      // confirmed / disputed / resolved / voided / match_end / score: every change re-reads the match.
+      if (mounted) ref.invalidate(matchProvider(widget.matchId));
     });
   }
 
@@ -532,6 +534,8 @@ class _LiveResultSheetState extends ConsumerState<_LiveResultSheet> {
                 ),
               ],
             ),
+            // T-8: dispute (UC-06-05), BCM resolution, voiding a confirmed match (step-up).
+            MatchStatusActions(match: m, onChanged: (_) => ref.invalidate(matchProvider(m.id))),
           ],
         ),
       ),

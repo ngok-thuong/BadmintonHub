@@ -7580,5 +7580,94 @@
   },
   "playerInviteNoSession": "Bạn chưa có buổi sắp tới để mời",
   "playerNoMatches": "Chưa có trận nào được xác nhận",
-  "playerNotFoundTitle": "Không tìm thấy người chơi"
+  "playerNotFoundTitle": "Không tìm thấy người chơi",
+  "matchEntryTitle": "Nhập kết quả đã đấu",
+  "matchEntrySubtitle": "Nhập điểm từng game. Hai đội vẫn phải xác nhận kết quả.",
+  "matchEntryGame": "Game {no}",
+  "@matchEntryGame": {
+    "placeholders": {
+      "no": {
+        "type": "int"
+      }
+    }
+  },
+  "matchEntryAddGame": "Thêm game",
+  "matchEntryRemoveGame": "Bỏ game cuối",
+  "matchEntrySave": "Lưu kết quả",
+  "matchEntryBadScore": "Game {no}: tỉ số không hợp lệ (ví dụ đúng: 21–18, 22–20, 30–29)",
+  "@matchEntryBadScore": {
+    "placeholders": {
+      "no": {
+        "type": "int"
+      }
+    }
+  },
+  "matchEntryExtraGame": "Game {no} thừa: trận đã có đội thắng",
+  "@matchEntryExtraGame": {
+    "placeholders": {
+      "no": {
+        "type": "int"
+      }
+    }
+  },
+  "matchEntryUnfinished": "Chưa đội nào thắng đủ số game",
+  "matchEntryOption": "Nhập kết quả đã đấu",
+  "matchEntryOptionSub": "Trận đã đánh xong, không ghi điểm trực tiếp",
+  "matchEntryPickFour": "Chọn đủ người chơi cho hai đội trước khi nhập kết quả",
+  "matchEntrySaved": "Đã lưu kết quả, chờ hai đội xác nhận",
+  "matchEntryScoreA": "Đội A",
+  "matchEntryScoreB": "Đội B",
+  "matchDispute": "Khiếu nại",
+  "matchDisputeTitle": "Khiếu nại kết quả",
+  "matchDisputeSubtitle": "Ban chuyên môn sẽ xem lại toàn bộ nhật ký ghi điểm và xử lý.",
+  "matchDisputeHint": "Ví dụ: game 2 thực tế 19–21",
+  "matchDisputeSend": "Gửi khiếu nại",
+  "matchDisputeSent": "Đã gửi khiếu nại, chờ Ban chuyên môn xử lý",
+  "matchDisputedBanner": "Đội {team} khiếu nại: {note}",
+  "@matchDisputedBanner": {
+    "placeholders": {
+      "team": {
+        "type": "String"
+      },
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "matchDisputedWaiting": "Đang chờ Ban chuyên môn xử lý khiếu nại",
+  "matchResolveKeep": "Giữ kết quả",
+  "matchResolveEdit": "Sửa điểm",
+  "matchResolveVoid": "Huỷ trận",
+  "matchResolveNoteTitle": "Biên bản xử lý",
+  "matchResolveNoteHint": "Ghi lý do quyết định (bắt buộc)",
+  "matchResolveKeepConfirm": "Giữ nguyên kết quả",
+  "matchResolveVoidConfirm": "Huỷ trận, không tính Elo",
+  "matchResolvedKeep": "Đã giữ kết quả, Elo đã được tính",
+  "matchResolvedEdit": "Đã sửa điểm, Elo đã được tính",
+  "matchResolvedVoid": "Đã huỷ trận, không tính Elo",
+  "matchVoidConfirmed": "Huỷ kết quả",
+  "matchVoidTitle": "Huỷ kết quả trận đã xác nhận",
+  "matchVoidSubtitle": "Elo của cả bốn người được đảo lại. Cần xác thực lại bằng mã.",
+  "matchVoidHint": "Lý do huỷ (bắt buộc)",
+  "matchVoidDone": "Đã huỷ kết quả và đảo Elo",
+  "matchVoidedBanner": "Trận đã huỷ: {reason}",
+  "@matchVoidedBanner": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "matchVoidedNoReason": "Trận đã huỷ, không tính Elo",
+  "matchNoteTooShort": "Cần ít nhất 3 ký tự",
+  "sessionMatchesTitle": "Trận trong buổi",
+  "sessionMatchesEmpty": "Chưa có trận nào",
+  "sessionMatchesLoadError": "Chưa tải được danh sách trận",
+  "matchStatusScheduled": "Chờ bắt đầu",
+  "matchStatusLive": "Đang đấu",
+  "matchStatusPaused": "Tạm nghỉ",
+  "matchStatusFinished": "Chờ xác nhận",
+  "matchStatusConfirmed": "Đã xác nhận",
+  "matchStatusDisputed": "Khiếu nại",
+  "matchStatusVoided": "Đã huỷ"
 }

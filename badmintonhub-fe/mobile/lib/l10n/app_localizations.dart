@@ -17094,6 +17094,312 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Không tìm thấy người chơi'**
   String get playerNotFoundTitle;
+
+  /// No description provided for @matchEntryTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập kết quả đã đấu'**
+  String get matchEntryTitle;
+
+  /// No description provided for @matchEntrySubtitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập điểm từng game. Hai đội vẫn phải xác nhận kết quả.'**
+  String get matchEntrySubtitle;
+
+  /// No description provided for @matchEntryGame.
+  ///
+  /// In vi, this message translates to:
+  /// **'Game {no}'**
+  String matchEntryGame(int no);
+
+  /// No description provided for @matchEntryAddGame.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm game'**
+  String get matchEntryAddGame;
+
+  /// No description provided for @matchEntryRemoveGame.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ game cuối'**
+  String get matchEntryRemoveGame;
+
+  /// No description provided for @matchEntrySave.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu kết quả'**
+  String get matchEntrySave;
+
+  /// No description provided for @matchEntryBadScore.
+  ///
+  /// In vi, this message translates to:
+  /// **'Game {no}: tỉ số không hợp lệ (ví dụ đúng: 21–18, 22–20, 30–29)'**
+  String matchEntryBadScore(int no);
+
+  /// No description provided for @matchEntryExtraGame.
+  ///
+  /// In vi, this message translates to:
+  /// **'Game {no} thừa: trận đã có đội thắng'**
+  String matchEntryExtraGame(int no);
+
+  /// No description provided for @matchEntryUnfinished.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa đội nào thắng đủ số game'**
+  String get matchEntryUnfinished;
+
+  /// No description provided for @matchEntryOption.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập kết quả đã đấu'**
+  String get matchEntryOption;
+
+  /// No description provided for @matchEntryOptionSub.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trận đã đánh xong, không ghi điểm trực tiếp'**
+  String get matchEntryOptionSub;
+
+  /// No description provided for @matchEntryPickFour.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn đủ người chơi cho hai đội trước khi nhập kết quả'**
+  String get matchEntryPickFour;
+
+  /// No description provided for @matchEntrySaved.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã lưu kết quả, chờ hai đội xác nhận'**
+  String get matchEntrySaved;
+
+  /// No description provided for @matchEntryScoreA.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đội A'**
+  String get matchEntryScoreA;
+
+  /// No description provided for @matchEntryScoreB.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đội B'**
+  String get matchEntryScoreB;
+
+  /// No description provided for @matchDispute.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khiếu nại'**
+  String get matchDispute;
+
+  /// No description provided for @matchDisputeTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khiếu nại kết quả'**
+  String get matchDisputeTitle;
+
+  /// No description provided for @matchDisputeSubtitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ban chuyên môn sẽ xem lại toàn bộ nhật ký ghi điểm và xử lý.'**
+  String get matchDisputeSubtitle;
+
+  /// No description provided for @matchDisputeHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ví dụ: game 2 thực tế 19–21'**
+  String get matchDisputeHint;
+
+  /// No description provided for @matchDisputeSend.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi khiếu nại'**
+  String get matchDisputeSend;
+
+  /// No description provided for @matchDisputeSent.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã gửi khiếu nại, chờ Ban chuyên môn xử lý'**
+  String get matchDisputeSent;
+
+  /// No description provided for @matchDisputedBanner.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đội {team} khiếu nại: {note}'**
+  String matchDisputedBanner(String team, String note);
+
+  /// No description provided for @matchDisputedWaiting.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang chờ Ban chuyên môn xử lý khiếu nại'**
+  String get matchDisputedWaiting;
+
+  /// No description provided for @matchResolveKeep.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giữ kết quả'**
+  String get matchResolveKeep;
+
+  /// No description provided for @matchResolveEdit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa điểm'**
+  String get matchResolveEdit;
+
+  /// No description provided for @matchResolveVoid.
+  ///
+  /// In vi, this message translates to:
+  /// **'Huỷ trận'**
+  String get matchResolveVoid;
+
+  /// No description provided for @matchResolveNoteTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Biên bản xử lý'**
+  String get matchResolveNoteTitle;
+
+  /// No description provided for @matchResolveNoteHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi lý do quyết định (bắt buộc)'**
+  String get matchResolveNoteHint;
+
+  /// No description provided for @matchResolveKeepConfirm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giữ nguyên kết quả'**
+  String get matchResolveKeepConfirm;
+
+  /// No description provided for @matchResolveVoidConfirm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Huỷ trận, không tính Elo'**
+  String get matchResolveVoidConfirm;
+
+  /// No description provided for @matchResolvedKeep.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã giữ kết quả, Elo đã được tính'**
+  String get matchResolvedKeep;
+
+  /// No description provided for @matchResolvedEdit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã sửa điểm, Elo đã được tính'**
+  String get matchResolvedEdit;
+
+  /// No description provided for @matchResolvedVoid.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã huỷ trận, không tính Elo'**
+  String get matchResolvedVoid;
+
+  /// No description provided for @matchVoidConfirmed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Huỷ kết quả'**
+  String get matchVoidConfirmed;
+
+  /// No description provided for @matchVoidTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Huỷ kết quả trận đã xác nhận'**
+  String get matchVoidTitle;
+
+  /// No description provided for @matchVoidSubtitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Elo của cả bốn người được đảo lại. Cần xác thực lại bằng mã.'**
+  String get matchVoidSubtitle;
+
+  /// No description provided for @matchVoidHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lý do huỷ (bắt buộc)'**
+  String get matchVoidHint;
+
+  /// No description provided for @matchVoidDone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã huỷ kết quả và đảo Elo'**
+  String get matchVoidDone;
+
+  /// No description provided for @matchVoidedBanner.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trận đã huỷ: {reason}'**
+  String matchVoidedBanner(String reason);
+
+  /// No description provided for @matchVoidedNoReason.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trận đã huỷ, không tính Elo'**
+  String get matchVoidedNoReason;
+
+  /// No description provided for @matchNoteTooShort.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cần ít nhất 3 ký tự'**
+  String get matchNoteTooShort;
+
+  /// No description provided for @sessionMatchesTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trận trong buổi'**
+  String get sessionMatchesTitle;
+
+  /// No description provided for @sessionMatchesEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có trận nào'**
+  String get sessionMatchesEmpty;
+
+  /// No description provided for @sessionMatchesLoadError.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa tải được danh sách trận'**
+  String get sessionMatchesLoadError;
+
+  /// No description provided for @matchStatusScheduled.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chờ bắt đầu'**
+  String get matchStatusScheduled;
+
+  /// No description provided for @matchStatusLive.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang đấu'**
+  String get matchStatusLive;
+
+  /// No description provided for @matchStatusPaused.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạm nghỉ'**
+  String get matchStatusPaused;
+
+  /// No description provided for @matchStatusFinished.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chờ xác nhận'**
+  String get matchStatusFinished;
+
+  /// No description provided for @matchStatusConfirmed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã xác nhận'**
+  String get matchStatusConfirmed;
+
+  /// No description provided for @matchStatusDisputed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khiếu nại'**
+  String get matchStatusDisputed;
+
+  /// No description provided for @matchStatusVoided.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã huỷ'**
+  String get matchStatusVoided;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -4,13 +4,14 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'fake_ws.dart';
 
-RealtimeClient make(FakeWsServer s, {String? Function()? token, Future<void> Function()? refresh, Duration ping = const Duration(seconds: 25)}) => RealtimeClient(
+RealtimeClient make(FakeWsServer s, {String? Function()? token, Future<void> Function()? refresh, Duration ping = const Duration(seconds: 25), Duration throttled = const Duration(seconds: 60)}) => RealtimeClient(
   uri: Uri.parse('ws://h/api/v1/ws'),
   token: token ?? () => 'tok1',
   refreshToken: refresh,
   connector: s.connect,
   backoff: (_) => const Duration(milliseconds: 10),
   pingEvery: ping,
+  throttledDelay: throttled,
 );
 
 void main() {
@@ -120,6 +121,19 @@ void main() {
     await pause(80);
     expect(refreshed, 1);
     expect(s.conns[1].sent.first['token'], 'fresh');
+    await c.dispose();
+  });
+
+  test('4429 (too many sockets / frames) waits throttledDelay before reconnecting', () async {
+    final s = FakeWsServer();
+    final c = make(s, throttled: const Duration(milliseconds: 300))..connect();
+    await pause();
+    s.last.drop(code: 4429);
+    await pause(100);
+    expect(s.conns, hasLength(1), reason: 'no immediate reconnect after a throttle close');
+    expect(c.status.value, RealtimeStatus.backoff);
+    await pause(350);
+    expect(s.conns, hasLength(2));
     await c.dispose();
   });
 

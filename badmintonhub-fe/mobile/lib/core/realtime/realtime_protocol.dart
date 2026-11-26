@@ -47,6 +47,9 @@ abstract final class Rt {
 
   /// Close codes that mean "your token is not good": refresh it before reconnecting.
   static const closeUnauthorized = {1008, 4001, 4401, 4403};
+
+  /// Too many connections for this user or too many frames per minute (server O-3 caps): wait before retrying.
+  static const closeThrottled = 4429;
 }
 
 Object? _decode(Object? raw) {

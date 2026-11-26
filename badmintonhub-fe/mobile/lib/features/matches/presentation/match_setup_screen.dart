@@ -20,6 +20,8 @@ import '../data/match_api.dart';
 import '../data/match_mock.dart';
 import '../data/match_models.dart';
 import '../domain/elo.dart';
+import 'widgets/match_actions.dart' show showGamesEntrySheet;
+import 'widgets/match_result_sheet.dart' show showLiveMatchResultSheet;
 import 'widgets/match_toggle.dart';
 import 'widgets/shuffle_slot.dart';
 import '../../../l10n/l10n.dart';
@@ -40,6 +42,7 @@ class _MatchSetupScreenState extends ConsumerState<MatchSetupScreen> {
   late List<String?> _team = _live ? List<String?>.filled(4, null) : [...defaultLineup];
   bool _busy = false;
   String? _startKey; // one Idempotency-Key per line-up (a retry after a timeout replays the same match)
+  String? _entryKey; // same for an entered result (UC-06-09)
   _Kind _kind = _Kind.md;
   bool _rated = true;
   int _games = 3, _points = 21;
@@ -126,6 +129,7 @@ class _MatchSetupScreenState extends ConsumerState<MatchSetupScreen> {
       final s = await ref.read(matchRepositoryProvider).suggest(widget.id, _type, locked: locked, random: random);
       if (!mounted) return;
       _startKey = null;
+      _entryKey = null;
       _shuffleTo(s.lineup, random ? l.matchSetupDrawDone : l.matchSetupBalanced(s.preview.diff));
     } on ApiError catch (e) {
       if (mounted) showRallyToast(context, e.message, icon: Symbols.group_off_rounded);
@@ -255,6 +259,78 @@ class _MatchSetupScreenState extends ConsumerState<MatchSetupScreen> {
     }
   }
 
+  /// "⋯" → "Nhập kết quả đã đấu" (UC-06-09, signed in); the preview keeps the "coming soon" toast.
+  void _openOptions() {
+    if (!_live) return comingSoon(context, context.l10n.matchOptions);
+    final l = context.l10n;
+    showRallySheet<void>(
+      context,
+      title: l.matchOptions,
+      child: Builder(
+        builder: (ctx) => RallyCard(
+          key: const Key('match_entry_option'),
+          tone: CardTone.soft,
+          padding: const EdgeInsets.all(14),
+          onTap: () {
+            Navigator.of(ctx).pop();
+            _enterResult();
+          },
+          child: Row(
+            children: [
+              const IconTile(icon: Symbols.edit_note_rounded, bg: AppColors.ink900, fg: AppColors.lime400),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [Text(l.matchEntryOption, style: AppText.label), Text(l.matchEntryOptionSub, style: AppText.small)],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// UC-06-09: the picked line-up + game scores → POST /sessions/{id}/matches/results → result sheet (confirmations).
+  Future<void> _enterResult() async {
+    final l = context.l10n;
+    if (!_full) return showRallyToast(context, l.matchEntryPickFour, icon: Symbols.info_rounded);
+    final cap = (_points + 9).clamp(_points, 30);
+    final games = await showGamesEntrySheet(context, bestOf: _games, pointsToWin: _points, pointCap: cap);
+    if (games == null || !mounted) return;
+    final session = ref.read(setupSessionProvider(widget.id)).value;
+    final ids = _team.whereType<String>().toList();
+    setState(() => _busy = true);
+    try {
+      _entryKey ??= const Uuid().v4();
+      final m = await ref.read(matchRepositoryProvider).enterResult(
+        widget.id,
+        MatchCreateInput(
+          eventType: _type,
+          teamA: ids.sublist(0, 2),
+          teamB: ids.sublist(2),
+          courtLabel: session?.courts.firstOrNull?.name,
+          isRanked: _rated,
+          bestOf: _games,
+          pointsToWin: _points,
+        ),
+        games,
+        idempotencyKey: _entryKey,
+      );
+      if (!mounted) return;
+      _entryKey = null;
+      ref.invalidate(benchProvider(widget.id));
+      ref.invalidate(sessionMatchesProvider(widget.id));
+      showRallyToast(context, l.matchEntrySaved, icon: Symbols.verified_rounded);
+      await showLiveMatchResultSheet(context, matchId: m.id);
+    } on ApiError catch (e) {
+      if (mounted) showRallyToast(context, e.message, icon: Symbols.error_rounded);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   Widget _liveBody(BuildContext context) {
     final sessionAsync = ref.watch(setupSessionProvider(widget.id));
     final benchAsync = ref.watch(benchProvider(widget.id));
@@ -356,7 +432,7 @@ class _MatchSetupScreenState extends ConsumerState<MatchSetupScreen> {
         kicker: context.l10n.matchSetupKicker(fmtWeekdayShort(start), fmtDate(start), court),
         title: context.l10n.matchSetupTitle,
         showBack: true,
-        actions: [RallyIconButton(icon: Symbols.more_horiz_rounded, tooltip: context.l10n.commonOptions, onPressed: () => comingSoon(context, context.l10n.matchOptions))],
+        actions: [RallyIconButton(icon: Symbols.more_horiz_rounded, tooltip: context.l10n.commonOptions, onPressed: _openOptions)],
       ),
       bottomBar: ActionBar(children: [
         SizedBox(
