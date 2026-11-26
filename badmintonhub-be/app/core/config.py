@@ -20,6 +20,9 @@ class Settings(BaseSettings):
     # Dev ports: docs/backend/README.md (5432/6379/8080 are taken on the dev machine).
     database_url: str = "postgresql+asyncpg://badminton:badminton@localhost:5435/badmintonhub"
     redis_url: str = "redis://localhost:6380/0"
+    # PermissionService cache (per club + user, invalidated on commit). 0 disables it.
+    permission_cache_ttl_seconds: int = 30
+    permission_cache_timeout_seconds: float = 0.25  # slower Redis = read from the DB
 
     # Comma-separated browser origins allowed by CORS (Flutter web / dev tools).
     cors_origins: str = "http://localhost:8092,http://127.0.0.1:8092"

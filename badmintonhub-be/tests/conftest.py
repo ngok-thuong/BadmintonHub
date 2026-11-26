@@ -48,7 +48,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 from sqlalchemy.pool import NullPool  # noqa: E402
 
 from app.core.config import settings  # noqa: E402
-from app.core.db import get_db  # noqa: E402
+from app.core.db import AppSession, get_db  # noqa: E402
 from app.core.errors import AppError  # noqa: E402
 from app.core.redis import get_redis  # noqa: E402
 from app.main import app  # noqa: E402
@@ -118,7 +118,7 @@ async def sessionmaker() -> AsyncGenerator[async_sessionmaker[AsyncSession], Non
             await conn.execute(
                 text("truncate " + ",".join(f'"{n}"' for n in names) + " restart identity cascade")
             )
-    yield async_sessionmaker(engine, expire_on_commit=False)
+    yield async_sessionmaker(engine, class_=AppSession, expire_on_commit=False)
     await engine.dispose()
 
 

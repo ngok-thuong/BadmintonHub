@@ -125,7 +125,10 @@ class MembershipService:
             update(ClubMemberRole)
             .where(ClubMemberRole.club_member_id == m.id, ClubMemberRole.revoked_at.is_(None))
             .values(revoked_at=now)
-            .execution_options(synchronize_session=False)
+            .execution_options(
+                synchronize_session=False,
+                perm_invalidate=(("cu", m.club_id, m.user_id),),  # app/core/permission_cache
+            )
         )
         was_primary = m.is_primary
         m.status, m.left_at, m.is_primary = status, now, False

@@ -3,6 +3,7 @@
 import uuid
 from collections.abc import AsyncGenerator
 from datetime import UTC, datetime
+from typing import Any, cast
 
 import uuid_utils
 from sqlalchemy import DateTime, MetaData, func
@@ -11,11 +12,38 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 from sqlalchemy.types import TypeDecorator
 
+from app.core import permission_cache
 from app.core.config import settings
 from app.core.errors import AppError
 
+
+class AppSession(AsyncSession):
+    """AsyncSession that invalidates the permission cache around COMMIT, inside the caller's
+    request (app/core/permission_cache.py): tokens are bumped before and right after it."""
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        permission_cache.mark_app_session(self.sync_session)
+
+    async def commit(self) -> None:
+        await self.flush()  # surface every pending change before the first bump
+        await permission_cache.before_commit(self.sync_session)
+        await super().commit()
+        await permission_cache.after_commit(self.sync_session)
+
+    async def close(self) -> None:
+        # Commits that bypassed ``commit()`` (e.g. ``async with session.begin()``) still bump
+        # here; leftovers of a rolled-back transaction only cost a few cache misses.
+        await super().close()
+        await permission_cache.after_commit(self.sync_session)
+
+
 engine = create_async_engine(settings.database_url, echo=False, pool_pre_ping=True)
-SessionLocal = async_sessionmaker(engine, expire_on_commit=False)
+# Typed as the base class: jobs and services take ``async_sessionmaker[AsyncSession]``.
+SessionLocal = cast(
+    "async_sessionmaker[AsyncSession]",
+    async_sessionmaker(engine, class_=AppSession, expire_on_commit=False),
+)
 
 
 def new_id() -> uuid.UUID:
