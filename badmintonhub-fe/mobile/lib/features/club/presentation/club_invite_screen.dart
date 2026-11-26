@@ -509,7 +509,7 @@ class _ClubInviteScreenState extends ConsumerState<ClubInviteScreen> {
             ]),
           ),
         );
-    final pendingTap = (_live || _info.id == 'smashers-q7') && !_isNew
+    final pendingTap = (_live || _info.id == Canon.smashers.id) && !_isNew
         ? () => context.go('/clubs/${widget.id}/members')
         : () => showRallyToast(context, _info.pending > 0 ? context.l10n.clubInvitePendingToast(_info.pending, _info.name) : context.l10n.clubInviteNoRequests, icon: Symbols.how_to_reg_rounded);
     return Row(children: [

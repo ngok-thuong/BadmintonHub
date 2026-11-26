@@ -5,11 +5,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/areas.dart';
 import '../../../core/mock/canon.dart';
 import '../../../core/mock/providers.dart';
 import '../../../core/ui/ui.dart';
 import '../../../l10n/l10n.dart';
 import '../../auth/data/auth_models.dart';
+import '../../explore/data/venue_api.dart' show exploreVenuesProvider;
+import '../../profile/data/profile_providers.dart' show myProfileProvider;
 import '../data/club_api.dart' show newIdempotencyKey;
 import '../data/club_mock.dart';
 import '../data/club_models.dart';
@@ -19,7 +22,8 @@ import 'widgets/club_monogram.dart';
 import 'widgets/club_motion.dart';
 
 String _stepLabel(AppLocalizations l, int i) => [l.clubCreateStepInfo, l.clubCreateStepVenue, l.clubCreateStepJoin][i];
-const _areas = ['Quận 7', 'Quận 1', 'Quận 3', 'Quận 10', 'Phú Nhuận', 'Tân Bình', 'Bình Thạnh', 'Thủ Đức'];
+/// `area_code` values (lib/core/areas.dart), shown with [areaName].
+const _areas = ['hcm_q7', 'hcm_q1', 'hcm_q3', 'hcm_q10', 'hcm_phu_nhuan', 'hcm_tan_binh', 'hcm_binh_thanh', 'hcm_thu_duc'];
 const _times = ['06:00', '08:00', '12:00', '17:30', '19:30', '20:30'];
 const _fees = [0, 100000, 150000, 200000];
 
@@ -65,7 +69,7 @@ class _ClubCreateScreenState extends ConsumerState<ClubCreateScreen> {
   bool _monoTouched = false;
   int _swatch = 0;
   int _monoPop = 0;
-  String _area = 'Quận 7';
+  String _area = _areas.first;
   int _venue = 0;
   final _days = <String>{'T3', 'T5'};
   String _time = '19:30';
@@ -117,7 +121,8 @@ class _ClubCreateScreenState extends ConsumerState<ClubCreateScreen> {
     if (_step < 3) return _go(_step + 1);
     setState(() => _creating = true);
     final name = _name.text.trim();
-    var clubId = 'smashers-q7';
+    // Preview (signed out) lands on the CANON club; signed in always uses the id the server returned.
+    var clubId = Canon.smashers.id;
     String? code;
     if (ref.read(clubLiveModeProvider) == true) {
       try {
@@ -148,8 +153,7 @@ class _ClubCreateScreenState extends ConsumerState<ClubCreateScreen> {
 
   /// POST /clubs body from the three steps.
   ClubDraft _draft() {
-    // TODO(api): venues still come from the explore mock; only a real venue id (uuid) is sent.
-    final venues = [...ref.read(venuesProvider)]..sort((a, b) => a.distanceKm.compareTo(b.distanceKm));
+    final venues = _venues();
     final venueId = venues.isEmpty ? null : venues[_venue.clamp(0, venues.length - 1)].id;
     final questions = !_qOn ? const <String>[] : [_q1.text.trim(), _q2.text.trim()].where((q) => q.isNotEmpty).toList();
     return ClubDraft(
@@ -157,7 +161,7 @@ class _ClubCreateScreenState extends ConsumerState<ClubCreateScreen> {
       monogram: _monoText,
       color: hexOfPalette(_palette),
       description: _desc.text.trim().isEmpty ? null : _desc.text.trim(),
-      areaCode: _deaccent(_area).toLowerCase().replaceAll(RegExp(r'\s+'), '-'),
+      areaCode: _area,
       homeVenueId: venueId != null && _uuid.hasMatch(venueId) ? venueId : null,
       joinMode: _mode,
       listed: _mode != JoinMode.invite,
@@ -171,9 +175,21 @@ class _ClubCreateScreenState extends ConsumerState<ClubCreateScreen> {
 
   List<String> get _orderedDays => ClubDayPills.week.where(_days.contains).toList();
 
+  bool get _live => ref.read(clubLiveModeProvider) == true;
+
+  /// Home-venue options nearest first: GET /venues when signed in (empty while loading / on error), CANON otherwise.
+  List<VenueSummary> _venues() {
+    if (!_live) return [...ref.read(venuesProvider)]..sort((a, b) => a.distanceKm.compareTo(b.distanceKm));
+    return [for (final c in ref.read(exploreVenuesProvider).value ?? const []) c.venue];
+  }
+
+  /// My Elo for the range hint (profile when signed in; null hides the hint).
+  int? get _myElo => _live ? ref.watch(myProfileProvider).value?.rating?.elo : Canon.me.elo;
+
   @override
   Widget build(BuildContext context) {
-    final venues = [...ref.watch(venuesProvider)]..sort((a, b) => a.distanceKm.compareTo(b.distanceKm));
+    if (_live) ref.watch(exploreVenuesProvider);
+    final venues = _venues();
     final step = switch (_step) { 1 => _step1(), 2 => _step2(venues), _ => _step3(venues) };
     return PopScope(
       canPop: _step == 1,
@@ -329,7 +345,7 @@ class _ClubCreateScreenState extends ConsumerState<ClubCreateScreen> {
     return _stagger([
       Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         ClubFieldLabel(context.l10n.clubCreateAreaLabel),
-        Wrap(spacing: 8, runSpacing: 8, children: [for (final a in _areas) RallyChoiceChip(label: a, selected: a == _area, onTap: () => setState(() => _area = a))]),
+        Wrap(spacing: 8, runSpacing: 8, children: [for (final a in _areas) RallyChoiceChip(label: areaName(a) ?? a, selected: a == _area, onTap: () => setState(() => _area = a))]),
       ]),
       Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         ClubFieldLabel(context.l10n.clubCreateHomeVenueLabel, hint: context.l10n.clubCreateHomeVenueHint),
@@ -412,7 +428,7 @@ class _ClubCreateScreenState extends ConsumerState<ClubCreateScreen> {
                 ),
                 Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                   Text('1.000', style: AppText.small.copyWith(fontSize: 10.5, fontWeight: FontWeight.w600)),
-                  Text(context.l10n.clubCreateYourElo(fmtElo(Canon.me.elo!)), style: AppText.small.copyWith(fontSize: 10.5, fontWeight: FontWeight.w600)),
+                  if (_myElo != null) Text(context.l10n.clubCreateYourElo(fmtElo(_myElo!)), style: AppText.small.copyWith(fontSize: 10.5, fontWeight: FontWeight.w600)),
                   Text('1.800', style: AppText.small.copyWith(fontSize: 10.5, fontWeight: FontWeight.w600)),
                 ]),
               ]),
@@ -544,7 +560,7 @@ class _ClubCreateScreenState extends ConsumerState<ClubCreateScreen> {
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(name, style: AppText.h3, maxLines: 1, overflow: TextOverflow.ellipsis),
-                Text(context.l10n.clubCreateSummaryLine(venues[_venue].name, _orderedDays.join(' · '), _time, _mode.label, fmtMoney(_feeValue)), style: AppText.small),
+                Text(context.l10n.clubCreateSummaryLine(venues.isEmpty ? '—' : venues[_venue.clamp(0, venues.length - 1)].name, _orderedDays.join(' · '), _time, _mode.label, fmtMoney(_feeValue)), style: AppText.small),
               ]),
             ),
           ]),

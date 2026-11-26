@@ -10076,4 +10076,316 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get searchLiveSoonBody => 'Sắp ra mắt. Hiện bạn tìm được sân theo tên hoặc địa chỉ; CLB thì xem danh bạ CLB hoặc quét mã QR mời.';
+
+  @override
+  String get clubComingSoonChip => 'Sắp ra mắt';
+
+  @override
+  String get feedComingSoonTitle => 'Bảng tin CLB sắp ra mắt';
+
+  @override
+  String get feedComingSoonBody =>
+      'Đăng bài, bình luận và thả cảm xúc trong CLB sẽ có ở bản cập nhật tới. Lịch chơi, quỹ, xếp hạng và thành viên đã dùng được ngay.';
+
+  @override
+  String get feedComingSoonCta => 'Về tổng quan CLB';
+
+  @override
+  String get postComingSoonTitle => 'Bài viết chưa mở';
+
+  @override
+  String get postComingSoonBody => 'Bài viết và bình luận sẽ có khi Bảng tin CLB ra mắt ở bản cập nhật tới.';
+
+  @override
+  String get clubOverviewPinnedComingSoon => 'Thông báo ghim của CLB sẽ hiện ở đây khi Bảng tin ra mắt.';
+
+  @override
+  String get clubDiscoverComingSoonTitle => 'Tìm CLB quanh bạn sắp ra mắt';
+
+  @override
+  String get clubDiscoverComingSoonBody =>
+      'Danh sách CLB theo khu vực và trình độ đang được hoàn thiện. Bạn vẫn vào được CLB bằng mã mời 6 ký tự ở trên, hoặc tự lập CLB mới.';
+
+  @override
+  String get paywallComingSoonTitle => 'CLB Pro sắp ra mắt';
+
+  @override
+  String get paywallComingSoonBody => 'Thanh toán gói Pro chưa mở trong bản này. CLB vẫn dùng gói Miễn phí và bạn không bị trừ tiền.';
+
+  @override
+  String paywallComingSoonLimit(int count, int limit) {
+    return 'Gói Miễn phí: $count/$limit thành viên';
+  }
+
+  @override
+  String get paywallComingSoonCta => 'Về CLB';
+
+  @override
+  String get clubOverviewNextSession => 'Buổi sắp tới';
+
+  @override
+  String get clubOverviewNoUpcoming => 'CLB chưa có buổi nào trong 2 tuần tới';
+
+  @override
+  String get clubOverviewTopElo => 'Top Elo CLB';
+
+  @override
+  String get clubOverviewTopEloLink => 'BXH';
+
+  @override
+  String get clubOverviewTopEloEmpty => 'Chưa có trận xếp hạng nào trong tháng này';
+
+  @override
+  String clubOverviewYourRankName(String name) {
+    return ' · $name ';
+  }
+
+  @override
+  String get auditActionExpenseApprove => 'Duyệt chi';
+
+  @override
+  String get auditActionExpenseReject => 'Từ chối khoản chi';
+
+  @override
+  String get auditActionExpensePay => 'Chi quỹ';
+
+  @override
+  String get auditActionExpenseCancel => 'Hủy khoản chi';
+
+  @override
+  String get auditActionChargeCreate => 'Tạo khoản thu';
+
+  @override
+  String get auditActionChargeWaive => 'Miễn khoản thu';
+
+  @override
+  String get auditActionGraceGrant => 'Gia hạn nợ';
+
+  @override
+  String get auditActionGraceCancel => 'Hủy gia hạn nợ';
+
+  @override
+  String get auditActionGraceExpire => 'Hết hạn gia hạn nợ';
+
+  @override
+  String get auditActionRefund => 'Hoàn tiền';
+
+  @override
+  String get auditActionEntryReverse => 'Đảo bút toán';
+
+  @override
+  String get auditActionOpeningBalance => 'Số dư đầu kỳ';
+
+  @override
+  String get auditActionFundAccount => 'Đổi tài khoản quỹ';
+
+  @override
+  String get auditActionFundPolicy => 'Đổi quy định quỹ';
+
+  @override
+  String get auditActionPaymentConfirm => 'Xác nhận khoản nạp';
+
+  @override
+  String get auditActionPaymentReceipt => 'Ghi nhận khoản nạp';
+
+  @override
+  String get auditActionPaymentIgnore => 'Bỏ qua giao dịch';
+
+  @override
+  String get auditActionSessionCreate => 'Tạo buổi chơi';
+
+  @override
+  String get auditActionSessionUpdate => 'Sửa buổi chơi';
+
+  @override
+  String get auditActionSessionCancel => 'Hủy buổi chơi';
+
+  @override
+  String get auditActionSessionExpenses => 'Cập nhật chi phí buổi';
+
+  @override
+  String get auditActionSessionSettle => 'Chốt chi phí buổi';
+
+  @override
+  String get auditActionRosterAdd => 'Thêm vào buổi';
+
+  @override
+  String get auditActionRosterRemove => 'Gỡ khỏi buổi';
+
+  @override
+  String get auditActionRosterMark => 'Điểm danh';
+
+  @override
+  String get auditActionGuestApprove => 'Duyệt khách';
+
+  @override
+  String get auditActionGuestReject => 'Từ chối khách';
+
+  @override
+  String get auditActionMatchVoid => 'Hủy trận';
+
+  @override
+  String get auditActionMatchResolve => 'Xử lý khiếu nại trận';
+
+  @override
+  String get auditActionMatchAutoConfirm => 'Tự xác nhận trận';
+
+  @override
+  String get auditActionRatingAdjust => 'Chỉnh Elo';
+
+  @override
+  String get auditActionInviteCreate => 'Tạo mã mời';
+
+  @override
+  String get auditActionInviteRegenerate => 'Đổi mã mời';
+
+  @override
+  String get auditActionInviteSettings => 'Đổi cài đặt mã mời';
+
+  @override
+  String get auditActionInviteRevoke => 'Thu hồi mã mời';
+
+  @override
+  String get auditTargetExpense => 'Khoản chi';
+
+  @override
+  String get auditTargetFund => 'Quỹ CLB';
+
+  @override
+  String get auditTargetCharge => 'Khoản thu';
+
+  @override
+  String get auditTargetGrace => 'Kỳ gia hạn nợ';
+
+  @override
+  String get auditTargetEntry => 'Bút toán';
+
+  @override
+  String get auditTargetBankTxn => 'Giao dịch ngân hàng';
+
+  @override
+  String get auditTargetSession => 'Buổi chơi';
+
+  @override
+  String get auditTargetRegistration => 'Đăng ký buổi';
+
+  @override
+  String get auditTargetMatch => 'Trận đấu';
+
+  @override
+  String get auditTargetPlayer => 'Người chơi';
+
+  @override
+  String get auditTargetJoinRequest => 'Yêu cầu vào CLB';
+
+  @override
+  String get auditTargetInvitation => 'Lời mời vào CLB';
+
+  @override
+  String get auditStatusDraft => 'Nháp';
+
+  @override
+  String get auditStatusPending => 'Chờ duyệt';
+
+  @override
+  String get auditStatusApproved => 'Đã duyệt';
+
+  @override
+  String get auditStatusRejected => 'Đã từ chối';
+
+  @override
+  String get auditStatusPaid => 'Đã chi';
+
+  @override
+  String get auditStatusCancelled => 'Đã hủy';
+
+  @override
+  String get auditStatusActive => 'Đang hoạt động';
+
+  @override
+  String get auditStatusLeft => 'Đã rời CLB';
+
+  @override
+  String get auditStatusRemoved => 'Đã mời khỏi CLB';
+
+  @override
+  String get auditStatusBanned => 'Bị chặn';
+
+  @override
+  String get auditStatusOpen => 'Đang mở';
+
+  @override
+  String get auditStatusFinished => 'Đã kết thúc';
+
+  @override
+  String get auditStatusSettled => 'Đã tất toán';
+
+  @override
+  String get auditStatusConfirmed => 'Đã xác nhận';
+
+  @override
+  String get auditStatusVoid => 'Đã hủy trận';
+
+  @override
+  String get auditStatusUnmatched => 'Chưa khớp';
+
+  @override
+  String get auditStatusIgnored => 'Đã bỏ qua';
+
+  @override
+  String get auditStatusManual => 'Khớp thủ công';
+
+  @override
+  String get auditStatusExpired => 'Hết hạn';
+
+  @override
+  String get auditStatusWaived => 'Đã miễn';
+
+  @override
+  String get auditFieldStatus => 'Trạng thái';
+
+  @override
+  String get auditFieldAmount => 'Số tiền';
+
+  @override
+  String get auditFieldApprovals => 'Lượt đã duyệt';
+
+  @override
+  String get auditFieldStep => 'Bước duyệt';
+
+  @override
+  String get auditFieldRole => 'Vai trò';
+
+  @override
+  String get auditFieldApprovalLimit => 'Hạn mức duyệt';
+
+  @override
+  String get auditFieldNote => 'Ghi chú';
+
+  @override
+  String get auditFieldTotal => 'Tổng chi phí';
+
+  @override
+  String get auditFieldPerHead => 'Mỗi người';
+
+  @override
+  String get auditFieldRejectReason => 'Lý do từ chối';
+
+  @override
+  String get auditFieldCode => 'Mã';
+
+  @override
+  String get auditFieldTitle => 'Tiêu đề';
+
+  @override
+  String get auditFieldRating => 'Elo';
+
+  @override
+  String get auditFieldDelta => 'Thay đổi Elo';
+
+  @override
+  String get auditFieldStanding => 'Tình trạng';
+
+  @override
+  String get memberAccessNoDebtLive => 'Không có khoản nợ quỹ quá hạn';
 }

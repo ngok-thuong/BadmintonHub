@@ -103,7 +103,7 @@ class RallySegmented<T> extends StatelessWidget {
 enum ClubTab { overview, feed, fund, ranking, members }
 
 class ClubTabBar extends StatefulWidget {
-  const ClubTabBar({super.key, required this.active, this.clubId = 'smashers-q7', this.bleed = false});
+  const ClubTabBar({super.key, required this.active, required this.clubId, this.bleed = false});
   final ClubTab active;
   final String clubId;
 

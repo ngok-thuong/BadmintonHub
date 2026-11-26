@@ -10,7 +10,9 @@ import '../../../core/mock/canon.dart';
 import '../../../core/mock/providers.dart';
 import '../../../core/ui/ui.dart';
 import '../../../l10n/l10n.dart';
+import '../data/club_providers.dart';
 import '../data/feed_mock.dart';
+import 'widgets/club_async.dart';
 import 'widgets/feed_parts.dart';
 import 'widgets/feed_reactions.dart';
 import 'widgets/feed_video_frame.dart';
@@ -26,8 +28,33 @@ class FeedScreen extends ConsumerStatefulWidget {
 class _FeedScreenState extends ConsumerState<FeedScreen> {
   FeedPostType? _filter;
 
+  /// Signed in: F09 has no backend yet → "sắp ra mắt" under the real club name (never the sample posts).
+  Widget _comingSoon() {
+    final l = context.l10n;
+    return RallyPage(
+      appBar: RallyAppBar(
+        kicker: ref.watch(clubDetailProvider(widget.id)).value?.name,
+        title: l.clubTabFeed,
+        showBack: true,
+        onBack: () => context.go('/clubs/${widget.id}'),
+        actions: const [NotificationBell()],
+      ),
+      children: [
+        ClubTabBar(active: ClubTab.feed, clubId: widget.id, bleed: true),
+        ClubComingSoon(
+          icon: Symbols.forum_rounded,
+          title: l.feedComingSoonTitle,
+          message: l.feedComingSoonBody,
+          actionLabel: l.feedComingSoonCta,
+          onAction: () => context.go('/clubs/${widget.id}'),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (ref.watch(clubLiveModeProvider) != false) return _comingSoon();
     final posts = ref.watch(feedPostsProvider);
     final shown = posts.where((p) => _filter == null || p.type == _filter).toList();
     final inShell = StatefulNavigationShell.maybeOf(context) != null;
@@ -53,7 +80,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
       padding: EdgeInsets.fromLTRB(0, 8, 0, inShell ? (ios ? 100 : 24) : 24),
       floating: Padding(
         padding: EdgeInsets.only(bottom: inShell && ios ? 84 : 0),
-        child: const _Fab(),
+        child: _Fab(clubId: widget.id),
       ),
       children: [
         for (var i = 0; i < sections.length; i++) Reveal(index: i, child: sections[i]),
@@ -64,9 +91,9 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
               _filter == null
                   ? Reveal(
                       index: i + sections.length,
-                      child: _PostCard(post: shown[i]),
+                      child: _PostCard(post: shown[i], clubId: widget.id),
                     )
-                  : _PostCard(post: shown[i]).animate().fadeIn(duration: 400.ms, curve: AppMotion.easeOut).moveY(begin: 12, end: 0, duration: 400.ms, curve: AppMotion.easeOut),
+                  : _PostCard(post: shown[i], clubId: widget.id).animate().fadeIn(duration: 400.ms, curve: AppMotion.easeOut).moveY(begin: 12, end: 0, duration: 400.ms, curve: AppMotion.easeOut),
             ),
           ),
         if (shown.isEmpty)
@@ -79,7 +106,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
                   const SizedBox(height: 4),
                   Text(context.l10n.feedEmptyFilter, style: AppText.label),
                   GestureDetector(
-                    onTap: () => context.push('/clubs/smashers-q7/posts/new?type=${_filter!.name}'),
+                    onTap: () => context.push('/clubs/${widget.id}/posts/new?type=${_filter!.name}'),
                     child: Text(context.l10n.feedWriteFirst, style: AppText.smallStrong.copyWith(color: AppColors.court600)),
                   ),
                 ],
@@ -105,11 +132,12 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
 
 /// `.fab` — court-blue 56px, radius 18, springs in (scale .4 + 30px) after 250ms; press = scale .92.
 class _Fab extends StatelessWidget {
-  const _Fab();
+  const _Fab({required this.clubId});
+  final String clubId;
   @override
   Widget build(BuildContext context) => PressScale(
     scale: .92,
-    onTap: () => context.push('/clubs/smashers-q7/posts/new'),
+    onTap: () => context.push('/clubs/$clubId/posts/new'),
     child: Semantics(
       button: true,
       label: context.l10n.feedWritePost,
@@ -250,7 +278,7 @@ class _Composer extends StatelessWidget {
   final String clubId;
   @override
   Widget build(BuildContext context) {
-    void open([String q = '']) => context.push('/clubs/smashers-q7/posts/new$q');
+    void open([String q = '']) => context.push('/clubs/$clubId/posts/new$q');
     return RallyCard(
       padding: const EdgeInsets.all(12),
       child: Column(
@@ -332,8 +360,9 @@ class _FilterChips extends StatelessWidget {
 // ───────────── Posts ─────────────
 
 class _PostCard extends StatefulWidget {
-  const _PostCard({required this.post});
+  const _PostCard({required this.post, required this.clubId});
   final FeedPost post;
+  final String clubId;
   @override
   State<_PostCard> createState() => _PostCardState();
 }
@@ -385,7 +414,7 @@ class _PostCardState extends State<_PostCard> {
               onFinished: () => showRallyToast(context, context.l10n.feedVideoEnded, icon: Symbols.replay_rounded),
             ),
           ],
-          if (p.match != null) ...[const SizedBox(height: 12), FeedMatchCard(match: p.match!)],
+          if (p.match != null) ...[const SizedBox(height: 12), FeedMatchCard(match: p.match!, clubId: widget.clubId)],
           if (p.attachTonight) ...[const SizedBox(height: 12), const _TonightAttach()],
           if (p.poll.isNotEmpty) ...[const SizedBox(height: 12), _Poll(options: p.poll)],
           if (p.topComment != null) ...[const SizedBox(height: 12), _TopComment(by: Canon.byId(p.topCommentBy!), text: p.topComment!, onTap: openDetail)],

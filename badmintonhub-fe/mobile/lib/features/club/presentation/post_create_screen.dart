@@ -12,7 +12,9 @@ import '../../../core/mock/canon.dart';
 import '../../../core/mock/providers.dart';
 import '../../../core/ui/ui.dart';
 import '../../../l10n/l10n.dart';
+import '../data/club_providers.dart' show clubLiveModeProvider;
 import '../data/feed_mock.dart';
+import 'widgets/club_async.dart';
 import 'widgets/feed_media_zone.dart';
 import 'widgets/feed_parts.dart';
 
@@ -235,8 +237,19 @@ class _PostCreateScreenState extends ConsumerState<PostCreateScreen> {
 
   // ───────────── Build ─────────────
 
+  void _back() => context.canPop() ? context.pop() : context.go('/clubs/${widget.id}/feed');
+
   @override
   Widget build(BuildContext context) {
+    // Signed in: nothing to post to until the feed API (F09) exists; the composer stays in the preview.
+    if (ref.watch(clubLiveModeProvider) != false) {
+      return RallyPage(
+        appBar: RallyAppBar(title: context.l10n.postCreateTitle, showBack: true, onBack: _back),
+        children: [
+          ClubComingSoon(icon: Symbols.edit_square_rounded, title: context.l10n.feedComingSoonTitle, message: context.l10n.postComingSoonBody, actionLabel: context.l10n.commonBack, onAction: _back),
+        ],
+      );
+    }
     final me = ref.watch(meProvider);
     final sections = <Widget>[_author(me), _typePicker(), _editor(), _media(), _attachments(), _options()];
     return RallyPage(
@@ -244,7 +257,7 @@ class _PostCreateScreenState extends ConsumerState<PostCreateScreen> {
         kicker: Canon.smashers.name,
         title: context.l10n.postCreateTitle,
         showBack: true,
-        onBack: () => context.canPop() ? context.pop() : context.go('/clubs/${widget.id}/feed'),
+        onBack: _back,
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 4),

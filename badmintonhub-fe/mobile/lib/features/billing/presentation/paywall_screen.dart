@@ -9,6 +9,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/mock/canon.dart';
 import '../../../core/mock/providers.dart';
 import '../../../core/ui/ui.dart';
+import '../../club/data/club_providers.dart' show clubDetailProvider, clubLiveModeProvider;
+import '../../club/presentation/widgets/club_async.dart' show ClubComingSoon;
 import '../data/plans_mock.dart';
 import '../../../l10n/l10n.dart';
 
@@ -49,11 +51,37 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
     showConfetti(context);
     showRallyToast(context, context.l10n.paywallActivatedToast(p.trialDays), icon: Symbols.workspace_premium_rounded);
     await Future<void>.delayed(const Duration(milliseconds: 1500));
-    if (mounted) context.go('/clubs/smashers-q7');
+    if (mounted) context.go('/clubs/${widget.id}');
+  }
+
+  /// Signed in: Pro billing (F12) has no backend yet → no sample plan / Google Play sheet, an honest "sắp ra mắt"
+  /// with the club's real free-plan usage.
+  Widget _comingSoon() {
+    final l = context.l10n;
+    final club = ref.watch(clubDetailProvider(widget.id)).value;
+    final limit = club?.memberLimit;
+    void back() => context.canPop() ? context.pop() : context.go('/clubs/${widget.id}');
+    return RallyPage(
+      appBar: RallyAppBar(
+        kicker: club?.name,
+        title: l.paywallTitle,
+        actions: [RallyIconButton(icon: Symbols.close_rounded, tooltip: l.commonClose, onPressed: back)],
+      ),
+      children: [
+        ClubComingSoon(
+          icon: Symbols.workspace_premium_rounded,
+          title: l.paywallComingSoonTitle,
+          message: [l.paywallComingSoonBody, if (club != null && limit != null) l.paywallComingSoonLimit(club.memberCount, limit)].join('\n'),
+          actionLabel: l.paywallComingSoonCta,
+          onAction: () => context.go('/clubs/${widget.id}'),
+        ),
+      ],
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    if (ref.watch(clubLiveModeProvider) != false) return _comingSoon();
     final p = ref.watch(proPlanProvider);
     final club = _club;
     final sections = <Widget>[

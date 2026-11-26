@@ -65,3 +65,23 @@ class ClubErrorView extends StatelessWidget {
     onPrimary: onRetry,
   );
 }
+
+/// Honest "sắp ra mắt" state for signed-in users on features the backend does not serve yet (F09 feed, F12 Pro,
+/// club discovery). DESIGN-SYSTEM "Trạng thái rỗng": 96px soft circle + icon, h3 title, muted copy, one main
+/// action. The prototype content stays reachable in the signed-out preview only.
+class ClubComingSoon extends StatelessWidget {
+  const ClubComingSoon({super.key, required this.icon, required this.title, required this.message, this.actionLabel, this.onAction});
+  final IconData icon;
+  final String title, message;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      const SizedBox(height: 8),
+      RallyChip(label: context.l10n.clubComingSoonChip, tone: ChipTone.gold, icon: Symbols.construction_rounded),
+      RallyStateView(icon: icon, title: title, message: message, primaryLabel: actionLabel, onPrimary: onAction),
+    ],
+  );
+}

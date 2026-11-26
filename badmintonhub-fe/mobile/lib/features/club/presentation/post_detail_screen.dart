@@ -7,7 +7,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/mock/canon.dart';
 import '../../../core/ui/ui.dart';
 import '../../../l10n/l10n.dart';
+import '../data/club_providers.dart' show clubLiveModeProvider;
 import '../data/feed_mock.dart';
+import 'widgets/club_async.dart';
 import 'widgets/feed_comments.dart';
 import 'widgets/feed_parts.dart';
 import 'widgets/feed_reactions.dart';
@@ -102,8 +104,19 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
     return l;
   }
 
+  void _back() => context.canPop() ? context.pop() : context.go('/clubs');
+
   @override
   Widget build(BuildContext context) {
+    // Signed in: posts (F09) are not served yet → no sample post, an honest "sắp ra mắt".
+    if (ref.watch(clubLiveModeProvider) != false) {
+      return RallyPage(
+        appBar: RallyAppBar(title: context.l10n.postDetailTitle, showBack: true, onBack: _back),
+        children: [
+          ClubComingSoon(icon: Symbols.article_rounded, title: context.l10n.postComingSoonTitle, message: context.l10n.postComingSoonBody, actionLabel: context.l10n.commonBack, onAction: _back),
+        ],
+      );
+    }
     final post = ref.watch(feedPostByIdProvider(widget.id));
     final author = post.author;
     final sections = <Widget>[
@@ -119,7 +132,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
               mentionColor: AppColors.court600,
             ),
             if (post.videoSeconds != null) ...[const SizedBox(height: 12), FeedVideoFrame(seconds: post.videoSeconds!, caption: '${post.videoCaption} · game 3')],
-            if (post.match != null) ...[const SizedBox(height: 12), FeedMatchHero(match: post.match!)],
+            if (post.match != null) ...[const SizedBox(height: 12), FeedMatchHero(match: post.match!, clubId: Canon.smashers.id)],
             const SizedBox(height: 16),
             Row(
               children: [
@@ -183,7 +196,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
         kicker: context.l10n.postDetailKicker('Smashers Q7'),
         title: context.l10n.postDetailTitle,
         showBack: true,
-        onBack: () => context.canPop() ? context.pop() : context.go('/clubs/smashers-q7/feed'),
+        onBack: () => context.canPop() ? context.pop() : context.go('/clubs/${Canon.smashers.id}/feed'),
         actions: [
           RallyIconButton(
             icon: Symbols.ios_share_rounded,

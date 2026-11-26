@@ -8,6 +8,8 @@ import '../../../core/mock/providers.dart';
 import '../../../core/ui/ui.dart';
 import '../../../l10n/l10n.dart';
 import '../data/club_mock.dart';
+import '../data/club_providers.dart' show clubLiveModeProvider;
+import 'widgets/club_async.dart';
 import 'widgets/club_controls.dart';
 import 'widgets/club_monogram.dart';
 import 'widgets/club_motion.dart';
@@ -84,8 +86,8 @@ class _ClubDiscoverScreenState extends ConsumerState<ClubDiscoverScreen> {
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
+  /// Prototype search over the CANON clubs (signed-out preview only).
+  List<Widget> _previewSections() {
     final me = ref.watch(meProvider);
     final myElo = me.elo!;
     final all = [...ref.watch(discoverClubsProvider)]..sort((a, b) => b.matchFor(myElo).compareTo(a.matchFor(myElo)));
@@ -188,7 +190,24 @@ class _ClubDiscoverScreenState extends ConsumerState<ClubDiscoverScreen> {
         ]),
       ),
     ];
+    return sections;
+  }
 
+  @override
+  Widget build(BuildContext context) {
+    // Signed in: there is no club directory API yet → keep the invite-code entry (real) and say discovery is coming.
+    final sections = ref.watch(clubLiveModeProvider) != false
+        ? <Widget>[
+            _codeCard(),
+            ClubComingSoon(
+              icon: Symbols.travel_explore_rounded,
+              title: context.l10n.clubDiscoverComingSoonTitle,
+              message: context.l10n.clubDiscoverComingSoonBody,
+              actionLabel: context.l10n.clubCreateSubmit,
+              onAction: () => context.push('/new/club'),
+            ),
+          ]
+        : _previewSections();
     return IconTheme.merge(
       // Material Symbols at wght 500 like the prototype's `.ms` (core icons default to 400).
       data: const IconThemeData(weight: 500),

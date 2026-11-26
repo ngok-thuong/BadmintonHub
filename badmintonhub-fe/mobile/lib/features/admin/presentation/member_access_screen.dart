@@ -18,6 +18,8 @@ import '../../club/presentation/widgets/club_controls.dart';
 import '../../club/presentation/widgets/club_motion.dart';
 import '../../club/presentation/widgets/feed_parts.dart';
 import '../../club/presentation/widgets/step_up_sheet.dart';
+import '../../wallet/data/fund_models.dart' show FinancePolicy;
+import '../../wallet/data/fund_providers.dart' show ExpenseTab, expenseListProvider, financePolicyProvider;
 import '../data/admin_mock.dart';
 import '../data/admin_models.dart';
 import '../data/admin_providers.dart';
@@ -108,6 +110,15 @@ class _MemberAccessScreenState extends ConsumerState<MemberAccessScreen> {
   }
 
   bool get _live => _view != null;
+
+  /// Dual-approval threshold: the club's finance policy when signed in (model default while it loads), CANON in preview.
+  int get _dualThreshold =>
+      _live ? (ref.watch(financePolicyProvider(widget.id)).value ?? const FinancePolicy()).dualApprovalThreshold : Canon.dualApprovalThreshold;
+
+  /// Pending expense requests the new limit would apply to: (code, amount).
+  List<(String, int)> get _pendingExpenses => _live
+      ? [for (final e in ref.watch(expenseListProvider((widget.id, ExpenseTab.pending))).value ?? const []) (e.code ?? '—', e.amount)]
+      : [for (final e in ref.watch(pendingExpensesProvider)) (e.code, e.amount)];
 
   _Lock? _lockOf(AccessRole k) {
     final v = _view;
@@ -709,7 +720,7 @@ class _MemberAccessScreenState extends ConsumerState<MemberAccessScreen> {
   }
 
   String _limitWhy() {
-    if (_st.role == AccessRole.chairman) return context.l10n.memberAccessLimitWhyChairman(fmtMoney(Canon.dualApprovalThreshold));
+    if (_st.role == AccessRole.chairman) return context.l10n.memberAccessLimitWhyChairman(fmtMoney(_dualThreshold));
     if (_m.debt > 0) return context.l10n.memberAccessLimitWhyDebt(_m.name);
     return context.l10n.memberAccessLimitWhyRole;
   }
@@ -743,7 +754,7 @@ class _MemberAccessScreenState extends ConsumerState<MemberAccessScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(context.l10n.memberAccessNoDebtTitle, style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w700)),
-              Text(context.l10n.memberAccessDuesPaid(fmtMoney(Canon.monthlyDues)), style: AppText.small),
+              Text(_live ? context.l10n.memberAccessNoDebtLive : context.l10n.memberAccessDuesPaid(fmtMoney(Canon.monthlyDues)), style: AppText.small),
             ],
           ),
         ),
@@ -856,7 +867,7 @@ class _MemberAccessScreenState extends ConsumerState<MemberAccessScreen> {
   ];
 
   Widget _limitBox() {
-    final expenses = ref.watch(pendingExpensesProvider);
+    final expenses = _pendingExpenses;
     const max = 5000000.0;
     return RallyCard(
       child: Column(
@@ -949,7 +960,7 @@ class _MemberAccessScreenState extends ConsumerState<MemberAccessScreen> {
                       children: [
                         TextSpan(text: context.l10n.memberAccessDualPrefix),
                         TextSpan(
-                          text: fmtMoney(Canon.dualApprovalThreshold),
+                          text: fmtMoney(_dualThreshold),
                           style: const TextStyle(fontWeight: FontWeight.w700),
                         ),
                         TextSpan(text: context.l10n.memberAccessDualMiddle),
@@ -965,19 +976,21 @@ class _MemberAccessScreenState extends ConsumerState<MemberAccessScreen> {
               ],
             ),
           ),
-          const SizedBox(height: 16),
-          Text(context.l10n.memberAccessPendingRequests, style: AppText.micro),
-          const SizedBox(height: 6),
-          for (final e in expenses) Padding(padding: const EdgeInsets.only(bottom: 6), child: _expensePreview(e)),
+          if (expenses.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            Text(context.l10n.memberAccessPendingRequests, style: AppText.micro),
+            const SizedBox(height: 6),
+            for (final e in expenses) Padding(padding: const EdgeInsets.only(bottom: 6), child: _expensePreview(e.$1, e.$2)),
+          ],
         ],
       ),
     );
   }
 
-  Widget _expensePreview(ExpenseSummary e) {
-    final (text, tone) = e.amount >= Canon.dualApprovalThreshold
+  Widget _expensePreview(String code, int amount) {
+    final (text, tone) = amount >= _dualThreshold
         ? (context.l10n.memberAccessNeedsDual, ChipTone.gold)
-        : e.amount <= _st.limit
+        : amount <= _st.limit
         ? (context.l10n.memberAccessSelfApprove(_m.name), ChipTone.limeSoft)
         : (context.l10n.memberAccessOverLimit, ChipTone.coral);
     final (bg, fg) = switch (tone) {
@@ -987,11 +1000,11 @@ class _MemberAccessScreenState extends ConsumerState<MemberAccessScreen> {
     };
     return Row(
       children: [
-        Expanded(flex: 10, child: Text('#${e.code}', style: AppText.num(12))),
+        Expanded(flex: 10, child: Text('#$code', style: AppText.num(12))),
         Expanded(
           flex: 11,
           child: Text(
-            fmtMoney(e.amount),
+            fmtMoney(amount),
             style: AppText.num(12, weight: FontWeight.w500, color: AppColors.muted),
           ),
         ),
