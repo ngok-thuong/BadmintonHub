@@ -926,6 +926,11 @@
             "title": "Bank Code",
             "type": "string"
           },
+          "rotate_webhook_secret": {
+            "default": false,
+            "title": "Rotate Webhook Secret",
+            "type": "boolean"
+          },
           "transfer_prefix": {
             "anyOf": [
               {
@@ -6823,6 +6828,29 @@
         "title": "LiveStateOut",
         "type": "object"
       },
+      "LivenessOut": {
+        "properties": {
+          "env": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Env"
+          },
+          "status": {
+            "const": "ok",
+            "default": "ok",
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "title": "LivenessOut",
+        "type": "object"
+      },
       "ManualChargeIn": {
         "properties": {
           "amount": {
@@ -10989,6 +11017,35 @@
           "unread"
         ],
         "title": "ReadAllOut",
+        "type": "object"
+      },
+      "ReadinessOut": {
+        "properties": {
+          "checks": {
+            "additionalProperties": {
+              "enum": [
+                "ok",
+                "fail"
+              ],
+              "type": "string"
+            },
+            "title": "Checks",
+            "type": "object"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "fail"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "checks"
+        ],
+        "title": "ReadinessOut",
         "type": "object"
       },
       "ReceiptOut": {
@@ -25673,17 +25730,14 @@
     },
     "/health": {
       "get": {
+        "description": "Liveness: the process answers. No dependency checks.",
         "operationId": "health_health_get",
         "responses": {
           "200": {
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": {
-                    "type": "string"
-                  },
-                  "title": "Response Health Health Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/LivenessOut"
                 }
               }
             },
@@ -25691,6 +25745,38 @@
           }
         },
         "summary": "Health",
+        "tags": [
+          "health"
+        ]
+      }
+    },
+    "/health/ready": {
+      "get": {
+        "description": "Readiness: Postgres (`SELECT 1`) and Redis (`PING`) answer within 2 s each.",
+        "operationId": "health_ready_health_ready_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadinessOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadinessOut"
+                }
+              }
+            },
+            "description": "A dependency is down"
+          }
+        },
+        "summary": "Health Ready",
         "tags": [
           "health"
         ]

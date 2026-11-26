@@ -65,6 +65,9 @@ class Fund(Timestamped, Base):
     held_cache: Mapped[int] = mapped_column(BigInteger, default=0, server_default="0")
     webhook_provider: Mapped[str | None] = mapped_column(String(24))
     webhook_secret_enc: Mapped[str | None] = mapped_column(Text)
+    # BR-08-14 rotation: the replaced secret stays valid until webhook_secret_prev_expires_at.
+    webhook_secret_prev_enc: Mapped[str | None] = mapped_column(Text)
+    webhook_secret_prev_expires_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
     last_reconciled_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
     bank_linked_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
     opening_balance_at: Mapped[datetime | None] = mapped_column(UTCDateTime)

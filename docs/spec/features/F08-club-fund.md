@@ -660,7 +660,7 @@ Mọi endpoint ghi tiền bắt buộc header `Idempotency-Key` (lưu 24 giờ).
 | POST | `/funds/{id}/refunds` | `fund.refund` + step-up | Ghi hoàn tiền | `REFUND_EXCEEDS_CREDIT`, `REFUND_RECEIPT_REQUIRED` |
 | POST | `/journal-entries/{id}/reverse` | `fund.entry.reverse` + step-up | Đảo bút toán | `ENTRY_ALREADY_REVERSED`, `ENTRY_NOT_REVERSIBLE` |
 | POST | `/funds/{id}/exports` · GET `/exports/{job_id}` | `fund.report.export` | Xuất báo cáo (Pro) | `PLAN_PRO_REQUIRED`, `EXPORT_RANGE_TOO_LARGE`, `EXPORT_IN_PROGRESS` |
-| PUT | `/clubs/{club_id}/fund/bank-account` | `fund.account.update` + step-up | Liên kết TK ngân hàng của CLB, bật webhook (trả secret 1 lần) | `BANK_NOT_SUPPORTED`, `BANK_ACCOUNT_IN_USE` |
+| PUT | `/clubs/{club_id}/fund/bank-account` | `fund.account.update` + step-up | Liên kết TK ngân hàng của CLB, bật webhook (trả secret 1 lần). `rotate_webhook_secret: true` cấp secret mới cho cùng nhà cung cấp, secret cũ còn nhận 24 giờ (BR-08-14) | `BANK_NOT_SUPPORTED`, `BANK_ACCOUNT_IN_USE` |
 | POST | `/funds/{id}/opening-balance` | `fund.account.update` + step-up | Ghi số dư đầu kỳ (T13), 1 lần | `OPENING_BALANCE_ALREADY_SET`, `FUND_BANK_NOT_LINKED` |
 | GET | `/clubs/{club_id}/finance-policy` | `fund.view` | Xem quy chế quỹ | |
 | GET | `/funds/{id}/holds` | `fund.view` | Các khoản tạm giữ đang hoạt động | |
