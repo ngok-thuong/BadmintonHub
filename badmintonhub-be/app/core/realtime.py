@@ -9,8 +9,8 @@ Wire format (server -> client)::
     {"type": "event", "channel": "user:<id>", "event": "notification.created", "data": {...}}
     {"type": "auth_ok", "user_id": "<id>"} · {"type": "subscribed", "channel": "..."}
     {"type": "unsubscribed", "channel": "..."} · {"type": "pong"}
-    {"type": "error", "code": "FORBIDDEN|BAD_MESSAGE|UNAUTHORIZED|TOO_MANY_CHANNELS",
-     "channel": "..."?}
+    {"type": "error", "code": "FORBIDDEN|BAD_MESSAGE|UNAUTHORIZED|TOO_MANY_CHANNELS|
+     TOO_MANY_CONNECTIONS|FRAME_TOO_LARGE|RATE_LIMITED", "channel": "..."?}
 """
 
 import asyncio

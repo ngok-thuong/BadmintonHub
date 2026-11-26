@@ -30,7 +30,7 @@
 | 409 nghiệp vụ, ví dụ `SESSION_FULL`, `COURT_UNAVAILABLE`, `ALREADY_REGISTERED`, `CHAIRMAN_REQUIRED` | Xung đột trạng thái |
 | 410 `INVITE_EXPIRED`, `INVITE_REVOKED` | Tài nguyên đã hết hạn |
 | 422 `VALIDATION_ERROR` (kèm `details.fields`), các lỗi quy tắc như `ELO_OUT_OF_RANGE`, `IDEMPOTENCY_MISMATCH` | Dữ liệu không hợp lệ |
-| 429 `RATE_LIMITED` (kèm header `Retry-After`) | Vượt rate-limit |
+| 429 `RATE_LIMITED` (kèm header `Retry-After`) | Vượt rate-limit. Ngoài các hạn mức riêng (OTP, đăng nhập, mã mời…), mọi route `/api/v1` có hạn mức chung mỗi phút: `RATE_LIMIT_USER_PER_MINUTE` theo người dùng (mặc định 600) và `RATE_LIMIT_IP_PER_MINUTE` theo IP khi không có token hợp lệ (mặc định 3 000); `details.retry_after_s` = số giây tới cửa sổ kế tiếp |
 | 5xx | Lỗi server; luôn có `trace` |
 
 - `message` viết bằng tiếng Việt và hiển thị được ngay cho người dùng. App vẫn nên map theo `code` để dịch.
@@ -77,6 +77,7 @@
 | server → client | `{"type":"auth_ok","user_id":"<id>"}` | Sau đó server tự đăng ký `user:{id}` và gửi ngay một sự kiện `unread_count` |
 | client → server | `{"type":"sub","channel":"..."}` / `{"type":"unsub","channel":"..."}` | Trả `{"type":"subscribed"\|"unsubscribed","channel":"..."}`; không có quyền hoặc kênh lạ: `{"type":"error","code":"FORBIDDEN","channel":"..."}`; vượt `WS_MAX_CHANNELS` (mặc định 50 kênh mỗi socket): `{"type":"error","code":"TOO_MANY_CHANNELS","channel":"..."}` |
 | client → server | `{"type":"ping"}` | Trả `{"type":"pong"}`. Im lặng quá 60 giây hoặc khung không phải JSON object: đóng với mã **4408** |
+| server → client | `{"type":"error","code":"TOO_MANY_CONNECTIONS"\|"FRAME_TOO_LARGE"\|"RATE_LIMITED"}` rồi đóng | Giới hạn tài nguyên (SECURITY_REVIEW O-3): người dùng đã mở đủ `WS_MAX_CONNECTIONS_PER_USER` socket (mặc định 10, tính trên mọi instance) → mã đóng **4429**; khung lớn hơn `WS_MAX_FRAME_BYTES` (mặc định 64 KiB) → **1009**; quá `WS_MAX_FRAMES_PER_MINUTE` khung client mỗi phút trên một socket (mặc định 120, không tính khung `auth`) → **4429**. App nhận 4429 thì kết nối lại sau ít nhất 60 giây |
 | server → client | `{"type":"event","channel":"...","event":"...","data":{...}}` | Mọi sự kiện nghiệp vụ. Khung lạ: `{"type":"error","code":"BAD_MESSAGE"}` |
 
 Quyền đăng ký: `user:{id}` chỉ chính mình; `club:{id}:fund`, `session:{id}`, `match:{id}` cho thành viên đang hoạt động của CLB sở hữu (buổi và trận còn cho người có đăng ký / tham gia). Payload `data` mỗi sự kiện (chỉ id và trạng thái):

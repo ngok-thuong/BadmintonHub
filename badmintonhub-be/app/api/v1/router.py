@@ -1,4 +1,4 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 
 from app.api.v1.endpoints import (
     auth,
@@ -21,8 +21,10 @@ from app.api.v1.endpoints import (
     webhooks_email,
     ws,
 )
+from app.core.throttle import global_rate_limit
 
-api_router = APIRouter()
+# O-2: one global per-user / per-IP limit in front of every /api/v1 route.
+api_router = APIRouter(dependencies=[Depends(global_rate_limit)])
 api_router.include_router(health.router, tags=["health"])
 api_router.include_router(auth.router)
 api_router.include_router(me.router)

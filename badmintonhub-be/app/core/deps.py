@@ -9,6 +9,7 @@ from redis.asyncio import Redis
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core import security
+from app.core.client_ip import client_ip
 from app.core.db import get_db, utcnow
 from app.core.errors import AppError, auth_required
 from app.core.redis import get_redis
@@ -75,7 +76,8 @@ Onboarded = Annotated[CurrentAuth, Depends(require_onboarded)]
 
 
 def client_meta(request: Request) -> tuple[str | None, str | None]:
-    return (request.client.host if request.client else None, request.headers.get("user-agent"))
+    """(client IP behind trusted proxies, user agent) for limits and audit (O-1)."""
+    return (client_ip(request), request.headers.get("user-agent"))
 
 
 async def installation_id_header(

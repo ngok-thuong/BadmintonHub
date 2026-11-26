@@ -172,7 +172,9 @@ Mức cô lập mặc định là `READ COMMITTED`. Các nghiệp vụ tiền v�
   - OTP: 3 lần mỗi 15 phút cho một SĐT, 10 lần mỗi giờ cho một IP;
   - tra mã mời: 10 lần mỗi phút cho một IP;
   - đăng nhập: 20 lần mỗi giờ cho một IP;
-  - API chung: 120 request mỗi phút cho một user.
+  - API chung (đã hiện thực, `app/core/throttle.py`): `RATE_LIMIT_USER_PER_MINUTE` (mặc định 600) request mỗi phút cho một user, `RATE_LIMIT_IP_PER_MINUTE` (mặc định 3 000) cho một IP khi không có token hợp lệ; cửa sổ cố định 1 phút, 1 lượt gọi Redis mỗi request;
+  - WebSocket (`app/core/ws_guard.py`): tối đa 10 socket mỗi user, khung ≤ 64 KiB, 120 khung mỗi phút mỗi socket.
+- **IP thật sau proxy:** `TRUSTED_PROXIES` liệt kê IP/CIDR của reverse proxy; chỉ khi peer trực tiếp thuộc danh sách này mới đọc `X-Forwarded-For` (lấy hop không tin cậy ngoài cùng bên phải). Mọi quyết định bảo mật theo IP (hạn mức, danh sách IP webhook ngân hàng, audit) đi qua `app/core/client_ip.py`.
 - **Dữ liệu nhạy cảm:** `funds.account_no_enc`, `webhook_secret_enc`, `provider_refresh_token_enc` được mã hoá bằng Fernet (dev) hoặc KMS (prod). OTP và token chỉ lưu dạng hash.
 - **Webhook:** kiểm chữ ký HMAC (ngân hàng), JWT OIDC của Pub/Sub (Google Play), chữ ký JWS (App Store). Chặn IP nếu nhà cung cấp có danh sách IP.
 - **Upload:** chỉ dùng presigned PUT; giới hạn MIME và dung lượng; quét kiểu file thật (magic bytes); không bao giờ phục vụ file người dùng từ domain của API.
@@ -208,6 +210,9 @@ Mức cô lập mặc định là `READ COMMITTED`. Các nghiệp vụ tiền v�
 | `TURNSTILE_SECRET` | — | Cloudflare Turnstile (CAPTCHA dự phòng). Chưa đặt: dev chấp nhận mọi token, môi trường khác luôn từ chối |
 | `REVIEW_MODE`, `REVIEW_EMAIL`, `REVIEW_PHONE`, `REVIEW_CODE` | `false`, —, —, — | Tài khoản demo cho App Review (mã cố định, không gửi gì, BR-01-14 / BR-01-37) |
 | `BANK_PROVIDER`, `BANK_WEBHOOK_SECRET` | `mock` | Xem ASYNC-INTEGRATIONS §4 |
+| `TRUSTED_PROXIES` | — (không tin ai) | IP/CIDR của reverse proxy, cách nhau dấu phẩy, ví dụ `10.0.0.0/8`. Bắt buộc đặt khi chạy sau proxy, nếu không mọi người dùng chung IP của proxy. Không bao giờ đặt `0.0.0.0/0` |
+| `RATE_LIMIT_USER_PER_MINUTE`, `RATE_LIMIT_IP_PER_MINUTE` | `600`, `3000` | Hạn mức chung trên `/api/v1`; `0` = tắt |
+| `WS_MAX_CONNECTIONS_PER_USER`, `WS_MAX_FRAME_BYTES`, `WS_MAX_FRAMES_PER_MINUTE`, `WS_MAX_CHANNELS` | `10`, `65536`, `120`, `50` | Giới hạn WebSocket; `0` = tắt (trừ `WS_MAX_CHANNELS`) |
 | `GOOGLE_PLAY_PACKAGE`, `GOOGLE_PLAY_SA_JSON` | — | |
 | `APPSTORE_ISSUER_ID`, `APPSTORE_KEY_ID`, `APPSTORE_PRIVATE_KEY`, `APPSTORE_BUNDLE_ID` | — | |
 | `GOOGLE_CLIENT_ID` (nhiều client cách nhau dấu phẩy), `FACEBOOK_APP_ID`, `FACEBOOK_APP_SECRET` | — | |
@@ -246,6 +251,7 @@ Mức cô lập mặc định là `READ COMMITTED`. Các nghiệp vụ tiền v�
 - **Môi trường:**
   - `dev`: Docker Compose;
   - `staging` và `prod`: Postgres có quản lý (có PostGIS), Redis có quản lý, S3. Đặt ở region Singapore hoặc Việt Nam để giảm độ trễ.
+- **Reverse proxy và uvicorn:** đặt `TRUSTED_PROXIES` bằng địa chỉ của proxy/load balancer (API tự đọc `X-Forwarded-For`, không cần `--forwarded-allow-ips` của uvicorn). Chạy uvicorn với `--ws-max-size 65536` để khung WebSocket lớn bị chặn ngay ở tầng giao thức (mặc định của uvicorn là 16 MiB; code chặn thêm theo `WS_MAX_FRAME_BYTES` nhưng chỉ sau khi uvicorn đã đệm xong khung). Proxy phải nối IP của client vào cuối `X-Forwarded-For` (mặc định của nginx với `$proxy_add_x_forwarded_for`, của Caddy và Traefik); API bỏ qua mọi hop nằm bên trái hop không tin cậy đầu tiên tính từ phải sang.
 - **Migration:** chạy một lần dưới dạng job trước khi rollout (`alembic upgrade head`). Migration phải tương thích ngược theo kiểu expand → migrate → contract.
 - **CI:**
   1. ruff (lint và format);
