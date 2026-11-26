@@ -552,6 +552,8 @@ class MatchService:
         if m0.session_id is not None:
             await slots.lock_session(self.db, m0.session_id)
         m = await common.load(self.db, match_id, lock=True)
+        # ◐ match.score: being ``scorer_id`` counts only while the scorer is an active member.
+        (await self.context(m, user_id)).require("match.score")
         if m.scorer_id != user_id:
             raise not_scorer()
         if m.status != "scheduled":
@@ -590,7 +592,7 @@ class MatchService:
         """A7 / BR-06-14: the lock moves to the target (the caller's device when the caller
         takes it); the previous device gets SCORER_CONFLICT on its next batch."""
         m = await common.load(self.db, match_id, lock=True)
-        ctx = await self.context(m, user_id)
+        ctx = (await self.context(m, user_id)).require("match.score")
         if m.scorer_id != user_id and not is_score_admin(ctx):
             raise not_scorer()
         if m.status not in OPEN_FOR_SCORING:
@@ -621,7 +623,7 @@ class MatchService:
 
     async def confirm_qr(self, match_id: uuid.UUID, user_id: uuid.UUID) -> tuple[str, datetime]:
         m = await common.load(self.db, match_id)
-        ctx = await self.context(m, user_id)
+        ctx = (await self.context(m, user_id)).require("match.score")
         if m.scorer_id != user_id and not is_score_admin(ctx):
             raise not_scorer()
         if m.status != "finished":
@@ -646,6 +648,7 @@ class MatchService:
         reversed_ = 0
         if m.status in OPEN_FOR_SCORING:
             # UC-06-02 A5: "Huỷ trận (không tính Elo)" by the scorer or the BCM.
+            ctx.require("match.score")  # a scorer who left the club is no longer one
             if m.scorer_id != user.id and not ctx.can("match.create"):
                 raise not_scorer()
         elif m.status == "disputed":

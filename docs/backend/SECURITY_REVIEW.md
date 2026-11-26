@@ -10,11 +10,11 @@ Trạng thái: **Đạt** (không thấy vấn đề), **Đã sửa** (sửa tro
 
 | # | Hạng mục | Trạng thái | Rủi ro còn lại |
 |---|---|---|---|
-| API1 | Broken Object Level Authorization | Đạt, có ma trận test | Thấp |
+| API1 | Broken Object Level Authorization | Đã sửa 1 điểm, có ma trận test | Thấp |
 | API2 | Broken Authentication | Đã sửa 1 điểm | Thấp |
 | API3 | Broken Object Property Level Authorization | Đạt (soát mẫu) | Thấp |
 | API4 | Unrestricted Resource Consumption | Đã sửa 5 điểm, còn mở 1 | Thấp |
-| API5 | Broken Function Level Authorization | Đạt, có ma trận test | Thấp |
+| API5 | Broken Function Level Authorization | Đạt, có ma trận test theo vai | Thấp |
 | API6 | Unrestricted Access to Sensitive Business Flows | Đạt một phần, còn mở 1 | Thấp đến trung bình |
 | API7 | Server Side Request Forgery | Đạt | Thấp |
 | API8 | Security Misconfiguration | Đã sửa 3 điểm, còn mở 2 | Trung bình |
@@ -23,10 +23,12 @@ Trạng thái: **Đạt** (không thấy vấn đề), **Đã sửa** (sửa tro
 
 ## 2. Chi tiết từng hạng mục
 
-### API1: Broken Object Level Authorization. Đạt
-- **Bằng chứng.** Mọi service lấy ngữ cảnh thành viên rồi mới đọc/ghi: `app/services/rbac/permissions.py:53` (`MemberContext.require`), `:110` (`PermissionService.require`); ví dụ quỹ `app/services/fund/funds.py:147`, đối soát `app/services/fund/reconciliation.py:359`, buổi chơi `app/services/sessions/service.py:629`. Kênh realtime kiểm tra tư cách thành viên trước khi cho đăng ký: `app/services/realtime_access.py:28`. Thông báo và phiên đăng nhập lọc theo `user_id` của token.
+### API1: Broken Object Level Authorization. Đã sửa 1 điểm
+- **Bằng chứng.** Mọi service lấy ngữ cảnh thành viên rồi mới đọc/ghi: `app/services/rbac/permissions.py:94` (`MemberContext.require`), `:184` (`PermissionService.require`); ví dụ quỹ `app/services/fund/funds.py:147`, đối soát `app/services/fund/reconciliation.py:359`, buổi chơi `app/services/sessions/service.py:629`. Kênh realtime kiểm tra tư cách thành viên trước khi cho đăng ký: `app/services/realtime_access.py:28`. Thông báo và phiên đăng nhập lọc theo `user_id` của token.
 - **Test.** `tests/test_security_bola.py:25` (người ngoài đọc 31 đường dẫn của CLB khác, phải nhận 403/404), `:112` (ghi), `:70` (buổi chỉ dành cho thành viên bị ẩn), `:132` (thông báo và phiên chỉ của chủ sở hữu).
-- **Rủi ro còn lại: thấp.** Ma trận mới phủ vai "người ngoài, không thuộc CLB nào". Chưa có ma trận "thành viên CLB A gọi đối tượng CLB B" và "thành viên thường gọi chức năng của ban chủ nhiệm" ở dạng bảng (các test theo từng tính năng có phủ rải rác). Xem O-7.
+- **Ma trận theo vai (O-7, đã đóng 26/11/2026).** `tests/test_security_authz_matrix.py` sinh ca từ F04 §2.2 (`app/core/permissions.py`): 43 thao tác của ban chủ nhiệm trên **đối tượng thật** của CLB A (CLB, quỹ, buổi, trận, phiếu chi, khoản thu, bút toán, yêu cầu gia nhập, mã mời, đăng ký). (a) Chủ nhiệm và thành viên thường của CLB B gọi cả 43: phải 403 `NOT_A_MEMBER`/`PERMISSION_DENIED` hoặc 404 `*_NOT_FOUND`. (b) Thủ quỹ, Ban chuyên môn, Thành viên của CLB A gọi mọi thao tác mà ma trận không cho vai đó (ô ◐ không thoả điều kiện tính là ✗): phải 403 `PERMISSION_DENIED` hoặc mã nghiệp vụ của điều kiện ◐ (`NOT_SCORER`, `GUARANTOR_MUST_BE_CHAIRMAN`), không bao giờ 2xx hay lời nhắc step-up. Test `test_matrix_covers_every_admin_key` bắt buộc mọi khoá không thuộc Thành viên đều có ca, trừ danh sách khoá chưa có route (P1/P2).
+- **Đã sửa (F-9): người ghi điểm đã rời CLB vẫn điều khiển được trận.** Ma trận phát hiện bắt đầu trận, ghi điểm, chuyển khoá ghi điểm, mã QR xác nhận và huỷ trận đang mở chỉ so `matches.scorer_id == người gọi`, không kiểm tra tư cách thành viên. Người đã rời, bị mời ra hay bị cấm khỏi CLB nhưng vẫn là `scorer_id` vẫn ghi điểm và huỷ được trận (Elo tính theo kết quả này). Nay các đường đó gọi `require("match.score")` trước (F04: `match.score` ◐ chỉ dành cho thành viên đang hoạt động): `app/services/matches/service.py:548` (`start`), `:585` (`transfer_scorer`), `:624` (`confirm_qr`), `:635` (`void`), `app/services/matches/live.py:59` (`_check_lock`). Người ngoài CLB giờ nhận `NOT_A_MEMBER` thay vì `NOT_SCORER`. Test: `tests/test_security_authz_matrix.py:333`.
+- **Rủi ro còn lại: thấp.** Ca có điều kiện ◐ phức tạp (hạn mức duyệt chi của Thủ quỹ, quyền trên buổi do chính Thành viên tạo) vẫn do test của từng tính năng phủ.
 
 ### API2: Broken Authentication. Đã sửa 1 điểm
 - **Bằng chứng tốt.** Access token HS256 15 phút, bắt buộc `exp`, `sub`, `sid`, `typ=access`, cố định thuật toán: `app/core/security.py:55-64`. Mỗi request kiểm tra phiên còn hiệu lực và tài khoản còn hoạt động; đăng xuất tất cả có hiệu lực ngay qua Redis: `app/core/deps.py:28-49`. Refresh token ngẫu nhiên 48 byte, chỉ lưu SHA-256: `app/core/security.py:67-72`. Mật khẩu Argon2id: `app/services/identity/password.py:18`. Khoá theo email (5 lần sai) và theo IP (30 lần sai) trong 15 phút: `app/services/identity/password.py:160`, `:165`. OTP giới hạn theo số điện thoại/email, IP, thiết bị: `app/services/identity/otp.py:185-205`. Mã OTP chỉ được trả về trong response khi `OTP_DEBUG_ECHO` **và** môi trường dev/test: `app/services/identity/otp.py:274`. Tài khoản demo cho App Review cần bật cả `REVIEW_MODE`, địa chỉ và mã: `app/services/identity/otp.py:157`. Log che `token`, `password`, `otp`…: `app/core/logging.py:20`.
@@ -49,8 +51,9 @@ Trạng thái: **Đạt** (không thấy vấn đề), **Đã sửa** (sửa tro
 
 ### API5: Broken Function Level Authorization. Đạt
 - **Bằng chứng.** Ma trận quyền theo vai (F04 §2.2) nằm một chỗ: `app/core/permissions.py:124` (`role_permissions`); service gọi `require("<quyền>")`, ví dụ `fund.topup` (`app/services/fund/topup.py:137`), `fund.payment.confirm` (`app/services/fund/reconciliation.py:359`), `fund.charge.remind` (`app/services/fund/debts.py:191`). Thao tác tiền nhạy cảm cần step-up OTP: `app/services/rbac/step_up.py:65`, dùng ở `app/services/fund/corrections.py:81`. Không có route quản trị riêng. `/metrics` cần Bearer token, và trả 404 ở staging/production nếu chưa cấu hình token: `app/core/metrics.py:89-95`.
-- **Test.** `tests/test_security_bola.py:112` (người ngoài gọi các thao tác ghi), `tests/test_roles_access.py`, `tests/test_metrics.py`.
-- **Rủi ro còn lại: thấp** (cùng giới hạn như API1, O-7).
+- **Test.** `tests/test_security_bola.py:112` (người ngoài gọi các thao tác ghi), `tests/test_security_authz_matrix.py` (thành viên CLB khác, Thủ quỹ / Ban chuyên môn / Thành viên gọi chức năng của vai khác, sinh từ F04 §2.2), `tests/test_roles_access.py`, `tests/test_metrics.py`.
+- **Cache quyền.** `PermissionService` đọc ngữ cảnh thành viên qua cache Redis TTL 30 giây (`app/core/permission_cache.py`); thu hồi vai trò, rời/bị mời ra/bị cấm, đổi `standing` có hiệu lực ngay request kế tiếp vì token bị thay trước và sau COMMIT trong chính request đó. Redis lỗi thì đọc DB. Giới hạn: SQL thô (`text()`) sửa `club_members`/`club_member_roles` không được phát hiện, phải gọi `invalidate_member`/`invalidate_club`; nếu Redis lỗi đúng lúc thay token sau COMMIT thì entry cũ sống tối đa hết TTL. Test: `tests/test_permission_cache.py`.
+- **Rủi ro còn lại: thấp.** Đã sửa F-9 (xem API1).
 
 ### API6: Unrestricted Access to Sensitive Business Flows. Đạt một phần
 - **Bằng chứng.** Gửi OTP có hạn mức, CAPTCHA (Turnstile) khi nghi ngờ và App Check tuỳ chọn: `app/services/identity/otp.py:185-205`, `app/core/config.py` (`email_captcha_*`, `app_check_required`). Nhắc nợ có giới hạn tần suất: `app/services/fund/debts.py:201`. Tạo payment intent có giới hạn (429): `app/services/fund/topup.py:203`. Các thao tác ghi tiền dùng `Idempotency-Key`: `app/core/idempotency.py:36`. Webhook ngân hàng cần chữ ký HMAC theo từng quỹ, lệch thời gian tối đa 300 giây, danh sách IP tuỳ chọn: `app/services/fund/reconciliation.py:150-184`.
@@ -85,7 +88,7 @@ Trạng thái: **Đạt** (không thấy vấn đề), **Đã sửa** (sửa tro
 | O-4 | API4 | Danh sách trả mảng không phân trang: yêu cầu gia nhập (`app/api/v1/endpoints/clubs.py:175`), công nợ (`app/api/v1/endpoints/fund_debt.py:62`, `:34`), đăng ký buổi chơi (`app/api/v1/endpoints/sessions.py:150`), khoản giữ (`app/api/v1/endpoints/fund.py:125`). Kích thước bị chặn bởi số thành viên CLB/sức chứa buổi chơi nên chưa nguy hiểm ở MVP. | Thấp | Chuyển sang `Page[...]` khi CLB lớn (đổi hợp đồng FE ↔ BE). |
 | O-5 | API6 | Chưa có giới hạn tần suất cho tạo CLB, xin gia nhập, đăng ký/huỷ đăng ký buổi chơi lặp lại. | Thấp đến trung bình | Giới hạn theo người dùng cho từng luồng; phụ thuộc quyết định sản phẩm (gói Miễn phí/Pro, D-01). |
 | O-6 | API8 | Image chạy bằng root, `COPY --from=ghcr.io/astral-sh/uv:latest` không ghim phiên bản (`Dockerfile:7`). Mật khẩu Postgres mẫu trong `docker-compose.yml:8` chỉ dành cho dev. | Trung bình | Thêm `USER` không đặc quyền, ghim digest; chưa sửa vì cần build và chạy thử image. |
-| O-7 | API1, API5 | Ma trận test mới phủ "người ngoài". | Thấp | Thêm ma trận thành viên CLB khác và thành viên thường gọi chức năng ban chủ nhiệm, sinh từ F04 §2.2. |
+| ~~O-7~~ | API1, API5 | **Đã đóng 26/11/2026.** Ma trận thành viên CLB khác và vai thấp hơn gọi chức năng ban chủ nhiệm, sinh từ F04 §2.2: `tests/test_security_authz_matrix.py`. Tìm ra và sửa F-9. | — | — |
 | O-8 | API2 | Một khoá ký JWT, chưa có quy trình xoay khoá (`kid`). | Thấp | Hỗ trợ danh sách khoá kiểm tra trong lúc xoay. |
 | O-9 | API8 | `/health` chỉ là liveness và trả tên môi trường (`app/main.py:62`); chưa có readiness kiểm tra DB/Redis nên cảnh báo "sức khoẻ" hiện dựa vào `up` và tỉ lệ 5xx. | Thấp | Thêm `/health/ready`. |
 | O-10 | — | Chưa quét phụ thuộc (pip-audit / Dependabot) và chưa quét secret trong CI. `loadtest/fixtures.json` (access token dev sống 15 phút) từng bị commit ở `67f8182` trên nhánh này; đã gỡ khỏi index. | Thấp | Thêm `pip-audit` và gitleaks vào CI. |
@@ -102,6 +105,7 @@ Trạng thái: **Đạt** (không thấy vấn đề), **Đã sửa** (sửa tro
 | F-6 (O-1) | IP thật sau reverse proxy, biến `TRUSTED_PROXIES` | `app/core/client_ip.py:41`, `app/core/deps.py:80`, `app/api/v1/endpoints/fund_payments.py:116` | `tests/test_request_limits.py:59`, `:71`, `:88` |
 | F-7 (O-2) | Rate limit chung theo người dùng / IP, biến `RATE_LIMIT_USER_PER_MINUTE`, `RATE_LIMIT_IP_PER_MINUTE` | `app/core/throttle.py:60`, `app/api/v1/router.py:27` | `tests/test_request_limits.py:106`, `:129`, `:147` |
 | F-8 (O-3) | WebSocket: số socket mỗi người dùng, kích thước và tần suất khung | `app/core/ws_guard.py`, `app/api/v1/endpoints/ws.py:97`, `:117`, `:124` | `tests/test_request_limits.py:167`, `:206`, `:227` |
+| F-9 | Người ghi điểm phải còn là thành viên đang hoạt động (bắt đầu, ghi điểm, chuyển khoá, QR, huỷ trận đang mở) | `app/services/matches/service.py:548`, `app/services/matches/live.py:59` | `tests/test_security_authz_matrix.py:333` |
 
 Lưu ý khi triển khai: F-6 cần đặt `TRUSTED_PROXIES` bằng địa chỉ của reverse proxy/load balancer; để trống thì sau proxy mọi người dùng vẫn chung một IP (như trước, không kém an toàn hơn), đặt `0.0.0.0/0` thì ai cũng giả được IP. App mobile cần xử lý mã đóng WebSocket 4429 (kết nối lại sau ít nhất 60 giây) và 1009 (F-8).
 

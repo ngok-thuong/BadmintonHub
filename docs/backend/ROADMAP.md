@@ -28,7 +28,7 @@
 ## Sprint 2: CLB, phân quyền, mời (F03, F04 lõi, F10)
 - [x] Migration 0005–0007 và 0009 (mời). Seed venue CANON.
 - [x] Tạo CLB (policy, Chủ nhiệm, mã mời 7 ngày; *quỹ làm ở Sprint 4*); CLB của tôi; tham gia (open / approval / invite_only); duyệt / từ chối / rút yêu cầu; mời trực tiếp; rời CLB (huỷ đăng ký buổi sắp tới); mời ra / cấm (step-up); đặt CLB chính.
-- [x] `PermissionService` theo ma trận F04 §2.2, `require()`; gán và thu hồi vai trò (I-01, I-15) có If-Match + step-up. *Chưa:* cache Redis, ghi đè quyền (P1), chuyển giao Chủ nhiệm (P1).
+- [x] `PermissionService` theo ma trận F04 §2.2, `require()`; gán và thu hồi vai trò (I-01, I-15) có If-Match + step-up. Cache Redis cho ngữ cảnh thành viên theo (CLB, người dùng), TTL 30 giây (`PERMISSION_CACHE_TTL_SECONDS`, 0 = tắt): mỗi entry mang token hợp lệ (toàn cục, CLB, CLB + người dùng); mọi thay đổi `club_members`, `club_member_roles`, `club_finance_policies` (tự phát hiện qua listener ORM, DML hàng loạt không gắn khoá thì xoá toàn bộ) thay token ngay trước và ngay sau COMMIT trong cùng request (`AppSession`, `app/core/permission_cache.py`); phiên có thay đổi chưa commit bỏ qua cache; Redis lỗi hoặc chậm quá 250 ms thì đọc DB. Test: `tests/test_permission_cache.py`. *Chưa:* ghi đè quyền (P1), chuyển giao Chủ nhiệm (P1).
 - [x] `StepUpService` (OTP; sinh trắc học sau); `AuditService` chuỗi hash bằng trigger, xem và xác minh chuỗi.
 - [x] Mời: tạo, tạo lại, huỷ mã; xem trước công khai (rate-limit); chấp nhận (vào CLB hoặc gửi yêu cầu).
 

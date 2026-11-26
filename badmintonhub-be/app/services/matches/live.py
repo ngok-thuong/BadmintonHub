@@ -57,8 +57,9 @@ class LiveScoringService:
         self.db = db
 
     async def _check_lock(self, m: Match, user_id: uuid.UUID, device_id: uuid.UUID | None) -> None:
+        # ◐ match.score: the scorer must still be an active member of the club.
+        ctx = (await PermissionService(self.db).context(m.club_id, user_id)).require("match.score")
         if m.scorer_id != user_id:
-            ctx = await PermissionService(self.db).context(m.club_id, user_id)
             # An admin could score, but the lock is elsewhere (EC "hai thiết bị cùng ghi").
             raise scorer_conflict() if is_score_admin(ctx) else not_scorer()
         if m.scorer_device_id is not None and device_id != m.scorer_device_id:
