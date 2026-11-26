@@ -70,8 +70,10 @@ abstract class OutboxStore {
   Future<void> save(String matchId, List<PendingEvent> events);
 }
 
+/// The first durable outbox (still used on web / desktop); [SqliteOutboxStore] migrates its keys.
 class PrefsOutboxStore implements OutboxStore {
-  static String _key(String id) => 'match_outbox_$id';
+  static const keyPrefix = 'match_outbox_';
+  static String _key(String id) => '$keyPrefix$id';
   @override
   Future<List<PendingEvent>> load(String matchId) async {
     final raw = (await SharedPreferences.getInstance()).getString(_key(matchId));
@@ -85,11 +87,12 @@ class PrefsOutboxStore implements OutboxStore {
 
   @override
   Future<void> save(String matchId, List<PendingEvent> events) async {
+    final raw = events.isEmpty ? null : jsonEncode([for (final e in events) e.toJson()]);
     final p = await SharedPreferences.getInstance();
-    if (events.isEmpty) {
+    if (raw == null) {
       await p.remove(_key(matchId));
     } else {
-      await p.setString(_key(matchId), jsonEncode([for (final e in events) e.toJson()]));
+      await p.setString(_key(matchId), raw);
     }
   }
 }
@@ -379,6 +382,15 @@ class LiveScorer extends ChangeNotifier {
     if (_sync == SyncState.readOnly) return; // sticky
     _sync = s;
     notifyListeners();
+  }
+
+  /// The lock is moving to this device (BR-06-14): taps queued without it are dropped, nothing more is sent from
+  /// this instance (the screen rebuilds a new scorer from the server's log).
+  void discardPending() {
+    _retry?.cancel();
+    _pending = [];
+    _sync = SyncState.readOnly;
+    if (!_disposed) notifyListeners();
   }
 
   /// Marks the scorer as a viewer (someone else holds the lock).

@@ -69,6 +69,13 @@ class MatchRepository {
     return MatchDto.fromJson(_map(r.data), meId: meId);
   });
 
+  /// POST /matches/{id}/scorer (BR-06-14, UC-06-02 A7): the scorer or a BCM takes the scoring lock on this device
+  /// (no body = the caller). The device that held it gets SCORER_CONFLICT on its next batch.
+  Future<MatchDto> takeScorerLock(String matchId) => guardApi(() async {
+    final r = await _dio.post<Object>('/matches/$matchId/scorer', data: <String, dynamic>{});
+    return MatchDto.fromJson(_map(r.data), meId: meId);
+  });
+
   Future<List<ScoreEventDto>> events(String matchId, {int afterSeq = 0}) => guardApi(() async {
     final r = await _dio.get<Object>('/matches/$matchId/events', queryParameters: {'after_seq': afterSeq, 'limit': 1000});
     return [for (final j in _items(r.data)) ScoreEventDto.fromJson(j)];

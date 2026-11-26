@@ -7669,5 +7669,18 @@
   "matchStatusFinished": "Chờ xác nhận",
   "matchStatusConfirmed": "Đã xác nhận",
   "matchStatusDisputed": "Khiếu nại",
-  "matchStatusVoided": "Đã huỷ"
+  "matchStatusVoided": "Đã huỷ",
+  "matchLockTake": "Chuyển khoá ghi điểm về máy này",
+  "matchLockTakeSub": "Máy đang giữ khoá sẽ chuyển sang chế độ xem",
+  "matchLockConfirmTitle": "Chuyển khoá ghi điểm về máy này?",
+  "matchLockConfirmBody": "Mỗi lúc chỉ một máy được ghi điểm. Máy đang ghi sẽ chuyển sang chế độ xem; tỉ số trên máy chủ được giữ nguyên, điểm chưa gửi từ máy này sẽ bị bỏ.",
+  "matchLockConfirm": "Chuyển về máy này",
+  "matchLockTaken": "Máy này đang giữ khoá ghi điểm",
+  "matchLockShort": "Chuyển khoá về máy này",
+  "matchOptionsVoidSub": "Dừng trận ở tỉ số hiện tại, không tính Elo",
+  "matchVoidLiveTitle": "Huỷ trận này?",
+  "matchVoidLiveBody": "Trận dừng ở tỉ số hiện tại và không tính Elo. Không thể hoàn tác.",
+  "matchOptionsNone": "Bạn đang xem trận này · không có thao tác nào",
+  "matchSetupQueue": "Lưu đội hình chờ",
+  "matchSetupQueued": "Đã lưu đội hình chờ · trận nằm trong \"Trận trong buổi\""
 }

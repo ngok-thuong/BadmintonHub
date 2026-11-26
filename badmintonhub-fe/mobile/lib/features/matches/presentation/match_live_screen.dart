@@ -1,8 +1,9 @@
 // Port of prototype/pages/matches/match-live.html (light version, route /matches/:id/live).
 // BWF engine (domain/scoring_engine.dart), flip scoreboard, CustomPainter court with parabolic shuttle,
-// 72px +1 buttons, undo / serve change / break, keep-screen-on toggle (toast only), result sheet with Elo ±.
+// 72px +1 buttons, undo / serve change / break, keep-screen-on toggle (wakelock), result sheet with Elo ±.
 // Signed in: GET /matches/{id} (+ `start` when still scheduled), the engine is rebuilt from GET …/events and every
 // tap goes through [LiveScorer] (optimistic, offline outbox → POST …/events). Viewers follow `match:{id}` (WebSocket).
+// "⋯" (T-8): take the scoring lock on this device (POST /matches/{id}/scorer, BR-06-14) and void the match.
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -14,6 +15,7 @@ import '../../../core/mock/canon.dart';
 import '../../../core/realtime/realtime_protocol.dart';
 import '../../../core/realtime/realtime_providers.dart';
 import '../../../core/ui/ui.dart';
+import '../../club/data/club_providers.dart' show clubDetailProvider;
 import '../../sessions/data/api_error.dart';
 import '../../sessions/data/session_api.dart' show signedInProvider;
 import '../../sessions/presentation/widgets/async_states.dart';
@@ -21,6 +23,8 @@ import '../data/live_scorer.dart';
 import '../data/match_api.dart';
 import '../data/match_mock.dart';
 import '../data/match_models.dart';
+import '../data/screen_wake.dart';
+import '../data/sqlite_outbox_store.dart';
 import '../domain/elo.dart';
 import '../domain/scoring_engine.dart';
 import 'widgets/flip_score.dart';
@@ -37,8 +41,8 @@ class MatchLiveScreen extends ConsumerStatefulWidget {
   ConsumerState<MatchLiveScreen> createState() => _MatchLiveScreenState();
 }
 
-/// Overridden in tests (in-memory outbox).
-final outboxStoreProvider = Provider<OutboxStore>((_) => PrefsOutboxStore());
+/// SQLite on Android / iOS / macOS, shared_preferences elsewhere; overridden in tests (in-memory outbox).
+final outboxStoreProvider = Provider<OutboxStore>((_) => defaultOutboxStore());
 
 class _MatchLiveScreenState extends ConsumerState<MatchLiveScreen> {
   late final bool _live = ref.read(signedInProvider);
@@ -60,6 +64,8 @@ class _MatchLiveScreenState extends ConsumerState<MatchLiveScreen> {
   Timer? _clock, _break, _sim;
   int _breakLeft = 0;
   bool _wake = false;
+  late final ScreenWake _wakeLock = ref.read(screenWakeProvider);
+  bool _lockBusy = false;
   bool _newest = false;
   int _shakeA = 0, _shakeB = 0;
   int _flightToken = 0;
@@ -106,6 +112,8 @@ class _MatchLiveScreenState extends ConsumerState<MatchLiveScreen> {
       await scorer.hydrate(log, serverLastSeq: m.lastSeq);
       if (!m.iAmScorer || m.isOver || m.status == MatchStatus.voided) scorer.markReadOnly();
       if (!mounted) return scorer.dispose();
+      _noticeSub?.cancel();
+      _scorer?.removeListener(_onScorer);
       _scorer?.dispose();
       _scorer = scorer..addListener(_onScorer);
       _seenEngine = scorer.engine;
@@ -183,6 +191,7 @@ class _MatchLiveScreenState extends ConsumerState<MatchLiveScreen> {
     _noticeSub?.cancel();
     _scorer?.removeListener(_onScorer);
     _scorer?.dispose();
+    if (_wake) _wakeLock.set(false);
     super.dispose();
   }
 
@@ -316,6 +325,7 @@ class _MatchLiveScreenState extends ConsumerState<MatchLiveScreen> {
 
   void _toggleWake(bool v) {
     setState(() => _wake = v);
+    _wakeLock.set(v);
     showRallyToast(context, v ? context.l10n.matchLiveWakeOn : context.l10n.matchLiveWakeOff, icon: Symbols.light_mode_rounded);
   }
 
@@ -339,7 +349,7 @@ class _MatchLiveScreenState extends ConsumerState<MatchLiveScreen> {
       _sync();
     }
     _skipBreak();
-    showMatchResultSheet(context, games: _engine.state.games, winner: _engine.matchWinner!, teamA: _info.teamA, teamB: _info.teamB);
+    showMatchResultSheet(context, games: _engine.state.games, winner: _engine.matchWinner!, teamA: _info.teamA, teamB: _info.teamB, clubId: _match?.clubId);
   }
 
   void _simulate() {
@@ -354,12 +364,175 @@ class _MatchLiveScreenState extends ConsumerState<MatchLiveScreen> {
 
   Future<void> _voidMatch() async {
     try {
-      await ref.read(matchRepositoryProvider).voidMatch(widget.id, context.l10n.matchLiveVoidReason);
+      final m = await ref.read(matchRepositoryProvider).voidMatch(widget.id, context.l10n.matchLiveVoidReason);
       _scorer?.markReadOnly();
-      if (mounted) showRallyToast(context, context.l10n.matchLiveVoided, icon: Symbols.cancel_rounded);
+      if (!mounted) return;
+      setState(() => _match = m);
+      showRallyToast(context, context.l10n.matchLiveVoided, icon: Symbols.cancel_rounded);
     } on ApiError catch (e) {
       if (mounted) showRallyToast(context, e.message, icon: Symbols.error_rounded);
     }
+  }
+
+  // ── "⋯" options: scoring lock (BR-06-14) and void (UC-06-02 A5) ──
+
+  /// [permission] in the match's club (false while loading / not a member). [scoreAdmin] = the server's
+  /// `is_score_admin`: chairman / pro committee (members only score the matches they were given).
+  bool _clubCan(String permission, {bool scoreAdmin = false}) {
+    final m = _match;
+    if (m == null) return false;
+    final club = ref.read(clubDetailProvider(m.clubId)).value;
+    if (club == null || !club.can(permission)) return false;
+    return !scoreAdmin || club.myRole == ClubRole.chairman || club.myRole == ClubRole.proCommittee;
+  }
+
+  /// This device does not hold the lock (someone else scores, or I score on another device) and I may take it.
+  bool get _canTakeLock {
+    final m = _match, s = _scorer;
+    if (m == null || s == null || !m.openForScoring) return false;
+    if (m.iAmScorer && !s.readOnly) return false;
+    return m.iAmScorer || _clubCan('match.score', scoreAdmin: true);
+  }
+
+  /// The scorer or a BCM (match.create) may void a match that is still open (server rule of `POST …/void`).
+  bool get _canVoidLive {
+    final m = _match;
+    if (m == null || _scorer == null || !m.openForScoring) return false;
+    return m.iAmScorer || _clubCan('match.create');
+  }
+
+  /// Centred confirmation like `#end-confirm`; true when confirmed.
+  Future<bool> _confirm({required IconData icon, required String title, required String body, required String confirm, bool danger = false}) async {
+    final ok = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      useRootNavigator: true,
+      useSafeArea: true,
+      builder: (ctx) => Padding(
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Container(
+            width: 56,
+            height: 56,
+            decoration: BoxDecoration(color: danger ? AppColors.coral100 : AppColors.court100, borderRadius: BorderRadius.circular(16)),
+            child: Icon(icon, size: 28, color: danger ? AppColors.coral600 : AppColors.court600),
+          ),
+          const SizedBox(height: 8),
+          Text(title, style: AppText.h2, textAlign: TextAlign.center),
+          const SizedBox(height: 8),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 300),
+            child: Text(body, style: AppText.small, textAlign: TextAlign.center),
+          ),
+          const SizedBox(height: 20),
+          RallyButton(
+            key: const Key('match_confirm_yes'),
+            label: confirm,
+            variant: danger ? ButtonVariant.danger : ButtonVariant.primary,
+            expand: true,
+            onPressed: () => Navigator.of(ctx).pop(true),
+          ),
+          const SizedBox(height: 8),
+          RallyButton(label: context.l10n.commonCancel, variant: ButtonVariant.ghost, expand: true, onPressed: () => Navigator.of(ctx).pop(false)),
+        ]),
+      ),
+    );
+    return ok == true;
+  }
+
+  /// "Chuyển khoá ghi điểm về máy này": POST /matches/{id}/scorer, then the screen is rebuilt from the server's log.
+  Future<void> _takeLock() async {
+    if (_lockBusy) return;
+    final l = context.l10n;
+    final ok = await _confirm(icon: Symbols.lock_open_rounded, title: l.matchLockConfirmTitle, body: l.matchLockConfirmBody, confirm: l.matchLockConfirm);
+    if (!ok || !mounted) return;
+    setState(() => _lockBusy = true);
+    try {
+      await ref.read(matchRepositoryProvider).takeScorerLock(widget.id);
+      // Taps queued here without the lock are not sent: the server's score is the truth from now on.
+      _scorer?.discardPending();
+      await ref.read(outboxStoreProvider).save(widget.id, const []);
+      await _load();
+      if (mounted) showRallyToast(context, l.matchLockTaken, icon: Symbols.lock_rounded);
+    } on ApiError catch (e) {
+      if (!mounted) return;
+      showRallyToast(context, e.message, icon: Symbols.error_rounded);
+      // MATCH_FINISHED: the match ended (or was voided) meanwhile → show what the server has.
+      if (e.code == 'MATCH_FINISHED') await _load();
+    } finally {
+      if (mounted) setState(() => _lockBusy = false);
+    }
+  }
+
+  Future<void> _confirmVoid() async {
+    final l = context.l10n;
+    final ok = await _confirm(icon: Symbols.cancel_rounded, title: l.matchVoidLiveTitle, body: l.matchVoidLiveBody, confirm: l.matchLiveCancelMatch, danger: true);
+    if (ok && mounted) await _voidMatch();
+  }
+
+  Widget _option(
+    BuildContext ctx, {
+    required Key key,
+    required IconData icon,
+    required Color bg,
+    required Color fg,
+    required String title,
+    required String sub,
+    required VoidCallback onTap,
+  }) => RallyCard(
+    key: key,
+    tone: CardTone.soft,
+    padding: const EdgeInsets.all(14),
+    onTap: () {
+      Navigator.of(ctx).pop();
+      onTap();
+    },
+    child: Row(children: [
+      IconTile(icon: icon, bg: bg, fg: fg),
+      const SizedBox(width: 12),
+      Expanded(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(title, style: AppText.label), Text(sub, style: AppText.small)]),
+      ),
+    ]),
+  );
+
+  /// Signed in: lock transfer / void when allowed; the preview keeps the "coming soon" toast.
+  void _openOptions() {
+    final l = context.l10n;
+    if (_scorer == null) return comingSoon(context, l.matchOptions);
+    final lock = _canTakeLock, voidable = _canVoidLive;
+    showRallySheet<void>(
+      context,
+      title: l.matchOptions,
+      child: Builder(
+        builder: (ctx) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          if (lock)
+            _option(
+              ctx,
+              key: const Key('match_option_take_lock'),
+              icon: Symbols.lock_open_rounded,
+              bg: AppColors.court100,
+              fg: AppColors.court600,
+              title: l.matchLockTake,
+              sub: l.matchLockTakeSub,
+              onTap: _takeLock,
+            ),
+          if (lock && voidable) const SizedBox(height: 10),
+          if (voidable)
+            _option(
+              ctx,
+              key: const Key('match_option_void'),
+              icon: Symbols.cancel_rounded,
+              bg: AppColors.coral100,
+              fg: AppColors.coral600,
+              title: l.matchLiveCancelMatch,
+              sub: l.matchOptionsVoidSub,
+              onTap: _confirmVoid,
+            ),
+          if (!lock && !voidable) Text(l.matchOptionsNone, key: const Key('match_options_none'), style: AppText.small),
+        ]),
+      ),
+    );
   }
 
   void _finish() {
@@ -438,7 +611,21 @@ class _MatchLiveScreenState extends ConsumerState<MatchLiveScreen> {
       _ => ('', ChipTone.ink, Symbols.cloud_done_rounded),
     };
     if (label.isEmpty) return null;
-    return Center(child: RallyChip(label: label, tone: tone, icon: icon));
+    final chip = Center(child: RallyChip(label: label, tone: tone, icon: icon));
+    if (s.sync != SyncState.readOnly || !_canTakeLock) return chip;
+    return Column(children: [
+      chip,
+      const SizedBox(height: 8),
+      RallyButton(
+        key: const Key('match_take_lock'),
+        label: l.matchLockShort,
+        icon: Symbols.lock_open_rounded,
+        variant: ButtonVariant.outline,
+        size: ButtonSize.sm,
+        loading: _lockBusy,
+        onPressed: _takeLock,
+      ),
+    ]);
   }
 
   @override
@@ -460,6 +647,8 @@ class _MatchLiveScreenState extends ConsumerState<MatchLiveScreen> {
       );
     }
     final LiveMatchInfo info = _liveInfo ?? ref.watch(liveMatchProvider);
+    // My permissions in the match's club decide the lock / void options (F04 §2.2 match.score, match.create).
+    if (_match != null) ref.watch(clubDetailProvider(_match!.clubId));
     final banner = _syncBanner(context);
     final s = _shown;
     final view = ScoringEngine(initial: s);
@@ -624,7 +813,7 @@ class _MatchLiveScreenState extends ConsumerState<MatchLiveScreen> {
         showBack: true,
         actions: [
           RallyIconButton(icon: Symbols.ios_share_rounded, tooltip: context.l10n.commonShare, onPressed: () => showRallyToast(context, context.l10n.matchLiveLinkCopied, icon: Symbols.live_tv_rounded)),
-          RallyIconButton(icon: Symbols.more_horiz_rounded, tooltip: context.l10n.commonOptions, onPressed: () => comingSoon(context, context.l10n.matchOptions)),
+          RallyIconButton(icon: Symbols.more_horiz_rounded, tooltip: context.l10n.commonOptions, onPressed: _openOptions),
         ],
       ),
       bottomBar: ActionBar(children: [

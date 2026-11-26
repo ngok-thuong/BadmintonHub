@@ -43,6 +43,7 @@ class _MatchSetupScreenState extends ConsumerState<MatchSetupScreen> {
   bool _busy = false;
   String? _startKey; // one Idempotency-Key per line-up (a retry after a timeout replays the same match)
   String? _entryKey; // same for an entered result (UC-06-09)
+  (String, String)? _queueKey; // (line-up, Idempotency-Key) of "Lưu đội hình chờ"
   _Kind _kind = _Kind.md;
   bool _rated = true;
   int _games = 3, _points = 21;
@@ -259,6 +260,46 @@ class _MatchSetupScreenState extends ConsumerState<MatchSetupScreen> {
     }
   }
 
+  /// "Lưu đội hình chờ" (UC-06-01 A3): the line-up becomes a scheduled match (`queue: true`, the court may be busy)
+  /// listed under "Trận trong buổi"; the picker is cleared for the next one. The preview keeps its toast.
+  Future<void> _queue() async {
+    final l = context.l10n;
+    if (!_live) return showRallyToast(context, l.matchSetupDraftSaved, icon: Symbols.bookmark_rounded);
+    if (!_full) return showRallyToast(context, l.matchSetupPickFour, icon: Symbols.info_rounded);
+    if (_busy) return;
+    final session = ref.read(setupSessionProvider(widget.id)).value;
+    final ids = _team.whereType<String>().toList();
+    final lineup = '${_type.code}:${ids.join(',')}:$_rated:$_games:$_points';
+    if (_queueKey?.$1 != lineup) _queueKey = (lineup, const Uuid().v4());
+    setState(() => _busy = true);
+    try {
+      await ref.read(matchRepositoryProvider).create(
+        widget.id,
+        MatchCreateInput(
+          eventType: _type,
+          teamA: ids.sublist(0, 2),
+          teamB: ids.sublist(2),
+          courtLabel: session?.courts.firstOrNull?.name,
+          isRanked: _rated,
+          bestOf: _games,
+          pointsToWin: _points,
+          queue: true,
+        ),
+        idempotencyKey: _queueKey!.$2,
+      );
+      if (!mounted) return;
+      _queueKey = null;
+      ref.invalidate(benchProvider(widget.id));
+      ref.invalidate(sessionMatchesProvider(widget.id));
+      setState(() => _team = List<String?>.filled(4, null));
+      showRallyToast(context, l.matchSetupQueued, icon: Symbols.bookmark_added_rounded);
+    } on ApiError catch (e) {
+      if (mounted) showRallyToast(context, e.message, icon: Symbols.error_rounded);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   /// "⋯" → "Nhập kết quả đã đấu" (UC-06-09, signed in); the preview keeps the "coming soon" toast.
   void _openOptions() {
     if (!_live) return comingSoon(context, context.l10n.matchOptions);
@@ -437,7 +478,10 @@ class _MatchSetupScreenState extends ConsumerState<MatchSetupScreen> {
       bottomBar: ActionBar(children: [
         SizedBox(
           width: 56,
-          child: RallyButton(label: '', icon: Symbols.bookmark_rounded, variant: ButtonVariant.outline, size: ButtonSize.lg, onPressed: () => showRallyToast(context, context.l10n.matchSetupDraftSaved, icon: Symbols.bookmark_rounded)),
+          child: Tooltip(
+            message: context.l10n.matchSetupQueue,
+            child: RallyButton(key: const Key('match_setup_queue'), label: '', icon: Symbols.bookmark_rounded, variant: ButtonVariant.outline, size: ButtonSize.lg, onPressed: _queue),
+          ),
         ),
         Expanded(
           child: AnimatedOpacity(

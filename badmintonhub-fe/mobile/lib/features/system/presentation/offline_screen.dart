@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/ui/ui.dart';
+import '../../matches/presentation/widgets/score_shortcut_action.dart' show openScoreShortcut;
 import '../data/offline_mock.dart';
 import 'widgets/offline_widgets.dart';
 import 'package:badminton_hub/l10n/l10n.dart';
@@ -82,7 +83,8 @@ class _OfflineScreenState extends ConsumerState<OfflineScreen> {
           iconColor: AppColors.lime600,
           expand: true,
           trailing: RallyChip(label: context.l10n.offlineAutoSave, tone: ChipTone.limeSoft),
-          onPressed: () => context.push('/matches/tonight-1/live'),
+          // Signed in: my live / next match (never the sample `tonight-1`); signed out: the preview match.
+          onPressed: () => openScoreShortcut(context, ref),
         ),
       ]),
       _otherErrors(context),
