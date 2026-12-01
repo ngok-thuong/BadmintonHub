@@ -102,13 +102,13 @@ class _InviteCodeFieldState extends State<InviteCodeField> {
     }
     return Semantics(
       label: context.l10n.inviteCodeFieldLabel,
-      value: v,
-      textField: true,
       child: Stack(children: [
-        Row(children: cells),
+        // The cells only draw the characters; screen readers (and Flutter web a11y) use the text field below.
+        ExcludeSemantics(child: Row(children: cells)),
         Positioned.fill(
           child: Opacity(
             opacity: 0,
+            alwaysIncludeSemantics: true,
             child: TextField(
               controller: widget.controller,
               focusNode: widget.focusNode,
