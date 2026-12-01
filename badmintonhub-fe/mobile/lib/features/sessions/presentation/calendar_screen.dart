@@ -44,6 +44,17 @@ DateTime _monthEnd(DateTime d) => DateTime(d.year, d.month + 1, 0);
 DateTime _min(DateTime a, DateTime b) => a.isBefore(b) ? a : b;
 DateTime _max(DateTime a, DateTime b) => a.isAfter(b) ? a : b;
 
+/// Month shown in the "Tuần N · Tháng M/YYYY" kicker (Q-4): today's month when today is in the week, otherwise the
+/// month of the week's Thursday (ISO rule, the month holding most of its days). Week 30/11–06/12 → 12/2026.
+@visibleForTesting
+DateTime weekMonthOf(DateTime weekStart, DateTime today) {
+  final t = DateTime(today.year, today.month, today.day);
+  final end = DateTime(weekStart.year, weekStart.month, weekStart.day + 6);
+  if (!t.isBefore(weekStart) && !t.isAfter(end)) return DateTime(t.year, t.month);
+  final thursday = DateTime(weekStart.year, weekStart.month, weekStart.day + 3);
+  return DateTime(thursday.year, thursday.month);
+}
+
 /// ISO-8601 week number.
 int _isoWeek(DateTime d) {
   final thursday = DateTime(d.year, d.month, d.day + (4 - d.weekday));
@@ -158,6 +169,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
     final async = ref.watch(calendarProvider(_range));
     _data = async.value ?? (async.isLoading ? _data : const {});
     final weekAll = [for (var i = 0; i < 7; i++) ..._on(_weekStart.add(Duration(days: i)))];
+    final kickerMonth = weekMonthOf(_weekStart, _today);
     int count(_Filter f) => weekAll.where((s) => _match(f, s)).length;
 
     final Widget? status = async.hasError && !async.isLoading
@@ -171,7 +183,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
 
     return RallyPage(
       appBar: RallyAppBar(
-        kicker: l.calendarKicker('${_isoWeek(_weekStart)}', '${_weekStart.month}/${_weekStart.year}'),
+        kicker: l.calendarKicker('${_isoWeek(_weekStart)}', '${kickerMonth.month}/${kickerMonth.year}'),
         title: l.calendarTitle,
         actions: [
           RallyIconButton(icon: Symbols.search_rounded, tooltip: l.commonSearch, onPressed: () => context.push('/search')),

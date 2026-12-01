@@ -10,6 +10,7 @@ import '../../../core/mock/providers.dart';
 import '../../../core/ui/ui.dart';
 import '../../../l10n/l10n.dart';
 import '../../explore/data/venue_api.dart';
+import '../../wallet/data/fund_providers.dart' show fundOverviewProvider;
 import '../data/api_error.dart';
 import '../data/session_api.dart' show signedInProvider;
 import '../data/session_models.dart';
@@ -100,6 +101,9 @@ class _SessionCreateScreenState extends ConsumerState<SessionCreateScreen> {
   }
 
   bool get _live => ref.read(managedClubsProvider).value != null;
+
+  /// Q-5: the club's available fund (GET /clubs/{id}/fund, same source as the Home card); null while loading / on error.
+  int? _liveAvailable(String clubId) => ref.watch(fundOverviewProvider(clubId)).value?.available;
   List<_Host> _hostList() {
     final clubs = ref.read(managedClubsProvider).value;
     if (clubs == null) return _hosts;
@@ -516,7 +520,10 @@ class _SessionCreateScreenState extends ConsumerState<SessionCreateScreen> {
                   const Icon(Symbols.account_balance_wallet_rounded, size: 18, color: AppColors.lime400),
                   const SizedBox(width: 6),
                   Expanded(child: Text(_l.sessionCreateAvailableFund, style: AppText.small.copyWith(color: Colors.white70))),
-                  Text(host.id != null ? '—' : fmtMoney(host.fund), style: AppText.num(17, color: Colors.white)),
+                  Text(switch (host.id) {
+                    null => fmtMoney(host.fund),
+                    final id => _liveAvailable(id) == null ? '—' : fmtMoney(_liveAvailable(id)!),
+                  }, style: AppText.num(17, color: Colors.white)),
                 ]),
               ),
             ]),
@@ -746,8 +753,10 @@ class _SessionCreateScreenState extends ConsumerState<SessionCreateScreen> {
           const SizedBox(height: 8),
           RallyRange(value: _subsidy.toDouble(), min: 0, max: 300000, step: 10000, onChanged: (v) => setState(() => _subsidy = v.round())),
           const SizedBox(height: 4),
-          // TODO(api): fund hold / available balance is Sprint 4 (wallet).
-          if (host.id == null) Text(_l.sessionCreateFundHold(fmtMoney(host.fund)), style: AppText.small.copyWith(fontSize: 11, height: 1.5)),
+          if (host.id == null)
+            Text(_l.sessionCreateFundHold(fmtMoney(host.fund)), style: AppText.small.copyWith(fontSize: 11, height: 1.5))
+          else if (_liveAvailable(host.id!) case final available?)
+            Text(_l.sessionCreateFundHold(fmtMoney(available)), style: AppText.small.copyWith(fontSize: 11, height: 1.5)),
           const SizedBox(height: 16),
           // .card-dark !p-4 !rounded-[18px] — court-line motif + glows, clipped to 18px.
           Container(

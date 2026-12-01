@@ -251,7 +251,7 @@ class ClubDetail {
   final DateTime? createdAt;
   final List<String> joinQuestions;
 
-  /// TODO(api): fund balance arrives with F08 (Sprint 4); mock value only.
+  /// Preview (CANON) value only; signed in, screens read GET /clubs/{id}/fund (`fundOverviewProvider`).
   final int? fund;
 
   bool can(String permission) => permissions.contains(permission);

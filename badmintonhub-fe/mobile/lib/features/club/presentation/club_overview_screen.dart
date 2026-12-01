@@ -15,6 +15,7 @@ import '../../../l10n/l10n.dart';
 import '../../matches/data/match_api.dart' show leaderboardProvider;
 import '../../matches/data/match_models.dart' show LeaderboardPeriodCode;
 import '../../sessions/data/session_models.dart' show SessionDto;
+import '../../wallet/data/fund_providers.dart' show fundOverviewProvider;
 import '../data/club_models.dart';
 import '../data/club_providers.dart';
 import 'widgets/club_async.dart';
@@ -70,12 +71,15 @@ class ClubOverviewScreen extends ConsumerWidget {
   }
 }
 
-class _Hero extends StatelessWidget {
+class _Hero extends ConsumerWidget {
   const _Hero({required this.club, required this.today});
   final ClubDetail club;
   final String today;
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    // Q-5: signed in → the fund balance from GET /clubs/{id}/fund (same source as the Home card); preview → CANON.
+    final live = ref.watch(clubLiveModeProvider) == true;
+    final fund = live ? (club.can('fund.view') ? ref.watch(fundOverviewProvider(club.id)).value?.balance : null) : club.fund;
     final place = [?club.venueName, club.venueAddress ?? areaName(club.areaCode)].whereType<String>().join(' · ');
     return RallyHeroCard(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -119,11 +123,10 @@ class _Hero extends StatelessWidget {
             Expanded(
               child: GestureDetector(
                 onTap: () => context.go('/clubs/${club.id}/fund'),
-                // TODO(api): fund balance arrives with F08 (Sprint 4).
                 child: ClubGlassStat(
                   icon: Symbols.account_balance_wallet_rounded,
                   label: context.l10n.clubOverviewClubFund,
-                  value: club.fund == null ? Text('—', style: AppText.num(20, color: AppColors.lime400)) : CountUpText(value: club.fund!, money: true, style: AppText.num(20, color: AppColors.lime400)),
+                  value: fund == null ? Text('—', style: AppText.num(20, color: AppColors.lime400)) : CountUpText(value: fund, money: true, style: AppText.num(20, color: AppColors.lime400)),
                 ),
               ),
             ),
