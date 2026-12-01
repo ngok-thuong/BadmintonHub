@@ -12,4 +12,5 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         return super().do_GET()
 
 
-http.server.ThreadingHTTPServer(("127.0.0.1", PORT), Handler).serve_forever()
+# E2E_BIND=0.0.0.0 lets phones on the LAN open the build (QA stack); default stays local.
+http.server.ThreadingHTTPServer((os.environ.get("E2E_BIND", "127.0.0.1"), PORT), Handler).serve_forever()

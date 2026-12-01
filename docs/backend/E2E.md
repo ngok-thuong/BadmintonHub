@@ -47,3 +47,9 @@ Bộ backend mất khoảng 2 phút (có 1 test chờ 31 giây cho cửa sổ re
 
 ## Walk-through MVP trên app (J0 → J1 → J4 → J5 → J10)
 Ngoài hai bộ test auth ở trên còn bộ script Playwright điều khiển bản web của app trên stack thật (DB `bh_mvp`, Redis db 3, API :8110, web :8192): `badmintonhub-fe/mobile/tool/e2e_mvp/`. Cách chạy, kết quả từng luồng, ảnh chụp và danh sách lỗi: [MVP_WALKTHROUGH.md](MVP_WALKTHROUGH.md).
+
+Biến môi trường của harness (cập nhật 01/12/2026, gộp bản vá của audit `docs/qa-2026-12-01/harness/`):
+- `E2E_DB`, `E2E_REDIS_DB`, `E2E_API_PORT`, `E2E_WEB_PORT`: chạy stack thứ hai cạnh stack walk-through (ví dụ stack QA `bh_qa` / 9 / 8130 / 8194).
+- `E2E_HOST`: host mà bản web được build để gọi (`build.sh`) và Playwright mở (`lib.mjs`). Khác `127.0.0.1` thì Chrome được bật cờ coi origin http đó là secure context (WebCrypto của `flutter_secure_storage`). `E2E_BIND=0.0.0.0` cho `spa_server.py` mở ra LAN.
+- `E2E_OUT`: thư mục gốc chứa ảnh (mặc định `badmintonhub-fe/mobile/e2e-artifacts/`). Khổ chụp 390×844.
+- Script: `j0` (vào CLB bằng mã `TDCLUB` ở onboarding bước 3), `j0s` (người mới **không có mã**: gợi ý `GET /clubs/suggestions` → `/discover/clubs/:id` → xin vào → Tìm CLB `GET /clubs/search`), `j1`, `j4`, `j5` (nhật ký hiện "Đã duyệt"), `j10`; `roles.mjs <user>` duyệt mọi màn CLB theo từng vai trò và trả mã 1 nếu có 403; `tour.mjs`, `create.mjs`.

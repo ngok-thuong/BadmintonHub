@@ -5,17 +5,23 @@ import { mkdirSync } from 'node:fs';
 const require = createRequire('/tmp/bh-pw/');
 const { chromium } = require('playwright-core');
 // Ports follow env.sh (E2E_WEB_PORT / E2E_API_PORT) so a second stack can run beside the walk-through's.
-export const WEB = `http://127.0.0.1:${process.env.E2E_WEB_PORT || 8192}`;
-export const API = `http://127.0.0.1:${process.env.E2E_API_PORT || 8110}/api/v1`;
+// E2E_HOST: the host the web build was built against (a LAN IP for a stack other devices open; see build.sh).
+// E2E_OUT: screenshot root (default badmintonhub-fe/mobile/e2e-artifacts/).
+const HOST = process.env.E2E_HOST || '127.0.0.1';
+export const WEB = `http://${HOST}:${process.env.E2E_WEB_PORT || 8192}`;
+export const API = `http://${HOST}:${process.env.E2E_API_PORT || 8110}/api/v1`;
 export const PASSWORD = 'SmashClub@2026';
 
 // `startN` continues the screenshot numbering when a journey needs a second person (a second browser).
 export async function launch(journey, startN = 0) {
-  const out = new URL('../../e2e-artifacts/' + journey + '/', import.meta.url).pathname;
+  const root = process.env.E2E_OUT ? process.env.E2E_OUT.replace(/\/?$/, '/') : new URL('../../e2e-artifacts/', import.meta.url).pathname;
+  const out = root + journey + '/';
   mkdirSync(out, { recursive: true });
   const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', headless: true,
-    args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox'] });
-  const ctx = await browser.newContext({ viewport: { width: 393, height: 852 }, deviceScaleFactor: 1, timezoneId: 'Asia/Ho_Chi_Minh' });
+    // WebCrypto (flutter_secure_storage web) needs a secure context: a LAN-IP http origin has to be whitelisted.
+    args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox', ...(HOST === '127.0.0.1' || HOST === 'localhost' ? [] : [`--unsafely-treat-insecure-origin-as-secure=${WEB}`])] });
+  // 390×844 (iPhone 12–14 logical size) like the QA audit of 01/12/2026.
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, timezoneId: 'Asia/Ho_Chi_Minh' });
   const page = await ctx.newPage();
   const log = { console: [], apiErrors: [], apiCalls: [] };
   page.on('console', (m) => { if (m.type() === 'error' || /overflowed|EXCEPTION CAUGHT/.test(m.text())) log.console.push(m.text().slice(0, 300)); });

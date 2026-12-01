@@ -74,7 +74,8 @@ try {
   await step2('→ audit detail of the approval (hash-chained record)', async () => {
     await h.click(/^Xem bản ghi$/, { settle: 3500 });
     await h.waitText(/^Nhật ký bảo mật$/); await h.shot('security-log');
-    const row = /#AUD-\d+ .*Lan Ngọc.*approved/;
+    // T-4 shows the Vietnamese status ("Đã duyệt"); older builds printed the raw `approved`.
+    const row = /#AUD-\d+.*Lan Ngọc.*(approved|Đã duyệt|duyệt chi)/;
     expect(await h.has(row), 'approval is not in the security log: ' + (await h.texts()).join(' | ').slice(0, 600));
     await h.click(row, { settle: 3500 }); await h.shot('audit-detail');
     const t = (await h.texts()).join(' | ');

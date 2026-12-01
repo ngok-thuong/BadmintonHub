@@ -8,4 +8,4 @@ export REDIS_URL=redis://localhost:6380/$E2E_REDIS_DB
 export JWT_SECRET=e2e-jwt-secret-0123456789abcdef0123456789abcdef OTP_PEPPER=e2e-pepper
 export LOGIN_METHODS=email,password,google,facebook EMAIL_MX_CHECK=false
 export EMAIL_OTP_PER_IP_HOUR=1000 EMAIL_OTP_PER_DEVICE_HOUR=1000 EMAIL_DAILY_QUOTA=100000 EMAIL_CAPTCHA_IP_DISTINCT=1000
-export CORS_ORIGINS=http://localhost:$E2E_WEB_PORT,http://127.0.0.1:$E2E_WEB_PORT
+export CORS_ORIGINS=http://localhost:$E2E_WEB_PORT,http://127.0.0.1:$E2E_WEB_PORT${E2E_HOST:+,http://$E2E_HOST:$E2E_WEB_PORT}

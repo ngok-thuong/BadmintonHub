@@ -34,8 +34,11 @@ try {
     await h.click(/^1\.200 Phong trào/); await h.shot('profile-filled');
     await h.click(/^Tiếp tục$/, { settle: 2500 }); await h.shot('after-profile');
   });
-  await step('onboarding club: open suggested club', async () => {
-    await h.tap(325, 571, 2500); await h.shot('club-from-onboarding');
+  // Step 3 by invite code (the 6-box field at the top of the hero card); j0s.mjs covers the no-code suggestion path.
+  await step('onboarding club: enter invite code', async () => {
+    await h.tap(58, 328, 900); await h.type('TDCLUB'); await h.page.waitForTimeout(2500); await h.shot('club-code-entered');
+    if (!(await h.has(/Tham gia ngay/))) await h.click(/^Xác nhận$/, { settle: 3000 });
+    await h.shot('club-from-onboarding');
   });
   await step('join club', async () => {
     await h.click(/Tham gia ngay/, { settle: 3000 }); await h.shot('after-join');
