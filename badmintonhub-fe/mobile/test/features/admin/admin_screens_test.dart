@@ -214,6 +214,7 @@ void main() {
     testWidgets('GET detail → diff + chain; verify → POST …/verify {to_seq}', (t) async {
       phone(t, height: 8000);
       final a = ScriptedAdapter((o) {
+        if (o.path == '/clubs/$clubId') return (200, clubJson()); // permissions (audit.view)
         if (o.path == '/clubs/$clubId/audit-logs/aud-12') {
           return (
             200,
@@ -249,7 +250,9 @@ void main() {
       phone(t, height: 8000);
       var fail = true;
       final a = ScriptedAdapter(
-        (o) => fail
+        (o) => o.path == '/clubs/$clubId'
+            ? (200, clubJson())
+            : fail
             ? err(404, 'AUDIT_NOT_FOUND', 'Không tìm thấy bản ghi kiểm toán.')
             : (200, {...auditJson(12), 'hash': null, 'prev_hash': null, 'previous': null, 'next': null}),
       );

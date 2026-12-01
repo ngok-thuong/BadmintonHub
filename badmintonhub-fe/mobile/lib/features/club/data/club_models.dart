@@ -565,3 +565,12 @@ ClubInviteData clubInviteFromJson(Map<String, dynamic> j, ClubDetail club, {requ
   maxUses: _i(j['max_uses']),
   club: club,
 );
+
+/// A club query refused on the client because the signed-in user lacks [permission] (F04 §2.2): no request is
+/// sent, so a role without access never sees a 403. Screens render it as a "no access" state, not an error.
+class ClubNoPermission implements Exception {
+  const ClubNoPermission(this.permission);
+  final String permission;
+  @override
+  String toString() => 'ClubNoPermission($permission)';
+}

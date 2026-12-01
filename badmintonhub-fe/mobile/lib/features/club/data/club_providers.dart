@@ -32,6 +32,20 @@ Future<bool> clubLive(Ref ref) {
 /// Errors are shown with a retry button; no automatic retry loop.
 Duration? noRetry(int _, Object _) => null;
 
+/// Throws [ClubNoPermission] unless the user holds [permission] in club [id] (`GET /clubs/{id}` → `me.permissions`).
+/// API mode only: call it after the `clubLive` check.
+Future<void> requireClubPermission(Ref ref, String id, String permission) async {
+  final club = await ref.watch(clubDetailProvider(id).future);
+  if (!club.can(permission)) throw ClubNoPermission(permission);
+}
+
+/// UI gate for tabs / buttons: does the user hold `key.$2` in club `key.$1`? Preview mode (signed out) → true, so
+/// the prototype stays complete; while the club is loading → false (the entry appears once it is known).
+final clubCanProvider = Provider.family<bool, (String clubId, String permission)>((ref, key) {
+  if (ref.watch(clubLiveModeProvider) == false) return true;
+  return ref.watch(clubDetailProvider(key.$1)).value?.can(key.$2) ?? false;
+});
+
 // ───────────────────────────────────────────────────────────── preview data
 
 abstract final class ClubPreview {
@@ -159,6 +173,8 @@ final clubMemberStatsProvider = FutureProvider.family<MemberStats, String>((ref,
 /// GET /clubs/{id}/join-requests?status=pending — empty for members without `members.approve`.
 final clubJoinRequestsProvider = FutureProvider.family<List<JoinRequestView>, String>((ref, id) async {
   if (!await clubLive(ref)) return ClubPreview.joinRequests;
+  final club = await ref.watch(clubDetailProvider(id).future);
+  if (!club.can('members.approve')) return const [];
   try {
     return [for (final j in await ref.watch(clubRepositoryProvider).joinRequests(id)) JoinRequestView.fromJson(j)];
   } on ApiException catch (e) {
@@ -235,6 +251,7 @@ final clubInviteProvider = FutureProvider.family<ClubInviteData, String>((ref, i
   if (!await clubLive(ref)) return ClubPreview.invite(id);
   final repo = ref.watch(clubRepositoryProvider);
   final club = await ref.watch(clubDetailProvider(id).future);
+  if (!club.can('members.invite')) throw const ClubNoPermission('members.invite');
   return clubInviteFromJson(await repo.clubInvite(id), club, pendingWho: '');
 }, retry: noRetry);
 

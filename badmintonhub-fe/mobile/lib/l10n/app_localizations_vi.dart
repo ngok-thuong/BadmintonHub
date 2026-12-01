@@ -1862,6 +1862,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get membersSecurityLog => 'Nhật ký bảo mật';
 
   @override
+  String get membersNoteBodyNoLog =>
+      '. Người đang nợ quỹ không được giao vai trò quản trị. Mọi thay đổi quyền đều cần xác thực lại và được ghi vào nhật ký bảo mật';
+
+  @override
   String get membersInviteTooltip => 'Mời thành viên';
 
   @override
@@ -7667,6 +7671,12 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get clubLoadErrorMessage => 'Đã có lỗi xảy ra. Kiểm tra kết nối rồi thử lại.';
+
+  @override
+  String get clubNoAccessTitle => 'Bạn chưa có quyền xem mục này';
+
+  @override
+  String get clubNoAccessMessage => 'Mục này dành cho vai trò được giao trong CLB. Nếu cần, hãy nhờ Chủ nhiệm cấp quyền.';
 
   @override
   String get clubsNoClubsTitle => 'Bạn chưa tham gia CLB nào';

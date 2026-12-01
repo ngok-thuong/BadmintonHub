@@ -2,7 +2,7 @@
 // the access provider yields null and the screen falls back to AdminMock, the log yields AdminMock.log.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../club/data/club_providers.dart' show clubLive, clubMembersProvider, noRetry;
+import '../../club/data/club_providers.dart' show clubLive, clubMembersProvider, noRetry, requireClubPermission;
 import 'admin_api.dart';
 import 'admin_mock.dart';
 import 'admin_models.dart';
@@ -13,6 +13,7 @@ typedef MemberRef = (String clubId, String memberId);
 final memberAccessProvider = FutureProvider.family<AccessView?, MemberRef>((ref, key) async {
   if (!await clubLive(ref)) return null;
   final (clubId, memberId) = key;
+  await requireClubPermission(ref, clubId, 'roles.assign');
   final j = await ref.watch(adminRepositoryProvider).access(clubId, memberId);
   final dir = ref.read(clubMembersProvider(clubId)).value?.items.where((m) => m.memberId == memberId).firstOrNull;
   return AccessView.fromJson(j, rating: dir?.player.elo, isMe: dir?.player.isMe ?? false);
@@ -26,6 +27,7 @@ class AuditLogNotifier extends AsyncNotifier<AuditLogState> {
   @override
   Future<AuditLogState> build() async {
     if (!await clubLive(ref)) return const AuditLogState(mockDays: AdminMock.log);
+    await requireClubPermission(ref, clubId, 'audit.view');
     final (items, next) = await ref.watch(adminRepositoryProvider).auditLogs(clubId);
     return AuditLogState(entries: items, nextCursor: next);
   }
@@ -49,6 +51,7 @@ final auditLogStateProvider = AsyncNotifierProvider.family<AuditLogNotifier, Aud
 /// GET …/audit-logs/{aid}. null = preview (the screen shows CANON #AUD-88219).
 final auditDetailProvider = FutureProvider.family<AuditDetail?, (String clubId, String auditId)>((ref, key) async {
   if (!await clubLive(ref)) return null;
+  await requireClubPermission(ref, key.$1, 'audit.view');
   return ref.watch(adminRepositoryProvider).auditDetail(key.$1, key.$2);
 }, retry: noRetry);
 

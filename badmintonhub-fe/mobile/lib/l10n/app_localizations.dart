@@ -3403,6 +3403,12 @@ abstract class AppLocalizations {
   /// **'Nhật ký bảo mật'**
   String get membersSecurityLog;
 
+  /// No description provided for @membersNoteBodyNoLog.
+  ///
+  /// In vi, this message translates to:
+  /// **'. Người đang nợ quỹ không được giao vai trò quản trị. Mọi thay đổi quyền đều cần xác thực lại và được ghi vào nhật ký bảo mật'**
+  String get membersNoteBodyNoLog;
+
   /// No description provided for @membersInviteTooltip.
   ///
   /// In vi, this message translates to:
@@ -13494,6 +13500,18 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Đã có lỗi xảy ra. Kiểm tra kết nối rồi thử lại.'**
   String get clubLoadErrorMessage;
+
+  /// No description provided for @clubNoAccessTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn chưa có quyền xem mục này'**
+  String get clubNoAccessTitle;
+
+  /// No description provided for @clubNoAccessMessage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mục này dành cho vai trò được giao trong CLB. Nếu cần, hãy nhờ Chủ nhiệm cấp quyền.'**
+  String get clubNoAccessMessage;
 
   /// No description provided for @clubsNoClubsTitle.
   ///

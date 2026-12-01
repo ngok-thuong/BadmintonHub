@@ -75,6 +75,7 @@ void main() {
   testWidgets('audit detail of a fund approval: Vietnamese action, entity and statuses (T-4)', (t) async {
     phone(t, height: 8000);
     final a = ScriptedAdapter((o) {
+      if (o.path == '/clubs/$clubId') return (200, clubJson()); // permissions (audit.view)
       if (o.path == '/clubs/$clubId/audit-logs/aud-7') {
         return (
           200,

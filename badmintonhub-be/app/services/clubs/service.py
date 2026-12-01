@@ -410,6 +410,7 @@ class ClubService:
                     is_primary=m.is_primary,
                     joined_at=m.joined_at,
                     can_invite="members.invite" in perms,
+                    can_create_session="session.create" in perms,
                     pending_join_requests=pending.get(c.id),
                     member_limit_exceeded=member_limit(c, counts[c.id]).exceeded,
                 )

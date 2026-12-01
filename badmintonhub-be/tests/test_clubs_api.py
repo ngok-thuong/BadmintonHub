@@ -109,9 +109,12 @@ async def test_my_clubs_groups_and_primary(client, sms, sessionmaker):
     managed = (await client.get(f"{API}/me/clubs?group=managed", headers=b["h"])).json()
     assert [i["club_id"] for i in managed["items"]] == [c1["id"]]
     assert managed["items"][0]["can_invite"] is True
+    assert managed["items"][0]["can_create_session"] is True  # BCM holds session.create
     assert managed["items"][0]["pending_join_requests"] is None  # BCM lacks members.approve
     chair = (await client.get(f"{API}/me/clubs", headers=a["h"])).json()
     assert all(i["pending_join_requests"] == 0 for i in chair["items"])
+    joined = next(i for i in mine["items"] if i["club_id"] == c2["id"])
+    assert joined["can_create_session"] is False and joined["can_invite"] is False
     # UC-03-10
     r = await client.put(f"{API}/me/primary-club", headers=b["h"], json={"club_id": c2["id"]})
     assert r.status_code == 200 and r.json()["primary_club_id"] == c2["id"]

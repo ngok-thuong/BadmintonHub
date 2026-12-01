@@ -59,7 +59,8 @@ class ClubOverviewScreen extends ConsumerWidget {
         showBack: true,
         onBack: () => context.canPop() ? context.pop() : context.go('/clubs'),
         actions: [
-          RallyIconButton(icon: Symbols.ios_share_rounded, tooltip: context.l10n.commonShare, onPressed: () => context.push('/clubs/$id/invite')),
+          if (ref.watch(clubCanProvider((id, 'members.invite'))))
+            RallyIconButton(icon: Symbols.ios_share_rounded, tooltip: context.l10n.commonShare, onPressed: () => context.push('/clubs/$id/invite')),
           const NotificationBell(),
         ],
       ),

@@ -8,7 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/ui/ui.dart';
 import '../../../l10n/l10n.dart';
-import '../../club/data/club_providers.dart' show clubDetailProvider;
+import '../../club/data/club_providers.dart' show clubCanProvider, clubDetailProvider;
 import '../data/fund_api.dart' show newFundKey;
 import '../data/fund_models.dart';
 import '../data/fund_providers.dart';
@@ -134,7 +134,7 @@ class _LiveApprovalsState extends ConsumerState<LiveApprovals> {
         kicker: l.approvalsKicker(clubName),
         title: l.approvalsTitle,
         showBack: true,
-        actions: [RallyIconButton(icon: Symbols.history_edu_rounded, tooltip: l.approvalsViewRecord, onPressed: () => context.push('/clubs/$_clubId/audit'))],
+        actions: [if (ref.watch(clubCanProvider((_clubId, 'audit.view')))) RallyIconButton(icon: Symbols.history_edu_rounded, tooltip: l.approvalsViewRecord, onPressed: () => context.push('/clubs/$_clubId/audit'))],
       ),
       children: [for (var i = 0; i < sections.length; i++) Reveal(index: i, child: sections[i])],
     );

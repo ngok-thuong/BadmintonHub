@@ -8,7 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/ui/ui.dart';
 import '../../../l10n/l10n.dart';
 import '../../club/data/club_models.dart' show MyClub, scheduleText;
-import '../../club/data/club_providers.dart' show clubLiveModeProvider, myClubListProvider;
+import '../../club/data/club_providers.dart' show clubCanProvider, clubLiveModeProvider, myClubListProvider;
 import '../../club/presentation/widgets/club_async.dart';
 import '../data/player_models.dart';
 import '../data/profile_mock.dart';
@@ -431,6 +431,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               ]),
               onTap: () => context.go('/clubs/${club.id}/members'),
             ),
+            if (ref.watch(clubCanProvider((club.id, 'audit.view'))))
             SettingRow(
               icon: Symbols.shield_lock_rounded,
               bg: AppColors.ink100,

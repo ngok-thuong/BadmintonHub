@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/ui/ui.dart';
+import '../../club/data/club_models.dart' show ClubNoPermission;
 import '../../club/data/club_providers.dart';
 import '../../club/presentation/widgets/club_async.dart';
 import '../../club/presentation/widgets/club_controls.dart';
@@ -61,6 +62,9 @@ class _SecurityLogScreenState extends ConsumerState<SecurityLogScreen> {
   Widget build(BuildContext context) {
     final async = ref.watch(auditLogStateProvider(widget.id));
     final log = async.value;
+    // Roles without `audit.view` get a "no access" state; the export bar needs `audit.export` (F04 §2.2).
+    final noAccess = async.error is ClubNoPermission;
+    final canExport = ref.watch(clubCanProvider((widget.id, 'audit.export')));
     final live = log?.live ?? false;
     final days = log == null ? const <AuditDay>[] : (log.mockDays ?? auditDaysOf(context.l10n, log.entries));
     final all = days.expand((d) => d.events).toList();
@@ -172,7 +176,7 @@ class _SecurityLogScreenState extends ConsumerState<SecurityLogScreen> {
         onBack: () => context.canPop() ? context.pop() : context.go('/clubs/${widget.id}'),
         actions: [RallyIconButton(icon: Symbols.search_rounded, tooltip: context.l10n.securityLogSearch, onPressed: () => context.push('/search'))],
       ),
-      bottomNavigationBar: ActionBar(
+      bottomNavigationBar: noAccess || !canExport ? null : ActionBar(
         children: [
           Tooltip(
             message: context.l10n.securityLogAdvancedFilter,

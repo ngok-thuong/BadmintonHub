@@ -1325,6 +1325,7 @@
   "membersNoteOneChairman": "1 Chủ nhiệm",
   "membersNoteBody": ". Người đang nợ quỹ không được giao vai trò quản trị. Mọi thay đổi quyền đều cần xác thực lại và được ghi vào ",
   "membersSecurityLog": "Nhật ký bảo mật",
+  "membersNoteBodyNoLog": ". Người đang nợ quỹ không được giao vai trò quản trị. Mọi thay đổi quyền đều cần xác thực lại và được ghi vào nhật ký bảo mật",
   "membersInviteTooltip": "Mời thành viên",
   "membersInviteLinkCopied": "Đã sao chép link mời vào {name}",
   "@membersInviteLinkCopied": {
@@ -6015,6 +6016,8 @@
   "clubLoading": "Đang tải dữ liệu CLB",
   "clubLoadErrorTitle": "Không tải được dữ liệu",
   "clubLoadErrorMessage": "Đã có lỗi xảy ra. Kiểm tra kết nối rồi thử lại.",
+  "clubNoAccessTitle": "Bạn chưa có quyền xem mục này",
+  "clubNoAccessMessage": "Mục này dành cho vai trò được giao trong CLB. Nếu cần, hãy nhờ Chủ nhiệm cấp quyền.",
   "clubsNoClubsTitle": "Bạn chưa tham gia CLB nào",
   "clubsNoClubsMessage": "Tạo CLB của riêng bạn hoặc nhập mã mời 6 ký tự từ bạn bè để bắt đầu.",
   "clubsEnterCode": "Nhập mã mời",

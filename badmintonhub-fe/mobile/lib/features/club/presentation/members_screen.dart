@@ -206,6 +206,11 @@ class _MembersScreenState extends ConsumerState<MembersScreen> {
     final stats = ref.watch(clubMemberStatsProvider(widget.id)).value;
     final reqs = (ref.watch(clubJoinRequestsProvider(widget.id)).value ?? const <JoinRequestView>[]).where((r) => !_gone.contains(r.id)).toList();
     final canAccess = club?.can('roles.assign') ?? false;
+    // Tabs / buttons follow the caller's permissions (F04 §2.2) so no role opens something that answers 403.
+    final canApprove = ref.watch(clubCanProvider((widget.id, 'members.approve')));
+    final canInvite = ref.watch(clubCanProvider((widget.id, 'members.invite')));
+    final canAudit = ref.watch(clubCanProvider((widget.id, 'audit.view')));
+    if (!canApprove && _f == _F.pending) _f = _F.all;
 
     final List<Widget> body;
     if (page == null) {
@@ -238,7 +243,7 @@ class _MembersScreenState extends ConsumerState<MembersScreen> {
       final plain = (total - counts.values.fold<int>(0, (a, b) => a + b)).clamp(0, 1 << 20);
       final limit = stats?.memberLimit ?? club?.memberLimit;
       body = [
-        _summary(total, counts, plain, reqs.length),
+        _summary(total, counts, plain, reqs.length, canApprove: canApprove, canInvite: canInvite),
         if (limit != null && total > limit) _planBanner(total, limit),
         Column(
           children: [
@@ -256,7 +261,7 @@ class _MembersScreenState extends ConsumerState<MembersScreen> {
                 _F.all: context.l10n.commonAll,
                 _F.admin: context.l10n.membersFilterAdmin,
                 _F.debt: context.l10n.membersFilterDebt,
-                _F.pending: context.l10n.commonPendingApproval,
+                if (canApprove) _F.pending: context.l10n.commonPendingApproval,
               },
               value: _f,
               onChanged: (v) => setState(() => _f = v),
@@ -286,8 +291,8 @@ class _MembersScreenState extends ConsumerState<MembersScreen> {
                   text: context.l10n.membersNoteOneChairman,
                   style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
-                TextSpan(text: context.l10n.membersNoteBody),
-                WidgetSpan(
+                TextSpan(text: canAudit ? context.l10n.membersNoteBody : context.l10n.membersNoteBodyNoLog),
+                if (canAudit) WidgetSpan(
                   alignment: PlaceholderAlignment.baseline,
                   baseline: TextBaseline.alphabetic,
                   child: GestureDetector(
@@ -298,7 +303,7 @@ class _MembersScreenState extends ConsumerState<MembersScreen> {
                     ),
                   ),
                 ),
-                const TextSpan(text: '.'),
+                if (canAudit) const TextSpan(text: '.'),
               ],
             ),
           ),
@@ -316,7 +321,7 @@ class _MembersScreenState extends ConsumerState<MembersScreen> {
           kicker: name,
           title: context.l10n.commonMembers,
           actions: [
-            RallyIconButton(
+            if (canInvite) RallyIconButton(
               icon: Symbols.person_add_rounded,
               tooltip: context.l10n.membersInviteTooltip,
               onPressed: () => live
@@ -331,7 +336,7 @@ class _MembersScreenState extends ConsumerState<MembersScreen> {
     );
   }
 
-  Widget _summary(int total, Map<ClubRole, int> counts, int plain, int pending) {
+  Widget _summary(int total, Map<ClubRole, int> counts, int plain, int pending, {required bool canApprove, required bool canInvite}) {
     final segs = <(int, Color)>[
       (counts[ClubRole.chairman]!, AppColors.gold400),
       (counts[ClubRole.treasurer]!, AppColors.court600),
@@ -381,7 +386,7 @@ class _MembersScreenState extends ConsumerState<MembersScreen> {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  AnimatedSwitcher(
+                  if (canApprove) AnimatedSwitcher(
                     duration: AppMotion.base,
                     child: pending > 0
                         ? ClubChip(
@@ -392,8 +397,8 @@ class _MembersScreenState extends ConsumerState<MembersScreen> {
                           )
                         : ClubChip(key: const ValueKey('d'), label: context.l10n.membersNoneWaiting, icon: Symbols.done_all_rounded, tone: ChipTone.court),
                   ),
-                  const SizedBox(height: 6),
-                  _InkQrButton(onTap: () => context.push('/clubs/${widget.id}/invite')),
+                  if (canApprove && canInvite) const SizedBox(height: 6),
+                  if (canInvite) _InkQrButton(onTap: () => context.push('/clubs/${widget.id}/invite')),
                 ],
               ),
             ],
@@ -747,7 +752,7 @@ class _MembersScreenState extends ConsumerState<MembersScreen> {
               button: true,
               label: context.l10n.membersViewDebt(p.name),
               child: GestureDetector(
-                onTap: () => _openAccess(m, tab: 'finance'),
+                onTap: canAccess ? () => _openAccess(m, tab: 'finance') : null,
                 child:
                     Container(
                           decoration: BoxDecoration(borderRadius: BorderRadius.circular(99)),

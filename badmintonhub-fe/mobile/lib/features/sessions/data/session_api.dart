@@ -154,7 +154,11 @@ class SessionRepository {
   Future<List<ManagedClub>> managedClubs() => guardApi(() async {
     final r = await _dio.get<Object>('/me/clubs', queryParameters: {'group': 'managed'});
     final j = _map(r.data);
-    return [for (final c in _items(j['items'] ?? const [])) ManagedClub.fromJson(c)];
+    // Treasurers are "managed" too but cannot create sessions (F04 §2.2): keep only clubs with `session.create`.
+    return [
+      for (final c in _items(j['items'] ?? const []))
+        if (c['can_create_session'] != false) ManagedClub.fromJson(c),
+    ];
   });
 }
 

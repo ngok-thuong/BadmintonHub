@@ -229,6 +229,8 @@ class MyClubOut(BaseModel):
     is_primary: bool
     joined_at: datetime
     can_invite: bool
+    # The "Tạo buổi" host picker lists only clubs where this is true (F04 §2.2 `session.create`).
+    can_create_session: bool = False
     pending_join_requests: int | None = None
     member_limit_exceeded: bool = False
 

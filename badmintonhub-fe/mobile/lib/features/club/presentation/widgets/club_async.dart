@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/ui/ui.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../auth/data/auth_models.dart';
+import '../../data/club_models.dart' show ClubNoPermission;
 
 /// User-facing text for any failure (server `message` when we have one).
 String clubErrorText(BuildContext context, Object error) => error is ApiException ? error.message : context.l10n.clubLoadErrorMessage;
@@ -55,7 +56,9 @@ class ClubErrorView extends StatelessWidget {
   final Object error;
   final VoidCallback onRetry;
   @override
-  Widget build(BuildContext context) => RallyStateView(
+  Widget build(BuildContext context) => error is ClubNoPermission
+      ? const ClubNoAccessView()
+      : RallyStateView(
     icon: Symbols.cloud_off_rounded,
     tint: AppColors.coral100,
     iconColor: AppColors.coral600,
@@ -63,6 +66,17 @@ class ClubErrorView extends StatelessWidget {
     message: clubErrorText(context, error),
     primaryLabel: context.l10n.commonRetry,
     onPrimary: onRetry,
+  );
+}
+
+/// The user's role does not include the permission this screen needs (F04 §2.2). Nothing was requested; no retry.
+class ClubNoAccessView extends StatelessWidget {
+  const ClubNoAccessView({super.key});
+  @override
+  Widget build(BuildContext context) => RallyStateView(
+    icon: Symbols.lock_person_rounded,
+    title: context.l10n.clubNoAccessTitle,
+    message: context.l10n.clubNoAccessMessage,
   );
 }
 
