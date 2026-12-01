@@ -57,7 +57,7 @@ class SuggestedClub {
       monogram: r.monogram,
       name: r.name,
       members: r.members,
-      schedule: time == null ? days : '$days $time',
+      schedule: r.days.isEmpty ? '' : (time == null ? days : '$days $time'),
       color: r.palette.bg,
       open: r.mode == JoinMode.open,
     );

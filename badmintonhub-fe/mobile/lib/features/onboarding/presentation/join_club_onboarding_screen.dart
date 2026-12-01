@@ -378,7 +378,7 @@ class _ClubRow extends StatelessWidget {
                     children: [
                       Flexible(
                         child: Text(
-                          '${club.members} TV · ${club.schedule}',
+                          club.schedule.isEmpty ? '${club.members} TV' : '${club.members} TV · ${club.schedule}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: AppText.small.copyWith(fontSize: 11.5),

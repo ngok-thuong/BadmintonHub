@@ -4,6 +4,7 @@ import { launch, runner } from './lib.mjs';
 const h = await launch('J0s');
 const email = `e2e.j0s.${Date.now()}@example.com`;
 const { step, finish } = runner(h, 'J0s');
+let club = '';
 try {
   await h.open('/');
   await h.page.waitForTimeout(2500);
@@ -35,13 +36,15 @@ try {
     await h.click(/^1\.200 Phong trào/); await h.shot('profile-filled');
     await h.click(/^Tiếp tục$/, { settle: 2500 }); await h.shot('after-profile');
   });
-  let club = '';
   await step('onboarding club: suggestions from the API', async () => {
     await h.waitText(/^Xem$/, 15000); await h.shot('suggestions');
     if (!h.log.apiCalls.some((c) => /^200 GET \/clubs\/suggestions/.test(c))) throw new Error('no GET /clubs/suggestions 200');
     await h.click(/^Xem$/, { settle: 3000 });
-    if (!/#\/discover\/clubs\/[0-9a-f-]{36}$/.test(h.page.url())) throw new Error('not on /discover/clubs/:id: ' + h.page.url());
-    club = (await h.texts()).find((t) => /CLB|Club|Cầu Lông|Kèo|Smash/.test(t)) || '';
+    // context.push does not rewrite the URL: check the page and its public-card call instead.
+    await h.waitText(/^(Tham gia ngay|Gửi yêu cầu tham gia)$/, 15000);
+    if (!h.log.apiCalls.some((c) => /^200 GET \/clubs\/[0-9a-f-]{36}\/public$/.test(c))) throw new Error('no GET /clubs/{id}/public 200');
+    if (h.log.apiCalls.some((c) => /\/invites\//.test(c))) throw new Error('an invite endpoint was called without a code');
+    club = (await h.texts()).find((t) => /CLB|Club|Cầu Lông|Kèo|Smash/.test(t) && !/Lời mời|^TÌM CLB$/i.test(t)) || '';
     await h.shot('club-by-id');
   });
   await step('join without a code', async () => {
@@ -57,7 +60,7 @@ try {
   await step('Tìm CLB lists real clubs', async () => {
     await h.go('/discover/clubs'); await h.page.waitForTimeout(2500);
     if (await h.hasAny(/sắp ra mắt/)) throw new Error('discover still says "sắp ra mắt"');
-    await h.waitText(/\d+ CLB/); await h.shot('discover');
+    await h.waitText(/Độ khớp \d+%/); await h.shot('discover');
     if (!h.log.apiCalls.some((c) => /^200 GET \/clubs\/search/.test(c))) throw new Error('no GET /clubs/search 200');
   });
 } catch (e) { /* recorded */ }
