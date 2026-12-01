@@ -385,3 +385,34 @@ class MemberStatsOut(BaseModel):
 class RemoveMemberIn(BaseModel):
     reason: str = Field(min_length=1, max_length=200)
     ban: bool = False
+
+
+# ---------------------------------------------------------------- discovery (UC-03-03, UC-01-05)
+DiscoverSlot = Literal["early", "noon", "evening", "weekend"]
+MatchReason = Literal["elo", "slot", "near", "area"]
+
+
+class ClubDiscoverItem(BaseModel):
+    """One card of "Tìm CLB" / the onboarding suggestions. Public fields only (BR-03-08)."""
+
+    id: uuid.UUID
+    name: str
+    slug: str
+    monogram: str
+    color: str | None
+    area_code: str | None
+    member_count: int
+    avg_elo: int | None
+    join_mode: JoinMode
+    schedules: list[ScheduleOut]
+    home_venue: VenueBrief | None
+    elo_min: int | None
+    elo_max: int | None
+    distance_m: int | None = Field(None, description="Từ `near` tới sân nhà; null nếu thiếu `near`")
+    match_score: int = Field(description="BR-03-06, 0–100")
+    match_reasons: list[MatchReason] = Field(default_factory=list)
+    is_member: bool = False
+
+
+class ClubSuggestionsOut(BaseModel):
+    items: list[ClubDiscoverItem]

@@ -48,6 +48,52 @@ void main() {
     await teardownScreen(tester);
   });
 
+  testWidgets('join club, signed in: GET /clubs/suggestions rows open /discover/clubs/:id', (tester) async {
+    final a = ScriptedAdapter((o) {
+      if (o.path == '/clubs/suggestions') {
+        return (
+          200,
+          {
+            'items': [
+              {
+                'id': 'c-td',
+                'name': 'Badminton Thủ Đức Club',
+                'slug': 'thu-duc',
+                'monogram': 'TĐ',
+                'color': null,
+                'area_code': 'hcm_thu_duc',
+                'member_count': 42,
+                'avg_elo': 1430,
+                'join_mode': 'open',
+                'schedules': [
+                  {'id': 's1', 'weekday': 6, 'start_time': '19:30:00', 'end_time': '21:30:00', 'venue_id': null},
+                ],
+                'home_venue': null,
+                'elo_min': null,
+                'elo_max': null,
+                'distance_m': null,
+                'match_score': 92,
+                'match_reasons': ['elo'],
+                'is_member': false,
+              },
+            ],
+          },
+        );
+      }
+      return (404, null);
+    });
+    await pumpHost(tester, hostScreen(const JoinClubOnboardingScreen(), apiOverrides(a)));
+    await settle(tester);
+    expect(a.calls.where((o) => o.path == '/clubs/suggestions' && o.queryParameters['context'] == 'onboarding'), isNotEmpty);
+    expect(find.text('Badminton Thủ Đức Club'), findsOneWidget);
+    expect(find.text('42 TV · T7 19:30'), findsOneWidget);
+    expect(find.byKey(const Key('join_club_discover')), findsNothing);
+    await tester.tap(find.text('Xem'));
+    await settle(tester);
+    expect(find.text('ROUTE /discover/clubs/c-td'), findsOneWidget);
+    await teardownScreen(tester);
+  });
+
   testWidgets('join club, signed out: the prototype suggestions stay', (tester) async {
     final a = ScriptedAdapter((o) => (404, null));
     await pumpHost(tester, hostScreen(const JoinClubOnboardingScreen(), apiOverrides(a, signedIn: false)));

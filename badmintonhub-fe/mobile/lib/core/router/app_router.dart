@@ -209,6 +209,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(parentNavigatorKey: rootNavigatorKey, path: '/discover/clubs', builder: (c, s) => const ClubDiscoverScreen()),
       GoRoute(
         parentNavigatorKey: rootNavigatorKey,
+        path: '/discover/clubs/:id',
+        builder: (c, s) => ClubJoinScreen.byId(clubId: s.pathParameters['id']!),
+      ),
+      GoRoute(
+        parentNavigatorKey: rootNavigatorKey,
         path: '/c/:code',
         builder: (c, s) => ClubJoinScreen(code: s.pathParameters['code']!),
       ),

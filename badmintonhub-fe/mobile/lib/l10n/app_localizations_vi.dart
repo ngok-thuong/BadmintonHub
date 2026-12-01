@@ -841,6 +841,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get clubDiscoverRequestSent => 'Đã gửi yêu cầu';
 
   @override
+  String get clubDiscoverAlreadyMember => 'Đã là thành viên';
+
+  @override
   String clubDiscoverMembersShort(int count) {
     return '$count TV';
   }
@@ -1192,6 +1195,12 @@ class AppLocalizationsVi extends AppLocalizations {
   String clubJoinViaSearch(String since) {
     return '$since · qua tìm kiếm';
   }
+
+  @override
+  String get clubJoinUnlistedTitle => 'CLB không còn hiện trong tìm kiếm';
+
+  @override
+  String get clubJoinUnlistedBody => 'CLB đã tắt hiển thị hoặc chuyển sang chế độ Chỉ mời. Hãy xin mã hoặc QR từ Chủ nhiệm.';
 
   @override
   String clubJoinViaCode(String date, String code) {

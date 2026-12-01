@@ -17,12 +17,16 @@ from app.core.deps import (
 )
 from app.core.errors import AppError
 from app.core.idempotency import Idempotency
+from app.core.pagination import Page, PageParams, page_params
 from app.schemas.club import (
     ClubCreate,
     ClubCreatedOut,
+    ClubDiscoverItem,
     ClubOut,
     ClubPatch,
     ClubPublicOut,
+    ClubSuggestionsOut,
+    DiscoverSlot,
     InvitationAcceptOut,
     InvitationIn,
     InvitationOut,
@@ -36,9 +40,11 @@ from app.schemas.club import (
     RejectIn,
     SchedulesPut,
 )
+from app.services.clubs.discovery import ClubDiscoveryService
 from app.services.clubs.join import JoinService
 from app.services.clubs.service import ClubService
 from app.services.rbac.audit import AuditActor
+from app.services.venues.service import parse_near
 
 router = APIRouter(tags=["clubs"])
 _optional_bearer = HTTPBearer(auto_error=False)
@@ -104,6 +110,53 @@ async def create_club(
         return idem.replay
     res = await ClubService(db).create(auth.user.id, body, actor_of(request, auth))
     await idem.store(201, res.model_dump(mode="json"))
+    await db.commit()
+    return res
+
+
+# Declared before /clubs/{club_id} so "search" / "suggestions" are not parsed as a club id.
+@router.get("/clubs/search", response_model=Page[ClubDiscoverItem])
+async def search_clubs(
+    auth: Onboarded,
+    db: DbSession,
+    page: Annotated[PageParams, Depends(page_params)],
+    q: Annotated[str | None, Query(max_length=60, description="Tên CLB, bỏ dấu")] = None,
+    near: Annotated[str | None, Query(max_length=64, description="lat,lng")] = None,
+    near_only: Annotated[
+        bool, Query(description="Chip 'Gần tôi': chỉ CLB có sân nhà ≤ 6 km (cần near)")
+    ] = False,
+    elo: Annotated[
+        int | None, Query(ge=0, le=4000, description="Chip 'Cùng trình độ': Elo TB CLB trong ±150")
+    ] = None,
+    slot: Annotated[DiscoverSlot | None, Query(description="early|noon|evening|weekend")] = None,
+    mode: Annotated[Literal["open", "approval"] | None, Query()] = None,
+) -> Page[ClubDiscoverItem]:
+    """UC-03-03: listed, non invite-only clubs ranked by BR-03-06 match score."""
+    res = await ClubDiscoveryService(db).search(
+        auth.user.id,
+        page,
+        q=q,
+        near=parse_near(near) if near else None,
+        near_only=near_only,
+        elo=elo,
+        slot=slot,
+        mode=mode,
+    )
+    await db.commit()  # lazily-created current season on fresh databases
+    return res
+
+
+@router.get("/clubs/suggestions", response_model=ClubSuggestionsOut)
+async def club_suggestions(
+    auth: Onboarded,
+    db: DbSession,
+    context: Annotated[Literal["onboarding", "home"], Query()] = "onboarding",
+    near: Annotated[str | None, Query(max_length=64, description="lat,lng")] = None,
+) -> ClubSuggestionsOut:
+    """UC-01-05: up to 5 clubs I am not a member of, best match first (BR-03-06)."""
+    res = await ClubDiscoveryService(db).suggestions(
+        auth.user.id, near=parse_near(near) if near else None
+    )
     await db.commit()
     return res
 

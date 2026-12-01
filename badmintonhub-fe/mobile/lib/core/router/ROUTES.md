@@ -30,6 +30,7 @@
 | `/clubs/:id/fund` | `WalletScreen` | `lib/features/wallet/presentation/wallet_screen.dart` | `prototype/pages/wallet/wallet.html` |
 | `/new/club` | `ClubCreateScreen` | `lib/features/club/presentation/club_create_screen.dart` | `prototype/pages/club/club-create.html` |
 | `/discover/clubs` | `ClubDiscoverScreen` | `lib/features/club/presentation/club_discover_screen.dart` | `prototype/pages/club/club-discover.html` |
+| `/discover/clubs/:id` | `ClubJoinScreen.byId` | `lib/features/club/presentation/club_join_screen.dart` | `prototype/pages/club/club-join.html` (vào từ Tìm CLB / gợi ý, không cần mã) |
 | `/c/:code` | `ClubJoinScreen` | `lib/features/club/presentation/club_join_screen.dart` | `prototype/pages/club/club-join.html` |
 | `/clubs/:id/invite` | `ClubInviteScreen` | `lib/features/club/presentation/club_invite_screen.dart` | `prototype/pages/club/club-invite.html` |
 | `/clubs/:id/posts/new` | `PostCreateScreen` | `lib/features/club/presentation/post_create_screen.dart` | `prototype/pages/club/post-create.html` |

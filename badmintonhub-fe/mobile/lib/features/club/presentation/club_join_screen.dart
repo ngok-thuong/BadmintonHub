@@ -23,8 +23,13 @@ import 'widgets/club_motion.dart';
 enum _View { preview, sent, member, expired }
 
 class ClubJoinScreen extends ConsumerStatefulWidget {
-  const ClubJoinScreen({super.key, required this.code});
+  const ClubJoinScreen({super.key, required this.code}) : clubId = null;
+
+  /// Reached from "Tìm CLB" / onboarding suggestions (no invite code): `/discover/clubs/:id`. Listed clubs only;
+  /// joining goes through POST /clubs/{id}/join-requests (open → joined, approval → request).
+  const ClubJoinScreen.byId({super.key, required String this.clubId}) : code = '';
   final String code;
+  final String? clubId;
   @override
   ConsumerState<ClubJoinScreen> createState() => _ClubJoinScreenState();
 }
@@ -51,6 +56,7 @@ class _ClubJoinScreenState extends ConsumerState<ClubJoinScreen> {
   String _idemKey = newIdempotencyKey();
 
   bool get _live => ref.read(clubLiveModeProvider) == true;
+  bool get _byId => widget.clubId != null;
 
   @override
   void dispose() {
@@ -86,9 +92,14 @@ class _ClubJoinScreenState extends ConsumerState<ClubJoinScreen> {
 
   void _toast(Object e) => showRallyToast(context, clubErrorText(context, e), icon: Symbols.error_rounded);
 
-  /// POST /invites/{code}/accept; maps the business errors onto the page states.
+  /// POST /invites/{code}/accept (or POST /clubs/{id}/join-requests without a code); maps the business errors onto
+  /// the page states.
   Future<JoinOutcome?> _accept({String? message, List<String> answers = const []}) async {
     try {
+      if (_byId) {
+        _clubId = widget.clubId;
+        return await ref.read(clubActionsProvider).requestJoin(widget.clubId!, message: message, answers: answers);
+      }
       final (outcome, clubId, requestId) = await ref
           .read(clubActionsProvider)
           .acceptInvite(_code, message: message, answers: answers, idempotencyKey: _idemKey);
@@ -107,6 +118,8 @@ class _ClubJoinScreenState extends ConsumerState<ClubJoinScreen> {
           _set(_View.sent);
         case 'INVITE_EXPIRED':
         case 'INVITE_NOT_FOUND':
+        case 'CLUB_INVITE_ONLY':
+        case 'CLUB_NOT_FOUND':
           _c = null;
           _codeExpired = e.code == 'INVITE_EXPIRED';
           _set(_View.expired);
@@ -192,11 +205,11 @@ class _ClubJoinScreenState extends ConsumerState<ClubJoinScreen> {
   @override
   Widget build(BuildContext context) {
     final live = ref.watch(clubLiveModeProvider) == true;
-    final async = ref.watch(invitePreviewProvider(_code));
+    final async = _byId ? ref.watch(clubJoinByIdProvider(widget.clubId!)) : ref.watch(invitePreviewProvider(_code));
     final data = async.value;
     if (data != null && !identical(data, _src)) _init(data, live);
     final appBar = RallyAppBar(
-      kicker: 'smashclub.app/c/$_code',
+      kicker: _byId ? context.l10n.clubDiscoverTitle : 'smashclub.app/c/$_code',
       title: context.l10n.clubJoinTitle,
       showBack: true,
       onBack: () => context.canPop() ? context.pop() : context.go('/clubs'),
@@ -208,7 +221,10 @@ class _ClubJoinScreenState extends ConsumerState<ClubJoinScreen> {
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
             if (async.hasError)
-              ClubErrorView(error: async.error!, onRetry: () => ref.invalidate(invitePreviewProvider(_code)))
+              ClubErrorView(
+                error: async.error!,
+                onRetry: () => _byId ? ref.invalidate(clubJoinByIdProvider(widget.clubId!)) : ref.invalidate(invitePreviewProvider(_code)),
+              )
             else
               const ClubSkeleton(cards: 1),
           ],
@@ -345,7 +361,7 @@ class _ClubJoinScreenState extends ConsumerState<ClubJoinScreen> {
                       ? ClubChip(label: context.l10n.clubDiscoverOpenJoinNow, icon: Symbols.lock_open_rounded, tone: ChipTone.lime)
                       : ClubChip(label: context.l10n.clubJoinNeedsApproval, icon: Symbols.how_to_reg_rounded, tone: ChipTone.glass),
                   if (c.since.isNotEmpty) ClubChip(label: context.l10n.clubJoinFounded(c.since), tone: ChipTone.glass),
-                  ClubChip(label: _code, icon: Symbols.key_rounded, tone: ChipTone.glass),
+                  if (!_byId) ClubChip(label: _code, icon: Symbols.key_rounded, tone: ChipTone.glass),
                 ],
               ),
               const SizedBox(height: 12),
@@ -726,8 +742,8 @@ class _ClubJoinScreenState extends ConsumerState<ClubJoinScreen> {
                 (
                   _Step.done,
                   context.l10n.clubJoinStepSend,
-                  viaSearch
-                      ? context.l10n.clubJoinViaSearch(_pendingSince!)
+                  viaSearch || _byId
+                      ? context.l10n.clubJoinViaSearch(viaSearch ? _pendingSince! : fmtDateFull(now ?? DateTime.now()))
                       : context.l10n.clubJoinViaCode(now == null ? '19/11/2026' : fmtDateFull(now), _code),
                 ),
                 (_Step.now, context.l10n.commonPendingApproval, context.l10n.clubJoinStepWaitDesc(c.ownerName)),
@@ -840,11 +856,17 @@ class _ClubJoinScreenState extends ConsumerState<ClubJoinScreen> {
               ),
             ),
             const SizedBox(height: 24),
-            Text(invalid ? context.l10n.clubJoinCodeNotFound : context.l10n.clubJoinCodeExpired, style: AppText.h1, textAlign: TextAlign.center),
+            Text(
+              _byId ? context.l10n.clubJoinUnlistedTitle : (invalid ? context.l10n.clubJoinCodeNotFound : context.l10n.clubJoinCodeExpired),
+              style: AppText.h1,
+              textAlign: TextAlign.center,
+            ),
             const SizedBox(height: 8),
             ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 310),
-              child: Text.rich(
+              child: _byId
+                  ? Text(context.l10n.clubJoinUnlistedBody, style: AppText.body.copyWith(fontSize: 13.5, color: AppColors.muted), textAlign: TextAlign.center)
+                  : Text.rich(
                 TextSpan(
                   style: AppText.body.copyWith(fontSize: 13.5, color: AppColors.muted),
                   children: [

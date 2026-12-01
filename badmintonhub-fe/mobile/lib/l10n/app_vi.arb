@@ -516,6 +516,7 @@
   "clubDiscoverCodeLength": "6 ký tự",
   "clubDiscoverOpenJoinNow": "Mở · vào ngay",
   "clubDiscoverRequestSent": "Đã gửi yêu cầu",
+  "clubDiscoverAlreadyMember": "Đã là thành viên",
   "clubDiscoverMembersShort": "{count} TV",
   "@clubDiscoverMembersShort": {
     "placeholders": {
@@ -740,6 +741,8 @@
   "clubJoinAwaitingApproval": "Đang chờ duyệt",
   "clubJoinStepSend": "Gửi yêu cầu",
   "clubJoinViaSearch": "{since} · qua tìm kiếm",
+  "clubJoinUnlistedTitle": "CLB không còn hiện trong tìm kiếm",
+  "clubJoinUnlistedBody": "CLB đã tắt hiển thị hoặc chuyển sang chế độ Chỉ mời. Hãy xin mã hoặc QR từ Chủ nhiệm.",
   "@clubJoinViaSearch": {
     "placeholders": {
       "since": {

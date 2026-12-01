@@ -258,7 +258,7 @@ class _JoinClubOnboardingScreenState extends ConsumerState<JoinClubOnboardingScr
                 club: clubs[i],
                 onTap: () {
                   _choice = 'suggestion';
-                  context.push('/c/${clubs[i].code}');
+                  context.push(clubs[i].route);
                 },
               ),
             ],
@@ -385,13 +385,14 @@ class _ClubRow extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 6),
-                      Container(
-                        height: 20,
-                        padding: const EdgeInsets.symmetric(horizontal: 6),
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(color: AppColors.lime100, borderRadius: BorderRadius.circular(AppRadius.pill)),
-                        child: Text(context.l10n.joinClubOnboardingOpenBadge, style: AppText.smallStrong.copyWith(fontSize: 10, color: AppColors.limeText)),
-                      ),
+                      if (club.open)
+                        Container(
+                          height: 20,
+                          padding: const EdgeInsets.symmetric(horizontal: 6),
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(color: AppColors.lime100, borderRadius: BorderRadius.circular(AppRadius.pill)),
+                          child: Text(context.l10n.joinClubOnboardingOpenBadge, style: AppText.smallStrong.copyWith(fontSize: 10, color: AppColors.limeText)),
+                        ),
                     ],
                   ),
                 ],

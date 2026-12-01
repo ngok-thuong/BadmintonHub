@@ -236,6 +236,33 @@ final invitePreviewProvider = FutureProvider.family<InvitePreviewResult, String>
   }
 }, retry: noRetry);
 
+/// "Tìm CLB" (UC-03-03, API mode): first 50 results of GET /clubs/search, best match first. Preview → empty (the
+/// screen shows the CANON prototype instead).
+final clubSearchProvider = FutureProvider.autoDispose.family<List<DiscoverResult>, ClubSearchQuery>((ref, f) async {
+  if (!await clubLive(ref)) return const [];
+  final (items, _) = await ref.watch(clubRepositoryProvider).searchClubs(f, limit: 50);
+  return items;
+}, retry: noRetry);
+
+/// Onboarding step 3 / UC-01-05: GET /clubs/suggestions (≤ 5 clubs I am not in). Preview → empty.
+final clubSuggestionsProvider = FutureProvider<List<DiscoverResult>>((ref) async {
+  if (!await clubLive(ref)) return const [];
+  return ref.watch(clubRepositoryProvider).clubSuggestions();
+}, retry: noRetry);
+
+/// Join page reached from search / suggestions (no invite code): GET /clubs/{id}/public. A club that went
+/// invite-only or unlisted answers 403 / 404 → "not available" state.
+final clubJoinByIdProvider = FutureProvider.family<InvitePreviewResult, String>((ref, clubId) async {
+  if (!await clubLive(ref)) return const InvitePreviewResult();
+  try {
+    final pub = await ref.watch(clubRepositoryProvider).clubPublic(clubId);
+    return InvitePreviewResult(info: joinInfoFromJson(const {}, pub));
+  } on ApiException catch (e) {
+    if (e.status == 404 || e.code == 'CLUB_INVITE_ONLY') return const InvitePreviewResult();
+    rethrow;
+  }
+}, retry: noRetry);
+
 /// Club overview "Buổi sắp tới" (API mode only): GET /clubs/{id}/sessions for the next 14 days → the first one that
 /// has not ended and is not cancelled; null when there is none.
 final clubNextSessionProvider = FutureProvider.family<SessionDto?, String>((ref, clubId) async {

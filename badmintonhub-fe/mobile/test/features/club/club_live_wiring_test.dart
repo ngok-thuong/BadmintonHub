@@ -1,7 +1,6 @@
 // Signed-in users never see prototype data in the club / billing screens: real API data where the backend has it,
 // an honest "sắp ra mắt" state where it does not (F09 feed, F12 Pro, club discovery). Signed out keeps the preview.
 import 'package:badminton_hub/features/billing/presentation/paywall_screen.dart';
-import 'package:badminton_hub/features/club/presentation/club_discover_screen.dart';
 import 'package:badminton_hub/features/club/presentation/club_join_screen.dart';
 import 'package:badminton_hub/features/club/presentation/club_overview_screen.dart';
 import 'package:badminton_hub/features/club/presentation/feed_screen.dart';
@@ -9,7 +8,6 @@ import 'package:badminton_hub/features/club/presentation/post_create_screen.dart
 import 'package:badminton_hub/features/club/presentation/post_detail_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:material_ui/material_ui.dart';
 
 import 'club_test_utils.dart';
 
@@ -122,17 +120,6 @@ void main() {
       expect(a.calls, isEmpty);
       await unmount(t);
     });
-  });
-
-  testWidgets('Tìm CLB signed in → invite-code entry + "sắp ra mắt", no CANON directory', (t) async {
-    phone(t);
-    final a = ScriptedAdapter((o) => err(404, 'NOT_FOUND', 'x'));
-    await t.pumpWidget(host(const ClubDiscoverScreen(), signedIn(a)));
-    await settle(t);
-    expect(find.text('Tìm CLB quanh bạn sắp ra mắt'), findsOneWidget);
-    expect(find.text('CLB Rạch Miễu Weekend'), findsNothing);
-    expect(find.byType(TextField), findsOneWidget); // only the 6-char code field
-    await unmount(t);
   });
 
   group('Tổng quan CLB (đã đăng nhập)', () {

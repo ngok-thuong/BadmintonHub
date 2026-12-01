@@ -1,14 +1,21 @@
 // Tìm CLB — mirrors prototype/pages/club/club-discover.html (tìm kiếm, bộ lọc, ô nhập mã mời, độ khớp Elo).
+// Signed in: GET /clubs/search (UC-03-03, ranked by BR-03-06 on the server) → tap → /discover/clubs/:id (join without
+// a code). Signed out: the CANON prototype.
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/areas.dart';
 import '../../../core/mock/providers.dart';
 import '../../../core/ui/ui.dart';
 import '../../../l10n/l10n.dart';
 import '../data/club_mock.dart';
-import '../data/club_providers.dart' show clubLiveModeProvider;
+import '../../profile/data/profile_providers.dart' show myProfileProvider;
+import '../data/club_models.dart';
+import '../data/club_providers.dart' show clubLiveModeProvider, clubSearchProvider;
 import 'widgets/club_async.dart';
 import 'widgets/club_controls.dart';
 import 'widgets/club_monogram.dart';
@@ -47,6 +54,10 @@ class _ClubDiscoverScreenState extends ConsumerState<ClubDiscoverScreen> {
   final _active = <String>{};
   int _shake = 0;
   bool _ok = false;
+  Timer? _debounce;
+
+  /// Search text sent to the API (debounced 350 ms after typing stops).
+  String _qSent = '';
 
   @override
   void initState() {
@@ -56,6 +67,7 @@ class _ClubDiscoverScreenState extends ConsumerState<ClubDiscoverScreen> {
 
   @override
   void dispose() {
+    _debounce?.cancel();
     _q.dispose();
     _code.dispose();
     _codeFocus.dispose();
@@ -193,21 +205,141 @@ class _ClubDiscoverScreenState extends ConsumerState<ClubDiscoverScreen> {
     return sections;
   }
 
+  void _onQuery(String _) {
+    setState(() {});
+    _debounce?.cancel();
+    _debounce = Timer(350.ms, () {
+      if (mounted) setState(() => _qSent = _q.text.trim());
+    });
+  }
+
+  static const _slotOf = {'sang': 'early', 'toi': 'evening', 'cuoituan': 'weekend'};
+
+  /// Client-side check for a second / third time chip (the API takes one `slot`): same buckets as the server.
+  static bool _hasSlot(DiscoverResult c, String slot) => switch (slot) {
+    'early' => c.days.values.any((t) => t.compareTo('09:00') < 0),
+    'evening' => c.days.values.any((t) => t.compareTo('17:00') >= 0),
+    'weekend' => c.days.keys.any((d) => d == 'T7' || d == 'CN'),
+    _ => true,
+  };
+
+  Widget _emptyCard() => RallyCard(
+    tone: CardTone.flat,
+    padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 16),
+    child: Column(children: [
+      const Icon(Symbols.search_off_rounded, size: 40, color: AppColors.ink300),
+      const SizedBox(height: 4),
+      Text(context.l10n.clubDiscoverEmptyTitle, style: AppText.h3),
+      const SizedBox(height: 4),
+      Text(context.l10n.clubDiscoverEmptyBody, style: AppText.small, textAlign: TextAlign.center),
+      const SizedBox(height: 12),
+      Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+        RallyButton(label: context.l10n.clubDiscoverClearFilters, variant: ButtonVariant.ghost, size: ButtonSize.sm, onPressed: () => setState(() {
+              _active.clear();
+              _q.clear();
+              _qSent = '';
+            })),
+        const SizedBox(width: 8),
+        RallyButton(label: context.l10n.clubCreateSubmit, icon: Symbols.add_circle_rounded, size: ButtonSize.sm, onPressed: () => context.push('/new/club')),
+      ]),
+    ]),
+  ).animate().fadeIn(duration: 300.ms);
+
+  /// Signed in: real directory. No location permission flow yet → the "Gần tôi" chip is hidden and distance falls
+  /// back to the player's areas on the server (UC-03-03 A2).
+  List<Widget> _liveSections() {
+    final rating = ref.watch(myProfileProvider).value?.rating;
+    final myElo = rating?.elo;
+    final filters = _filters.where((f) => f.$1 != 'near' && (f.$1 != 'level' || myElo != null)).toList();
+    final slots = [for (final k in ['sang', 'toi', 'cuoituan']) if (_active.contains(k)) _slotOf[k]!];
+    final query = ClubSearchQuery(q: _qSent, elo: _active.contains('level') ? myElo : null, slot: slots.firstOrNull, openOnly: _active.contains('open'));
+    final async = ref.watch(clubSearchProvider(query));
+    final list = (async.value ?? const <DiscoverResult>[]).where((c) => slots.skip(1).every((s) => _hasSlot(c, s))).toList();
+    return [
+      Column(children: [
+        TextField(
+          controller: _q,
+          onChanged: _onQuery,
+          textInputAction: TextInputAction.search,
+          decoration: InputDecoration(hintText: context.l10n.clubDiscoverSearchHint, prefixIcon: const Icon(Symbols.search_rounded, color: AppColors.muted)),
+        ),
+        const SizedBox(height: 12),
+        ClubBleed(
+          child: SizedBox(
+            height: 38,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.fromLTRB(16, 2, 16, 4),
+              itemCount: filters.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 8),
+              itemBuilder: (_, i) => RallyChoiceChip(
+                label: filters[i].$3(context.l10n),
+                icon: filters[i].$2,
+                selected: _active.contains(filters[i].$1),
+                onTap: () => setState(() => _active.contains(filters[i].$1) ? _active.remove(filters[i].$1) : _active.add(filters[i].$1)),
+              ),
+            ),
+          ),
+        ),
+      ]),
+      _codeCard(),
+      Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        SectionHeader(
+          title: context.l10n.clubDiscoverSuggested,
+          icon: Symbols.recommend_rounded,
+          trailing: async.hasValue ? Text(context.l10n.clubDiscoverResultCount(list.length), style: AppText.small) : null,
+        ),
+        if (myElo != null)
+          Text.rich(TextSpan(style: AppText.small, children: [
+            TextSpan(text: context.l10n.clubDiscoverMatchBasis),
+            TextSpan(text: fmtElo(myElo), style: AppText.num(12)),
+            if ((rating?.tierName ?? '').isNotEmpty) TextSpan(text: ' · ${rating!.tierName}'),
+          ])),
+        const SizedBox(height: 12),
+        if (async.hasError && !async.hasValue)
+          ClubErrorView(error: async.error!, onRetry: () => ref.invalidate(clubSearchProvider(query)))
+        else if (!async.hasValue)
+          const ClubSkeleton(hero: false, cards: 2)
+        else if (list.isEmpty)
+          _emptyCard()
+        else
+          Column(
+            key: ValueKey('${_active.join()}|$_qSent'),
+            children: [
+              for (var i = 0; i < list.length; i++)
+                Padding(
+                  padding: EdgeInsets.only(top: i == 0 ? 0 : 12),
+                  child: ClubCardIn(
+                    index: i,
+                    stagger: 70,
+                    duration: 550,
+                    rise: 16,
+                    tipDeg: 0,
+                    scale: .98,
+                    child: _LiveResultCard(
+                      club: list[i],
+                      myElo: myElo,
+                      onTap: () => context.push(list[i].isMember ? '/clubs/${list[i].id}' : '/discover/clubs/${list[i].id}'),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+      ]),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Icon(Symbols.visibility_off_rounded, size: 14, color: AppColors.muted),
+          const SizedBox(width: 6),
+          Expanded(child: Text(context.l10n.clubDiscoverInviteOnlyNote, style: AppText.small.copyWith(fontSize: 11.5))),
+        ]),
+      ),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
-    // Signed in: there is no club directory API yet → keep the invite-code entry (real) and say discovery is coming.
-    final sections = ref.watch(clubLiveModeProvider) != false
-        ? <Widget>[
-            _codeCard(),
-            ClubComingSoon(
-              icon: Symbols.travel_explore_rounded,
-              title: context.l10n.clubDiscoverComingSoonTitle,
-              message: context.l10n.clubDiscoverComingSoonBody,
-              actionLabel: context.l10n.clubCreateSubmit,
-              onAction: () => context.push('/new/club'),
-            ),
-          ]
-        : _previewSections();
+    final sections = ref.watch(clubLiveModeProvider) != false ? _liveSections() : _previewSections();
     return IconTheme.merge(
       // Material Symbols at wght 500 like the prototype's `.ms` (core icons default to 400).
       data: const IconThemeData(weight: 500),
@@ -365,6 +497,79 @@ class _ResultCard extends StatelessWidget {
                   Text(d >= 0 ? '+$d' : fmtSigned(d), style: AppText.num(11, weight: FontWeight.w600, color: AppColors.muted)),
                 ]),
               ]),
+              ),
+            ]),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+
+/// Signed-in result card: server data only (match score from BR-03-06, no client-side guess).
+class _LiveResultCard extends StatelessWidget {
+  const _LiveResultCard({required this.club, required this.myElo, required this.onTap});
+  final DiscoverResult club;
+  final int? myElo;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final avg = club.avgElo;
+    final d = avg != null && myElo != null ? avg - myElo! : null;
+    final (days, time) = scheduleText(club.days);
+    final where = club.venueName ?? areaName(club.areaCode);
+    return ClubPressable(
+      scale: .98,
+      onTap: onTap,
+      child: RallyCard(
+        child: Column(children: [
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            ClubMonogram(text: club.monogram, palette: club.palette, size: 50),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Wrap(spacing: 6, runSpacing: 4, children: [
+                  club.mode == JoinMode.open
+                      ? ClubChip(label: l.clubDiscoverOpenJoinNow, icon: Symbols.lock_open_rounded, tone: ChipTone.limeSoft)
+                      : ClubChip(label: l.commonApprove, icon: Symbols.how_to_reg_rounded, tone: ChipTone.court),
+                  if (club.isMember) ClubChip(label: l.clubDiscoverAlreadyMember, icon: Symbols.check_circle_rounded, tone: ChipTone.gold),
+                ]),
+                const SizedBox(height: 4),
+                Text(club.name, style: AppText.h3, maxLines: 1, overflow: TextOverflow.ellipsis),
+                const SizedBox(height: 2),
+                ClubMeta([
+                  if (club.distanceM != null) (Symbols.near_me_rounded, '${(club.distanceM! / 1000).toStringAsFixed(1).replaceAll('.', ',')} km'),
+                  (Symbols.groups_rounded, l.clubDiscoverMembersShort(club.members)),
+                  if (where != null) (Symbols.location_on_rounded, where),
+                ]),
+              ]),
+            ),
+            const SizedBox(width: 12),
+            ClubMatchRing(percent: club.matchScore),
+          ]),
+          const SizedBox(height: 12),
+          RallyCard(
+            tone: CardTone.soft,
+            child: Row(children: [
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(l.clubDiscoverSchedule, style: AppText.small.copyWith(fontSize: 11, height: 1.5, fontWeight: FontWeight.w600)),
+                  Text(time == null ? days : '$days · $time', style: AppText.label.copyWith(height: 1.5)),
+                ]),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                  Text(l.clubDiscoverAvgElo, style: AppText.small.copyWith(fontSize: 11, height: 1.5, fontWeight: FontWeight.w600)),
+                  Row(mainAxisAlignment: MainAxisAlignment.end, crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
+                    Text(avg == null ? '—' : fmtElo(avg), style: AppText.num(15, height: 1.5)),
+                    if (d != null) ...[
+                      const SizedBox(width: 4),
+                      Text(d >= 0 ? '+$d' : fmtSigned(d), style: AppText.num(11, weight: FontWeight.w600, color: AppColors.muted)),
+                    ],
+                  ]),
+                ]),
               ),
             ]),
           ),

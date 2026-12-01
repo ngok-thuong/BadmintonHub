@@ -2002,6 +2002,166 @@
         "title": "ClubCreatedOut",
         "type": "object"
       },
+      "ClubDiscoverItem": {
+        "description": "One card of \"Tìm CLB\" / the onboarding suggestions. Public fields only (BR-03-08).",
+        "properties": {
+          "area_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area Code"
+          },
+          "avg_elo": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Elo"
+          },
+          "color": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Color"
+          },
+          "distance_m": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Từ `near` tới sân nhà; null nếu thiếu `near`",
+            "title": "Distance M"
+          },
+          "elo_max": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Elo Max"
+          },
+          "elo_min": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Elo Min"
+          },
+          "home_venue": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/app__schemas__club__VenueBrief"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_member": {
+            "default": false,
+            "title": "Is Member",
+            "type": "boolean"
+          },
+          "join_mode": {
+            "enum": [
+              "open",
+              "approval",
+              "invite_only"
+            ],
+            "title": "Join Mode",
+            "type": "string"
+          },
+          "match_reasons": {
+            "items": {
+              "enum": [
+                "elo",
+                "slot",
+                "near",
+                "area"
+              ],
+              "type": "string"
+            },
+            "title": "Match Reasons",
+            "type": "array"
+          },
+          "match_score": {
+            "description": "BR-03-06, 0–100",
+            "title": "Match Score",
+            "type": "integer"
+          },
+          "member_count": {
+            "title": "Member Count",
+            "type": "integer"
+          },
+          "monogram": {
+            "title": "Monogram",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "schedules": {
+            "items": {
+              "$ref": "#/components/schemas/ScheduleOut"
+            },
+            "title": "Schedules",
+            "type": "array"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "slug",
+          "monogram",
+          "color",
+          "area_code",
+          "member_count",
+          "avg_elo",
+          "join_mode",
+          "schedules",
+          "home_venue",
+          "elo_min",
+          "elo_max",
+          "match_score"
+        ],
+        "title": "ClubDiscoverItem",
+        "type": "object"
+      },
       "ClubInviteCreate": {
         "properties": {
           "expires_in": {
@@ -2655,6 +2815,22 @@
           "rank"
         ],
         "title": "ClubRankOut",
+        "type": "object"
+      },
+      "ClubSuggestionsOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ClubDiscoverItem"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "ClubSuggestionsOut",
         "type": "object"
       },
       "ConfirmIn": {
@@ -8043,6 +8219,11 @@
       },
       "MyClubOut": {
         "properties": {
+          "can_create_session": {
+            "default": false,
+            "title": "Can Create Session",
+            "type": "boolean"
+          },
           "can_invite": {
             "title": "Can Invite",
             "type": "boolean"
@@ -9189,6 +9370,33 @@
           "items"
         ],
         "title": "Page[ChargeOut]",
+        "type": "object"
+      },
+      "Page_ClubDiscoverItem_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ClubDiscoverItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "Page[ClubDiscoverItem]",
         "type": "object"
       },
       "Page_ExpenseOut_": {
@@ -16509,6 +16717,260 @@
           }
         ],
         "summary": "Create Club",
+        "tags": [
+          "clubs"
+        ]
+      }
+    },
+    "/api/v1/clubs/search": {
+      "get": {
+        "description": "UC-03-03: listed, non invite-only clubs ranked by BR-03-06 match score.",
+        "operationId": "search_clubs_api_v1_clubs_search_get",
+        "parameters": [
+          {
+            "description": "Tên CLB, bỏ dấu",
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 60,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Tên CLB, bỏ dấu",
+              "title": "Q"
+            }
+          },
+          {
+            "description": "lat,lng",
+            "in": "query",
+            "name": "near",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "lat,lng",
+              "title": "Near"
+            }
+          },
+          {
+            "description": "Chip 'Gần tôi': chỉ CLB có sân nhà ≤ 6 km (cần near)",
+            "in": "query",
+            "name": "near_only",
+            "required": false,
+            "schema": {
+              "default": false,
+              "description": "Chip 'Gần tôi': chỉ CLB có sân nhà ≤ 6 km (cần near)",
+              "title": "Near Only",
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "Chip 'Cùng trình độ': Elo TB CLB trong ±150",
+            "in": "query",
+            "name": "elo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 4000,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Chip 'Cùng trình độ': Elo TB CLB trong ±150",
+              "title": "Elo"
+            }
+          },
+          {
+            "description": "early|noon|evening|weekend",
+            "in": "query",
+            "name": "slot",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "early",
+                    "noon",
+                    "evening",
+                    "weekend"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "early|noon|evening|weekend",
+              "title": "Slot"
+            }
+          },
+          {
+            "in": "query",
+            "name": "mode",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "open",
+                    "approval"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Mode"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 512,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_ClubDiscoverItem_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Search Clubs",
+        "tags": [
+          "clubs"
+        ]
+      }
+    },
+    "/api/v1/clubs/suggestions": {
+      "get": {
+        "description": "UC-01-05: up to 5 clubs I am not a member of, best match first (BR-03-06).",
+        "operationId": "club_suggestions_api_v1_clubs_suggestions_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "context",
+            "required": false,
+            "schema": {
+              "default": "onboarding",
+              "enum": [
+                "onboarding",
+                "home"
+              ],
+              "title": "Context",
+              "type": "string"
+            }
+          },
+          {
+            "description": "lat,lng",
+            "in": "query",
+            "name": "near",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "lat,lng",
+              "title": "Near"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClubSuggestionsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Club Suggestions",
         "tags": [
           "clubs"
         ]

@@ -480,7 +480,8 @@ JoinClubInfo joinInfoFromJson(Map<String, dynamic> preview, Map<String, dynamic>
   final venue = _m(pub['home_venue']);
   final avg = _i(c['elo_avg']) ?? _i(pub['avg_elo']);
   final owner = _s(pub['chairman_name']) ?? _s(_m(preview['inviter'])['name']) ?? '';
-  final open = c['join_mode'] == 'open' || c['requires_approval'] == false;
+  // Without an invite (search → /discover/clubs/:id) the mode comes from the public card.
+  final open = (c['join_mode'] ?? pub['join_mode']) == 'open' || c['requires_approval'] == false;
   return JoinClubInfo(
     code: preview['code'] as String? ?? '',
     name: _s(c['name']) ?? _s(pub['name']) ?? '',
@@ -574,3 +575,73 @@ class ClubNoPermission implements Exception {
   @override
   String toString() => 'ClubNoPermission($permission)';
 }
+
+/// One "Tìm CLB" card or onboarding suggestion (GET /clubs/search, GET /clubs/suggestions). The server ranks by the
+/// BR-03-06 match score; the app only renders it.
+class DiscoverResult {
+  const DiscoverResult({
+    required this.id,
+    required this.name,
+    required this.monogram,
+    required this.palette,
+    required this.members,
+    required this.mode,
+    required this.days,
+    required this.matchScore,
+    this.avgElo,
+    this.venueName,
+    this.areaCode,
+    this.distanceM,
+    this.reasons = const [],
+    this.isMember = false,
+  });
+  final String id, name, monogram;
+  final MonoPalette palette;
+  final int members, matchScore;
+  final int? avgElo, distanceM;
+  final JoinMode mode;
+
+  /// Weekday label → start time ("T3" → "19:30"), as [daysOfSchedules].
+  final Map<String, String> days;
+  final String? venueName, areaCode;
+
+  /// Why the score is high: `elo` · `slot` · `near` · `area`.
+  final List<String> reasons;
+  final bool isMember;
+
+  factory DiscoverResult.fromJson(Map<String, dynamic> j) => DiscoverResult(
+    id: j['id'] as String,
+    name: _s(j['name']) ?? '',
+    monogram: _s(j['monogram']) ?? 'CLB',
+    palette: paletteOf(_s(j['color'])),
+    members: _i(j['member_count']) ?? 0,
+    mode: joinModeOf(j['join_mode']),
+    days: daysOfSchedules(j['schedules']),
+    matchScore: _i(j['match_score']) ?? 0,
+    avgElo: _i(j['avg_elo']),
+    venueName: _s(_m(j['home_venue'])['name']),
+    areaCode: _s(j['area_code']),
+    distanceM: _i(j['distance_m']),
+    reasons: [for (final r in (j['match_reasons'] as List? ?? const [])) '$r'],
+    isMember: _b(j['is_member']),
+  );
+}
+
+/// Filters of "Tìm CLB" (GET /clubs/search). Value type so it can key a provider family.
+class ClubSearchQuery {
+  const ClubSearchQuery({this.q = '', this.elo, this.slot, this.openOnly = false});
+  final String q;
+
+  /// "Cùng trình độ": my Elo (server keeps clubs whose average is within ±150).
+  final int? elo;
+
+  /// `early` · `noon` · `evening` · `weekend`.
+  final String? slot;
+  final bool openOnly;
+
+  @override
+  bool operator ==(Object other) => other is ClubSearchQuery && other.q == q && other.elo == elo && other.slot == slot && other.openOnly == openOnly;
+  @override
+  int get hashCode => Object.hash(q, elo, slot, openOnly);
+}
+

@@ -44,6 +44,27 @@ class ClubRepository {
         ([for (final e in (_map(d)['join_requests'] as List? ?? const [])) _map(e)], [for (final e in (_map(d)['invitations'] as List? ?? const [])) _map(e)]),
   );
 
+  // ─────────────────────────────────────────────────────────── discovery (UC-03-03, UC-01-05)
+  /// GET /clubs/search: listed, non invite-only clubs ranked by match score (BR-03-06) → (page, next cursor).
+  Future<(List<DiscoverResult>, String?)> searchClubs(ClubSearchQuery f, {String? cursor, int limit = 20}) => _call(
+    () => _dio.get<dynamic>(
+      '/clubs/search',
+      queryParameters: {
+        if (f.q.trim().isNotEmpty) 'q': f.q.trim(),
+        'elo': ?f.elo,
+        'slot': ?f.slot,
+        if (f.openOnly) 'mode': 'open',
+        'cursor': ?cursor,
+        'limit': limit,
+      },
+    ),
+    (d) => ([for (final j in _items(d)) DiscoverResult.fromJson(j)], _map(d)['next_cursor'] as String?),
+  );
+
+  /// GET /clubs/suggestions?context=onboarding: up to 5 clubs I am not in (empty → the block is hidden).
+  Future<List<DiscoverResult>> clubSuggestions({String context = 'onboarding'}) =>
+      _call(() => _dio.get<dynamic>('/clubs/suggestions', queryParameters: {'context': context}), (d) => [for (final j in _items(d)) DiscoverResult.fromJson(j)]);
+
   Future<void> setPrimaryClub(String clubId) => _call(() => _dio.put<dynamic>('/me/primary-club', data: {'club_id': clubId}), (_) {});
 
   Future<void> withdrawJoinRequest(String requestId) => _call(() => _dio.post<dynamic>('/join-requests/$requestId:withdraw'), (_) {});

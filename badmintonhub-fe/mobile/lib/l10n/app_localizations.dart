@@ -1627,6 +1627,12 @@ abstract class AppLocalizations {
   /// **'Đã gửi yêu cầu'**
   String get clubDiscoverRequestSent;
 
+  /// No description provided for @clubDiscoverAlreadyMember.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã là thành viên'**
+  String get clubDiscoverAlreadyMember;
+
   /// No description provided for @clubDiscoverMembersShort.
   ///
   /// In vi, this message translates to:
@@ -2262,6 +2268,18 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'{since} · qua tìm kiếm'**
   String clubJoinViaSearch(String since);
+
+  /// No description provided for @clubJoinUnlistedTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'CLB không còn hiện trong tìm kiếm'**
+  String get clubJoinUnlistedTitle;
+
+  /// No description provided for @clubJoinUnlistedBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'CLB đã tắt hiển thị hoặc chuyển sang chế độ Chỉ mời. Hãy xin mã hoặc QR từ Chủ nhiệm.'**
+  String get clubJoinUnlistedBody;
 
   /// No description provided for @clubJoinViaCode.
   ///

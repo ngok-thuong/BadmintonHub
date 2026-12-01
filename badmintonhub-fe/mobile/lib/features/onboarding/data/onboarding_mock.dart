@@ -1,10 +1,12 @@
 // Static choices for the J0 onboarding screens + the codes the API expects (F01 UC-01-04, BR-01-19).
-// Suggested clubs are a signed-out preview only until F03 `/clubs/suggestions` exists.
+// Suggested clubs: signed in → GET /clubs/suggestions (F03); signed out → the prototype's samples.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
-import '../../club/data/club_providers.dart' show clubLiveModeProvider;
+import '../../club/data/club_mock.dart' show JoinMode;
+import '../../club/data/club_models.dart' show DiscoverResult, scheduleText;
+import '../../club/data/club_providers.dart' show clubLiveModeProvider, clubSuggestionsProvider;
 
 class SkillLevel {
   const SkillLevel({required this.title, required this.desc, required this.elo, required this.icon});
@@ -31,11 +33,35 @@ class SuggestedClub {
     required this.schedule,
     required this.color,
     this.verified = false,
+    this.clubId,
+    this.open = true,
   });
   final String code, monogram, name, schedule;
   final int members;
   final Color color;
   final bool verified;
+
+  /// Live suggestion (no invite code): opens `/discover/clubs/:id`.
+  final String? clubId;
+
+  /// Join mode "Mở" (vào ngay) vs "Duyệt".
+  final bool open;
+
+  String get route => clubId != null ? '/discover/clubs/$clubId' : '/c/$code';
+
+  factory SuggestedClub.fromResult(DiscoverResult r) {
+    final (days, time) = scheduleText(r.days);
+    return SuggestedClub(
+      code: '',
+      clubId: r.id,
+      monogram: r.monogram,
+      name: r.name,
+      members: r.members,
+      schedule: time == null ? days : '$days $time',
+      color: r.palette.bg,
+      open: r.mode == JoinMode.open,
+    );
+  }
 }
 
 abstract final class OnboardingMock {
@@ -82,6 +108,9 @@ abstract final class OnboardingMock {
 
 final skillLevelsProvider = Provider<List<SkillLevel>>((_) => OnboardingMock.levels);
 final timeSlotsProvider = Provider<List<TimeSlot>>((_) => OnboardingMock.slots);
-/// Signed out → the prototype's two sample clubs. Signed in → none: there is no `/clubs/suggestions` yet and the
-/// sample codes would open "mã không tồn tại"; the screen points to Khám phá CLB instead.
-final suggestedClubsProvider = Provider<List<SuggestedClub>>((ref) => ref.watch(clubLiveModeProvider) == true ? const [] : OnboardingMock.suggestedClubs);
+/// Signed out → the prototype's two sample clubs. Signed in → GET /clubs/suggestions (≤ 5, best match first); while
+/// loading / on error / when empty the screen shows the Khám phá CLB entry instead (UC-01-05 E3).
+final suggestedClubsProvider = Provider<List<SuggestedClub>>((ref) {
+  if (ref.watch(clubLiveModeProvider) != true) return OnboardingMock.suggestedClubs;
+  return [for (final r in ref.watch(clubSuggestionsProvider).value ?? const <DiscoverResult>[]) SuggestedClub.fromResult(r)];
+});
