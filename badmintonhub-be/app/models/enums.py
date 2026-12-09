@@ -201,3 +201,34 @@ NotificationActionState = Literal["pending", "done", "expired"]
 NOTIFICATION_CATEGORIES = get_args(NotificationCategory)
 NOTIFICATION_PRIORITIES = get_args(NotificationPriority)
 NOTIFICATION_ACTION_STATES = get_args(NotificationActionState)
+
+# --- feed & media (ERD §9, F09) -----------------------------------------------------------
+PostType = Literal["moment", "announcement", "find_partner", "qa"]
+PostStatus = Literal["published", "hidden", "deleted"]
+PostVisibility = Literal["club", "public"]
+MediaKind = Literal["image", "video"]
+# ``avatar``: F02 profile picture (UC-02-02) through the same upload pipeline (D-09-03).
+MediaPurpose = Literal["post", "avatar"]
+MediaStatus = Literal["uploading", "processing", "ready", "failed"]
+CommentStatus = Literal["published", "hidden"]
+ReactionTarget = Literal["post", "comment"]
+ReactionKind = Literal["like", "fire", "shuttle", "haha"]
+ReportTarget = Literal["user", "post", "comment", "club", "fund_entry"]
+# UC-09-07 step 1 + ``auto`` (BR-09-20 grey zone, raised by the content filter).
+ReportReason = Literal[
+    "spam", "harassment", "sensitive", "violence", "misinformation", "other", "auto"
+]
+ReportStatus = Literal["open", "reviewed", "actioned", "dismissed"]
+
+POST_TYPES = get_args(PostType)
+POST_STATUSES = get_args(PostStatus)
+POST_VISIBILITIES = get_args(PostVisibility)
+MEDIA_KINDS = get_args(MediaKind)
+MEDIA_PURPOSES = get_args(MediaPurpose)
+MEDIA_STATUSES = get_args(MediaStatus)
+COMMENT_STATUSES = get_args(CommentStatus)
+REACTION_TARGETS = get_args(ReactionTarget)
+REACTION_KINDS = get_args(ReactionKind)
+REPORT_TARGETS = get_args(ReportTarget)
+REPORT_REASONS = get_args(ReportReason)
+REPORT_STATUSES = get_args(ReportStatus)

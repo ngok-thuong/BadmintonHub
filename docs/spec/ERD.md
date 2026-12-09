@@ -179,15 +179,18 @@ erDiagram
   }
   reports {
     uuid id PK
-    uuid reporter_id FK
+    uuid reporter_id FK "NULL = bộ lọc tự động"
+    uuid club_id FK "hàng chờ CLB"
     text target_type "user|post|comment|club|fund_entry"
     uuid target_id
-    text reason
+    text reason "spam|harassment|sensitive|violence|misinformation|other|auto"
     text status "open|reviewed|actioned|dismissed"
     text note
     uuid match_id FK
     uuid handled_by FK
     timestamptz handled_at
+    text resolution "dismiss|hide"
+    numeric moderation_score
   }
   users ||--o{ user_consents : "đồng ý"
   users ||--o{ data_export_requests : "xuất dữ liệu"
@@ -832,15 +835,37 @@ erDiagram
     bool allow_comments
     timestamptz pinned_until
     uuid session_id FK
+    bool notify_members
+    timestamptz pinned_at
+    uuid pinned_by FK
+    timestamptz edited_at
+    text hidden_reason
+    uuid hidden_by FK
+    bool auto_hidden
   }
   post_media {
     uuid id PK
-    uuid post_id FK
+    uuid post_id FK "NULL tới khi gắn bài"
+    uuid uploader_id FK
+    uuid club_id FK
+    text purpose "post|avatar"
     text kind "image|video"
+    text mime
+    bigint size_bytes
+    text sha256
     text storage_key
+    text display_key
+    text small_key
+    text hls_key
+    text thumbnail_key
     int width
     int height
     int duration_ms
+    int parts "multipart 8 MB"
+    timestamptz upload_expires_at
+    numeric moderation_score
+    text failure_reason
+    int sort_order
     text status "uploading|processing|ready|failed"
   }
   post_tags {
@@ -853,6 +878,10 @@ erDiagram
     uuid parent_id FK "nullable"
     uuid author_id FK
     text body
+    text status "published|hidden"
+    int reaction_count "cache"
+    int reply_count "cache"
+    timestamptz edited_at
     timestamptz deleted_at
   }
   reactions {
@@ -1043,6 +1072,7 @@ Mỗi file tương ứng với một domain ở trên, kèm schema Pydantic cùn
 |---|---|---|
 | 1.0 | 19/11/2026 | Bản đầu: khoảng 55 bảng, 9 domain |
 | 1.1 | 20/11/2026 | Gộp các đề xuất từ F01–F12. **Bảng mới (7):** `user_consents`, `data_export_requests`, `leaderboard_snapshots`, `club_ownership_transfers`, `grace_period_charges`, `audit_checkpoints`, cùng extension `unaccent`. **Cột mới** ở 30 bảng: phiên và thiết bị (xoay vòng refresh token, khoá thiết bị cho step-up), OTP theo mục đích, xoá tài khoản 72 giờ, `club_member_roles.club_id`, override quyền có hạn, buổi (huỷ miễn phí theo buổi, Elo mặc định, tất toán), khách không tài khoản, undo điểm, khoá ghi điểm, quỹ (miễn giảm, chứng từ, webhook), ân hạn nhiều khoản, thông báo (ưu tiên, gom nhóm, chống trùng), bài viết (hiển thị, ghim có hạn), gói (trạng thái `pending`, base plan, offer). **Enum:** thống nhất `audience` (`public`), bỏ `holds` và thêm `equity` và `income_other` cho tài khoản sổ, thêm `match_void`, `session_penalty`, `switch_ends`; `auth_method` bỏ `password`. **Bất biến mới:** I-15 đến I-22 |
+| 1.15 | 09/12/2026 | Hiện thực F09 bảng tin + media (migration **0020**, sau `0019`): bảng `posts`, `post_media`, `post_tags`, `comments`, `reactions`, `reports` (bảng §2 do F09 tạo trước F02). Áp dụng đề xuất F09 §6.1 P-01…P-08: `posts` thêm `visibility`, `edited_at`, `allow_comments`, `notify_members`, `pinned_at`, `pinned_by`, `pinned_until`, `session_id`, cùng `hidden_reason`, `hidden_note`, `hidden_by`, `hidden_at`, `auto_hidden` (UC-09-06 A2, BR-09-24); `post_media` thêm `uploader_id`, `club_id`, `purpose` (`post`/`avatar`: ảnh đại diện F02 đi chung luồng upload), `mime`, `size_bytes`, `sha256`, `display_key`, `small_key`, `hls_key`, `thumbnail_key`, `parts`, `upload_expires_at`, `moderation_score`, `failure_reason`, `sort_order`, `processed_at`, `post_id` nullable; `comments` thêm `status`, `reaction_count`, `reply_count`, `edited_at`, `hidden_reason`, `hidden_by`; `reports` thêm `club_id`, `resolution`, `moderation_score`, `reporter_id` nullable (báo cáo `auto` của bộ lọc), unique `(reporter_id, target_type, target_id)` khi có người báo cáo. Chỉ mục: `posts (club_id, status, created_at DESC, id DESC)`, `(club_id, pinned_at DESC) WHERE pinned`, bài công khai, `comments (post_id, parent_id, created_at)`, `reactions (target_type, target_id, kind)`, `post_media` mồ côi (`WHERE post_id IS NULL AND purpose='post'`). Đếm `reaction_count`/`comment_count` cập nhật trong service (UPDATE … + 1), không dùng trigger. |
 | 1.14 | 09/12/2026 | Hiện thực F07 đặt sân (migration **0019**, sau `0018`): bảng `pricing_rules`, `bookings`, `club_court_holds`, `venue_reviews`, `venue_bookmarks` (D-07-05). `bookings` lưu `start_at`/`end_at` và `period` là cột **generated** `tstzrange(start_at, end_at, '[)')` để ràng buộc I-03 `ex_bookings_court_period EXCLUDE USING gist (court_id WITH =, period WITH &&) WHERE status IN ('held','confirmed')` chạy trên nó; thêm `group_id` (một lần `POST /bookings`, xác nhận / huỷ theo nhóm), `venue_id`, `club_court_hold_id`, `price_base`, `discount_amount` (D-07-01), `confirmed_at`, `cancelled_at`, `cancelled_by`; chỉ mục `(booked_by, status) WHERE status = 'held'` (D-07-08). `club_court_holds` thêm `venue_id`, `created_by` (D-07-02), `generated_until` (job sinh tiếp); `status` chỉ `active|ended`. `venue_reviews` có `tags` và `UNIQUE (venue_id, user_id)` (D-07-03, I-20). `venues` thêm `status` (D-07-07) và `rating_base` (phân bố sao nhập sẵn, `rating_avg`/`review_count` = AVG/COUNT trên cả hai). FK `session_courts.booking_id → bookings` (ON DELETE SET NULL). Seed CANON: Tân Phong, Thần Sơn, Rạch Miễu là đối tác; `pricing_rules` theo giá CANON (cao điểm Tân Phong 17–22h) |
 | 1.12 | 26/11/2026 | Nhắc lịch `session_reminder` (F05 UC-05-11, migration **0017**, sau `0016`): `session_registrations.reminded_start_at` (timestamptz, nullable) ghi `start_at` mà lượt đăng ký đã được nhắc. Job `session_reminders` chỉ nhắc khi cột này khác `sessions.start_at`, nên chạy lại không nhắc trùng (BR-05-28), xoá thông báo không làm gửi lại, buổi đổi giờ thì nhắc lại theo giờ mới. `notifications` không đổi cột: collapse-update (BR-11-04) cập nhật tại chỗ bản ghi chưa đọc cùng `(user_id, collapse_key)` (dùng chỉ mục `ix_notifications_collapse` sẵn có), `dedupe_key` của bản ghi đổi sang khoá của thông báo mới |
 | 1.13 | 26/11/2026 | Xoay secret webhook ngân hàng (F08 BR-08-14, migration **0018**, sau `0017`): `funds` thêm `webhook_secret_prev_enc` (text, nullable, mã hoá như `webhook_secret_enc`) và `webhook_secret_prev_expires_at` (timestamptz, nullable). Secret cũ được chấp nhận song song tới thời điểm này (24 giờ sau khi xoay); đổi nhà cung cấp hoặc tắt webhook thì cả hai cột về NULL |

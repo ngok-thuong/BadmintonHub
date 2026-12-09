@@ -43,6 +43,7 @@ from app.models.session import (
     SessionRegistration,
     SessionSeries,
 )
+from app.models.social import Comment, Post, PostMedia, PostTag, Reaction, Report
 from app.models.venue import (
     Booking,
     ClubCourtHold,
@@ -54,6 +55,12 @@ from app.models.venue import (
 )
 
 __all__ = [
+    "Comment",
+    "Post",
+    "PostMedia",
+    "PostTag",
+    "Reaction",
+    "Report",
     "Notification",
     "UserBlock",
     "Match",
