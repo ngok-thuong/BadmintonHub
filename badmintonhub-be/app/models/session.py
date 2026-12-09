@@ -112,8 +112,9 @@ class SessionCourt(Base):
     court_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("courts.id", ondelete="CASCADE"), primary_key=True
     )
-    # FK to bookings is added with booking (P1).
-    booking_id: Mapped[uuid.UUID | None] = mapped_column()
+    booking_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("bookings.id", ondelete="SET NULL")
+    )
 
 
 class SessionRegistration(Timestamped, Base):

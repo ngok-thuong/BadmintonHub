@@ -358,6 +358,7 @@ flowchart TD
 | GET | `/venues/{id}/availability?date&days=1..7` | `venue.view` | Lưới ô 30 phút cho từng court | `VENUE_NOT_BOOKABLE` |
 | POST | `/bookings/quote` | `booking.create` | Tạm tính giá cho `items` | `INVALID_SLOT`, `SLOT_OUTSIDE_OPEN_HOURS` |
 | POST | `/bookings` | `booking.create` (+ `booking.peak_hold` khi có `club_id` và đặt giờ cao điểm) | Giữ chỗ, có `Idempotency-Key` | `COURT_UNAVAILABLE`, `INVALID_SLOT`, `BOOKING_TOO_LONG`, `BOOKING_IN_PAST`, `HOLD_LIMIT_REACHED`, `VENUE_NOT_BOOKABLE`, `MEMBER_RESTRICTED` |
+| GET | `/bookings/{id}` | Người giữ hoặc BCM của CLB | Xem một lần giữ (cả nhóm) | `BOOKING_NOT_FOUND` |
 | POST | `/bookings/{id}/confirm` | Người giữ | `held → confirmed` | `BOOKING_EXPIRED` |
 | DELETE | `/bookings/{id}` | Người giữ hoặc BCM của CLB | Huỷ | `BOOKING_LINKED_TO_SESSION` (phải huỷ buổi trước) |
 | GET | `/me/bookings?status=` | Đăng nhập | Booking của tôi | — |
@@ -370,6 +371,7 @@ flowchart TD
 | GET | `/explore/open-sessions?lat&lng&radius_m&when&fits_my_elo&cursor` | Đăng nhập | Kèo mở | `LOCATION_REQUIRED` |
 | GET | `/venues/{id}/open-sessions` | Đăng nhập | Kèo mở tại một sân | — |
 | POST | `/venues/{id}/bookmark` · DELETE | Đăng nhập | Lưu sân (phụ thuộc D-07-05) | — |
+| GET | `/me/venue-bookmarks` | Đăng nhập | Sân đã lưu | — |
 | POST/PATCH | `/admin/venues`, `/admin/venues/{id}/courts`, `/admin/venues/{id}/pricing-rules` | `platform.venue.manage` | Quản trị dữ liệu sân | `PRICING_RULES_OVERLAP`, `PRICING_GAP`, `PEAK_NOT_HIGHER`, `COURT_HAS_BOOKINGS` |
 | POST | `/admin/venues/import?dry_run=true` | `platform.venue.manage` | Nhập CSV | `IMPORT_INVALID` |
 

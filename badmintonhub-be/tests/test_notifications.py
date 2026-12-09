@@ -36,7 +36,7 @@ def test_every_route_is_whitelisted():
         k: u
         for k in (
             "club_id session_id match_id request_id invitation_id invite_id expense_id "
-            "fund_id intent_id"
+            "fund_id intent_id venue_id group_id"
         ).split()
     }
     for t in CATALOG:

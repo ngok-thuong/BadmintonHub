@@ -25,6 +25,7 @@ from app.workers.jobs.sessions import (
     materialize_series,
     send_reminders,
 )
+from app.workers.jobs.venues import expire_booking_holds, extend_court_holds
 
 
 async def outbox_relay(ctx: dict[str, Any]) -> int:
@@ -60,6 +61,14 @@ async def session_materialize_series(ctx: dict[str, Any]) -> int:
 
 async def session_reminders(ctx: dict[str, Any]) -> int:
     return await send_reminders(SessionLocal)
+
+
+async def booking_hold_expire(ctx: dict[str, Any]) -> int:
+    return await expire_booking_holds(SessionLocal)
+
+
+async def court_hold_extend(ctx: dict[str, Any]) -> int:
+    return await extend_court_holds(SessionLocal)
 
 
 async def invite_expire(ctx: dict[str, Any]) -> int:
@@ -120,6 +129,8 @@ class WorkerSettings:
         session_mark_no_show,
         session_materialize_series,
         session_reminders,
+        booking_hold_expire,
+        court_hold_extend,
         invite_expire,
         payment_intent_expire,
         bank_reconcile_retry,
@@ -145,6 +156,9 @@ class WorkerSettings:
         cron(session_materialize_series, hour={17}, minute={5}, unique=True),
         # F05 UC-05-11 / F11 §9: every minute, at most 1 minute late.
         cron(session_reminders, second={25}, unique=True),
+        # F07: lapsed holds every minute, fixed club holds 8 weeks ahead daily (00:20 VN)
+        cron(booking_hold_expire, second={55}, unique=True),
+        cron(court_hold_extend, hour={17}, minute={20}, unique=True),
         cron(invite_expire, minute=set(range(0, 60, 5)), second={45}, unique=True),
         # F08 BR-08-09 / UC-08-03 E2: every minute.
         cron(payment_intent_expire, second={5}, unique=True),

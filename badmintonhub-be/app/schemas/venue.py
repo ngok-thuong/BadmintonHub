@@ -29,7 +29,28 @@ class VenueOut(BaseModel):
     court_count: int
     # Only when ``near`` is given; rounded to 100 m (BR-07-02).
     distance_m: int | None = None
+    # BR-07-03, partner venues only.
+    free_courts_tonight: int | None = None
+
+
+class PriceRuleOut(BaseModel):
+    start_time: str
+    end_time: str
+    price_per_hour: int
+    is_peak: bool
+
+
+class ClubHoldBadge(BaseModel):
+    club_id: uuid.UUID
+    club_name: str
+    courts: list[str]
+    weekdays: list[int]
+    start_time: str
+    end_time: str
 
 
 class VenueDetailOut(VenueOut):
     courts: list[CourtOut]
+    pricing_today: list[PriceRuleOut] = []
+    club_holds: list[ClubHoldBadge] = []
+    bookmarked: bool = False

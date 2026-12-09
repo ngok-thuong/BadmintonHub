@@ -6,10 +6,18 @@ import uuid
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models import ClubMember, Match, MatchParticipant, Session, SessionRegistration
+from app.models import (
+    ClubMember,
+    Match,
+    MatchParticipant,
+    Session,
+    SessionRegistration,
+    Venue,
+)
 
 _RE = re.compile(
-    r"^(?:(?P<kind>user|session|match):(?P<id>[0-9a-fA-F-]{36})|club:(?P<club>[0-9a-fA-F-]{36}):fund)$"
+    r"^(?:(?P<kind>user|session|match):(?P<id>[0-9a-fA-F-]{36})|club:(?P<club>[0-9a-fA-F-]{36}):fund"
+    r"|venue:(?P<venue>[0-9a-fA-F-]{36}):availability:(?P<day>\d{4}-\d{2}-\d{2}))$"
 )
 
 
@@ -29,6 +37,11 @@ async def can_subscribe(db: AsyncSession, user_id: uuid.UUID, channel: str) -> b
     m = _RE.match(channel)
     if m is None:
         return False
+    if m["venue"]:  # F07 §7.2: free / booked grid, no personal data - any signed-in user
+        try:
+            return await db.get(Venue, uuid.UUID(m["venue"])) is not None
+        except ValueError:
+            return False
     try:
         if m["club"]:  # club:{id}:fund - members see the balance (fund.view: every role)
             return await _active_member(db, uuid.UUID(m["club"]), user_id)

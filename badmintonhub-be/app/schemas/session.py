@@ -52,6 +52,8 @@ class SessionCreate(BaseModel):
     expenses: list[ExpenseIn] = Field(default_factory=list, max_length=30)
     # BR-05-04: FREQ=WEEKLY;BYDAY=TH[;UNTIL=…|;COUNT=…]
     rrule: str | None = Field(default=None, max_length=200)
+    # F07 UC-07-04: holds (POST /bookings) this session is created from → confirmed.
+    booking_ids: list[uuid.UUID] = Field(default_factory=list, max_length=4)
 
     @model_validator(mode="after")
     def _ranges(self) -> "SessionCreate":

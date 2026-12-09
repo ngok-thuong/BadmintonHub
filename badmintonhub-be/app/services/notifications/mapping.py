@@ -167,6 +167,48 @@ async def logout_all(c: Ctx, ev: OutboxEvent) -> list[Draft]:
     return [Draft(ev.aggregate_id, "security_logout_all")]
 
 
+# ================================================================= F07 booking
+async def _booking_params(c: Ctx, ev: OutboxEvent) -> dict[str, Any]:
+    from app.models import Court
+
+    items = ev.payload.get("items") or []
+    ids = [uid(i["court_id"]) for i in items]
+    names = (
+        await c.db.scalars(select(Court.name).where(Court.id.in_([i for i in ids if i])))
+    ).all()
+    nums = sorted(n.removeprefix("Sân ").strip() for n in names)
+    courts = "Sân " + " & ".join(nums) if nums else "Sân"
+    first = items[0] if items else {}
+    a = datetime.fromisoformat(first["start_at"]) if first else utcnow()
+    b = datetime.fromisoformat(first["end_at"]) if first else utcnow()
+    v = await c.db.get(Venue, uid(ev.payload.get("venue_id")))
+    return _p(
+        courts=courts,
+        time=f"{a.astimezone(VN):%H:%M}–{b.astimezone(VN):%H:%M}",
+        day=a.astimezone(VN).strftime("%d/%m"),
+        venue=v.name if v else "sân",
+        venue_id=ev.payload.get("venue_id"),
+        group_id=str(ev.aggregate_id),
+    )
+
+
+@maps("booking.confirmed")
+async def booking_confirmed(c: Ctx, ev: OutboxEvent) -> list[Draft]:
+    # Generated occurrences of a fixed club hold are not news for anybody.
+    if ev.payload.get("source") == "court_hold":
+        return []
+    entity = {"type": "booking", "id": str(ev.aggregate_id)}
+    params = await _booking_params(c, ev)
+    return [Draft(uid(ev.payload["booked_by"]), "booking_confirmed", params, None, None, entity)]
+
+
+@maps("booking.expired")
+async def booking_expired(c: Ctx, ev: OutboxEvent) -> list[Draft]:
+    entity = {"type": "booking", "id": str(ev.aggregate_id)}
+    params = await _booking_params(c, ev)
+    return [Draft(uid(ev.payload["booked_by"]), "booking_hold_expired", params, None, None, entity)]
+
+
 # ================================================================= F03 clubs
 @maps("club.join_requested")
 async def join_requested(c: Ctx, ev: OutboxEvent) -> list[Draft]:

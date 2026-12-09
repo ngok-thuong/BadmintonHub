@@ -33,6 +33,7 @@ ROUTE_WHITELIST: tuple[str, ...] = (
     "/players/:id",
     "/me",
     "/me/settings",
+    "/me/bookings",
     "/notifications",
 )
 
@@ -161,6 +162,22 @@ CATALOG: dict[str, TypeSpec] = {
         '"{title}" đã đổi giờ hoặc sân. Xem lại chi tiết buổi ({when}).',
         "/sessions/{session_id}",
         collapse="session:{session_id}:update",
+    ),
+    "booking_confirmed": _T(
+        "session",
+        "normal",
+        "Đã đặt sân",
+        "Đã đặt {courts} · {time} · {day} tại {venue}.",
+        "/me/bookings",
+        collapse="booking:{group_id}",
+    ),
+    "booking_hold_expired": _T(
+        "session",
+        "normal",
+        "Hết giữ chỗ",
+        "Đã hết giữ chỗ {courts} · {time} · {day} tại {venue}.",
+        "/venues/{venue_id}",
+        collapse="booking:{group_id}",
     ),
     "session_cancelled": _T(
         "session",

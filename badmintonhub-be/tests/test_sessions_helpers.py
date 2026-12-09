@@ -31,6 +31,12 @@ _venues_mod = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_venues_mod)
 VENUES: tuple[tuple[Any, ...], ...] = _venues_mod.VENUES
 
+_mig19 = Path(__file__).resolve().parents[1] / "alembic" / "versions" / "0019_booking.py"
+_spec19 = importlib.util.spec_from_file_location("_booking_seed", _mig19)
+assert _spec19 and _spec19.loader
+_booking_mod = importlib.util.module_from_spec(_spec19)
+_spec19.loader.exec_module(_booking_mod)
+
 
 async def seed_venues(sm) -> None:
     """The per-test truncate wipes the CANON venues seeded by migration 0005: put them back."""
@@ -67,6 +73,10 @@ async def seed_venues(sm) -> None:
                     "WHERE NOT EXISTS (SELECT 1 FROM courts WHERE venue_id = CAST(:vid AS uuid))"
                 ).bindparams(vid=vid, n=n)
             )
+        # 0019: partners, pricing rules, imported ratings (skipped when already seeded)
+        if not (await s.execute(text("SELECT 1 FROM pricing_rules LIMIT 1"))).first():
+            for stmt in _booking_mod.seed_statements():
+                await s.execute(stmt)
         await s.commit()
 
 

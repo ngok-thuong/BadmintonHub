@@ -107,6 +107,12 @@ INVITE_TARGETS = get_args(InviteTarget)
 INVITE_RESULTS = get_args(InviteResult)
 AUDIT_AUTH_METHODS = get_args(AuditAuthMethod)
 COURT_SURFACES = get_args(CourtSurface)
+VenueStatus = Literal["active", "closed"]
+VENUE_STATUSES = get_args(VenueStatus)
+BookingStatus = Literal["held", "confirmed", "cancelled", "expired"]
+BOOKING_STATUSES = get_args(BookingStatus)
+CourtHoldStatus = Literal["active", "ended"]
+COURT_HOLD_STATUSES = get_args(CourtHoldStatus)
 
 # --- fund (ERD §8, F08 §5) --------------------------------------------------------------
 LedgerAccountType = Literal[

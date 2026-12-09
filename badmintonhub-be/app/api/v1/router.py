@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends
 
 from app.api.v1.endpoints import (
     auth,
+    bookings,
     catalog,
     clubs,
     fund,
@@ -38,6 +39,8 @@ api_router.include_router(roles.router)
 api_router.include_router(venues.router)
 api_router.include_router(sessions.router)
 api_router.include_router(invites.router)
+# P1-1: court booking, fixed club holds, reviews, open sessions (F07)
+api_router.include_router(bookings.router)
 # Sprint 4: club fund (F08) and session settlement (F05 UC-05-10)
 api_router.include_router(fund.router)
 api_router.include_router(fund_payments.router)

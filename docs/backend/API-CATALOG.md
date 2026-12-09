@@ -1,12 +1,12 @@
 # Danh mục API (sinh tự động)
 
 > **Không sửa tay.** File này được sinh từ mục `## 7. API` của `docs/spec/features/F*.md` bằng `python3 docs/backend/tools/gen_api_catalog.py`.
-> Tổng **204 endpoint** (đã bỏ trùng), tất cả nằm dưới tiền tố `/api/v1`. Quy ước chung xem [API-CONVENTIONS.md](API-CONVENTIONS.md).
+> Tổng **206 endpoint** (đã bỏ trùng), tất cả nằm dưới tiền tố `/api/v1`. Quy ước chung xem [API-CONVENTIONS.md](API-CONVENTIONS.md).
 
 | Nhóm | Số endpoint |
 |---|---|
 | `/clubs` | 45 |
-| `/me` | 32 |
+| `/me` | 33 |
 | `/sessions` | 23 |
 | `/auth` | 14 |
 | `/funds` | 14 |
@@ -16,7 +16,7 @@
 | `/posts` | 6 |
 | `/invites` | 6 |
 | `/webhooks` | 5 |
-| `/bookings` | 4 |
+| `/bookings` | 5 |
 | `/media` | 3 |
 | `/billing` | 3 |
 | `/players` | 2 |
@@ -92,6 +92,7 @@
 | F07 | `POST` | `/bookings` | `booking.create` (+ `booking.peak_hold` khi có `club_id` và đặt giờ cao điểm) | Giữ chỗ, có `Idempotency-Key` | `COURT_UNAVAILABLE`, `INVALID_SLOT`, `BOOKING_TOO_LONG`, `BOOKING_IN_PAST`, `HOLD_LIMIT_REACHED`, `VENUE_NOT_BOOKABLE`, `MEMBER_RESTRICTED` |
 | F07 | `POST` | `/bookings/quote` | `booking.create` | Tạm tính giá cho `items` | `INVALID_SLOT`, `SLOT_OUTSIDE_OPEN_HOURS` |
 | F07 | `DELETE` | `/bookings/{id}` | Người giữ hoặc BCM của CLB | Huỷ | `BOOKING_LINKED_TO_SESSION` (phải huỷ buổi trước) |
+| F07 | `GET` | `/bookings/{id}` | Người giữ hoặc BCM của CLB | Xem một lần giữ (cả nhóm) | `BOOKING_NOT_FOUND` |
 | F07 | `POST` | `/bookings/{id}/confirm` | Người giữ | `held → confirmed` | `BOOKING_EXPIRED` |
 
 ## `/charges`
@@ -280,6 +281,7 @@
 | F05 | `GET` | `/me/sessions?from&to&filter` | Đăng nhập | Lịch của tôi, gồm CLB và kèo mở | `RANGE_TOO_LARGE` |
 | F02 | `GET` | `/me/stats?period=month\|season\|year` | Người chơi | Thống kê BR-02-07 | `VALIDATION_ERROR` |
 | F11 | `GET` | `/me/stream` | Người chơi | SSE fallback, cùng sự kiện với kênh `user:{id}` | `UNAUTHORIZED` |
+| F07 | `GET` | `/me/venue-bookmarks` | Đăng nhập | Sân đã lưu | — |
 
 ## `/media`
 

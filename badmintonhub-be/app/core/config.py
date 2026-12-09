@@ -34,6 +34,9 @@ class Settings(BaseSettings):
     ws_max_frames_per_minute: int = 120
 
     # Dev ports: docs/backend/README.md (5432/6379/8080 are taken on the dev machine).
+    # F07 platform.venue.manage (POST /admin/venues/import): comma-separated admin emails.
+    platform_admin_emails: str = ""
+
     database_url: str = "postgresql+asyncpg://badminton:badminton@localhost:5435/badmintonhub"
     redis_url: str = "redis://localhost:6380/0"
     # PermissionService cache (per club + user, invalidated on commit). 0 disables it.

@@ -417,6 +417,8 @@ erDiagram
     numeric rating_avg "cache"
     int review_count "cache"
     bool is_partner "đặt sân qua app"
+    text status "active|closed"
+    jsonb rating_base "sao nhập sẵn"
   }
   courts {
     uuid id PK
@@ -438,16 +440,25 @@ erDiagram
   }
   bookings {
     uuid id PK
+    uuid group_id "một lần giữ"
     uuid court_id FK
-    tstzrange period "EXCLUDE overlap"
+    uuid venue_id FK
+    timestamptz start_at
+    timestamptz end_at
+    tstzrange period "EXCLUDE overlap, generated"
     uuid booked_by FK
     uuid club_id FK "nullable"
     uuid session_id FK "nullable"
     text status "held|confirmed|cancelled|expired"
     bigint price_total
     timestamptz hold_expires_at
+    uuid club_court_hold_id FK "nullable"
+    bigint price_base
     int discount_pct "10 nếu từ club_court_holds"
     bigint discount_amount
+    timestamptz confirmed_at
+    timestamptz cancelled_at
+    uuid cancelled_by FK
   }
   club_court_holds {
     uuid id PK
@@ -459,7 +470,10 @@ erDiagram
     int discount_pct "10"
     date valid_from
     date valid_to
-    text status "active|paused|ended"
+    text status "active|ended"
+    uuid venue_id FK
+    uuid created_by FK
+    date generated_until
   }
   venue_reviews {
     uuid id PK
@@ -468,6 +482,11 @@ erDiagram
     int stars "1..5"
     text body
     text[] tags
+  }
+  venue_bookmarks {
+    uuid user_id PK
+    uuid venue_id PK
+    timestamptz created_at
   }
 ```
 
@@ -1024,6 +1043,7 @@ Mỗi file tương ứng với một domain ở trên, kèm schema Pydantic cùn
 |---|---|---|
 | 1.0 | 19/11/2026 | Bản đầu: khoảng 55 bảng, 9 domain |
 | 1.1 | 20/11/2026 | Gộp các đề xuất từ F01–F12. **Bảng mới (7):** `user_consents`, `data_export_requests`, `leaderboard_snapshots`, `club_ownership_transfers`, `grace_period_charges`, `audit_checkpoints`, cùng extension `unaccent`. **Cột mới** ở 30 bảng: phiên và thiết bị (xoay vòng refresh token, khoá thiết bị cho step-up), OTP theo mục đích, xoá tài khoản 72 giờ, `club_member_roles.club_id`, override quyền có hạn, buổi (huỷ miễn phí theo buổi, Elo mặc định, tất toán), khách không tài khoản, undo điểm, khoá ghi điểm, quỹ (miễn giảm, chứng từ, webhook), ân hạn nhiều khoản, thông báo (ưu tiên, gom nhóm, chống trùng), bài viết (hiển thị, ghim có hạn), gói (trạng thái `pending`, base plan, offer). **Enum:** thống nhất `audience` (`public`), bỏ `holds` và thêm `equity` và `income_other` cho tài khoản sổ, thêm `match_void`, `session_penalty`, `switch_ends`; `auth_method` bỏ `password`. **Bất biến mới:** I-15 đến I-22 |
+| 1.14 | 09/12/2026 | Hiện thực F07 đặt sân (migration **0019**, sau `0018`): bảng `pricing_rules`, `bookings`, `club_court_holds`, `venue_reviews`, `venue_bookmarks` (D-07-05). `bookings` lưu `start_at`/`end_at` và `period` là cột **generated** `tstzrange(start_at, end_at, '[)')` để ràng buộc I-03 `ex_bookings_court_period EXCLUDE USING gist (court_id WITH =, period WITH &&) WHERE status IN ('held','confirmed')` chạy trên nó; thêm `group_id` (một lần `POST /bookings`, xác nhận / huỷ theo nhóm), `venue_id`, `club_court_hold_id`, `price_base`, `discount_amount` (D-07-01), `confirmed_at`, `cancelled_at`, `cancelled_by`; chỉ mục `(booked_by, status) WHERE status = 'held'` (D-07-08). `club_court_holds` thêm `venue_id`, `created_by` (D-07-02), `generated_until` (job sinh tiếp); `status` chỉ `active|ended`. `venue_reviews` có `tags` và `UNIQUE (venue_id, user_id)` (D-07-03, I-20). `venues` thêm `status` (D-07-07) và `rating_base` (phân bố sao nhập sẵn, `rating_avg`/`review_count` = AVG/COUNT trên cả hai). FK `session_courts.booking_id → bookings` (ON DELETE SET NULL). Seed CANON: Tân Phong, Thần Sơn, Rạch Miễu là đối tác; `pricing_rules` theo giá CANON (cao điểm Tân Phong 17–22h) |
 | 1.12 | 26/11/2026 | Nhắc lịch `session_reminder` (F05 UC-05-11, migration **0017**, sau `0016`): `session_registrations.reminded_start_at` (timestamptz, nullable) ghi `start_at` mà lượt đăng ký đã được nhắc. Job `session_reminders` chỉ nhắc khi cột này khác `sessions.start_at`, nên chạy lại không nhắc trùng (BR-05-28), xoá thông báo không làm gửi lại, buổi đổi giờ thì nhắc lại theo giờ mới. `notifications` không đổi cột: collapse-update (BR-11-04) cập nhật tại chỗ bản ghi chưa đọc cùng `(user_id, collapse_key)` (dùng chỉ mục `ix_notifications_collapse` sẵn có), `dedupe_key` của bản ghi đổi sang khoá của thông báo mới |
 | 1.13 | 26/11/2026 | Xoay secret webhook ngân hàng (F08 BR-08-14, migration **0018**, sau `0017`): `funds` thêm `webhook_secret_prev_enc` (text, nullable, mã hoá như `webhook_secret_enc`) và `webhook_secret_prev_expires_at` (timestamptz, nullable). Secret cũ được chấp nhận song song tới thời điểm này (24 giờ sau khi xoay); đổi nhà cung cấp hoặc tắt webhook thì cả hai cột về NULL |
 | 1.11 | 24/11/2026 | Hiện thực Sprint 6 (migration **0016**, sau `0015`): bảng `notifications` thêm `actor_id`, `expires_at` (F11 §6.4), `created_at` và **`push_due_at`** (push đang chờ: `pushed_at IS NULL AND push_due_at IS NOT NULL`; hoãn tới hết giờ yên lặng thì dời `push_due_at`, quyết định xong thì xoá); `action_state` thành text tự do 16 ký tự (kết quả hành động: approved, rejected, accepted, …); chỉ mục `(user_id, read_at, created_at DESC)`, `(user_id, category, created_at DESC)`, `(collapse_key) WHERE read_at IS NULL AND collapse_key IS NOT NULL`, `(push_due_at) WHERE pushed_at IS NULL AND push_due_at IS NOT NULL`, `(created_at)`. Bảng `user_blocks` được tạo (đọc bởi BR-11-10; endpoint chặn làm ở Sprint 10). Giờ yên lặng nằm trong `user_settings.notify.quiet_hours{enabled,start,end}`, token push và múi giờ dùng sẵn `devices`. |

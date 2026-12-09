@@ -45,6 +45,11 @@ def match_channel(match_id: uuid.UUID | str) -> str:
     return f"match:{match_id}"
 
 
+def venue_availability_channel(venue_id: uuid.UUID | str, day: str) -> str:
+    """F07 §7.2: ``venue:{id}:availability:{YYYY-MM-DD}`` (local date)."""
+    return f"venue:{venue_id}:availability:{day}"
+
+
 async def publish(
     channel: str,
     event: str,

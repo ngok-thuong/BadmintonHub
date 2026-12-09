@@ -282,6 +282,18 @@ class SessionService:
         self._check_closes(closes, start)
         courts = await self._check_courts(body.venue_id, body.court_ids)
         self._check_capacity(body.capacity, len(courts))
+        bookings = None
+        if body.booking_ids:  # F07 UC-07-04: session created from held court slots
+            from app.services.venues.booking import BookingService
+
+            if body.rrule:
+                raise validation_error("booking_ids", "Buổi lặp chưa tạo được từ giữ chỗ.")
+            bookings = await BookingService(self.db).attach_to_session(
+                body.booking_ids, user_id, club_id, body.venue_id, start, end
+            )
+            missing = {b.court_id for b in bookings} - {c.id for c in courts}
+            if missing:
+                raise validation_error("court_ids", "Phải gồm các sân đã giữ chỗ.")
         total = sum(e.amount for e in body.expenses)
         self._check_money(body.cost_split, body.fixed_fee, body.fund_subsidy, total)
         fields: dict[str, Any] = {k: getattr(body, k) for k in _TEMPLATE_FIELDS}
@@ -330,6 +342,10 @@ class SessionService:
                 expenses=body.expenses,
                 strict_hold=True,
             )
+            if bookings:
+                from app.services.venues.booking import BookingService
+
+                await BookingService(self.db).link_session(bookings, first.id, club_id)
         await AuditService(self.db).record(
             club_id,
             actor,
@@ -820,7 +836,10 @@ class SessionService:
         s.version += 1
         await self.db.flush()
         await revoke_target_invites(self.db, "session", s.id)
-        await sync_session_hold(self.db, s, 0)  # BR-05-20 / EC-06; bookings are F07 (P1)
+        await sync_session_hold(self.db, s, 0)  # BR-05-20 / EC-06
+        from app.services.venues.booking import BookingService
+
+        await BookingService(self.db).release_session(s.id, user_id)  # F07 BR-07-14
         await AuditService(self.db).record(
             club_id_of(s),
             actor,

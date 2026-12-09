@@ -109,6 +109,19 @@ async def realtime_frames(db: AsyncSession, ev: OutboxEvent) -> list[Frame]:
                 None,
             )
         ]
+    if t.startswith("booking."):  # F07 §7.2
+        frames: list[Frame] = []
+        for it in p.get("items") or []:
+            data = {
+                "venue_id": p.get("venue_id"),
+                "court_id": it["court_id"],
+                "start_at": it["start_at"],
+                "end_at": it["end_at"],
+                "status": it["status"],
+            }
+            ch = realtime.venue_availability_channel(p["venue_id"], it["date"])
+            frames.append((ch, "availability.changed", data, None))
+        return frames
     if t == "session.checked_in":
         data = {"session_id": str(ev.aggregate_id), "user_id": p.get("user_id")}
         return [(realtime.session_channel(ev.aggregate_id), "checkin", data, None)]

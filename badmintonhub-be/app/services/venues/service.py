@@ -1,16 +1,21 @@
-"""Venue catalogue (F07 core, module M8): read-only search + detail. Booking is P1."""
+"""Venue catalogue (F07 UC-07-01/02, module M8): search with filters + detail (today's prices,
+club fixed holds, bookmark)."""
 
 import uuid
+from datetime import date
 from typing import Any
 
 from geoalchemy2 import Geography, Geometry
 from sqlalchemy import ColumnElement, Float, and_, cast, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.db import utcnow
 from app.core.errors import AppError, validation_error
 from app.core.pagination import Page, PageParams, decode_cursor, encode_cursor
-from app.models import Court, Venue
-from app.schemas.venue import CourtOut, VenueDetailOut, VenueOut
+from app.models import Club, ClubCourtHold, Court, Venue, VenueBookmark
+from app.schemas.venue import ClubHoldBadge, CourtOut, PriceRuleOut, VenueDetailOut, VenueOut
+from app.services.venues.booking import free_courts_tonight, local_day
+from app.services.venues.pricing import price_book
 
 DEFAULT_RADIUS_M = 10_000  # BR-07-01
 MIN_RADIUS_M, MAX_RADIUS_M = 1_000, 50_000
@@ -83,9 +88,25 @@ class VenueService:
         near: tuple[float, float] | None = None,
         radius_m: int | None = None,
         q: str | None = None,
+        max_price: int | None = None,
+        min_rating: float | None = None,
+        amenities: list[str] | None = None,
+        available_tonight: bool = False,
+        sort: str | None = None,
+        ids: list[uuid.UUID] | None = None,
     ) -> Page[VenueOut]:
         lat_c, lng_c, n_c = self._columns()
-        conds: list[ColumnElement[bool]] = []
+        conds: list[ColumnElement[bool]] = [Venue.status == "active"]
+        if sort == "distance" and near is None:
+            raise AppError(422, "LOCATION_REQUIRED", "Cần vị trí để sắp theo khoảng cách.")
+        if ids is not None:
+            conds.append(Venue.id.in_(ids))
+        if max_price is not None:  # F07 open question 3: compared with the regular price
+            conds.append(Venue.price_regular <= max_price)
+        if min_rating is not None:
+            conds.append(Venue.rating_avg >= min_rating)
+        for a in amenities or []:
+            conds.append(func.array_to_string(Venue.amenities, "|").ilike(f"%{a.strip()}%"))
         if q:
             like = f"%{q.strip()}%"
             conds.append(or_(Venue.name.ilike(like), Venue.address.ilike(like)))
@@ -118,20 +139,26 @@ class VenueService:
                 conds.append(or_(Venue.name > k, and_(Venue.name == k, Venue.id > kid)))
             stmt = stmt.where(*conds).order_by(Venue.name, Venue.id)
         rows = (await self.db.execute(stmt.limit(page.limit + 1))).all()
-        items = [VenueOut(**self._out(v, la, ln, n, d)) for v, la, ln, n, d in rows]
         nxt = None
         if len(rows) > page.limit:
-            items = items[: page.limit]
-            last = rows[page.limit - 1]
+            rows = rows[: page.limit]
+            last = rows[-1]
             nxt = encode_cursor(repr(last[4]) if near is not None else last[0].name, last[0].id)
+        free = await free_courts_tonight(self.db, [r[0] for r in rows])
+        items = [
+            VenueOut(**self._out(v, la, ln, n, d), free_courts_tonight=free.get(v.id))
+            for v, la, ln, n, d in rows
+        ]
+        if available_tonight:  # BR-07-03 (a filter applied to the page, partners only)
+            items = [i for i in items if (i.free_courts_tonight or 0) > 0]
         return Page[VenueOut](items=items, next_cursor=nxt)
 
-    async def get(self, venue_id: uuid.UUID) -> VenueDetailOut:
+    async def get(self, venue_id: uuid.UUID, user_id: uuid.UUID | None = None) -> VenueDetailOut:
         lat_c, lng_c, n_c = self._columns()
         row = (
             await self.db.execute(select(Venue, lat_c, lng_c, n_c).where(Venue.id == venue_id))
         ).first()
-        if row is None:
+        if row is None or row[0].status != "active":
             raise venue_not_found()
         v, lat, lng, n = row
         courts = (
@@ -139,16 +166,74 @@ class VenueService:
                 select(Court).where(Court.venue_id == v.id).order_by(Court.created_at, Court.name)
             )
         ).all()
+        today = local_day(utcnow())
+        book = await price_book(self.db, v, today, today)
+        free = await free_courts_tonight(self.db, [v])
+        bookmarked = (
+            user_id is not None
+            and (
+                await self.db.scalar(
+                    select(VenueBookmark.venue_id).where(
+                        VenueBookmark.user_id == user_id, VenueBookmark.venue_id == v.id
+                    )
+                )
+            )
+            is not None
+        )
         return VenueDetailOut(
             **self._out(v, lat, lng, n, None),
+            free_courts_tonight=free.get(v.id),
+            pricing_today=[
+                PriceRuleOut(
+                    start_time=r.start_time.strftime("%H:%M"),
+                    end_time=r.end_time.strftime("%H:%M"),
+                    price_per_hour=int(r.price_per_hour),
+                    is_peak=r.is_peak,
+                )
+                for r in book.today_table(today)
+            ],
+            club_holds=await self._hold_badges(v.id, today),
+            bookmarked=bookmarked,
             courts=[
                 CourtOut(id=c.id, name=c.name, surface=c.surface, active=c.active)
-                for c in sorted(courts, key=lambda c: _court_key(c.name))
+                for c in sorted(courts, key=lambda c: court_key(c.name))
             ],
         )
 
+    async def _hold_badges(self, venue_id: uuid.UUID, today: date) -> list[ClubHoldBadge]:
+        """ "Smashers Q7 giữ sân 3 & 4, 19:30–21:30" (UC-07-02 step 1)."""
+        rows = (
+            await self.db.execute(
+                select(ClubCourtHold, Club.name, Court.name)
+                .join(Club, Club.id == ClubCourtHold.club_id)
+                .join(Court, Court.id == ClubCourtHold.court_id)
+                .where(
+                    ClubCourtHold.venue_id == venue_id,
+                    ClubCourtHold.status == "active",
+                    ClubCourtHold.valid_to >= today,
+                )
+            )
+        ).all()
+        groups: dict[tuple[uuid.UUID, str, str], dict[str, Any]] = {}
+        for h, club_name, court_name in rows:
+            key = (h.club_id, h.start_time.strftime("%H:%M"), h.end_time.strftime("%H:%M"))
+            g = groups.setdefault(key, {"name": club_name, "courts": set(), "weekdays": set()})
+            g["courts"].add(court_name)
+            g["weekdays"].add(h.weekday)
+        return [
+            ClubHoldBadge(
+                club_id=k[0],
+                club_name=g["name"],
+                courts=sorted(g["courts"], key=court_key),
+                weekdays=sorted(g["weekdays"]),
+                start_time=k[1],
+                end_time=k[2],
+            )
+            for k, g in groups.items()
+        ]
 
-def _court_key(name: str) -> tuple[int, str]:
+
+def court_key(name: str) -> tuple[int, str]:
     """'Sân 2' < 'Sân 10'."""
     digits = "".join(ch for ch in name if ch.isdigit())
     return (int(digits) if digits else 10_000, name)

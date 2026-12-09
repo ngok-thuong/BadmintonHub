@@ -43,7 +43,15 @@ from app.models.session import (
     SessionRegistration,
     SessionSeries,
 )
-from app.models.venue import Court, Venue
+from app.models.venue import (
+    Booking,
+    ClubCourtHold,
+    Court,
+    PricingRule,
+    Venue,
+    VenueBookmark,
+    VenueReview,
+)
 
 __all__ = [
     "Notification",
@@ -74,6 +82,11 @@ __all__ = [
     "ClubMemberRole",
     "ClubSchedule",
     "Court",
+    "Booking",
+    "ClubCourtHold",
+    "PricingRule",
+    "VenueBookmark",
+    "VenueReview",
     "Invite",
     "InviteRedemption",
     "Session",
