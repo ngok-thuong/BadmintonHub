@@ -69,11 +69,11 @@ API-CATALOG có 19 dòng F09; bảng F09 §7 thực ra có 23 endpoint (generato
 - **Đăng video trong app: "Sắp có".** API đã làm xong (upload theo phần, HLS/MP4), nhưng trình soạn bài P1 chỉ mở ảnh: chọn/cắt video và theo dõi tiến độ xử lý để bản sau. Video mẫu trong seed vẫn hiện thẻ video có poster.
 - **Nháp** lưu cục bộ theo CLB (`shared_preferences`), không lưu trên server (UC-09-02 A1). Story 24h và "Đo tốc độ smash" vẫn là nhãn "Sắp có" như thiết kế.
 - **Cảm xúc:** nhấn = Thích/bỏ; nhấn giữ mở thanh 4 cảm xúc phía trên nút. Ở trang chi tiết là 4 chip có số đếm. Cập nhật lạc quan, lỗi thì trả về trạng thái cũ.
-- **Avatar (F02):** `feed_api.dart` đã có `uploadAvatar` / `deleteAvatar` dùng media mới, nhưng **màn Hồ sơ chưa nối** nút đổi ảnh đại diện.
+- **Avatar (F02, UC-02-02):** ở màn Sửa hồ sơ (`/me/edit`), khi đã đăng nhập, nút camera chọn 1 ảnh → `POST /me/avatar:upload-url` → `PUT` byte → `complete` (chờ tối đa 10 giây cho bản WebP vuông 512 px) → `PUT /me/avatar` → tải lại `/me`. Ảnh hiển thị qua `GET /media/public/{key}`. Bản xem trước khi chưa đăng nhập vẫn báo "Sắp có". **Chưa làm:** xoá ảnh đại diện trên UI (API `DELETE /me/avatar` đã có), và hiện ảnh ở các chỗ khác (Hồ sơ, bảng tin, xếp hạng vẫn dùng chữ viết tắt vì `RallyAvatar` chưa nhận ảnh).
 
 ## QA (390×844, stack QA bh_qa)
 
-Kịch bản `harness/f09.mjs` (Playwright trên bản web): 20/20 bước đạt, không có lỗi console hay API. Ảnh `01`–`24` gồm bảng tin, lọc "Hỏi đáp", nhấn giữ cảm xúc, chi tiết bài, bình luận + trả lời, menu + báo cáo, trình soạn bài có ảnh thật đã upload, bài ảnh mới trên bảng tin, hàng chờ báo cáo, menu kiểm duyệt và sheet "Ẩn bài vi phạm" của Chủ nhiệm.
+Kịch bản `harness/f09.mjs` (Playwright trên bản web): 20/20 bước đạt, không có lỗi console hay API. Ảnh `01`–`24` gồm bảng tin, lọc "Hỏi đáp", nhấn giữ cảm xúc, chi tiết bài, bình luận + trả lời, menu + báo cáo, trình soạn bài có ảnh thật đã upload, bài ảnh mới trên bảng tin, hàng chờ báo cáo, menu kiểm duyệt và sheet "Ẩn bài vi phạm" của Chủ nhiệm. Ảnh `25`–`27` (`harness/avatar.mjs`): đổi ảnh đại diện ở Sửa hồ sơ (trước, toast thành công, sau khi tải lại).
 
 Lỗi tìm ra khi chạy và đã sửa:
 - **URL upload bị tương đối nên `PUT` ảnh đi nhầm sang web server (501).** `set_origin` là dependency đồng bộ, FastAPI chạy nó trong threadpool nên giá trị `ContextVar` không về tới request. Đã đổi thành `async` và thêm kiểm tra URL tuyệt đối vào test.
