@@ -1,0 +1,10 @@
+import { launch, demo } from './lib.mjs';
+const CLUB = process.env.CLUB;
+const h = await launch('f09-explore');
+await h.login(demo('tuan.kiet'));
+await h.go('/clubs/' + CLUB + '/feed');
+await h.page.waitForTimeout(3000);
+console.log((await h.allTexts()).join('\n'));
+await h.shot('feed');
+console.log('CONSOLE', JSON.stringify(h.log.console), 'ERR', JSON.stringify(h.log.apiErrors));
+await h.browser.close();
