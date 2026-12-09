@@ -181,7 +181,7 @@ class FeedRepository {
     final up = MediaUploadDto.fromJson(_map(r.data));
     await putBytes(up.upload, img.bytes, onProgress: onProgress);
     var m = await completeUpload(up.media.id);
-    // The worker turns the upload into a 1080 px WebP; poll briefly until it is ready.
+    // The worker turns the upload into a 512×512 WebP; poll briefly (≤ 10 s) until it is ready.
     for (var i = 0; i < 20 && m.status == MediaStatus.processing; i++) {
       await Future<void>.delayed(const Duration(milliseconds: 500));
       m = MediaDto.fromJson(_map((await _dio.get<Object>('/media/${m.id}')).data));

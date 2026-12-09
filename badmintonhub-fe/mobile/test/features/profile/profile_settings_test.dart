@@ -4,7 +4,10 @@ import 'package:badminton_hub/features/profile/presentation/player_screen.dart';
 import 'package:badminton_hub/features/profile/presentation/profile_edit_screen.dart';
 import 'package:badminton_hub/features/profile/presentation/profile_screen.dart';
 import 'package:badminton_hub/features/profile/presentation/settings_screen.dart';
-import 'package:dio/dio.dart' show RequestOptions;
+import 'package:badminton_hub/features/club/data/feed_api.dart' show blobDioProvider;
+import 'package:badminton_hub/features/club/data/feed_picker.dart' show feedImagePickerProvider;
+import 'package:badminton_hub/features/club/domain/feed_media_rules.dart' show RawPick;
+import 'package:dio/dio.dart' show Dio, RequestOptions;
 import 'package:material_ui/material_ui.dart' show ScaffoldMessenger;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -172,15 +175,9 @@ void main() {
       await teardownScreen(tester);
     });
 
-    testWidgets('avatar says "sắp có" (no request); phone visibility is PATCH /me/settings', (tester) async {
-      final settings = FakeSettings();
-      final a = ScriptedAdapter((o) {
-        if (o.path == '/me') return (200, me());
-        if (o.path == '/me/settings') return settings.handle(o);
-        if (o.path == '/me/rating-events') return (200, page(const []));
-        return (404, null);
-      });
-      await pumpHost(tester, hostScreen(const ProfileEditScreen(), apiOverrides(a)));
+    testWidgets('signed-out preview: avatar says "sắp có" and sends nothing', (tester) async {
+      final a = ScriptedAdapter((o) => (404, null));
+      await pumpHost(tester, hostScreen(const ProfileEditScreen(), apiOverrides(a, signedIn: false)));
       await settle(tester);
       expect(find.text('Sắp có'), findsWidgets);
       final before = a.calls.length;
@@ -188,6 +185,52 @@ void main() {
       await settle(tester);
       expect(find.text('Đổi ảnh đại diện sắp có ở bản cập nhật tới'), findsOneWidget);
       expect(a.calls.length, before);
+      await teardownScreen(tester);
+    });
+
+    testWidgets('avatar: pick → upload-url → PUT bytes → complete → PUT /me/avatar → GET /me; phone visibility is PATCH /me/settings', (tester) async {
+      final settings = FakeSettings();
+      String? avatarKey;
+      Map<String, dynamic> media(String status) => {'id': 'av1', 'kind': 'image', 'purpose': 'avatar', 'status': status, 'mime': 'image/png', 'size_bytes': 3};
+      final a = ScriptedAdapter((o) {
+        final p = '${o.method} ${o.path}';
+        if (o.path == '/me') return (200, {...me(), 'profile': {...me()['profile'] as Map, 'avatar_key': avatarKey}});
+        if (o.path == '/me/settings') return settings.handle(o);
+        if (o.path == '/me/rating-events') return (200, page(const []));
+        if (p == 'POST /me/avatar:upload-url') {
+          return (201, {
+            'media': media('uploading'),
+            'upload': {'method': 'PUT', 'url': 'http://t/api/v1/media/blob/uploads/av1.png?e=1&s=x', 'headers': {'Content-Type': 'image/png'}, 'expires_at': '2030-01-01T00:00:00Z', 'parts': <Object>[]},
+          });
+        }
+        if (p == 'POST /media/uploads/av1/complete') return (200, media('ready'));
+        if (p == 'PUT /me/avatar') {
+          avatarKey = 'avatars/u-me/av1.webp';
+          return (200, {'avatar_key': avatarKey, 'avatar_url': 'http://t/api/v1/media/public/$avatarKey'});
+        }
+        return (404, null);
+      });
+      final blob = ScriptedAdapter((o) => (200, null));
+      Future<List<RawPick>> pick({required int limit}) async => [const RawPick(name: 'me.png', bytes: [0x89, 0x50, 0x4E])];
+      await pumpHost(
+        tester,
+        hostScreen(const ProfileEditScreen(), [
+          ...apiOverrides(a),
+          blobDioProvider.overrideWithValue(Dio()..httpClientAdapter = blob),
+          feedImagePickerProvider.overrideWithValue(pick),
+        ]),
+      );
+      await settle(tester);
+      expect(find.text('Sắp có'), findsNothing);
+      expect(find.byKey(const Key('profile_edit_avatar_image')), findsNothing);
+      await tester.tap(find.byKey(const Key('profile_edit_avatar')));
+      await settle(tester);
+      expect((a.hits('POST', '/me/avatar:upload-url').single.data as Map), {'mime': 'image/png', 'size_bytes': 3});
+      expect(blob.calls.single.method, 'PUT');
+      expect(a.hits('PUT', '/me/avatar').single.data, {'media_id': 'av1'});
+      expect(a.hits('GET', '/me'), hasLength(greaterThanOrEqualTo(2)));
+      expect(find.text('Đã cập nhật ảnh đại diện'), findsOneWidget);
+      expect(find.byKey(const Key('profile_edit_avatar_image')), findsOneWidget);
 
       // No phone on the account: "Chưa thêm số điện thoại", never the sample number.
       await _scrollTo(tester, find.byKey(const Key('profile_edit_phone_visible')));

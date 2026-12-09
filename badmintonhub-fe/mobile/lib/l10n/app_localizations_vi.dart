@@ -10406,6 +10406,12 @@ class AppLocalizationsVi extends AppLocalizations {
   String get profileEditAvatarSoonSemantics => 'Đổi ảnh đại diện, sắp có';
 
   @override
+  String get profileEditAvatarUpdated => 'Đã cập nhật ảnh đại diện';
+
+  @override
+  String get profileEditAvatarFailed => 'Chưa đổi được ảnh đại diện. Thử lại sau nhé';
+
+  @override
   String get profileEditBirthdayHint => 'dd/mm/yyyy';
 
   @override

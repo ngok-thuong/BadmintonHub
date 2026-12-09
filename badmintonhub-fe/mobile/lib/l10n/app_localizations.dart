@@ -18439,6 +18439,18 @@ abstract class AppLocalizations {
   /// **'Đổi ảnh đại diện, sắp có'**
   String get profileEditAvatarSoonSemantics;
 
+  /// No description provided for @profileEditAvatarUpdated.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã cập nhật ảnh đại diện'**
+  String get profileEditAvatarUpdated;
+
+  /// No description provided for @profileEditAvatarFailed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa đổi được ảnh đại diện. Thử lại sau nhé'**
+  String get profileEditAvatarFailed;
+
   /// No description provided for @profileEditBirthdayHint.
   ///
   /// In vi, this message translates to:

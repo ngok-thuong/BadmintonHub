@@ -1,7 +1,8 @@
 // Sửa hồ sơ — mirrors prototype/pages/profile/profile-edit.html (route /me/edit). F02 UC-02-02.
 // Data: GET /me (myProfileProvider) → PATCH /me/profile with only the changed fields (the server takes no If-Match
 // yet); "Hiện SĐT cho thành viên CLB" is a setting (PATCH /me/settings, optimistic). Signed out → the CANON preview.
-// Avatar upload has no endpoint yet (POST /me/avatar:upload-url): the camera button says "Sắp có".
+// Avatar (live): pick 1 photo → POST /me/avatar:upload-url → PUT bytes → complete → PUT /me/avatar, then GET /me again.
+// Signed-out CANON preview: the camera button still says "Sắp có" (never a fake success).
 import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 
@@ -14,6 +15,10 @@ import '../../../l10n/l10n.dart';
 import '../../auth/data/auth_api.dart' show toApiException;
 import '../../auth/data/auth_models.dart' show ApiException;
 import '../../club/data/club_providers.dart' show clubLiveModeProvider;
+import '../../club/data/feed_api.dart' show feedRepositoryProvider;
+import '../../club/data/feed_providers.dart' show feedAvatarUrlProvider;
+import '../../club/data/feed_picker.dart' show feedImagePickerProvider;
+import '../../club/domain/feed_media_rules.dart' show PickRejection, checkPicks;
 import '../../club/presentation/widgets/club_async.dart';
 import '../../onboarding/data/onboarding_mock.dart' show OnboardingMock;
 import '../data/player_models.dart';
@@ -43,6 +48,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
   /// GET /me the form was filled from (the baseline for "only the changed fields").
   ProfileDetails? _base;
   bool _saving = false;
+  bool _avatarBusy = false;
 
   /// API field → message (VALIDATION_ERROR / DISPLAY_NAME_NOT_ALLOWED / SELF_RATING_LOCKED).
   final _errors = <String, String>{};
@@ -251,7 +257,36 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
     final at = trend?.lastDeltaAt;
     final lastDeltaYesterday = at != null && at.year == yesterday.year && at.month == yesterday.month && at.day == yesterday.day ? trend?.lastDelta : null;
     final phoneVisible = ref.watch(mySettingsProvider).value?.phoneVisibleToClub ?? false;
-    void photo() => showRallyToast(context, l.profileEditAvatarSoon, icon: Symbols.photo_camera_rounded);
+    Future<void> photo() async {
+      if (!live) {
+        showRallyToast(context, l.profileEditAvatarSoon, icon: Symbols.photo_camera_rounded);
+        return;
+      }
+      if (_avatarBusy) return;
+      final picks = await ref.read(feedImagePickerProvider)(limit: 1);
+      if (!context.mounted || picks.isEmpty) return;
+      final checked = checkPicks(picks, alreadyPicked: 0);
+      if (checked.ok.isEmpty) {
+        final (name, why) = checked.rejected.first;
+        showRallyToast(context, why == PickRejection.tooBig ? l.feedPhotoTooBig(name) : l.feedPhotoBadType(name), icon: Symbols.error_rounded);
+        return;
+      }
+      setState(() => _avatarBusy = true);
+      String? error;
+      try {
+        await ref.read(feedRepositoryProvider).uploadAvatar(checked.ok.first);
+        ref.invalidate(myProfileProvider);
+      } on ApiException catch (e) {
+        error = e.message.isEmpty ? l.profileEditAvatarFailed : e.message;
+      } catch (_) {
+        error = l.profileEditAvatarFailed;
+      }
+      if (!context.mounted) return;
+      setState(() => _avatarBusy = false);
+      showRallyToast(context, error ?? l.profileEditAvatarUpdated, icon: error == null ? Symbols.check_circle_rounded : Symbols.error_rounded);
+    }
+
+    final avatarUrl = live && me.avatarKey != null ? ref.watch(feedAvatarUrlProvider(me.avatarKey)) : null;
     void contact() => context.push('/me/settings/sign-in-methods');
     final sections = <Widget>[
       Column(children: [
@@ -295,15 +330,25 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
               shape: BoxShape.circle,
               boxShadow: [BoxShadow(color: Color(0x990B1026), blurRadius: 30, spreadRadius: -14, offset: Offset(0, 16))],
             ),
-            child: Text(me.initials, style: AppText.num(38, color: AppColors.lime400, weight: FontWeight.w700)),
+            clipBehavior: Clip.antiAlias,
+            child: Stack(fit: StackFit.expand, children: [
+              Center(child: Text(me.initials, style: AppText.num(38, color: AppColors.lime400, weight: FontWeight.w700))),
+              if (avatarUrl != null)
+                Image.network(avatarUrl, key: const Key('profile_edit_avatar_image'), fit: BoxFit.cover, errorBuilder: (_, _, _) => const SizedBox.shrink()),
+              if (_avatarBusy)
+                const ColoredBox(
+                  color: Color(0x990B1026),
+                  child: Center(child: SizedBox(width: 28, height: 28, child: CircularProgressIndicator(strokeWidth: 3, color: AppColors.lime400))),
+                ),
+            ]),
           ),
-          // No upload endpoint yet: muted camera badge, the tap says "sắp có" (never a fake success).
+          // Preview (signed out): muted camera badge and "sắp có". Live: court-blue badge that uploads.
           Positioned(
             right: 0,
             bottom: 0,
             child: Semantics(
               button: true,
-              label: l.profileEditAvatarSoonSemantics,
+              label: live ? l.profileEditChangeAvatar : l.profileEditAvatarSoonSemantics,
               child: GestureDetector(
                 key: const Key('profile_edit_avatar'),
                 onTap: photo,
@@ -314,7 +359,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
                   child: Container(
                     width: 36,
                     height: 36,
-                    decoration: BoxDecoration(color: AppColors.ink300, shape: BoxShape.circle, border: Border.all(color: AppColors.paper, width: 3)),
+                    decoration: BoxDecoration(color: live ? AppColors.court600 : AppColors.ink300, shape: BoxShape.circle, border: Border.all(color: AppColors.paper, width: 3)),
                     child: const Icon(Symbols.photo_camera_rounded, size: 18, color: Colors.white),
                   ),
                 ),
@@ -329,8 +374,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
             onTap: photo,
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               Text(l.profileEditChangeAvatar, style: AppText.label.copyWith(fontSize: 13.5, color: AppColors.muted)),
-              const SizedBox(width: 6),
-              _soonChip(),
+              if (!live) ...[const SizedBox(width: 6), _soonChip()],
             ]),
           ),
         ),

@@ -85,8 +85,11 @@ class ProfileDetails {
 }
 
 class MyProfile {
-  const MyProfile({required this.id, required this.name, required this.initials, this.rating, this.joinedAt, this.details = const ProfileDetails()});
+  const MyProfile({required this.id, required this.name, required this.initials, this.rating, this.joinedAt, this.details = const ProfileDetails(), this.avatarKey});
   final String id, name, initials;
+
+  /// `profile.avatar_key` (F02 UC-02-02); the image is served at `/media/public/{key}`.
+  final String? avatarKey;
   final RatingInfo? rating;
   final DateTime? joinedAt;
   final ProfileDetails details;
@@ -103,6 +106,7 @@ class MyProfile {
       id: u['id'] as String? ?? '',
       name: name,
       initials: initialsOf(name),
+      avatarKey: p['avatar_key'] as String?,
       joinedAt: _dt(u['created_at']),
       details: ProfileDetails.fromJson(u, p),
       rating: r == null

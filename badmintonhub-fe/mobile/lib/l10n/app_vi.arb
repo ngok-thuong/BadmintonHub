@@ -7877,6 +7877,8 @@
   "memberAccessNoDebtLive": "Không có khoản nợ quỹ quá hạn",
   "profileEditAvatarSoon": "Đổi ảnh đại diện sắp có ở bản cập nhật tới",
   "profileEditAvatarSoonSemantics": "Đổi ảnh đại diện, sắp có",
+  "profileEditAvatarUpdated": "Đã cập nhật ảnh đại diện",
+  "profileEditAvatarFailed": "Chưa đổi được ảnh đại diện. Thử lại sau nhé",
   "profileEditBirthdayHint": "dd/mm/yyyy",
   "profileEditBirthdayInvalid": "Nhập ngày theo dạng dd/mm/yyyy",
   "profileEditSelfRating": "Trình độ tự đánh giá",
