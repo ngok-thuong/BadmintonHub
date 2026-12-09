@@ -37,6 +37,8 @@ async def test_image_upload_complete_ready_and_signed_read(client, sessionmaker)
     m = await upload(client, w["bp"]["h"], w["club"])
     assert m["status"] == "ready" and m["kind"] == "image"
     assert m["url"] and m["thumbnail_url"] and "/media/blob/" in m["url"]
+    # Absolute: a relative URL would resolve against the web app origin, not the API.
+    assert m["url"].startswith("http") and m["thumbnail_url"].startswith("http")
     r = await client.get(m["url"])
     assert r.status_code == 200 and r.content == JPEG
     # tampered signature / someone else's media

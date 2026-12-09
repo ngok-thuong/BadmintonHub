@@ -20,7 +20,7 @@ from app.services.media import storage
 from app.services.media.service import MediaService, media_not_found
 
 
-def set_origin(request: Request) -> None:
+async def set_origin(request: Request) -> None:
     storage.request_origin.set(str(request.base_url).rstrip("/"))
 
 
