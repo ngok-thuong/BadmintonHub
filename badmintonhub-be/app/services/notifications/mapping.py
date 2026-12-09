@@ -209,6 +209,165 @@ async def booking_expired(c: Ctx, ev: OutboxEvent) -> list[Draft]:
     return [Draft(uid(ev.payload["booked_by"]), "booking_hold_expired", params, None, None, entity)]
 
 
+# ================================================================= F09 feed
+HIDE_REASONS = {
+    "spam": "Spam / quảng cáo",
+    "harassment": "Quấy rối, xúc phạm",
+    "sensitive": "Nội dung nhạy cảm",
+    "violence": "Bạo lực",
+    "misinformation": "Thông tin sai",
+    "other": "Vi phạm quy định CLB",
+    "auto_reports": "Đang chờ xem xét vì có nhiều báo cáo",
+}
+MEDIA_REASONS = {
+    "MEDIA_DURATION_EXCEEDED": "quá 60 giây",
+    "CONTENT_BLOCKED": "nội dung không phù hợp",
+    "MEDIA_UPLOAD_EXPIRED": "tải lên quá hạn",
+}
+
+
+def _ids(v: Any) -> list[uuid.UUID]:
+    return [u for u in (uid(x) for x in (v or [])) if u is not None]
+
+
+@maps("post.created")
+async def post_created(c: Ctx, ev: OutboxEvent) -> list[Draft]:
+    p = ev.payload
+    author, club = uid(p["author_id"]), uid(p["club_id"])
+    assert club is not None
+    entity = {"type": "post", "id": str(ev.aggregate_id)}
+    base = _p(actor=await c.user_name(author), post_id=str(ev.aggregate_id))
+    out: list[Draft] = []
+    seen: set[uuid.UUID] = {author} if author else set()
+    for t in _ids(p.get("tagged")):
+        if t not in seen:
+            seen.add(t)
+            out.append(Draft(t, "post_tagged", base, club, author, entity))
+    for m in _ids(p.get("mentioned")):
+        if m not in seen:
+            seen.add(m)
+            out.append(Draft(m, "post_mentioned", base, club, author, entity))
+    if p.get("notify_members"):
+        params = {**base, "club": await c.club_name(club), "excerpt": p.get("excerpt") or ""}
+        for u in await c.members(club):
+            if u not in seen:
+                out.append(Draft(u, "club_announcement", params, club, author, entity))
+    return out
+
+
+@maps("post.reacted")
+async def post_reacted(c: Ctx, ev: OutboxEvent) -> list[Draft]:
+    from app.models import Post
+
+    p = ev.payload
+    post = await c.db.get(Post, ev.aggregate_id)
+    if post is None or post.status != "published":
+        return []
+    by = uid(p["by"])
+    name = await c.user_name(by)
+    others = max(0, post.reaction_count - 1)
+    who = f"{name} và {others} người khác" if others else name
+    return [
+        Draft(
+            post.author_id,
+            "post_reacted",
+            _p(who=who, post_id=str(post.id)),
+            post.club_id,
+            by,
+            {"type": "post", "id": str(post.id)},
+        )
+    ]
+
+
+@maps("comment.created")
+async def comment_created(c: Ctx, ev: OutboxEvent) -> list[Draft]:
+    p = ev.payload
+    author, club = uid(p["author_id"]), uid(p["club_id"])
+    post_author, parent_author = uid(p["post_author_id"]), uid(p.get("parent_author_id"))
+    entity = {"type": "post", "id": str(p["post_id"])}
+    base = _p(
+        actor=await c.user_name(author), post_id=str(p["post_id"]), excerpt=p.get("excerpt") or ""
+    )
+    out: list[Draft] = []
+    seen: set[uuid.UUID] = {author} if author else set()
+    if parent_author and parent_author not in seen:
+        seen.add(parent_author)
+        out.append(Draft(parent_author, "comment_replied", base, club, author, entity))
+    if post_author and post_author not in seen:
+        seen.add(post_author)
+        out.append(Draft(post_author, "post_commented", base, club, author, entity))
+    for m in _ids(p.get("mentioned")):
+        if m not in seen:
+            seen.add(m)
+            out.append(Draft(m, "comment_mentioned", base, club, author, entity))
+    return out
+
+
+@maps("media.ready", "media.failed")
+async def media_done(c: Ctx, ev: OutboxEvent) -> list[Draft]:
+    from app.models import PostMedia
+
+    p = ev.payload
+    if p.get("kind") != "video" or p.get("purpose") != "post":
+        return []
+    m = await c.db.get(PostMedia, ev.aggregate_id)
+    if m is None or m.post_id is None:
+        return []  # not attached yet: the composer shows the state itself
+    ok = ev.event_type == "media.ready"
+    params = _p(
+        post_id=str(m.post_id),
+        reason=MEDIA_REASONS.get(p.get("reason") or "", "lỗi xử lý video"),
+    )
+    entity = {"type": "post", "id": str(m.post_id)}
+    t = "media_ready" if ok else "media_failed"
+    return [Draft(m.uploader_id, t, params, m.club_id, None, entity)]
+
+
+@maps("post.hidden")
+async def post_hidden(c: Ctx, ev: OutboxEvent) -> list[Draft]:
+    p = ev.payload
+    reason = HIDE_REASONS.get(p.get("reason") or "", p.get("reason") or "vi phạm quy định")
+    return [
+        Draft(
+            uid(p["author_id"]),
+            "post_hidden",
+            _p(post_id=str(ev.aggregate_id), reason=reason),
+            uid(p["club_id"]),
+            None,
+            {"type": "post", "id": str(ev.aggregate_id)},
+        )
+    ]
+
+
+@maps("post.pinned")
+async def post_pinned(c: Ctx, ev: OutboxEvent) -> list[Draft]:
+    p = ev.payload
+    by = uid(p["by"])
+    return [
+        Draft(
+            uid(p["author_id"]),
+            "post_pinned",
+            _p(actor=await c.user_name(by), post_id=str(ev.aggregate_id)),
+            uid(p["club_id"]),
+            by,
+            {"type": "post", "id": str(ev.aggregate_id)},
+        )
+    ]
+
+
+@maps("report.created")
+async def report_created(c: Ctx, ev: OutboxEvent) -> list[Draft]:
+    club = uid(ev.payload.get("club_id"))
+    if club is None:
+        return []  # user reports go to the platform queue (not built yet)
+    params = _p(club=await c.club_name(club), club_id=str(club))
+    entity = {"type": "club", "id": str(club)}
+    return [
+        Draft(u, "report_received", params, club, None, entity)
+        for u in await c.users_with(club, "feed.moderate")
+    ]
+
+
 # ================================================================= F03 clubs
 @maps("club.join_requested")
 async def join_requested(c: Ctx, ev: OutboxEvent) -> list[Draft]:

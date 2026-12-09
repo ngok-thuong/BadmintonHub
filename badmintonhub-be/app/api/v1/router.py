@@ -5,6 +5,7 @@ from app.api.v1.endpoints import (
     bookings,
     catalog,
     clubs,
+    feed,
     fund,
     fund_debt,
     fund_expense,
@@ -13,6 +14,7 @@ from app.api.v1.endpoints import (
     invites,
     matches,
     me,
+    media,
     members,
     notifications,
     players,
@@ -41,6 +43,9 @@ api_router.include_router(sessions.router)
 api_router.include_router(invites.router)
 # P1-1: court booking, fixed club holds, reviews, open sessions (F07)
 api_router.include_router(bookings.router)
+# P1-2: feed, media uploads, reports (F09) + avatar upload (F02)
+api_router.include_router(media.router)
+api_router.include_router(feed.router)
 # Sprint 4: club fund (F08) and session settlement (F05 UC-05-10)
 api_router.include_router(fund.router)
 api_router.include_router(fund_payments.router)

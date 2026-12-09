@@ -13,6 +13,7 @@ from app.workers.jobs import fund as fund_jobs
 from app.workers.jobs import matches as match_jobs
 from app.workers.jobs.accounts import purge_deleted_accounts
 from app.workers.jobs.email import send_email_otp
+from app.workers.jobs.feed import process_media, sweep_media, unpin_expired
 from app.workers.jobs.fund_payments import expire_payment_intents, retry_bank_reconcile
 from app.workers.jobs.notifications import notification_dispatch as _dispatch
 from app.workers.jobs.notifications import notification_purge as _purge
@@ -69,6 +70,18 @@ async def booking_hold_expire(ctx: dict[str, Any]) -> int:
 
 async def court_hold_extend(ctx: dict[str, Any]) -> int:
     return await extend_court_holds(SessionLocal)
+
+
+async def media_process(ctx: dict[str, Any], media_id: str) -> str:
+    return await process_media(SessionLocal, media_id)
+
+
+async def feed_unpin_expired(ctx: dict[str, Any]) -> int:
+    return await unpin_expired(SessionLocal)
+
+
+async def media_sweep(ctx: dict[str, Any]) -> int:
+    return await sweep_media(SessionLocal)
 
 
 async def invite_expire(ctx: dict[str, Any]) -> int:
@@ -131,6 +144,10 @@ class WorkerSettings:
         session_reminders,
         booking_hold_expire,
         court_hold_extend,
+        feed_unpin_expired,
+        media_sweep,
+        # F09: ffmpeg on a 60 s video takes well under the 2-minute NFR-09-02 budget.
+        func(media_process, max_tries=3, timeout=300),
         invite_expire,
         payment_intent_expire,
         bank_reconcile_retry,
@@ -159,6 +176,9 @@ class WorkerSettings:
         # F07: lapsed holds every minute, fixed club holds 8 weeks ahead daily (00:20 VN)
         cron(booking_hold_expire, second={55}, unique=True),
         cron(court_hold_extend, hour={17}, minute={20}, unique=True),
+        # F09: pins expire every minute; unattached uploads swept hourly (BR-09-11)
+        cron(feed_unpin_expired, second={35}, unique=True),
+        cron(media_sweep, minute={40}, unique=True),
         cron(invite_expire, minute=set(range(0, 60, 5)), second={45}, unique=True),
         # F08 BR-08-09 / UC-08-03 E2: every minute.
         cron(payment_intent_expire, second={5}, unique=True),
