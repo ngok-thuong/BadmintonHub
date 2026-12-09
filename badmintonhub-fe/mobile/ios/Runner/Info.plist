@@ -26,6 +26,10 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<!-- Google / Facebook sign-in: values are build settings from Flutter/Auth.xcconfig, overridden by the
 	     gitignored Flutter/Secrets.xcconfig (docs/AUTH-SETUP.md). -->
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>SmashClub cần quyền thư viện ảnh để bạn đăng ảnh lên Bảng tin CLB và đổi ảnh đại diện.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>SmashClub dùng camera để chụp ảnh đăng lên Bảng tin CLB và quét mã QR.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>SmashClub dùng Face ID để mở khoá phiên đăng nhập trên máy này. Dữ liệu khuôn mặt không rời khỏi máy.</string>
 	<key>CFBundleURLTypes</key>
