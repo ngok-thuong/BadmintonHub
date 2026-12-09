@@ -29,6 +29,11 @@ class BodyLimitMiddleware:
             await self.app(scope, receive, send)
             return
         limit = settings.max_body_bytes
+        # F09 D-09-01: the local-storage blob PUT is the only route that takes file bytes.
+        if scope.get("method") == "PUT" and scope.get("path", "").startswith(
+            f"{settings.api_v1_prefix}/media/blob/"
+        ):
+            limit = settings.media_blob_max_bytes
         declared = Headers(scope=scope).get("content-length", "")
         if declared.isdigit() and int(declared) > limit:
             await self._reject(send)

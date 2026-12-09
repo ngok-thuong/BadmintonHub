@@ -36,6 +36,15 @@ os.environ["EMAIL_DAILY_QUOTA"] = "100"
 os.environ["EMAIL_TIMEOUT_SECONDS"] = "5"
 for _k in ("SMTP_USERNAME", "SMTP_PASSWORD", "SMTP_FROM"):
     os.environ[_k] = ""
+# F09 media: local storage in a throwaway directory, processed in the request, no ffmpeg
+# unless a test asks for it (tests/test_media_api.py).
+import tempfile  # noqa: E402
+
+os.environ["MEDIA_STORAGE"] = "local"
+os.environ["MEDIA_LOCAL_DIR"] = tempfile.mkdtemp(prefix="bh-media-")
+os.environ["MEDIA_PROCESS"] = "inline"
+os.environ["MEDIA_TRANSCODER"] = "simulate"
+os.environ["MEDIA_BASE_URL"] = ""
 
 from collections.abc import AsyncGenerator  # noqa: E402
 

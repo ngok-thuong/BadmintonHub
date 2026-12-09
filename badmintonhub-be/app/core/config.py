@@ -37,6 +37,28 @@ class Settings(BaseSettings):
     # F07 platform.venue.manage (POST /admin/venues/import): comma-separated admin emails.
     platform_admin_emails: str = ""
 
+    # --- F09 media (docs/qa-2026-12-09/f09/DECISIONS.md D-09-01…03) ----------------------
+    # ``local``: files under media_local_dir, upload / read URLs signed with HMAC and served by
+    # the API itself (dev, tests, QA). An S3 / MinIO adapter plugs into the same interface.
+    media_storage: str = "local"
+    media_local_dir: str = "var/media"
+    media_url_secret: str = ""  # falls back to jwt_secret
+    media_upload_ttl_seconds: int = 900  # BR-09-10: presigned URLs live 15 minutes
+    media_read_ttl_seconds: int = 3600  # NFR-09-03
+    # Absolute origin put in front of media URLs; empty = the origin of the API request.
+    media_base_url: str = ""
+    # ``arq``: complete enqueues the media_process job; ``inline``: processed in the request.
+    media_process: str = "arq"
+    # ``auto``: ffmpeg when on PATH, otherwise ``simulate`` (copy + declared duration).
+    media_transcoder: str = "auto"
+    # BR-09-20 image / frame moderation has no provider yet: every file scores this value.
+    media_moderation_stub_score: float = 0.0
+    # Largest accepted blob PUT (BR-09-08 video 200 MB); BodyLimitMiddleware lets these through.
+    media_blob_max_bytes: int = 200 * 1024 * 1024
+    # POST /webhooks/media/{provider}: HMAC-SHA256 key of a managed transcode / moderation
+    # service (Q-02). Empty = the webhook answers 503 (self-hosted ffmpeg needs none).
+    media_webhook_secret: str = ""
+
     database_url: str = "postgresql+asyncpg://badminton:badminton@localhost:5435/badmintonhub"
     redis_url: str = "redis://localhost:6380/0"
     # PermissionService cache (per club + user, invalidated on commit). 0 disables it.

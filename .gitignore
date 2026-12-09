@@ -48,3 +48,6 @@ htmlcov/
 
 # Claude Code agent worktrees
 .claude/worktrees/
+
+# F09 local media storage (dev / QA)
+badmintonhub-be/var/
