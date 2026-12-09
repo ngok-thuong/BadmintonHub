@@ -17797,24 +17797,6 @@ abstract class AppLocalizations {
   /// **' · {tier}.'**
   String exploreYourEloLive(String tier);
 
-  /// No description provided for @venueBookingSoonTitle.
-  ///
-  /// In vi, this message translates to:
-  /// **'Đặt sân sắp ra mắt'**
-  String get venueBookingSoonTitle;
-
-  /// No description provided for @venueBookingSoonBody.
-  ///
-  /// In vi, this message translates to:
-  /// **'Lịch trống từng sân và giữ chỗ trong app đang được hoàn thiện. Hiện bạn vẫn tạo buổi ở sân này và tự đặt với chủ sân.'**
-  String get venueBookingSoonBody;
-
-  /// No description provided for @venueReviewsSoon.
-  ///
-  /// In vi, this message translates to:
-  /// **'Đánh giá sân sắp ra mắt'**
-  String get venueReviewsSoon;
-
   /// No description provided for @searchLiveNoVenue.
   ///
   /// In vi, this message translates to:
@@ -18660,6 +18642,666 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Xem các CLB đang nhận thành viên'**
   String get joinClubOnboardingDiscoverSub;
+
+  /// No description provided for @bookingSlotSemantics.
+  ///
+  /// In vi, this message translates to:
+  /// **'{court}, {time}: {status}'**
+  String bookingSlotSemantics(String court, String time, String status);
+
+  /// No description provided for @bookingLegendMine.
+  ///
+  /// In vi, this message translates to:
+  /// **'Của tôi'**
+  String get bookingLegendMine;
+
+  /// No description provided for @bookingLegendPast.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã qua'**
+  String get bookingLegendPast;
+
+  /// No description provided for @bookingHoldInfo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giữ chỗ {minutes} phút để xác nhận — chưa thu tiền sân.'**
+  String bookingHoldInfo(int minutes);
+
+  /// No description provided for @bookingForSession.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo buổi'**
+  String get bookingForSession;
+
+  /// No description provided for @bookingHold.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giữ chỗ'**
+  String get bookingHold;
+
+  /// No description provided for @bookingHoldTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giữ chỗ sân'**
+  String get bookingHoldTitle;
+
+  /// No description provided for @bookingHoldSubtitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sân được giữ 10 phút. Trả tiền trực tiếp tại sân.'**
+  String get bookingHoldSubtitle;
+
+  /// No description provided for @bookingQuoteUpdated.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giá vừa cập nhật theo bảng giá mới của sân.'**
+  String get bookingQuoteUpdated;
+
+  /// No description provided for @bookingFor.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đặt cho'**
+  String get bookingFor;
+
+  /// No description provided for @bookingForMe.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cho tôi'**
+  String get bookingForMe;
+
+  /// No description provided for @bookingForMeHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đơn cá nhân, bạn xác nhận ở bước sau.'**
+  String get bookingForMeHint;
+
+  /// No description provided for @bookingForClubHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đặt nhân danh CLB để tạo buổi tại khung giờ này.'**
+  String get bookingForClubHint;
+
+  /// No description provided for @bookingHoldSubmit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giữ chỗ 10 phút'**
+  String get bookingHoldSubmit;
+
+  /// No description provided for @bookingConfirmedToast.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã xác nhận đặt sân'**
+  String get bookingConfirmedToast;
+
+  /// No description provided for @bookingCancelHoldTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Huỷ giữ chỗ?'**
+  String get bookingCancelHoldTitle;
+
+  /// No description provided for @bookingCancelTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Huỷ đặt sân?'**
+  String get bookingCancelTitle;
+
+  /// No description provided for @bookingCancelBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khung giờ sẽ được trả lại cho người khác đặt. Bạn không thể hoàn tác.'**
+  String get bookingCancelBody;
+
+  /// No description provided for @bookingCancelYes.
+  ///
+  /// In vi, this message translates to:
+  /// **'Huỷ đơn'**
+  String get bookingCancelYes;
+
+  /// No description provided for @bookingCancelledToast.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã huỷ đơn đặt sân'**
+  String get bookingCancelledToast;
+
+  /// No description provided for @bookingDetailTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đơn đặt sân'**
+  String get bookingDetailTitle;
+
+  /// No description provided for @bookingHoldLeft.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thời gian giữ chỗ còn lại'**
+  String get bookingHoldLeft;
+
+  /// No description provided for @bookingPriceTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chi tiết giá'**
+  String get bookingPriceTitle;
+
+  /// No description provided for @bookingTotal.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tổng cộng'**
+  String get bookingTotal;
+
+  /// No description provided for @bookingLinkedSession.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem buổi chơi gắn với đơn này'**
+  String get bookingLinkedSession;
+
+  /// No description provided for @bookingExpiredTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hết thời gian giữ chỗ'**
+  String get bookingExpiredTitle;
+
+  /// No description provided for @bookingExpiredBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khung giờ đã được trả lại. Chọn lại nếu sân vẫn còn trống.'**
+  String get bookingExpiredBody;
+
+  /// No description provided for @bookingPickAgain.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn lại khung giờ'**
+  String get bookingPickAgain;
+
+  /// No description provided for @bookingCancelHold.
+  ///
+  /// In vi, this message translates to:
+  /// **'Huỷ giữ chỗ'**
+  String get bookingCancelHold;
+
+  /// No description provided for @bookingCreateSessionHere.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo buổi tại khung giờ này'**
+  String get bookingCreateSessionHere;
+
+  /// No description provided for @bookingConfirm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xác nhận đặt sân'**
+  String get bookingConfirm;
+
+  /// No description provided for @bookingCancel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Huỷ đặt sân'**
+  String get bookingCancel;
+
+  /// No description provided for @bookingStatusHeld.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang giữ'**
+  String get bookingStatusHeld;
+
+  /// No description provided for @bookingStatusConfirmed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã xác nhận'**
+  String get bookingStatusConfirmed;
+
+  /// No description provided for @bookingStatusCancelled.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã huỷ'**
+  String get bookingStatusCancelled;
+
+  /// No description provided for @bookingStatusExpired.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hết hạn'**
+  String get bookingStatusExpired;
+
+  /// No description provided for @bookingSessionTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo buổi từ sân đã giữ'**
+  String get bookingSessionTitle;
+
+  /// No description provided for @bookingSessionHoldLeft.
+  ///
+  /// In vi, this message translates to:
+  /// **'Còn {time} để tạo buổi trước khi hết giữ chỗ'**
+  String bookingSessionHoldLeft(String time);
+
+  /// No description provided for @bookingSessionTitleHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên buổi, ví dụ: Cầu tối thứ 3'**
+  String get bookingSessionTitleHint;
+
+  /// No description provided for @bookingSessionSlots.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số chỗ'**
+  String get bookingSessionSlots;
+
+  /// No description provided for @bookingSessionGuests.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhận khách ngoài CLB'**
+  String get bookingSessionGuests;
+
+  /// No description provided for @bookingSessionGuestsHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khách cần được duyệt trước khi vào buổi.'**
+  String get bookingSessionGuestsHint;
+
+  /// No description provided for @bookingSessionCourtFee.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiền sân'**
+  String get bookingSessionCourtFee;
+
+  /// No description provided for @bookingSessionCourtFeeHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Điền sẵn theo đơn đặt sân: {amount}'**
+  String bookingSessionCourtFeeHint(String amount);
+
+  /// No description provided for @bookingSessionSubmit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo buổi'**
+  String get bookingSessionSubmit;
+
+  /// No description provided for @bookingSessionCreated.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã tạo buổi tại sân đã giữ'**
+  String get bookingSessionCreated;
+
+  /// No description provided for @bookingMineTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đơn đặt sân'**
+  String get bookingMineTitle;
+
+  /// No description provided for @bookingTabUpcoming.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sắp tới'**
+  String get bookingTabUpcoming;
+
+  /// No description provided for @bookingTabHeld.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang giữ'**
+  String get bookingTabHeld;
+
+  /// No description provided for @bookingTabPast.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã qua'**
+  String get bookingTabPast;
+
+  /// No description provided for @bookingMineEmptyTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có đơn nào'**
+  String get bookingMineEmptyTitle;
+
+  /// No description provided for @bookingMineEmptyBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn khung giờ trống ở sân đối tác để giữ chỗ và xác nhận ngay trong app.'**
+  String get bookingMineEmptyBody;
+
+  /// No description provided for @bookingFindCourt.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tìm sân'**
+  String get bookingFindCourt;
+
+  /// No description provided for @bookingFixedHoldChip.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giữ cố định'**
+  String get bookingFixedHoldChip;
+
+  /// No description provided for @bookingHoldUntil.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giữ đến {time}'**
+  String bookingHoldUntil(String time);
+
+  /// No description provided for @bookingSavedTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sân đã lưu'**
+  String get bookingSavedTitle;
+
+  /// No description provided for @bookingSavedEmptyTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa lưu sân nào'**
+  String get bookingSavedEmptyTitle;
+
+  /// No description provided for @bookingSavedEmptyBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bấm biểu tượng dấu trang ở trang chi tiết sân để lưu lại.'**
+  String get bookingSavedEmptyBody;
+
+  /// No description provided for @bookingPartnerChip.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đặt trong app'**
+  String get bookingPartnerChip;
+
+  /// No description provided for @bookingClubHoldBadge.
+  ///
+  /// In vi, this message translates to:
+  /// **'{club} giữ {courts} · {days} {time}.'**
+  String bookingClubHoldBadge(String club, String courts, String days, String time);
+
+  /// No description provided for @bookingEloMismatch.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngoài Elo của bạn'**
+  String get bookingEloMismatch;
+
+  /// No description provided for @bookingNotPartnerTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sân chưa nhận đặt trong app'**
+  String get bookingNotPartnerTitle;
+
+  /// No description provided for @bookingNotPartnerBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gọi trực tiếp cho sân để đặt'**
+  String get bookingNotPartnerBody;
+
+  /// No description provided for @bookingReviewAnonymous.
+  ///
+  /// In vi, this message translates to:
+  /// **'Người chơi'**
+  String get bookingReviewAnonymous;
+
+  /// No description provided for @bookingReviewBodyHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thảm, ánh sáng, chỗ gửi xe… (không bắt buộc)'**
+  String get bookingReviewBodyHint;
+
+  /// No description provided for @bookingReviewDelete.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá đánh giá'**
+  String get bookingReviewDelete;
+
+  /// No description provided for @bookingReviewDeleted.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã xoá đánh giá'**
+  String get bookingReviewDeleted;
+
+  /// No description provided for @bookingReviewEdit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa đánh giá'**
+  String get bookingReviewEdit;
+
+  /// No description provided for @bookingReviewMore.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem thêm'**
+  String get bookingReviewMore;
+
+  /// No description provided for @bookingReviewNoneInApp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có đánh giá nào trong app.'**
+  String get bookingReviewNoneInApp;
+
+  /// No description provided for @bookingReviewPickStars.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn số sao trước đã'**
+  String get bookingReviewPickStars;
+
+  /// No description provided for @bookingReviewSaved.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã lưu đánh giá'**
+  String get bookingReviewSaved;
+
+  /// No description provided for @bookingReviewStarsN.
+  ///
+  /// In vi, this message translates to:
+  /// **'{n} sao'**
+  String bookingReviewStarsN(int n);
+
+  /// No description provided for @bookingReviewSubmit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi đánh giá'**
+  String get bookingReviewSubmit;
+
+  /// No description provided for @courtHoldsTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giữ sân cố định'**
+  String get courtHoldsTitle;
+
+  /// No description provided for @courtHoldNew.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giữ sân mới'**
+  String get courtHoldNew;
+
+  /// No description provided for @courtHoldIntro.
+  ///
+  /// In vi, this message translates to:
+  /// **'CLB giữ cùng sân, cùng khung giờ mỗi tuần được giảm 10% giá thuê. Lịch được tạo trước 8 tuần và tự gia hạn.'**
+  String get courtHoldIntro;
+
+  /// No description provided for @courtHoldsEmptyTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa giữ sân cố định'**
+  String get courtHoldsEmptyTitle;
+
+  /// No description provided for @courtHoldsEmptyBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giữ sân hằng tuần ở sân đối tác để có giá ưu đãi và tạo buổi nhanh hơn.'**
+  String get courtHoldsEmptyBody;
+
+  /// No description provided for @courtHoldsEnded.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã kết thúc'**
+  String get courtHoldsEnded;
+
+  /// No description provided for @courtHoldEndTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kết thúc giữ sân?'**
+  String get courtHoldEndTitle;
+
+  /// No description provided for @courtHoldEndBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'{n, plural, =0{Không còn lượt nào sắp tới.} other{{n} lượt sắp tới chưa gắn buổi sẽ được huỷ và trả sân.}}'**
+  String courtHoldEndBody(int n);
+
+  /// No description provided for @courtHoldEndYes.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kết thúc từ hôm nay'**
+  String get courtHoldEndYes;
+
+  /// No description provided for @courtHoldEndedToast.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã kết thúc giữ sân'**
+  String get courtHoldEndedToast;
+
+  /// No description provided for @courtHoldEnd.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kết thúc giữ sân'**
+  String get courtHoldEnd;
+
+  /// No description provided for @courtHoldWhen.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mỗi {day} · {time}'**
+  String courtHoldWhen(String day, String time);
+
+  /// No description provided for @courtHoldRange.
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ {from} đến {to}'**
+  String courtHoldRange(String from, String to);
+
+  /// No description provided for @courtHoldPerSession.
+  ///
+  /// In vi, this message translates to:
+  /// **'/buổi'**
+  String get courtHoldPerSession;
+
+  /// No description provided for @courtHoldUpcoming.
+  ///
+  /// In vi, this message translates to:
+  /// **'{n} lượt đã đặt trước'**
+  String courtHoldUpcoming(int n);
+
+  /// No description provided for @courtHoldNext.
+  ///
+  /// In vi, this message translates to:
+  /// **'lượt tới {date}'**
+  String courtHoldNext(String date);
+
+  /// No description provided for @courtHoldPickCourt.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn sân và ít nhất một sân con'**
+  String get courtHoldPickCourt;
+
+  /// No description provided for @courtHoldBadTime.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giờ kết thúc phải sau giờ bắt đầu'**
+  String get courtHoldBadTime;
+
+  /// No description provided for @courtHoldCreatedToast.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã giữ sân: tạo {created} lượt{skipped, plural, =0{} other{, bỏ qua {skipped} tuần trùng}}'**
+  String courtHoldCreatedToast(int created, int skipped);
+
+  /// No description provided for @courtHoldConflictTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Một số tuần đã có người đặt'**
+  String get courtHoldConflictTitle;
+
+  /// No description provided for @courtHoldConflictBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'{n} lượt trùng với đơn đã có. Bạn có thể bỏ qua các tuần này và giữ những tuần còn lại.'**
+  String courtHoldConflictBody(int n);
+
+  /// No description provided for @courtHoldSkipConflicts.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ qua các tuần trùng'**
+  String get courtHoldSkipConflicts;
+
+  /// No description provided for @courtHoldSubmit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giữ sân'**
+  String get courtHoldSubmit;
+
+  /// No description provided for @courtHoldVenue.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sân đối tác'**
+  String get courtHoldVenue;
+
+  /// No description provided for @courtHoldNoPartner.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có sân đối tác nào gần bạn.'**
+  String get courtHoldNoPartner;
+
+  /// No description provided for @courtHoldCourts.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sân con'**
+  String get courtHoldCourts;
+
+  /// No description provided for @courtHoldSchedule.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lịch hằng tuần'**
+  String get courtHoldSchedule;
+
+  /// No description provided for @courtHoldFrom.
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ'**
+  String get courtHoldFrom;
+
+  /// No description provided for @courtHoldTo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đến'**
+  String get courtHoldTo;
+
+  /// No description provided for @courtHoldValidity.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thời hạn'**
+  String get courtHoldValidity;
+
+  /// No description provided for @courtHoldStartDate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày bắt đầu'**
+  String get courtHoldStartDate;
+
+  /// No description provided for @courtHoldWeeks.
+  ///
+  /// In vi, this message translates to:
+  /// **'{n} tuần'**
+  String courtHoldWeeks(int n);
+
+  /// No description provided for @courtHoldRules.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tối thiểu 4 tuần. Kết thúc bất cứ lúc nào: các lượt chưa gắn buổi sẽ được trả sân.'**
+  String get courtHoldRules;
+
+  /// No description provided for @profileCourtHoldsSubtitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sân, khung giờ CLB giữ mỗi tuần'**
+  String get profileCourtHoldsSubtitle;
+
+  /// No description provided for @profileMyBookingsSubtitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giữ chỗ, sắp tới, đã qua'**
+  String get profileMyBookingsSubtitle;
+
+  /// No description provided for @profileSavedVenuesSubtitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sân bạn đã đánh dấu'**
+  String get profileSavedVenuesSubtitle;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

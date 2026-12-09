@@ -6,6 +6,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../ui/app_shell.dart';
+import '../../features/booking/presentation/booking_hold_screen.dart';
+import '../../features/booking/presentation/booking_session_screen.dart';
+import '../../features/booking/presentation/court_holds_screen.dart';
+import '../../features/booking/presentation/my_bookings_screen.dart';
+import '../../features/booking/presentation/saved_venues_screen.dart';
+import '../../features/booking/presentation/venue_reviews_screen.dart';
 import '../../features/admin/presentation/audit_detail_screen.dart';
 import '../../features/admin/presentation/member_access_screen.dart';
 import '../../features/admin/presentation/security_log_screen.dart';
@@ -204,6 +210,33 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         parentNavigatorKey: rootNavigatorKey,
         path: '/venues/:id',
         builder: (c, s) => VenueDetailScreen(id: s.pathParameters['id']!),
+      ),
+      GoRoute(
+        parentNavigatorKey: rootNavigatorKey,
+        path: '/venues/:id/reviews',
+        builder: (c, s) => VenueReviewsScreen(venueId: s.pathParameters['id']!),
+      ),
+      GoRoute(
+        parentNavigatorKey: rootNavigatorKey,
+        path: '/bookings/:id',
+        builder: (c, s) => BookingHoldScreen(id: s.pathParameters['id']!),
+      ),
+      GoRoute(
+        parentNavigatorKey: rootNavigatorKey,
+        path: '/bookings/:id/session',
+        builder: (c, s) => BookingSessionScreen(id: s.pathParameters['id']!),
+      ),
+      GoRoute(parentNavigatorKey: rootNavigatorKey, path: '/me/bookings', builder: (c, s) => const MyBookingsScreen()),
+      GoRoute(parentNavigatorKey: rootNavigatorKey, path: '/me/saved-venues', builder: (c, s) => const SavedVenuesScreen()),
+      GoRoute(
+        parentNavigatorKey: rootNavigatorKey,
+        path: '/clubs/:id/court-holds',
+        builder: (c, s) => CourtHoldsScreen(clubId: s.pathParameters['id']!),
+      ),
+      GoRoute(
+        parentNavigatorKey: rootNavigatorKey,
+        path: '/clubs/:id/court-holds/new',
+        builder: (c, s) => CourtHoldCreateScreen(clubId: s.pathParameters['id']!),
       ),
       GoRoute(parentNavigatorKey: rootNavigatorKey, path: '/new/club', builder: (c, s) => const ClubCreateScreen()),
       GoRoute(parentNavigatorKey: rootNavigatorKey, path: '/discover/clubs', builder: (c, s) => const ClubDiscoverScreen()),

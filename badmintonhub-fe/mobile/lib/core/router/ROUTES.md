@@ -22,6 +22,13 @@
 | `/matches/:id/live` | `MatchLiveScreen` | `lib/features/matches/presentation/match_live_screen.dart` | `prototype/pages/matches/match-live.html` |
 | `/explore` | `ExploreScreen` | `lib/features/explore/presentation/explore_screen.dart` | `prototype/pages/explore/explore.html` |
 | `/venues/:id` | `VenueDetailScreen` | `lib/features/explore/presentation/venue_detail_screen.dart` | `prototype/pages/explore/venue-detail.html` |
+| `/venues/:id/reviews` | `VenueReviewsScreen` | `lib/features/booking/presentation/venue_reviews_screen.dart` | — (F07) |
+| `/bookings/:id` | `BookingHoldScreen` | `lib/features/booking/presentation/booking_hold_screen.dart` | — (F07) |
+| `/bookings/:id/session` | `BookingSessionScreen` | `lib/features/booking/presentation/booking_session_screen.dart` | — (F07) |
+| `/me/bookings` | `MyBookingsScreen` | `lib/features/booking/presentation/my_bookings_screen.dart` | — (F07) |
+| `/me/saved-venues` | `SavedVenuesScreen` | `lib/features/booking/presentation/saved_venues_screen.dart` | — (F07) |
+| `/clubs/:id/court-holds` | `CourtHoldsScreen` | `lib/features/booking/presentation/court_holds_screen.dart` | — (F07) |
+| `/clubs/:id/court-holds/new` | `CourtHoldCreateScreen` | `lib/features/booking/presentation/court_holds_screen.dart` | — (F07) |
 | `/clubs` | `ClubsScreen` | `lib/features/club/presentation/clubs_screen.dart` | `prototype/pages/club/clubs.html` |
 | `/clubs/:id` | `ClubOverviewScreen` | `lib/features/club/presentation/club_overview_screen.dart` | `prototype/pages/club/club.html` |
 | `/clubs/:id/feed` | `FeedScreen` | `lib/features/club/presentation/feed_screen.dart` | `prototype/pages/club/feed.html` |

@@ -66,6 +66,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       if (preview) _badges(ref.watch(myBadgesProvider)),
       if (clubs != null) _clubs(clubs),
       if (managed != null) _admin(managed),
+      if (ref.watch(clubLiveModeProvider) == true) _booking(),
       _settings(),
     ];
     return RallyPage(
@@ -431,6 +432,16 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               ]),
               onTap: () => context.go('/clubs/${club.id}/members'),
             ),
+            if (ref.watch(clubCanProvider((club.id, 'venue.hold.manage'))))
+            SettingRow(
+              key: const Key('profile_court_holds'),
+              icon: Symbols.event_repeat_rounded,
+              bg: AppColors.lime100,
+              fg: AppColors.limeText,
+              title: l.courtHoldsTitle,
+              subtitle: l.profileCourtHoldsSubtitle,
+              onTap: () => context.push('/clubs/${club.id}/court-holds'),
+            ),
             if (ref.watch(clubCanProvider((club.id, 'audit.view'))))
             SettingRow(
               icon: Symbols.shield_lock_rounded,
@@ -443,6 +454,36 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           ]),
         ),
       ]);
+  }
+
+  /// F07: my court bookings and saved venues.
+  Widget _booking() {
+    final l = context.l10n;
+    return RallyCard(
+      key: const Key('profile_booking'),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      child: Column(children: [
+        SettingRow(
+          key: const Key('profile_my_bookings'),
+          divider: false,
+          icon: Symbols.calendar_month_rounded,
+          bg: AppColors.court100,
+          fg: AppColors.court600,
+          title: l.bookingMineTitle,
+          subtitle: l.profileMyBookingsSubtitle,
+          onTap: () => context.push('/me/bookings'),
+        ),
+        SettingRow(
+          key: const Key('profile_saved_venues'),
+          icon: Symbols.bookmark_rounded,
+          bg: AppColors.gold100,
+          fg: AppColors.goldText,
+          title: l.bookingSavedTitle,
+          subtitle: l.profileSavedVenuesSubtitle,
+          onTap: () => context.push('/me/saved-venues'),
+        ),
+      ]),
+    );
   }
 
   Widget _settings() {

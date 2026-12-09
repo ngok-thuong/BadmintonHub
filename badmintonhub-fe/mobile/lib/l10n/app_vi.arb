@@ -7753,9 +7753,6 @@
       }
     }
   },
-  "venueBookingSoonTitle": "Đặt sân sắp ra mắt",
-  "venueBookingSoonBody": "Lịch trống từng sân và giữ chỗ trong app đang được hoàn thiện. Hiện bạn vẫn tạo buổi ở sân này và tự đặt với chủ sân.",
-  "venueReviewsSoon": "Đánh giá sân sắp ra mắt",
   "searchLiveNoVenue": "Không có sân nào khớp tên hoặc địa chỉ này.",
   "searchLiveSoonTitle": "Tìm người chơi, CLB, buổi chơi",
   "searchLiveSoonBody": "Sắp ra mắt. Hiện bạn tìm được sân theo tên hoặc địa chỉ; CLB thì xem danh bạ CLB hoặc quét mã QR mời.",
@@ -7937,5 +7934,244 @@
   },
   "walletBalanceHiddenSemantics": "Tổng quỹ đã ghi sổ: đang ẩn",
   "joinClubOnboardingDiscover": "Tìm CLB gần bạn",
-  "joinClubOnboardingDiscoverSub": "Xem các CLB đang nhận thành viên"
+  "joinClubOnboardingDiscoverSub": "Xem các CLB đang nhận thành viên",
+  "bookingSlotSemantics": "{court}, {time}: {status}",
+  "@bookingSlotSemantics": {
+    "placeholders": {
+      "court": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "bookingLegendMine": "Của tôi",
+  "bookingLegendPast": "Đã qua",
+  "bookingHoldInfo": "Giữ chỗ {minutes} phút để xác nhận — chưa thu tiền sân.",
+  "@bookingHoldInfo": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "bookingForSession": "Tạo buổi",
+  "bookingHold": "Giữ chỗ",
+  "bookingHoldTitle": "Giữ chỗ sân",
+  "bookingHoldSubtitle": "Sân được giữ 10 phút. Trả tiền trực tiếp tại sân.",
+  "bookingQuoteUpdated": "Giá vừa cập nhật theo bảng giá mới của sân.",
+  "bookingFor": "Đặt cho",
+  "bookingForMe": "Cho tôi",
+  "bookingForMeHint": "Đơn cá nhân, bạn xác nhận ở bước sau.",
+  "bookingForClubHint": "Đặt nhân danh CLB để tạo buổi tại khung giờ này.",
+  "bookingHoldSubmit": "Giữ chỗ 10 phút",
+  "bookingConfirmedToast": "Đã xác nhận đặt sân",
+  "bookingCancelHoldTitle": "Huỷ giữ chỗ?",
+  "bookingCancelTitle": "Huỷ đặt sân?",
+  "bookingCancelBody": "Khung giờ sẽ được trả lại cho người khác đặt. Bạn không thể hoàn tác.",
+  "bookingCancelYes": "Huỷ đơn",
+  "bookingCancelledToast": "Đã huỷ đơn đặt sân",
+  "bookingDetailTitle": "Đơn đặt sân",
+  "bookingHoldLeft": "Thời gian giữ chỗ còn lại",
+  "bookingPriceTitle": "Chi tiết giá",
+  "bookingTotal": "Tổng cộng",
+  "bookingLinkedSession": "Xem buổi chơi gắn với đơn này",
+  "bookingExpiredTitle": "Hết thời gian giữ chỗ",
+  "bookingExpiredBody": "Khung giờ đã được trả lại. Chọn lại nếu sân vẫn còn trống.",
+  "bookingPickAgain": "Chọn lại khung giờ",
+  "bookingCancelHold": "Huỷ giữ chỗ",
+  "bookingCreateSessionHere": "Tạo buổi tại khung giờ này",
+  "bookingConfirm": "Xác nhận đặt sân",
+  "bookingCancel": "Huỷ đặt sân",
+  "bookingStatusHeld": "Đang giữ",
+  "bookingStatusConfirmed": "Đã xác nhận",
+  "bookingStatusCancelled": "Đã huỷ",
+  "bookingStatusExpired": "Hết hạn",
+  "bookingSessionTitle": "Tạo buổi từ sân đã giữ",
+  "bookingSessionHoldLeft": "Còn {time} để tạo buổi trước khi hết giữ chỗ",
+  "@bookingSessionHoldLeft": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "bookingSessionTitleHint": "Tên buổi, ví dụ: Cầu tối thứ 3",
+  "bookingSessionSlots": "Số chỗ",
+  "bookingSessionGuests": "Nhận khách ngoài CLB",
+  "bookingSessionGuestsHint": "Khách cần được duyệt trước khi vào buổi.",
+  "bookingSessionCourtFee": "Tiền sân",
+  "bookingSessionCourtFeeHint": "Điền sẵn theo đơn đặt sân: {amount}",
+  "@bookingSessionCourtFeeHint": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "bookingSessionSubmit": "Tạo buổi",
+  "bookingSessionCreated": "Đã tạo buổi tại sân đã giữ",
+  "bookingMineTitle": "Đơn đặt sân",
+  "bookingTabUpcoming": "Sắp tới",
+  "bookingTabHeld": "Đang giữ",
+  "bookingTabPast": "Đã qua",
+  "bookingMineEmptyTitle": "Chưa có đơn nào",
+  "bookingMineEmptyBody": "Chọn khung giờ trống ở sân đối tác để giữ chỗ và xác nhận ngay trong app.",
+  "bookingFindCourt": "Tìm sân",
+  "bookingFixedHoldChip": "Giữ cố định",
+  "bookingHoldUntil": "Giữ đến {time}",
+  "@bookingHoldUntil": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "bookingSavedTitle": "Sân đã lưu",
+  "bookingSavedEmptyTitle": "Chưa lưu sân nào",
+  "bookingSavedEmptyBody": "Bấm biểu tượng dấu trang ở trang chi tiết sân để lưu lại.",
+  "bookingPartnerChip": "Đặt trong app",
+  "bookingClubHoldBadge": "{club} giữ {courts} · {days} {time}.",
+  "@bookingClubHoldBadge": {
+    "placeholders": {
+      "club": {
+        "type": "String"
+      },
+      "courts": {
+        "type": "String"
+      },
+      "days": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "bookingEloMismatch": "Ngoài Elo của bạn",
+  "bookingNotPartnerTitle": "Sân chưa nhận đặt trong app",
+  "bookingNotPartnerBody": "Gọi trực tiếp cho sân để đặt",
+  "bookingReviewAnonymous": "Người chơi",
+  "bookingReviewBodyHint": "Thảm, ánh sáng, chỗ gửi xe… (không bắt buộc)",
+  "bookingReviewDelete": "Xoá đánh giá",
+  "bookingReviewDeleted": "Đã xoá đánh giá",
+  "bookingReviewEdit": "Sửa đánh giá",
+  "bookingReviewMore": "Xem thêm",
+  "bookingReviewNoneInApp": "Chưa có đánh giá nào trong app.",
+  "bookingReviewPickStars": "Chọn số sao trước đã",
+  "bookingReviewSaved": "Đã lưu đánh giá",
+  "bookingReviewStarsN": "{n} sao",
+  "@bookingReviewStarsN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bookingReviewSubmit": "Gửi đánh giá",
+  "courtHoldsTitle": "Giữ sân cố định",
+  "courtHoldNew": "Giữ sân mới",
+  "courtHoldIntro": "CLB giữ cùng sân, cùng khung giờ mỗi tuần được giảm 10% giá thuê. Lịch được tạo trước 8 tuần và tự gia hạn.",
+  "courtHoldsEmptyTitle": "Chưa giữ sân cố định",
+  "courtHoldsEmptyBody": "Giữ sân hằng tuần ở sân đối tác để có giá ưu đãi và tạo buổi nhanh hơn.",
+  "courtHoldsEnded": "Đã kết thúc",
+  "courtHoldEndTitle": "Kết thúc giữ sân?",
+  "courtHoldEndBody": "{n, plural, =0{Không còn lượt nào sắp tới.} other{{n} lượt sắp tới chưa gắn buổi sẽ được huỷ và trả sân.}}",
+  "@courtHoldEndBody": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "courtHoldEndYes": "Kết thúc từ hôm nay",
+  "courtHoldEndedToast": "Đã kết thúc giữ sân",
+  "courtHoldEnd": "Kết thúc giữ sân",
+  "courtHoldWhen": "Mỗi {day} · {time}",
+  "@courtHoldWhen": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "courtHoldRange": "Từ {from} đến {to}",
+  "@courtHoldRange": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "courtHoldPerSession": "/buổi",
+  "courtHoldUpcoming": "{n} lượt đã đặt trước",
+  "@courtHoldUpcoming": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "courtHoldNext": "lượt tới {date}",
+  "@courtHoldNext": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "courtHoldPickCourt": "Chọn sân và ít nhất một sân con",
+  "courtHoldBadTime": "Giờ kết thúc phải sau giờ bắt đầu",
+  "courtHoldCreatedToast": "Đã giữ sân: tạo {created} lượt{skipped, plural, =0{} other{, bỏ qua {skipped} tuần trùng}}",
+  "@courtHoldCreatedToast": {
+    "placeholders": {
+      "created": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
+  "courtHoldConflictTitle": "Một số tuần đã có người đặt",
+  "courtHoldConflictBody": "{n} lượt trùng với đơn đã có. Bạn có thể bỏ qua các tuần này và giữ những tuần còn lại.",
+  "@courtHoldConflictBody": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "courtHoldSkipConflicts": "Bỏ qua các tuần trùng",
+  "courtHoldSubmit": "Giữ sân",
+  "courtHoldVenue": "Sân đối tác",
+  "courtHoldNoPartner": "Chưa có sân đối tác nào gần bạn.",
+  "courtHoldCourts": "Sân con",
+  "courtHoldSchedule": "Lịch hằng tuần",
+  "courtHoldFrom": "Từ",
+  "courtHoldTo": "Đến",
+  "courtHoldValidity": "Thời hạn",
+  "courtHoldStartDate": "Ngày bắt đầu",
+  "courtHoldWeeks": "{n} tuần",
+  "@courtHoldWeeks": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "courtHoldRules": "Tối thiểu 4 tuần. Kết thúc bất cứ lúc nào: các lượt chưa gắn buổi sẽ được trả sân.",
+  "profileCourtHoldsSubtitle": "Sân, khung giờ CLB giữ mỗi tuần",
+  "profileMyBookingsSubtitle": "Giữ chỗ, sắp tới, đã qua",
+  "profileSavedVenuesSubtitle": "Sân bạn đã đánh dấu"
 }

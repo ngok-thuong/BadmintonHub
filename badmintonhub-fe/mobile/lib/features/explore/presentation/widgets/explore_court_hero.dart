@@ -131,9 +131,16 @@ class _ExploreCourtHeroState extends State<ExploreCourtHero> with SingleTickerPr
           left: 16,
           right: 16,
           top: 16,
-          child: Row(children: [
-            RallyChip(label: context.l10n.venueOpenNow('05:00 – 23:00'), tone: ChipTone.lime, leading: const LiveDot(color: AppColors.ink900, size: 5)),
-            const Spacer(),
+          child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+            // Scales down instead of overflowing on narrow screens / wide fallback fonts.
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: RallyChip(label: context.l10n.venueOpenNow('05:00 – 23:00'), tone: ChipTone.lime, leading: const LiveDot(color: AppColors.ink900, size: 5)),
+              ),
+            ),
+            const SizedBox(width: 8),
             Container(
               height: 24,
               padding: const EdgeInsets.symmetric(horizontal: 9),

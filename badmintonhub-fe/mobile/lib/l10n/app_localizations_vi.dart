@@ -10079,15 +10079,6 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get venueBookingSoonTitle => 'Đặt sân sắp ra mắt';
-
-  @override
-  String get venueBookingSoonBody => 'Lịch trống từng sân và giữ chỗ trong app đang được hoàn thiện. Hiện bạn vẫn tạo buổi ở sân này và tự đặt với chủ sân.';
-
-  @override
-  String get venueReviewsSoon => 'Đánh giá sân sắp ra mắt';
-
-  @override
   String get searchLiveNoVenue => 'Không có sân nào khớp tên hoặc địa chỉ này.';
 
   @override
@@ -10521,4 +10512,371 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get joinClubOnboardingDiscoverSub => 'Xem các CLB đang nhận thành viên';
+
+  @override
+  String bookingSlotSemantics(String court, String time, String status) {
+    return '$court, $time: $status';
+  }
+
+  @override
+  String get bookingLegendMine => 'Của tôi';
+
+  @override
+  String get bookingLegendPast => 'Đã qua';
+
+  @override
+  String bookingHoldInfo(int minutes) {
+    return 'Giữ chỗ $minutes phút để xác nhận — chưa thu tiền sân.';
+  }
+
+  @override
+  String get bookingForSession => 'Tạo buổi';
+
+  @override
+  String get bookingHold => 'Giữ chỗ';
+
+  @override
+  String get bookingHoldTitle => 'Giữ chỗ sân';
+
+  @override
+  String get bookingHoldSubtitle => 'Sân được giữ 10 phút. Trả tiền trực tiếp tại sân.';
+
+  @override
+  String get bookingQuoteUpdated => 'Giá vừa cập nhật theo bảng giá mới của sân.';
+
+  @override
+  String get bookingFor => 'Đặt cho';
+
+  @override
+  String get bookingForMe => 'Cho tôi';
+
+  @override
+  String get bookingForMeHint => 'Đơn cá nhân, bạn xác nhận ở bước sau.';
+
+  @override
+  String get bookingForClubHint => 'Đặt nhân danh CLB để tạo buổi tại khung giờ này.';
+
+  @override
+  String get bookingHoldSubmit => 'Giữ chỗ 10 phút';
+
+  @override
+  String get bookingConfirmedToast => 'Đã xác nhận đặt sân';
+
+  @override
+  String get bookingCancelHoldTitle => 'Huỷ giữ chỗ?';
+
+  @override
+  String get bookingCancelTitle => 'Huỷ đặt sân?';
+
+  @override
+  String get bookingCancelBody => 'Khung giờ sẽ được trả lại cho người khác đặt. Bạn không thể hoàn tác.';
+
+  @override
+  String get bookingCancelYes => 'Huỷ đơn';
+
+  @override
+  String get bookingCancelledToast => 'Đã huỷ đơn đặt sân';
+
+  @override
+  String get bookingDetailTitle => 'Đơn đặt sân';
+
+  @override
+  String get bookingHoldLeft => 'Thời gian giữ chỗ còn lại';
+
+  @override
+  String get bookingPriceTitle => 'Chi tiết giá';
+
+  @override
+  String get bookingTotal => 'Tổng cộng';
+
+  @override
+  String get bookingLinkedSession => 'Xem buổi chơi gắn với đơn này';
+
+  @override
+  String get bookingExpiredTitle => 'Hết thời gian giữ chỗ';
+
+  @override
+  String get bookingExpiredBody => 'Khung giờ đã được trả lại. Chọn lại nếu sân vẫn còn trống.';
+
+  @override
+  String get bookingPickAgain => 'Chọn lại khung giờ';
+
+  @override
+  String get bookingCancelHold => 'Huỷ giữ chỗ';
+
+  @override
+  String get bookingCreateSessionHere => 'Tạo buổi tại khung giờ này';
+
+  @override
+  String get bookingConfirm => 'Xác nhận đặt sân';
+
+  @override
+  String get bookingCancel => 'Huỷ đặt sân';
+
+  @override
+  String get bookingStatusHeld => 'Đang giữ';
+
+  @override
+  String get bookingStatusConfirmed => 'Đã xác nhận';
+
+  @override
+  String get bookingStatusCancelled => 'Đã huỷ';
+
+  @override
+  String get bookingStatusExpired => 'Hết hạn';
+
+  @override
+  String get bookingSessionTitle => 'Tạo buổi từ sân đã giữ';
+
+  @override
+  String bookingSessionHoldLeft(String time) {
+    return 'Còn $time để tạo buổi trước khi hết giữ chỗ';
+  }
+
+  @override
+  String get bookingSessionTitleHint => 'Tên buổi, ví dụ: Cầu tối thứ 3';
+
+  @override
+  String get bookingSessionSlots => 'Số chỗ';
+
+  @override
+  String get bookingSessionGuests => 'Nhận khách ngoài CLB';
+
+  @override
+  String get bookingSessionGuestsHint => 'Khách cần được duyệt trước khi vào buổi.';
+
+  @override
+  String get bookingSessionCourtFee => 'Tiền sân';
+
+  @override
+  String bookingSessionCourtFeeHint(String amount) {
+    return 'Điền sẵn theo đơn đặt sân: $amount';
+  }
+
+  @override
+  String get bookingSessionSubmit => 'Tạo buổi';
+
+  @override
+  String get bookingSessionCreated => 'Đã tạo buổi tại sân đã giữ';
+
+  @override
+  String get bookingMineTitle => 'Đơn đặt sân';
+
+  @override
+  String get bookingTabUpcoming => 'Sắp tới';
+
+  @override
+  String get bookingTabHeld => 'Đang giữ';
+
+  @override
+  String get bookingTabPast => 'Đã qua';
+
+  @override
+  String get bookingMineEmptyTitle => 'Chưa có đơn nào';
+
+  @override
+  String get bookingMineEmptyBody => 'Chọn khung giờ trống ở sân đối tác để giữ chỗ và xác nhận ngay trong app.';
+
+  @override
+  String get bookingFindCourt => 'Tìm sân';
+
+  @override
+  String get bookingFixedHoldChip => 'Giữ cố định';
+
+  @override
+  String bookingHoldUntil(String time) {
+    return 'Giữ đến $time';
+  }
+
+  @override
+  String get bookingSavedTitle => 'Sân đã lưu';
+
+  @override
+  String get bookingSavedEmptyTitle => 'Chưa lưu sân nào';
+
+  @override
+  String get bookingSavedEmptyBody => 'Bấm biểu tượng dấu trang ở trang chi tiết sân để lưu lại.';
+
+  @override
+  String get bookingPartnerChip => 'Đặt trong app';
+
+  @override
+  String bookingClubHoldBadge(String club, String courts, String days, String time) {
+    return '$club giữ $courts · $days $time.';
+  }
+
+  @override
+  String get bookingEloMismatch => 'Ngoài Elo của bạn';
+
+  @override
+  String get bookingNotPartnerTitle => 'Sân chưa nhận đặt trong app';
+
+  @override
+  String get bookingNotPartnerBody => 'Gọi trực tiếp cho sân để đặt';
+
+  @override
+  String get bookingReviewAnonymous => 'Người chơi';
+
+  @override
+  String get bookingReviewBodyHint => 'Thảm, ánh sáng, chỗ gửi xe… (không bắt buộc)';
+
+  @override
+  String get bookingReviewDelete => 'Xoá đánh giá';
+
+  @override
+  String get bookingReviewDeleted => 'Đã xoá đánh giá';
+
+  @override
+  String get bookingReviewEdit => 'Sửa đánh giá';
+
+  @override
+  String get bookingReviewMore => 'Xem thêm';
+
+  @override
+  String get bookingReviewNoneInApp => 'Chưa có đánh giá nào trong app.';
+
+  @override
+  String get bookingReviewPickStars => 'Chọn số sao trước đã';
+
+  @override
+  String get bookingReviewSaved => 'Đã lưu đánh giá';
+
+  @override
+  String bookingReviewStarsN(int n) {
+    return '$n sao';
+  }
+
+  @override
+  String get bookingReviewSubmit => 'Gửi đánh giá';
+
+  @override
+  String get courtHoldsTitle => 'Giữ sân cố định';
+
+  @override
+  String get courtHoldNew => 'Giữ sân mới';
+
+  @override
+  String get courtHoldIntro => 'CLB giữ cùng sân, cùng khung giờ mỗi tuần được giảm 10% giá thuê. Lịch được tạo trước 8 tuần và tự gia hạn.';
+
+  @override
+  String get courtHoldsEmptyTitle => 'Chưa giữ sân cố định';
+
+  @override
+  String get courtHoldsEmptyBody => 'Giữ sân hằng tuần ở sân đối tác để có giá ưu đãi và tạo buổi nhanh hơn.';
+
+  @override
+  String get courtHoldsEnded => 'Đã kết thúc';
+
+  @override
+  String get courtHoldEndTitle => 'Kết thúc giữ sân?';
+
+  @override
+  String courtHoldEndBody(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n lượt sắp tới chưa gắn buổi sẽ được huỷ và trả sân.',
+      zero: 'Không còn lượt nào sắp tới.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get courtHoldEndYes => 'Kết thúc từ hôm nay';
+
+  @override
+  String get courtHoldEndedToast => 'Đã kết thúc giữ sân';
+
+  @override
+  String get courtHoldEnd => 'Kết thúc giữ sân';
+
+  @override
+  String courtHoldWhen(String day, String time) {
+    return 'Mỗi $day · $time';
+  }
+
+  @override
+  String courtHoldRange(String from, String to) {
+    return 'Từ $from đến $to';
+  }
+
+  @override
+  String get courtHoldPerSession => '/buổi';
+
+  @override
+  String courtHoldUpcoming(int n) {
+    return '$n lượt đã đặt trước';
+  }
+
+  @override
+  String courtHoldNext(String date) {
+    return 'lượt tới $date';
+  }
+
+  @override
+  String get courtHoldPickCourt => 'Chọn sân và ít nhất một sân con';
+
+  @override
+  String get courtHoldBadTime => 'Giờ kết thúc phải sau giờ bắt đầu';
+
+  @override
+  String courtHoldCreatedToast(int created, int skipped) {
+    String _temp0 = intl.Intl.pluralLogic(skipped, locale: localeName, other: ', bỏ qua $skipped tuần trùng', zero: '');
+    return 'Đã giữ sân: tạo $created lượt$_temp0';
+  }
+
+  @override
+  String get courtHoldConflictTitle => 'Một số tuần đã có người đặt';
+
+  @override
+  String courtHoldConflictBody(int n) {
+    return '$n lượt trùng với đơn đã có. Bạn có thể bỏ qua các tuần này và giữ những tuần còn lại.';
+  }
+
+  @override
+  String get courtHoldSkipConflicts => 'Bỏ qua các tuần trùng';
+
+  @override
+  String get courtHoldSubmit => 'Giữ sân';
+
+  @override
+  String get courtHoldVenue => 'Sân đối tác';
+
+  @override
+  String get courtHoldNoPartner => 'Chưa có sân đối tác nào gần bạn.';
+
+  @override
+  String get courtHoldCourts => 'Sân con';
+
+  @override
+  String get courtHoldSchedule => 'Lịch hằng tuần';
+
+  @override
+  String get courtHoldFrom => 'Từ';
+
+  @override
+  String get courtHoldTo => 'Đến';
+
+  @override
+  String get courtHoldValidity => 'Thời hạn';
+
+  @override
+  String get courtHoldStartDate => 'Ngày bắt đầu';
+
+  @override
+  String courtHoldWeeks(int n) {
+    return '$n tuần';
+  }
+
+  @override
+  String get courtHoldRules => 'Tối thiểu 4 tuần. Kết thúc bất cứ lúc nào: các lượt chưa gắn buổi sẽ được trả sân.';
+
+  @override
+  String get profileCourtHoldsSubtitle => 'Sân, khung giờ CLB giữ mỗi tuần';
+
+  @override
+  String get profileMyBookingsSubtitle => 'Giữ chỗ, sắp tới, đã qua';
+
+  @override
+  String get profileSavedVenuesSubtitle => 'Sân bạn đã đánh dấu';
 }

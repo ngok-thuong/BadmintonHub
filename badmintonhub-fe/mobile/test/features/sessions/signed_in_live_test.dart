@@ -3,7 +3,6 @@
 import 'package:badminton_hub/features/auth/data/auth_models.dart';
 import 'package:badminton_hub/features/auth/data/auth_providers.dart';
 import 'package:badminton_hub/features/explore/presentation/explore_screen.dart';
-import 'package:badminton_hub/features/explore/presentation/venue_detail_screen.dart';
 import 'package:badminton_hub/features/sessions/presentation/session_detail_screen.dart';
 import 'package:badminton_hub/features/sessions/presentation/session_join_screen.dart';
 import 'package:badminton_hub/features/sessions/presentation/widgets/me_avatar.dart';
@@ -136,21 +135,6 @@ void main() {
   });
 
   group('explore', () {
-    testWidgets('venue detail: booking and reviews say "sắp ra mắt", no sample grid / reviews', (tester) async {
-      final a = ScriptedAdapter((o) => o.path == '/venues/v1' ? (200, venueJson(detail: true)) : (404, null));
-      await pumpHost(tester, hostScreen(const VenueDetailScreen(id: 'v1'), apiOverrides(a)));
-      await settle(tester);
-      await scrollTo(tester, find.byKey(const Key('venue_booking_soon')));
-      expect(find.text('Đặt sân sắp ra mắt'), findsOneWidget);
-      await scrollTo(tester, find.byKey(const Key('venue_reviews_soon')));
-      expect(find.text('Đánh giá sân sắp ra mắt'), findsOneWidget);
-      expect(find.textContaining('Smashers'), findsNothing);
-      await tester.tap(find.byKey(const Key('venue_create_session')));
-      await settle(tester);
-      expect(find.text('ROUTE /new/session'), findsOneWidget);
-      await teardownScreen(tester);
-    });
-
     testWidgets('"Kèo mở": my Elo comes from GET /me, not the sample 1.420', (tester) async {
       final a = ScriptedAdapter((o) {
         final venues = {

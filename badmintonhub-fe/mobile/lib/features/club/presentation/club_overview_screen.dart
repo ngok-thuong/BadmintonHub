@@ -685,6 +685,16 @@ class _Admin extends ConsumerWidget {
           trailing: Row(mainAxisSize: MainAxisSize.min, children: [if (invite != null) ClubChip(label: invite.info.code, tone: ChipTone.limeSoft), const SizedBox(width: 12), chevron()]),
           onTap: () => context.push('/clubs/$clubId/invite'),
         ),
+      if (live && club.can('venue.hold.manage'))
+        (d) => ClubListRow(
+          key: const Key('club_court_holds'),
+          divider: d,
+          leading: const IconTile(icon: Symbols.event_repeat_rounded, bg: AppColors.lime100, fg: AppColors.limeText),
+          title: l.courtHoldsTitle,
+          subtitle: l.profileCourtHoldsSubtitle,
+          trailing: chevron(),
+          onTap: () => context.push('/clubs/$clubId/court-holds'),
+        ),
       if (club.can('audit.view'))
         (d) => ClubListRow(
           divider: d,

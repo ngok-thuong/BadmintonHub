@@ -1,4 +1,4 @@
-// Venue catalogue (F07 core, read-only): GET /venues?near&q, GET /venues/{id}. Booking (slots/holds) is P1 → mock.
+// Venue catalogue (F07): GET /venues?near&q, GET /venues/{id}. Booking lives in features/booking.
 import 'dart:math' as math;
 
 import 'package:dio/dio.dart';
@@ -33,6 +33,33 @@ class VenueCourt {
   int get number => int.tryParse(RegExp(r'\d+').firstMatch(name)?.group(0) ?? '') ?? 0;
 }
 
+class VenueClubHold {
+  const VenueClubHold({
+    required this.clubId,
+    required this.clubName,
+    required this.weekdays,
+    required this.startTime,
+    required this.endTime,
+    this.courts = const [],
+  });
+  final String clubId, clubName, startTime, endTime;
+  final List<String> courts;
+
+  /// ISO 1 (Mon)–7 (Sun).
+  final List<int> weekdays;
+  factory VenueClubHold.fromJson(Map<String, dynamic> j) {
+    String hm(Object? v) => ('${v ?? ''}').length >= 5 ? '$v'.substring(0, 5) : '${v ?? ''}';
+    return VenueClubHold(
+      clubId: j['club_id'] as String,
+      clubName: (j['club_name'] as String?) ?? '',
+      weekdays: [for (final w in (j['weekdays'] as List? ?? const [])) (w as num).toInt()],
+      startTime: hm(j['start_time']),
+      endTime: hm(j['end_time']),
+      courts: [for (final c in (j['courts'] as List? ?? const [])) '$c'],
+    );
+  }
+}
+
 class VenueDto {
   const VenueDto({
     required this.id,
@@ -52,6 +79,9 @@ class VenueDto {
     this.courtCount = 0,
     this.distanceM,
     this.courts = const [],
+    this.freeCourtsTonight,
+    this.bookmarked = false,
+    this.clubHolds = const [],
   });
   final String id, name, address;
   final String? districtCode, phone;
@@ -65,6 +95,13 @@ class VenueDto {
   final bool isPartner;
   final int? priceRegular, pricePeak, distanceM;
   final List<VenueCourt> courts;
+
+  /// Partner venues: number of 30' slots still free from now to closing (null = unknown / non-partner).
+  final int? freeCourtsTonight;
+  final bool bookmarked;
+
+  /// Fixed club holds at this venue ("CLB X giữ T3 19:00–21:00").
+  final List<VenueClubHold> clubHolds;
 
   factory VenueDto.fromJson(Map<String, dynamic> j) {
     final oh = j['open_hours'];
@@ -87,6 +124,9 @@ class VenueDto {
       courtCount: _int(j['court_count']) ?? 0,
       distanceM: _int(j['distance_m']),
       courts: [for (final c in (j['courts'] as List? ?? const [])) VenueCourt.fromJson(Map<String, dynamic>.from(c as Map))],
+      freeCourtsTonight: _int(j['free_courts_tonight']),
+      bookmarked: j['bookmarked'] as bool? ?? false,
+      clubHolds: [for (final h in (j['club_holds'] as List? ?? const [])) VenueClubHold.fromJson(Map<String, dynamic>.from(h as Map))],
     );
   }
 
@@ -172,7 +212,7 @@ List<VenueCardData> cardsFor(List<VenueDto> venues, ({double lat, double lng}) o
         VenueExtra(
           mapX: (mapMe.dx + (v.lng - origin.lng) / span * .45).clamp(.06, .94),
           mapY: (mapMe.dy - (v.lat - origin.lat) / span * .75).clamp(.08, .92),
-          freeTonight: -1, // TODO(api): free slots tonight need F07 booking (P1)
+          freeTonight: v.freeCourtsTonight ?? -1,
           gradient: _gradients[i % _gradients.length],
         ),
       ),

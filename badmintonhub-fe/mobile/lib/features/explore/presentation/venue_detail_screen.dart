@@ -1,7 +1,10 @@
 // Chi tiết sân — mirrors prototype/pages/explore/venue-detail.html.
 // 3D court hero, venue info + prices, amenities, booking timeline (courts × 30-min slots) with an animated total,
 // open session at the venue, reviews. Sticky CTA → /new/session.
-// Signed in: venue facts from GET /venues/{id}; booking timeline (F07 P1), reviews and saving say "sắp ra mắt".
+// Signed in: GET /venues/{id} + live booking grid (GET /venues/{id}/availability, WS), hold sheet → /bookings/{id},
+// real reviews, bookmark, "Kèo tại sân này" (GET /venues/{id}/open-sessions) and fixed club holds.
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -9,6 +12,12 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/mock/canon.dart';
 import '../../../core/mock/providers.dart';
 import '../../../core/ui/ui.dart';
+import '../../booking/data/booking_models.dart';
+import '../../booking/data/booking_providers.dart';
+import '../../booking/presentation/widgets/hold_sheet.dart';
+import '../../booking/presentation/widgets/review_section.dart';
+import '../../booking/presentation/widgets/venue_booking_section.dart';
+import '../../sessions/data/api_error.dart';
 import '../../sessions/presentation/widgets/async_states.dart';
 import '../data/explore_mock.dart';
 import '../data/venue_api.dart';
@@ -29,6 +38,9 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
   int _day = 0;
   SlotSel? _sel;
   bool _saved = false;
+  bool? _savedLive; // optimistic bookmark while the request runs
+  BookingSelection? _bsel;
+  int _reset = 0;
   VenueDetailData? _data;
   late VenueSummary _venue;
   late SlotGrid _slots;
@@ -88,6 +100,34 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
     }
     setState(() => _sel = next);
     if (capped) showRallyToast(context, context.l10n.venueMaxThreeHours, icon: Symbols.info_rounded);
+  }
+
+  /// Hold sheet → hold screen (personal: confirm there; club: "Tạo buổi") or straight to the session form.
+  Future<void> _hold({bool forSession = false}) async {
+    final s = _bsel;
+    if (s == null) return;
+    final g = await showHoldSheet(context, s);
+    if (g == null || !mounted) return;
+    setState(() {
+      _bsel = null;
+      _reset++;
+    });
+    final id = g.first.id;
+    unawaited(context.push(forSession && g.first.clubId != null ? '/bookings/$id/session' : '/bookings/$id'));
+  }
+
+  Future<void> _toggleBookmark(VenueDto dto) async {
+    final l = context.l10n;
+    final on = !(_savedLive ?? dto.bookmarked);
+    setState(() => _savedLive = on);
+    try {
+      await ref.read(bookingActionsProvider).bookmark(dto.id, on: on);
+      if (mounted) showRallyToast(context, on ? l.venueSavedToast(dto.name.replaceFirst('Sân Cầu Lông ', 'Sân ')) : l.venueUnsavedToast, icon: Symbols.bookmark_rounded);
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      setState(() => _savedLive = !on);
+      showRallyToast(context, e.message, icon: Symbols.error_rounded);
+    }
   }
 
   String _dayName(int k) => k == 0 ? context.l10n.commonToday : fmtWeekdayShort(SlotGrid.days[k]);
@@ -198,7 +238,9 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
                 child: Text.rich(TextSpan(style: AppText.small.copyWith(color: AppColors.ink900, height: 1.4), children: [
                   TextSpan(text: l.venueFixedDiscount, style: AppText.smallStrong),
                   TextSpan(
-                    text: _isHome
+                    text: dto != null && dto.clubHolds.isNotEmpty
+                        ? ' ${[for (final h in dto.clubHolds) l.bookingClubHoldBadge(h.clubName, h.courts.join(', '), h.weekdays.map(_wd).join(', '), '${h.startTime}–${h.endTime}')].join(' · ')}'
+                        : _isHome
                         ? l.venueClubHolding(
                             Canon.smashers.name,
                             session.courts,
@@ -214,11 +256,16 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
         ]),
       ),
       _Amenities(items: dto == null ? _Amenities.mockItems : [for (final a in dto.amenities) (_Amenities.iconFor(a), a)]),
-      // Signed in: court availability / holds (F07 booking) have no API yet — say so instead of a sample grid.
-      if (!_mock)
+      if (dto != null && dto.isPartner)
+        VenueBookingSection(venueId: dto.id, resetToken: _reset, onSelection: (x) => setState(() => _bsel = x))
+      else if (dto != null)
         RallyCard(
-          key: const Key('venue_booking_soon'),
-          child: RallyStateView(icon: Symbols.calendar_month_rounded, title: l.venueBookingSoonTitle, message: l.venueBookingSoonBody),
+          key: const Key('venue_not_partner'),
+          child: RallyStateView(
+            icon: Symbols.call_rounded,
+            title: l.bookingNotPartnerTitle,
+            message: dto.phone == null ? l.bookingNotPartnerBody : '${l.bookingNotPartnerBody} · ${dto.phone}',
+          ),
         )
       else
       Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -240,23 +287,8 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
           SectionHeader(title: l.venueSessionsHere, icon: Symbols.bolt_rounded, linkLabel: l.commonAll, onLink: () => context.canPop() ? context.pop() : context.go('/explore')),
           _VenueSessionCard(session: session),
         ]),
-      // TODO(api): reviews (F07 UC-07-06) have no endpoint yet — CANON sample reviews in the preview only.
-      if (_mock)
-        _Reviews(venue: v, reviews: reviews)
-      else
-        RallyCard(
-          key: const Key('venue_reviews_soon'),
-          child: Row(children: [
-            const IconTile(icon: Symbols.reviews_rounded, bg: AppColors.gold100, fg: AppColors.goldText),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(l.venueReviews, style: AppText.h3),
-                Text(l.venueReviewsSoon, style: AppText.small),
-              ]),
-            ),
-          ]),
-        ),
+      if (dto != null) _LiveVenueSessions(venueId: dto.id),
+      if (_mock) _Reviews(venue: v, reviews: reviews) else VenueReviewSection(venueId: dto!.id),
     ];
 
     return RallyPage(
@@ -266,20 +298,23 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
         showBack: true,
         onBack: () => context.canPop() ? context.pop() : context.go('/explore'),
         actions: [
-          IconButton(
-            tooltip: _saved ? l.venueUnsave : l.venueSave,
-            onPressed: () {
-              // Saved venues have no API yet (F07): only the preview toggles.
-              if (!_mock) return comingSoon(context, l.venueSave);
-              setState(() => _saved = !_saved);
-              showRallyToast(context, _saved ? l.venueSavedToast(v.name.replaceFirst('Sân Cầu Lông ', 'Sân ')) : l.venueUnsavedToast, icon: Symbols.bookmark_rounded);
-            },
-            icon: Icon(Symbols.bookmark_rounded, size: 22, fill: _saved ? 1 : 0, color: _saved ? AppColors.court600 : AppColors.ink900)
-                .animate(key: ValueKey(_saved))
-                .scaleXY(begin: 1, end: 1.25, duration: 160.ms, curve: Curves.easeOut)
-                .then()
-                .scaleXY(begin: 1.25, end: 1, duration: 260.ms, curve: AppMotion.spring),
-          ),
+          Builder(builder: (_) {
+            final saved = dto == null ? _saved : (_savedLive ?? dto.bookmarked);
+            return IconButton(
+              key: const Key('venue_bookmark'),
+              tooltip: saved ? l.venueUnsave : l.venueSave,
+              onPressed: () {
+                if (dto != null) return unawaited(_toggleBookmark(dto));
+                setState(() => _saved = !_saved);
+                showRallyToast(context, _saved ? l.venueSavedToast(v.name.replaceFirst('Sân Cầu Lông ', 'Sân ')) : l.venueUnsavedToast, icon: Symbols.bookmark_rounded);
+              },
+              icon: Icon(Symbols.bookmark_rounded, size: 22, fill: saved ? 1 : 0, color: saved ? AppColors.court600 : AppColors.ink900)
+                  .animate(key: ValueKey(saved))
+                  .scaleXY(begin: 1, end: 1.25, duration: 160.ms, curve: Curves.easeOut)
+                  .then()
+                  .scaleXY(begin: 1.25, end: 1, duration: 260.ms, curve: AppMotion.spring),
+            );
+          }),
           RallyIconButton(
             icon: Symbols.ios_share_rounded,
             tooltip: l.commonShare,
@@ -289,6 +324,8 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
       ),
       bottomBar: _mock
           ? _BookingBar(label: label, sub: sub, total: total, enabled: s != null, onCreate: () => context.push('/new/session'))
+          : dto!.isPartner
+          ? LiveBookingBar(selection: _bsel, onHold: () => unawaited(_hold()), onCreateSession: () => _bsel == null ? context.push('/new/session') : unawaited(_hold(forSession: true)))
           : ActionBar(
               children: [
                 Expanded(
@@ -308,6 +345,44 @@ class _VenueDetailScreenState extends ConsumerState<VenueDetailScreen> {
           sections[i].animate(delay: AppMotion.stagger * i).fadeIn(duration: 500.ms, curve: AppMotion.easeOut).slideY(begin: .06, end: 0, duration: 600.ms, curve: AppMotion.easeOut),
       ],
     );
+  }
+}
+
+String _wd(int iso) => const ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'][(iso - 1).clamp(0, 6)];
+
+/// "Kèo tại sân này" — open sessions at this venue I can see (GET /venues/{id}/open-sessions). Hidden when none.
+class _LiveVenueSessions extends ConsumerWidget {
+  const _LiveVenueSessions({required this.venueId});
+  final String venueId;
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final list = ref.watch(venueOpenSessionsProvider(venueId)).value ?? const <OpenSessionDto>[];
+    if (list.isEmpty) return const SizedBox.shrink();
+    final l = context.l10n;
+    return Column(key: const Key('venue_open_sessions'), crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      SectionHeader(title: l.venueSessionsHere, icon: Symbols.bolt_rounded),
+      for (final o in list.take(3))
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: RallyCard(
+            onTap: () => context.push('/sessions/${o.session.id}'),
+            child: Row(children: [
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Row(children: [
+                    if (o.session.clubName != null) Flexible(child: RallyChip(label: o.session.clubName!, tone: ChipTone.court)),
+                    if (!o.fitsMyElo) ...[const SizedBox(width: 6), RallyChip(label: l.bookingEloMismatch, tone: ChipTone.neutral)],
+                  ]),
+                  const SizedBox(height: 6),
+                  Text(o.session.title, style: AppText.h3),
+                  Text('${fmtWeekdayShort(o.session.start)} ${fmtDate(o.session.start)} · ${fmtTimeRange(o.session.start, o.session.end)}', style: AppText.small),
+                ]),
+              ),
+              RallyChip(label: l.exploreSlotsLeft(o.session.slotsLeft), tone: o.session.slotsLeft > 0 ? ChipTone.coral : ChipTone.neutral),
+            ]),
+          ),
+        ),
+    ]);
   }
 }
 
