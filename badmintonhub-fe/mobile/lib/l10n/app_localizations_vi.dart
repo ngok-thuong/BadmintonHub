@@ -10605,10 +10605,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get bookingCancelHold => 'Huỷ giữ chỗ';
 
   @override
-  String get bookingCreateSessionHere => 'Tạo buổi tại khung giờ này';
+  String get bookingCreateSessionHere => 'Tạo buổi ngay';
 
   @override
-  String get bookingConfirm => 'Xác nhận đặt sân';
+  String get bookingConfirm => 'Xác nhận';
 
   @override
   String get bookingCancel => 'Huỷ đặt sân';

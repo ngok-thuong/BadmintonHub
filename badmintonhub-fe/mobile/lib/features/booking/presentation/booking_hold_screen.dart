@@ -219,19 +219,16 @@ class _BookingHoldScreenState extends ConsumerState<BookingHoldScreen> {
     if (held && !lapsed) {
       bar = ActionBar(
         children: [
-          Expanded(
-            child: RallyButton(
-              key: const Key('booking_cancel'),
-              label: l.bookingCancelHold,
-              variant: ButtonVariant.ghost,
-              size: ButtonSize.lg,
-              expand: true,
-              onPressed: _busy ? null : () => _cancel(g),
-            ),
+          // Cancel hugs its label; the primary action takes the rest.
+          RallyButton(
+            key: const Key('booking_cancel'),
+            label: l.bookingCancelHold,
+            variant: ButtonVariant.ghost,
+            size: ButtonSize.lg,
+            onPressed: _busy ? null : () => _cancel(g),
           ),
           const SizedBox(width: 8),
           Expanded(
-            flex: 2,
             child: b.clubId != null
                 ? RallyButton(
                     key: const Key('booking_to_session'),

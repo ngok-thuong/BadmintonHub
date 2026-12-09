@@ -18820,13 +18820,13 @@ abstract class AppLocalizations {
   /// No description provided for @bookingCreateSessionHere.
   ///
   /// In vi, this message translates to:
-  /// **'Tạo buổi tại khung giờ này'**
+  /// **'Tạo buổi ngay'**
   String get bookingCreateSessionHere;
 
   /// No description provided for @bookingConfirm.
   ///
   /// In vi, this message translates to:
-  /// **'Xác nhận đặt sân'**
+  /// **'Xác nhận'**
   String get bookingConfirm;
 
   /// No description provided for @bookingCancel.
