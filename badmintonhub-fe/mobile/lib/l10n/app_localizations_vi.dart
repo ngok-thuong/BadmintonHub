@@ -10879,4 +10879,506 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get profileSavedVenuesSubtitle => 'Sân bạn đã đánh dấu';
+
+  @override
+  String get feedTypeMoment => 'Khoảnh khắc';
+
+  @override
+  String get feedTypeAnnouncement => 'Thông báo';
+
+  @override
+  String get feedTypeFindPartner => 'Tìm kèo';
+
+  @override
+  String get feedTypeQa => 'Hỏi đáp';
+
+  @override
+  String get feedHintMoment => 'Ảnh pha cầu đẹp, khoảnh khắc trên sân. Gắn trận để mọi người xem Elo.';
+
+  @override
+  String get feedHintAnnouncement => 'Chỉ Chủ nhiệm và Ban chuyên môn đăng được. Có thể ghim lên đầu Bảng tin.';
+
+  @override
+  String get feedHintFindPartner => 'Thiếu mấy người, mấy giờ, khoảng Elo nào? Thành viên CLB sẽ thấy ngay.';
+
+  @override
+  String get feedHintQa => 'Hỏi về vợt, cước, giày, kỹ thuật.';
+
+  @override
+  String get feedPlaceholderMoment => 'Hôm nay trên sân có gì vui?';
+
+  @override
+  String get feedPlaceholderAnnouncement => 'Nội dung thông báo cho CLB…';
+
+  @override
+  String get feedPlaceholderFindPartner => 'Thiếu mấy người, mấy giờ, khoảng Elo nào?';
+
+  @override
+  String get feedPlaceholderQa => 'Bạn muốn hỏi gì?';
+
+  @override
+  String get feedReactLike => 'Thích';
+
+  @override
+  String get feedReactFire => 'Cháy';
+
+  @override
+  String get feedReactShuttle => 'Đỉnh';
+
+  @override
+  String get feedReactHaha => 'Haha';
+
+  @override
+  String feedTimeMinutes(int n) {
+    return '$n phút trước';
+  }
+
+  @override
+  String feedTimeHours(int n) {
+    return '$n giờ trước';
+  }
+
+  @override
+  String feedTimeYesterday(String time) {
+    return 'Hôm qua $time';
+  }
+
+  @override
+  String get feedEdited => 'đã chỉnh sửa';
+
+  @override
+  String get feedHiddenLabel => 'Đã bị ẩn';
+
+  @override
+  String feedHiddenReason(String reason) {
+    return 'Đã bị ẩn · $reason';
+  }
+
+  @override
+  String get feedProcessingVideo => 'Đang xử lý video';
+
+  @override
+  String get feedProcessingPhotos => 'Đang xử lý ảnh · chỉ bạn thấy bài này';
+
+  @override
+  String get feedMediaFailedLabel => 'Ảnh hoặc video chưa đăng được · chỉ bạn thấy bài này';
+
+  @override
+  String get feedPublicChip => 'Công khai';
+
+  @override
+  String get feedMatchDisputed => 'Kết quả đang khiếu nại';
+
+  @override
+  String get feedMatchVoid => 'Trận đã huỷ';
+
+  @override
+  String get feedMatchLose => 'THUA';
+
+  @override
+  String get feedMatchRanked => 'Xếp hạng';
+
+  @override
+  String get feedViewLeaderboardShort => 'Xem BXH ›';
+
+  @override
+  String feedMatchKind(String kind, String mode) {
+    return '$kind · $mode';
+  }
+
+  @override
+  String get feedStoriesTitle => 'Story 24h';
+
+  @override
+  String get feedLoadMore => 'Xem bài cũ hơn';
+
+  @override
+  String get feedSignInTitle => 'Đăng nhập để xem Bảng tin';
+
+  @override
+  String get feedSignInBody => 'Bảng tin chỉ dành cho thành viên CLB. Đăng nhập để xem bài, bình luận và thả cảm xúc.';
+
+  @override
+  String get feedSignInCta => 'Đăng nhập';
+
+  @override
+  String get feedForbiddenTitle => 'Bảng tin chỉ dành cho thành viên';
+
+  @override
+  String get feedEmptyAll => 'Bảng tin CLB chưa có bài nào';
+
+  @override
+  String get feedMenuTitle => 'Tuỳ chọn bài viết';
+
+  @override
+  String get feedMenuEdit => 'Sửa bài';
+
+  @override
+  String get feedMenuDelete => 'Xoá bài';
+
+  @override
+  String get feedMenuPin => 'Ghim lên đầu Bảng tin';
+
+  @override
+  String get feedMenuUnpin => 'Bỏ ghim';
+
+  @override
+  String get feedMenuHide => 'Ẩn bài vi phạm';
+
+  @override
+  String get feedMenuUnhide => 'Hiện lại bài';
+
+  @override
+  String get feedMenuReport => 'Báo cáo';
+
+  @override
+  String get feedPinnedToast => 'Đã ghim bài lên đầu Bảng tin';
+
+  @override
+  String get feedUnpinnedToast => 'Đã bỏ ghim';
+
+  @override
+  String get feedDeletedToast => 'Đã xoá bài';
+
+  @override
+  String get feedHiddenToast => 'Đã ẩn bài. Tác giả sẽ nhận thông báo.';
+
+  @override
+  String get feedUnhiddenToast => 'Đã hiện lại bài';
+
+  @override
+  String get feedEditedToast => 'Đã lưu thay đổi';
+
+  @override
+  String get feedReportedToast => 'Đã gửi báo cáo. Cảm ơn bạn!';
+
+  @override
+  String get feedDeleteTitle => 'Xoá bài này?';
+
+  @override
+  String get feedDeleteBody => 'Bình luận và cảm xúc của bài cũng ẩn theo. Không hoàn tác được.';
+
+  @override
+  String get feedEditTitle => 'Sửa bài viết';
+
+  @override
+  String get feedEditNote => 'Chỉ sửa được nội dung. Muốn đổi ảnh, hãy xoá bài và đăng lại.';
+
+  @override
+  String get feedHideTitle => 'Ẩn bài vi phạm';
+
+  @override
+  String get feedHideSubtitle => 'Tác giả sẽ nhận thông báo kèm lý do.';
+
+  @override
+  String get feedHideSubmit => 'Ẩn bài';
+
+  @override
+  String get feedHideCommentTitle => 'Ẩn bình luận vi phạm';
+
+  @override
+  String get feedReasonSpam => 'Spam / quảng cáo';
+
+  @override
+  String get feedReasonHarassment => 'Quấy rối, xúc phạm';
+
+  @override
+  String get feedReasonSensitive => 'Nội dung nhạy cảm';
+
+  @override
+  String get feedReasonViolence => 'Bạo lực';
+
+  @override
+  String get feedReasonMisinformation => 'Thông tin sai';
+
+  @override
+  String get feedReasonOther => 'Khác';
+
+  @override
+  String get feedReasonAuto => 'Hệ thống tự phát hiện';
+
+  @override
+  String get feedReportTitle => 'Báo cáo bài viết';
+
+  @override
+  String get feedReportCommentTitle => 'Báo cáo bình luận';
+
+  @override
+  String get feedReportSubtitle => 'Tác giả không biết ai đã báo cáo.';
+
+  @override
+  String get feedReportNoteHint => 'Ghi chú thêm (không bắt buộc)';
+
+  @override
+  String get feedReportSubmit => 'Gửi báo cáo';
+
+  @override
+  String get feedErrPostEmpty => 'Viết vài dòng hoặc thêm ảnh trước khi đăng nhé';
+
+  @override
+  String get feedErrBodyTooLong => 'Nội dung tối đa 1.000 ký tự';
+
+  @override
+  String get feedErrMediaTooMany => 'Tối đa 10 ảnh mỗi bài';
+
+  @override
+  String get feedErrMediaMixed => 'Mỗi bài chỉ có ảnh hoặc 1 video, không trộn hai loại';
+
+  @override
+  String get feedErrTypeForbidden => 'Chỉ Chủ nhiệm và Ban chuyên môn đăng được Thông báo';
+
+  @override
+  String get feedErrMatchTag => 'Chỉ gắn được trận đã xác nhận mà bạn tham gia';
+
+  @override
+  String get feedErrTagInvalid => 'Chỉ gắn được tối đa 10 thành viên cùng CLB';
+
+  @override
+  String get feedErrContentBlocked => 'Nội dung vi phạm quy tắc cộng đồng. Hãy sửa lại rồi đăng.';
+
+  @override
+  String get feedErrRateLimited => 'Bạn thao tác hơi nhanh. Thử lại sau ít phút.';
+
+  @override
+  String get feedErrMediaNotReady => 'Ảnh chưa xử lý xong, thử lại sau giây lát';
+
+  @override
+  String get feedErrMediaFailed => 'Có ảnh không xử lý được. Hãy bỏ ảnh đó rồi đăng lại.';
+
+  @override
+  String get feedErrMediaTooLarge => 'Ảnh tối đa 10 MB';
+
+  @override
+  String get feedErrMediaType => 'Chỉ nhận ảnh JPEG, PNG, HEIC hoặc WebP';
+
+  @override
+  String get feedErrUploadExpired => 'Liên kết tải lên đã hết hạn, hãy thử lại';
+
+  @override
+  String get feedErrPinLimit => 'Đã có 3 bài ghim. Bỏ ghim bài cũ nhất trước nhé.';
+
+  @override
+  String get feedErrPostHidden => 'Bài đang bị ẩn nên không ghim được';
+
+  @override
+  String get feedErrReportDuplicate => 'Bạn đã báo cáo nội dung này rồi';
+
+  @override
+  String get feedErrReportSelf => 'Không thể báo cáo nội dung của chính bạn';
+
+  @override
+  String get feedErrCommentsDisabled => 'Bài này đã tắt bình luận';
+
+  @override
+  String get feedErrCommentInvalid => 'Bình luận từ 1 đến 500 ký tự';
+
+  @override
+  String get feedErrRestricted => 'Bạn đang bị hạn chế đăng bài và bình luận do còn nợ quỹ CLB';
+
+  @override
+  String get feedErrForbidden => 'Chỉ thành viên CLB xem được Bảng tin này';
+
+  @override
+  String get feedErrNotFound => 'Bài viết không còn nữa';
+
+  @override
+  String get feedErrReasonRequired => 'Chọn lý do trước nhé';
+
+  @override
+  String get feedErrPermission => 'Bạn không có quyền làm việc này';
+
+  @override
+  String feedPhotoCount(int n, int max) {
+    return '$n/$max ảnh';
+  }
+
+  @override
+  String get feedPickPhotos => 'Chọn ảnh';
+
+  @override
+  String get feedVideoSoon => 'Video · Sắp có';
+
+  @override
+  String get feedVideoComingSoonToast => 'Đăng video sẽ có ở bản cập nhật tới';
+
+  @override
+  String get feedAddPhotosTitle => 'Thêm ảnh trên sân';
+
+  @override
+  String get feedPhotoLimits => 'JPEG, PNG, HEIC, WebP · tối đa 10 ảnh, mỗi ảnh 10 MB';
+
+  @override
+  String feedPhotoTooBig(String name) {
+    return '$name lớn hơn 10 MB nên không thêm được';
+  }
+
+  @override
+  String feedPhotoBadType(String name) {
+    return '$name không phải ảnh JPEG, PNG, HEIC hoặc WebP';
+  }
+
+  @override
+  String get feedPhotoMaxReached => 'Tối đa 10 ảnh mỗi bài';
+
+  @override
+  String feedPhotoUploading(int done, int total) {
+    return 'Đang tải $done/$total ảnh…';
+  }
+
+  @override
+  String get feedPhotoRemove => 'Bỏ ảnh';
+
+  @override
+  String get feedPhotoAdd => 'Thêm ảnh';
+
+  @override
+  String get feedPhotoFailed => 'Lỗi · chạm để thử lại';
+
+  @override
+  String get feedWaitUploads => 'Chờ ảnh tải xong';
+
+  @override
+  String get feedPosting => 'Đang đăng…';
+
+  @override
+  String get feedCommentDeleted => 'Bình luận đã bị xoá';
+
+  @override
+  String get feedCommentHidden => 'Bình luận đã bị ẩn';
+
+  @override
+  String get feedCommentEdited => 'đã sửa';
+
+  @override
+  String feedMoreReplies(int n) {
+    return 'Xem thêm $n trả lời';
+  }
+
+  @override
+  String get feedNoComments => 'Chưa có bình luận. Hãy là người đầu tiên!';
+
+  @override
+  String get feedCommentsOff => 'Bài này đã tắt bình luận';
+
+  @override
+  String get feedCommentMenuTitle => 'Tuỳ chọn bình luận';
+
+  @override
+  String get feedCommentEdit => 'Sửa bình luận';
+
+  @override
+  String get feedCommentDelete => 'Xoá bình luận';
+
+  @override
+  String get feedCommentHide => 'Ẩn bình luận';
+
+  @override
+  String get feedCommentDeletedToast => 'Đã xoá bình luận';
+
+  @override
+  String get feedCommentHiddenToast => 'Đã ẩn bình luận';
+
+  @override
+  String get feedCommentEditTitle => 'Sửa bình luận';
+
+  @override
+  String get feedLoadMoreComments => 'Xem thêm bình luận';
+
+  @override
+  String get feedReportsTitle => 'Báo cáo nội dung';
+
+  @override
+  String get feedReportsEmptyTitle => 'Không có báo cáo nào';
+
+  @override
+  String get feedReportsEmptyBody => 'Khi thành viên báo cáo bài hoặc bình luận, bạn sẽ xử lý ở đây.';
+
+  @override
+  String get feedReportsKeep => 'Giữ nguyên';
+
+  @override
+  String get feedReportsHide => 'Ẩn';
+
+  @override
+  String feedReportsCount(int n) {
+    return '$n người báo cáo';
+  }
+
+  @override
+  String get feedReportsAutoHidden => 'Đã tự ẩn tạm';
+
+  @override
+  String get feedReportsResolvedToast => 'Đã xử lý báo cáo';
+
+  @override
+  String get feedReportsEntry => 'Báo cáo chờ xử lý';
+
+  @override
+  String get feedReportTargetPost => 'Bài viết';
+
+  @override
+  String get feedReportTargetComment => 'Bình luận';
+
+  @override
+  String get feedReportTargetUser => 'Người dùng';
+
+  @override
+  String get feedReportOpenPost => 'Xem bài';
+
+  @override
+  String get feedNoMatches => 'Bạn chưa có trận đã xác nhận nào để gắn';
+
+  @override
+  String get feedTagMax => 'Gắn tối đa 10 người';
+
+  @override
+  String get feedNoVenues => 'Chưa tìm thấy sân nào';
+
+  @override
+  String get feedHashtagSuggestions => '#PhaCauCuaNgay,#GiaoLuu,#KeoToiNay';
+
+  @override
+  String get feedDraftRestored => 'Đã mở lại bản nháp';
+
+  @override
+  String feedSessionSlots(String taken, int total) {
+    return '$taken/$total';
+  }
+
+  @override
+  String feedReactionsA11y(int n) {
+    return '$n lượt thích';
+  }
+
+  @override
+  String feedPostedToast(String club) {
+    return 'Đã đăng lên Bảng tin $club';
+  }
+
+  @override
+  String get feedPostedProcessingToast => 'Đã đăng · ảnh đang xử lý, chỉ bạn thấy bài cho tới khi xong';
+
+  @override
+  String get clubOverviewNoPinned => 'CLB chưa ghim thông báo nào. Bài ghim trên Bảng tin sẽ hiện ở đây.';
+
+  @override
+  String get postCommentSend => 'Gửi bình luận';
+
+  @override
+  String get feedReportsTabOpen => 'Chờ xử lý';
+
+  @override
+  String get feedReportsTabAll => 'Tất cả';
+
+  @override
+  String get feedReportStatusOpen => 'Chờ xử lý';
+
+  @override
+  String get feedReportStatusReviewed => 'Đã xem';
+
+  @override
+  String get feedReportStatusActioned => 'Đã ẩn';
+
+  @override
+  String get feedReportStatusDismissed => 'Giữ nguyên';
 }

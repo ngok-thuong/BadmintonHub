@@ -1,76 +1,49 @@
-// Post-create media zone: dashed drop zone → simulated upload (gradient bar + shimmer, MB, speed, huỷ) → ready preview (spring in).
+// Post-create photos: dashed drop zone (Chọn ảnh · Video sắp có) → 3-up grid of picked photos, each with its own upload
+// progress (POST /media/uploads → PUT → complete), ready tick, failed state (tap = retry) and remove.
 import 'dart:math' as math;
-import 'dart:ui' as ui;
+import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/ui/ui.dart';
 import '../../../../l10n/l10n.dart';
-import 'feed_parts.dart';
+import '../../data/feed_models.dart';
 
-enum _Stage { empty, uploading, ready }
+/// One picked photo and where its upload is.
+class ComposerPhoto {
+  ComposerPhoto(this.image) : bytes = Uint8List.fromList(image.bytes);
+  final PickedImage image;
+  final Uint8List bytes;
+  double progress = 0;
+  MediaDto? media;
+  Object? error;
 
-class FeedMediaZone extends StatefulWidget {
-  const FeedMediaZone({super.key, this.autoStart = false});
-  final bool autoStart;
-  @override
-  State<FeedMediaZone> createState() => _FeedMediaZoneState();
+  bool get done => media != null;
+  bool get failed => error != null;
+  bool get uploading => !done && !failed;
 }
 
-class _FeedMediaZoneState extends State<FeedMediaZone> with SingleTickerProviderStateMixin {
-  static const _totalMb = 18.4;
-  late final AnimationController _up = AnimationController(vsync: this, duration: 3200.ms)..addStatusListener(_onStatus);
-  _Stage _stage = _Stage.empty;
+class FeedPhotoZone extends StatefulWidget {
+  const FeedPhotoZone({super.key, required this.photos, required this.onPick, required this.onRemove, required this.onRetry, required this.onVideo});
+  final List<ComposerPhoto> photos;
+  final VoidCallback onPick, onVideo;
+  final ValueChanged<ComposerPhoto> onRemove, onRetry;
+  @override
+  State<FeedPhotoZone> createState() => _FeedPhotoZoneState();
+}
+
+class _FeedPhotoZoneState extends State<FeedPhotoZone> {
   bool _hover = false;
-
-  @override
-  void initState() {
-    super.initState();
-    if (widget.autoStart) Future.delayed(600.ms, () => mounted ? _start() : null);
-  }
-
-  void _onStatus(AnimationStatus s) {
-    if (s != AnimationStatus.completed) return;
-    Future.delayed(450.ms, () {
-      if (!mounted) return;
-      setState(() => _stage = _Stage.ready);
-      showRallyToast(context, context.l10n.clubWidgetsVideoUploaded('0:09'), icon: Symbols.movie_rounded);
-    });
-  }
-
-  void _start() {
-    setState(() => _stage = _Stage.uploading);
-    _up.duration = MediaQuery.disableAnimationsOf(context) ? 300.ms : 3200.ms;
-    _up.forward(from: 0);
-  }
-
-  void _cancel() {
-    _up.stop();
-    setState(() => _stage = _Stage.empty);
-    showRallyToast(context, context.l10n.clubWidgetsUploadCancelled, icon: Symbols.close_rounded);
-  }
-
-  @override
-  void dispose() {
-    _up.dispose();
-    super.dispose();
-  }
-
-  String _vn(double v) => v.toStringAsFixed(1).replaceAll('.', ',');
 
   @override
   Widget build(BuildContext context) => AnimatedSwitcher(
     duration: 250.ms,
     switchInCurve: AppMotion.easeOut,
     transitionBuilder: (c, a) => FadeTransition(opacity: a, child: c),
-    child: switch (_stage) {
-      _Stage.empty => _drop(),
-      _Stage.uploading => _uploading(),
-      _Stage.ready => _ready(),
-    },
+    child: widget.photos.isEmpty ? _drop() : _grid(),
   );
 
-  /// `.drop` — 2px dashed ink-300, radius 20, faint court diagonal stripes; hover/drag = court border + court-50.
+  /// `.drop` — 2px dashed ink-300, radius 20, faint court diagonal stripes; hover = court border + court-50.
   Widget _drop() => MouseRegion(
     key: const ValueKey('drop'),
     onEnter: (_) => setState(() => _hover = true),
@@ -82,22 +55,37 @@ class _FeedMediaZoneState extends State<FeedMediaZone> with SingleTickerProvider
         padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 16),
         child: Column(
           children: [
-            const IconTile(icon: Symbols.video_library_rounded, bg: AppColors.court100, fg: AppColors.court600, size: 40, filled: true),
+            const IconTile(icon: Symbols.photo_library_rounded, bg: AppColors.court100, fg: AppColors.court600, size: 40, filled: true),
             const SizedBox(height: 8),
-            Text(context.l10n.clubWidgetsAddRally, style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w700)),
-            Text(context.l10n.clubWidgetsMediaLimits, style: AppText.small, textAlign: TextAlign.center),
+            Text(
+              context.l10n.feedAddPhotosTitle,
+              style: AppText.bodyStrong.copyWith(fontWeight: FontWeight.w700),
+              textAlign: TextAlign.center,
+            ),
+            Text(context.l10n.feedPhotoLimits, style: AppText.small, textAlign: TextAlign.center),
             const SizedBox(height: 12),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 8,
+              runSpacing: 8,
               children: [
-                RallyButton(label: context.l10n.clubWidgetsPickVideo, icon: Symbols.videocam_rounded, size: ButtonSize.sm, onPressed: _start),
-                const SizedBox(width: 8),
                 RallyButton(
-                  label: context.l10n.clubWidgetsPhoto,
+                  key: const Key('composer_pick_photos'),
+                  label: context.l10n.feedPickPhotos,
                   icon: Symbols.image_rounded,
                   size: ButtonSize.sm,
-                  variant: ButtonVariant.ghost,
-                  onPressed: () => showRallyToast(context, context.l10n.clubWidgetsPhotoLibraryNote, icon: Symbols.photo_library_rounded),
+                  onPressed: widget.onPick,
+                ),
+                Opacity(
+                  opacity: .55,
+                  child: RallyButton(
+                    key: const Key('composer_video_soon'),
+                    label: context.l10n.feedVideoSoon,
+                    icon: Symbols.videocam_rounded,
+                    size: ButtonSize.sm,
+                    variant: ButtonVariant.ghost,
+                    onPressed: widget.onVideo,
+                  ),
                 ),
               ],
             ),
@@ -107,167 +95,119 @@ class _FeedMediaZoneState extends State<FeedMediaZone> with SingleTickerProvider
     ),
   );
 
-  /// `.uploading` — white, inset 1.5px line, radius 20; gradient bar with sweeping shimmer.
-  Widget _uploading() => Container(
-    key: const ValueKey('up'),
-    padding: const EdgeInsets.all(14),
-    decoration: BoxDecoration(
-      color: AppColors.surface,
-      borderRadius: BorderRadius.circular(20),
-      border: Border.all(color: AppColors.line, width: 1.5),
-    ),
-    child: AnimatedBuilder(
-      animation: _up,
-      builder: (_, _) {
-        final k = _up.value;
-        final e = 1 - math.pow(1 - k, 1.6).toDouble();
-        final speed = 3 + math.sin(k * 3200 / 300) * .6;
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                const IconTile(icon: Symbols.movie_rounded, bg: AppColors.court100, fg: AppColors.court600, filled: true),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('smash_thanson_1811.mp4', style: AppText.label, overflow: TextOverflow.ellipsis),
-                      Text(
-                        '${_vn(_totalMb * e)} / 18,4 MB · ${k < 1 ? context.l10n.clubWidgetsUploading : context.l10n.clubWidgetsProcessing}',
-                        style: AppText.num(11.5, weight: FontWeight.w500, color: AppColors.muted),
-                      ),
-                    ],
-                  ),
-                ),
-                Text('${(e * 100).round()}%', style: AppText.num(18, color: AppColors.court600)),
-              ],
-            ),
-            const SizedBox(height: 12),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(9),
-              child: Container(
-                height: 8,
-                color: const Color(0xFFE9ECF3),
-                alignment: Alignment.centerLeft,
-                child: FractionallySizedBox(
-                  widthFactor: e,
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(9),
-                    child: Container(
-                      decoration: const BoxDecoration(gradient: LinearGradient(colors: [AppColors.court600, AppColors.court400])),
-                    ).animate(onPlay: (c) => c.repeat()).shimmer(duration: 1100.ms, color: Colors.white.withValues(alpha: .6)),
+  Widget _grid() => LayoutBuilder(
+    key: const ValueKey('grid'),
+    builder: (context, c) {
+      const gap = 8.0;
+      final w = (c.maxWidth - gap * 2) / 3;
+      return Wrap(
+        spacing: gap,
+        runSpacing: gap,
+        children: [
+          for (final (i, p) in widget.photos.indexed)
+            SizedBox(
+              key: ValueKey(p),
+              width: w,
+              height: w,
+              child: _tile(context, i, p),
+            ).animate().fadeIn(duration: 250.ms).scaleXY(begin: .92, end: 1, duration: 450.ms, curve: AppMotion.spring),
+          if (widget.photos.length < feedMaxImages)
+            SizedBox(
+              width: w,
+              height: w,
+              child: Semantics(
+                button: true,
+                label: context.l10n.feedPhotoAdd,
+                child: GestureDetector(
+                  key: const Key('composer_add_photo'),
+                  onTap: widget.onPick,
+                  child: CustomPaint(
+                    painter: const _DropPainter(hover: false),
+                    child: const Center(child: Icon(Symbols.add_photo_alternate_rounded, color: AppColors.court600, size: 28)),
                   ),
                 ),
               ),
             ),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                Text('${_vn(speed)} MB/s', style: AppText.small.copyWith(fontSize: 11.5)),
-                const Spacer(),
-                GestureDetector(
-                  onTap: k < 1 ? _cancel : null,
-                  child: Text(context.l10n.commonCancel, style: AppText.smallStrong.copyWith(fontSize: 11.5, color: AppColors.coral600)),
-                ),
-              ],
-            ),
-          ],
-        );
-      },
-    ),
+        ],
+      );
+    },
   );
 
-  Widget _ready() => Column(
-    key: const ValueKey('ready'),
-    children: [
-      AspectRatio(
-        aspectRatio: 16 / 10,
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(20),
-          child: DecoratedBox(
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(begin: Alignment(-.35, -1), end: Alignment(.35, 1), colors: [AppColors.court600, AppColors.ink800, AppColors.ink950], stops: [0, .55, 1]),
+  Widget _tile(BuildContext context, int i, ComposerPhoto p) => ClipRRect(
+    key: Key('composer_photo_$i'),
+    borderRadius: BorderRadius.circular(14),
+    child: Stack(
+      fit: StackFit.expand,
+      children: [
+        Image.memory(
+          p.bytes,
+          fit: BoxFit.cover,
+          errorBuilder: (_, _, _) => const ColoredBox(
+            color: AppColors.ink100,
+            child: Icon(Symbols.image_rounded, color: AppColors.muted),
+          ),
+        ),
+        if (p.uploading)
+          Container(
+            color: AppColors.ink900.withValues(alpha: .35),
+            alignment: Alignment.bottomCenter,
+            padding: const EdgeInsets.all(8),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(9),
+              child: Container(
+                height: 6,
+                color: Colors.white.withValues(alpha: .3),
+                alignment: Alignment.centerLeft,
+                child: FractionallySizedBox(
+                  widthFactor: p.progress.clamp(.04, 1),
+                  child: Container(color: AppColors.lime400),
+                ),
+              ),
             ),
-            child: Stack(
-              children: [
-                const Positioned.fill(child: CustomPaint(painter: _PreviewScene())),
-                Positioned(
-                  left: 12,
-                  top: 12,
-                  child: RallyChip(label: context.l10n.clubWidgetsReady, icon: Symbols.check_circle_rounded, tone: ChipTone.lime),
-                ),
-                Positioned(
-                  right: 8,
-                  top: 8,
-                  child: FeedIconBtn(
-                    icon: Symbols.close_rounded,
-                    iconSize: 20,
-                    color: Colors.white,
-                    bg: AppColors.ink900.withValues(alpha: .55),
-                    tooltip: context.l10n.clubWidgetsDeleteVideo,
-                    onTap: () => setState(() => _stage = _Stage.empty),
-                  ),
-                ),
-                Positioned(
-                  left: 12,
-                  bottom: 12,
+          ),
+        if (p.failed)
+          GestureDetector(
+            key: Key('composer_photo_retry_$i'),
+            onTap: () => widget.onRetry(p),
+            child: Container(
+              color: AppColors.coral600.withValues(alpha: .7),
+              alignment: Alignment.center,
+              padding: const EdgeInsets.all(6),
+              child: Text(
+                context.l10n.feedPhotoFailed,
+                textAlign: TextAlign.center,
+                style: AppText.smallStrong.copyWith(color: Colors.white, fontSize: 11),
+              ),
+            ),
+          ),
+        if (p.done) const Positioned(left: 6, bottom: 6, child: Icon(Symbols.check_circle_rounded, fill: 1, color: AppColors.lime400, size: 22)),
+        Positioned(
+          right: 0,
+          top: 0,
+          child: Semantics(
+            button: true,
+            label: context.l10n.feedPhotoRemove,
+            child: GestureDetector(
+              key: Key('composer_photo_remove_$i'),
+              behavior: HitTestBehavior.opaque,
+              onTap: () => widget.onRemove(p),
+              child: SizedBox(
+                width: 44,
+                height: 44,
+                child: Center(
                   child: Container(
-                    height: 24,
-                    padding: const EdgeInsets.symmetric(horizontal: 9),
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(color: AppColors.ink900.withValues(alpha: .6), borderRadius: BorderRadius.circular(AppRadius.pill)),
-                    child: Text('0:09 · 1080p', style: AppText.num(11.5, color: Colors.white)),
+                    width: 26,
+                    height: 26,
+                    decoration: BoxDecoration(color: AppColors.ink900.withValues(alpha: .6), shape: BoxShape.circle),
+                    child: const Icon(Symbols.close_rounded, size: 16, color: Colors.white),
                   ),
                 ),
-                Center(
-                  child: ClipOval(
-                    child: BackdropFilter(
-                      filter: ui.ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-                      child: Container(
-                        width: 56,
-                        height: 56,
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: .16),
-                          shape: BoxShape.circle,
-                          border: Border.all(color: Colors.white.withValues(alpha: .3)),
-                        ),
-                        child: const Icon(Symbols.play_arrow_rounded, fill: 1, color: Colors.white, size: 32),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
         ),
-      ).animate().fadeIn(duration: 300.ms).scaleXY(begin: .92, end: 1, duration: 600.ms, curve: AppMotion.spring),
-      const SizedBox(height: 8),
-      Row(
-        children: [
-          Expanded(
-            child: RallyButton(
-              label: context.l10n.clubWidgetsPickCover,
-              icon: Symbols.image_rounded,
-              size: ButtonSize.sm,
-              variant: ButtonVariant.ghost,
-              onPressed: () => showRallyToast(context, context.l10n.clubWidgetsCoverPicked('0:06'), icon: Symbols.image_rounded),
-            ),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: RallyButton(
-              label: context.l10n.clubWidgetsTrim,
-              icon: Symbols.content_cut_rounded,
-              size: ButtonSize.sm,
-              variant: ButtonVariant.ghost,
-              onPressed: () => showRallyToast(context, context.l10n.clubWidgetsTrimComingSoon, icon: Symbols.content_cut_rounded),
-            ),
-          ),
-        ],
-      ),
-    ],
+      ],
+    ),
   );
 }
 
@@ -305,50 +245,4 @@ class _DropPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_DropPainter old) => old.hover != hover;
-}
-
-/// Ready-preview court (viewBox 340×212, slice): green floor, lines, net, dashed arc, shuttle at the end.
-class _PreviewScene extends CustomPainter {
-  const _PreviewScene();
-  @override
-  void paint(Canvas canvas, Size size) {
-    const vw = 340.0, vh = 212.0;
-    final s = math.max(size.width / vw, size.height / vh);
-    canvas.translate((size.width - vw * s) / 2, (size.height - vh * s) / 2);
-    canvas.scale(s);
-    final floor = Path()
-      ..moveTo(70, 212)
-      ..lineTo(270, 212)
-      ..lineTo(222, 96)
-      ..lineTo(118, 96)
-      ..close();
-    canvas.drawPath(floor, Paint()..color = const Color(0x660E8C6B));
-    final line = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1
-      ..color = Colors.white.withValues(alpha: .5);
-    canvas.drawPath(floor, line);
-    line.color = Colors.white.withValues(alpha: .45);
-    canvas.drawLine(const Offset(170, 96), const Offset(170, 212), line);
-    canvas.drawLine(const Offset(96, 150), const Offset(244, 150), line);
-    const net = Rect.fromLTWH(108, 74, 124, 24);
-    canvas.drawRect(net, Paint()..color = Colors.white.withValues(alpha: .08));
-    canvas.drawRect(net, line..color = Colors.white.withValues(alpha: .7));
-    final arc = Path()
-      ..moveTo(40, 150)
-      ..cubicTo(120, 30, 210, 20, 300, 120);
-    final dash = Paint()
-      ..color = AppColors.lime400.withValues(alpha: .6)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2;
-    for (final m in arc.computeMetrics()) {
-      for (double d = 0; d < m.length; d += 9) {
-        canvas.drawPath(m.extractPath(d, math.min(d + 3, m.length)), dash);
-      }
-    }
-    canvas.drawCircle(const Offset(300, 120), 5, Paint()..color = AppColors.lime400);
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

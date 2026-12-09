@@ -19302,6 +19302,954 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Sân bạn đã đánh dấu'**
   String get profileSavedVenuesSubtitle;
+
+  /// No description provided for @feedTypeMoment.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khoảnh khắc'**
+  String get feedTypeMoment;
+
+  /// No description provided for @feedTypeAnnouncement.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thông báo'**
+  String get feedTypeAnnouncement;
+
+  /// No description provided for @feedTypeFindPartner.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tìm kèo'**
+  String get feedTypeFindPartner;
+
+  /// No description provided for @feedTypeQa.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hỏi đáp'**
+  String get feedTypeQa;
+
+  /// No description provided for @feedHintMoment.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ảnh pha cầu đẹp, khoảnh khắc trên sân. Gắn trận để mọi người xem Elo.'**
+  String get feedHintMoment;
+
+  /// No description provided for @feedHintAnnouncement.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉ Chủ nhiệm và Ban chuyên môn đăng được. Có thể ghim lên đầu Bảng tin.'**
+  String get feedHintAnnouncement;
+
+  /// No description provided for @feedHintFindPartner.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thiếu mấy người, mấy giờ, khoảng Elo nào? Thành viên CLB sẽ thấy ngay.'**
+  String get feedHintFindPartner;
+
+  /// No description provided for @feedHintQa.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hỏi về vợt, cước, giày, kỹ thuật.'**
+  String get feedHintQa;
+
+  /// No description provided for @feedPlaceholderMoment.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hôm nay trên sân có gì vui?'**
+  String get feedPlaceholderMoment;
+
+  /// No description provided for @feedPlaceholderAnnouncement.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nội dung thông báo cho CLB…'**
+  String get feedPlaceholderAnnouncement;
+
+  /// No description provided for @feedPlaceholderFindPartner.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thiếu mấy người, mấy giờ, khoảng Elo nào?'**
+  String get feedPlaceholderFindPartner;
+
+  /// No description provided for @feedPlaceholderQa.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn muốn hỏi gì?'**
+  String get feedPlaceholderQa;
+
+  /// No description provided for @feedReactLike.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thích'**
+  String get feedReactLike;
+
+  /// No description provided for @feedReactFire.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cháy'**
+  String get feedReactFire;
+
+  /// No description provided for @feedReactShuttle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đỉnh'**
+  String get feedReactShuttle;
+
+  /// No description provided for @feedReactHaha.
+  ///
+  /// In vi, this message translates to:
+  /// **'Haha'**
+  String get feedReactHaha;
+
+  /// No description provided for @feedTimeMinutes.
+  ///
+  /// In vi, this message translates to:
+  /// **'{n} phút trước'**
+  String feedTimeMinutes(int n);
+
+  /// No description provided for @feedTimeHours.
+  ///
+  /// In vi, this message translates to:
+  /// **'{n} giờ trước'**
+  String feedTimeHours(int n);
+
+  /// No description provided for @feedTimeYesterday.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hôm qua {time}'**
+  String feedTimeYesterday(String time);
+
+  /// No description provided for @feedEdited.
+  ///
+  /// In vi, this message translates to:
+  /// **'đã chỉnh sửa'**
+  String get feedEdited;
+
+  /// No description provided for @feedHiddenLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã bị ẩn'**
+  String get feedHiddenLabel;
+
+  /// No description provided for @feedHiddenReason.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã bị ẩn · {reason}'**
+  String feedHiddenReason(String reason);
+
+  /// No description provided for @feedProcessingVideo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang xử lý video'**
+  String get feedProcessingVideo;
+
+  /// No description provided for @feedProcessingPhotos.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang xử lý ảnh · chỉ bạn thấy bài này'**
+  String get feedProcessingPhotos;
+
+  /// No description provided for @feedMediaFailedLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ảnh hoặc video chưa đăng được · chỉ bạn thấy bài này'**
+  String get feedMediaFailedLabel;
+
+  /// No description provided for @feedPublicChip.
+  ///
+  /// In vi, this message translates to:
+  /// **'Công khai'**
+  String get feedPublicChip;
+
+  /// No description provided for @feedMatchDisputed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kết quả đang khiếu nại'**
+  String get feedMatchDisputed;
+
+  /// No description provided for @feedMatchVoid.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trận đã huỷ'**
+  String get feedMatchVoid;
+
+  /// No description provided for @feedMatchLose.
+  ///
+  /// In vi, this message translates to:
+  /// **'THUA'**
+  String get feedMatchLose;
+
+  /// No description provided for @feedMatchRanked.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xếp hạng'**
+  String get feedMatchRanked;
+
+  /// No description provided for @feedViewLeaderboardShort.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem BXH ›'**
+  String get feedViewLeaderboardShort;
+
+  /// No description provided for @feedMatchKind.
+  ///
+  /// In vi, this message translates to:
+  /// **'{kind} · {mode}'**
+  String feedMatchKind(String kind, String mode);
+
+  /// No description provided for @feedStoriesTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Story 24h'**
+  String get feedStoriesTitle;
+
+  /// No description provided for @feedLoadMore.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem bài cũ hơn'**
+  String get feedLoadMore;
+
+  /// No description provided for @feedSignInTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng nhập để xem Bảng tin'**
+  String get feedSignInTitle;
+
+  /// No description provided for @feedSignInBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bảng tin chỉ dành cho thành viên CLB. Đăng nhập để xem bài, bình luận và thả cảm xúc.'**
+  String get feedSignInBody;
+
+  /// No description provided for @feedSignInCta.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng nhập'**
+  String get feedSignInCta;
+
+  /// No description provided for @feedForbiddenTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bảng tin chỉ dành cho thành viên'**
+  String get feedForbiddenTitle;
+
+  /// No description provided for @feedEmptyAll.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bảng tin CLB chưa có bài nào'**
+  String get feedEmptyAll;
+
+  /// No description provided for @feedMenuTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tuỳ chọn bài viết'**
+  String get feedMenuTitle;
+
+  /// No description provided for @feedMenuEdit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa bài'**
+  String get feedMenuEdit;
+
+  /// No description provided for @feedMenuDelete.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá bài'**
+  String get feedMenuDelete;
+
+  /// No description provided for @feedMenuPin.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghim lên đầu Bảng tin'**
+  String get feedMenuPin;
+
+  /// No description provided for @feedMenuUnpin.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ ghim'**
+  String get feedMenuUnpin;
+
+  /// No description provided for @feedMenuHide.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ẩn bài vi phạm'**
+  String get feedMenuHide;
+
+  /// No description provided for @feedMenuUnhide.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hiện lại bài'**
+  String get feedMenuUnhide;
+
+  /// No description provided for @feedMenuReport.
+  ///
+  /// In vi, this message translates to:
+  /// **'Báo cáo'**
+  String get feedMenuReport;
+
+  /// No description provided for @feedPinnedToast.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã ghim bài lên đầu Bảng tin'**
+  String get feedPinnedToast;
+
+  /// No description provided for @feedUnpinnedToast.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã bỏ ghim'**
+  String get feedUnpinnedToast;
+
+  /// No description provided for @feedDeletedToast.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã xoá bài'**
+  String get feedDeletedToast;
+
+  /// No description provided for @feedHiddenToast.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã ẩn bài. Tác giả sẽ nhận thông báo.'**
+  String get feedHiddenToast;
+
+  /// No description provided for @feedUnhiddenToast.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã hiện lại bài'**
+  String get feedUnhiddenToast;
+
+  /// No description provided for @feedEditedToast.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã lưu thay đổi'**
+  String get feedEditedToast;
+
+  /// No description provided for @feedReportedToast.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã gửi báo cáo. Cảm ơn bạn!'**
+  String get feedReportedToast;
+
+  /// No description provided for @feedDeleteTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá bài này?'**
+  String get feedDeleteTitle;
+
+  /// No description provided for @feedDeleteBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bình luận và cảm xúc của bài cũng ẩn theo. Không hoàn tác được.'**
+  String get feedDeleteBody;
+
+  /// No description provided for @feedEditTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa bài viết'**
+  String get feedEditTitle;
+
+  /// No description provided for @feedEditNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉ sửa được nội dung. Muốn đổi ảnh, hãy xoá bài và đăng lại.'**
+  String get feedEditNote;
+
+  /// No description provided for @feedHideTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ẩn bài vi phạm'**
+  String get feedHideTitle;
+
+  /// No description provided for @feedHideSubtitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tác giả sẽ nhận thông báo kèm lý do.'**
+  String get feedHideSubtitle;
+
+  /// No description provided for @feedHideSubmit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ẩn bài'**
+  String get feedHideSubmit;
+
+  /// No description provided for @feedHideCommentTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ẩn bình luận vi phạm'**
+  String get feedHideCommentTitle;
+
+  /// No description provided for @feedReasonSpam.
+  ///
+  /// In vi, this message translates to:
+  /// **'Spam / quảng cáo'**
+  String get feedReasonSpam;
+
+  /// No description provided for @feedReasonHarassment.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quấy rối, xúc phạm'**
+  String get feedReasonHarassment;
+
+  /// No description provided for @feedReasonSensitive.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nội dung nhạy cảm'**
+  String get feedReasonSensitive;
+
+  /// No description provided for @feedReasonViolence.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạo lực'**
+  String get feedReasonViolence;
+
+  /// No description provided for @feedReasonMisinformation.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thông tin sai'**
+  String get feedReasonMisinformation;
+
+  /// No description provided for @feedReasonOther.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khác'**
+  String get feedReasonOther;
+
+  /// No description provided for @feedReasonAuto.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hệ thống tự phát hiện'**
+  String get feedReasonAuto;
+
+  /// No description provided for @feedReportTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Báo cáo bài viết'**
+  String get feedReportTitle;
+
+  /// No description provided for @feedReportCommentTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Báo cáo bình luận'**
+  String get feedReportCommentTitle;
+
+  /// No description provided for @feedReportSubtitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tác giả không biết ai đã báo cáo.'**
+  String get feedReportSubtitle;
+
+  /// No description provided for @feedReportNoteHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi chú thêm (không bắt buộc)'**
+  String get feedReportNoteHint;
+
+  /// No description provided for @feedReportSubmit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi báo cáo'**
+  String get feedReportSubmit;
+
+  /// No description provided for @feedErrPostEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Viết vài dòng hoặc thêm ảnh trước khi đăng nhé'**
+  String get feedErrPostEmpty;
+
+  /// No description provided for @feedErrBodyTooLong.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nội dung tối đa 1.000 ký tự'**
+  String get feedErrBodyTooLong;
+
+  /// No description provided for @feedErrMediaTooMany.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tối đa 10 ảnh mỗi bài'**
+  String get feedErrMediaTooMany;
+
+  /// No description provided for @feedErrMediaMixed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mỗi bài chỉ có ảnh hoặc 1 video, không trộn hai loại'**
+  String get feedErrMediaMixed;
+
+  /// No description provided for @feedErrTypeForbidden.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉ Chủ nhiệm và Ban chuyên môn đăng được Thông báo'**
+  String get feedErrTypeForbidden;
+
+  /// No description provided for @feedErrMatchTag.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉ gắn được trận đã xác nhận mà bạn tham gia'**
+  String get feedErrMatchTag;
+
+  /// No description provided for @feedErrTagInvalid.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉ gắn được tối đa 10 thành viên cùng CLB'**
+  String get feedErrTagInvalid;
+
+  /// No description provided for @feedErrContentBlocked.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nội dung vi phạm quy tắc cộng đồng. Hãy sửa lại rồi đăng.'**
+  String get feedErrContentBlocked;
+
+  /// No description provided for @feedErrRateLimited.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn thao tác hơi nhanh. Thử lại sau ít phút.'**
+  String get feedErrRateLimited;
+
+  /// No description provided for @feedErrMediaNotReady.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ảnh chưa xử lý xong, thử lại sau giây lát'**
+  String get feedErrMediaNotReady;
+
+  /// No description provided for @feedErrMediaFailed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Có ảnh không xử lý được. Hãy bỏ ảnh đó rồi đăng lại.'**
+  String get feedErrMediaFailed;
+
+  /// No description provided for @feedErrMediaTooLarge.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ảnh tối đa 10 MB'**
+  String get feedErrMediaTooLarge;
+
+  /// No description provided for @feedErrMediaType.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉ nhận ảnh JPEG, PNG, HEIC hoặc WebP'**
+  String get feedErrMediaType;
+
+  /// No description provided for @feedErrUploadExpired.
+  ///
+  /// In vi, this message translates to:
+  /// **'Liên kết tải lên đã hết hạn, hãy thử lại'**
+  String get feedErrUploadExpired;
+
+  /// No description provided for @feedErrPinLimit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã có 3 bài ghim. Bỏ ghim bài cũ nhất trước nhé.'**
+  String get feedErrPinLimit;
+
+  /// No description provided for @feedErrPostHidden.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bài đang bị ẩn nên không ghim được'**
+  String get feedErrPostHidden;
+
+  /// No description provided for @feedErrReportDuplicate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn đã báo cáo nội dung này rồi'**
+  String get feedErrReportDuplicate;
+
+  /// No description provided for @feedErrReportSelf.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không thể báo cáo nội dung của chính bạn'**
+  String get feedErrReportSelf;
+
+  /// No description provided for @feedErrCommentsDisabled.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bài này đã tắt bình luận'**
+  String get feedErrCommentsDisabled;
+
+  /// No description provided for @feedErrCommentInvalid.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bình luận từ 1 đến 500 ký tự'**
+  String get feedErrCommentInvalid;
+
+  /// No description provided for @feedErrRestricted.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn đang bị hạn chế đăng bài và bình luận do còn nợ quỹ CLB'**
+  String get feedErrRestricted;
+
+  /// No description provided for @feedErrForbidden.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉ thành viên CLB xem được Bảng tin này'**
+  String get feedErrForbidden;
+
+  /// No description provided for @feedErrNotFound.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bài viết không còn nữa'**
+  String get feedErrNotFound;
+
+  /// No description provided for @feedErrReasonRequired.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn lý do trước nhé'**
+  String get feedErrReasonRequired;
+
+  /// No description provided for @feedErrPermission.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn không có quyền làm việc này'**
+  String get feedErrPermission;
+
+  /// No description provided for @feedPhotoCount.
+  ///
+  /// In vi, this message translates to:
+  /// **'{n}/{max} ảnh'**
+  String feedPhotoCount(int n, int max);
+
+  /// No description provided for @feedPickPhotos.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn ảnh'**
+  String get feedPickPhotos;
+
+  /// No description provided for @feedVideoSoon.
+  ///
+  /// In vi, this message translates to:
+  /// **'Video · Sắp có'**
+  String get feedVideoSoon;
+
+  /// No description provided for @feedVideoComingSoonToast.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng video sẽ có ở bản cập nhật tới'**
+  String get feedVideoComingSoonToast;
+
+  /// No description provided for @feedAddPhotosTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm ảnh trên sân'**
+  String get feedAddPhotosTitle;
+
+  /// No description provided for @feedPhotoLimits.
+  ///
+  /// In vi, this message translates to:
+  /// **'JPEG, PNG, HEIC, WebP · tối đa 10 ảnh, mỗi ảnh 10 MB'**
+  String get feedPhotoLimits;
+
+  /// No description provided for @feedPhotoTooBig.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} lớn hơn 10 MB nên không thêm được'**
+  String feedPhotoTooBig(String name);
+
+  /// No description provided for @feedPhotoBadType.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} không phải ảnh JPEG, PNG, HEIC hoặc WebP'**
+  String feedPhotoBadType(String name);
+
+  /// No description provided for @feedPhotoMaxReached.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tối đa 10 ảnh mỗi bài'**
+  String get feedPhotoMaxReached;
+
+  /// No description provided for @feedPhotoUploading.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang tải {done}/{total} ảnh…'**
+  String feedPhotoUploading(int done, int total);
+
+  /// No description provided for @feedPhotoRemove.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ ảnh'**
+  String get feedPhotoRemove;
+
+  /// No description provided for @feedPhotoAdd.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm ảnh'**
+  String get feedPhotoAdd;
+
+  /// No description provided for @feedPhotoFailed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lỗi · chạm để thử lại'**
+  String get feedPhotoFailed;
+
+  /// No description provided for @feedWaitUploads.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chờ ảnh tải xong'**
+  String get feedWaitUploads;
+
+  /// No description provided for @feedPosting.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang đăng…'**
+  String get feedPosting;
+
+  /// No description provided for @feedCommentDeleted.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bình luận đã bị xoá'**
+  String get feedCommentDeleted;
+
+  /// No description provided for @feedCommentHidden.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bình luận đã bị ẩn'**
+  String get feedCommentHidden;
+
+  /// No description provided for @feedCommentEdited.
+  ///
+  /// In vi, this message translates to:
+  /// **'đã sửa'**
+  String get feedCommentEdited;
+
+  /// No description provided for @feedMoreReplies.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem thêm {n} trả lời'**
+  String feedMoreReplies(int n);
+
+  /// No description provided for @feedNoComments.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có bình luận. Hãy là người đầu tiên!'**
+  String get feedNoComments;
+
+  /// No description provided for @feedCommentsOff.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bài này đã tắt bình luận'**
+  String get feedCommentsOff;
+
+  /// No description provided for @feedCommentMenuTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tuỳ chọn bình luận'**
+  String get feedCommentMenuTitle;
+
+  /// No description provided for @feedCommentEdit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa bình luận'**
+  String get feedCommentEdit;
+
+  /// No description provided for @feedCommentDelete.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá bình luận'**
+  String get feedCommentDelete;
+
+  /// No description provided for @feedCommentHide.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ẩn bình luận'**
+  String get feedCommentHide;
+
+  /// No description provided for @feedCommentDeletedToast.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã xoá bình luận'**
+  String get feedCommentDeletedToast;
+
+  /// No description provided for @feedCommentHiddenToast.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã ẩn bình luận'**
+  String get feedCommentHiddenToast;
+
+  /// No description provided for @feedCommentEditTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa bình luận'**
+  String get feedCommentEditTitle;
+
+  /// No description provided for @feedLoadMoreComments.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem thêm bình luận'**
+  String get feedLoadMoreComments;
+
+  /// No description provided for @feedReportsTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Báo cáo nội dung'**
+  String get feedReportsTitle;
+
+  /// No description provided for @feedReportsEmptyTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có báo cáo nào'**
+  String get feedReportsEmptyTitle;
+
+  /// No description provided for @feedReportsEmptyBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khi thành viên báo cáo bài hoặc bình luận, bạn sẽ xử lý ở đây.'**
+  String get feedReportsEmptyBody;
+
+  /// No description provided for @feedReportsKeep.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giữ nguyên'**
+  String get feedReportsKeep;
+
+  /// No description provided for @feedReportsHide.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ẩn'**
+  String get feedReportsHide;
+
+  /// No description provided for @feedReportsCount.
+  ///
+  /// In vi, this message translates to:
+  /// **'{n} người báo cáo'**
+  String feedReportsCount(int n);
+
+  /// No description provided for @feedReportsAutoHidden.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã tự ẩn tạm'**
+  String get feedReportsAutoHidden;
+
+  /// No description provided for @feedReportsResolvedToast.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã xử lý báo cáo'**
+  String get feedReportsResolvedToast;
+
+  /// No description provided for @feedReportsEntry.
+  ///
+  /// In vi, this message translates to:
+  /// **'Báo cáo chờ xử lý'**
+  String get feedReportsEntry;
+
+  /// No description provided for @feedReportTargetPost.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bài viết'**
+  String get feedReportTargetPost;
+
+  /// No description provided for @feedReportTargetComment.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bình luận'**
+  String get feedReportTargetComment;
+
+  /// No description provided for @feedReportTargetUser.
+  ///
+  /// In vi, this message translates to:
+  /// **'Người dùng'**
+  String get feedReportTargetUser;
+
+  /// No description provided for @feedReportOpenPost.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem bài'**
+  String get feedReportOpenPost;
+
+  /// No description provided for @feedNoMatches.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn chưa có trận đã xác nhận nào để gắn'**
+  String get feedNoMatches;
+
+  /// No description provided for @feedTagMax.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gắn tối đa 10 người'**
+  String get feedTagMax;
+
+  /// No description provided for @feedNoVenues.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa tìm thấy sân nào'**
+  String get feedNoVenues;
+
+  /// No description provided for @feedHashtagSuggestions.
+  ///
+  /// In vi, this message translates to:
+  /// **'#PhaCauCuaNgay,#GiaoLuu,#KeoToiNay'**
+  String get feedHashtagSuggestions;
+
+  /// No description provided for @feedDraftRestored.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã mở lại bản nháp'**
+  String get feedDraftRestored;
+
+  /// No description provided for @feedSessionSlots.
+  ///
+  /// In vi, this message translates to:
+  /// **'{taken}/{total}'**
+  String feedSessionSlots(String taken, int total);
+
+  /// No description provided for @feedReactionsA11y.
+  ///
+  /// In vi, this message translates to:
+  /// **'{n} lượt thích'**
+  String feedReactionsA11y(int n);
+
+  /// No description provided for @feedPostedToast.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã đăng lên Bảng tin {club}'**
+  String feedPostedToast(String club);
+
+  /// No description provided for @feedPostedProcessingToast.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã đăng · ảnh đang xử lý, chỉ bạn thấy bài cho tới khi xong'**
+  String get feedPostedProcessingToast;
+
+  /// No description provided for @clubOverviewNoPinned.
+  ///
+  /// In vi, this message translates to:
+  /// **'CLB chưa ghim thông báo nào. Bài ghim trên Bảng tin sẽ hiện ở đây.'**
+  String get clubOverviewNoPinned;
+
+  /// No description provided for @postCommentSend.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi bình luận'**
+  String get postCommentSend;
+
+  /// No description provided for @feedReportsTabOpen.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chờ xử lý'**
+  String get feedReportsTabOpen;
+
+  /// No description provided for @feedReportsTabAll.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tất cả'**
+  String get feedReportsTabAll;
+
+  /// No description provided for @feedReportStatusOpen.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chờ xử lý'**
+  String get feedReportStatusOpen;
+
+  /// No description provided for @feedReportStatusReviewed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã xem'**
+  String get feedReportStatusReviewed;
+
+  /// No description provided for @feedReportStatusActioned.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã ẩn'**
+  String get feedReportStatusActioned;
+
+  /// No description provided for @feedReportStatusDismissed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giữ nguyên'**
+  String get feedReportStatusDismissed;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -5,7 +5,9 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/ui/ui.dart';
-import '../../data/feed_mock.dart';
+import '../../../../l10n/l10n.dart';
+import '../../data/feed_models.dart';
+import 'feed_parts.dart' show feedReactionLabel;
 
 final _rand = math.Random();
 
@@ -20,7 +22,10 @@ void feedFlyEmoji(BuildContext context, String emoji, {int count = 4}) {
   entry = OverlayEntry(
     builder: (_) => IgnorePointer(
       child: Stack(
-        children: [for (var k = 0; k < count; k++) _FlyingEmoji(emoji: emoji, origin: origin, dx: (_rand.nextDouble() - .5) * 80, index: k, onDone: k == count - 1 ? () => entry.remove() : null)],
+        children: [
+          for (var k = 0; k < count; k++)
+            _FlyingEmoji(emoji: emoji, origin: origin, dx: (_rand.nextDouble() - .5) * 80, index: k, onDone: k == count - 1 ? () => entry.remove() : null),
+        ],
       ),
     ),
   );
@@ -95,9 +100,12 @@ class _FlyingEmojiState extends State<_FlyingEmoji> with SingleTickerProviderSta
 
 /// Footer reaction pill + its summary (stacked emojis + count) reported via [onChanged].
 class FeedReactButton extends StatefulWidget {
-  const FeedReactButton({super.key, required this.mine, required this.onChanged});
-  final String? mine;
-  final ValueChanged<String?> onChanged;
+  const FeedReactButton({super.key, required this.mine, required this.onChanged, this.enabled = true});
+  final ReactionKind? mine;
+
+  /// The next reaction (null = removed): tapping the current kind again removes it.
+  final ValueChanged<ReactionKind?> onChanged;
+  final bool enabled;
   @override
   State<FeedReactButton> createState() => _FeedReactButtonState();
 }
@@ -111,15 +119,17 @@ class _FeedReactButtonState extends State<FeedReactButton> with SingleTickerProv
 
   static const _pickerPad = 6.0, _cell = 44.0, _gap = 2.0;
 
-  void _choose(String e) {
+  void _choose(ReactionKind e) {
     _closePicker();
+    if (!widget.enabled) return;
     final next = widget.mine == e ? null : e;
     widget.onChanged(next);
     _bump.forward(from: 0);
-    if (next != null) feedFlyEmoji(context, next);
+    if (next != null) feedFlyEmoji(context, next.emoji);
   }
 
   void _openPicker() {
+    if (!widget.enabled) return;
     if (!isIOS(context)) HapticFeedback.selectionClick();
     HapticFeedback.lightImpact();
     _hot.value = null;
@@ -159,7 +169,7 @@ class _FeedReactButtonState extends State<FeedReactButton> with SingleTickerProv
       return;
     }
     final i = (x / (_cell + _gap)).floor();
-    _hot.value = i >= 0 && i < feedReactions.length ? i : null;
+    _hot.value = i >= 0 && i < ReactionKind.values.length ? i : null;
   }
 
   @override
@@ -172,7 +182,7 @@ class _FeedReactButtonState extends State<FeedReactButton> with SingleTickerProv
 
   @override
   Widget build(BuildContext context) {
-    final cur = widget.mine ?? '👍';
+    final cur = widget.mine ?? ReactionKind.like;
     final on = widget.mine != null;
     return CompositedTransformTarget(
       link: _link,
@@ -184,7 +194,7 @@ class _FeedReactButtonState extends State<FeedReactButton> with SingleTickerProv
           onTapDown: (_) => setState(() => _down = true),
           onTapCancel: () => setState(() => _down = false),
           onTapUp: (_) => setState(() => _down = false),
-          onTap: () => _choose(widget.mine ?? '👍'),
+          onTap: () => _choose(widget.mine ?? ReactionKind.like),
           onLongPressStart: (_) {
             setState(() => _down = false);
             _openPicker();
@@ -192,7 +202,7 @@ class _FeedReactButtonState extends State<FeedReactButton> with SingleTickerProv
           onLongPressMoveUpdate: (d) => _track(d.localPosition),
           onLongPressEnd: (_) {
             final h = _hot.value;
-            if (h != null) _choose(feedReactions[h].$1);
+            if (h != null) _choose(ReactionKind.values[h]);
           },
           child: AnimatedScale(
             scale: _down ? .94 : 1,
@@ -202,7 +212,10 @@ class _FeedReactButtonState extends State<FeedReactButton> with SingleTickerProv
               duration: AppMotion.fast,
               height: 36,
               padding: const EdgeInsets.symmetric(horizontal: 12),
-              decoration: BoxDecoration(color: on ? AppColors.court100 : (_hover ? AppColors.ink100 : Colors.transparent), borderRadius: BorderRadius.circular(12)),
+              decoration: BoxDecoration(
+                color: on ? AppColors.court100 : (_hover ? AppColors.ink100 : Colors.transparent),
+                borderRadius: BorderRadius.circular(12),
+              ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -216,10 +229,10 @@ class _FeedReactButtonState extends State<FeedReactButton> with SingleTickerProv
                         child: Transform.scale(scale: 1 + .6 * Curves.easeOut.transform(k), child: child),
                       );
                     },
-                    child: Text(cur, style: const TextStyle(fontSize: 17, height: 1)),
+                    child: Text(cur.emoji, style: const TextStyle(fontSize: 17, height: 1)),
                   ),
                   const SizedBox(width: 6),
-                  Text(feedReactionLabel(cur), style: AppText.label.copyWith(color: on ? AppColors.court700 : AppColors.ink700)),
+                  Text(feedReactionLabel(context, cur), style: AppText.label.copyWith(color: on ? AppColors.court700 : AppColors.ink700)),
                 ],
               ),
             ),
@@ -233,7 +246,7 @@ class _FeedReactButtonState extends State<FeedReactButton> with SingleTickerProv
 class _Picker extends StatelessWidget {
   const _Picker({required this.hot, required this.onPick});
   final ValueNotifier<int?> hot;
-  final ValueChanged<String> onPick;
+  final ValueChanged<ReactionKind> onPick;
   @override
   Widget build(BuildContext context) => Material(
     type: MaterialType.transparency,
@@ -249,10 +262,10 @@ class _Picker extends StatelessWidget {
         builder: (_, h, _) => Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            for (var i = 0; i < feedReactions.length; i++) ...[
+            for (var i = 0; i < ReactionKind.values.length; i++) ...[
               if (i > 0) const SizedBox(width: 2),
               GestureDetector(
-                onTap: () => onPick(feedReactions[i].$1),
+                onTap: () => onPick(ReactionKind.values[i]),
                 child:
                     AnimatedContainer(
                           duration: 250.ms,
@@ -266,14 +279,17 @@ class _Picker extends StatelessWidget {
                             clipBehavior: Clip.none,
                             alignment: Alignment.center,
                             children: [
-                              Text(feedReactions[i].$1, style: const TextStyle(fontSize: 26)),
+                              Text(ReactionKind.values[i].emoji, style: const TextStyle(fontSize: 26)),
                               if (h == i)
                                 Positioned(
                                   top: -22,
                                   child: Container(
                                     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
                                     decoration: BoxDecoration(color: AppColors.ink900.withValues(alpha: .9), borderRadius: BorderRadius.circular(6)),
-                                    child: Text(feedReactions[i].$2, style: AppText.micro.copyWith(color: Colors.white, letterSpacing: 0)),
+                                    child: Text(
+                                      feedReactionLabel(context, ReactionKind.values[i]),
+                                      style: AppText.micro.copyWith(color: Colors.white, letterSpacing: 0),
+                                    ),
                                   ),
                                 ),
                             ],
@@ -294,45 +310,48 @@ class _Picker extends StatelessWidget {
 
 /// Stacked emoji bubbles + total (`.react-sum`).
 class FeedReactSummary extends StatelessWidget {
-  const FeedReactSummary({super.key, required this.count, required this.mix, this.mine});
-  final int count;
-  final List<String> mix;
-  final String? mine;
+  const FeedReactSummary({super.key, required this.snap});
+  final ReactionSnap snap;
   @override
   Widget build(BuildContext context) {
-    final set = (mine != null && !mix.contains(mine) ? [mine!, ...mix] : mix).take(3).toList();
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        for (var i = 0; i < set.length; i++)
-          Transform.translate(
-            offset: Offset(-5.0 * i, 0),
-            child: Container(
-              key: ValueKey(set[i]),
-              width: 20,
-              height: 20,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                shape: BoxShape.circle,
-                border: Border.all(color: Colors.white, width: 2),
+    final mix = snap.mix;
+    final set = (snap.mine != null && !mix.contains(snap.mine) ? [snap.mine!, ...mix] : mix).take(3).toList();
+    return Semantics(
+      label: context.l10n.feedReactionsA11y(snap.count),
+      excludeSemantics: true,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (var i = 0; i < set.length; i++)
+            Transform.translate(
+              offset: Offset(-5.0 * i, 0),
+              child: Container(
+                key: ValueKey(set[i]),
+                width: 20,
+                height: 20,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Colors.white, width: 2),
+                ),
+                child: Text(set[i].emoji, style: const TextStyle(fontSize: 12, height: 1)),
               ),
-              child: Text(set[i], style: const TextStyle(fontSize: 12, height: 1)),
+            ),
+          Transform.translate(
+            offset: Offset(set.isEmpty ? 0 : -5.0 * (set.length - 1) + 4, 0),
+            child: AnimatedSwitcher(
+              duration: AppMotion.fast,
+              transitionBuilder: (c, a) => ScaleTransition(scale: a, child: c),
+              child: Text(
+                fmtInt(snap.count),
+                key: ValueKey(snap.count),
+                style: AppText.smallStrong.copyWith(color: AppColors.muted),
+              ),
             ),
           ),
-        Transform.translate(
-          offset: Offset(-5.0 * (set.length - 1) + 4, 0),
-          child: AnimatedSwitcher(
-            duration: AppMotion.fast,
-            transitionBuilder: (c, a) => ScaleTransition(scale: a, child: c),
-            child: Text(
-              fmtInt(count + (mine != null ? 1 : 0)),
-              key: ValueKey(count + (mine != null ? 1 : 0)),
-              style: AppText.smallStrong.copyWith(color: AppColors.muted),
-            ),
-          ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

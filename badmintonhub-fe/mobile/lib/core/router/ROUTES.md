@@ -42,6 +42,7 @@
 | `/clubs/:id/invite` | `ClubInviteScreen` | `lib/features/club/presentation/club_invite_screen.dart` | `prototype/pages/club/club-invite.html` |
 | `/clubs/:id/posts/new` | `PostCreateScreen` | `lib/features/club/presentation/post_create_screen.dart` | `prototype/pages/club/post-create.html` |
 | `/posts/:id` | `PostDetailScreen` | `lib/features/club/presentation/post_detail_screen.dart` | `prototype/pages/club/post-detail.html` |
+| `/clubs/:id/reports` | `FeedReportsScreen` | `lib/features/club/presentation/feed_reports_screen.dart` | — (F09 UC-09-07: hàng chờ báo cáo, `feed.moderate`) |
 | `/clubs/:id/fund/topup` | `TopupScreen` | `lib/features/wallet/presentation/topup_screen.dart` | `prototype/pages/wallet/topup.html` |
 | `/clubs/:id/fund/expenses/new` | `ExpenseCreateScreen` | `lib/features/wallet/presentation/expense_create_screen.dart` | `prototype/pages/wallet/expense-create.html` |
 | `/clubs/:id/fund/approvals` | `ApprovalsScreen` | `lib/features/wallet/presentation/approvals_screen.dart` | `prototype/pages/wallet/approvals.html` |

@@ -30,6 +30,7 @@ import '../../features/club/presentation/club_invite_screen.dart';
 import '../../features/club/presentation/club_join_screen.dart';
 import '../../features/club/presentation/club_overview_screen.dart';
 import '../../features/club/presentation/clubs_screen.dart';
+import '../../features/club/presentation/feed_reports_screen.dart';
 import '../../features/club/presentation/feed_screen.dart';
 import '../../features/club/presentation/leaderboard_screen.dart';
 import '../../features/club/presentation/members_screen.dart';
@@ -124,10 +125,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(path: '/home', builder: (c, s) => const HomeScreen()),
               // Signed in → the API-backed centre; signed out → the CANON preview.
-            GoRoute(
-              path: '/notifications',
-              builder: (c, s) => Consumer(builder: (c, ref, _) => ref.watch(liveUserIdProvider) != null ? const NotificationCenterScreen() : const NotificationsScreen()),
-            ),
+              GoRoute(
+                path: '/notifications',
+                builder: (c, s) =>
+                    Consumer(builder: (c, ref, _) => ref.watch(liveUserIdProvider) != null ? const NotificationCenterScreen() : const NotificationsScreen()),
+              ),
             ],
           ),
           StatefulShellBranch(
@@ -259,6 +261,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         parentNavigatorKey: rootNavigatorKey,
         path: '/clubs/:id/posts/new',
         builder: (c, s) => PostCreateScreen(id: s.pathParameters['id']!),
+      ),
+      GoRoute(
+        parentNavigatorKey: rootNavigatorKey,
+        path: '/clubs/:id/reports',
+        builder: (c, s) => FeedReportsScreen(id: s.pathParameters['id']!),
       ),
       GoRoute(
         parentNavigatorKey: rootNavigatorKey,

@@ -1,5 +1,6 @@
 // Signed-in users never see prototype data in the club / billing screens: real API data where the backend has it,
-// an honest "sắp ra mắt" state where it does not (F09 feed, F12 Pro, club discovery). Signed out keeps the preview.
+// an honest "sắp ra mắt" state where it does not (F12 Pro, club discovery). Signed out keeps the preview, except the
+// F09 feed which asks to sign in (live tests: test/features/club/feed_test.dart).
 import 'package:badminton_hub/features/billing/presentation/paywall_screen.dart';
 import 'package:badminton_hub/features/club/presentation/club_join_screen.dart';
 import 'package:badminton_hub/features/club/presentation/club_overview_screen.dart';
@@ -55,42 +56,27 @@ Map<String, dynamic> _leaderboardJson() => {
 void main() {
   setUp(() => GoogleFonts.config.allowRuntimeFetching = false);
 
-  group('Bảng tin (F09 chưa có API)', () {
-    testWidgets('signed in → "sắp ra mắt" under the real club name, no sample posts; tabs use the real id', (t) async {
+  group('Bảng tin (đăng xuất)', () {
+    testWidgets('signed out → sign-in prompt, no sample posts, no HTTP', (t) async {
       phone(t);
-      final a = ScriptedAdapter((o) => o.path == '/clubs/$clubId' ? (200, clubJson()) : err(404, 'NOT_FOUND', 'x'));
-      await t.pumpWidget(host(const FeedScreen(id: clubId), signedIn(a)));
+      final a = ScriptedAdapter((o) => err(500, 'X', 'no'));
+      await t.pumpWidget(host(const FeedScreen(id: clubId), signedOut(a)));
       await settle(t);
-      expect(find.text('Bảng tin CLB sắp ra mắt'), findsOneWidget);
-      expect(find.text('Sắp ra mắt'), findsOneWidget);
-      expect(find.text('CLB CẦU LÔNG HÀ ĐÔNG'), findsOneWidget); // kicker from GET /clubs/{id}
+      expect(find.text('Đăng nhập để xem Bảng tin'), findsOneWidget);
       expect(find.textContaining('Giải nội bộ tháng 12', findRichText: true), findsNothing);
-      expect(find.text('Viết bài'), findsNothing);
-      await t.tap(find.text('Quỹ'));
-      await settle(t, 600);
-      expect(find.text('ROUTE /clubs/$clubId/fund'), findsOneWidget);
-      await unmount(t);
-    });
-
-    testWidgets('post detail and composer → "sắp ra mắt"; back leaves the sample slug alone', (t) async {
-      phone(t);
-      final a = ScriptedAdapter((o) => err(404, 'NOT_FOUND', 'x'));
-      await t.pumpWidget(host(const PostDetailScreen(id: 'giai-thang-12'), signedIn(a)));
-      await settle(t);
-      expect(find.text('Bài viết chưa mở'), findsOneWidget);
-      expect(find.textContaining('Giải nội bộ tháng 12', findRichText: true), findsNothing);
-      await t.tap(find.text('Quay lại').last);
-      await settle(t, 600);
-      expect(find.text('ROUTE /clubs'), findsOneWidget);
+      expect(a.calls, isEmpty);
       await unmount(t);
 
-      await t.pumpWidget(host(const PostCreateScreen(id: clubId), signedIn(a)));
+      await t.pumpWidget(host(const PostDetailScreen(id: 'p1'), signedOut(a)));
       await settle(t);
-      expect(find.text('Bảng tin CLB sắp ra mắt'), findsOneWidget);
+      expect(find.text('Đăng nhập để xem Bảng tin'), findsOneWidget);
+      await unmount(t);
+
+      await t.pumpWidget(host(const PostCreateScreen(id: clubId), signedOut(a)));
+      await settle(t);
+      expect(find.text('Đăng nhập để xem Bảng tin'), findsOneWidget);
       expect(find.text('Smashers Q7'), findsNothing);
-      await t.tap(find.text('Quay lại').last);
-      await settle(t, 600);
-      expect(find.text('ROUTE /clubs/$clubId/feed'), findsOneWidget);
+      expect(a.calls, isEmpty);
       await unmount(t);
     });
   });
@@ -123,7 +109,7 @@ void main() {
   });
 
   group('Tổng quan CLB (đã đăng nhập)', () {
-    testWidgets('next session, top Elo from the API; pinned post "sắp ra mắt"; district instead of the raw code', (t) async {
+    testWidgets('next session, top Elo from the API; no sample pinned post; district instead of the raw code', (t) async {
       phone(t, height: 12000);
       final start = DateTime.now().add(const Duration(days: 2));
       final a = ScriptedAdapter((o) {
@@ -149,8 +135,8 @@ void main() {
       expect(find.text('Hải Yến'), findsOneWidget);
       expect(find.text('Quốc Trung'), findsOneWidget);
       expect(find.textContaining('Bạn đang hạng 2 · Mai Anh', findRichText: true), findsOneWidget);
-      // Feed bits wait for F09.
-      expect(find.text('Thông báo ghim của CLB sẽ hiện ở đây khi Bảng tin ra mắt.'), findsOneWidget);
+      // Pinned post comes from GET /clubs/{id}/feed (404 here → the section is hidden, never a sample post).
+      expect(find.text('Thông báo ghim của CLB sẽ hiện ở đây khi Bảng tin ra mắt.'), findsNothing);
       expect(find.text('Giải nội bộ tháng 12: đăng ký trước 30/11'), findsNothing);
       expect(find.text('Minh Hoàng'), findsNothing);
       await unmount(t);

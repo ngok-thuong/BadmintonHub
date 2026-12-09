@@ -8173,5 +8173,273 @@
   "courtHoldRules": "Tối thiểu 4 tuần. Kết thúc bất cứ lúc nào: các lượt chưa gắn buổi sẽ được trả sân.",
   "profileCourtHoldsSubtitle": "Sân, khung giờ CLB giữ mỗi tuần",
   "profileMyBookingsSubtitle": "Giữ chỗ, sắp tới, đã qua",
-  "profileSavedVenuesSubtitle": "Sân bạn đã đánh dấu"
+  "profileSavedVenuesSubtitle": "Sân bạn đã đánh dấu",
+  "feedTypeMoment": "Khoảnh khắc",
+  "feedTypeAnnouncement": "Thông báo",
+  "feedTypeFindPartner": "Tìm kèo",
+  "feedTypeQa": "Hỏi đáp",
+  "feedHintMoment": "Ảnh pha cầu đẹp, khoảnh khắc trên sân. Gắn trận để mọi người xem Elo.",
+  "feedHintAnnouncement": "Chỉ Chủ nhiệm và Ban chuyên môn đăng được. Có thể ghim lên đầu Bảng tin.",
+  "feedHintFindPartner": "Thiếu mấy người, mấy giờ, khoảng Elo nào? Thành viên CLB sẽ thấy ngay.",
+  "feedHintQa": "Hỏi về vợt, cước, giày, kỹ thuật.",
+  "feedPlaceholderMoment": "Hôm nay trên sân có gì vui?",
+  "feedPlaceholderAnnouncement": "Nội dung thông báo cho CLB…",
+  "feedPlaceholderFindPartner": "Thiếu mấy người, mấy giờ, khoảng Elo nào?",
+  "feedPlaceholderQa": "Bạn muốn hỏi gì?",
+  "feedReactLike": "Thích",
+  "feedReactFire": "Cháy",
+  "feedReactShuttle": "Đỉnh",
+  "feedReactHaha": "Haha",
+  "feedTimeMinutes": "{n} phút trước",
+  "@feedTimeMinutes": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "feedTimeHours": "{n} giờ trước",
+  "@feedTimeHours": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "feedTimeYesterday": "Hôm qua {time}",
+  "@feedTimeYesterday": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "feedEdited": "đã chỉnh sửa",
+  "feedHiddenLabel": "Đã bị ẩn",
+  "feedHiddenReason": "Đã bị ẩn · {reason}",
+  "@feedHiddenReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "feedProcessingVideo": "Đang xử lý video",
+  "feedProcessingPhotos": "Đang xử lý ảnh · chỉ bạn thấy bài này",
+  "feedMediaFailedLabel": "Ảnh hoặc video chưa đăng được · chỉ bạn thấy bài này",
+  "feedPublicChip": "Công khai",
+  "feedMatchDisputed": "Kết quả đang khiếu nại",
+  "feedMatchVoid": "Trận đã huỷ",
+  "feedMatchLose": "THUA",
+  "feedMatchRanked": "Xếp hạng",
+  "feedViewLeaderboardShort": "Xem BXH ›",
+  "feedMatchKind": "{kind} · {mode}",
+  "@feedMatchKind": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "feedStoriesTitle": "Story 24h",
+  "feedLoadMore": "Xem bài cũ hơn",
+  "feedSignInTitle": "Đăng nhập để xem Bảng tin",
+  "feedSignInBody": "Bảng tin chỉ dành cho thành viên CLB. Đăng nhập để xem bài, bình luận và thả cảm xúc.",
+  "feedSignInCta": "Đăng nhập",
+  "feedForbiddenTitle": "Bảng tin chỉ dành cho thành viên",
+  "feedEmptyAll": "Bảng tin CLB chưa có bài nào",
+  "feedMenuTitle": "Tuỳ chọn bài viết",
+  "feedMenuEdit": "Sửa bài",
+  "feedMenuDelete": "Xoá bài",
+  "feedMenuPin": "Ghim lên đầu Bảng tin",
+  "feedMenuUnpin": "Bỏ ghim",
+  "feedMenuHide": "Ẩn bài vi phạm",
+  "feedMenuUnhide": "Hiện lại bài",
+  "feedMenuReport": "Báo cáo",
+  "feedPinnedToast": "Đã ghim bài lên đầu Bảng tin",
+  "feedUnpinnedToast": "Đã bỏ ghim",
+  "feedDeletedToast": "Đã xoá bài",
+  "feedHiddenToast": "Đã ẩn bài. Tác giả sẽ nhận thông báo.",
+  "feedUnhiddenToast": "Đã hiện lại bài",
+  "feedEditedToast": "Đã lưu thay đổi",
+  "feedReportedToast": "Đã gửi báo cáo. Cảm ơn bạn!",
+  "feedDeleteTitle": "Xoá bài này?",
+  "feedDeleteBody": "Bình luận và cảm xúc của bài cũng ẩn theo. Không hoàn tác được.",
+  "feedEditTitle": "Sửa bài viết",
+  "feedEditNote": "Chỉ sửa được nội dung. Muốn đổi ảnh, hãy xoá bài và đăng lại.",
+  "feedHideTitle": "Ẩn bài vi phạm",
+  "feedHideSubtitle": "Tác giả sẽ nhận thông báo kèm lý do.",
+  "feedHideSubmit": "Ẩn bài",
+  "feedHideCommentTitle": "Ẩn bình luận vi phạm",
+  "feedReasonSpam": "Spam / quảng cáo",
+  "feedReasonHarassment": "Quấy rối, xúc phạm",
+  "feedReasonSensitive": "Nội dung nhạy cảm",
+  "feedReasonViolence": "Bạo lực",
+  "feedReasonMisinformation": "Thông tin sai",
+  "feedReasonOther": "Khác",
+  "feedReasonAuto": "Hệ thống tự phát hiện",
+  "feedReportTitle": "Báo cáo bài viết",
+  "feedReportCommentTitle": "Báo cáo bình luận",
+  "feedReportSubtitle": "Tác giả không biết ai đã báo cáo.",
+  "feedReportNoteHint": "Ghi chú thêm (không bắt buộc)",
+  "feedReportSubmit": "Gửi báo cáo",
+  "feedErrPostEmpty": "Viết vài dòng hoặc thêm ảnh trước khi đăng nhé",
+  "feedErrBodyTooLong": "Nội dung tối đa 1.000 ký tự",
+  "feedErrMediaTooMany": "Tối đa 10 ảnh mỗi bài",
+  "feedErrMediaMixed": "Mỗi bài chỉ có ảnh hoặc 1 video, không trộn hai loại",
+  "feedErrTypeForbidden": "Chỉ Chủ nhiệm và Ban chuyên môn đăng được Thông báo",
+  "feedErrMatchTag": "Chỉ gắn được trận đã xác nhận mà bạn tham gia",
+  "feedErrTagInvalid": "Chỉ gắn được tối đa 10 thành viên cùng CLB",
+  "feedErrContentBlocked": "Nội dung vi phạm quy tắc cộng đồng. Hãy sửa lại rồi đăng.",
+  "feedErrRateLimited": "Bạn thao tác hơi nhanh. Thử lại sau ít phút.",
+  "feedErrMediaNotReady": "Ảnh chưa xử lý xong, thử lại sau giây lát",
+  "feedErrMediaFailed": "Có ảnh không xử lý được. Hãy bỏ ảnh đó rồi đăng lại.",
+  "feedErrMediaTooLarge": "Ảnh tối đa 10 MB",
+  "feedErrMediaType": "Chỉ nhận ảnh JPEG, PNG, HEIC hoặc WebP",
+  "feedErrUploadExpired": "Liên kết tải lên đã hết hạn, hãy thử lại",
+  "feedErrPinLimit": "Đã có 3 bài ghim. Bỏ ghim bài cũ nhất trước nhé.",
+  "feedErrPostHidden": "Bài đang bị ẩn nên không ghim được",
+  "feedErrReportDuplicate": "Bạn đã báo cáo nội dung này rồi",
+  "feedErrReportSelf": "Không thể báo cáo nội dung của chính bạn",
+  "feedErrCommentsDisabled": "Bài này đã tắt bình luận",
+  "feedErrCommentInvalid": "Bình luận từ 1 đến 500 ký tự",
+  "feedErrRestricted": "Bạn đang bị hạn chế đăng bài và bình luận do còn nợ quỹ CLB",
+  "feedErrForbidden": "Chỉ thành viên CLB xem được Bảng tin này",
+  "feedErrNotFound": "Bài viết không còn nữa",
+  "feedErrReasonRequired": "Chọn lý do trước nhé",
+  "feedErrPermission": "Bạn không có quyền làm việc này",
+  "feedPhotoCount": "{n}/{max} ảnh",
+  "@feedPhotoCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "feedPickPhotos": "Chọn ảnh",
+  "feedVideoSoon": "Video · Sắp có",
+  "feedVideoComingSoonToast": "Đăng video sẽ có ở bản cập nhật tới",
+  "feedAddPhotosTitle": "Thêm ảnh trên sân",
+  "feedPhotoLimits": "JPEG, PNG, HEIC, WebP · tối đa 10 ảnh, mỗi ảnh 10 MB",
+  "feedPhotoTooBig": "{name} lớn hơn 10 MB nên không thêm được",
+  "@feedPhotoTooBig": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "feedPhotoBadType": "{name} không phải ảnh JPEG, PNG, HEIC hoặc WebP",
+  "@feedPhotoBadType": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "feedPhotoMaxReached": "Tối đa 10 ảnh mỗi bài",
+  "feedPhotoUploading": "Đang tải {done}/{total} ảnh…",
+  "@feedPhotoUploading": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "feedPhotoRemove": "Bỏ ảnh",
+  "feedPhotoAdd": "Thêm ảnh",
+  "feedPhotoFailed": "Lỗi · chạm để thử lại",
+  "feedWaitUploads": "Chờ ảnh tải xong",
+  "feedPosting": "Đang đăng…",
+  "feedCommentDeleted": "Bình luận đã bị xoá",
+  "feedCommentHidden": "Bình luận đã bị ẩn",
+  "feedCommentEdited": "đã sửa",
+  "feedMoreReplies": "Xem thêm {n} trả lời",
+  "@feedMoreReplies": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "feedNoComments": "Chưa có bình luận. Hãy là người đầu tiên!",
+  "feedCommentsOff": "Bài này đã tắt bình luận",
+  "feedCommentMenuTitle": "Tuỳ chọn bình luận",
+  "feedCommentEdit": "Sửa bình luận",
+  "feedCommentDelete": "Xoá bình luận",
+  "feedCommentHide": "Ẩn bình luận",
+  "feedCommentDeletedToast": "Đã xoá bình luận",
+  "feedCommentHiddenToast": "Đã ẩn bình luận",
+  "feedCommentEditTitle": "Sửa bình luận",
+  "feedLoadMoreComments": "Xem thêm bình luận",
+  "feedReportsTitle": "Báo cáo nội dung",
+  "feedReportsEmptyTitle": "Không có báo cáo nào",
+  "feedReportsEmptyBody": "Khi thành viên báo cáo bài hoặc bình luận, bạn sẽ xử lý ở đây.",
+  "feedReportsKeep": "Giữ nguyên",
+  "feedReportsHide": "Ẩn",
+  "feedReportsCount": "{n} người báo cáo",
+  "@feedReportsCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "feedReportsAutoHidden": "Đã tự ẩn tạm",
+  "feedReportsResolvedToast": "Đã xử lý báo cáo",
+  "feedReportsEntry": "Báo cáo chờ xử lý",
+  "feedReportTargetPost": "Bài viết",
+  "feedReportTargetComment": "Bình luận",
+  "feedReportTargetUser": "Người dùng",
+  "feedReportOpenPost": "Xem bài",
+  "feedNoMatches": "Bạn chưa có trận đã xác nhận nào để gắn",
+  "feedTagMax": "Gắn tối đa 10 người",
+  "feedNoVenues": "Chưa tìm thấy sân nào",
+  "feedHashtagSuggestions": "#PhaCauCuaNgay,#GiaoLuu,#KeoToiNay",
+  "feedDraftRestored": "Đã mở lại bản nháp",
+  "feedSessionSlots": "{taken}/{total}",
+  "@feedSessionSlots": {
+    "placeholders": {
+      "taken": {
+        "type": "String"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "feedReactionsA11y": "{n} lượt thích",
+  "@feedReactionsA11y": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "feedPostedToast": "Đã đăng lên Bảng tin {club}",
+  "@feedPostedToast": {
+    "placeholders": {
+      "club": {
+        "type": "String"
+      }
+    }
+  },
+  "feedPostedProcessingToast": "Đã đăng · ảnh đang xử lý, chỉ bạn thấy bài cho tới khi xong",
+  "clubOverviewNoPinned": "CLB chưa ghim thông báo nào. Bài ghim trên Bảng tin sẽ hiện ở đây.",
+  "postCommentSend": "Gửi bình luận",
+  "feedReportsTabOpen": "Chờ xử lý",
+  "feedReportsTabAll": "Tất cả",
+  "feedReportStatusOpen": "Chờ xử lý",
+  "feedReportStatusReviewed": "Đã xem",
+  "feedReportStatusActioned": "Đã ẩn",
+  "feedReportStatusDismissed": "Giữ nguyên"
 }

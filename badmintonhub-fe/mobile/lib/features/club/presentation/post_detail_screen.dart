@@ -1,19 +1,23 @@
-// Bài viết — mirrors prototype/pages/club/post-detail.html.
-// Video moment + attached match, one-per-user reactions (emoji flies up), 2-level comments, sticky composer with reply-to.
+// Bài viết — mirrors prototype/pages/club/post-detail.html, on F09: GET /posts/{id}, reactions (optimistic PUT / DELETE
+// /reactions), 2-level comments (GET /posts/{id}/comments?sort=top|new, GET /comments/{id}/replies, POST / PATCH / DELETE),
+// "⋯" menu from PostOut.can, sticky composer with reply-to.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/mock/canon.dart';
 import '../../../core/ui/ui.dart';
 import '../../../l10n/l10n.dart';
+import '../../auth/data/auth_models.dart' show ApiException;
+import '../../profile/data/profile_providers.dart' show myProfileProvider;
 import '../data/club_providers.dart' show clubLiveModeProvider;
-import '../data/feed_mock.dart';
+import '../data/feed_models.dart';
+import '../data/feed_providers.dart';
+import 'feed_screen.dart' show FeedPostAttachments, FeedPostFlags;
 import 'widgets/club_async.dart';
 import 'widgets/feed_comments.dart';
 import 'widgets/feed_parts.dart';
+import 'widgets/feed_post_menu.dart';
 import 'widgets/feed_reactions.dart';
-import 'widgets/feed_video_frame.dart';
 
 enum _Sort { top, latest }
 
@@ -26,18 +30,18 @@ class PostDetailScreen extends ConsumerStatefulWidget {
 }
 
 class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
-  final _comments = feedDetailComments();
-  final _fresh = <FeedComment>{};
   final _input = TextEditingController();
   final _focus = FocusNode();
   final _freshKey = GlobalKey();
-  FeedComment? _replyTo; // top-level thread
-  String? _replyName;
-  String? _mine;
+  final _cursors = <String>[];
+  CommentDto? _replyTo;
+  String? _freshId;
   _Sort _sort = _Sort.top;
-  int _count = 6;
   int _bump = 0;
   int _sent = 0;
+  bool _sending = false;
+
+  String get _sortApi => _sort == _Sort.top ? 'top' : 'new';
 
   @override
   void dispose() {
@@ -46,114 +50,176 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
     super.dispose();
   }
 
-  void _reply(FeedComment target) {
-    final top = _comments.firstWhere((c) => c == target || c.replies.contains(target), orElse: () => target);
-    final who = target.author.name;
-    setState(() {
-      _replyTo = top;
-      _replyName = who;
-      _input.text = target.author.isMe ? '' : '@$who ';
-      _input.selection = TextSelection.collapsed(offset: _input.text.length);
-    });
+  void _reply(CommentDto target) {
+    setState(() => _replyTo = target);
     _focus.requestFocus();
   }
 
-  void _cancelReply() => setState(() {
-    _replyTo = null;
-    _replyName = null;
-  });
+  void _cancelReply() => setState(() => _replyTo = null);
 
-  void _send() {
+  Future<void> _send() async {
     final txt = _input.text.trim();
-    if (txt.isEmpty) return;
-    final c = FeedComment(authorId: Canon.me.id, time: context.l10n.postJustNow, text: txt, likes: 0);
-    setState(() {
-      if (_replyTo != null) {
-        _replyTo!.replies.add(c);
-      } else {
-        _comments.add(c);
-      }
-      _fresh
-        ..clear()
-        ..add(c);
-      _count++;
-      _bump++;
-      _sent++;
-      _replyTo = null;
-      _replyName = null;
-      _input.clear();
+    if (txt.isEmpty || _sending) return;
+    setState(() => _sending = true);
+    try {
+      final c = await ref.read(feedActionsProvider).comment(widget.id, txt, parentId: _replyTo?.id);
+      if (!mounted) return;
+      setState(() {
+        _freshId = c.id;
+        _bump++;
+        _sent++;
+        _replyTo = null;
+        _sending = false;
+        _cursors.clear();
+        _input.clear();
+      });
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => Future.delayed(400.ms, () {
+          final ctx = _freshKey.currentContext;
+          if (ctx != null && ctx.mounted) Scrollable.ensureVisible(ctx, alignment: .5, duration: 450.ms, curve: AppMotion.easeOut);
+        }),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _sending = false);
+      showRallyToast(context, feedErrorText(context, e), icon: Symbols.error_rounded);
+    }
+  }
+
+  void _react(BuildContext from, ReactionSnap snap, ReactionKind k) {
+    final next = snap.mine == k ? null : k;
+    if (next != null) feedFlyEmoji(from, next.emoji, count: 5);
+    ref.read(feedActionsProvider).react('post', widget.id, snap, next).catchError((Object e) {
+      if (mounted) showRallyToast(context, feedErrorText(context, e), icon: Symbols.error_rounded);
+      return snap;
     });
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final ctx = _freshKey.currentContext;
-      if (ctx != null && ctx.mounted) Scrollable.ensureVisible(ctx, alignment: .5, duration: 450.ms, curve: AppMotion.easeOut);
-    });
   }
 
-  void _react(BuildContext from, String e) {
-    final next = _mine == e ? null : e;
-    setState(() => _mine = next);
-    if (next != null) feedFlyEmoji(from, next, count: 5);
-  }
-
-  List<FeedComment> get _ordered {
-    if (_sort == _Sort.top) return _comments;
-    // newest first; comments added this session (minutesAgo 0) on top
-    final l = [..._comments];
-    int latest(FeedComment c) => [c.minutesAgo, ...c.replies.map((r) => r.minutesAgo)].reduce((a, b) => a < b ? a : b);
-    l.sort((a, b) => latest(a).compareTo(latest(b)));
-    return l;
-  }
-
-  void _back() => context.canPop() ? context.pop() : context.go('/clubs');
+  void _back([String? clubId]) => context.canPop() ? context.pop() : context.go(clubId == null ? '/clubs' : '/clubs/$clubId/feed');
 
   @override
   Widget build(BuildContext context) {
-    // Signed in: posts (F09) are not served yet → no sample post, an honest "sắp ra mắt".
-    if (ref.watch(clubLiveModeProvider) != false) {
+    final l = context.l10n;
+    final live = ref.watch(clubLiveModeProvider);
+    if (live != true) {
       return RallyPage(
-        appBar: RallyAppBar(title: context.l10n.postDetailTitle, showBack: true, onBack: _back),
+        appBar: RallyAppBar(title: l.postDetailTitle, showBack: true, onBack: _back),
         children: [
-          ClubComingSoon(icon: Symbols.article_rounded, title: context.l10n.postComingSoonTitle, message: context.l10n.postComingSoonBody, actionLabel: context.l10n.commonBack, onAction: _back),
+          if (live == false)
+            RallyStateView(
+              icon: Symbols.article_rounded,
+              title: l.feedSignInTitle,
+              message: l.feedSignInBody,
+              primaryLabel: l.feedSignInCta,
+              onPrimary: () => context.go('/login'),
+            )
+          else
+            const ClubSkeleton(hero: false, cards: 2),
         ],
       );
     }
-    final post = ref.watch(feedPostByIdProvider(widget.id));
-    final author = post.author;
+    final async = ref.watch(postProvider(widget.id));
+    final post = async.value;
+    if (post == null) {
+      final e = async.error;
+      final gone = e is ApiException && (e.code == 'POST_NOT_FOUND' || e.code == 'NOT_FOUND' || e.status == 404);
+      return RallyPage(
+        appBar: RallyAppBar(title: l.postDetailTitle, showBack: true, onBack: _back),
+        children: [
+          if (e == null)
+            const ClubSkeleton(hero: false, cards: 2)
+          else if (gone)
+            RallyStateView(
+              key: const Key('post_not_found'),
+              icon: Symbols.article_rounded,
+              title: l.feedErrNotFound,
+              message: '',
+              primaryLabel: l.commonBack,
+              onPrimary: _back,
+            )
+          else
+            ClubErrorView(error: e, onRetry: () => ref.invalidate(postProvider(widget.id))),
+        ],
+      );
+    }
+    return _build(post);
+  }
+
+  Widget _build(PostDto post) {
+    final l = context.l10n;
+    final meId = ref.watch(feedMeIdProvider);
+    final isMe = meId != null && post.author.id == meId;
+    final rKey = reactionKey('post', post.id);
+    final snap = effectiveReaction(ref.watch(reactionOverridesProvider.select((m) => m[rKey])), post.reactions);
+    final first = ref.watch(postCommentsProvider((widget.id, _sortApi, null)));
+    final pages = [first, for (final c in _cursors) ref.watch(postCommentsProvider((widget.id, _sortApi, c)))];
+    final comments = [
+      for (final p in pages)
+        if (p.value != null) ...p.value!.items,
+    ];
+    final next = pages.last.value?.nextCursor;
+    final count = first.value?.total ?? post.commentCount;
+    final meta = [feedTimeAgo(context, post.createdAt), feedTypeLabel(context, post.type), if (post.editedAt != null) l.feedEdited].join(' · ');
+    final mix = snap.mix;
     final sections = <Widget>[
       RallyCard(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            FeedAuthorRow(player: author, nameSize: 14.5, gap: 12, meta: context.l10n.postDetailMeta('${context.l10n.commonToday} 18:52', post.type.label), chips: feedRoleChips(context, author, withElo: true)),
-            const SizedBox(height: 12),
-            FeedRichText(
-              post.body,
-              style: AppText.body.copyWith(fontSize: 15, height: 23 / 15),
-              mentionColor: AppColors.court600,
+            FeedPostFlags(post: post),
+            FeedAuthorRow(
+              author: post.author,
+              isMe: isMe,
+              nameSize: 14.5,
+              gap: 12,
+              meta: meta,
+              chips: feedRoleChips(context, post.author, isMe: isMe, withElo: true),
             ),
-            if (post.videoSeconds != null) ...[const SizedBox(height: 12), FeedVideoFrame(seconds: post.videoSeconds!, caption: '${post.videoCaption} · game 3')],
-            if (post.match != null) ...[const SizedBox(height: 12), FeedMatchHero(match: post.match!, clubId: Canon.smashers.id)],
+            if (post.body != null) ...[
+              const SizedBox(height: 12),
+              FeedRichText(
+                post.body!,
+                style: AppText.body.copyWith(fontSize: 15, height: 23 / 15),
+                mentionColor: AppColors.court600,
+              ),
+            ],
+            FeedPostAttachments(post: post, clubId: post.clubId, detailed: true),
             const SizedBox(height: 16),
             Row(
               children: [
-                const Text('👍🔥🏸', style: TextStyle(fontSize: 15, height: 1)),
-                const SizedBox(width: 6),
-                _Bumping(value: post.reactions + (_mine != null ? 1 : 0), suffix: context.l10n.postLikesSuffix),
-                const Spacer(),
-                _Bumping(value: _count, suffix: context.l10n.postCommentsSuffix, key: ValueKey('c$_bump')),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                for (final (e, _) in feedReactions) ...[
-                  if (e != feedReactions.first.$1) const SizedBox(width: 6),
-                  Expanded(
-                    child: _ReactTile(emoji: e, count: feedDetailReactionCounts[e]! + (_mine == e ? 1 : 0), on: _mine == e, onTap: (ctx) => _react(ctx, e)),
-                  ),
+                if (mix.isNotEmpty) ...[
+                  Text(mix.take(3).map((k) => k.emoji).join(), style: const TextStyle(fontSize: 15, height: 1)),
+                  const SizedBox(width: 6),
                 ],
+                Flexible(
+                  child: _Bumping(key: const Key('post_reaction_total'), value: snap.count, suffix: l.postLikesSuffix),
+                ),
+                const SizedBox(width: 8),
+                const Spacer(),
+                Flexible(
+                  child: _Bumping(value: count, suffix: l.postCommentsSuffix, key: ValueKey('c$_bump')),
+                ),
               ],
             ),
+            if (post.can.react) ...[
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  for (final k in ReactionKind.values) ...[
+                    if (k != ReactionKind.values.first) const SizedBox(width: 6),
+                    Expanded(
+                      child: _ReactTile(
+                        key: Key('post_react_${k.api}'),
+                        kind: k,
+                        count: snap.counts[k] ?? 0,
+                        on: snap.mine == k,
+                        onTap: (ctx) => _react(ctx, snap, k),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ],
           ],
         ),
       ),
@@ -163,9 +229,9 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
           children: [
             Row(
               children: [
-                Text(context.l10n.postComments, style: AppText.section),
+                Text(l.postComments, style: AppText.section),
                 const SizedBox(width: 6),
-                RallyChip(label: '$_count')
+                RallyChip(label: fmtInt(count))
                     .animate(key: ValueKey('chip$_bump'), autoPlay: _bump > 0, value: _bump > 0 ? 0 : 1)
                     .custom(
                       duration: 400.ms,
@@ -173,40 +239,82 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
                       builder: (_, v, child) => Transform.scale(scale: 1 + .35 * (1 - (2 * v - 1).abs()), child: child),
                     ),
                 const Spacer(),
-                _SortSeg(value: _sort, onChanged: (s) => setState(() => _sort = s)),
+                _SortSeg(
+                  value: _sort,
+                  onChanged: (s) => setState(() {
+                    _sort = s;
+                    _cursors.clear();
+                  }),
+                ),
               ],
             ),
             const SizedBox(height: 10),
-            Column(
-              key: ValueKey(_sort),
-              children: [
-                for (final (i, c) in _ordered.indexed)
-                  Padding(
-                    padding: EdgeInsets.only(top: i == 0 ? 0 : 16),
-                    child: FeedCommentTile(key: ObjectKey(c), comment: c, onReply: _reply, fresh: _fresh, freshKey: _freshKey),
-                  ),
-              ],
-            ).animate(key: ValueKey(_sort)).fadeIn(duration: 300.ms),
+            if (first.value == null)
+              first.hasError
+                  ? ClubErrorView(error: first.error!, onRetry: () => ref.invalidate(postCommentsProvider))
+                  : const Padding(
+                      padding: EdgeInsets.all(12),
+                      child: Center(child: CircularProgressIndicator.adaptive()),
+                    )
+            else if (comments.isEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                child: Text(post.allowComments ? l.feedNoComments : l.feedCommentsOff, key: const Key('post_no_comments'), style: AppText.small),
+              )
+            else
+              Column(
+                key: ValueKey(_sort),
+                children: [
+                  for (final (i, c) in comments.indexed)
+                    Padding(
+                      padding: EdgeInsets.only(top: i == 0 ? 0 : 16),
+                      child: FeedCommentTile(key: ValueKey(c.id), comment: c, onReply: _reply, freshId: _freshId, freshKey: _freshKey),
+                    ),
+                ],
+              ).animate(key: ValueKey(_sort)).fadeIn(duration: 300.ms),
+            if (next != null && !pages.last.isLoading)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: RallyButton(
+                  key: const Key('post_more_comments'),
+                  label: l.feedLoadMoreComments,
+                  variant: ButtonVariant.ghost,
+                  size: ButtonSize.sm,
+                  expand: true,
+                  onPressed: () => setState(() => _cursors.add(next)),
+                ),
+              ),
           ],
         ),
       ),
     ];
+    final canComment = post.allowComments && post.can.comment;
     return RallyPage(
       appBar: RallyAppBar(
-        kicker: context.l10n.postDetailKicker('Smashers Q7'),
-        title: context.l10n.postDetailTitle,
+        kicker: l.postDetailKicker(post.clubName),
+        title: l.postDetailTitle,
         showBack: true,
-        onBack: () => context.canPop() ? context.pop() : context.go('/clubs/${Canon.smashers.id}/feed'),
+        onBack: () => _back(post.clubId),
         actions: [
-          RallyIconButton(
-            icon: Symbols.ios_share_rounded,
-            tooltip: context.l10n.commonShare,
-            onPressed: () => showRallyToast(context, context.l10n.feedLinkCopied, icon: Symbols.link_rounded),
-          ),
-          FeedMoreButton(actions: context.l10n.feedMoreActionsOther),
+          if (post.can.any)
+            FeedMoreButton(
+              key: const Key('feed_more'),
+              onTap: () => showPostMenu(context, ref, post, onDeleted: () => _back(post.clubId)),
+            ),
         ],
       ),
-      bottomBar: _CommentComposer(controller: _input, focus: _focus, replyName: _replyName, onCancelReply: _cancelReply, onSend: _send, sent: _sent),
+      bottomBar: canComment
+          ? _CommentComposer(
+              controller: _input,
+              focus: _focus,
+              initials: ref.watch(myProfileProvider).value?.initials ?? '',
+              replyName: _replyTo?.author.displayName,
+              onCancelReply: _cancelReply,
+              onSend: _send,
+              sent: _sent,
+              busy: _sending,
+            )
+          : null,
       children: [for (var i = 0; i < sections.length; i++) Reveal(index: i, child: sections[i])],
     );
   }
@@ -277,12 +385,14 @@ class _Bumping extends StatelessWidget {
         TextSpan(text: suffix),
       ],
     ),
+    maxLines: 1,
+    overflow: TextOverflow.ellipsis,
   ).animate(key: ValueKey(value)).scaleXY(begin: 1.15, end: 1, duration: 400.ms, curve: AppMotion.spring);
 }
 
 class _ReactTile extends StatelessWidget {
-  const _ReactTile({required this.emoji, required this.count, required this.on, required this.onTap});
-  final String emoji;
+  const _ReactTile({super.key, required this.kind, required this.count, required this.on, required this.onTap});
+  final ReactionKind kind;
   final int count;
   final bool on;
   final void Function(BuildContext) onTap;
@@ -291,7 +401,7 @@ class _ReactTile extends StatelessWidget {
     builder: (ctx) => Semantics(
       button: true,
       selected: on,
-      label: feedReactionLabel(emoji),
+      label: feedReactionLabel(context, kind),
       child: PressScale(
         scale: .92,
         onTap: () => onTap(ctx),
@@ -314,11 +424,11 @@ class _ReactTile extends StatelessWidget {
                   scale: on ? 1.2 : 1,
                   duration: 350.ms,
                   curve: AppMotion.spring,
-                  child: Text(emoji, style: const TextStyle(fontSize: 20)),
+                  child: Text(kind.emoji, style: const TextStyle(fontSize: 20)),
                 ),
               ),
               const SizedBox(width: 6),
-              Text('$count', style: AppText.num(13, color: on ? AppColors.court700 : AppColors.text)),
+              Text(fmtInt(count), style: AppText.num(13, color: on ? AppColors.court700 : AppColors.text)),
             ],
           ),
         ),
@@ -328,8 +438,19 @@ class _ReactTile extends StatelessWidget {
 }
 
 class _CommentComposer extends StatelessWidget {
-  const _CommentComposer({required this.controller, required this.focus, required this.replyName, required this.onCancelReply, required this.onSend, required this.sent});
+  const _CommentComposer({
+    required this.controller,
+    required this.focus,
+    required this.initials,
+    required this.replyName,
+    required this.onCancelReply,
+    required this.onSend,
+    required this.sent,
+    required this.busy,
+  });
   final TextEditingController controller;
+  final String initials;
+  final bool busy;
   final FocusNode focus;
   final String? replyName;
   final VoidCallback onCancelReply;
@@ -372,9 +493,13 @@ class _CommentComposer extends StatelessWidget {
                               ),
                             ),
                           ),
-                          GestureDetector(
+                          FeedIconBtn(
+                            icon: Symbols.close_rounded,
+                            size: 44,
+                            iconSize: 18,
+                            color: AppColors.muted,
+                            tooltip: context.l10n.commonCancel,
                             onTap: onCancelReply,
-                            child: const Icon(Symbols.close_rounded, size: 18, color: AppColors.muted),
                           ),
                         ],
                       ),
@@ -382,15 +507,16 @@ class _CommentComposer extends StatelessWidget {
             ),
             Row(
               children: [
-                const RallyAvatar(initials: 'TK', me: true, size: AvatarSize.sm),
+                RallyAvatar(initials: initials, me: true, size: AvatarSize.sm),
                 const SizedBox(width: 8),
                 Expanded(
                   child: ListenableBuilder(
                     listenable: focus,
                     builder: (_, _) => TextField(
+                      key: const Key('post_comment_input'),
                       controller: controller,
                       focusNode: focus,
-                      maxLength: 500,
+                      maxLength: feedCommentMax,
                       minLines: 1,
                       maxLines: 4,
                       textInputAction: TextInputAction.send,
@@ -423,21 +549,26 @@ class _CommentComposer extends StatelessWidget {
                 ValueListenableBuilder<TextEditingValue>(
                   valueListenable: controller,
                   builder: (_, v, _) {
-                    final enabled = v.text.trim().isNotEmpty;
+                    final enabled = v.text.trim().isNotEmpty && !busy;
                     return AnimatedOpacity(
                       duration: AppMotion.fast,
                       opacity: enabled ? 1 : .35,
-                      child: GestureDetector(
-                        onTap: enabled ? onSend : null,
-                        child: Container(
-                          width: 44,
-                          height: 44,
-                          decoration: BoxDecoration(color: AppColors.court600, shape: BoxShape.circle, boxShadow: enabled ? AppShadows.court : null),
-                          child: const Icon(Symbols.send_rounded, fill: 1, size: 20, color: Colors.white)
-                              .animate(key: ValueKey(sent), autoPlay: sent > 0, value: sent > 0 ? 0 : 1)
-                              .moveX(begin: 14, end: 0, duration: 450.ms, curve: AppMotion.spring)
-                              .moveY(begin: -14, end: 0, duration: 450.ms, curve: AppMotion.spring)
-                              .fadeIn(duration: 250.ms),
+                      child: Semantics(
+                        button: true,
+                        label: context.l10n.postCommentSend,
+                        child: GestureDetector(
+                          key: const Key('post_comment_send'),
+                          onTap: enabled ? onSend : null,
+                          child: Container(
+                            width: 44,
+                            height: 44,
+                            decoration: BoxDecoration(color: AppColors.court600, shape: BoxShape.circle, boxShadow: enabled ? AppShadows.court : null),
+                            child: const Icon(Symbols.send_rounded, fill: 1, size: 20, color: Colors.white)
+                                .animate(key: ValueKey(sent), autoPlay: sent > 0, value: sent > 0 ? 0 : 1)
+                                .moveX(begin: 14, end: 0, duration: 450.ms, curve: AppMotion.spring)
+                                .moveY(begin: -14, end: 0, duration: 450.ms, curve: AppMotion.spring)
+                                .fadeIn(duration: 250.ms),
+                          ),
                         ),
                       ),
                     );

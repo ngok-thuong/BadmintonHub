@@ -1,132 +1,86 @@
-// Video moment frame: court-blue → ink gradient, perspective court scene, shuttle arc.
-// Tap play → progress bar runs for [seconds], big countdown top-right, shuttle flies; tap the frame to stop.
+// Video post frame: the worker's thumbnail (or the court-blue → ink court scene while there is none), duration chip,
+// "Đang xử lý video" while the transcode runs (only the author sees the post then). Play opens the HLS / MP4 stream.
 import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/ui/ui.dart';
 import '../../../../l10n/l10n.dart';
+import '../../data/feed_models.dart';
 
-class FeedVideoFrame extends StatefulWidget {
-  const FeedVideoFrame({super.key, required this.seconds, required this.caption, this.onFinished});
-  final int seconds;
-  final String caption;
-  final VoidCallback? onFinished;
-  @override
-  State<FeedVideoFrame> createState() => _FeedVideoFrameState();
-}
+class FeedVideoFrame extends StatelessWidget {
+  const FeedVideoFrame({super.key, required this.media, this.processing = false, this.caption});
+  final MediaDto media;
+  final bool processing;
+  final String? caption;
 
-class _FeedVideoFrameState extends State<FeedVideoFrame> with TickerProviderStateMixin {
-  late final AnimationController _play = AnimationController(vsync: this, duration: Duration(seconds: widget.seconds))..addStatusListener(_onStatus);
-  late final AnimationController _shuttle = AnimationController(vsync: this, duration: 1500.ms);
-  bool _playing = false;
-
-  void _onStatus(AnimationStatus s) {
-    if (s != AnimationStatus.completed) return;
-    widget.onFinished?.call();
-    Future.delayed(400.ms, () {
-      if (mounted) _stop();
-    });
+  String get _clock {
+    final s = ((media.durationMs ?? 0) / 1000).round();
+    return '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}';
   }
 
-  void _start() {
-    setState(() => _playing = true);
-    _play.forward(from: 0);
-    _shuttle.repeat();
+  Future<void> _play() async {
+    final url = media.hlsUrl ?? media.url;
+    if (url == null) return;
+    await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
   }
-
-  void _stop() {
-    setState(() => _playing = false);
-    _play.reset();
-    _shuttle.reset();
-  }
-
-  @override
-  void dispose() {
-    _play.dispose();
-    _shuttle.dispose();
-    super.dispose();
-  }
-
-  String _clock(double k) => '0:${(widget.seconds * k).floor().toString().padLeft(2, '0')}';
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: _playing ? _stop : null,
-      child: AspectRatio(
-        aspectRatio: 16 / 10,
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(18),
-          child: DecoratedBox(
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment(-.35, -1),
-                end: Alignment(.35, 1),
-                colors: [AppColors.court600, AppColors.ink800, AppColors.ink950],
-                stops: [0, .55, 1],
+    final busy = processing || !media.ready;
+    final thumb = media.thumbnailUrl;
+    return AspectRatio(
+      aspectRatio: 16 / 10,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(18),
+        child: DecoratedBox(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment(-.35, -1),
+              end: Alignment(.35, 1),
+              colors: [AppColors.court600, AppColors.ink800, AppColors.ink950],
+              stops: [0, .55, 1],
+            ),
+          ),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              CustomPaint(painter: _ScenePainter(shuttle: 0)),
+              if (thumb != null) Image.network(thumb, fit: BoxFit.cover, errorBuilder: (_, _, _) => const SizedBox.shrink()),
+              if (caption != null)
+                Positioned(
+                  left: 12,
+                  top: 12,
+                  right: 12,
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: RallyChip(label: caption!, icon: Symbols.sports_tennis_rounded, tone: ChipTone.glass),
+                  ),
+                ),
+              if (media.durationMs != null)
+                Positioned(
+                  left: 12,
+                  bottom: 12,
+                  child: Container(
+                    height: 24,
+                    padding: const EdgeInsets.symmetric(horizontal: 9),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(color: AppColors.ink900.withValues(alpha: .6), borderRadius: BorderRadius.circular(AppRadius.pill)),
+                    child: Text(_clock, style: AppText.num(11.5, color: Colors.white)),
+                  ),
+                ),
+              Center(
+                child: busy
+                    ? RallyChip(
+                        key: const Key('feed_video_processing'),
+                        label: context.l10n.feedProcessingVideo,
+                        icon: Symbols.progress_activity_rounded,
+                        tone: ChipTone.glass,
+                      )
+                    : _PlayButton(onTap: _play),
               ),
-            ),
-            child: AnimatedBuilder(
-              animation: Listenable.merge([_play, _shuttle]),
-              builder: (context, _) {
-                final k = _play.value;
-                final remain = (widget.seconds * (1 - k)).ceil();
-                return Stack(fit: StackFit.expand, children: [
-                  CustomPaint(painter: _ScenePainter(shuttle: _playing ? const Cubic(.3, .1, .3, 1).transform(_shuttle.value) : 0)),
-                  Positioned(left: 12, top: 12, child: RallyChip(label: widget.caption, icon: Symbols.sports_tennis_rounded, tone: ChipTone.glass)),
-                  Positioned(
-                    left: 12,
-                    bottom: 24,
-                    child: Container(
-                      height: 24,
-                      padding: const EdgeInsets.symmetric(horizontal: 9),
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(color: AppColors.ink900.withValues(alpha: .6), borderRadius: BorderRadius.circular(AppRadius.pill)),
-                      child: Text(_playing ? _clock(k) : _clock(1), style: AppText.num(11.5, color: Colors.white)),
-                    ),
-                  ),
-                  Positioned(
-                    right: 12,
-                    top: 12,
-                    child: AnimatedOpacity(
-                      opacity: _playing ? 1 : 0,
-                      duration: 300.ms,
-                      child: AnimatedScale(
-                        scale: _playing ? 1 : .6,
-                        duration: AppMotion.base,
-                        curve: AppMotion.spring,
-                        child: Text('${remain}s', style: AppText.num(30, color: Colors.white, height: 1).copyWith(shadows: const [Shadow(color: Color(0x80000000), blurRadius: 18, offset: Offset(0, 4))])),
-                      ),
-                    ),
-                  ),
-                  Center(
-                    child: IgnorePointer(
-                      ignoring: _playing,
-                      child: AnimatedOpacity(
-                        opacity: _playing ? 0 : 1,
-                        duration: 300.ms,
-                        child: AnimatedScale(scale: _playing ? .6 : 1, duration: 300.ms, curve: AppMotion.spring, child: _PlayButton(onTap: _start)),
-                      ),
-                    ),
-                  ),
-                  Positioned(
-                    left: 12,
-                    right: 12,
-                    bottom: 10,
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(9),
-                      child: Container(
-                        height: 4,
-                        color: Colors.white.withValues(alpha: .22),
-                        alignment: Alignment.centerLeft,
-                        child: FractionallySizedBox(widthFactor: k, child: Container(color: AppColors.lime400)),
-                      ),
-                    ),
-                  ),
-                ]);
-              },
-            ),
+            ],
           ),
         ),
       ),
@@ -139,34 +93,44 @@ class _PlayButton extends StatelessWidget {
   final VoidCallback onTap;
   @override
   Widget build(BuildContext context) => Semantics(
-        button: true,
-        label: context.l10n.clubWidgetsPlayVideo,
-        child: GestureDetector(
-          onTap: onTap,
-          child: SizedBox(
-            width: 80,
-            height: 80,
-            child: Stack(alignment: Alignment.center, children: [
-              Container(
-                width: 80,
-                height: 80,
-                decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: AppColors.lime400.withValues(alpha: .55), width: 2)),
-              ).animate(onPlay: (c) => c.repeat()).scaleXY(begin: .85, end: 1.35, duration: 2.seconds).fadeOut(duration: 2.seconds),
-              ClipOval(
-                child: BackdropFilter(
-                  filter: ui.ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-                  child: Container(
-                    width: 64,
-                    height: 64,
-                    decoration: BoxDecoration(color: Colors.white.withValues(alpha: .16), shape: BoxShape.circle, border: Border.all(color: Colors.white.withValues(alpha: .3))),
-                    child: const Icon(Symbols.play_arrow_rounded, fill: 1, size: 34, color: Colors.white),
+    button: true,
+    label: context.l10n.clubWidgetsPlayVideo,
+    child: GestureDetector(
+      onTap: onTap,
+      child: SizedBox(
+        width: 80,
+        height: 80,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Container(
+              width: 80,
+              height: 80,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: AppColors.lime400.withValues(alpha: .55), width: 2),
+              ),
+            ).animate(onPlay: (c) => c.repeat()).scaleXY(begin: .85, end: 1.35, duration: 2.seconds).fadeOut(duration: 2.seconds),
+            ClipOval(
+              child: BackdropFilter(
+                filter: ui.ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+                child: Container(
+                  width: 64,
+                  height: 64,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: .16),
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Colors.white.withValues(alpha: .3)),
                   ),
+                  child: const Icon(Symbols.play_arrow_rounded, fill: 1, size: 34, color: Colors.white),
                 ),
               ),
-            ]),
-          ),
+            ),
+          ],
         ),
-      );
+      ),
+    ),
+  );
 }
 
 /// Perspective court + net + dashed shuttle arc (viewBox 340×212, "slice").
@@ -192,11 +156,7 @@ class _ScenePainter extends CustomPainter {
       ..lineTo(222, 96)
       ..lineTo(118, 96)
       ..close();
-    canvas.drawPath(
-      floor,
-      Paint()
-        ..shader = ui.Gradient.linear(const Offset(0, 96), const Offset(0, 212), [const Color(0x000E8C6B), const Color(0x8C0E8C6B)]),
-    );
+    canvas.drawPath(floor, Paint()..shader = ui.Gradient.linear(const Offset(0, 96), const Offset(0, 212), [const Color(0x000E8C6B), const Color(0x8C0E8C6B)]));
     final line = Paint()
       ..color = Colors.white.withValues(alpha: .5)
       ..style = PaintingStyle.stroke
