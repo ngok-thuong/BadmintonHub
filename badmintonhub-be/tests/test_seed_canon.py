@@ -328,3 +328,25 @@ async def test_j4_topup_paid_by_signed_demo_bank_notice(client, sessionmaker, se
         await client.post("/api/v1/webhooks/bank/demo", content=bad, headers=hdr)
     ).status_code == 401
     await check_invariants(sessionmaker, fund)
+
+
+async def test_seed_feed_matches_canon(client, sessionmaker, seeded):
+    """F09 §6: pinned notice first; Bích Phương's smash video with 24 cảm xúc
+    (12 · 7 · 4 · 1) and 6 bình luận, tagged Tuấn Kiệt, on the confirmed match."""
+    h = await login(client, "Tuấn Kiệt")
+    club = seeded.ids["smashers_q7_club_id"]
+    r = await client.get(f"/api/v1/clubs/{club}/feed", headers=h)
+    assert r.status_code == 200, r.text
+    items = r.json()["items"]
+    assert [p["type"] for p in items] == ["announcement", "moment", "find_partner", "qa"]
+    assert items[0]["pinned"] and items[0]["author"]["display_name"] == "Minh Hoàng"
+    smash = items[1]
+    assert smash["reaction_count"] == 24 and smash["comment_count"] == 6
+    assert smash["reactions"] == {"like": 12, "fire": 7, "shuttle": 4, "haha": 1}
+    assert smash["media"][0]["kind"] == "video" and smash["media"][0]["duration_ms"] == 9000
+    assert smash["media"][0]["thumbnail_url"] and smash["match"]["score"] == "2–1"
+    assert [t["display_name"] for t in smash["tagged"]] == ["Kiệt Smash"]
+    assert items[2]["session"] is not None
+    r = await client.get(f"/api/v1/posts/{smash['id']}/comments", headers=h)
+    assert r.json()["total"] == 6 and len(r.json()["items"]) == 3
+    assert (await client.get(smash["media"][0]["thumbnail_url"])).status_code == 200

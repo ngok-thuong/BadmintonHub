@@ -1191,6 +1191,18 @@ class Seeder:
                 actor="BP", entity=exp_entity("EXP-1043"),
             )  # fmt: skip
 
+    async def feed(self) -> None:
+        """CANON Bảng tin (F09 §6), only with the Smashers Q7 subtree of this run."""
+        from app.scripts.seed_feed import seed_feed
+
+        q7 = getattr(self, "_q7", None)
+        if q7 is None:
+            return
+        await seed_feed(
+            self.db, q7.id, self.u, self.c,
+            match_id=getattr(self, "_match_id", None), tonight_id=self._tonight.id,
+        )  # fmt: skip
+
     # ------------------------------------------------------------------ run
     async def run(self) -> SeedReport:
         _mute_outbox(self.db)
@@ -1200,6 +1212,7 @@ class Seeder:
         await self.smashers_q7(season)
         await self.other_clubs()
         await self.notifications()
+        await self.feed()
         await self.db.flush()
         await self.resolve_ids()
         return self.report
